@@ -31,7 +31,7 @@ struct NativeHomeWebFrame: View {
                 HAWebFrameError(
                     title: L10n.NativeHome.Web.Error.title,
                     message: message,
-                    retryTitle: canRetry ? L10n.NativeHome.Error.retry : nil
+                    retryTitle: canRetry ? FrontendStrings.uiCommonRetry : nil
                 ) {
                     Task {
                         await model.load()

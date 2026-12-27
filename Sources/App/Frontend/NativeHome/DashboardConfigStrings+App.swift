@@ -8,189 +8,244 @@ extension DashboardConfigStrings {
         typealias Config = L10n.NativeHome.Config
         var strings = DashboardConfigStrings()
         strings.loadFailed = Config.loadFailed
-        strings.search = Config.search
+        strings.search = FrontendStrings.uiPanelLovelaceEditorCardGenericSearch
         strings.noResults = Config.noResults
-        strings.areasTitle = Config.areasTitle
-        strings.areasOtherAreas = Config.areasOtherAreas
-        strings.areasNoAreas = Config.areasNoAreas
-        strings.areaNotFound = Config.areaNotFound
-        strings.areaEntities = Config.areaEntities
-        strings.areaNoEntities = Config.areaNoEntities
-        strings.areaAssigned = Config.areaAssigned
-        strings.areaTargeting = Config.areaTargeting
-        strings.devicesTitle = Config.devicesTitle
-        strings.devicesNone = Config.devicesNone
-        strings.unnamedDevice = Config.unnamedDevice
-        strings.automationsHeading = Config.automationsHeading
-        strings.automationsNone = Config.automationsNone
-        strings.scenesHeading = Config.scenesHeading
-        strings.scenesNone = Config.scenesNone
-        strings.scriptsHeading = Config.scriptsHeading
-        strings.scriptsNone = Config.scriptsNone
-        strings.filters = Config.filters
-        strings.status = Config.status
-        strings.dontGroup = Config.dontGroup
-        strings.ungrouped = Config.ungrouped
-        strings.columnArea = Config.columnArea
-        strings.columnAvailability = Config.columnAvailability
-        strings.columnIntegration = Config.columnIntegration
-        strings.columnManufacturer = Config.columnManufacturer
-        strings.columnDevice = Config.columnDevice
-        strings.columnDomain = Config.columnDomain
-        strings.columnVisibility = Config.columnVisibility
-        strings.statusDisabled = Config.statusDisabled
-        strings.statusEnabled = Config.statusEnabled
-        strings.statusHidden = Config.statusHidden
-        strings.statusUnavailable = Config.statusUnavailable
-        strings.statusReadOnly = Config.statusReadOnly
-        strings.statusNotProvided = Config.statusNotProvided
-        strings.deviceNotFound = Config.deviceNotFound
-        strings.deviceInfoHeading = Config.deviceInfoHeading
-        strings.serviceInfoHeading = Config.serviceInfoHeading
-        strings.devicePartOfLabel = Config.devicePartOfLabel
-        strings.deviceConnectedVia = Config.deviceConnectedVia
-        strings.deviceVisit = Config.deviceVisit
-        strings.deviceConnectedDevices = Config.deviceConnectedDevices
-        strings.deviceChildDevices = Config.deviceChildDevices
-        strings.entitiesControl = Config.entitiesControl
-        strings.entitiesSensor = Config.entitiesSensor
-        strings.entitiesNotify = Config.entitiesNotify
-        strings.entitiesEvent = Config.entitiesEvent
-        strings.entitiesAssist = Config.entitiesAssist
-        strings.entitiesConfig = Config.entitiesConfig
-        strings.entitiesDiagnostic = Config.entitiesDiagnostic
-        strings.entitiesNone = Config.entitiesNone
-        strings.entitiesShowLess = Config.entitiesShowLess
-        strings.entityHidden = Config.entityHidden
-        strings.entitiesTitle = Config.entitiesTitle
-        strings.entitiesNoEntities = Config.entitiesNoEntities
-        strings.statusAvailable = Config.statusAvailable
-        strings.statusVisible = Config.statusVisible
-        strings.integrationsTitle = Config.integrationsTitle
-        strings.integrationsSearch = Config.integrationsSearch
-        strings.integrationsNone = Config.integrationsNone
-        strings.integrationsNoneFound = Config.integrationsNoneFound
-        strings.integrationsConfigured = Config.integrationsConfigured
-        strings.integrationsDiscovered = Config.integrationsDiscovered
-        strings.integrationsIgnored = Config.integrationsIgnored
-        strings.integrationsDisabled = Config.integrationsDisabled
-        strings.integrationsShowIgnored = Config.integrationsShowIgnored
-        strings.integrationsShowDisabled = Config.integrationsShowDisabled
-        strings.integrationsNoDevicesOrEntities = Config.integrationsNoDevicesOrEntities
-        strings.integrationEntries = Config.integrationEntries
-        strings.integrationNoEntries = Config.integrationNoEntries
-        strings.automationsTitle = Config.automationsTitle
-        strings.scenesTitle = Config.scenesTitle
-        strings.scriptsTitle = Config.scriptsTitle
-        strings.lastTriggered = Config.lastTriggered
-        strings.lastActivated = Config.lastActivated
-        strings.never = Config.never
-        strings.runActions = Config.runActions
-        strings.runScript = Config.runScript
-        strings.activateScene = Config.activateScene
-        strings.automationEnabled = Config.automationEnabled
-        strings.automationDisabled = Config.automationDisabled
-        strings.automationUnavailable = Config.automationUnavailable
-        strings.automationDescription = Config.automationDescription
-        strings.automationMode = Config.automationMode
-        strings.category = Config.category
-        strings.labelsTitle = Config.labelsTitle
-        strings.sceneEntities = Config.sceneEntities
-        strings.helpersTitle = Config.helpersTitle
-        strings.helpersNone = Config.helpersNone
-        strings.labelsNone = Config.labelsNone
-        strings.categoriesTitle = Config.categoriesTitle
+        strings.areasTitle = FrontendStrings.uiComponentsTargetPickerTypeAreas
+        strings.areasOtherAreas = FrontendStrings.uiPanelConfigAreasPickerOtherAreas
+        strings.areasNoAreas = FrontendStrings.uiPanelConfigAreasPickerNoAreas
+        strings.areaNotFound = FrontendStrings.uiCardAreaAreaNotFound
+        strings.areaEntities = FrontendStrings.uiPanelConfigDevicesEntitiesEntities
+        strings.areaNoEntities = FrontendStrings.uiPanelConfigAreasEditorNoLinkedEntities
+        strings.areaAssigned = FrontendStrings.uiPanelConfigAreasAssignedToArea
+        strings.areaTargeting = FrontendStrings.uiPanelConfigAreasTargetingArea
+        strings.devicesTitle = L10n.NativeHome.Config.devicesTitle
+        strings.devicesNone = FrontendStrings.uiPanelConfigDevicesNoDevices
+        strings.unnamedDevice = FrontendStrings.uiPanelLovelaceStrategyHomeUnnamedDevice
+        strings.automationsHeading = FrontendStrings.uiPanelConfigDevicesAutomationAutomationsHeading
+        strings.automationsNone = FrontendStrings.uiPanelConfigDevicesAutomationNoAutomations
+        strings.scenesHeading = FrontendStrings.uiPanelConfigDevicesSceneScenesHeading
+        strings.scenesNone = FrontendStrings.uiPanelConfigDevicesSceneNoScenes
+        strings.scriptsHeading = FrontendStrings.uiPanelConfigDevicesScriptScriptsHeading
+        strings.scriptsNone = FrontendStrings.uiPanelConfigDevicesScriptNoScripts
+        strings.filters = FrontendStrings.uiComponentsSubpageDataTableFilters
+        strings.status = FrontendStrings.uiPanelConfigEntitiesPickerHeadersStatus
+        strings.dontGroup = FrontendStrings.uiComponentsSubpageDataTableDontGroupBy
+        strings.ungrouped = FrontendStrings.uiComponentsDataTableUngrouped
+        strings.columnArea = FrontendStrings.uiComponentsRelatedItemsArea
+        strings.columnAvailability = FrontendStrings.uiPanelConfigEntitiesPickerHeadersAvailability
+        strings.columnIntegration = FrontendStrings.uiPanelConfigDevicesDataTableIntegration
+        strings.columnManufacturer = FrontendStrings.uiPanelConfigDevicesDataTableManufacturer
+        strings.columnDevice = FrontendStrings.uiPanelConfigDevicesDataTableDevice
+        strings.columnDomain = FrontendStrings.uiPanelConfigEntitiesPickerHeadersDomain
+        strings.columnVisibility = FrontendStrings.uiPanelConfigEntitiesPickerHeadersVisibility
+        strings.statusDisabled = FrontendStrings.uiPanelConfigIntegrationsConfigEntryHealthDisabled
+        strings.statusEnabled = FrontendStrings.uiPanelConfigEntitiesPickerStatusEnabled
+        strings.statusHidden = FrontendStrings.uiPanelConfigEntitiesPickerStatusHidden
+        strings.statusUnavailable = FrontendStrings.uiPanelConfigEntitiesPickerStatusUnavailable
+        strings.statusReadOnly = FrontendStrings.uiPanelConfigEntitiesPickerStatusUnmanageable
+        strings.statusNotProvided = FrontendStrings.uiPanelConfigEntitiesPickerStatusNotProvided
+        strings.deviceNotFound = FrontendStrings.uiPanelConfigDevicesDeviceNotFound
+        strings.deviceInfoHeading = FrontendStrings.uiPanelConfigDevicesDeviceInfoHeading
+        strings.serviceInfoHeading = FrontendStrings.uiPanelConfigDevicesServiceInfoHeading
+        strings.devicePartOfLabel = FrontendStrings.uiPanelConfigIntegrationsConfigEntryPartOf
+        strings.deviceConnectedVia = FrontendStrings.uiPanelConfigIntegrationsConfigEntryVia
+        strings.deviceVisit = FrontendStrings.uiPanelConfigDevicesOpenConfigurationUrl
+        strings.deviceConnectedDevices = FrontendStrings.uiPanelConfigDevicesConnectedDevicesHeading
+        strings.deviceChildDevices = FrontendStrings.uiPanelConfigDevicesChildDevicesHeading
+        strings.entitiesControl = FrontendStrings.uiPanelConfigDevicesEntitiesControl
+        strings.entitiesSensor = FrontendStrings.uiPanelConfigDevicesEntitiesSensor
+        strings.entitiesNotify = FrontendStrings.uiPanelConfigDevicesEntitiesNotify
+        strings.entitiesEvent = FrontendStrings.uiPanelConfigDevicesEntitiesEvent
+        strings.entitiesAssist = FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist
+        strings.entitiesConfig = FrontendStrings.uiPanelConfigDevicesEntitiesConfig
+        strings.entitiesDiagnostic = FrontendStrings.uiPanelConfigDevicesEntitiesDiagnostic
+        strings.entitiesNone = FrontendStrings.uiPanelConfigDevicesEntitiesNone
+        strings.entitiesShowLess = FrontendStrings.uiPanelConfigDevicesEntitiesShowLess
+        strings.entityHidden = FrontendStrings.uiPanelConfigDevicesEntitiesHidden
+        strings.entitiesTitle = FrontendStrings.uiPanelConfigDevicesEntitiesEntities
+        strings.entitiesNoEntities = FrontendStrings.uiPanelConfigZhaGroupsNoEntities
+        strings.statusAvailable = FrontendStrings.uiPanelConfigEntitiesPickerStatusAvailable
+        strings.statusVisible = FrontendStrings.uiPanelConfigEntitiesPickerStatusVisible
+        strings.integrationsTitle = L10n.NativeHome.Config.integrationsTitle
+        strings.integrationsSearch = FrontendStrings.uiPanelConfigIntegrationsSearch
+        strings.integrationsNone = FrontendStrings.uiPanelConfigIntegrationsNone
+        strings.integrationsNoneFound = FrontendStrings.uiPanelConfigIntegrationsNoneFound
+        strings.integrationsConfigured = FrontendStrings.uiPanelConfigIntegrationsConfigured
+        strings.integrationsDiscovered = FrontendStrings.uiPanelConfigIntegrationsDiscovered
+        strings.integrationsIgnored = FrontendStrings.uiPanelConfigIntegrationsIgnoreIgnored
+        strings.integrationsDisabled = FrontendStrings.uiPanelConfigIntegrationsDisabled
+        strings.integrationsShowIgnored = FrontendStrings.uiPanelConfigIntegrationsIgnoreShowIgnored
+        strings.integrationsShowDisabled = FrontendStrings.uiPanelConfigIntegrationsDisableShowDisabled
+        strings.integrationsNoDevicesOrEntities = FrontendStrings
+            .uiPanelConfigIntegrationsConfigEntryNoDevicesOrEntities
+        strings.integrationEntries = FrontendStrings.uiPanelConfigIntegrationsIntegrationPageEntries
+        strings.integrationNoEntries = FrontendStrings.uiPanelConfigIntegrationsIntegrationPageNoEntries
+        strings.automationsTitle = FrontendStrings.uiPanelConfigDevicesAutomationAutomationsHeading
+        strings.scenesTitle = FrontendStrings.uiPanelConfigDevicesSceneScenesHeading
+        strings.scriptsTitle = FrontendStrings.uiPanelConfigDevicesScriptScriptsHeading
+        strings.lastTriggered = FrontendStrings.uiPanelLovelaceEditorCardEntitiesSecondaryInfoValuesLastTriggered
+        strings.lastActivated = FrontendStrings.uiPanelConfigScenePickerHeadersLastActivated
+        strings.never = FrontendStrings.uiPanelConfigBackupScheduleScheduleOptionsNever
+        strings.runActions = FrontendStrings.uiPanelConfigAutomationEditorRun
+        strings.runScript = FrontendStrings.uiPanelConfigScriptPickerRun
+        strings.activateScene = FrontendStrings.uiCardSceneActivate
+        strings.automationEnabled = FrontendStrings.uiPanelConfigEntitiesPickerStatusEnabled
+        strings.automationDisabled = FrontendStrings.uiPanelConfigAutomationEditorDisabled
+        strings.automationUnavailable = FrontendStrings.uiPanelConfigAutomationEditorUnavailable
+        strings.automationDescription = FrontendStrings.uiPanelConfigTagDetailDescription
+        strings.automationMode = L10n.NativeHome.Config.automationMode
+        strings.category = FrontendStrings.uiPanelConfigIntegrationsBrowseByCategory
+        strings.labelsTitle = FrontendStrings.uiPanelConfigLabelsCaption
+        strings.sceneEntities = FrontendStrings.uiPanelConfigDevicesEntitiesEntities
+        strings.helpersTitle = L10n.NativeHome.Config.helpersTitle
+        strings.helpersNone = FrontendStrings.uiPanelConfigHelpersPickerNoHelpers
+        strings.labelsNone = FrontendStrings.uiPanelConfigLabelsNoLabels
+        strings.categoriesTitle = FrontendStrings.uiPanelConfigIntegrationsSearchSectionCategory
         strings.categoriesNone = Config.categoriesNone
-        strings.tagsTitle = Config.tagsTitle
-        strings.tagsNone = Config.tagsNone
-        strings.tagsNeverScanned = Config.tagsNeverScanned
-        strings.peopleTitle = Config.peopleTitle
-        strings.peopleNone = Config.peopleNone
-        strings.peopleConfiguredInYAML = Config.peopleConfiguredInYaml
-        strings.zonesTitle = Config.zonesTitle
-        strings.zonesNone = Config.zonesNone
-        strings.zonesConfiguredInYAML = Config.zonesConfiguredInYaml
-        strings.zonesHome = Config.zonesHome
-        strings.usersTitle = Config.usersTitle
-        strings.usersOwner = Config.usersOwner
-        strings.usersSystem = Config.usersSystem
-        strings.usersLocal = Config.usersLocal
-        strings.usersNotActive = Config.usersNotActive
-        strings.integrationYAMLEntry = Config.integrationYamlEntry
-        strings.countDevices = { plural($0, Config.CountDevices.one, Config.CountDevices.other) }
-        strings.countServices = { plural($0, Config.CountServices.one, Config.CountServices.other) }
-        strings.countEntities = { plural($0, Config.CountEntities.one, Config.CountEntities.other) }
-        strings.devicesSearch = { plural($0, Config.DevicesSearch.one, Config.DevicesSearch.other) }
-        strings.entitiesDisabled = { plural($0, Config.EntitiesDisabled.one, Config.EntitiesDisabled.other) }
-        strings.entitiesSearch = { plural($0, Config.EntitiesSearch.one, Config.EntitiesSearch.other) }
-        strings.countEntries = { plural($0, Config.CountEntries.one, Config.CountEntries.other) }
-        strings.automationsSearch = { plural($0, Config.AutomationsSearch.one, Config.AutomationsSearch.other) }
-        strings.scenesSearch = { plural($0, Config.ScenesSearch.one, Config.ScenesSearch.other) }
-        strings.scriptsSearch = { plural($0, Config.ScriptsSearch.one, Config.ScriptsSearch.other) }
-        strings.helpersSearch = { plural($0, Config.HelpersSearch.one, Config.HelpersSearch.other) }
-        strings.groupBy = { Config.groupBy($0) }
-        strings.sortBy = { Config.sortBy($0) }
-        strings.devicePartOf = { Config.devicePartOf($0) }
-        strings.deviceManufacturer = { Config.deviceManufacturer($0) }
-        strings.deviceFirmware = { Config.deviceFirmware($0) }
-        strings.deviceVersion = { Config.deviceVersion($0) }
-        strings.deviceHardware = { Config.deviceHardware($0) }
-        strings.deviceSerialNumber = { Config.deviceSerialNumber($0) }
+        strings.tagsTitle = FrontendStrings.uiPanelConfigDashboardTagsMain
+        strings.tagsNone = FrontendStrings.uiPanelConfigTagNoTags
+        strings.tagsNeverScanned = FrontendStrings.uiPanelConfigTagNeverScanned
+        strings.peopleTitle = FrontendStrings.uiPanelConfigDashboardPeopleMain
+        strings.peopleNone = FrontendStrings.uiPanelConfigPersonNoPersonsCreatedYet
+        strings.peopleConfiguredInYAML = FrontendStrings.uiPanelConfigPersonNoteAboutPersonsConfiguredInYaml
+        strings.zonesTitle = FrontendStrings.uiPanelConfigZoneCaption
+        strings.zonesNone = FrontendStrings.uiPanelConfigZoneNoZonesCreatedYet
+        strings.zonesConfiguredInYAML = FrontendStrings.uiPanelConfigZoneConfiguredInYaml
+        strings.zonesHome = FrontendStrings.uiPanelConfigZoneCoreLocationDialog
+        strings.usersTitle = FrontendStrings.uiPanelConfigUsersCaption
+        strings.usersOwner = FrontendStrings.uiPanelConfigUsersEditorOwner
+        strings.usersSystem = FrontendStrings.uiPanelConfigUsersIsSystem
+        strings.usersLocal = FrontendStrings.uiPanelConfigUsersIsLocal
+        strings.usersNotActive = FrontendStrings.uiPanelConfigUsersIsNotActive
+        strings.integrationYAMLEntry = FrontendStrings.uiPanelConfigIntegrationsIntegrationPageYamlEntry
+        strings.countDevices = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigEntryDevices,
+            ["count": $0]
+        ) }
+        strings.countServices = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigEntryServices,
+            ["count": $0]
+        ) }
+        strings.countEntities = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMatterPanelEntityCount,
+            ["count": $0]
+        ) }
+        strings.devicesSearch = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigDevicesPickerSearch,
+            ["number": $0]
+        ) }
+        strings.entitiesDisabled = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigDevicesEntitiesDisabledEntities,
+            ["count": $0]
+        ) }
+        strings.entitiesSearch = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigEntitiesPickerSearch,
+            ["number": $0]
+        ) }
+        strings.countEntries = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigEntryEntries,
+            ["count": $0]
+        ) }
+        strings.automationsSearch = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAutomationPickerSearch,
+            ["number": $0]
+        ) }
+        strings
+            .scenesSearch = { FrontendStrings.format(FrontendStrings.uiPanelConfigScenePickerSearch, ["number": $0]) }
+        strings
+            .scriptsSearch = { FrontendStrings.format(FrontendStrings.uiPanelConfigScriptPickerSearch, ["number": $0]) }
+        strings.helpersSearch = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigHelpersPickerSearch,
+            ["number": $0]
+        ) }
+        strings.groupBy = { FrontendStrings.format(
+            FrontendStrings.uiComponentsSubpageDataTableGroupBy,
+            ["groupColumn": $0]
+        ) }
+        strings
+            .sortBy = { FrontendStrings.format(FrontendStrings.uiComponentsSubpageDataTableSortBy, ["sortColumn": $0]) }
+        strings.devicePartOf = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigDevicesDataTablePartOfDevice,
+            ["name": $0]
+        ) }
+        strings.deviceManufacturer = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigEntryManuf,
+            ["manufacturer": $0]
+        ) }
+        strings.deviceFirmware = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigEntryFirmware,
+            ["version": $0]
+        ) }
+        strings.deviceVersion = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigEntryVersion,
+            ["version": $0]
+        ) }
+        strings.deviceHardware = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigEntryHardware,
+            ["version": $0]
+        ) }
+        strings.deviceSerialNumber = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigEntrySerialNumber,
+            ["serial_number": $0]
+        ) }
         strings.tagsLastScanned = { Config.tagsLastScanned($0) }
         strings.entryState = { state in
             switch state {
-            case .loaded: Config.EntryState.loaded
-            case .setupError: Config.EntryState.setupError
-            case .migrationError: Config.EntryState.migrationError
-            case .setupRetry: Config.EntryState.setupRetry
-            case .notLoaded: Config.EntryState.notLoaded
-            case .failedUnload: Config.EntryState.failedUnload
-            case .setupInProgress: Config.EntryState.setupInProgress
-            case .unloadInProgress: Config.EntryState.unloadInProgress
-            case .unknown: Config.EntryState.unknown
+            case .loaded: FrontendStrings.uiPanelConfigIntegrationsConfigEntryStateLoaded
+            case .setupError: FrontendStrings.uiPanelConfigIntegrationsConfigEntryStateSetupError
+            case .migrationError: FrontendStrings.uiPanelConfigIntegrationsConfigEntryStateMigrationError
+            case .setupRetry: FrontendStrings.uiPanelConfigIntegrationsConfigEntryStateSetupRetry
+            case .notLoaded: FrontendStrings.uiPanelConfigIntegrationsConfigEntryStateNotLoaded
+            case .failedUnload: FrontendStrings.uiPanelConfigIntegrationsConfigEntryStateFailedUnload
+            case .setupInProgress: FrontendStrings.uiPanelConfigIntegrationsConfigEntryStateSetupInProgress
+            case .unloadInProgress: FrontendStrings.uiPanelConfigIntegrationsConfigEntryStateUnloadInProgress
+            case .unknown: FrontendStrings.uiPanelConfigAppsDashboardCapabilityStateUnknown
             }
         }
         strings.helperType = { domain in
             switch domain {
-            case .inputText: Config.HelperType.inputText
-            case .inputNumber: Config.HelperType.inputNumber
-            case .inputSelect: Config.HelperType.inputSelect
-            case .inputBoolean: Config.HelperType.inputBoolean
-            case .inputButton: Config.HelperType.inputButton
-            case .inputDatetime: Config.HelperType.inputDatetime
-            case .counter: Config.HelperType.counter
-            case .timer: Config.HelperType.timer
-            case .schedule: Config.HelperType.schedule
+            case .inputText: FrontendStrings.uiPanelConfigHelpersTypesInputText
+            case .inputNumber: FrontendStrings.uiPanelConfigHelpersTypesInputNumber
+            case .inputSelect: FrontendStrings.uiPanelConfigHelpersTypesInputSelect
+            case .inputBoolean: FrontendStrings.uiPanelConfigHelpersTypesInputBoolean
+            case .inputButton: FrontendStrings.uiPanelConfigHelpersTypesInputButton
+            case .inputDatetime: FrontendStrings.uiPanelConfigHelpersTypesInputDatetime
+            case .counter: FrontendStrings.uiPanelConfigHelpersTypesCounter
+            case .timer: FrontendStrings.uiPanelConfigHelpersTypesTimer
+            case .schedule: FrontendStrings.uiPanelConfigHelpersTypesSchedule
             }
         }
         strings.userGroup = { group in
             switch group {
-            case .admin: Config.UserGroup.admin
-            case .users: Config.UserGroup.users
-            case .readOnly: Config.UserGroup.readOnly
-            case .unknown: Config.UserGroup.unknown
+            case .admin: FrontendStrings.groupsSystemAdmin
+            case .users: FrontendStrings.uiPanelConfigUsersCaption
+            case .readOnly: FrontendStrings.groupsSystemReadOnly
+            case .unknown: FrontendStrings.stateDefaultUnknown
             }
         }
         strings.deviceDisabledBy = { isService, cause in
             let by = switch cause {
-            case .user: Config.DeviceDisabledBy.Cause.user
-            case .integration: Config.DeviceDisabledBy.Cause.integration
-            case .configEntry: Config.DeviceDisabledBy.Cause.configEntry
-            case .device: Config.DeviceDisabledBy.Cause.device
-            case .hass, .unknown: Config.DeviceDisabledBy.Cause.hass
+            case .user: FrontendStrings.uiPanelConfigDevicesDisabledByUser
+            case .integration: FrontendStrings.uiPanelConfigDevicesDisabledByIntegration
+            case .configEntry: FrontendStrings.uiPanelConfigDevicesDisabledByConfigEntry
+            case .device: FrontendStrings.uiPanelConfigDevicesDisabledByDevice
+            case .hass, .unknown: FrontendStrings.uiPanelConfigAutomationEditorTriggersTypeHomeassistantLabel
             }
             return isService ? Config.DeviceDisabledBy.service(by) : L10n.NativeHome.Config
                 .DeviceDisabledBy.device(by)
         }
         strings.entriesAttention = attention(_:count:state:)
-        strings.automationsEmptyTitle = Config.automationsEmptyTitle
-        strings.automationsEmptyText = Config.automationsEmptyText
-        strings.automationsEmptyExample = { Config.automationsEmptyExample($0) }
-        strings.scenesEmptyTitle = Config.scenesEmptyTitle
-        strings.scenesEmptyText = Config.scenesEmptyText
-        strings.scriptsEmptyTitle = Config.scriptsEmptyTitle
-        strings.scriptsEmptyText = Config.scriptsEmptyText
-        strings.learnMore = Config.learnMore
+        strings.automationsEmptyTitle = FrontendStrings.uiPanelConfigAutomationPickerEmptyHeader
+        strings.automationsEmptyText = FrontendStrings.uiPanelConfigAutomationPickerEmptyText1
+        strings.automationsEmptyExample = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAutomationPickerEmptyText2,
+            ["user": $0]
+        ) }
+        strings.scenesEmptyTitle = FrontendStrings.uiPanelConfigScenePickerEmptyHeader
+        strings.scenesEmptyText = FrontendStrings.uiPanelConfigScenePickerEmptyText
+        strings.scriptsEmptyTitle = FrontendStrings.uiPanelConfigScriptPickerEmptyHeader
+        strings.scriptsEmptyText = FrontendStrings.uiPanelConfigScriptPickerEmptyText
+        strings.learnMore = FrontendStrings.uiPanelConfigCommonLearnMore
         return strings
     }
 

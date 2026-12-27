@@ -11,8 +11,35 @@ env:
 permissions:
   contents: read
 
+# One at a time with the workflows that delete keys.
+concurrency:
+  group: lokalise-strings
+  cancel-in-progress: false
+
 jobs:
+  # Keys that are deleted from Lokalise but still in the app would be uploaded again, and come back
+  # without their translations.
+  check_cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      open: ${{ steps.cleanup.outputs.open }}
+    steps:
+      - id: cleanup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OPEN=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --head create-pull-request/delete_lokalise_keys \
+            --json number --jq length)
+          echo "open=$OPEN" >> "$GITHUB_OUTPUT"
+          if [ "$OPEN" != "0" ]; then
+            echo "::warning::Merge the open PR that deletes unused strings first, then run this again."
+          fi
+
   update_strings:
+    needs: check_cleanup
+    if: ${{ needs.check_cleanup.outputs.open == '0' }}
     runs-on: xcode-27
     permissions:
       contents: write

@@ -11,205 +11,292 @@ extension DashboardAppsStrings {
     @MainActor
     private static func translated() -> DashboardAppsStrings {
         let strings = DashboardAppsStrings()
-        strings.settingsDescription = Words.settingsDescription
-        strings.update = Words.update
-        strings.menu = Words.menu
-        strings.save = Words.save
-        strings.reset = Words.reset
-        strings.supervisorLogs = Words.supervisorLogs
-        strings.learnMore = Words.learnMore
+        strings.settingsDescription = FrontendStrings.uiPanelConfigDashboardAppsSecondary
+        strings.update = FrontendStrings.uiCommonUpdate
+        strings.menu = FrontendStrings.uiCommonMenu
+        strings.save = FrontendStrings.uiCommonSave
+        strings.reset = FrontendStrings.uiCommonReset
+        strings.supervisorLogs = FrontendStrings.uiPanelConfigLogsSupervisorLogs
+        strings.learnMore = FrontendStrings.uiPanelConfigCommonLearnMore
         strings.failedToLoad = Words.failedToLoad
-        strings.caption = Words.caption
-        strings.description = Words.description
-        strings.errorLoading = Words.errorLoading
-        strings.infoWhatIsAnApp = Words.infoWhatIsAnApp
-        strings.infoWhatIsAnAppDescription = Words.infoWhatIsAnAppDescription
-        strings.infoWhyNotAvailable = Words.infoWhyNotAvailable
-        strings.infoInstallationHint = Words.infoInstallationHint
-        strings.infoLearnMore = Words.infoLearnMore
-        strings.infoDismiss = Words.infoDismiss
-        strings.stateUpdateAvailable = Words.stateUpdateAvailable
-        strings.stateUpdating = Words.stateUpdating
-        strings.stateInstalling = Words.stateInstalling
-        strings.stateUninstalling = Words.stateUninstalling
-        strings.stateInstalled = Words.stateInstalled
-        strings.stateNotInstalled = Words.stateNotInstalled
-        strings.stateNotAvailable = Words.stateNotAvailable
-        strings.installedSearch = { $0 == 1 ? Words.InstalledSearch.one($0) : Words.InstalledSearch.other($0) }
-        strings.installedEmptyHeader = Words.installedEmptyHeader
-        strings.installedEmptyText = Words.installedEmptyText
-        strings.installedNoResults = Words.installedNoResults
-        strings.installedAddApp = Words.installedAddApp
-        strings.installedAppStopped = Words.installedAppStopped
-        strings.installedAppUpdateAvailable = Words.installedAppUpdateAvailable
-        strings.installedAppRunning = Words.installedAppRunning
-        strings.storeTitle = Words.storeTitle
-        strings.storeCheckUpdates = Words.storeCheckUpdates
-        strings.storeCheckingUpdates = Words.storeCheckingUpdates
-        strings.storeUpdatesAvailable = { a0 in
-            a0 == 1
-                ? Words.StoreUpdatesAvailable.one(a0)
-                : Words.StoreUpdatesAvailable.other(a0)
-        }
-        strings.storeNoUpdates = Words.storeNoUpdates
-        strings.storeRepositories = Words.storeRepositories
-        strings.storeRegistries = Words.storeRegistries
-        strings.storeNoResultsFound = { Words.storeNoResultsFound($0) }
-        strings.repositoriesMaintainer = Words.repositoriesMaintainer
-        strings.repositoriesUrl = Words.repositoriesUrl
-        strings.repositoriesConfirmRemove = { Words.repositoriesConfirmRemove($0) }
-        strings.repositoriesAddTitle = Words.repositoriesAddTitle
-        strings.repositoriesAdd = Words.repositoriesAdd
-        strings.repositoriesRemove = Words.repositoriesRemove
-        strings.repositoriesUsed = Words.repositoriesUsed
-        strings.repositoriesNoRepositories = Words.repositoriesNoRepositories
-        strings.registriesAddTitle = Words.registriesAddTitle
-        strings.registriesAdd = Words.registriesAdd
-        strings.registriesUsername = Words.registriesUsername
-        strings.registriesRemove = Words.registriesRemove
-        strings.registriesConfirmRemove = { Words.registriesConfirmRemove($0) }
-        strings.registriesNoRegistries = Words.registriesNoRegistries
-        strings.registriesFailedToAdd = Words.registriesFailedToAdd
-        strings.registriesFailedToRemove = Words.registriesFailedToRemove
-        strings.registriesRegistry = Words.registriesRegistry
-        strings.registriesPassword = Words.registriesPassword
-        strings.myAddRepositoryTitle = Words.myAddRepositoryTitle
-        strings.myAddRepositoryDescription = { Words.myAddRepositoryDescription($0) }
-        strings.myAddRepositoryStoreDescription = { Words.myAddRepositoryStoreDescription($0) }
-        strings.myErrorRepositoryNotFound = Words.myErrorRepositoryNotFound
-        strings.panelInfo = Words.panelInfo
-        strings.panelDocumentation = Words.panelDocumentation
-        strings.panelConfiguration = Words.panelConfiguration
-        strings.panelLog = Words.panelLog
-        strings.dashboardCpuUsage = Words.dashboardCpuUsage
-        strings.dashboardRamUsage = Words.dashboardRamUsage
-        strings.dashboardControls = Words.dashboardControls
-        strings.dashboardAppRunning = Words.dashboardAppRunning
-        strings.dashboardAppStopped = Words.dashboardAppStopped
-        strings.dashboardCurrentVersion = { Words.dashboardCurrentVersion($0) }
-        strings.dashboardChangelog = Words.dashboardChangelog
-        strings.dashboardHostname = Words.dashboardHostname
-        strings.dashboardVisitAppPage = { Words.dashboardVisitAppPage($0) }
-        strings.dashboardStart = Words.dashboardStart
-        strings.dashboardStop = Words.dashboardStop
-        strings.dashboardRestart = Words.dashboardRestart
-        strings.dashboardRebuild = Words.dashboardRebuild
-        strings.dashboardUninstall = Words.dashboardUninstall
-        strings.dashboardInstall = Words.dashboardInstall
-        strings.dashboardOpenWebUi = Words.dashboardOpenWebUi
-        strings.dashboardFailedToSave = { Words.dashboardFailedToSave($0) }
-        strings.dashboardFailedToReset = { Words.dashboardFailedToReset($0) }
-        strings.dashboardFailedToRestart = { Words.dashboardFailedToRestart($0) }
-        strings.dashboardUninstalling = Words.dashboardUninstalling
-        strings.dashboardProtectionModeTitle = Words.dashboardProtectionModeTitle
-        strings.dashboardProtectionModeContent = Words.dashboardProtectionModeContent
-        strings.dashboardProtectionModeEnable = Words.dashboardProtectionModeEnable
-        strings.dashboardSystemManagedTitle = Words.dashboardSystemManagedTitle
-        strings.dashboardSystemManagedDescription = Words.dashboardSystemManagedDescription
-        strings.dashboardSystemManagedTakeControl = Words.dashboardSystemManagedTakeControl
-        strings.dashboardSystemManagedBadge = Words.dashboardSystemManagedBadge
-        strings.dashboardOptionBootTitle = Words.dashboardOptionBootTitle
-        strings.dashboardOptionBootDescription = Words.dashboardOptionBootDescription
-        strings.dashboardOptionWatchdogTitle = Words.dashboardOptionWatchdogTitle
-        strings.dashboardOptionWatchdogDescription = Words.dashboardOptionWatchdogDescription
-        strings.dashboardOptionAutoUpdateTitle = Words.dashboardOptionAutoUpdateTitle
-        strings.dashboardOptionAutoUpdateDescription = Words.dashboardOptionAutoUpdateDescription
-        strings.dashboardOptionIngressPanelTitle = Words.dashboardOptionIngressPanelTitle
-        strings.dashboardOptionIngressPanelDescription = Words.dashboardOptionIngressPanelDescription
-        strings.dashboardOptionProtectedTitle = Words.dashboardOptionProtectedTitle
-        strings.dashboardOptionProtectedDescription = Words.dashboardOptionProtectedDescription
-        strings.dashboardCapabilityStagesExperimental = Words.dashboardCapabilityStagesExperimental
-        strings.dashboardCapabilityStagesDeprecated = Words.dashboardCapabilityStagesDeprecated
-        strings.dashboardCapabilityStateStarted = Words.dashboardCapabilityStateStarted
-        strings.dashboardCapabilityStateStopped = Words.dashboardCapabilityStateStopped
-        strings.dashboardCapabilityStateError = Words.dashboardCapabilityStateError
-        strings.dashboardCapabilityStateStartup = Words.dashboardCapabilityStateStartup
-        strings.dashboardCapabilityStateUnknown = Words.dashboardCapabilityStateUnknown
-        strings.dashboardCapabilityLabelRating = Words.dashboardCapabilityLabelRating
-        strings.dashboardCapabilityLabelHost = Words.dashboardCapabilityLabelHost
-        strings.dashboardCapabilityLabelHardware = Words.dashboardCapabilityLabelHardware
-        strings.dashboardCapabilityLabelCore = Words.dashboardCapabilityLabelCore
-        strings.dashboardCapabilityLabelDocker = Words.dashboardCapabilityLabelDocker
-        strings.dashboardCapabilityLabelHostPid = Words.dashboardCapabilityLabelHostPid
-        strings.dashboardCapabilityLabelApparmor = Words.dashboardCapabilityLabelApparmor
-        strings.dashboardCapabilityLabelAuth = Words.dashboardCapabilityLabelAuth
-        strings.dashboardCapabilityLabelIngress = Words.dashboardCapabilityLabelIngress
-        strings.dashboardCapabilityLabelSigned = Words.dashboardCapabilityLabelSigned
-        strings.dashboardCapabilityRoleManager = Words.dashboardCapabilityRoleManager
-        strings.dashboardCapabilityRoleDefault = Words.dashboardCapabilityRoleDefault
-        strings.dashboardCapabilityRoleHomeassistant = Words.dashboardCapabilityRoleHomeassistant
-        strings.dashboardCapabilityRoleBackup = Words.dashboardCapabilityRoleBackup
-        strings.dashboardCapabilityRoleAdmin = Words.dashboardCapabilityRoleAdmin
-        strings.dashboardCapabilityStageTitle = Words.dashboardCapabilityStageTitle
-        strings.dashboardCapabilityStageDescription = Words.dashboardCapabilityStageDescription
-        strings.dashboardCapabilityRatingTitle = Words.dashboardCapabilityRatingTitle
-        strings.dashboardCapabilityRatingDescription = { Words.dashboardCapabilityRatingDescription($0) }
-        strings.dashboardCapabilityHostNetworkTitle = Words.dashboardCapabilityHostNetworkTitle
-        strings.dashboardCapabilityHostNetworkDescription = Words.dashboardCapabilityHostNetworkDescription
-        strings.dashboardCapabilityFullAccessTitle = Words.dashboardCapabilityFullAccessTitle
-        strings.dashboardCapabilityFullAccessDescription = Words.dashboardCapabilityFullAccessDescription
-        strings.dashboardCapabilityHomeassistantApiTitle = Words.dashboardCapabilityHomeassistantApiTitle
-        strings.dashboardCapabilityHomeassistantApiDescription = Words.dashboardCapabilityHomeassistantApiDescription
-        strings.dashboardCapabilityHassioApiTitle = Words.dashboardCapabilityHassioApiTitle
-        strings.dashboardCapabilityHassioApiDescription = Words.dashboardCapabilityHassioApiDescription
-        strings.dashboardCapabilityDockerApiTitle = Words.dashboardCapabilityDockerApiTitle
-        strings.dashboardCapabilityDockerApiDescription = Words.dashboardCapabilityDockerApiDescription
-        strings.dashboardCapabilityHostPidTitle = Words.dashboardCapabilityHostPidTitle
-        strings.dashboardCapabilityHostPidDescription = Words.dashboardCapabilityHostPidDescription
-        strings.dashboardCapabilityApparmorTitle = Words.dashboardCapabilityApparmorTitle
-        strings.dashboardCapabilityApparmorDescription = Words.dashboardCapabilityApparmorDescription
-        strings.dashboardCapabilityAuthApiTitle = Words.dashboardCapabilityAuthApiTitle
-        strings.dashboardCapabilityAuthApiDescription = Words.dashboardCapabilityAuthApiDescription
-        strings.dashboardCapabilityIngressTitle = Words.dashboardCapabilityIngressTitle
-        strings.dashboardCapabilityIngressDescription = Words.dashboardCapabilityIngressDescription
-        strings.dashboardCapabilitySignedTitle = Words.dashboardCapabilitySignedTitle
-        strings.dashboardCapabilitySignedDescription = Words.dashboardCapabilitySignedDescription
-        strings.dashboardActionErrorInstall = Words.dashboardActionErrorInstall
-        strings.dashboardActionErrorStart = Words.dashboardActionErrorStart
-        strings.dashboardActionErrorStop = Words.dashboardActionErrorStop
-        strings.dashboardActionErrorRestart = Words.dashboardActionErrorRestart
-        strings.dashboardActionErrorRebuild = Words.dashboardActionErrorRebuild
-        strings.dashboardActionErrorUninstall = Words.dashboardActionErrorUninstall
-        strings.dashboardActionErrorGetChangelog = Words.dashboardActionErrorGetChangelog
-        strings.dashboardActionErrorStartInvalidConfig = Words.dashboardActionErrorStartInvalidConfig
-        strings.dashboardActionErrorGoToConfig = Words.dashboardActionErrorGoToConfig
-        strings.dashboardActionErrorValidateConfig = Words.dashboardActionErrorValidateConfig
-        strings.dashboardActionErrorViewSupervisorLogs = Words.dashboardActionErrorViewSupervisorLogs
-        strings.dashboardUninstallDialogTitle = Words.dashboardUninstallDialogTitle
-        strings.dashboardUninstallDialogText = { Words.dashboardUninstallDialogText($0) }
-        strings.dashboardUninstallDialogRemoveConfig = Words.dashboardUninstallDialogRemoveConfig
-        strings.dashboardUninstallDialogUninstall = Words.dashboardUninstallDialogUninstall
-        strings.dashboardRestartDialogTitle = { Words.dashboardRestartDialogTitle($0) }
-        strings.dashboardRestartDialogText = Words.dashboardRestartDialogText
-        strings.dashboardRestartDialogRestart = Words.dashboardRestartDialogRestart
-        strings.dashboardUpdateAvailableUpdateName = { Words.dashboardUpdateAvailableUpdateName($0) }
-        strings.dashboardUpdateAvailableNoUpdate = { Words.dashboardUpdateAvailableNoUpdate($0) }
-        strings.dashboardUpdateAvailableDescription = { Words.dashboardUpdateAvailableDescription($0, $1, $2) }
-        strings.dashboardUpdateAvailableUpdating = { Words.dashboardUpdateAvailableUpdating($0, $1) }
-        strings.dashboardUpdateAvailableCreateBackupApp = Words.dashboardUpdateAvailableCreateBackupApp
+        strings.caption = FrontendStrings.uiPanelConfigAppsCaption
+        strings.description = FrontendStrings.uiPanelConfigAppsDescription
+        strings.errorLoading = FrontendStrings.uiPanelConfigAppsErrorLoading
+        strings.infoWhatIsAnApp = FrontendStrings.uiPanelConfigAppsInfoWhatIsAnApp
+        strings.infoWhatIsAnAppDescription = FrontendStrings.uiPanelConfigAppsInfoWhatIsAnAppDescription
+        strings.infoWhyNotAvailable = FrontendStrings.uiPanelConfigAppsInfoWhyNotAvailable
+        strings.infoInstallationHint = FrontendStrings.uiPanelConfigAppsInfoInstallationHint
+        strings.infoLearnMore = FrontendStrings.uiPanelConfigAppsInfoLearnMore
+        strings.infoDismiss = FrontendStrings.uiPanelConfigAppsInfoDismiss
+        strings.stateUpdateAvailable = FrontendStrings.uiPanelConfigAppsStateUpdateAvailable
+        strings.stateUpdating = FrontendStrings.uiPanelConfigAppsStateUpdating
+        strings.stateInstalling = FrontendStrings.uiPanelConfigAppsStateInstalling
+        strings.stateUninstalling = FrontendStrings.uiPanelConfigAppsStateUninstalling
+        strings.stateInstalled = FrontendStrings.uiPanelConfigAppsStateInstalled
+        strings.stateNotInstalled = FrontendStrings.uiPanelConfigAppsStateNotInstalled
+        strings.stateNotAvailable = FrontendStrings.uiPanelConfigAppsStateNotAvailable
+        strings.installedSearch = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsInstalledSearch,
+            ["number": $0]
+        ) }
+        strings.installedEmptyHeader = FrontendStrings.uiPanelConfigAppsInstalledEmptyHeader
+        strings.installedEmptyText = FrontendStrings.uiPanelConfigAppsInstalledEmptyText
+        strings.installedNoResults = FrontendStrings.uiPanelConfigAppsInstalledNoResults
+        strings.installedAddApp = FrontendStrings.uiPanelConfigAppsInstalledAddApp
+        strings.installedAppStopped = FrontendStrings.uiPanelConfigAppsInstalledAppStopped
+        strings.installedAppUpdateAvailable = FrontendStrings.uiPanelConfigAppsInstalledAppUpdateAvailable
+        strings.installedAppRunning = FrontendStrings.uiPanelConfigAppsInstalledAppRunning
+        strings.storeTitle = FrontendStrings.uiPanelConfigAppsStoreTitle
+        strings.storeCheckUpdates = FrontendStrings.uiPanelConfigAppsStoreCheckUpdates
+        strings.storeCheckingUpdates = FrontendStrings.uiPanelConfigAppsStoreCheckingUpdates
+        strings.storeUpdatesAvailable = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsStoreUpdatesAvailable,
+            ["count": $0]
+        ) }
+        strings.storeNoUpdates = FrontendStrings.uiPanelConfigAppsStoreNoUpdates
+        strings.storeRepositories = FrontendStrings.uiPanelConfigAppsStoreRepositories
+        strings.storeRegistries = FrontendStrings.uiPanelConfigAppsStoreRegistries
+        strings.storeNoResultsFound = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsStoreNoResultsFound,
+            ["repository": $0]
+        ) }
+        strings.repositoriesMaintainer = FrontendStrings.uiPanelConfigAppsRepositoriesMaintainer
+        strings.repositoriesUrl = FrontendStrings.uiPanelConfigAppsRepositoriesUrl
+        strings.repositoriesConfirmRemove = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsRepositoriesConfirmRemove,
+            ["name": $0]
+        ) }
+        strings.repositoriesAddTitle = FrontendStrings.uiPanelConfigAppsRepositoriesAddTitle
+        strings.repositoriesAdd = FrontendStrings.uiPanelConfigAppsRepositoriesAdd
+        strings.repositoriesRemove = FrontendStrings.uiPanelConfigAppsRepositoriesRemove
+        strings.repositoriesUsed = FrontendStrings.uiPanelConfigAppsRepositoriesUsed
+        strings.repositoriesNoRepositories = FrontendStrings.uiPanelConfigAppsRepositoriesNoRepositories
+        strings.registriesAddTitle = FrontendStrings.uiPanelConfigAppsRegistriesAddTitle
+        strings.registriesAdd = FrontendStrings.uiPanelConfigAppsRegistriesAdd
+        strings.registriesUsername = FrontendStrings.uiPanelConfigAppsRegistriesUsername
+        strings.registriesRemove = FrontendStrings.uiPanelConfigAppsRegistriesRemove
+        strings.registriesConfirmRemove = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsRegistriesConfirmRemove,
+            ["name": $0]
+        ) }
+        strings.registriesNoRegistries = FrontendStrings.uiPanelConfigAppsRegistriesNoRegistries
+        strings.registriesFailedToAdd = FrontendStrings.uiPanelConfigAppsRegistriesFailedToAdd
+        strings.registriesFailedToRemove = FrontendStrings.uiPanelConfigAppsRegistriesFailedToRemove
+        strings.registriesRegistry = FrontendStrings.uiPanelConfigAppsRegistriesRegistry
+        strings.registriesPassword = FrontendStrings.uiPanelConfigAppsRegistriesPassword
+        strings.myAddRepositoryTitle = FrontendStrings.uiPanelConfigAppsMyAddRepositoryTitle
+        strings.myAddRepositoryDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsMyAddRepositoryDescription,
+            ["repository": $0]
+        ) }
+        strings.myAddRepositoryStoreDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsMyAddRepositoryStoreDescription,
+            ["repository": $0]
+        ) }
+        strings.myErrorRepositoryNotFound = FrontendStrings.uiPanelConfigAppsMyErrorRepositoryNotFound
+        strings.panelInfo = FrontendStrings.uiPanelConfigAppsPanelInfo
+        strings.panelDocumentation = FrontendStrings.uiPanelConfigAppsPanelDocumentation
+        strings.panelConfiguration = FrontendStrings.uiPanelConfigAppsPanelConfiguration
+        strings.panelLog = FrontendStrings.uiPanelConfigAppsPanelLog
+        strings.dashboardCpuUsage = FrontendStrings.uiPanelConfigAppsDashboardCpuUsage
+        strings.dashboardRamUsage = FrontendStrings.uiPanelConfigAppsDashboardRamUsage
+        strings.dashboardControls = FrontendStrings.uiPanelConfigAppsDashboardControls
+        strings.dashboardAppRunning = FrontendStrings.uiPanelConfigAppsDashboardAppRunning
+        strings.dashboardAppStopped = FrontendStrings.uiPanelConfigAppsDashboardAppStopped
+        strings.dashboardCurrentVersion = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDashboardCurrentVersion,
+            ["version": $0]
+        ) }
+        strings.dashboardChangelog = FrontendStrings.uiPanelConfigAppsDashboardChangelog
+        strings.dashboardHostname = FrontendStrings.uiPanelConfigAppsDashboardHostname
+        strings.dashboardVisitAppPage = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDashboardVisitAppPage,
+            ["name": $0]
+        ) }
+        strings.dashboardStart = FrontendStrings.uiPanelConfigAppsDashboardStart
+        strings.dashboardStop = FrontendStrings.uiPanelConfigAppsDashboardStop
+        strings.dashboardRestart = FrontendStrings.uiPanelConfigAppsDashboardRestart
+        strings.dashboardRebuild = FrontendStrings.uiPanelConfigAppsDashboardRebuild
+        strings.dashboardUninstall = FrontendStrings.uiPanelConfigAppsDashboardUninstall
+        strings.dashboardInstall = FrontendStrings.uiPanelConfigAppsDashboardInstall
+        strings.dashboardOpenWebUi = FrontendStrings.uiPanelConfigAppsDashboardOpenWebUi
+        strings.dashboardFailedToSave = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDashboardFailedToSave,
+            ["error": $0]
+        ) }
+        strings.dashboardFailedToReset = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDashboardFailedToReset,
+            ["error": $0]
+        ) }
+        strings.dashboardFailedToRestart = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDashboardFailedToRestart,
+            ["name": $0]
+        ) }
+        strings.dashboardUninstalling = FrontendStrings.uiPanelConfigAppsDashboardUninstalling
+        strings.dashboardProtectionModeTitle = FrontendStrings.uiPanelConfigAppsDashboardProtectionModeTitle
+        strings.dashboardProtectionModeContent = FrontendStrings.uiPanelConfigAppsDashboardProtectionModeContent
+        strings.dashboardProtectionModeEnable = FrontendStrings.uiPanelConfigAppsDashboardProtectionModeEnable
+        strings.dashboardSystemManagedTitle = FrontendStrings.uiPanelConfigAppsDashboardSystemManagedTitle
+        strings.dashboardSystemManagedDescription = FrontendStrings.uiPanelConfigAppsDashboardSystemManagedDescription
+        strings.dashboardSystemManagedTakeControl = FrontendStrings.uiPanelConfigAppsDashboardSystemManagedTakeControl
+        strings.dashboardSystemManagedBadge = FrontendStrings.uiPanelConfigAppsDashboardSystemManagedBadge
+        strings.dashboardOptionBootTitle = FrontendStrings.uiPanelConfigAppsDashboardOptionBootTitle
+        strings.dashboardOptionBootDescription = FrontendStrings.uiPanelConfigAppsDashboardOptionBootDescription
+        strings.dashboardOptionWatchdogTitle = FrontendStrings.uiPanelConfigAppsDashboardOptionWatchdogTitle
+        strings.dashboardOptionWatchdogDescription = FrontendStrings.uiPanelConfigAppsDashboardOptionWatchdogDescription
+        strings.dashboardOptionAutoUpdateTitle = FrontendStrings.uiPanelConfigAppsDashboardOptionAutoUpdateTitle
+        strings.dashboardOptionAutoUpdateDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardOptionAutoUpdateDescription
+        strings.dashboardOptionIngressPanelTitle = FrontendStrings.uiPanelConfigAppsDashboardOptionIngressPanelTitle
+        strings.dashboardOptionIngressPanelDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardOptionIngressPanelDescription
+        strings.dashboardOptionProtectedTitle = FrontendStrings.uiPanelConfigAppsDashboardOptionProtectedTitle
+        strings.dashboardOptionProtectedDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardOptionProtectedDescription
+        strings.dashboardCapabilityStagesExperimental = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityStagesExperimental
+        strings.dashboardCapabilityStagesDeprecated = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityStagesDeprecated
+        strings.dashboardCapabilityStateStarted = FrontendStrings.uiPanelConfigAppsDashboardCapabilityStateStarted
+        strings.dashboardCapabilityStateStopped = FrontendStrings.uiPanelConfigAppsDashboardCapabilityStateStopped
+        strings.dashboardCapabilityStateError = FrontendStrings.uiPanelConfigAppsDashboardCapabilityStateError
+        strings.dashboardCapabilityStateStartup = FrontendStrings.uiPanelConfigAppsDashboardCapabilityStateStartup
+        strings.dashboardCapabilityStateUnknown = FrontendStrings.uiPanelConfigAppsDashboardCapabilityStateUnknown
+        strings.dashboardCapabilityLabelRating = FrontendStrings.uiPanelConfigAppsDashboardCapabilityLabelRating
+        strings.dashboardCapabilityLabelHost = FrontendStrings.uiPanelConfigAppsDashboardCapabilityLabelHost
+        strings.dashboardCapabilityLabelHardware = FrontendStrings.uiPanelConfigAppsDashboardCapabilityLabelHardware
+        strings.dashboardCapabilityLabelCore = FrontendStrings.uiPanelConfigAppsDashboardCapabilityLabelCore
+        strings.dashboardCapabilityLabelDocker = FrontendStrings.uiPanelConfigAppsDashboardCapabilityLabelDocker
+        strings.dashboardCapabilityLabelHostPid = FrontendStrings.uiPanelConfigAppsDashboardCapabilityLabelHostPid
+        strings.dashboardCapabilityLabelApparmor = FrontendStrings.uiPanelConfigAppsDashboardCapabilityLabelApparmor
+        strings.dashboardCapabilityLabelAuth = FrontendStrings.uiPanelConfigAppsDashboardCapabilityLabelAuth
+        strings.dashboardCapabilityLabelIngress = FrontendStrings.uiPanelConfigAppsDashboardCapabilityLabelIngress
+        strings.dashboardCapabilityLabelSigned = FrontendStrings.uiPanelConfigAppsDashboardCapabilityLabelSigned
+        strings.dashboardCapabilityRoleManager = FrontendStrings.uiPanelConfigAppsDashboardCapabilityRoleManager
+        strings.dashboardCapabilityRoleDefault = FrontendStrings.uiPanelConfigAppsDashboardCapabilityRoleDefault
+        strings.dashboardCapabilityRoleHomeassistant = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityRoleHomeassistant
+        strings.dashboardCapabilityRoleBackup = FrontendStrings.uiPanelConfigAppsDashboardCapabilityRoleBackup
+        strings.dashboardCapabilityRoleAdmin = FrontendStrings.uiPanelConfigAppsDashboardCapabilityRoleAdmin
+        strings.dashboardCapabilityStageTitle = FrontendStrings.uiPanelConfigAppsDashboardCapabilityStageTitle
+        strings.dashboardCapabilityStageDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityStageDescription
+        strings.dashboardCapabilityRatingTitle = FrontendStrings.uiPanelConfigAppsDashboardCapabilityRatingTitle
+        strings.dashboardCapabilityRatingDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDashboardCapabilityRatingDescription,
+            ["max": $0]
+        ) }
+        strings.dashboardCapabilityHostNetworkTitle = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityHostNetworkTitle
+        strings.dashboardCapabilityHostNetworkDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityHostNetworkDescription
+        strings.dashboardCapabilityFullAccessTitle = FrontendStrings.uiPanelConfigAppsDashboardCapabilityFullAccessTitle
+        strings.dashboardCapabilityFullAccessDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityFullAccessDescription
+        strings.dashboardCapabilityHomeassistantApiTitle = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityHomeassistantApiTitle
+        strings.dashboardCapabilityHomeassistantApiDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityHomeassistantApiDescription
+        strings.dashboardCapabilityHassioApiTitle = FrontendStrings.uiPanelConfigAppsDashboardCapabilityHassioApiTitle
+        strings.dashboardCapabilityHassioApiDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityHassioApiDescription
+        strings.dashboardCapabilityDockerApiTitle = FrontendStrings.uiPanelConfigAppsDashboardCapabilityDockerApiTitle
+        strings.dashboardCapabilityDockerApiDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityDockerApiDescription
+        strings.dashboardCapabilityHostPidTitle = FrontendStrings.uiPanelConfigAppsDashboardCapabilityHostPidTitle
+        strings.dashboardCapabilityHostPidDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityHostPidDescription
+        strings.dashboardCapabilityApparmorTitle = FrontendStrings.uiPanelConfigAppsDashboardCapabilityApparmorTitle
+        strings.dashboardCapabilityApparmorDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityApparmorDescription
+        strings.dashboardCapabilityAuthApiTitle = FrontendStrings.uiPanelConfigAppsDashboardCapabilityAuthApiTitle
+        strings.dashboardCapabilityAuthApiDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityAuthApiDescription
+        strings.dashboardCapabilityIngressTitle = FrontendStrings.uiPanelConfigAppsDashboardCapabilityIngressTitle
+        strings.dashboardCapabilityIngressDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilityIngressDescription
+        strings.dashboardCapabilitySignedTitle = FrontendStrings.uiPanelConfigAppsDashboardCapabilitySignedTitle
+        strings.dashboardCapabilitySignedDescription = FrontendStrings
+            .uiPanelConfigAppsDashboardCapabilitySignedDescription
+        strings.dashboardActionErrorInstall = FrontendStrings.uiPanelConfigAppsDashboardActionErrorInstall
+        strings.dashboardActionErrorStart = FrontendStrings.uiPanelConfigAppsDashboardActionErrorStart
+        strings.dashboardActionErrorStop = FrontendStrings.uiPanelConfigAppsDashboardActionErrorStop
+        strings.dashboardActionErrorRestart = FrontendStrings.uiPanelConfigAppsDashboardActionErrorRestart
+        strings.dashboardActionErrorRebuild = FrontendStrings.uiPanelConfigAppsDashboardActionErrorRebuild
+        strings.dashboardActionErrorUninstall = FrontendStrings.uiPanelConfigAppsDashboardActionErrorUninstall
+        strings.dashboardActionErrorGetChangelog = FrontendStrings.uiPanelConfigAppsDashboardActionErrorGetChangelog
+        strings.dashboardActionErrorStartInvalidConfig = FrontendStrings
+            .uiPanelConfigAppsDashboardActionErrorStartInvalidConfig
+        strings.dashboardActionErrorGoToConfig = FrontendStrings.uiPanelConfigAppsDashboardActionErrorGoToConfig
+        strings.dashboardActionErrorValidateConfig = FrontendStrings.uiPanelConfigAppsDashboardActionErrorValidateConfig
+        strings.dashboardActionErrorViewSupervisorLogs = FrontendStrings
+            .uiPanelConfigAppsDashboardActionErrorViewSupervisorLogs
+        strings.dashboardUninstallDialogTitle = FrontendStrings.uiPanelConfigAppsDashboardUninstallDialogTitle
+        strings.dashboardUninstallDialogText = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDashboardUninstallDialogText,
+            ["name": $0]
+        ) }
+        strings.dashboardUninstallDialogRemoveConfig = FrontendStrings
+            .uiPanelConfigAppsDashboardUninstallDialogRemoveConfig
+        strings.dashboardUninstallDialogUninstall = FrontendStrings.uiPanelConfigAppsDashboardUninstallDialogUninstall
+        strings.dashboardRestartDialogTitle = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDashboardRestartDialogTitle,
+            ["name": $0]
+        ) }
+        strings.dashboardRestartDialogText = FrontendStrings.uiPanelConfigAppsDashboardRestartDialogText
+        strings.dashboardRestartDialogRestart = FrontendStrings.uiPanelConfigAppsDashboardRestartDialogRestart
+        strings.dashboardUpdateAvailableUpdateName = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDashboardUpdateAvailableUpdateName,
+            ["name": $0]
+        ) }
+        strings.dashboardUpdateAvailableNoUpdate = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDashboardUpdateAvailableNoUpdate,
+            ["name": $0]
+        ) }
+        strings.dashboardUpdateAvailableDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDashboardUpdateAvailableDescription,
+            ["name": $0, "newest_version": $1, "version": $2]
+        ) }
+        strings.dashboardUpdateAvailableUpdating = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDashboardUpdateAvailableUpdating,
+            ["name": $0, "version": $1]
+        ) }
+        strings.dashboardUpdateAvailableCreateBackupApp = FrontendStrings
+            .uiPanelConfigAppsDashboardUpdateAvailableCreateBackupApp
         strings.dashboardUpdateAvailableCreateBackupAppDescription =
-            { Words.dashboardUpdateAvailableCreateBackupAppDescription($0) }
-        strings.dashboardUpdateAvailableCreateBackupGeneric = Words.dashboardUpdateAvailableCreateBackupGeneric
-        strings.configurationNoConfiguration = Words.configurationNoConfiguration
-        strings.configurationResetDefaults = Words.configurationResetDefaults
-        strings.configurationOptionsHeader = Words.configurationOptionsHeader
-        strings.configurationOptionsEditInUi = Words.configurationOptionsEditInUi
-        strings.configurationOptionsEditInYaml = Words.configurationOptionsEditInYaml
-        strings.configurationOptionsInvalidYaml = Words.configurationOptionsInvalidYaml
-        strings.configurationOptionsShowUnusedOptional = Words.configurationOptionsShowUnusedOptional
-        strings.configurationNetworkHeader = Words.configurationNetworkHeader
-        strings.configurationNetworkIntroduction = Words.configurationNetworkIntroduction
-        strings.configurationNetworkShowDisabled = Words.configurationNetworkShowDisabled
-        strings.configurationNetworkResetDefaults = Words.configurationNetworkResetDefaults
-        strings.configurationAudioHeader = Words.configurationAudioHeader
-        strings.configurationAudioInput = Words.configurationAudioInput
-        strings.configurationAudioOutput = Words.configurationAudioOutput
-        strings.configurationAudioDefault = Words.configurationAudioDefault
-        strings.configurationAudioFailedToLoadHardware = Words.configurationAudioFailedToLoadHardware
-        strings.configurationAudioFailedToSave = Words.configurationAudioFailedToSave
-        strings.configurationConfirmResetOptionsTitle = Words.configurationConfirmResetOptionsTitle
-        strings.configurationConfirmResetOptionsText = Words.configurationConfirmResetOptionsText
-        strings.documentationGetDocumentation = { Words.documentationGetDocumentation($0) }
+            { FrontendStrings.format(
+                FrontendStrings.uiPanelConfigAppsDashboardUpdateAvailableCreateBackupAppDescription,
+                ["version": $0]
+            ) }
+        strings.dashboardUpdateAvailableCreateBackupGeneric = FrontendStrings
+            .uiPanelConfigAppsDashboardUpdateAvailableCreateBackupGeneric
+        strings.configurationNoConfiguration = FrontendStrings.uiPanelConfigAppsConfigurationNoConfiguration
+        strings.configurationResetDefaults = FrontendStrings.uiPanelConfigAppsConfigurationResetDefaults
+        strings.configurationOptionsHeader = FrontendStrings.uiPanelConfigAppsConfigurationOptionsHeader
+        strings.configurationOptionsEditInUi = FrontendStrings.uiPanelConfigAppsConfigurationOptionsEditInUi
+        strings.configurationOptionsEditInYaml = FrontendStrings.uiPanelConfigAppsConfigurationOptionsEditInYaml
+        strings.configurationOptionsInvalidYaml = FrontendStrings.uiPanelConfigAppsConfigurationOptionsInvalidYaml
+        strings.configurationOptionsShowUnusedOptional = FrontendStrings
+            .uiPanelConfigAppsConfigurationOptionsShowUnusedOptional
+        strings.configurationNetworkHeader = FrontendStrings.uiPanelConfigAppsConfigurationNetworkHeader
+        strings.configurationNetworkIntroduction = FrontendStrings.uiPanelConfigAppsConfigurationNetworkIntroduction
+        strings.configurationNetworkShowDisabled = FrontendStrings.uiPanelConfigAppsConfigurationNetworkShowDisabled
+        strings.configurationNetworkResetDefaults = FrontendStrings.uiPanelConfigAppsConfigurationNetworkResetDefaults
+        strings.configurationAudioHeader = FrontendStrings.uiPanelConfigAppsConfigurationAudioHeader
+        strings.configurationAudioInput = FrontendStrings.uiPanelConfigAppsConfigurationAudioInput
+        strings.configurationAudioOutput = FrontendStrings.uiPanelConfigAppsConfigurationAudioOutput
+        strings.configurationAudioDefault = FrontendStrings.uiPanelConfigAppsConfigurationAudioDefault
+        strings.configurationAudioFailedToLoadHardware = FrontendStrings
+            .uiPanelConfigAppsConfigurationAudioFailedToLoadHardware
+        strings.configurationAudioFailedToSave = FrontendStrings.uiPanelConfigAppsConfigurationAudioFailedToSave
+        strings.configurationConfirmResetOptionsTitle = FrontendStrings
+            .uiPanelConfigAppsConfigurationConfirmResetOptionsTitle
+        strings.configurationConfirmResetOptionsText = FrontendStrings
+            .uiPanelConfigAppsConfigurationConfirmResetOptionsText
+        strings.documentationGetDocumentation = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAppsDocumentationGetDocumentation,
+            ["error": $0]
+        ) }
         return strings
     }
 }

@@ -131,6 +131,7 @@ struct MacSidebarViewModelConnectionTests {
             #expect(loaded)
             let subscription = try #require(context.connection.pendingSubscriptions.first {
                 $0.request.type.command == "frontend/subscribe_user_data"
+                    && $0.request.data["key"] as? String == FrontendSidebarUserData.userDataKey
             })
 
             subscription.handler(subscription.cancellable, .dictionary([
@@ -139,6 +140,62 @@ struct MacSidebarViewModelConnectionTests {
 
             let hidden = await waitUntil { !context.viewModel.mainItems.contains { $0.id == "lovelace" } }
             #expect(hidden)
+        }
+    }
+
+    @Test("What is followed is asked for again however long the connection was away")
+    func subscriptionsOutliveALongDisconnect() async throws {
+        try await withViewModel { context in
+            context.viewModel.start()
+            let commands = [
+                "frontend/subscribe_user_data",
+                "frontend/subscribe_system_data",
+                "persistent_notification/subscribe",
+            ]
+            let followed = context.connection.pendingSubscriptions.map(\.request)
+                .filter { commands.contains($0.type.command) }
+
+            #expect(followed.count == 4)
+            #expect(followed.allSatisfy { $0.shouldRetry && $0.retryDuration == nil })
+        }
+    }
+
+    @Test("The page that is opened on follows a change made on another device")
+    func subscribedDefaultPanelIsFollowed() async throws {
+        try await withViewModel { context in
+            context.viewModel.start()
+            var answered = 0
+            let loaded = await waitUntil {
+                answerRequests(on: context.connection, from: &answered)
+                return context.viewModel.mainItems.contains { $0.id == "energy" }
+            }
+            #expect(loaded)
+
+            /// The page that is opened on can't be hidden.
+            @MainActor func isDefault(_ id: String) -> Bool {
+                guard let item = context.viewModel.mainItems.first(where: { $0.id == id }) else { return false }
+                return !context.viewModel.canHide(item)
+            }
+            func send(_ defaultPanel: String?, to command: String) throws {
+                let subscription = try #require(context.connection.pendingSubscriptions.first {
+                    $0.request.type.command == command
+                        && $0.request.data["key"] as? String == FrontendDefaultPanelData.dataKey
+                })
+                let value: [String: Any] = defaultPanel.map { [FrontendDefaultPanelData.defaultPanelKey: $0] } ?? [:]
+                subscription.handler(subscription.cancellable, .dictionary(["value": value]))
+            }
+
+            try send("energy", to: "frontend/subscribe_system_data")
+            let followsTheServer = await waitUntil { isDefault("energy") }
+            #expect(followsTheServer)
+
+            // The user's own choice goes first, until they take it back.
+            try send("map", to: "frontend/subscribe_user_data")
+            let followsTheUser = await waitUntil { isDefault("map") }
+            #expect(followsTheUser)
+            try send(nil, to: "frontend/subscribe_user_data")
+            let followsTheServerAgain = await waitUntil { isDefault("energy") }
+            #expect(followsTheServerAgain)
         }
     }
 

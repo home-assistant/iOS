@@ -315,7 +315,7 @@ Please finish the setup by following the [setup instructions]({url}).";
 "component::sensor::title" = "Sensor";
 "component::sfr_box::entity::sensor::dsl_training::state::idle" = "Inaktiv";
 "component::shelly::entity::sensor::valve_status::state::closed" = "Lukket";
-"component::shelly::selector::ble_scanner_mode::options::active" = "Aktiv";
+"component::shelly::selector::ble_scanner_mode::options::active" = "Aktiv (hurtigste opdateringer, højere batteriforbrug på Bluetooth-enhederne)";
 "component::shelly::selector::ble_scanner_mode::options::disabled" = "Deaktiveret";
 "component::siren::entity_component::_::state::off" = "Fra";
 "component::siren::entity_component::_::state::on" = "Til";

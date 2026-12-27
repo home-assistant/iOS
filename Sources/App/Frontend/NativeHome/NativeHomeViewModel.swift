@@ -130,6 +130,8 @@ final class NativeHomeViewModel: ObservableObject {
     private var dashboardLoads: [String: Task<Void, Never>] = [:]
     /// The dashboards asked for before the server could be asked, which are read once it can.
     private var awaitedDashboards: Set<String> = []
+    /// The connection was away: the dashboards read before may have been changed meanwhile.
+    private var hasOutdatedDashboards = false
     private var hasStarted = false
     /// True once the server has been asked for the first time since following it began: from
     /// then on a connection that comes back is a reason to read it again.
@@ -361,8 +363,7 @@ final class NativeHomeViewModel: ObservableObject {
         case .registries:
             scheduleReload()
         case .dashboards:
-            // The map among them: it may have become a dashboard written card by card.
-            for urlPath in Set(userDashboards.keys).union(mapDashboards) {
+            for urlPath in knownDashboards {
                 Task { [weak self] in
                     await self?.rereadDashboard(urlPath: urlPath)
                 }
@@ -372,6 +373,12 @@ final class NativeHomeViewModel: ObservableObject {
                 await self?.loadRepairs()
             }
         }
+    }
+
+    /// Every dashboard read so far. The ones there was nothing to draw of are among them, and the
+    /// map: either may have become a dashboard written card by card.
+    private var knownDashboards: Set<String> {
+        answeredDashboards.union(userDashboards.keys).union(mapDashboards)
     }
 
     /// Stops following the server, for when the feature is switched off. What was loaded stays,
@@ -473,12 +480,13 @@ final class NativeHomeViewModel: ObservableObject {
         }
         regenerate()
         scheduleSave()
-        // The user's dashboards drawn from last time, and the ones asked for before the server
-        // could be, are read now that it can.
-        let drawnLastTime = Set(userDashboards.keys).union(mapDashboards)
-        for urlPath in awaitedDashboards.union(isFirstAnswer ? drawnLastTime : []) {
+        // The user's dashboards from before the server could be reached, and the ones asked for
+        // meanwhile, are read now that it can. A read still under way may be from before.
+        let isOutdated = isFirstAnswer || hasOutdatedDashboards
+        hasOutdatedDashboards = false
+        for urlPath in awaitedDashboards.union(isOutdated ? knownDashboards : []) {
             Task { [weak self] in
-                await self?.loadDashboard(urlPath: urlPath)
+                await self?.rereadDashboard(urlPath: urlPath)
             }
         }
 
@@ -685,7 +693,7 @@ final class NativeHomeViewModel: ObservableObject {
         guard connectionStatus == .connecting else {
             return nil
         }
-        return dashboard == nil ? L10n.NativeHome.Connection.connecting : L10n.NativeHome.Cache.connecting
+        return dashboard == nil ? FrontendStrings.uiPanelConfigCloudAccountConnecting : L10n.NativeHome.Cache.connecting
     }
 
     /// Whether there is something to put on screen: the home, saved or fresh, or word that the
@@ -800,6 +808,7 @@ final class NativeHomeViewModel: ObservableObject {
         connectionMonitor.opened
             .sink { [weak self] in
                 guard let self, isFollowingServer else { return }
+                hasOutdatedDashboards = true
                 scheduleReload()
             }
             .store(in: &observations)
@@ -907,10 +916,10 @@ final class NativeHomeViewModel: ObservableObject {
     /// The title of a view that has none of its own.
     func title(forViewPath viewPath: String) -> String? {
         switch HomeSummary(rawValue: viewPath) {
-        case .light: return L10n.NativeHome.Summary.lights
-        case .climate: return L10n.NativeHome.Summary.climate
-        case .security: return L10n.NativeHome.Summary.security
-        case .maintenance: return L10n.NativeHome.Summary.maintenance
+        case .light: return FrontendStrings.uiPanelLovelaceStrategyLightLights
+        case .climate: return FrontendStrings.panelClimate
+        case .security: return FrontendStrings.panelSecurity
+        case .maintenance: return FrontendStrings.panelMaintenance
         default: return nil
         }
     }
@@ -979,6 +988,11 @@ final class NativeHomeViewModel: ObservableObject {
         guard value != nil || !isShowingCachedData else {
             return
         }
+        // Nor does one because the connection was lost: it is asked for again once that is back.
+        guard value != nil || isConnected else {
+            awaitedDashboards.insert(urlPath)
+            return
+        }
         let isMap = Self.isMap(value)
         if isMap != mapDashboards.contains(urlPath) {
             if isMap {
@@ -1015,6 +1029,13 @@ final class NativeHomeViewModel: ObservableObject {
         }
     }
 
+    private var isConnected: Bool {
+        guard case .ready = Current.api(for: server)?.connection.state else {
+            return false
+        }
+        return true
+    }
+
     /// Whether a dashboard is one this user may edit: one kept in a file is edited in the file.
     func canEditDashboard(urlPath: String) -> Bool {
         context.hass.user?.isAdmin == true && dashboardModes[urlPath] == "storage"
@@ -1024,7 +1045,7 @@ final class NativeHomeViewModel: ObservableObject {
 
     /// Search has no native version yet, which is said.
     func showSearch() {
-        router.areaSheet = nil
+        router.closeAreaSheet()
         router.isShowingSearch = true
     }
 
@@ -1033,7 +1054,7 @@ final class NativeHomeViewModel: ObservableObject {
     /// - Parameter sourceID: the bell that was tapped, as a transition source, for the
     ///   notifications to grow out of. `nil` when they were asked for some other way.
     func showNotifications(from sourceID: String? = nil) {
-        router.areaSheet = nil
+        router.closeAreaSheet()
         router.notificationsSourceID = sourceID
         router.isShowingNotifications = true
     }
@@ -1064,7 +1085,7 @@ final class NativeHomeViewModel: ObservableObject {
     ///
     /// - Parameter server: the server to talk to, when it is not the one whose pages are shown.
     func showAssist(pipelineId: String = "", startsListening: Bool = false, server: Server? = nil) {
-        router.areaSheet = nil
+        router.closeAreaSheet()
         router.moreInfo = nil
         router.isShowingNotifications = false
         router.assist = NativeHomeAssistRequest(
@@ -1081,12 +1102,12 @@ final class NativeHomeViewModel: ObservableObject {
             return nil
         }
         if viewPath == NativeHomePath.overview || viewPath == dashboard?.views.first?.id {
-            return L10n.NativeHome.Menu.editOverview
+            return FrontendStrings.uiPanelLovelaceMenuEditOverview
         }
         if viewPath == FrontendSystemDataKey.security.rawValue {
-            return L10n.NativeHome.HomeEditing.Security.title
+            return FrontendStrings.uiPanelSecurityEditorTitle
         }
-        return NativeHomePath.areaId(forViewPath: viewPath) != nil ? L10n.NativeHome.Menu.editArea : nil
+        return NativeHomePath.areaId(forViewPath: viewPath) != nil ? FrontendStrings.uiPanelLovelaceMenuEditArea : nil
     }
 
     /// Opens the editor of a view of the home dashboard: the home's own for its overview, the
@@ -1109,7 +1130,7 @@ final class NativeHomeViewModel: ObservableObject {
                 id: "native-home-saved",
                 symbol: .checkmarkCircleFill,
                 symbolForegroundStyle: (.white, .green),
-                title: L10n.NativeHome.HomeEditing.saved,
+                title: FrontendStrings.uiCommonSuccessfullySaved,
                 duration: 3
             )
         }
@@ -1167,7 +1188,7 @@ final class NativeHomeViewModel: ObservableObject {
             } else if DashboardMoreInfoView.isNative(entity) {
                 router.presentMoreInfo(entityId: entityId)
             } else if entity == nil {
-                router.present(unsupported: L10n.NativeHome.entityNotFound)
+                router.present(unsupported: FrontendStrings.uiCardCommonEntityNotFound)
             } else {
                 router.present(unsupported: L10n.NativeHome.Unsupported.details(
                     context.entityName(entityId)

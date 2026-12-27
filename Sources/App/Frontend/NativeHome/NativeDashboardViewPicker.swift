@@ -31,7 +31,7 @@ struct NativeDashboardViewPicker: View {
     private var picker: some View {
         let allHaveIcons = views.allSatisfy { $0.icon?.isEmpty == false }
         return Picker(
-            L10n.NativeHome.views,
+            FrontendStrings.uiComponentsNavigationPickerViews,
             selection: Binding(
                 get: { selection },
                 set: { viewId in

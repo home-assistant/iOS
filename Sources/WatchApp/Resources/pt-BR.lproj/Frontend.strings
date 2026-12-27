@@ -21,3 +21,90 @@
 "panel::todo" = "Listas de tarefas";
 "state::default::unavailable" = "Indisponível";
 "state::default::unknown" = "Desconhecido";
+"ui::card::common::entity_not_found" = "Entidade não encontrada";
+"ui::card::home-summary::all_lights_off" = "Tudo desligado";
+"ui::card::home-summary::all_maintenance_good" = "Tudo certo";
+"ui::card::home-summary::all_secure" = "Tudo seguro";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {alerta ativo}\
+ other {alertas ativos}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {desarmado}\
+ other {desarmados}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {destrancada}\
+ other {destrancadas}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {dispositivo indisponível}\
+ other {dispositivos indisponíveis}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {bateria fraca}\
+ other {baterias fracas}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {problema}\
+ other {problemas}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {reproduzindo}\
+ other {reproduzindo}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {pessoa}\
+ other {pessoas}\
+} em casa";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {aviso}\
+ other {avisos}\
+}";
+"ui::card::home-summary::no_media_playing" = "Nenhuma mídia em reprodução";
+"ui::card::home-summary::nobody_home" = "Ninguém em casa";
+"ui::card::service::run" = "Executar";
+"ui::card::weather::attributes::humidity" = "Umidade";
+"ui::card::weather::attributes::temperature" = "Temperatura";
+"ui::components::device-picker::unnamed_device" = "Dispositivo sem nome";
+"ui::components::target-picker::area_not_found" = "Área não encontrada";
+"ui::panel::config::areas::picker::other_areas" = "Outras áreas";
+"ui::panel::home::editor::summaries" = "Resumos";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Tem certeza de que deseja executar a ação \"{action}\"?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "O Home Assistant teve problemas ao carregar sua configuração e agora está em execução no modo de recuperação. Dê uma olhada no log de erros para ver o que deu errado.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Modo de recuperação ativado";
+"ui::panel::lovelace::cards::starting::description" = "O Home Assistant está iniciando, por favor aguarde…";
+"ui::panel::lovelace::strategy::areas::areas" = "Áreas";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Outros dispositivos";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Este lugar logo será preenchido com as entidades que você usa com mais frequência, com base na sua atividade.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "A integração Usage Prediction não está carregada.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Adicionar novo dispositivo";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Atribuir dispositivo existente";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Adicione suas luzes, interruptores ou sensores inteligentes a esta área para começar.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Esta é uma tela em branco";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Não há mais dispositivos não atribuídos. Todos os dispositivos estão organizados em áreas.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Todos os dispositivos estão organizados";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Atribuir área";
+"ui::panel::lovelace::strategy::home::automations" = "Automações";
+"ui::panel::lovelace::strategy::home::favorites" = "Favoritos";
+"ui::panel::lovelace::strategy::home::others" = "Outros";
+"ui::panel::lovelace::strategy::home::scenes" = "Cenas";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Alertas";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Energia de hoje";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Reprodutores de mídia";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Presença";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Clima";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Adicionar novo dispositivo";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Adicione luzes, interruptores, sensores ou outros dispositivos domésticos inteligentes para começar.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Editar áreas";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Ainda não há dispositivos aqui";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Bem-vindo, {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Outros reprodutores de mídia";
+"ui::panel::lovelace::strategy::light::lights" = "Luzes";
+"ui::panel::lovelace::strategy::light::off" = "Desligado";
+"ui::panel::lovelace::strategy::light::on" = "Ligado";
+"ui::panel::lovelace::strategy::light::other_lights" = "Outras luzes";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "Ligado, desligar todas as luzes em {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Desligado, ligar todas as luzes em {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Alertas ativos";
+"ui::panel::lovelace::strategy::security::activity" = "Atividade";

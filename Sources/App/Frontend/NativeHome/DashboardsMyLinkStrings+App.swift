@@ -7,12 +7,15 @@ extension DashboardsMyLinkStrings {
     static var app: DashboardsMyLinkStrings {
         var strings = DashboardsMyLinkStrings()
         strings.notSupported = L10n.NativeHome.Dashboards.MyLinks.notSupported
-        strings.componentNotLoaded = { L10n.NativeHome.Dashboards.MyLinks.componentNotLoaded($0) }
+        strings.componentNotLoaded = { FrontendStrings.format(
+            FrontendStrings.uiPanelMyComponentNotLoaded,
+            ["integration": $0]
+        ) }
         strings.noSupervisor = L10n.NativeHome.Dashboards.MyLinks.noSupervisor
         strings.notApp = L10n.NativeHome.Dashboards.MyLinks.notApp
-        strings.urlError = L10n.NativeHome.Dashboards.MyLinks.urlError
-        strings.error = L10n.NativeHome.Dashboards.MyLinks.error
-        strings.faqLink = L10n.NativeHome.Dashboards.MyLinks.faqLink
+        strings.urlError = FrontendStrings.uiPanelMyUrlError
+        strings.error = FrontendStrings.uiPanelMyError
+        strings.faqLink = FrontendStrings.uiPanelMyFaqLink
         return strings
     }
 }

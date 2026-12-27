@@ -11,68 +11,72 @@ extension HomeEditingStrings {
         strings.edit = L10n.editLabel
         strings.delete = L10n.delete
         strings.failedToLoad = L10n.NativeHome.HomeEditing.failedToLoad
-        strings.editorTitle = L10n.NativeHome.HomeEditing.Editor.title
-        strings.editorDescription = L10n.NativeHome.HomeEditing.Editor.description
-        strings.areasHint = { L10n.NativeHome.HomeEditing.Editor.areasHint($0) }
-        strings.areasPage = L10n.NativeHome.HomeEditing.Editor.areasPage
-        strings.personalize = L10n.NativeHome.HomeEditing.Editor.personalize
-        strings.personalizeDescription = L10n.NativeHome.HomeEditing.Editor.personalizeDescription
-        strings.welcomeMessage = L10n.NativeHome.HomeEditing.Editor.welcomeMessage
-        strings.welcomeMessageHelper = L10n.NativeHome.HomeEditing.Editor.welcomeMessageHelper
-        strings.addFavoriteEntity = L10n.NativeHome.HomeEditing.Editor.addFavoriteEntity
-        strings.suggestedEntities = L10n.NativeHome.HomeEditing.Editor.suggestedEntities
-        strings.suggestedEntitiesDescription = L10n.NativeHome.HomeEditing.Editor.suggestedEntitiesDescription
-        strings.suggestedEntitiesDisabledDescription = L10n.NativeHome.HomeEditing.Editor
-            .suggestedEntitiesDisabledDescription
-        strings.summaries = L10n.NativeHome.HomeEditing.Editor.summaries
-        strings.summariesDescription = L10n.NativeHome.HomeEditing.Editor.summariesDescription
-        strings.addCustomShortcut = L10n.NativeHome.HomeEditing.Editor.addCustomShortcut
-        strings.saveFailed = L10n.NativeHome.HomeEditing.Editor.saveFailed
-        strings.securityEditorTitle = L10n.NativeHome.HomeEditing.Security.title
-        strings.favoriteEntities = L10n.NativeHome.HomeEditing.Security.favoriteEntities
-        strings.securityFavoriteEntitiesDescription = L10n.NativeHome.HomeEditing.Security.favoriteEntitiesDescription
-        strings.securityActiveAlertEntities = L10n.NativeHome.HomeEditing.Security.activeAlertEntities
-        strings.securityActiveAlertEntitiesDescription = L10n.NativeHome.HomeEditing.Security
-            .activeAlertEntitiesDescription
-        strings.securityAddAlertEntity = L10n.NativeHome.HomeEditing.Security.addAlertEntity
-        strings.securityActiveAlertEntitiesHome = L10n.NativeHome.HomeEditing.Security.activeAlertEntitiesHome
-        strings.securitySeverityLabel = L10n.NativeHome.HomeEditing.Security.Severity.label
-        strings.securitySeverityAlert = L10n.NativeHome.HomeEditing.Security.Severity.alert
-        strings.securitySeverityWarning = L10n.NativeHome.HomeEditing.Security.Severity.warning
-        strings.securitySeverityAlertDescription = L10n.NativeHome.HomeEditing.Security.Severity.alertDescription
-        strings.securitySeverityWarningDescription = L10n.NativeHome.HomeEditing.Security.Severity.warningDescription
-        strings.securityLoadFailed = L10n.NativeHome.HomeEditing.Security.loadFailed
-        strings.securitySaveFailed = L10n.NativeHome.HomeEditing.Security.saveFailed
-        strings.editShortcut = L10n.NativeHome.HomeEditing.Shortcut.edit
-        strings.shortcutPath = L10n.NativeHome.HomeEditing.Shortcut.path
-        strings.shortcutLabel = L10n.NativeHome.HomeEditing.Shortcut.label
-        strings.shortcutIcon = L10n.NativeHome.HomeEditing.Shortcut.icon
-        strings.shortcutColor = L10n.NativeHome.HomeEditing.Shortcut.color
-        strings.bannerMessage = L10n.NativeHome.HomeEditing.Banner.welcomeMessage
-        strings.bannerLearnMore = L10n.NativeHome.HomeEditing.Banner.learnMore
-        strings.newOverviewTitle = L10n.NativeHome.HomeEditing.NewOverview.title
-        strings.newOverviewDescription = L10n.NativeHome.HomeEditing.NewOverview.description
-        strings.newOverviewWhatsNew = L10n.NativeHome.HomeEditing.NewOverview.whatsNew
-        strings.newOverviewAutomaticOrganization = L10n.NativeHome.HomeEditing.NewOverview.automaticOrganization
-        strings.newOverviewAutomaticOrganizationDescription = L10n.NativeHome.HomeEditing.NewOverview
-            .automaticOrganizationDescription
-        strings.newOverviewFavorites = L10n.NativeHome.HomeEditing.NewOverview.favorites
-        strings.newOverviewFavoritesDescription = L10n.NativeHome.HomeEditing.NewOverview.favoritesDescription
-        strings.newOverviewExistingDashboards = L10n.NativeHome.HomeEditing.NewOverview.existingDashboards
+        strings.editorTitle = FrontendStrings.uiPanelHomeEditorTitle
+        strings.editorDescription = FrontendStrings.uiPanelHomeEditorDescription
+        strings.areasHint = { FrontendStrings.format(FrontendStrings.uiPanelHomeEditorAreasHint, ["areas_page": $0]) }
+        strings.areasPage = FrontendStrings.uiPanelHomeEditorAreasPage
+        strings.personalize = FrontendStrings.uiPanelHomeEditorPersonalize
+        strings.personalizeDescription = FrontendStrings.uiPanelHomeEditorPersonalizeDescription
+        strings.welcomeMessage = FrontendStrings.uiPanelHomeEditorWelcomeMessage
+        strings.welcomeMessageHelper = FrontendStrings.uiPanelHomeEditorWelcomeMessageHelper
+        strings.addFavoriteEntity = FrontendStrings.uiPanelLovelaceEditorStrategyHomeAddFavoriteEntity
+        strings.suggestedEntities = FrontendStrings.uiPanelHomeEditorSuggestedEntities
+        strings.suggestedEntitiesDescription = FrontendStrings.uiPanelHomeEditorSuggestedEntitiesDescription
+        strings.suggestedEntitiesDisabledDescription = FrontendStrings
+            .uiPanelHomeEditorSuggestedEntitiesDisabledDescription
+        strings.summaries = FrontendStrings.uiPanelHomeEditorSummaries
+        strings.summariesDescription = FrontendStrings.uiPanelHomeEditorSummariesDescription
+        strings.addCustomShortcut = FrontendStrings.uiPanelHomeEditorAddCustomShortcut
+        strings.saveFailed = FrontendStrings.uiPanelHomeEditorSaveFailed
+        strings.securityEditorTitle = FrontendStrings.uiPanelSecurityEditorTitle
+        strings.favoriteEntities = FrontendStrings.uiPanelLovelaceEditorStrategyHomeFavoriteEntities
+        strings.securityFavoriteEntitiesDescription = FrontendStrings.uiPanelSecurityEditorFavoriteEntitiesDescription
+        strings.securityActiveAlertEntities = FrontendStrings.uiPanelSecurityEditorActiveAlertEntities
+        strings.securityActiveAlertEntitiesDescription = FrontendStrings
+            .uiPanelSecurityEditorActiveAlertEntitiesDescription
+        strings.securityAddAlertEntity = FrontendStrings.uiPanelSecurityEditorAddAlertEntity
+        strings.securityActiveAlertEntitiesHome = FrontendStrings.uiPanelSecurityEditorActiveAlertEntitiesHome
+        strings.securitySeverityLabel = FrontendStrings.uiPanelSecurityEditorSeverityLabel
+        strings.securitySeverityAlert = FrontendStrings.uiPanelSecurityEditorSeverityAlert
+        strings.securitySeverityWarning = FrontendStrings.uiPanelSecurityEditorSeverityWarning
+        strings.securitySeverityAlertDescription = FrontendStrings.uiPanelSecurityEditorSeverityAlertDescription
+        strings.securitySeverityWarningDescription = FrontendStrings.uiPanelSecurityEditorSeverityWarningDescription
+        strings.securityLoadFailed = FrontendStrings.uiPanelSecurityEditorLoadFailed
+        strings.securitySaveFailed = FrontendStrings.uiPanelSecurityEditorSaveFailed
+        strings.editShortcut = FrontendStrings.uiPanelHomeEditorEditShortcut
+        strings.shortcutPath = FrontendStrings.uiPanelHomeEditorShortcutPath
+        strings.shortcutLabel = FrontendStrings.uiPanelHomeEditorShortcutLabel
+        strings.shortcutIcon = FrontendStrings.uiPanelHomeEditorShortcutIcon
+        strings.shortcutColor = FrontendStrings.uiPanelHomeEditorShortcutColor
+        strings.bannerMessage = FrontendStrings.uiPanelHomeBannerWelcomeMessage
+        strings.bannerLearnMore = FrontendStrings.uiPanelHomeBannerLearnMore
+        strings.newOverviewTitle = FrontendStrings.uiPanelHomeNewOverviewDialogTitle
+        strings.newOverviewDescription = FrontendStrings.uiPanelHomeNewOverviewDialogDescription
+        strings.newOverviewWhatsNew = FrontendStrings.uiPanelHomeNewOverviewDialogWhatsNew
+        strings.newOverviewAutomaticOrganization = FrontendStrings.uiPanelHomeNewOverviewDialogAutomaticOrganization
+        strings.newOverviewAutomaticOrganizationDescription = FrontendStrings
+            .uiPanelHomeNewOverviewDialogAutomaticOrganizationDescription
+        strings.newOverviewFavorites = FrontendStrings.uiPanelHomeNewOverviewDialogFavorites
+        strings.newOverviewFavoritesDescription = FrontendStrings.uiPanelHomeNewOverviewDialogFavoritesDescription
+        strings.newOverviewExistingDashboards = FrontendStrings.uiPanelHomeNewOverviewDialogExistingDashboards
         strings
             .newOverviewExistingDashboardsDescription = {
-                L10n.NativeHome.HomeEditing.NewOverview.existingDashboardsDescription($0)
+                FrontendStrings.format(
+                    FrontendStrings.uiPanelHomeNewOverviewDialogExistingDashboardsDescription,
+                    ["dashboard_settings": $0]
+                )
             }
-        strings.newOverviewDashboardSettings = L10n.NativeHome.HomeEditing.NewOverview.dashboardSettings
-        strings.newOverviewUnderstood = L10n.NativeHome.HomeEditing.NewOverview.okUnderstood
+        strings.newOverviewDashboardSettings = FrontendStrings.uiPanelHomeNewOverviewDialogDashboardSettings
+        strings.newOverviewUnderstood = FrontendStrings.uiPanelHomeNewOverviewDialogOkUnderstood
         strings.summaryNames = [
-            HomeShortcutSummaryKey.light.rawValue: L10n.NativeHome.Summary.lights,
-            HomeShortcutSummaryKey.climate.rawValue: L10n.NativeHome.Summary.climate,
-            HomeShortcutSummaryKey.security.rawValue: L10n.NativeHome.Summary.security,
-            HomeShortcutSummaryKey.mediaPlayers.rawValue: L10n.NativeHome.Summary.mediaPlayers,
-            HomeShortcutSummaryKey.maintenance.rawValue: L10n.NativeHome.Summary.maintenance,
-            HomeShortcutSummaryKey.weather.rawValue: L10n.NativeHome.Summary.weather,
-            HomeShortcutSummaryKey.energy.rawValue: L10n.NativeHome.Summary.energy,
+            HomeShortcutSummaryKey.light.rawValue: FrontendStrings.uiPanelLovelaceStrategyLightLights,
+            HomeShortcutSummaryKey.climate.rawValue: FrontendStrings.panelClimate,
+            HomeShortcutSummaryKey.security.rawValue: FrontendStrings.panelSecurity,
+            HomeShortcutSummaryKey.mediaPlayers.rawValue: FrontendStrings
+                .uiPanelLovelaceStrategyHomeSummaryListMediaPlayers,
+            HomeShortcutSummaryKey.maintenance.rawValue: FrontendStrings.panelMaintenance,
+            HomeShortcutSummaryKey.weather.rawValue: FrontendStrings.uiPanelLovelaceStrategyHomeSummaryListWeather,
+            HomeShortcutSummaryKey.energy.rawValue: FrontendStrings.uiPanelLovelaceStrategyHomeSummaryListEnergy,
         ]
         strings.colorNames = Dictionary(
             uniqueKeysWithValues: RegistriesThemeColor.palette.map { ($0.rawValue, colorName($0)) }

@@ -73,7 +73,9 @@ struct DashboardCloudStringsAppTests {
             same(\.loginError, value, "loginError")
         }
         same(\.alreadyConnectedHeading, "alreadyConnectedHeading")
-        same(\.alreadyConnectedDescription, "alreadyConnectedDescription")
+        // The kit starts a paragraph where the frontend has only two spaces.
+        let connected = Self.kit.alreadyConnectedDescription.replacingOccurrences(of: "\n\n", with: "  ")
+        #expect(Self.app.alreadyConnectedDescription == connected)
         same(\.alreadyConnectedOther, "alreadyConnectedOther")
         same(\.alreadyConnectedName, "alreadyConnectedName")
         same(\.alreadyConnectedVersion, "alreadyConnectedVersion")

@@ -66,7 +66,7 @@ struct NativeHomeSearchViewRenderTests {
         await driver.search("Nowhere light")
         await driver.tapRow(IndexPath(item: 0, section: 0))
         #expect(leftTab == 0)
-        #expect(viewModel.router.unsupportedAction?.message == L10n.NativeHome.entityNotFound)
+        #expect(viewModel.router.unsupportedAction?.message == FrontendStrings.uiCardCommonEntityNotFound)
 
         await driver.search("Kitchen")
         await driver.tapRow(IndexPath(item: 0, section: 0))

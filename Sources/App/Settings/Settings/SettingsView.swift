@@ -240,8 +240,8 @@ struct SettingsView: View {
                             NavigationLink(value: PushedScreen.companion) {
                                 Label {
                                     VStack(alignment: .leading) {
-                                        Text(L10n.NativeHome.Settings.Companion.title)
-                                        Text(L10n.NativeHome.Settings.Companion.description)
+                                        Text(FrontendStrings.uiPanelConfigDashboardCompanionMain)
+                                        Text(FrontendStrings.uiPanelConfigDashboardCompanionSecondary)
                                             .font(.footnote)
                                             .foregroundStyle(.secondary)
                                     }
@@ -338,7 +338,7 @@ struct SettingsView: View {
         }
         .accessibilityIdentifier(AccessibilityIdentifier.settingsList.rawValue)
         .modifier(SettingsListChrome(
-            title: isRoot ? L10n.Settings.NavigationBar.title : L10n.NativeHome.Settings.Companion.title,
+            title: isRoot ? L10n.Settings.NavigationBar.title : FrontendStrings.uiPanelConfigDashboardCompanionMain,
             isRoot: isRoot,
             searchText: $searchText,
             unavailablePage: $unavailableHomeAssistantPage
@@ -436,7 +436,7 @@ struct SettingsView: View {
     static func homeAssistantPages(
         _ groups: [[ConfigDashboardPage]],
         matching searchQuery: String?,
-        blueprintsTitle: String = L10n.NativeHome.Automations.Blueprints.title
+        blueprintsTitle: String = FrontendStrings.uiPanelConfigBlueprintCaption
     ) -> [[ConfigDashboardPage]] {
         groups.map { pages in
             pages.filter { page in
@@ -595,7 +595,7 @@ struct SettingsView: View {
     /// is what was searched for.
     static func blueprintsMatch(
         searchQuery: String?,
-        title: String = L10n.NativeHome.Automations.Blueprints.title
+        title: String = FrontendStrings.uiPanelConfigBlueprintCaption
     ) -> Bool {
         searchQuery.map { title.localizedStandardContains($0) } ?? true
     }
@@ -604,7 +604,7 @@ struct SettingsView: View {
     /// and lists it nowhere in its settings. A search shows it when it is what was searched for.
     @ViewBuilder
     private func blueprintsRow(searchQuery: String?) -> some View {
-        let title = L10n.NativeHome.Automations.Blueprints.title
+        let title = FrontendStrings.uiPanelConfigBlueprintCaption
         if let viewModel = nativeHomeViewModel,
            let page = NativeSettingsPage(address: AutomationsRoute.blueprints.address),
            Self.blueprintsMatch(searchQuery: searchQuery) {

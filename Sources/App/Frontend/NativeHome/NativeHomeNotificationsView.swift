@@ -12,7 +12,7 @@ struct NativeHomeNotificationsView: View {
         NavigationStack {
             Group {
                 if viewModel.notifications.isEmpty {
-                    HAEmptyStateView(icon: .bellOutlineIcon, heading: L10n.NativeHome.Notifications.empty)
+                    HAEmptyStateView(icon: .bellOutlineIcon, heading: FrontendStrings.uiNotificationDrawerEmpty)
                 } else {
                     TimelineView(.periodic(from: .now, by: 30)) { timeline in
                         List {
@@ -23,7 +23,10 @@ struct NativeHomeNotificationsView: View {
                                         Button(role: .destructive) {
                                             viewModel.dismiss(notification)
                                         } label: {
-                                            Label(L10n.NativeHome.Notifications.dismiss, systemSymbol: .xmark)
+                                            Label(
+                                                FrontendStrings.uiCardPersistentNotificationDismiss,
+                                                systemSymbol: .xmark
+                                            )
                                         }
                                     }
                             }
@@ -31,7 +34,7 @@ struct NativeHomeNotificationsView: View {
                     }
                 }
             }
-            .navigationTitle(L10n.NativeHome.Notifications.title)
+            .navigationTitle(FrontendStrings.uiNotificationDrawerTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -41,7 +44,7 @@ struct NativeHomeNotificationsView: View {
                 // The frontend offers it once there is more than one to dismiss.
                 if viewModel.notifications.count > 1 {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button(L10n.NativeHome.Notifications.dismissAll) {
+                        Button(FrontendStrings.uiNotificationDrawerDismissAll) {
                             viewModel.dismissAllNotifications()
                         }
                     }

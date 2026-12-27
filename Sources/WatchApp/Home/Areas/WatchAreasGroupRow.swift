@@ -45,12 +45,12 @@ struct WatchAreasGroupRow: View {
                 icon: {
                     VStack {
                         Image(uiImage: MaterialDesignIcons.textureBoxIcon.image(
-                            ofSize: .init(width: 24, height: 24),
+                            ofSize: .init(width: 22, height: 22),
                             color: .white
                         ))
                         .padding()
                     }
-                    .watchRowIconContainer(color: .white)
+                    .watchRowIconContainer(color: .white, showsCircle: false)
                 },
                 accessory: {
                     Image(systemSymbol: .chevronRight)

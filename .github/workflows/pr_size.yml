@@ -1,9 +1,8 @@
 name: PR size
 # yamllint disable-line rule:truthy
 on:
-  # Not `pull_request`, whose token cannot comment on a PR from a fork. This is only safe because
-  # nothing of the PR is checked out or run: do not add a checkout here.
-  pull_request_target:
+  # Not `pull_request_target`: GitHub does not start this repository's runs of it.
+  pull_request:
     # `edited` covers a changed base branch, which changes the size too.
     types: [opened, reopened, synchronize, edited]
 
@@ -46,7 +45,12 @@ jobs:
           echo "$LINES changed lines of code"
           echo "lines=$LINES" >> "$GITHUB_OUTPUT"
           echo "too_large=$([ "$LINES" -gt "$MAX_LINES" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if [ "$LINES" -gt "$MAX_LINES" ]; then
+            echo "::warning::This PR changes $LINES lines of code, more than the $MAX_LINES that can be reviewed well."
+          fi
+      # The token cannot comment on a PR from a fork, which only gets the warning above.
       - name: Comment on or clear the warning
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c  # v4.0.0
         with:
           header: pr-size

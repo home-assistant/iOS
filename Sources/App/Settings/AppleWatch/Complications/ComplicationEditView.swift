@@ -58,19 +58,6 @@ struct ComplicationEditView: View {
                 }
             }
         }
-        .confirmationDialog(
-            L10n.Watch.Configurator.Delete.title,
-            isPresented: $showDeleteConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button(L10n.Watch.Configurator.Delete.button, role: .destructive) {
-                viewModel.delete()
-                dismiss()
-            }
-            Button(L10n.cancelLabel, role: .cancel) {}
-        } message: {
-            Text(L10n.Watch.Configurator.Delete.message)
-        }
         .interactiveDismissDisabled()
     }
 
@@ -161,6 +148,19 @@ struct ComplicationEditView: View {
                 Text(L10n.Watch.Configurator.Delete.button)
                     .foregroundColor(Color(.systemRed))
                     .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .confirmationDialog(
+                L10n.Watch.Configurator.Delete.title,
+                isPresented: $showDeleteConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button(L10n.Watch.Configurator.Delete.button, role: .destructive) {
+                    viewModel.delete()
+                    dismiss()
+                }
+                Button(L10n.cancelLabel, role: .cancel) {}
+            } message: {
+                Text(L10n.Watch.Configurator.Delete.message)
             }
         }
     }

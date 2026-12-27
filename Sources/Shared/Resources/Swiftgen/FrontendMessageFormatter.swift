@@ -6,9 +6,15 @@ import Foundation
 struct FrontendMessageFormatter {
     let language: String
 
-    /// An argument without a value stays in the text as written.
+    /// Stands for a space of a value while the message's own are made one, which leaves names as given.
+    private static let valueSpace = "\u{E000}"
+
+    /// An argument without a value stays in the text as written. The message's spaces in a row become
+    /// one, as in a browser: it can have one before a group and another inside it.
     func string(from message: String, values: [String: any CustomStringConvertible]) -> String {
         fill(message[...], values: values, count: nil)
+            .replacingOccurrences(of: " {2,}", with: " ", options: .regularExpression)
+            .replacingOccurrences(of: Self.valueSpace, with: " ")
     }
 
     /// The names of the arguments a message has, those inside its branches included.
@@ -57,7 +63,7 @@ struct FrontendMessageFormatter {
     ) -> String? {
         let parts = group.split(separator: ",", maxSplits: 2)
         guard let name = parts.first, let value = values[Self.trimmed(name)]?.description else { return nil }
-        guard parts.count == 3 else { return value }
+        guard parts.count == 3 else { return value.replacingOccurrences(of: " ", with: Self.valueSpace) }
 
         let branches = Self.branches(in: parts[2])
         switch Self.trimmed(parts[1]) {

@@ -7,198 +7,237 @@ extension SystemPagesCoreStrings {
     /// The core's settings pages' words in the user's language, from the app's translations.
     static var app: SystemPagesCoreStrings {
         var strings = SystemPagesCoreStrings()
-        strings.logsProvider = Words.logsProvider
-        strings.logsShowCondensed = Words.logsShowCondensed
-        strings.logsDownload = Words.logsDownload
-        strings.logsSelectNumberOfLines = Words.logsSelectNumberOfLines
-        strings.logsLines = Words.logsLines
-        strings.download = Words.download
-        strings.logsNoErrors = Words.logsNoErrors
-        strings.logsNoIssuesSearch = { Words.logsNoIssuesSearch($0) }
-        strings.logsNoIssuesIntegration = { Words.logsNoIssuesIntegration($0) }
-        strings.logsNoIssuesFilters = Words.logsNoIssuesFilters
-        strings.logsFailedGetLogs = { Words.logsFailedGetLogs($0, $1) }
-        strings.logsFileDisabledEnvironment = Words.logsFileDisabledEnvironment
-        strings.logsProviderNotFound = Words.logsProviderNotFound
-        strings.logsProviderNotAvailable = { Words.logsProviderNotAvailable($0) }
-        strings.logsIntegrationWaiting = { Words.logsIntegrationWaiting($0) }
-        strings.logsIntegrationUnsupported = Words.logsIntegrationUnsupported
-        strings.logsLive = Words.logsLive
-        strings.filters = Words.filters
-        strings.clearFilters = Words.clearFilters
-        strings.edit = Words.edit
-        strings.save = Words.save
-        strings.generalUpdateUnitsLabel = Words.generalUpdateUnitsLabel
-        strings.generalUpdateUnitsText1 = Words.generalUpdateUnitsText1
-        strings.generalUpdateUnitsText2 = Words.generalUpdateUnitsText2
-        strings.generalUpdateUnitsText3 = Words.generalUpdateUnitsText3
-        strings.generalUpdateUnitsConfirmTitle = Words.generalUpdateUnitsConfirmTitle
-        strings.generalUpdateUnitsConfirmText = Words.generalUpdateUnitsConfirmText
-        strings.generalUpdateUnitsConfirmUpdate = Words.generalUpdateUnitsConfirmUpdate
-        strings.generalFindCurrencyValue = Words.generalFindCurrencyValue
-        strings.restartHeading = Words.restartHeading
-        strings.restartMoreOptions = Words.restartMoreOptions
-        strings.restartBackupInProgress = Words.restartBackupInProgress
-        strings.restartUploadInProgress = Words.restartUploadInProgress
-        strings.restartRestoreInProgress = Words.restartRestoreInProgress
-        strings.restartWaitForBackup = Words.restartWaitForBackup
-        strings.restartWaitForUpload = Words.restartWaitForUpload
-        strings.restartWaitForRestore = Words.restartWaitForRestore
-        strings.restartInterruptAutomations = Words.restartInterruptAutomations
-        strings.restartNoInterruptAutomations = Words.restartNoInterruptAutomations
-        strings.restartReloadTitle = Words.restartReloadTitle
-        strings.restartReloadDescription = Words.restartReloadDescription
-        strings.restartReloading = Words.restartReloading
-        strings.restartReloadFailed = Words.restartReloadFailed
+        strings.logsProvider = FrontendStrings.uiPanelConfigLogsLogProvider
+        strings.logsShowCondensed = FrontendStrings.uiPanelConfigLogsShowCondensedLogs
+        strings.logsDownload = FrontendStrings.uiPanelConfigLogsDownloadLogs
+        strings.logsSelectNumberOfLines = FrontendStrings.uiPanelConfigLogsSelectNumberOfLines
+        strings.logsLines = FrontendStrings.uiPanelConfigLogsLines
+        strings.download = FrontendStrings.uiCommonDownload
+        strings.logsNoErrors = FrontendStrings.uiPanelConfigLogsNoErrors
+        strings.logsNoIssuesSearch = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigLogsNoIssuesSearch,
+            ["term": $0]
+        ) }
+        strings.logsNoIssuesIntegration = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigLogsNoIssuesIntegration,
+            ["integration": $0]
+        ) }
+        strings.logsNoIssuesFilters = FrontendStrings.uiPanelConfigLogsNoIssuesFilters
+        strings.logsFailedGetLogs = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigLogsFailedGetLogs,
+            ["provider": $0, "error": $1]
+        ) }
+        strings.logsFileDisabledEnvironment = FrontendStrings.uiPanelConfigLogsLogFileDisabledEnvironment
+        strings.logsProviderNotFound = FrontendStrings.uiPanelConfigLogsProviderNotFound
+        strings.logsProviderNotAvailable = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigLogsProviderNotAvailable,
+            ["provider": $0]
+        ) }
+        strings.logsIntegrationWaiting = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigEntryLiveLogWaiting,
+            ["integration": $0]
+        ) }
+        strings.logsIntegrationUnsupported = FrontendStrings.uiPanelConfigIntegrationsConfigEntryLiveLogUnsupported
+        strings.logsLive = FrontendStrings.uiPanelConfigLogsLive
+        strings.filters = FrontendStrings.uiComponentsSubpageDataTableFilters
+        strings.clearFilters = FrontendStrings.uiComponentsSubpageDataTableClearFilter
+        strings.edit = FrontendStrings.uiCommonEdit
+        strings.save = FrontendStrings.uiCommonSave
+        strings.generalUpdateUnitsLabel = FrontendStrings.uiPanelConfigCoreSectionCoreCoreConfigUpdateUnitsLabel
+        strings.generalUpdateUnitsText1 = FrontendStrings.uiPanelConfigCoreSectionCoreCoreConfigUpdateUnitsText1
+        strings.generalUpdateUnitsText2 = FrontendStrings.uiPanelConfigCoreSectionCoreCoreConfigUpdateUnitsText2
+        strings.generalUpdateUnitsText3 = FrontendStrings.uiPanelConfigCoreSectionCoreCoreConfigUpdateUnitsText3
+        strings.generalUpdateUnitsConfirmTitle = FrontendStrings
+            .uiPanelConfigCoreSectionCoreCoreConfigUpdateUnitsConfirmTitle
+        strings.generalUpdateUnitsConfirmText = FrontendStrings
+            .uiPanelConfigCoreSectionCoreCoreConfigUpdateUnitsConfirmText
+        strings.generalUpdateUnitsConfirmUpdate = FrontendStrings
+            .uiPanelConfigCoreSectionCoreCoreConfigUpdateUnitsConfirmUpdate
+        strings.generalFindCurrencyValue = FrontendStrings.uiPanelConfigCoreSectionCoreCoreConfigFindCurrencyValue
+        strings.restartHeading = FrontendStrings.uiDialogsRestartHeading
+        strings.restartMoreOptions = FrontendStrings.uiDialogsRestartMoreOptions
+        strings.restartBackupInProgress = FrontendStrings.uiDialogsRestartBackupInProgress
+        strings.restartUploadInProgress = FrontendStrings.uiDialogsRestartUploadInProgress
+        strings.restartRestoreInProgress = FrontendStrings.uiDialogsRestartRestoreInProgress
+        strings.restartWaitForBackup = FrontendStrings.uiDialogsRestartWaitForBackup
+        strings.restartWaitForUpload = FrontendStrings.uiDialogsRestartWaitForUpload
+        strings.restartWaitForRestore = FrontendStrings.uiDialogsRestartWaitForRestore
+        strings.restartInterruptAutomations = FrontendStrings.uiDialogsRestartInterruptAutomations
+        strings.restartNoInterruptAutomations = FrontendStrings.uiDialogsRestartNoInterruptAutomations
+        strings.restartReloadTitle = FrontendStrings.uiDialogsRestartReloadTitle
+        strings.restartReloadDescription = FrontendStrings.uiDialogsRestartReloadDescription
+        strings.restartReloading = FrontendStrings.uiDialogsRestartReloadReloading
+        strings.restartReloadFailed = FrontendStrings.uiDialogsRestartReloadFailed
         strings.restartTitle = { action in
             switch action {
-            case .restart: Words.RestartTitle.restart
-            case .reboot: Words.RestartTitle.reboot
-            case .shutdown: Words.RestartTitle.shutdown
-            case .restartSafeMode: Words.RestartTitle.restartSafeMode
+            case .restart: FrontendStrings.uiPanelConfigSystemDashboardRestartHomeassistant
+            case .reboot: FrontendStrings.uiDialogsRestartRebootTitle
+            case .shutdown: FrontendStrings.uiDialogsRestartShutdownTitle
+            case .restartSafeMode: FrontendStrings.uiDialogsRestartRestartSafeModeTitle
             }
         }
         strings.restartDescription = { action in
             switch action {
-            case .restart: Words.RestartDescription.restart
-            case .reboot: Words.RestartDescription.reboot
-            case .shutdown: Words.RestartDescription.shutdown
-            case .restartSafeMode: Words.RestartDescription.restartSafeMode
+            case .restart: FrontendStrings.uiDialogsRestartRestartDescription
+            case .reboot: FrontendStrings.uiDialogsRestartRebootDescription
+            case .shutdown: FrontendStrings.uiDialogsRestartShutdownDescription
+            case .restartSafeMode: FrontendStrings.uiDialogsRestartRestartSafeModeDescription
             }
         }
         strings.restartConfirmTitle = { action in
             switch action {
-            case .restart: Words.RestartConfirmTitle.restart
-            case .reboot: Words.RestartConfirmTitle.reboot
-            case .shutdown: Words.RestartConfirmTitle.shutdown
-            case .restartSafeMode: Words.RestartConfirmTitle.restartSafeMode
+            case .restart: FrontendStrings.uiDialogsRestartRestartConfirmTitle
+            case .reboot: FrontendStrings.uiDialogsRestartRebootConfirmTitle
+            case .shutdown: FrontendStrings.uiDialogsRestartShutdownConfirmTitle
+            case .restartSafeMode: FrontendStrings.uiDialogsRestartRestartSafeModeConfirmTitle
             }
         }
         strings.restartConfirmDescription = { action in
             switch action {
-            case .restart: Words.RestartConfirmDescription.restart
-            case .reboot: Words.RestartConfirmDescription.reboot
-            case .shutdown: Words.RestartConfirmDescription.shutdown
-            case .restartSafeMode: Words.RestartConfirmDescription.restartSafeMode
+            case .restart: FrontendStrings.uiDialogsRestartRestartConfirmDescription
+            case .reboot: FrontendStrings.uiDialogsRestartRebootConfirmDescription
+            case .shutdown: FrontendStrings.uiDialogsRestartShutdownConfirmDescription
+            case .restartSafeMode: FrontendStrings.uiDialogsRestartRestartSafeModeConfirmDescription
             }
         }
         strings.restartConfirmAction = { action, waits in
             switch action {
             case .restart, .restartSafeMode:
-                waits ? Words.RestartConfirmAction.restartWait : Words.RestartConfirmAction.restart
+                waits ? FrontendStrings.uiDialogsRestartRestartConfirmActionBackup : FrontendStrings
+                    .uiDialogsRestartRestartConfirmAction
             case .reboot:
-                waits ? Words.RestartConfirmAction.rebootWait : Words.RestartConfirmAction.reboot
+                waits ? FrontendStrings.uiDialogsRestartRebootConfirmActionBackup : FrontendStrings
+                    .uiPanelConfigDashboardReboot
             case .shutdown:
-                waits ? Words.RestartConfirmAction.shutdownWait : Words.RestartConfirmAction.shutdown
+                waits ? FrontendStrings.uiDialogsRestartShutdownConfirmActionBackup : FrontendStrings
+                    .uiDialogsRestartShutdownConfirmAction
             }
         }
         strings.restartFailed = { action in
             switch action {
-            case .restart, .restartSafeMode: Words.RestartFailed.restart
-            case .reboot: Words.RestartFailed.reboot
-            case .shutdown: Words.RestartFailed.shutdown
+            case .restart,
+                 .restartSafeMode: FrontendStrings.uiPanelConfigToolsTabsYamlSectionServerManagementRestartError
+            case .reboot: FrontendStrings.uiDialogsRestartRebootFailed
+            case .shutdown: FrontendStrings.uiDialogsRestartShutdownFailed
             }
         }
         strings
             .restartHostActionProgress = {
-                $0 == .shutdown ? Words.RestartHostActionProgress.shutdown : Words.RestartHostActionProgress.reboot
+                $0 == .shutdown ? FrontendStrings.uiDialogsRestartShutdownActionToast : FrontendStrings
+                    .uiDialogsRestartRebootActionToast
             }
-        strings.systemInformation = Words.systemInformation
-        strings.integrationStartupTime = Words.integrationStartupTime
-        strings.unhealthyTitle = Words.unhealthyTitle
-        strings.unsupportedTitle = Words.unsupportedTitle
-        strings.learnMore = Words.learnMore
-        strings.coreStats = Words.coreStats
-        strings.supervisorStats = Words.supervisorStats
-        strings.cpuUsage = Words.cpuUsage
-        strings.ramUsage = Words.ramUsage
-        strings.healthManage = Words.healthManage
-        strings.healthMoreInfo = Words.healthMoreInfo
-        strings.healthCopy = Words.healthCopy
-        strings.copiedToClipboard = Words.copiedToClipboard
-        strings.labsTitle = Words.labsTitle
-        strings.labsCustomIntegration = Words.labsCustomIntegration
-        strings.labsIntroTitle = Words.labsIntroTitle
-        strings.labsIntroSubtitle = Words.labsIntroSubtitle
-        strings.labsIntroDescription = Words.labsIntroDescription
-        strings.labsIntroWarning = Words.labsIntroWarning
-        strings.labsEmptyTitle = Words.labsEmptyTitle
-        strings.labsEmptyDescription = Words.labsEmptyDescription
-        strings.labsProvideFeedback = Words.labsProvideFeedback
-        strings.labsReportIssue = Words.labsReportIssue
-        strings.labsEnable = Words.labsEnable
-        strings.labsDisable = Words.labsDisable
-        strings.labsEnableTitle = Words.labsEnableTitle
-        strings.labsEnableConfirmation = Words.labsEnableConfirmation
-        strings.labsDisableTitle = Words.labsDisableTitle
-        strings.labsDisableConfirmation = Words.labsDisableConfirmation
-        strings.labsEnableFailed = { Words.labsEnableFailed($0) }
-        strings.labsDisableFailed = { Words.labsDisableFailed($0) }
-        strings.labsCreatingBackup = Words.labsCreatingBackup
-        strings.labsBackingUpBeforeEnabling = Words.labsBackingUpBeforeEnabling
-        strings.labsBackupAutomatic = Words.labsBackupAutomatic
-        strings.labsBackupAutomaticLast = { Words.labsBackupAutomaticLast($0) }
-        strings.labsBackupAutomaticNone = Words.labsBackupAutomaticNone
-        strings.labsBackupManual = Words.labsBackupManual
-        strings.labsBackupManualDescription = Words.labsBackupManualDescription
-        strings.aiTitle = Words.aiTitle
-        strings.aiTaskHeader = Words.aiTaskHeader
+        strings.systemInformation = FrontendStrings.uiPanelConfigRepairsSystemInformation
+        strings.integrationStartupTime = FrontendStrings.uiPanelConfigRepairsIntegrationStartupTime
+        strings.unhealthyTitle = FrontendStrings.uiDialogsUnhealthyTitle
+        strings.unsupportedTitle = FrontendStrings.uiDialogsUnsupportedTitle
+        strings.learnMore = FrontendStrings.uiPanelConfigCommonLearnMore
+        strings.coreStats = FrontendStrings.uiPanelConfigSystemHealthCoreStats
+        strings.supervisorStats = FrontendStrings.uiPanelConfigSystemHealthSupervisorStats
+        strings.cpuUsage = FrontendStrings.uiPanelConfigSystemHealthCpuUsage
+        strings.ramUsage = FrontendStrings.uiPanelConfigSystemHealthRamUsage
+        strings.healthManage = FrontendStrings.uiPanelConfigInfoSystemHealthManage
+        strings.healthMoreInfo = FrontendStrings.uiPanelConfigInfoSystemHealthMoreInfo
+        strings.healthCopy = FrontendStrings.uiPanelConfigRepairsCopy
+        strings.copiedToClipboard = FrontendStrings.uiCommonCopiedClipboard
+        strings.labsTitle = FrontendStrings.uiPanelConfigLabsCaption
+        strings.labsCustomIntegration = FrontendStrings.uiPanelConfigLabsCustomIntegration
+        strings.labsIntroTitle = FrontendStrings.uiPanelConfigLabsIntroTitle
+        strings.labsIntroSubtitle = FrontendStrings.uiPanelConfigLabsIntroSubtitle
+        strings.labsIntroDescription = FrontendStrings.uiPanelConfigLabsIntroDescription
+        strings.labsIntroWarning = FrontendStrings.uiPanelConfigLabsIntroWarning
+        strings.labsEmptyTitle = FrontendStrings.uiPanelConfigLabsEmptyTitle
+        strings.labsEmptyDescription = FrontendStrings.uiPanelConfigLabsEmptyDescription
+        strings.labsProvideFeedback = FrontendStrings.uiPanelConfigLabsProvideFeedback
+        strings.labsReportIssue = FrontendStrings.uiPanelConfigLabsReportIssue
+        strings.labsEnable = FrontendStrings.uiPanelConfigLabsEnable
+        strings.labsDisable = FrontendStrings.uiPanelConfigLabsDisable
+        strings.labsEnableTitle = FrontendStrings.uiPanelConfigLabsEnableTitle
+        strings.labsEnableConfirmation = FrontendStrings.uiPanelConfigLabsEnableConfirmation
+        strings.labsDisableTitle = FrontendStrings.uiPanelConfigLabsDisableTitle
+        strings.labsDisableConfirmation = FrontendStrings.uiPanelConfigLabsDisableConfirmation
+        strings
+            .labsEnableFailed = { FrontendStrings.format(FrontendStrings.uiPanelConfigLabsEnableFailed, ["error": $0]) }
+        strings.labsDisableFailed = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigLabsDisableFailed,
+            ["error": $0]
+        ) }
+        strings.labsCreatingBackup = FrontendStrings.uiPanelConfigLabsProgressCreatingBackup
+        strings.labsBackingUpBeforeEnabling = FrontendStrings.uiPanelConfigLabsProgressBackingUpBeforeEnabling
+        strings.labsBackupAutomatic = FrontendStrings.uiPanelConfigLabsCreateBackupAutomatic
+        strings.labsBackupAutomaticLast = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigLabsCreateBackupAutomaticDescriptionLast,
+            ["relative_time": $0]
+        ) }
+        strings.labsBackupAutomaticNone = FrontendStrings.uiPanelConfigLabsCreateBackupAutomaticDescriptionNone
+        strings.labsBackupManual = FrontendStrings.uiPanelConfigLabsCreateBackupManual
+        strings.labsBackupManualDescription = FrontendStrings.uiPanelConfigLabsCreateBackupManualDescription
+        strings.aiTitle = FrontendStrings.uiPanelConfigAiCaption
+        strings.aiTaskHeader = FrontendStrings.uiPanelConfigAiTaskHeader
         strings.aiTaskDescription = Words.aiTaskDescription
-        strings.aiGenDataHeader = Words.aiGenDataHeader
-        strings.aiGenDataDescription = Words.aiGenDataDescription
-        strings.aiGenImageHeader = Words.aiGenImageHeader
-        strings.aiGenImageDescription = Words.aiGenImageDescription
-        strings.aiEvaluateHeader = Words.aiEvaluateHeader
-        strings.aiEvaluateDescription = Words.aiEvaluateDescription
-        strings.aiNone = Words.aiNone
-        strings.entityIdFormatTitle = Words.entityIdFormatTitle
-        strings.entityIdFormatHeader = Words.entityIdFormatHeader
-        strings.entityIdFormatDescription = Words.entityIdFormatDescription
-        strings.entityIdFormatLabel = Words.entityIdFormatLabel
-        strings.entityIdFormatAdd = Words.entityIdFormatAdd
-        strings.entityIdFormatExamples = Words.entityIdFormatExamples
-        strings.entityIdFormatPreviewError = Words.entityIdFormatPreviewError
-        strings.entityIdFormatUnusedPart = { Words.entityIdFormatUnusedPart($0) }
-        strings.entityIdFormatReset = Words.entityIdFormatReset
+        strings.aiGenDataHeader = FrontendStrings.uiPanelConfigAiTaskGenDataHeader
+        strings.aiGenDataDescription = FrontendStrings.uiPanelConfigAiTaskGenDataDescription
+        strings.aiGenImageHeader = FrontendStrings.uiPanelConfigAiTaskGenImageHeader
+        strings.aiGenImageDescription = FrontendStrings.uiPanelConfigAiTaskGenImageDescription
+        strings.aiEvaluateHeader = FrontendStrings.uiPanelConfigAiTaskEvaluateHeader
+        strings.aiEvaluateDescription = FrontendStrings.uiPanelConfigAiTaskEvaluateDescription
+        strings.aiNone = FrontendStrings.uiPanelConfigBackupDataAppsNone
+        strings.entityIdFormatTitle = FrontendStrings.uiPanelConfigEntityIdFormatCaption
+        strings.entityIdFormatHeader = FrontendStrings.uiPanelConfigEntityIdFormatCardHeader
+        strings.entityIdFormatDescription = FrontendStrings.uiPanelConfigEntityIdFormatCardDescription
+        strings.entityIdFormatLabel = FrontendStrings.uiPanelConfigEntityIdFormatCardEditorLabel
+        strings.entityIdFormatAdd = FrontendStrings.uiPanelConfigEntityIdFormatCardEditorAdd
+        strings.entityIdFormatExamples = FrontendStrings.uiPanelConfigEntityIdFormatCardPreview
+        strings.entityIdFormatPreviewError = FrontendStrings.uiPanelConfigEntityIdFormatCardPreviewError
+        strings.entityIdFormatUnusedPart = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigEntityIdFormatCardUnusedPart,
+            ["name": $0]
+        ) }
+        strings.entityIdFormatReset = FrontendStrings.uiPanelConfigEntityIdFormatCardReset
         strings.entityIdParts = [
-            "floor": Words.EntityIdParts.floor,
-            "area": Words.EntityIdParts.area,
-            "parent_device": Words.EntityIdParts.parentDevice,
-            "device": Words.EntityIdParts.device,
-            "entity": Words.EntityIdParts.entity,
+            "floor": FrontendStrings.uiPanelConfigAreasEditorFloor,
+            "area": FrontendStrings.uiComponentsRelatedItemsArea,
+            "parent_device": FrontendStrings.uiPanelConfigDevicesDataTableParentDevice,
+            "device": FrontendStrings.uiComponentsTargetPickerTypeDevice,
+            "entity": FrontendStrings.uiPanelConfigToolsTabsStatisticsEntity,
         ]
         strings.entityIdExamples = [
-            EntityIdExample(name: Words.EntityIdExamples.Thermostat.name, parts: [
-                .floor: Words.EntityIdExamples.Thermostat.floor,
-                .area: Words.EntityIdExamples.Thermostat.area,
-                .device: Words.EntityIdExamples.Thermostat.device,
-                .entity: Words.EntityIdExamples.Thermostat.entity,
+            EntityIdExample(name: FrontendStrings.uiPanelConfigEntityIdFormatCardExamplesThermostatName, parts: [
+                .floor: FrontendStrings.uiPanelConfigEntityIdFormatCardExamplesThermostatFloor,
+                .area: FrontendStrings.uiPanelConfigEntityIdFormatCardExamplesThermostatArea,
+                .device: FrontendStrings.uiPanelConfigEntityIdFormatCardExamplesThermostatDevice,
+                .entity: FrontendStrings.uiPanelConfigEntityIdFormatCardExamplesThermostatEntity,
             ]),
-            EntityIdExample(name: Words.EntityIdExamples.PowerStrip.name, parts: [
-                .floor: Words.EntityIdExamples.PowerStrip.floor,
-                .area: Words.EntityIdExamples.PowerStrip.area,
-                .parentDevice: Words.EntityIdExamples.PowerStrip.parentDevice,
-                .device: Words.EntityIdExamples.PowerStrip.device,
-                .entity: Words.EntityIdExamples.PowerStrip.entity,
+            EntityIdExample(name: FrontendStrings.uiPanelConfigEntityIdFormatCardExamplesPowerStripName, parts: [
+                .floor: FrontendStrings.uiPanelConfigEntityIdFormatCardExamplesPowerStripFloor,
+                .area: FrontendStrings.uiPanelConfigEntityIdFormatCardExamplesPowerStripArea,
+                .parentDevice: FrontendStrings.uiPanelConfigEntityIdFormatCardExamplesPowerStripParentDevice,
+                .device: FrontendStrings.uiPanelConfigEntityIdFormatCardExamplesPowerStripDevice,
+                .entity: FrontendStrings.uiPanelConfigEntityIdFormatCardExamplesPowerStripEntity,
             ]),
         ]
-        strings.mcpTitle = Words.mcpTitle
-        strings.mcpDescription = { Words.mcpDescription($0) }
-        strings.mcpDescriptionDisabled = { Words.mcpDescriptionDisabled($0) }
-        strings.mcpDocumentation = Words.mcpDocumentation
-        strings.mcpEnable = Words.mcpEnable
-        strings.mcpDisable = Words.mcpDisable
-        strings.mcpDisableTitle = Words.mcpDisableTitle
-        strings.mcpDisableText = Words.mcpDisableText
-        strings.mcpMainURL = Words.mcpMainUrl
-        strings.mcpIndividualURLs = Words.mcpIndividualUrLs
-        strings.mcpCopyURL = Words.mcpCopyUrl
-        strings.mcpConfigure = Words.mcpConfigure
-        strings.mcpLoadError = Words.mcpLoadError
-        strings.mcpEnableError = Words.mcpEnableError
-        strings.mcpDisableError = Words.mcpDisableError
-        strings.mcpEnableEntryError = Words.mcpEnableEntryError
-        strings.mcpEnableRestart = Words.mcpEnableRestart
+        strings.mcpTitle = FrontendStrings.uiPanelConfigMcpHeader
+        strings.mcpDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMcpDescription,
+            ["documentation_link": $0]
+        ) }
+        strings.mcpDescriptionDisabled = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigMcpDescriptionDisabled,
+            ["documentation_link": $0]
+        ) }
+        strings.mcpDocumentation = FrontendStrings.uiPanelConfigMcpDocumentation
+        strings.mcpEnable = FrontendStrings.uiPanelConfigLabsEnable
+        strings.mcpDisable = FrontendStrings.uiPanelConfigLabsDisable
+        strings.mcpDisableTitle = FrontendStrings.uiPanelConfigMcpDisableConfirmTitle
+        strings.mcpDisableText = FrontendStrings.uiPanelConfigMcpDisableConfirmText
+        strings.mcpMainURL = FrontendStrings.uiPanelConfigMcpYourApiHeader
+        strings.mcpIndividualURLs = FrontendStrings.uiPanelConfigMcpApisHeader
+        strings.mcpCopyURL = FrontendStrings.uiPanelConfigMcpCopyUrl
+        strings.mcpConfigure = FrontendStrings.uiPanelConfigMcpConfigure
+        strings.mcpLoadError = FrontendStrings.uiPanelConfigMcpErrorLoad
+        strings.mcpEnableError = FrontendStrings.uiPanelConfigMcpErrorEnable
+        strings.mcpDisableError = FrontendStrings.uiPanelConfigMcpErrorDeleteEntry
+        strings.mcpEnableEntryError = FrontendStrings.uiPanelConfigIntegrationsConfigEntryDisableError
+        strings.mcpEnableRestart = FrontendStrings.uiPanelConfigIntegrationsConfigEntryEnableRestartConfirm
         return strings
     }
 }

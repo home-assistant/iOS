@@ -11,10 +11,10 @@ enum NativeHomeAddition: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .deviceOrIntegration: L10n.NativeHome.Menu.Add.device
-        case .automation: L10n.NativeHome.Menu.Add.automation
-        case .area: L10n.NativeHome.Menu.Add.area
-        case .person: L10n.NativeHome.Menu.Add.person
+        case .deviceOrIntegration: FrontendStrings.uiPanelLovelaceMenuAddDeviceOrIntegration
+        case .automation: FrontendStrings.uiPanelLovelaceMenuCreateAutomation
+        case .area: FrontendStrings.uiPanelLovelaceMenuCreateArea
+        case .person: FrontendStrings.uiPanelLovelaceMenuAddPerson
         }
     }
 
