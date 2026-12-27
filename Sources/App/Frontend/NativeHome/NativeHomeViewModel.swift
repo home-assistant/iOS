@@ -693,7 +693,7 @@ final class NativeHomeViewModel: ObservableObject {
         guard connectionStatus == .connecting else {
             return nil
         }
-        return dashboard == nil ? L10n.NativeHome.Connection.connecting : L10n.NativeHome.Cache.connecting
+        return dashboard == nil ? FrontendStrings.uiPanelConfigCloudAccountConnecting : L10n.NativeHome.Cache.connecting
     }
 
     /// Whether there is something to put on screen: the home, saved or fresh, or word that the
@@ -916,10 +916,10 @@ final class NativeHomeViewModel: ObservableObject {
     /// The title of a view that has none of its own.
     func title(forViewPath viewPath: String) -> String? {
         switch HomeSummary(rawValue: viewPath) {
-        case .light: return L10n.NativeHome.Summary.lights
-        case .climate: return L10n.NativeHome.Summary.climate
-        case .security: return L10n.NativeHome.Summary.security
-        case .maintenance: return L10n.NativeHome.Summary.maintenance
+        case .light: return FrontendStrings.uiPanelLovelaceStrategyLightLights
+        case .climate: return FrontendStrings.panelClimate
+        case .security: return FrontendStrings.panelSecurity
+        case .maintenance: return FrontendStrings.panelMaintenance
         default: return nil
         }
     }
@@ -1102,12 +1102,12 @@ final class NativeHomeViewModel: ObservableObject {
             return nil
         }
         if viewPath == NativeHomePath.overview || viewPath == dashboard?.views.first?.id {
-            return L10n.NativeHome.Menu.editOverview
+            return FrontendStrings.uiPanelLovelaceMenuEditOverview
         }
         if viewPath == FrontendSystemDataKey.security.rawValue {
-            return L10n.NativeHome.HomeEditing.Security.title
+            return FrontendStrings.uiPanelSecurityEditorTitle
         }
-        return NativeHomePath.areaId(forViewPath: viewPath) != nil ? L10n.NativeHome.Menu.editArea : nil
+        return NativeHomePath.areaId(forViewPath: viewPath) != nil ? FrontendStrings.uiPanelLovelaceMenuEditArea : nil
     }
 
     /// Opens the editor of a view of the home dashboard: the home's own for its overview, the
@@ -1130,7 +1130,7 @@ final class NativeHomeViewModel: ObservableObject {
                 id: "native-home-saved",
                 symbol: .checkmarkCircleFill,
                 symbolForegroundStyle: (.white, .green),
-                title: L10n.NativeHome.HomeEditing.saved,
+                title: FrontendStrings.uiCommonSuccessfullySaved,
                 duration: 3
             )
         }
@@ -1188,7 +1188,7 @@ final class NativeHomeViewModel: ObservableObject {
             } else if DashboardMoreInfoView.isNative(entity) {
                 router.presentMoreInfo(entityId: entityId)
             } else if entity == nil {
-                router.present(unsupported: L10n.NativeHome.entityNotFound)
+                router.present(unsupported: FrontendStrings.uiCardCommonEntityNotFound)
             } else {
                 router.present(unsupported: L10n.NativeHome.Unsupported.details(
                     context.entityName(entityId)

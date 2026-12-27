@@ -11,235 +11,250 @@ extension RegistriesStrings {
         strings.devices = .app
         strings.entries = .app
         strings.entities = .app
-        strings.cancel = Words.cancel
-        strings.save = Words.save
-        strings.create = Words.create
-        strings.update = Words.update
-        strings.delete = Words.delete
-        strings.add = Words.add
-        strings.remove = Words.remove
-        strings.edit = Words.edit
-        strings.close = Words.close
-        strings.ok = Words.ok
-        strings.unknownError = Words.unknownError
-        strings.editItem = { Words.editItem($0) }
+        strings.cancel = FrontendStrings.uiCommonCancel
+        strings.save = FrontendStrings.uiCommonSave
+        strings.create = FrontendStrings.uiPanelConfigHelpersDialogCreate
+        strings.update = FrontendStrings.uiCommonUpdate
+        strings.delete = FrontendStrings.uiCommonDelete
+        strings.add = FrontendStrings.uiPanelConfigAppsRegistriesAdd
+        strings.remove = FrontendStrings.uiPanelConfigAppsRegistriesRemove
+        strings.edit = FrontendStrings.uiCommonEdit
+        strings.close = FrontendStrings.uiCommonClose
+        strings.ok = FrontendStrings.uiCommonOk
+        strings.unknownError = FrontendStrings.uiCommonUnknownError
+        strings.editItem = { FrontendStrings.format(FrontendStrings.uiCommonEditItem, ["name": $0]) }
         strings.loadFailed = Words.loadFailed
-        strings.required = Words.required
-        strings.labels = Words.labels
-        strings.addAlias = Words.addAlias
+        strings.required = FrontendStrings.uiPanelConfigZoneDetailRequiredErrorMsg
+        strings.labels = FrontendStrings.uiComponentsLabelPickerLabels
+        strings.addAlias = FrontendStrings.uiDialogsAliasesAdd
         strings.colorName = { color in
             switch color {
             case .primary: Words.ColorName.primary
             case .accent: Words.ColorName.accent
-            case .red: Words.ColorName.red
-            case .pink: Words.ColorName.pink
-            case .purple: Words.ColorName.purple
-            case .deepPurple: Words.ColorName.deepPurple
-            case .indigo: Words.ColorName.indigo
-            case .blue: Words.ColorName.blue
-            case .lightBlue: Words.ColorName.lightBlue
-            case .cyan: Words.ColorName.cyan
-            case .teal: Words.ColorName.teal
-            case .green: Words.ColorName.green
-            case .lightGreen: Words.ColorName.lightGreen
-            case .lime: Words.ColorName.lime
-            case .yellow: Words.ColorName.yellow
-            case .amber: Words.ColorName.amber
-            case .orange: Words.ColorName.orange
-            case .deepOrange: Words.ColorName.deepOrange
-            case .brown: Words.ColorName.brown
-            case .lightGrey: Words.ColorName.lightGrey
-            case .grey: Words.ColorName.grey
-            case .darkGrey: Words.ColorName.darkGrey
-            case .blueGrey: Words.ColorName.blueGrey
-            case .black: Words.ColorName.black
-            case .white: Words.ColorName.white
+            case .red: FrontendStrings.uiComponentsColorPickerColorsRed
+            case .pink: FrontendStrings.uiComponentsColorPickerColorsPink
+            case .purple: FrontendStrings.uiComponentsColorPickerColorsPurple
+            case .deepPurple: FrontendStrings.uiComponentsColorPickerColorsDeepPurple
+            case .indigo: FrontendStrings.uiComponentsColorPickerColorsIndigo
+            case .blue: FrontendStrings.uiComponentsColorPickerColorsBlue
+            case .lightBlue: FrontendStrings.uiComponentsColorPickerColorsLightBlue
+            case .cyan: FrontendStrings.uiComponentsColorPickerColorsCyan
+            case .teal: FrontendStrings.uiComponentsColorPickerColorsTeal
+            case .green: FrontendStrings.uiComponentsColorPickerColorsGreen
+            case .lightGreen: FrontendStrings.uiComponentsColorPickerColorsLightGreen
+            case .lime: FrontendStrings.uiComponentsColorPickerColorsLime
+            case .yellow: FrontendStrings.uiComponentsColorPickerColorsYellow
+            case .amber: FrontendStrings.uiComponentsColorPickerColorsAmber
+            case .orange: FrontendStrings.uiComponentsColorPickerColorsOrange
+            case .deepOrange: FrontendStrings.uiComponentsColorPickerColorsDeepOrange
+            case .brown: FrontendStrings.uiComponentsColorPickerColorsBrown
+            case .lightGrey: FrontendStrings.uiComponentsColorPickerColorsLightGrey
+            case .grey: FrontendStrings.uiComponentsColorPickerColorsGrey
+            case .darkGrey: FrontendStrings.uiComponentsColorPickerColorsDarkGrey
+            case .blueGrey: FrontendStrings.uiComponentsColorPickerColorsBlueGrey
+            case .black: FrontendStrings.uiComponentsColorPickerColorsBlack
+            case .white: FrontendStrings.uiComponentsColorPickerColorsWhite
             case .unknown: ""
             }
         }
-        strings.pictureAdd = Words.pictureAdd
-        strings.pictureClear = Words.pictureClear
-        strings.pictureCrop = Words.pictureCrop
-        strings.pictureCropTitle = Words.pictureCropTitle
-        strings.pictureCurrent = Words.pictureCurrent
-        strings.pictureFormats = Words.pictureFormats
-        strings.pictureLoadError = Words.pictureLoadError
-        strings.pictureTooLarge = { Words.pictureTooLarge($0) }
-        strings.pictureUnsupported = Words.pictureUnsupported
-        strings.pictureUseOriginal = Words.pictureUseOriginal
-        strings.areasTitle = Words.areasTitle
-        strings.addToHome = Words.addToHome
-        strings.floor = Words.floor
-        strings.floorDescription = Words.floorDescription
-        strings.area = Words.area
-        strings.areaDescription = Words.areaDescription
-        strings.areasNone = Words.areasNone
-        strings.areasOther = Words.areasOther
-        strings.areaCreate = Words.areaCreate
-        strings.areaUpdate = Words.areaUpdate
-        strings.areaEdit = Words.areaEdit
-        strings.areaSettings = Words.areaSettings
-        strings.areaId = Words.areaId
-        strings.areaName = Words.areaName
-        strings.areaIcon = Words.areaIcon
-        strings.areaFloor = Words.areaFloor
-        strings.areaAddLabels = Words.areaAddLabels
-        strings.areaNameRequired = Words.areaNameRequired
-        strings.areaPicture = Words.areaPicture
+        strings.pictureAdd = FrontendStrings.uiComponentsPictureUploadLabel
+        strings.pictureClear = FrontendStrings.uiComponentsPictureUploadClearPicture
+        strings.pictureCrop = FrontendStrings.uiDialogsImageCropperCrop
+        strings.pictureCropTitle = FrontendStrings.uiDialogsImageCropperCropImage
+        strings.pictureCurrent = FrontendStrings.uiComponentsPictureUploadCurrentImageAlt
+        strings.pictureFormats = FrontendStrings.uiComponentsPictureUploadSupportedFormats
+        strings.pictureLoadError = FrontendStrings.uiDialogsImageCropperLoadError
+        strings.pictureTooLarge = { FrontendStrings.format(FrontendStrings.uiCommonUploadImageTooLarge, ["name": $0]) }
+        strings.pictureUnsupported = FrontendStrings.uiComponentsPictureUploadUnsupportedFormat
+        strings.pictureUseOriginal = FrontendStrings.uiDialogsImageCropperUseOriginal
+        strings.areasTitle = FrontendStrings.uiComponentsTargetPickerTypeAreas
+        strings.addToHome = FrontendStrings.uiPanelConfigAreasPickerAddDialogTitle
+        strings.floor = FrontendStrings.uiPanelConfigAreasEditorFloor
+        strings.floorDescription = FrontendStrings.uiPanelConfigAreasPickerAddDialogFloorDescription
+        strings.area = FrontendStrings.uiComponentsAreaPickerArea
+        strings.areaDescription = FrontendStrings.uiPanelConfigAreasPickerAddDialogAreaDescription
+        strings.areasNone = FrontendStrings.uiPanelConfigAreasPickerNoAreas
+        strings.areasOther = FrontendStrings.uiPanelConfigAreasPickerOtherAreas
+        strings.areaCreate = FrontendStrings.uiPanelConfigAreasEditorCreateArea
+        strings.areaUpdate = FrontendStrings.uiPanelConfigAreasEditorUpdateArea
+        strings.areaEdit = FrontendStrings.uiPanelConfigAreasEditArea
+        strings.areaSettings = FrontendStrings.uiPanelConfigAreasEditSettings
+        strings.areaId = FrontendStrings.uiPanelConfigAreasEditorAreaId
+        strings.areaName = FrontendStrings.uiPanelConfigAreasEditorName
+        strings.areaIcon = FrontendStrings.uiPanelConfigAreasEditorIcon
+        strings.areaFloor = FrontendStrings.uiPanelConfigAreasEditorFloor
+        strings.areaAddLabels = FrontendStrings.uiPanelConfigAreasEditorAddLabels
+        strings.areaNameRequired = FrontendStrings.uiPanelConfigAreasEditorNameRequired
+        strings.areaPicture = FrontendStrings.uiPanelLovelaceEditorCardPictureName
         strings.areaPictureHelper = Words.areaPictureHelper
-        strings.areaAddPicture = Words.areaAddPicture
-        strings.areaAliases = Words.areaAliases
-        strings.areaAliasesDescription = Words.areaAliasesDescription
-        strings.areaRelatedSensors = Words.areaRelatedSensors
-        strings.areaTemperature = Words.areaTemperature
-        strings.areaTemperatureDescription = Words.areaTemperatureDescription
-        strings.areaHumidity = Words.areaHumidity
-        strings.areaHumidityDescription = Words.areaHumidityDescription
-        strings.areaOccupancy = Words.areaOccupancy
-        strings.areaOccupancyDescription = Words.areaOccupancyDescription
-        strings.areaDeleteTitle = { Words.areaDeleteTitle($0) }
-        strings.areaDeleteText = Words.areaDeleteText
-        strings.areaNotFound = Words.areaNotFound
-        strings.reorder = Words.reorder
-        strings.reorderTitle = Words.reorderTitle
-        strings.reorderFailed = Words.reorderFailed
-        strings.reorderEmptyFloor = Words.reorderEmptyFloor
-        strings.floorCreate = Words.floorCreate
-        strings.floorUpdate = Words.floorUpdate
-        strings.floorEdit = Words.floorEdit
-        strings.floorDelete = Words.floorDelete
-        strings.floorId = Words.floorId
-        strings.floorName = Words.floorName
-        strings.floorLevel = Words.floorLevel
-        strings.floorLevelHelper = Words.floorLevelHelper
-        strings.floorNameRequired = Words.floorNameRequired
-        strings.floorAreas = Words.floorAreas
-        strings.floorAreasDescription = Words.floorAreasDescription
-        strings.floorAddArea = Words.floorAddArea
-        strings.floorAliases = Words.floorAliases
-        strings.floorAliasesDescription = Words.floorAliasesDescription
-        strings.floorDeleteTitle = Words.floorDeleteTitle
-        strings.floorDeleteText = Words.floorDeleteText
-        strings.labelsTitle = Words.labelsTitle
-        strings.labelsNone = Words.labelsNone
-        strings.labelCreate = Words.labelCreate
-        strings.labelNew = Words.labelNew
-        strings.labelName = Words.labelName
-        strings.labelIcon = Words.labelIcon
-        strings.labelColor = Words.labelColor
-        strings.labelDescription = Words.labelDescription
-        strings.labelDeleteTitle = Words.labelDeleteTitle
-        strings.labelDeleteText = { Words.labelDeleteText($0) }
-        strings.categoriesTitle = Words.categoriesTitle
+        strings.areaAddPicture = FrontendStrings.uiPanelConfigAreasAddPicture
+        strings.areaAliases = FrontendStrings.uiPanelConfigAreasEditorAliasesSection
+        strings.areaAliasesDescription = FrontendStrings.uiPanelConfigAreasEditorAliasesDescription
+        strings.areaRelatedSensors = FrontendStrings.uiPanelConfigAreasEditorRelatedEntitiesSection
+        strings.areaTemperature = FrontendStrings.uiPanelConfigAreasEditorTemperatureEntity
+        strings.areaTemperatureDescription = FrontendStrings.uiPanelConfigAreasEditorTemperatureEntityDescription
+        strings.areaHumidity = FrontendStrings.uiPanelConfigAreasEditorHumidityEntity
+        strings.areaHumidityDescription = FrontendStrings.uiPanelConfigAreasEditorHumidityEntityDescription
+        strings.areaOccupancy = FrontendStrings.uiPanelConfigAreasEditorOccupancyEntity
+        strings.areaOccupancyDescription = FrontendStrings.uiPanelConfigAreasEditorOccupancyEntityDescription
+        strings.areaDeleteTitle = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigEntryDeleteConfirmTitle,
+            ["title": $0]
+        ) }
+        strings.areaDeleteText = FrontendStrings.uiPanelConfigAreasDeleteConfirmationText
+        strings.areaNotFound = FrontendStrings.uiComponentsTargetPickerAreaNotFound
+        strings.reorder = FrontendStrings.uiPanelConfigAreasPickerReorder
+        strings.reorderTitle = FrontendStrings.uiPanelConfigAreasDialogReorderFloorsAreasTitle
+        strings.reorderFailed = FrontendStrings.uiPanelConfigAreasDialogReorderFailed
+        strings.reorderEmptyFloor = FrontendStrings.uiPanelConfigAreasDialogEmptyFloor
+        strings.floorCreate = FrontendStrings.uiPanelConfigFloorsEditorCreateFloor
+        strings.floorUpdate = FrontendStrings.uiPanelConfigFloorsEditorUpdateFloor
+        strings.floorEdit = FrontendStrings.uiPanelConfigAreasPickerFloorEditFloor
+        strings.floorDelete = FrontendStrings.uiPanelConfigAreasPickerFloorDeleteFloor
+        strings.floorId = FrontendStrings.uiPanelConfigFloorsEditorFloorId
+        strings.floorName = FrontendStrings.uiPanelConfigAreasEditorName
+        strings.floorLevel = FrontendStrings.uiPanelConfigFloorsEditorLevel
+        strings.floorLevelHelper = FrontendStrings.uiPanelConfigFloorsEditorLevelHelper
+        strings.floorNameRequired = FrontendStrings.uiPanelConfigAreasEditorNameRequired
+        strings.floorAreas = FrontendStrings.uiPanelConfigFloorsEditorAreasSection
+        strings.floorAreasDescription = FrontendStrings.uiPanelConfigFloorsEditorAreasDescription
+        strings.floorAddArea = FrontendStrings.uiPanelConfigFloorsEditorAddArea
+        strings.floorAliases = FrontendStrings.uiPanelConfigAreasEditorAliasesSection
+        strings.floorAliasesDescription = FrontendStrings.uiPanelConfigFloorsEditorAliasesDescription
+        strings.floorDeleteTitle = FrontendStrings.uiPanelConfigAreasPickerFloorConfirmDelete
+        strings.floorDeleteText = FrontendStrings.uiPanelConfigAreasPickerFloorConfirmDeleteText
+        strings.labelsTitle = FrontendStrings.uiPanelConfigLabelsCaption
+        strings.labelsNone = FrontendStrings.uiPanelConfigLabelsNoLabels
+        strings.labelCreate = FrontendStrings.uiPanelConfigLabelsAddLabel
+        strings.labelNew = FrontendStrings.uiDialogsLabelDetailNewLabel
+        strings.labelName = FrontendStrings.uiPanelConfigAreasEditorName
+        strings.labelIcon = FrontendStrings.uiPanelConfigAreasEditorIcon
+        strings.labelColor = FrontendStrings.uiPanelConfigLabelsHeadersColor
+        strings.labelDescription = FrontendStrings.uiPanelConfigAutomationEditorDescriptionLabel
+        strings.labelDeleteTitle = FrontendStrings.uiPanelConfigLabelsConfirmDeleteTitle
+        strings.labelDeleteText = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigLabelsConfirmDelete,
+            ["label": $0]
+        ) }
+        strings.categoriesTitle = FrontendStrings.uiPanelLovelaceEditorStrategyDeviceCategories
         strings.categoriesNone = Words.categoriesNone
-        strings.categoryEdit = Words.categoryEdit
-        strings.categoryDelete = Words.categoryDelete
-        strings.categoryAdd = Words.categoryAdd
-        strings.categoryCreate = Words.categoryCreate
-        strings.categoryName = Words.categoryName
-        strings.categoryIcon = Words.categoryIcon
-        strings.categoryUnknownError = Words.categoryUnknownError
-        strings.categoryDeleteTitle = Words.categoryDeleteTitle
-        strings.categoryDeleteText = Words.categoryDeleteText
+        strings.categoryEdit = FrontendStrings.uiPanelConfigAutomationPickerEditCategory
+        strings.categoryDelete = FrontendStrings.uiPanelConfigCategoryEditorDelete
+        strings.categoryAdd = FrontendStrings.uiPanelConfigAutomationEditorDialogAddCategory
+        strings.categoryCreate = FrontendStrings.uiPanelConfigCategoryEditorCreate
+        strings.categoryName = FrontendStrings.uiPanelConfigCategoryEditorName
+        strings.categoryIcon = FrontendStrings.uiPanelConfigCategoryEditorIcon
+        strings.categoryUnknownError = FrontendStrings.uiPanelConfigCategoryEditorUnknownError
+        strings.categoryDeleteTitle = FrontendStrings.uiPanelConfigCategoryEditorConfirmDelete
+        strings.categoryDeleteText = FrontendStrings.uiPanelConfigCategoryEditorConfirmDeleteText
         strings.categoryScope = { value in
             switch value {
-            case .automation: Words.CategoryScope.automation
-            case .scene: Words.CategoryScope.scene
-            case .script: Words.CategoryScope.script
-            case .helpers: Words.CategoryScope.helpers
+            case .automation: FrontendStrings.uiPanelConfigDevicesAutomationAutomationsHeading
+            case .scene: FrontendStrings.uiPanelConfigDevicesSceneScenesHeading
+            case .script: FrontendStrings.uiPanelConfigDevicesScriptScriptsHeading
+            case .helpers: L10n.NativeHome.Registries.CategoryScope.helpers
             }
         }
-        strings.tagsTitle = Words.tagsTitle
-        strings.tagsNone = Words.tagsNone
-        strings.tagAdd = Words.tagAdd
-        strings.tagNeverScanned = Words.tagNeverScanned
-        strings.tagNew = Words.tagNew
-        strings.tagDetails = Words.tagDetails
-        strings.tagName = Words.tagName
-        strings.tagDescription = Words.tagDescription
-        strings.tagId = Words.tagId
-        strings.tagIdPlaceholder = Words.tagIdPlaceholder
-        strings.tagUseCustomId = Words.tagUseCustomId
+        strings.tagsTitle = FrontendStrings.uiPanelConfigDashboardTagsMain
+        strings.tagsNone = FrontendStrings.uiPanelConfigTagNoTags
+        strings.tagAdd = FrontendStrings.uiPanelConfigTagAddTag
+        strings.tagNeverScanned = FrontendStrings.uiPanelConfigTagNeverScanned
+        strings.tagNew = FrontendStrings.uiPanelConfigTagDetailNewTag
+        strings.tagDetails = FrontendStrings.uiPanelConfigTagDetailTagDetails
+        strings.tagName = FrontendStrings.uiPanelConfigTagDetailName
+        strings.tagDescription = FrontendStrings.uiPanelConfigTagDetailDescription
+        strings.tagId = FrontendStrings.uiPanelConfigTagDetailTagId
+        strings.tagIdPlaceholder = FrontendStrings.uiPanelConfigTagDetailTagIdPlaceholder
+        strings.tagUseCustomId = FrontendStrings.uiPanelConfigTagDetailUseCustomId
         strings.tagCustomIdWarning = Words.tagCustomIdWarning
         strings.tagUsage = Words.tagUsage
-        strings.tagDeleteTitle = Words.tagDeleteTitle
-        strings.tagDeleteText = { Words.tagDeleteText($0) }
-        strings.tagQRCode = { Words.tagQrCode($0) }
-        strings.peopleTitle = Words.peopleTitle
-        strings.peopleNone = Words.peopleNone
-        strings.peopleYAMLNote = Words.peopleYamlNote
-        strings.personAdd = Words.personAdd
-        strings.personName = Words.personName
-        strings.personNameRequired = Words.personNameRequired
-        strings.personPicture = Words.personPicture
-        strings.personLinkedUser = Words.personLinkedUser
-        strings.personNoUser = Words.personNoUser
-        strings.personDeviceTrackersIntro = Words.personDeviceTrackersIntro
-        strings.personNoDeviceTrackers = Words.personNoDeviceTrackers
-        strings.personTrackDevice = Words.personTrackDevice
-        strings.personPickDevice = Words.personPickDevice
-        strings.personAllowLogin = Words.personAllowLogin
-        strings.personAllowLoginDescription = Words.personAllowLoginDescription
-        strings.personDeleteTitle = { Words.personDeleteTitle($0) }
-        strings.personDeleteText = Words.personDeleteText
-        strings.personDeleteUserTitle = Words.personDeleteUserTitle
-        strings.personDeleteUserText = { Words.personDeleteUserText($0) }
-        strings.zonesTitle = Words.zonesTitle
-        strings.zonesNone = Words.zonesNone
-        strings.zonesYAMLNote = Words.zonesYamlNote
-        strings.zoneCreate = Words.zoneCreate
-        strings.zoneNew = Words.zoneNew
-        strings.zoneName = Words.zoneName
-        strings.zoneIcon = Words.zoneIcon
-        strings.zoneIconError = Words.zoneIconError
-        strings.zoneLocation = Words.zoneLocation
-        strings.zoneRadius = Words.zoneRadius
-        strings.zoneLatitude = Words.zoneLatitude
-        strings.zoneLongitude = Words.zoneLongitude
-        strings.zonePassive = Words.zonePassive
-        strings.zonePassiveNote = Words.zonePassiveNote
-        strings.zoneDeleteText = Words.zoneDeleteText
-        strings.zoneCannotEdit = Words.zoneCannotEdit
-        strings.zoneHomeLocation = Words.zoneHomeLocation
+        strings.tagDeleteTitle = FrontendStrings.uiPanelConfigTagConfirmDeleteTitle
+        strings.tagDeleteText = { FrontendStrings.format(FrontendStrings.uiPanelConfigTagConfirmDelete, ["tag": $0]) }
+        strings.tagQRCode = { FrontendStrings.format(FrontendStrings.uiPanelConfigTagQrCodeImage, ["name": $0]) }
+        strings.peopleTitle = FrontendStrings.uiPanelConfigDashboardPeopleMain
+        strings.peopleNone = FrontendStrings.uiPanelConfigPersonNoPersonsCreatedYet
+        strings.peopleYAMLNote = FrontendStrings.uiPanelConfigPersonNoteAboutPersonsConfiguredInYaml
+        strings.personAdd = FrontendStrings.uiPanelConfigPersonAddPerson
+        strings.personName = FrontendStrings.uiPanelConfigPersonDetailName
+        strings.personNameRequired = FrontendStrings.uiPanelConfigAreasEditorNameRequired
+        strings.personPicture = FrontendStrings.uiPanelLovelaceEditorCardPictureName
+        strings.personLinkedUser = FrontendStrings.uiPanelConfigPersonDetailLinkedUser
+        strings.personNoUser = FrontendStrings.uiCommonNone
+        strings.personDeviceTrackersIntro = FrontendStrings.uiPanelConfigPersonDetailDeviceTrackerIntro
+        strings.personNoDeviceTrackers = FrontendStrings.uiPanelConfigPersonDetailNoDeviceTrackerAvailableIntro
+        strings.personTrackDevice = FrontendStrings.uiPanelConfigPersonDetailDeviceTrackerPicked
+        strings.personPickDevice = FrontendStrings.uiPanelConfigPersonDetailDeviceTrackerPick
+        strings.personAllowLogin = FrontendStrings.uiPanelConfigPersonDetailAllowLogin
+        strings.personAllowLoginDescription = FrontendStrings.uiPanelConfigPersonDetailAllowLoginDescription
+        strings.personDeleteTitle = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigPersonConfirmDeleteTitle,
+            ["name": $0]
+        ) }
+        strings.personDeleteText = FrontendStrings.uiPanelConfigPersonConfirmDeleteText
+        strings.personDeleteUserTitle = FrontendStrings.uiPanelConfigPersonDetailConfirmDeleteUserTitle
+        strings.personDeleteUserText = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigPersonDetailConfirmDeleteUserText,
+            ["name": $0]
+        ) }
+        strings.zonesTitle = FrontendStrings.uiPanelConfigZoneCaption
+        strings.zonesNone = FrontendStrings.uiPanelConfigZoneNoZonesCreatedYet
+        strings.zonesYAMLNote = FrontendStrings.uiPanelConfigZoneConfiguredInYaml
+        strings.zoneCreate = FrontendStrings.uiPanelConfigZoneCreateZone
+        strings.zoneNew = FrontendStrings.uiPanelConfigZoneDetailNewZone
+        strings.zoneName = FrontendStrings.uiPanelConfigZoneDetailName
+        strings.zoneIcon = FrontendStrings.uiPanelConfigZoneDetailIcon
+        strings.zoneIconError = FrontendStrings.uiPanelConfigZoneDetailIconErrorMsg
+        strings.zoneLocation = FrontendStrings.uiPanelConfigZoneDetailLocation
+        strings.zoneRadius = FrontendStrings.uiPanelConfigZoneDetailRadius
+        strings.zoneLatitude = FrontendStrings.uiPanelConfigZoneDetailLatitude
+        strings.zoneLongitude = FrontendStrings.uiPanelConfigZoneDetailLongitude
+        strings.zonePassive = FrontendStrings.uiPanelConfigZoneDetailPassive
+        strings.zonePassiveNote = FrontendStrings.uiPanelConfigZoneDetailPassiveNote
+        strings.zoneDeleteText = FrontendStrings.uiPanelConfigZoneConfirmDelete
+        strings.zoneCannotEdit = FrontendStrings.uiPanelConfigZoneCanNotEdit
+        strings.zoneHomeLocation = FrontendStrings.uiPanelConfigZoneCoreLocationDialog
         strings.metres = Words.metres
-        strings.usersTitle = Words.usersTitle
-        strings.userAdd = Words.userAdd
-        strings.userView = Words.userView
-        strings.userDisplayName = Words.userDisplayName
-        strings.userUsername = Words.userUsername
-        strings.userPassword = Words.userPassword
-        strings.userPasswordConfirm = Words.userPasswordConfirm
-        strings.userPasswordsDoNotMatch = Words.userPasswordsDoNotMatch
-        strings.userLocalOnly = Words.userLocalOnly
-        strings.userLocalOnlyDescription = Words.userLocalOnlyDescription
-        strings.userAdmin = Words.userAdmin
-        strings.userAdminDescription = Words.userAdminDescription
-        strings.userActive = Words.userActive
-        strings.userActiveDescription = Words.userActiveDescription
-        strings.userId = Words.userId
-        strings.userOwner = Words.userOwner
-        strings.userSystem = Words.userSystem
-        strings.userSystemReadOnly = Words.userSystemReadOnly
-        strings.userLocal = Words.userLocal
-        strings.userNotActive = Words.userNotActive
-        strings.userUnnamed = Words.userUnnamed
-        strings.userChangePassword = Words.userChangePassword
-        strings.userChangeUsername = Words.userChangeUsername
-        strings.userNewPassword = Words.userNewPassword
-        strings.userNewUsername = Words.userNewUsername
-        strings.userChange = Words.userChange
-        strings.userPasswordChanged = Words.userPasswordChanged
-        strings.userUsernameChanged = Words.userUsernameChanged
-        strings.userChangeUsernameFailed = Words.userChangeUsernameFailed
-        strings.userDelete = Words.userDelete
-        strings.userDeleteTitle = { Words.userDeleteTitle($0) }
-        strings.userDeleteText = Words.userDeleteText
-        strings.userPrivilegesNote = Words.userPrivilegesNote
+        strings.usersTitle = FrontendStrings.uiPanelConfigUsersCaption
+        strings.userAdd = FrontendStrings.uiPanelConfigUsersPickerAddUser
+        strings.userView = FrontendStrings.uiPanelConfigUsersEditorCaption
+        strings.userDisplayName = FrontendStrings.uiPanelConfigEnergyDeviceConsumptionDialogDisplayName
+        strings.userUsername = FrontendStrings.uiPanelConfigAppsRegistriesUsername
+        strings.userPassword = FrontendStrings.uiPanelConfigUsersAddUserPassword
+        strings.userPasswordConfirm = FrontendStrings.uiPanelConfigUsersAddUserPasswordConfirm
+        strings.userPasswordsDoNotMatch = FrontendStrings.uiPanelConfigUsersAddUserPasswordNotMatch
+        strings.userLocalOnly = FrontendStrings.uiPanelConfigUsersEditorLocalAccessOnly
+        strings.userLocalOnlyDescription = FrontendStrings.uiPanelConfigUsersEditorLocalAccessOnlyDescription
+        strings.userAdmin = FrontendStrings.uiPanelConfigUsersEditorAdmin
+        strings.userAdminDescription = FrontendStrings.uiPanelConfigUsersEditorAdminDescription
+        strings.userActive = FrontendStrings.uiPanelConfigUsersEditorActive
+        strings.userActiveDescription = FrontendStrings.uiPanelConfigUsersEditorActiveDescription
+        strings.userId = FrontendStrings.uiPanelConfigUsersEditorId
+        strings.userOwner = FrontendStrings.uiPanelConfigUsersEditorOwner
+        strings.userSystem = FrontendStrings.uiPanelConfigUsersEditorSystemGenerated
+        strings.userSystemReadOnly = FrontendStrings.uiPanelConfigUsersEditorSystemGeneratedReadOnlyUsers
+        strings.userLocal = FrontendStrings.uiPanelConfigUsersIsLocal
+        strings.userNotActive = FrontendStrings.uiPanelConfigUsersIsNotActive
+        strings.userUnnamed = FrontendStrings.uiPanelConfigUsersEditorUnnamedUser
+        strings.userChangePassword = FrontendStrings.uiPanelConfigUsersEditorChangePassword
+        strings.userChangeUsername = FrontendStrings.uiPanelConfigUsersEditorChangeUsername
+        strings.userNewPassword = FrontendStrings.uiPanelConfigUsersChangePasswordNewPassword
+        strings.userNewUsername = FrontendStrings.uiPanelConfigUsersChangeUsernameNewUsername
+        strings.userChange = FrontendStrings.uiPanelConfigUsersChangeUsernameChange
+        strings.userPasswordChanged = FrontendStrings.uiPanelConfigUsersChangePasswordPasswordChanged
+        strings.userUsernameChanged = FrontendStrings.uiPanelConfigUsersChangeUsernameUsernameChanged
+        strings.userChangeUsernameFailed = FrontendStrings.uiPanelConfigUsersChangeUsernameFailed
+        strings.userDelete = FrontendStrings.uiPanelConfigUsersEditorDeleteUser
+        strings.userDeleteTitle = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigEntryDeleteConfirmTitle,
+            ["title": $0]
+        ) }
+        strings.userDeleteText = FrontendStrings.uiPanelConfigUsersEditorConfirmUserDeletionText
+        strings.userPrivilegesNote = FrontendStrings.uiPanelConfigUsersUsersPrivilegesNote
         strings.userGroup = { value in
             switch value {
-            case .admin: Words.UserGroup.admin
-            case .users: Words.UserGroup.users
-            case .readOnly: Words.UserGroup.readOnly
+            case .admin: FrontendStrings.groupsSystemAdmin
+            case .users: FrontendStrings.uiPanelConfigUsersCaption
+            case .readOnly: FrontendStrings.groupsSystemReadOnly
             case .unknown: ""
             }
         }

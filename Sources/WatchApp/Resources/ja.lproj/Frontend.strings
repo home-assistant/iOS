@@ -21,3 +21,90 @@
 "panel::todo" = "To-Doリスト";
 "state::default::unavailable" = "切断";
 "state::default::unknown" = "不明";
+"ui::card::common::entity_not_found" = "エンティティが見つかりません";
+"ui::card::home-summary::all_lights_off" = "すべてオフ";
+"ui::card::home-summary::all_maintenance_good" = "すべて順調";
+"ui::card::home-summary::all_secure" = "すべてセキュア";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {アクティブアラート}\
+ other {アクティブアラート}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {警報解除}\
+ other {警報解除}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {ロック解除済み}\
+ other {ロック解除済み}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {利用できないデバイス}\
+ other {利用できないデバイス}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {バッテリー残量が少ない}\
+ other {バッテリー残量が少ない}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {問題}\
+ other {問題}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {再生中}\
+ other {再生中}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {人}\
+ other {人}\
+}在宅";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {警告}\
+ other {警告}\
+}";
+"ui::card::home-summary::no_media_playing" = "メディア再生なし";
+"ui::card::home-summary::nobody_home" = "誰も家にいません";
+"ui::card::service::run" = "実行";
+"ui::card::weather::attributes::humidity" = "湿度";
+"ui::card::weather::attributes::temperature" = "温度";
+"ui::components::device-picker::unnamed_device" = "名前のないデバイス";
+"ui::components::target-picker::area_not_found" = "エリアが見つかりません";
+"ui::panel::config::areas::picker::other_areas" = "他のエリア";
+"ui::panel::home::editor::summaries" = "概要";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "指定したアクション \"{action}\" を実行しますか？";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistantは設定をロード中に問題が発生したため、現在リカバリ モードで実行されています。エラー ログを見て、何が問題だったのかを確認してください。";
+"ui::panel::lovelace::cards::recovery-mode::header" = "リカバリーモードが有効になりました";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant を開始しています。しばらくお待ちください…";
+"ui::panel::lovelace::strategy::areas::areas" = "エリア";
+"ui::panel::lovelace::strategy::climate::other_devices" = "その他のデバイス";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "この場所は、あなたのアクティビティに基づいて、あなたが最も頻繁に使用するエンティティですぐにいっぱいになります。";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "使用状況予測統合が読み込まれていません。";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "新しいデバイスを追加";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "既存のデバイスを割り当てる";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "開始するには、このエリアにスマートライト、スイッチ、またはセンサーを追加します。";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "これは白紙のキャンバスです";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "未割り当てのデバイスはありません。すべてのデバイスはエリアに整理されています。";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "すべてのデバイスが整理されています";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "エリアの割り当て";
+"ui::panel::lovelace::strategy::home::automations" = "オートメーション";
+"ui::panel::lovelace::strategy::home::favorites" = "お気に入り";
+"ui::panel::lovelace::strategy::home::others" = "その他";
+"ui::panel::lovelace::strategy::home::scenes" = "シーン";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "アラート";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "今日のエネルギー";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "メディアプレーヤー";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "在宅";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "天気";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "新しいデバイスを追加";
+"ui::panel::lovelace::strategy::home::welcome_content" = "始めるには、照明、スイッチ、センサー、その他のスマート ホーム デバイスを追加します。";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "エリアの編集";
+"ui::panel::lovelace::strategy::home::welcome_title" = "まだデバイスはありません";
+"ui::panel::lovelace::strategy::home::welcome_user" = "ようこそ{user}さん";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "その他のメディアプレーヤー";
+"ui::panel::lovelace::strategy::light::lights" = "ライト";
+"ui::panel::lovelace::strategy::light::off" = "オフ";
+"ui::panel::lovelace::strategy::light::on" = "オン";
+"ui::panel::lovelace::strategy::light::other_lights" = "その他のライト";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "オン：{area} のすべての照明をオフにする";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "オフ：{area} のすべての照明をオンにする";
+"ui::panel::lovelace::strategy::security::active_alerts" = "アクティブアラート";
+"ui::panel::lovelace::strategy::security::activity" = "アクティビティ";

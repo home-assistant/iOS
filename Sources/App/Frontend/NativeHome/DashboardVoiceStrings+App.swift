@@ -8,135 +8,185 @@ extension DashboardVoiceStrings {
     /// assistants' names are products' names, which are left as the kit has them.
     static var app: DashboardVoiceStrings {
         var strings = DashboardVoiceStrings()
-        strings.title = Words.title
-        strings.cancel = Words.cancel
-        strings.delete = Words.delete
-        strings.duplicate = Words.duplicate
-        strings.clear = Words.clear
-        strings.close = Words.close
-        strings.menu = Words.menu
-        strings.ok = Words.ok
-        strings.search = Words.search
+        strings.title = FrontendStrings.uiPanelConfigDashboardVoiceAssistantsMain
+        strings.cancel = FrontendStrings.uiCommonCancel
+        strings.delete = FrontendStrings.uiCommonDelete
+        strings.duplicate = FrontendStrings.uiCommonDuplicate
+        strings.clear = FrontendStrings.uiCommonClear
+        strings.close = FrontendStrings.uiCommonClose
+        strings.menu = FrontendStrings.uiCommonMenu
+        strings.ok = FrontendStrings.uiCommonOk
+        strings.search = FrontendStrings.uiComponentsDataTableSearch
         strings.failed = Words.failed
-        strings.assistants = Words.assistants
-        strings.learnHowItWorks = Words.learnHowItWorks
-        strings.addAssistant = Words.addAssistant
-        strings.exposedEntities = { $0 == 1 ? Words.ExposedEntities.one($0) : Words.ExposedEntities.other($0) }
-        strings.assistDevicesCount = { $0 == 1 ? Words.AssistDevicesCount.one($0) : Words.AssistDevicesCount.other($0) }
-        strings.startConversation = Words.startConversation
-        strings.setAsPreferred = Words.setAsPreferred
-        strings.debug = Words.debug
-        strings.deleteConfirmTitle = { Words.deleteConfirmTitle($0) }
-        strings.deleteConfirmText = { Words.deleteConfirmText($0) }
-        strings.deleteErrorPreferred = Words.deleteErrorPreferred
-        strings.duplicateName = { Words.duplicateName($0) }
-        strings.exposeNewEntities = Words.exposeNewEntities
-        strings.exposeNewEntitiesInfo = Words.exposeNewEntitiesInfo
+        strings.assistants = FrontendStrings.uiPanelConfigGenericHeadersAssistants
+        strings.learnHowItWorks = FrontendStrings.uiPanelConfigCloudAccountRemoteLinkLearnHowItWorks
+        strings.addAssistant = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineAddAssistant
+        strings.exposedEntities = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCloudAccountGoogleExposedEntities,
+            ["number": $0]
+        ) }
+        strings.assistDevicesCount = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineAssistDevices,
+            ["number": $0]
+        ) }
+        strings.startConversation = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineStartConversation
+        strings.setAsPreferred = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailSetAsPreferred
+        strings.debug = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailDebug
+        strings.deleteConfirmTitle = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDeleteConfirmTitle,
+            ["name": $0]
+        ) }
+        strings.deleteConfirmText = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDeleteConfirmText,
+            ["name": $0]
+        ) }
+        strings.deleteErrorPreferred = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsPipelineDeleteErrorPreferred
+        strings.duplicateName = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigHelpersPickerDuplicateName,
+            ["name": $0]
+        ) }
+        strings.exposeNewEntities = FrontendStrings.uiPanelConfigCloudAccountGoogleExposeNewEntities
+        strings.exposeNewEntitiesInfo = FrontendStrings.uiPanelConfigVoiceAssistantsExposeExposeNewEntitiesInfo
         strings.preferred = Words.preferred
-        strings.preferredAssistant = { Words.preferredAssistant($0) }
-        strings.assistant = Words.assistant
+        strings.preferredAssistant = { FrontendStrings.format(
+            FrontendStrings.uiComponentsPipelinePickerPreferred,
+            ["preferred": $0]
+        ) }
+        strings.assistant = FrontendStrings.uiComponentsPipelinePickerPipeline
         strings.discoverTitle = Words.discoverTitle
-        strings.discoverAssistantsTitle = Words.discoverAssistantsTitle
-        strings.discoverAssistantsText = Words.discoverAssistantsText
-        strings.discoverSpeechTitle = Words.discoverSpeechTitle
-        strings.discoverSpeechText = Words.discoverSpeechText
-        strings.discoverRemoteTitle = Words.discoverRemoteTitle
-        strings.discoverRemoteText = Words.discoverRemoteText
-        strings.discoverAndMore = Words.discoverAndMore
-        strings.discoverTry = Words.discoverTry
-        strings.discoverSignIn = Words.discoverSignIn
-        strings.addAssistantTitle = Words.addAssistantTitle
-        strings.create = Words.create
-        strings.update = Words.update
-        strings.tryVoice = Words.tryVoice
-        strings.addStreamingWakeWord = Words.addStreamingWakeWord
-        strings.name = Words.name
-        strings.language = Words.language
-        strings.conversationAgent = Words.conversationAgent
-        strings.preferLocalIntents = Words.preferLocalIntents
-        strings.preferLocalIntentsDescription = Words.preferLocalIntentsDescription
-        strings.speechToText = Words.speechToText
-        strings.textToSpeech = Words.textToSpeech
-        strings.voice = Words.voice
-        strings.wakeWordEngine = Words.wakeWordEngine
-        strings.wakeWord = Words.wakeWord
-        strings.none = Words.none
-        strings.stepConfigTitle = Words.stepConfigTitle
-        strings.stepConfigDescription = Words.stepConfigDescription
-        strings.stepConversationDescription = Words.stepConversationDescription
-        strings.stepSpeechToTextDescription = Words.stepSpeechToTextDescription
-        strings.stepTextToSpeechDescription = Words.stepTextToSpeechDescription
-        strings.stepWakeWordTitle = Words.stepWakeWordTitle
-        strings.stepWakeWordDescription = Words.stepWakeWordDescription
-        strings.stepWakeWordNote = Words.stepWakeWordNote
-        strings.noCloudMessage = Words.noCloudMessage
-        strings.noCloudAction = Words.noCloudAction
-        strings.unknownError = Words.unknownError
-        strings.tryHeader = Words.tryHeader
-        strings.tryMessage = Words.tryMessage
-        strings.tryMessageExample = Words.tryMessageExample
-        strings.tryMessagePlaceholder = Words.tryMessagePlaceholder
-        strings.tryPlay = Words.tryPlay
+        strings.discoverAssistantsTitle = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsCloudFeaturesAssistantsTitle
+        strings.discoverAssistantsText = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsCloudFeaturesAssistantsText
+        strings.discoverSpeechTitle = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsCloudFeaturesSpeechTitle
+        strings.discoverSpeechText = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsCloudFeaturesSpeechText
+        strings.discoverRemoteTitle = FrontendStrings.uiPanelConfigCloudAccountOnboardingRemoteTitle
+        strings.discoverRemoteText = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsCloudFeaturesRemoteAccessText
+        strings.discoverAndMore = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsCloudAndMore
+        strings.discoverTry = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsCloudTryOneMonth
+        strings.discoverSignIn = FrontendStrings.uiPanelConfigCloudLoginSignIn
+        strings.addAssistantTitle = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailAddAssistantTitle
+        strings.create = FrontendStrings.uiPanelConfigHelpersDialogCreate
+        strings.update = FrontendStrings.uiCommonUpdate
+        strings.tryVoice = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailTryTts
+        strings.addStreamingWakeWord = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailAddStreamingWakeWord
+        strings.name = FrontendStrings.uiPanelConfigVoiceAssistantsExposeHeadersName
+        strings.language = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailFormLanguage
+        strings.conversationAgent = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailFormConversationEngine
+        strings.preferLocalIntents = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailFormPreferLocalIntents
+        strings.preferLocalIntentsDescription = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailFormPreferLocalIntentsDescription
+        strings.speechToText = FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesSpeechToText
+        strings.textToSpeech = FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesTextToSpeech
+        strings.voice = FrontendStrings.uiPanelConfigCloudAccountOverviewFeatureVoice
+        strings.wakeWordEngine = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailFormWakeWordEntity
+        strings.wakeWord = FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesWakeWord
+        strings.none = FrontendStrings.uiCommonNone
+        strings.stepConfigTitle = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailStepsConfigTitle
+        strings.stepConfigDescription = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailStepsConfigDescription
+        strings.stepConversationDescription = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailStepsConversationDescription
+        strings.stepSpeechToTextDescription = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailStepsSttDescription
+        strings.stepTextToSpeechDescription = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailStepsTtsDescription
+        strings.stepWakeWordTitle = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailStepsWakewordTitle
+        strings.stepWakeWordDescription = FrontendStrings
+            .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailStepsWakewordDescription
+        strings.stepWakeWordNote = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailStepsWakewordNote
+        strings.noCloudMessage = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailNoCloudMessage
+        strings.noCloudAction = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailNoCloudAction
+        strings.unknownError = FrontendStrings.uiCommonUnknownError
+        strings.tryHeader = FrontendStrings.uiPanelConfigCloudAccountTtsDialogHeader
+        strings.tryMessage = FrontendStrings.uiPanelConfigCloudAccountTtsDialogMessage
+        strings.tryMessageExample = FrontendStrings.uiDialogsTtsTryMessageExample
+        strings.tryMessagePlaceholder = FrontendStrings.uiDialogsTtsTryMessagePlaceholder
+        strings.tryPlay = FrontendStrings.uiPanelConfigCloudAccountTtsDialogPlay
         strings.tryUnableToLoad = Words.tryUnableToLoad
-        strings.tryErrorPlaying = Words.tryErrorPlaying
-        strings.devicesTitle = Words.devicesTitle
-        strings.devicesDevice = Words.devicesDevice
-        strings.devicesArea = Words.devicesArea
-        strings.expose = Words.expose
-        strings.unexpose = Words.unexpose
-        strings.exposeEntities = Words.exposeEntities
-        strings.aliases = Words.aliases
-        strings.aliasesCount = { Words.aliasesCount($0) }
-        strings.remove = Words.remove
-        strings.searchEntities = { $0 == 1 ? Words.SearchEntities.one($0) : Words.SearchEntities.other($0) }
-        strings.exposeConfirmTitle = Words.exposeConfirmTitle
-        strings.exposeConfirmText = { Words.exposeConfirmText($0, $1) }
-        strings.unexposeConfirmTitle = Words.unexposeConfirmTitle
-        strings.unexposeConfirmText = { Words.unexposeConfirmText($0, $1) }
-        strings.manuallyConfigured = Words.manuallyConfigured
-        strings.notSupported = Words.notSupported
-        strings.exposeTo = { Words.exposeTo($0) }
-        strings.exposeCount = { $0 == 1 ? Words.ExposeCount.one($0) : Words.ExposeCount.other($0) }
+        strings.tryErrorPlaying = FrontendStrings.uiPanelConfigCloudAccountTtsErrorPlayingAudio
+        strings.devicesTitle = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDevicesTitle
+        strings.devicesDevice = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDevicesDevice
+        strings.devicesArea = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDevicesArea
+        strings.expose = FrontendStrings.uiPanelConfigVoiceAssistantsExposeExpose
+        strings.unexpose = FrontendStrings.uiPanelConfigVoiceAssistantsExposeUnexpose
+        strings.exposeEntities = FrontendStrings.uiPanelConfigVoiceAssistantsExposeAdd
+        strings.aliases = FrontendStrings.uiPanelConfigVoiceAssistantsExposeHeadersAliases
+        strings.aliasesCount = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigVoiceAssistantsExposeAliases,
+            ["count": $0]
+        ) }
+        strings.remove = FrontendStrings.uiCommonRemove
+        strings.searchEntities = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigEntitiesPickerSearch,
+            ["number": $0]
+        ) }
+        strings.exposeConfirmTitle = FrontendStrings.uiPanelConfigVoiceAssistantsExposeExposeConfirmTitle
+        strings.exposeConfirmText = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigVoiceAssistantsExposeExposeConfirmText,
+            ["entities": $0, "assistants": $1]
+        ) }
+        strings.unexposeConfirmTitle = FrontendStrings.uiPanelConfigVoiceAssistantsExposeUnexposeConfirmTitle
+        strings.unexposeConfirmText = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigVoiceAssistantsExposeUnexposeConfirmText,
+            ["entities": $0, "assistants": $1]
+        ) }
+        strings.manuallyConfigured = FrontendStrings.uiPanelConfigVoiceAssistantsExposeManuallyConfigured
+        strings.notSupported = FrontendStrings.uiPanelConfigVoiceAssistantsExposeNotSupported
+        strings.exposeTo = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigVoiceAssistantsExposeExposeDialogExposeTo,
+            ["assistants": $0]
+        ) }
+        strings.exposeCount = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigVoiceAssistantsExposeExposeDialogExposeEntities,
+            ["count": $0]
+        ) }
         strings.noExposedEntities = Words.noExposedEntities
-        strings.noEntities = Words.noEntities
-        strings.select = Words.select
-        strings.done = Words.done
-        strings.debugHeader = Words.debugHeader
-        strings.debugNoRuns = Words.debugNoRuns
-        strings.debugOlderRun = Words.debugOlderRun
-        strings.debugNewerRun = Words.debugNewerRun
-        strings.debugStartRun = Words.debugStartRun
-        strings.debugErrorCode = Words.debugErrorCode
-        strings.debugErrorEvents = Words.debugErrorEvents
-        strings.debugErrorRuns = Words.debugErrorRuns
-        strings.debugErrorAudio = Words.debugErrorAudio
-        strings.debugErrorShowingRun = Words.debugErrorShowingRun
-        strings.debugErrorTitle = Words.debugErrorTitle
-        strings.debugNoEvents = Words.debugNoEvents
-        strings.debugPlayAudio = Words.debugPlayAudio
-        strings.debugStopAudio = Words.debugStopAudio
-        strings.debugRaw = Words.debugRaw
-        strings.debugRun = Words.debugRun
+        strings.noEntities = FrontendStrings.uiPanelConfigZhaGroupsNoEntities
+        strings.select = FrontendStrings.uiComponentsDateRangePickerSelect
+        strings.done = FrontendStrings.uiPanelConfigCloudAccountOnboardingDone
+        strings.debugHeader = FrontendStrings.uiPanelConfigVoiceAssistantsDebugHeader
+        strings.debugNoRuns = FrontendStrings.uiPanelConfigVoiceAssistantsDebugNoRunsFound
+        strings.debugOlderRun = FrontendStrings.uiPanelConfigVoiceAssistantsDebugOlderRun
+        strings.debugNewerRun = FrontendStrings.uiPanelConfigVoiceAssistantsDebugNewerRun
+        strings.debugStartRun = FrontendStrings.uiPanelConfigVoiceAssistantsDebugStartDebugRun
+        strings.debugErrorCode = FrontendStrings.uiPanelConfigVoiceAssistantsDebugErrorCode
+        strings.debugErrorEvents = FrontendStrings.uiPanelConfigVoiceAssistantsDebugErrorFetchEvents
+        strings.debugErrorRuns = FrontendStrings.uiPanelConfigVoiceAssistantsDebugErrorFetchRuns
+        strings.debugErrorAudio = FrontendStrings.uiPanelConfigVoiceAssistantsDebugErrorPlayingAudio
+        strings.debugErrorShowingRun = FrontendStrings.uiPanelConfigVoiceAssistantsDebugErrorShowingRun
+        strings.debugErrorTitle = FrontendStrings.uiPanelConfigCloudAccountOverviewError
+        strings.debugNoEvents = FrontendStrings.uiPanelConfigVoiceAssistantsDebugNoEvents
+        strings.debugPlayAudio = FrontendStrings.uiPanelConfigVoiceAssistantsDebugPlayAudio
+        strings.debugStopAudio = FrontendStrings.uiPanelConfigVoiceAssistantsDebugStopAudio
+        strings.debugRaw = FrontendStrings.uiPanelConfigVoiceAssistantsDebugRaw
+        strings.debugRun = FrontendStrings.uiPanelConfigVoiceAssistantsDebugRun
         strings.debugField = { VoiceDebugField(rawValue: $0)?.label ?? $0 }
         strings.debugStage = { stage in
             switch stage {
-            case .wakeWord: Words.DebugStage.wakeWord
-            case .speechToText: Words.DebugStage.speechToText
-            case .intent: Words.DebugStage.intent
-            case .textToSpeech: Words.DebugStage.textToSpeech
+            case .wakeWord: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesWakeWord
+            case .speechToText: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesSpeechToText
+            case .intent: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesNaturalLanguageProcessing
+            case .textToSpeech: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesTextToSpeech
             default: stage.rawValue
             }
         }
         strings.debugSeconds = { Words.debugSeconds($0) }
-        strings.debugPipelineHeader = Words.debugPipelineHeader
-        strings.debugRunText = Words.debugRunText
-        strings.debugRunAudio = Words.debugRunAudio
-        strings.debugRunAudioWithWake = Words.debugRunAudioWithWake
-        strings.debugResponse = Words.debugResponse
-        strings.debugSend = Words.debugSend
-        strings.debugInputText = Words.debugInputText
-        strings.debugRunAction = Words.debugRunAction
-        strings.debugErrorStarting = Words.debugErrorStarting
+        strings.debugPipelineHeader = FrontendStrings.uiPanelConfigVoiceAssistantsDebugPipelineHeader
+        strings.debugRunText = FrontendStrings.uiPanelConfigVoiceAssistantsDebugPipelineRunTextPipeline
+        strings.debugRunAudio = FrontendStrings.uiPanelConfigVoiceAssistantsDebugPipelineRunAudioPipeline
+        strings.debugRunAudioWithWake = FrontendStrings.uiPanelConfigVoiceAssistantsDebugPipelineRunAudioWithWake
+        strings.debugResponse = FrontendStrings.uiPanelConfigToolsTabsActionsResponse
+        strings.debugSend = FrontendStrings.uiPanelConfigVoiceAssistantsDebugPipelineSend
+        strings.debugInputText = FrontendStrings.uiPanelConfigVoiceAssistantsDebugPipelineInputText
+        strings.debugRunAction = FrontendStrings.uiPanelConfigVoiceAssistantsDebugRun
+        strings.debugErrorStarting = FrontendStrings.uiPanelConfigVoiceAssistantsDebugPipelineErrorStarting
         strings.debugAudioUnavailable = Words.debugAudioUnavailable
         strings.cloud = .app
         return strings

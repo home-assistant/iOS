@@ -21,3 +21,90 @@
 "panel::todo" = "Ülesannete loendid";
 "state::default::unavailable" = "Kadunud";
 "state::default::unknown" = "Teadmata";
+"ui::card::common::entity_not_found" = "Olemit ei leitud";
+"ui::card::home-summary::all_lights_off" = "Kõik välja lülitatud";
+"ui::card::home-summary::all_maintenance_good" = "Kõik on hästi";
+"ui::card::home-summary::all_secure" = "Kõik on turvalised";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {aktiivne hoiatus}\
+ other {aktiivset hoiatust}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {valveta}\
+ other {valveta}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {lukustamata}\
+ other {lukustamata}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {kättesaamatu seade}\
+ other {kättesaamatut seadet}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {tühi patarei}\
+ other {tühja patareidt}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {probleem}\
+ other {probleemi}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {mängib}\
+ other {mängivad}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {inimene}\
+ other {inimest}\
+} kodus";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {hoiatus}\
+ other {hoiatust}\
+}";
+"ui::card::home-summary::no_media_playing" = "Meediat ei esitata";
+"ui::card::home-summary::nobody_home" = "Kedagi pole kodus";
+"ui::card::service::run" = "Käivita";
+"ui::card::weather::attributes::humidity" = "Niiskus";
+"ui::card::weather::attributes::temperature" = "Temperatuur";
+"ui::components::device-picker::unnamed_device" = "Nimetu seade";
+"ui::components::target-picker::area_not_found" = "Ala ei leitud";
+"ui::panel::config::areas::picker::other_areas" = "Muud alad";
+"ui::panel::home::editor::summaries" = "Kokkuvõtted";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Kas soovid kindlasti käivitada toimingu ''{action}''?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant sattus konfiguratsiooni laadimisel hätta ja töötab nüüd taasterežiimis. Heida pilk vealogile, et näha mis valesti läks.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Taasterežiim on aktiveeritud";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant käivitub, palun oota…";
+"ui::panel::lovelace::strategy::areas::areas" = "Alad";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Muud seadmed";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "See koht täitub peagi olemitega, mida sa oma tegevuse põhjal kõige sagedamini kasutad.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Kasutusennustuse sidumine pole laaditud.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Lisa uus seade";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Määra olemasolev seade";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Alustamiseks lisa siia oma nutikad tuled, lülitid või andurid.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "See on tühi leht";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Määramata seadmeid ei ole jäänud. Kõik seadmed on määratud aladesse.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Kõik seadmed on korrastatud";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Määra ala";
+"ui::panel::lovelace::strategy::home::automations" = "Automatiseeringud";
+"ui::panel::lovelace::strategy::home::favorites" = "Lemmikud";
+"ui::panel::lovelace::strategy::home::others" = "Muud";
+"ui::panel::lovelace::strategy::home::scenes" = "Stseenid";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Hoiatused";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Tänane energia";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Meediamängijad";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Kohalolek";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Ilm";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Lisa uus seade";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Lisa tuled, lülitid, andurid või muud nutika kodu seadmed, et alustada.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Alade muutmine";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Siin pole veel seadmeid";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Tere tulemast {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Muud meediamängijad";
+"ui::panel::lovelace::strategy::light::lights" = "Valgustid";
+"ui::panel::lovelace::strategy::light::off" = "Väljas";
+"ui::panel::lovelace::strategy::light::on" = "Sees";
+"ui::panel::lovelace::strategy::light::other_lights" = "Muud valgustid";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "On, turn off all lights in {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Off, turn on all lights in {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Aktiivsed hoiatused";
+"ui::panel::lovelace::strategy::security::activity" = "Tegevused";

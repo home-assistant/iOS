@@ -7,42 +7,42 @@ extension NavigationPageStrings {
         var strings = NavigationPageStrings()
         strings.panelTitles = appPanelTitles
         strings.routeTitles = [
-            .automation: L10n.NativeHome.Config.automationsTitle,
-            .scene: L10n.NativeHome.Config.scenesTitle,
-            .script: L10n.NativeHome.Config.scriptsTitle,
-            .tools: L10n.NativeHome.System.toolsTitle,
+            .automation: FrontendStrings.uiPanelConfigDevicesAutomationAutomationsHeading,
+            .scene: FrontendStrings.uiPanelConfigDevicesSceneScenesHeading,
+            .script: FrontendStrings.uiPanelConfigDevicesScriptScriptsHeading,
+            .tools: FrontendStrings.uiPanelConfigDashboardToolsMain,
             .integrations: L10n.NativeHome.Config.integrationsTitle,
             .devices: L10n.NativeHome.Config.devicesTitle,
-            .entities: L10n.NativeHome.Config.entitiesTitle,
+            .entities: FrontendStrings.uiPanelConfigDevicesEntitiesEntities,
         ]
         strings.groupTitles = [
-            .dashboards: L10n.NativeHome.Dashboards.Management.caption,
-            .views: L10n.NativeHome.views,
-            .apps: L10n.NativeHome.Apps.caption,
-            .otherRoutes: L10n.NativeHome.Navigation.otherRoutes,
+            .dashboards: FrontendStrings.uiPanelConfigLovelaceDashboardsCaption,
+            .views: FrontendStrings.uiComponentsNavigationPickerViews,
+            .apps: FrontendStrings.uiPanelConfigAppsCaption,
+            .otherRoutes: FrontendStrings.uiComponentsNavigationPickerOtherRoutes,
         ]
-        strings.assist = L10n.NativeHome.Menu.assist
+        strings.assist = FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist
         return strings
     }
 
     /// The names of the built-in panels, by their address.
     static var appPanelTitles: [String: String] {
         [
-            "home": L10n.NativeHome.Dashboards.Management.PanelTitles.home,
-            "light": L10n.NativeHome.Dashboards.Management.PanelTitles.light,
-            "security": L10n.NativeHome.Dashboards.Management.PanelTitles.security,
-            "climate": L10n.NativeHome.Dashboards.Management.PanelTitles.climate,
-            "energy": L10n.NativeHome.Dashboards.Management.PanelTitles.energy,
-            "maintenance": L10n.NativeHome.Dashboards.Management.PanelTitles.maintenance,
-            "map": L10n.NativeHome.Dashboards.Management.PanelTitles.map,
-            "logbook": L10n.NativeHome.Dashboards.Management.PanelTitles.logbook,
-            "history": L10n.NativeHome.Dashboards.Management.PanelTitles.history,
-            "todo": L10n.NativeHome.Dashboards.Management.PanelTitles.todo,
-            "calendar": L10n.NativeHome.Dashboards.Management.PanelTitles.calendar,
-            "media-browser": L10n.NativeHome.Dashboards.Management.PanelTitles.mediaBrowser,
-            "config": L10n.NativeHome.Dashboards.Management.PanelTitles.config,
-            "profile": L10n.NativeHome.Dashboards.Management.PanelTitles.profile,
-            "lovelace": L10n.NativeHome.Dashboards.Management.PanelTitles.lovelace,
+            "home": FrontendStrings.panelHome,
+            "light": FrontendStrings.panelLight,
+            "security": FrontendStrings.panelSecurity,
+            "climate": FrontendStrings.panelClimate,
+            "energy": FrontendStrings.panelEnergy,
+            "maintenance": FrontendStrings.panelMaintenance,
+            "map": FrontendStrings.panelMap,
+            "logbook": FrontendStrings.panelLogbook,
+            "history": FrontendStrings.panelHistory,
+            "todo": FrontendStrings.panelTodo,
+            "calendar": FrontendStrings.panelCalendar,
+            "media-browser": FrontendStrings.panelMediaBrowser,
+            "config": FrontendStrings.panelConfig,
+            "profile": FrontendStrings.panelProfile,
+            "lovelace": FrontendStrings.panelStates,
         ]
     }
 }

@@ -7,86 +7,106 @@ extension AutomationsBlueprintStrings {
     /// The blueprints' words in the user's language, from the app's translations.
     static var app: AutomationsBlueprintStrings {
         var strings = AutomationsBlueprintStrings()
-        strings.title = Words.title
-        strings.introduction = Words.introduction
-        strings.learnMore = Words.learnMore
-        strings.typeAutomation = Words.typeAutomation
-        strings.typeScript = Words.typeScript
-        strings.typeAutomationPlural = Words.typeAutomationPlural
-        strings.typeScriptPlural = Words.typeScriptPlural
-        strings.couldNotBeLoaded = { Words.couldNotBeLoaded($0) }
+        strings.title = FrontendStrings.uiPanelConfigBlueprintCaption
+        strings.introduction = FrontendStrings.uiPanelConfigBlueprintOverviewIntroduction
+        strings.learnMore = FrontendStrings.uiPanelConfigBlueprintOverviewLearnMore
+        strings.typeAutomation = FrontendStrings.uiPanelConfigBlueprintOverviewTypesAutomation
+        strings.typeScript = FrontendStrings.uiPanelConfigBlueprintOverviewTypesScript
+        strings.typeAutomationPlural = FrontendStrings.uiPanelConfigBlueprintOverviewTypesPluralAutomation
+        strings.typeScriptPlural = FrontendStrings.uiPanelConfigBlueprintOverviewTypesPluralScript
+        strings.couldNotBeLoaded = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBlueprintOverviewError,
+            ["path": $0]
+        ) }
         strings.usedCount = { count in
-            count == 0 ? Words.UsedCount.zero : count == 1 ? Words.UsedCount.one : Words.UsedCount.other(count)
+            FrontendStrings.format(FrontendStrings.uiPanelConfigBlueprintOverviewUsedCount, ["count": count])
         }
-        strings.inUseTitle = Words.inUseTitle
+        strings.inUseTitle = FrontendStrings.uiPanelConfigBlueprintOverviewBlueprintInUseTitle
         strings.inUseText = { Words.inUseText($0) }
-        strings.inUseViewAutomations = Words.inUseViewAutomations
-        strings.inUseViewScripts = Words.inUseViewScripts
-        strings.confirmDeleteTitle = Words.confirmDeleteTitle
-        strings.confirmDeleteText = { Words.confirmDeleteText($0) }
-        strings.deleteCheckFailedTitle = Words.deleteCheckFailedTitle
-        strings.deleteCheckFailed = Words.deleteCheckFailed
-        strings.deleteFailedTitle = Words.deleteFailedTitle
-        strings.importBlueprint = Words.importBlueprint
-        strings.noBlueprints = Words.noBlueprints
-        strings.createAutomation = Words.createAutomation
-        strings.createScript = Words.createScript
-        strings.createEmptyAutomation = Words.createEmptyAutomation
-        strings.createEmptyAutomationDescription = Words.createEmptyAutomationDescription
-        strings.createEmptyScript = Words.createEmptyScript
-        strings.createEmptyScriptDescription = Words.createEmptyScriptDescription
-        strings.createFromBlueprint = Words.createFromBlueprint
-        strings.createFromBlueprintDescription = Words.createFromBlueprintDescription
-        strings.noMatchingBlueprints = Words.noMatchingBlueprints
-        strings.viewAutomations = Words.viewAutomations
-        strings.viewScripts = Words.viewScripts
-        strings.deleteBlueprint = Words.deleteBlueprint
-        strings.shareBlueprint = Words.shareBlueprint
-        strings.shareBlueprintNoURL = Words.shareBlueprintNoUrl
-        strings.reImportBlueprint = Words.reImportBlueprint
-        strings.reImportBlueprintNoURL = Words.reImportBlueprintNoUrl
-        strings.reImportConfirmTitle = Words.reImportConfirmTitle
-        strings.reImportConfirmAction = Words.reImportConfirmAction
-        strings.reImportSourceNotFound = Words.reImportSourceNotFound
-        strings.reImportSaveError = { Words.reImportSaveError($0) }
-        strings.reImportSuccess = { Words.reImportSuccess($0) }
-        strings.discoverMore = Words.discoverMore
-        strings.search = Words.search
+        strings.inUseViewAutomations = FrontendStrings.uiPanelConfigBlueprintOverviewBlueprintInUseViewAutomation
+        strings.inUseViewScripts = FrontendStrings.uiPanelConfigBlueprintOverviewBlueprintInUseViewScript
+        strings.confirmDeleteTitle = FrontendStrings.uiPanelConfigBlueprintOverviewConfirmDeleteTitle
+        strings.confirmDeleteText = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBlueprintOverviewConfirmDeleteText,
+            ["name": $0]
+        ) }
+        strings.deleteCheckFailedTitle = FrontendStrings.uiPanelConfigBlueprintOverviewDeleteCheckFailedTitle
+        strings.deleteCheckFailed = FrontendStrings.uiPanelConfigBlueprintOverviewDeleteCheckFailed
+        strings.deleteFailedTitle = FrontendStrings.uiPanelConfigBlueprintOverviewDeleteFailedTitle
+        strings.importBlueprint = FrontendStrings.uiPanelConfigBlueprintOverviewAddBlueprint
+        strings.noBlueprints = FrontendStrings.uiPanelConfigAutomationEditorBlueprintNoBlueprints
+        strings.createAutomation = FrontendStrings.uiPanelConfigBlueprintOverviewCreateAutomation
+        strings.createScript = FrontendStrings.uiPanelConfigBlueprintOverviewCreateScript
+        strings.createEmptyAutomation = FrontendStrings.uiPanelConfigAutomationDialogNewCreateEmpty
+        strings.createEmptyAutomationDescription = FrontendStrings
+            .uiPanelConfigAutomationDialogNewCreateEmptyDescription
+        strings.createEmptyScript = FrontendStrings.uiPanelConfigScriptDialogNewCreateEmpty
+        strings.createEmptyScriptDescription = FrontendStrings.uiPanelConfigScriptDialogNewCreateEmptyDescription
+        strings.createFromBlueprint = FrontendStrings.uiPanelConfigAutomationDialogNewCreateBlueprint
+        strings.createFromBlueprintDescription = FrontendStrings
+            .uiPanelConfigAutomationDialogNewCreateBlueprintDescription
+        strings.noMatchingBlueprints = FrontendStrings.uiPanelConfigAutomationDialogNewNoBlueprintsMatchSearch
+        strings.viewAutomations = FrontendStrings.uiPanelConfigBlueprintOverviewViewAutomation
+        strings.viewScripts = FrontendStrings.uiPanelConfigBlueprintOverviewViewScript
+        strings.deleteBlueprint = FrontendStrings.uiPanelConfigBlueprintOverviewDeleteBlueprint
+        strings.shareBlueprint = FrontendStrings.uiPanelConfigBlueprintOverviewShareBlueprint
+        strings.shareBlueprintNoURL = FrontendStrings.uiPanelConfigBlueprintOverviewShareBlueprintNoUrl
+        strings.reImportBlueprint = FrontendStrings.uiPanelConfigBlueprintOverviewReImportBlueprint
+        strings.reImportBlueprintNoURL = FrontendStrings.uiPanelConfigBlueprintOverviewReImportBlueprintNoUrl
+        strings.reImportConfirmTitle = FrontendStrings.uiPanelConfigBlueprintOverviewReImportConfirmTitle
+        strings.reImportConfirmAction = FrontendStrings.uiPanelConfigBlueprintOverviewReImportConfirmAction
+        strings.reImportSourceNotFound = FrontendStrings.uiPanelConfigBlueprintOverviewReImportErrorSourceNotFound
+        strings.reImportSaveError = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBlueprintOverviewReImportErrorSave,
+            ["error": $0]
+        ) }
+        strings.reImportSuccess = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBlueprintOverviewReImportSuccess,
+            ["name": $0]
+        ) }
+        strings.discoverMore = FrontendStrings.uiPanelConfigBlueprintOverviewDiscoverMore
+        strings.search = FrontendStrings.uiPanelLovelaceEditorCardGenericSearch
         strings.noResults = Words.noResults
         strings.loadFailed = Words.loadFailed
-        strings.importHeader = Words.importHeader
-        strings.importName = { Words.importName($0) }
-        strings.importIntroduction = Words.importIntroduction
-        strings.communityForums = Words.communityForums
-        strings.address = Words.address
-        strings.rawBlueprint = Words.rawBlueprint
-        strings.rawBlueprintDescription = Words.rawBlueprintDescription
-        strings.viewRawBlueprint = Words.viewRawBlueprint
-        strings.viewRawBlueprintLabel = Words.viewRawBlueprintLabel
-        strings.preview = Words.preview
-        strings.save = Words.save
-        strings.saveOverride = Words.saveOverride
-        strings.overrideTitle = Words.overrideTitle
-        strings.overrideDescription = Words.overrideDescription
-        strings.errorNoURL = Words.errorNoUrl
-        strings.sourceWarningTitle = Words.sourceWarningTitle
-        strings.sourceWarningDescription = Words.sourceWarningDescription
-        strings.unsupportedBlueprint = Words.unsupportedBlueprint
-        strings.fileName = Words.fileName
-        strings.cancel = Words.cancel
-        strings.close = Words.close
-        strings.delete = Words.delete
-        strings.ok = Words.ok
-        strings.help = Words.help
+        strings.importHeader = FrontendStrings.uiPanelConfigBlueprintAddHeader
+        strings.importName = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBlueprintAddImportHeader,
+            ["name": $0]
+        ) }
+        strings.importIntroduction = FrontendStrings.uiPanelConfigBlueprintAddImportIntroduction
+        strings.communityForums = FrontendStrings.uiPanelConfigBlueprintAddCommunityForums
+        strings.address = FrontendStrings.uiPanelConfigBlueprintAddUrl
+        strings.rawBlueprint = FrontendStrings.uiPanelConfigBlueprintAddRawBlueprint
+        strings.rawBlueprintDescription = FrontendStrings.uiPanelConfigBlueprintAddRawBlueprintDescription
+        strings.viewRawBlueprint = FrontendStrings.uiPanelConfigBlueprintAddViewRawBlueprint
+        strings.viewRawBlueprintLabel = FrontendStrings.uiPanelConfigBlueprintAddViewRawBlueprintLabel
+        strings.preview = FrontendStrings.uiPanelConfigBlueprintAddImportBtn
+        strings.save = FrontendStrings.uiPanelConfigBlueprintAddSaveBtn
+        strings.saveOverride = FrontendStrings.uiPanelConfigBlueprintAddSaveBtnOverride
+        strings.overrideTitle = FrontendStrings.uiPanelConfigBlueprintAddOverrideTitle
+        strings.overrideDescription = FrontendStrings.uiPanelConfigBlueprintAddOverrideDescription
+        strings.errorNoURL = FrontendStrings.uiPanelConfigBlueprintAddErrorNoUrl
+        strings.sourceWarningTitle = FrontendStrings.uiPanelConfigBlueprintAddSourceWarningTitle
+        strings.sourceWarningDescription = FrontendStrings.uiPanelConfigBlueprintAddSourceWarningDescription
+        strings.unsupportedBlueprint = FrontendStrings.uiPanelConfigBlueprintAddUnsupportedBlueprint
+        strings.fileName = FrontendStrings.uiPanelConfigBlueprintAddFileName
+        strings.cancel = FrontendStrings.uiCommonCancel
+        strings.close = FrontendStrings.uiCommonClose
+        strings.delete = FrontendStrings.uiCommonDelete
+        strings.ok = FrontendStrings.uiCommonOk
+        strings.help = FrontendStrings.uiCommonHelp
         strings.failed = Words.failed
-        strings.noInputs = Words.noInputs
+        strings.noInputs = FrontendStrings.uiPanelConfigAutomationEditorBlueprintNoInputs
         strings.errorInBlueprint = { Words.errorInBlueprint($0) }
-        strings.sourceAuthor = { Words.sourceAuthor($0) }
-        strings.sourceLocal = Words.sourceLocal
-        strings.sourceCommunity = Words.sourceCommunity
-        strings.sourceHomeAssistant = Words.sourceHomeAssistant
-        strings.fileNameHeader = Words.fileNameHeader
-        strings.inputs = Words.inputs
+        strings.sourceAuthor = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAutomationDialogNewBlueprintSourceAuthor,
+            ["author": $0]
+        ) }
+        strings.sourceLocal = FrontendStrings.uiPanelConfigAutomationDialogNewBlueprintSourceLocal
+        strings.sourceCommunity = FrontendStrings.uiPanelConfigAutomationDialogNewBlueprintSourceCommunity
+        strings.sourceHomeAssistant = FrontendStrings.uiPanelConfigAutomationDialogNewBlueprintSourceHomeassistant
+        strings.fileNameHeader = FrontendStrings.uiPanelConfigBlueprintOverviewHeadersFileName
+        strings.inputs = FrontendStrings.uiPanelConfigHelpersDialogCategoriesInput
         strings.notFound = Words.notFound
         return strings
     }
