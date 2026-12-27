@@ -6723,8 +6723,6 @@ public enum L10n {
       public static var automationsHeading: String { return L10n.tr("Localizable", "native_home.config.automations_heading") }
       /// No automations
       public static var automationsNone: String { return L10n.tr("Localizable", "native_home.config.automations_none") }
-      /// We couldn't find any automations
-      public static var automationsNoneFound: String { return L10n.tr("Localizable", "native_home.config.automations_none_found") }
       /// Automations
       public static var automationsTitle: String { return L10n.tr("Localizable", "native_home.config.automations_title") }
       /// No categories
@@ -6889,8 +6887,6 @@ public enum L10n {
       public static var scenesHeading: String { return L10n.tr("Localizable", "native_home.config.scenes_heading") }
       /// No scenes
       public static var scenesNone: String { return L10n.tr("Localizable", "native_home.config.scenes_none") }
-      /// We couldn't find any scenes
-      public static var scenesNoneFound: String { return L10n.tr("Localizable", "native_home.config.scenes_none_found") }
       /// Scenes
       public static var scenesTitle: String { return L10n.tr("Localizable", "native_home.config.scenes_title") }
       /// A script is a sequence of actions that can be run from a dashboard, an automation, or be triggered by voice. For example, a 'Wake-up routine' script that gradually turns on the light in the bedroom and opens the blinds after a delay.
@@ -6901,8 +6897,6 @@ public enum L10n {
       public static var scriptsHeading: String { return L10n.tr("Localizable", "native_home.config.scripts_heading") }
       /// No scripts
       public static var scriptsNone: String { return L10n.tr("Localizable", "native_home.config.scripts_none") }
-      /// We couldn't find any scripts
-      public static var scriptsNoneFound: String { return L10n.tr("Localizable", "native_home.config.scripts_none_found") }
       /// Scripts
       public static var scriptsTitle: String { return L10n.tr("Localizable", "native_home.config.scripts_title") }
       /// Search
@@ -12300,8 +12294,6 @@ public enum L10n {
       public static var actionsAllParameters: String { return L10n.tr("Localizable", "native_home.system.actions_all_parameters") }
       /// Copy to clipboard as template
       public static var actionsCopyTemplate: String { return L10n.tr("Localizable", "native_home.system.actions_copy_template") }
-      /// Action data (YAML, optional)
-      public static var actionsData: String { return L10n.tr("Localizable", "native_home.system.actions_data") }
       /// The actions tool allows you to perform any action available in Home Assistant.
       public static var actionsDescription: String { return L10n.tr("Localizable", "native_home.system.actions_description") }
       /// Failed to perform the action %@.
@@ -12842,8 +12834,6 @@ public enum L10n {
       }
       /// The drive’s wear level is shown as a percentage, based on endurance indicators reported by the device via NVMe SMART or eMMC lifetime estimate fields.
       public static var storageLifetimeInfo: String { return L10n.tr("Localizable", "native_home.system.storage_lifetime_info") }
-      /// How full the disk is can only be read on Home Assistant OS.
-      public static var storageNoSupervisor: String { return L10n.tr("Localizable", "native_home.system.storage_no_supervisor") }
       /// Storage
       public static var storageTitle: String { return L10n.tr("Localizable", "native_home.system.storage_title") }
       /// Used space

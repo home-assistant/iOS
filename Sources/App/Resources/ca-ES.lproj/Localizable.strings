@@ -2212,7 +2212,6 @@ Actualment, mTLS només és compatible amb iOS 17 o posterior; pot presentar inc
 "native_home.config.automations_empty_title" = "Comença a automatitzar";
 "native_home.config.automations_heading" = "Automatitzacions";
 "native_home.config.automations_none" = "No hi ha automatitzacions";
-"native_home.config.automations_none_found" = "No s'ha trobat cap automatització";
 "native_home.config.automations_search.one" = "Cerca a %li automatització";
 "native_home.config.automations_search.other" = "Cerca a %li automatitzacions";
 "native_home.config.automations_title" = "Automatitzacions";
@@ -2351,7 +2350,6 @@ Actualment, mTLS només és compatible amb iOS 17 o posterior; pot presentar inc
 "native_home.config.scenes_empty_title" = "Crea la teva primera escena";
 "native_home.config.scenes_heading" = "Escenes";
 "native_home.config.scenes_none" = "No hi ha escenes";
-"native_home.config.scenes_none_found" = "No s'ha trobat cap escena";
 "native_home.config.scenes_search.one" = "Cerca a %li escena";
 "native_home.config.scenes_search.other" = "Cerca a %li escenes";
 "native_home.config.scenes_title" = "Escenes";
@@ -2359,7 +2357,6 @@ Actualment, mTLS només és compatible amb iOS 17 o posterior; pot presentar inc
 "native_home.config.scripts_empty_title" = "Crea el teu primer script";
 "native_home.config.scripts_heading" = "Scripts";
 "native_home.config.scripts_none" = "No hi ha scripts";
-"native_home.config.scripts_none_found" = "No s'ha trobat cap script";
 "native_home.config.scripts_search.one" = "Cerca a %li script";
 "native_home.config.scripts_search.other" = "Cerca a %li scripts";
 "native_home.config.scripts_title" = "Scripts";
@@ -4493,7 +4490,6 @@ Afegeix el teu text aquí. També s'admeten variables de plantilla ✨";
 "native_home.system.actions_action" = "Acció";
 "native_home.system.actions_all_parameters" = "Tots els paràmetres disponibles";
 "native_home.system.actions_copy_template" = "Copia al porta-retalls com a plantilla";
-"native_home.system.actions_data" = "Dades de l'acció (en YAML, opcionals)";
 "native_home.system.actions_description" = "L'eina d'accions et permet executar qualsevol acció disponible a Home Assistant.";
 "native_home.system.actions_failed" = "No s'ha pogut executar l'acció %@.";
 "native_home.system.actions_fill_examples" = "Omple amb dades d'exemple";
@@ -4765,7 +4761,6 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "native_home.system.storage_lifetime" = "Vida útil";
 "native_home.system.storage_lifetime_description" = "%@ utilitzada";
 "native_home.system.storage_lifetime_info" = "El nivell de desgast de la unitat es mostra com a percentatge, segons els indicadors de resistència que comunica el dispositiu mitjançant NVMe SMART o els camps d'estimació de la vida útil d'eMMC.";
-"native_home.system.storage_no_supervisor" = "L'ocupació del disc només es pot consultar amb Home Assistant OS.";
 "native_home.system.storage_title" = "Emmagatzematge";
 "native_home.system.storage_used" = "Espai utilitzat";
 "native_home.system.storage_used_space" = "Emmagatzematge";

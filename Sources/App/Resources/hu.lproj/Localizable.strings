@@ -2212,7 +2212,6 @@ Jelenleg az mTLS csak iOS 17+ rendszeren támogatott, problémákat okozhat az �
 "native_home.config.automations_empty_title" = "Start automating";
 "native_home.config.automations_heading" = "Automations";
 "native_home.config.automations_none" = "No automations";
-"native_home.config.automations_none_found" = "We couldn't find any automations";
 "native_home.config.automations_search.one" = "Search %li automation";
 "native_home.config.automations_search.other" = "Search %li automations";
 "native_home.config.automations_title" = "Automations";
@@ -2351,7 +2350,6 @@ Jelenleg az mTLS csak iOS 17+ rendszeren támogatott, problémákat okozhat az �
 "native_home.config.scenes_empty_title" = "Create your first scene";
 "native_home.config.scenes_heading" = "Scenes";
 "native_home.config.scenes_none" = "No scenes";
-"native_home.config.scenes_none_found" = "We couldn't find any scenes";
 "native_home.config.scenes_search.one" = "Search %li scene";
 "native_home.config.scenes_search.other" = "Search %li scenes";
 "native_home.config.scenes_title" = "Scenes";
@@ -2359,7 +2357,6 @@ Jelenleg az mTLS csak iOS 17+ rendszeren támogatott, problémákat okozhat az �
 "native_home.config.scripts_empty_title" = "Create your first script";
 "native_home.config.scripts_heading" = "Scripts";
 "native_home.config.scripts_none" = "No scripts";
-"native_home.config.scripts_none_found" = "We couldn't find any scripts";
 "native_home.config.scripts_search.one" = "Search %li script";
 "native_home.config.scripts_search.other" = "Search %li scripts";
 "native_home.config.scripts_title" = "Scripts";
@@ -4493,7 +4490,6 @@ Add your text here, template variables are supported ✨";
 "native_home.system.actions_action" = "Action";
 "native_home.system.actions_all_parameters" = "All available parameters";
 "native_home.system.actions_copy_template" = "Copy to clipboard as template";
-"native_home.system.actions_data" = "Action data (YAML, optional)";
 "native_home.system.actions_description" = "The actions tool allows you to perform any action available in Home Assistant.";
 "native_home.system.actions_failed" = "Failed to perform the action %@.";
 "native_home.system.actions_fill_examples" = "Fill example data";
@@ -4765,7 +4761,6 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "native_home.system.storage_lifetime" = "Lifetime";
 "native_home.system.storage_lifetime_description" = "%@ used";
 "native_home.system.storage_lifetime_info" = "The drive’s wear level is shown as a percentage, based on endurance indicators reported by the device via NVMe SMART or eMMC lifetime estimate fields.";
-"native_home.system.storage_no_supervisor" = "How full the disk is can only be read on Home Assistant OS.";
 "native_home.system.storage_title" = "Storage";
 "native_home.system.storage_used" = "Used space";
 "native_home.system.storage_used_space" = "Storage";

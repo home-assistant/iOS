@@ -2212,7 +2212,6 @@
 "native_home.config.automations_empty_title" = "Start automating";
 "native_home.config.automations_heading" = "자동화";
 "native_home.config.automations_none" = "자동화 없음";
-"native_home.config.automations_none_found" = "자동화를 찾을 수 없습니다";
 "native_home.config.automations_search.one" = "자동화 %li개 검색";
 "native_home.config.automations_search.other" = "자동화 %li개 검색";
 "native_home.config.automations_title" = "자동화";
@@ -2351,7 +2350,6 @@
 "native_home.config.scenes_empty_title" = "Create your first scene";
 "native_home.config.scenes_heading" = "장면";
 "native_home.config.scenes_none" = "장면 없음";
-"native_home.config.scenes_none_found" = "장면을 찾을 수 없습니다";
 "native_home.config.scenes_search.one" = "장면 %li개 검색";
 "native_home.config.scenes_search.other" = "장면 %li개 검색";
 "native_home.config.scenes_title" = "장면";
@@ -2359,7 +2357,6 @@
 "native_home.config.scripts_empty_title" = "Create your first script";
 "native_home.config.scripts_heading" = "스크립트";
 "native_home.config.scripts_none" = "스크립트 없음";
-"native_home.config.scripts_none_found" = "스크립트를 찾을 수 없습니다";
 "native_home.config.scripts_search.one" = "스크립트 %li개 검색";
 "native_home.config.scripts_search.other" = "스크립트 %li개 검색";
 "native_home.config.scripts_title" = "스크립트";
@@ -4493,7 +4490,6 @@ Add your text here, template variables are supported ✨";
 "native_home.system.actions_action" = "동작";
 "native_home.system.actions_all_parameters" = "All available parameters";
 "native_home.system.actions_copy_template" = "Copy to clipboard as template";
-"native_home.system.actions_data" = "액션 데이터(YAML, 선택 사항)";
 "native_home.system.actions_description" = "액션 도구를 사용하면 Home Assistant에서 사용할 수 있는 모든 액션을 실행할 수 있습니다.";
 "native_home.system.actions_failed" = "Failed to perform the action %@.";
 "native_home.system.actions_fill_examples" = "Fill example data";
@@ -4765,7 +4761,6 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "native_home.system.storage_lifetime" = "일생";
 "native_home.system.storage_lifetime_description" = "사용량 %@";
 "native_home.system.storage_lifetime_info" = "드라이브의 마모 수준은 NVMe SMART 또는 eMMC 수명 추정 필드를 통해 기기가 보고하는 내구성 지표를 기반으로 백분율로 표시됩니다.";
-"native_home.system.storage_no_supervisor" = "디스크 사용량은 Home Assistant OS에서만 읽을 수 있습니다.";
 "native_home.system.storage_title" = "보관";
 "native_home.system.storage_used" = "사용된 공간";
 "native_home.system.storage_used_space" = "보관";

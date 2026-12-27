@@ -2212,7 +2212,6 @@
 "native_home.config.automations_empty_title" = "Start automating";
 "native_home.config.automations_heading" = "Otomasyonlar";
 "native_home.config.automations_none" = "Otomasyon yok";
-"native_home.config.automations_none_found" = "Herhangi bir otomasyon bulamadık";
 "native_home.config.automations_search.one" = "%li otomasyon ara";
 "native_home.config.automations_search.other" = "%li otomasyon ara";
 "native_home.config.automations_title" = "Otomasyonlar";
@@ -2351,7 +2350,6 @@
 "native_home.config.scenes_empty_title" = "Create your first scene";
 "native_home.config.scenes_heading" = "Sahneler";
 "native_home.config.scenes_none" = "Sahne yok";
-"native_home.config.scenes_none_found" = "Herhangi bir sahne bulamadık";
 "native_home.config.scenes_search.one" = "%li sahne ara";
 "native_home.config.scenes_search.other" = "%li sahne ara";
 "native_home.config.scenes_title" = "Sahneler";
@@ -2359,7 +2357,6 @@
 "native_home.config.scripts_empty_title" = "Create your first script";
 "native_home.config.scripts_heading" = "Senaryolar";
 "native_home.config.scripts_none" = "Senaryo yok";
-"native_home.config.scripts_none_found" = "Herhangi bir senaryo bulamadık";
 "native_home.config.scripts_search.one" = "%li senaryo ara";
 "native_home.config.scripts_search.other" = "%li senaryo ara";
 "native_home.config.scripts_title" = "Senaryolar";
@@ -4493,7 +4490,6 @@ Add your text here, template variables are supported ✨";
 "native_home.system.actions_action" = "Eylem";
 "native_home.system.actions_all_parameters" = "All available parameters";
 "native_home.system.actions_copy_template" = "Copy to clipboard as template";
-"native_home.system.actions_data" = "Eylem verileri (YAML, isteğe bağlı)";
 "native_home.system.actions_description" = "Eylemler aracı, Home Assistant'ta bulunan herhangi bir eylemi gerçekleştirmenizi sağlar.";
 "native_home.system.actions_failed" = "Failed to perform the action %@.";
 "native_home.system.actions_fill_examples" = "Fill example data";
@@ -4765,7 +4761,6 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "native_home.system.storage_lifetime" = "Disk ömrü";
 "native_home.system.storage_lifetime_description" = "%@ kullanılan";
 "native_home.system.storage_lifetime_info" = "Sürücünün aşınma seviyesi, NVMe SMART veya eMMC ömür tahmini alanları aracılığıyla cihaz tarafından bildirilen dayanıklılık göstergelerine dayalı olarak yüzde olarak gösterilir.";
-"native_home.system.storage_no_supervisor" = "Diskin ne kadar dolu olduğu yalnızca Home Assistant işletim sisteminde okunabilir.";
 "native_home.system.storage_title" = "Depolama";
 "native_home.system.storage_used" = "Kullanılan alan";
 "native_home.system.storage_used_space" = "Depolama";

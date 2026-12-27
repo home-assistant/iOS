@@ -2212,7 +2212,6 @@ mTLS understøttes kun fra iOS 17. Der kan opstå problemer med visning af vedh�
 "native_home.config.automations_empty_title" = "Begynd at automatisere";
 "native_home.config.automations_heading" = "Automatiseringer";
 "native_home.config.automations_none" = "Ingen automatiseringer";
-"native_home.config.automations_none_found" = "Vi kunne ikke finde nogen automatiseringer";
 "native_home.config.automations_search.one" = "Søg i %li automatisering";
 "native_home.config.automations_search.other" = "Søg i %li automatiseringer";
 "native_home.config.automations_title" = "Automatiseringer";
@@ -2351,7 +2350,6 @@ mTLS understøttes kun fra iOS 17. Der kan opstå problemer med visning af vedh�
 "native_home.config.scenes_empty_title" = "Opret din første scene";
 "native_home.config.scenes_heading" = "Scener";
 "native_home.config.scenes_none" = "Ingen scener";
-"native_home.config.scenes_none_found" = "Vi kunne ikke finde nogen scener";
 "native_home.config.scenes_search.one" = "Søg i %li scene";
 "native_home.config.scenes_search.other" = "Søg i %li scener";
 "native_home.config.scenes_title" = "Scener";
@@ -2359,7 +2357,6 @@ mTLS understøttes kun fra iOS 17. Der kan opstå problemer med visning af vedh�
 "native_home.config.scripts_empty_title" = "Opret dit første script";
 "native_home.config.scripts_heading" = "Scripts";
 "native_home.config.scripts_none" = "Ingen scripts";
-"native_home.config.scripts_none_found" = "Vi kunne ikke finde nogen scripts";
 "native_home.config.scripts_search.one" = "Søg i %li script";
 "native_home.config.scripts_search.other" = "Søg i %li scripts";
 "native_home.config.scripts_title" = "Scripts";
@@ -4493,7 +4490,6 @@ Skriv din tekst her. Du kan bruge skabelonvariabler ✨";
 "native_home.system.actions_action" = "Handling";
 "native_home.system.actions_all_parameters" = "Alle tilgængelige parametre";
 "native_home.system.actions_copy_template" = "Kopiér som skabelon til udklipsholderen";
-"native_home.system.actions_data" = "Handlingsdata (YAML, valgfrit)";
 "native_home.system.actions_description" = "Her kan du udføre alle de handlinger, der er tilgængelige i Home Assistant.";
 "native_home.system.actions_failed" = "Handlingen %@ kunne ikke udføres.";
 "native_home.system.actions_fill_examples" = "Udfyld med eksempeldata";
@@ -4765,7 +4761,6 @@ Tip: Abonnér på en mere specifik hændelsestype, eller brug filteret til at in
 "native_home.system.storage_lifetime" = "Levetid";
 "native_home.system.storage_lifetime_description" = "%@ brugt";
 "native_home.system.storage_lifetime_info" = "Slitagen på drevet vises i procent. Tallet bygger på drevets egne oplysninger om levetid fra NVMe SMART eller levetidsestimater fra eMMC.";
-"native_home.system.storage_no_supervisor" = "Kun Home Assistant OS kan vise, hvor meget af diskpladsen der er i brug.";
 "native_home.system.storage_title" = "Lagring";
 "native_home.system.storage_used" = "Brugt plads";
 "native_home.system.storage_used_space" = "Lagring";
