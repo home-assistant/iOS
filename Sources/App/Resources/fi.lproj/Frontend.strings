@@ -73,6 +73,10 @@
  one {viritetty pois}\
  other {viritetty pois}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {päällä}\
+ other {päällä}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {avattu}\
  other {avattu}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Kytke alueen valot päälle";
 "ui::card_features::area_controls::switch::off" = "Sammuta huoneen kytkimet";
 "ui::card_features::area_controls::switch::on" = "Kytke huoneen kytkimet päälle";
+"ui::common::add" = "Lisää";
 "ui::common::and" = "ja";
 "ui::common::apply" = "Käytä";
 "ui::common::back" = "Takaisin";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Huone";
 "ui::components::target-picker::type::areas" = "Huoneet";
 "ui::components::target-picker::type::device" = "Laite";
+"ui::components::target-picker::type::devices" = "Laitteet";
 "ui::components::target-picker::type::entities" = "Entiteetit";
 "ui::components::target-picker::type::entity" = "Entiteetti";
 "ui::components::target-picker::type::floor" = "Kerros";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Jonon pituus";
 "ui::panel::config::automation::editor::migrate" = "Siirrä";
 "ui::panel::config::automation::editor::missing_name" = "Automaatiota ei voi tallentaa ilman nimeä";
+"ui::panel::config::automation::editor::modes::label" = "Tila";
 "ui::panel::config::automation::editor::modes::parallel" = "Rinnakkain";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Aloita uusi, itsenäinen ajo rinnakkain aiempien ajojen kanssa.";
 "ui::panel::config::automation::editor::modes::queued" = "Peräkkäin";
@@ -2244,6 +2251,7 @@
 "ui::panel::config::devices::automation::no_automations" = "Ei automaatioita";
 "ui::panel::config::devices::automation::related_heading" = "Liittyvät";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Ei laukaisuehtoja";
+"ui::panel::config::devices::caption" = "Laitteet";
 "ui::panel::config::devices::child_devices::heading" = "Alilaitteet";
 "ui::panel::config::devices::confirm_delete" = "Haluatko varmasti poistaa tämän laitteen?";
 "ui::panel::config::devices::confirm_delete_integration" = "Oletko varma, että haluat poistaa tämän laitteen integraatiosta {integration}?";
@@ -2692,6 +2700,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Hae laitteistoa";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Alajärjestelmä";
 "ui::panel::config::hardware::system_hardware::title" = "Järjestelmälaitteisto";
+"ui::panel::config::helpers::caption" = "Apurit";
 "ui::panel::config::helpers::dialog::categories::input" = "Inputs";
 "ui::panel::config::helpers::dialog::categories::time" = "Time";
 "ui::panel::config::helpers::dialog::create" = "Luo";
@@ -2751,6 +2760,7 @@
 "ui::panel::config::integrations::add_integration" = "Lisää integraatio";
 "ui::panel::config::integrations::add_matter_device" = "Lisää Matter-laite";
 "ui::panel::config::integrations::browse_by::category" = "Category";
+"ui::panel::config::integrations::caption" = "Integraatiot";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Jos poistat ne, sinun on annettava tunnistetiedot, kun määrität integraation uudelleen. Jos säilytät ne, niitä käytetään automaattisesti, kun integraatio määritetään uudelleen, tai niitä voi käyttää Sovelluksen valtuustiedot -valikosta.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Sovelluksen tunnistetietojen poistaminen epäonnistui";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Haluatko myös poistaa sovelluksen tunnistetiedot tätä integraatiota varten?";
@@ -3547,6 +3557,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Luo tilanne";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Poista tilanne?";
 "ui::panel::config::scene::picker::delete_scene" = "Poista tilanne";
+"ui::panel::config::scene::picker::duplicate" = "Monista";
 "ui::panel::config::scene::picker::duplicate_scene" = "Kopioi tilanne";
 "ui::panel::config::scene::picker::empty_header" = "Luo ensimmäinen tilanne";
 "ui::panel::config::scene::picker::empty_text" = "Tilanteet tallentavat entiteettien tilat, joten voit kokea saman tilanteen myöhemmin uudelleen. Esimerkiksi tilanne ''Katson televisiota'', joka himmentää olohuoneen valot, asettaa lämpimän valkoisen värin ja käynnistää television.";
@@ -5060,6 +5071,7 @@
 "ui::panel::lovelace::editor::save_config::header" = "Hallitse kojelautaasi";
 "ui::panel::lovelace::editor::save_config::para" = "Tätä kojelautaa ylläpitää tällä hetkellä Home Assistant. Se päivitetään automaattisesti, kun uusia entiteettejä tai kojelautakomponentteja tulee saataville. Jos otat hallinnan, tätä hallintapaneelia ei enää päivitetä automaattisesti. Asetuksien kautta voit aina luoda uuden kojelaudan, jolla leikkiä.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Oletko varma, että haluat ottaa haltuun käyttöliittymän?";
+"ui::panel::lovelace::editor::save_config::save" = "Ota hallintaan";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Jos haluat hallita YAML-tilaa, luo YAML-tiedosto, jonka nimi on määritetty tämän kojelaudankonfiguraatiossa, tai oletusarvoinen 'ui-lovelace.yaml'.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Käytät YAML-tilaa, mikä tarkoittaa, että et voi muuttaa kojelaudan asetuksia käyttöliittymästä. Jos haluat muuttaa kojelautaa käyttöliittymästä, poista määritys 'mode: yaml' tiedostosta 'configuration.yaml'.";
 "ui::panel::lovelace::editor::section::add_badge" = "Lisää merkki";
@@ -5123,6 +5135,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Kaikki laitteet on järjestelty";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Määritä huone";
 "ui::panel::lovelace::strategy::home::automations" = "Automaatiot";
+"ui::panel::lovelace::strategy::home::devices" = "Laitteet";
 "ui::panel::lovelace::strategy::home::favorites" = "Suosikit";
 "ui::panel::lovelace::strategy::home::others" = "Muut";
 "ui::panel::lovelace::strategy::home::scenes" = "Tilanteet";
@@ -5185,6 +5198,7 @@
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "Automaattinen (käytä oletuskieltä)";
 "ui::panel::profile::date_format::formats::system" = "Käytä järjestelmän asetusta";
+"ui::panel::profile::date_format::header" = "Päivämäärän muoto";
 "ui::panel::profile::edit_profile::name" = "Nimi";
 "ui::panel::profile::edit_profile::name_error_msg" = "Nimi on pakollinen";
 "ui::panel::profile::edit_profile::name_helper" = "Tätä nimeä käytetään myös käyttäjääsi liittyvästä henkilöstä.";
@@ -5259,6 +5273,7 @@
 "ui::panel::profile::themes::dark_mode::dark" = "Tumma";
 "ui::panel::profile::themes::dark_mode::light" = "Vaalea";
 "ui::panel::profile::themes::error_no_theme" = "Ei teemoja käytettävissä.";
+"ui::panel::profile::themes::header" = "Teema";
 "ui::panel::profile::themes::link_promo" = "Lisätietoa teemoista";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" only has a dark mode.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" only has a light mode.";
@@ -5268,6 +5283,7 @@
 "ui::panel::profile::themes::theme_mode" = "Teematila";
 "ui::panel::profile::themes::use_default" = "Käytä oletusteemaa";
 "ui::panel::profile::time_format::description" = "Valitse, miten kellonajat muotoillaan.";
+"ui::panel::profile::time_format::header" = "Aikamuoto";
 "ui::panel::profile::time_zone::description" = "Valitse aikavyöhyke, jota käytetään aikojen näyttämiseen.";
 "ui::panel::profile::time_zone::options::local" = "Käytä paikallista aikavyöhykettäsi ({timezone}).";
 "ui::panel::profile::time_zone::options::server" = "Käytä palvelimen aikavyöhykettä ({timezone})";

@@ -73,6 +73,10 @@
  one {αφοπλισμένο}\
  other {αφοπλισμένα}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {ενεργό}\
+ other {ενεργά}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {ξεκλείδωτο}\
  other {ξεκλείδωτα}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Άναμμα φώτων περιοχής";
 "ui::card_features::area_controls::switch::off" = "Απενεργοποίηση διακοπτών περιοχής";
 "ui::card_features::area_controls::switch::on" = "Ενεργοποίηση διακοπτών περιοχής";
+"ui::common::add" = "Προσθήκη";
 "ui::common::and" = "και";
 "ui::common::apply" = "Εφαρμογή";
 "ui::common::back" = "Πίσω";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Περιοχή";
 "ui::components::target-picker::type::areas" = "Περιοχές";
 "ui::components::target-picker::type::device" = "Συσκευή";
+"ui::components::target-picker::type::devices" = "Συσκευές";
 "ui::components::target-picker::type::entities" = "Οντότητες";
 "ui::components::target-picker::type::entity" = "Οντότητα";
 "ui::components::target-picker::type::floor" = "Οροφος";
@@ -1307,6 +1313,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Μήκος ουράς";
 "ui::panel::config::automation::editor::migrate" = "Συγχώνευση";
 "ui::panel::config::automation::editor::missing_name" = "Δεν είναι δυνατή η αποθήκευση αυτοματισμού χωρίς όνομα";
+"ui::panel::config::automation::editor::modes::label" = "Λειτουργία";
 "ui::panel::config::automation::editor::modes::parallel" = "Παράλληλα";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Εκκίνηση μιας νέας, ανεξάρτητης εκτέλεσης παράλληλα με τις προηγούμενες εκτελέσεις.";
 "ui::panel::config::automation::editor::modes::queued" = "Στην ουρά";
@@ -2239,6 +2246,7 @@
 "ui::panel::config::devices::automation::no_automations" = "Δεν υπάρχουν αυτοματισμοί";
 "ui::panel::config::devices::automation::related_heading" = "Σχετικά";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Χωρίς εναύσματα";
+"ui::panel::config::devices::caption" = "Συσκευές";
 "ui::panel::config::devices::child_devices::heading" = "Child devices";
 "ui::panel::config::devices::confirm_delete" = "Θέλετε σίγουρα να διαγράψετε αυτή τη συσκευή;";
 "ui::panel::config::devices::confirm_delete_integration" = "Θέλετε σίγουρα να καταργήσετε αυτή τη συσκευή από το {integration};";
@@ -2687,6 +2695,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Αναζήτηση υλικού";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Υποσύστημα";
 "ui::panel::config::hardware::system_hardware::title" = "Υλικό συστήματος";
+"ui::panel::config::helpers::caption" = "Βοηθοί";
 "ui::panel::config::helpers::dialog::categories::input" = "Inputs";
 "ui::panel::config::helpers::dialog::categories::time" = "Time";
 "ui::panel::config::helpers::dialog::create" = "Δημιουργία";
@@ -2746,6 +2755,7 @@
 "ui::panel::config::integrations::add_integration" = "Προσθήκη ενσωμάτωσης";
 "ui::panel::config::integrations::add_matter_device" = "Προσθήκη συσκευής Matter";
 "ui::panel::config::integrations::browse_by::category" = "Category";
+"ui::panel::config::integrations::caption" = "Ενσωματώσεις";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Εάν τα διαγράψετε, θα χρειαστεί να εισάγετε τα διαπιστευτήρια κατά την εκ νέου ρύθμιση της ενσωμάτωσης. Εάν τα διατηρήσετε, θα χρησιμοποιηθούν αυτόματα κατά την εκ νέου ρύθμιση της ενσωμάτωσης ή μπορείτε να τα βρείτε στο μενού Διαπιστευτήρια εφαρμογής.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Η διαγραφή των διαπιστευτηρίων εφαρμογής απέτυχε";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Θα θέλατε επίσης να καταργήσετε τα διαπιστευτήρια εφαρμογής για αυτή την ενσωμάτωση;";
@@ -3542,6 +3552,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Δημιουργία σκηνής";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Διαγραφή της σκηνής;";
 "ui::panel::config::scene::picker::delete_scene" = "Διαγραφή σκηνής";
+"ui::panel::config::scene::picker::duplicate" = "Δημιουργία αντιγράφου";
 "ui::panel::config::scene::picker::duplicate_scene" = "Δημιουργία αντιγράφου σκηνής";
 "ui::panel::config::scene::picker::empty_header" = "Δημιουργήστε την πρώτη σας σκηνή";
 "ui::panel::config::scene::picker::empty_text" = "Οι σκηνές αποτυπώνουν τις καταστάσεις των οντοτήτων, ώστε να μπορείτε να αναβιώσετε την ίδια σκηνή αργότερα. Για παράδειγμα, μια σκηνή ''Παρακολουθώντας τηλεόραση'' που χαμηλώνει τα φώτα του σαλονιού, ρυθμίζει ένα ζεστό λευκό χρώμα και ανοίγει την τηλεόραση.";
@@ -5057,6 +5068,7 @@
 "ui::panel::lovelace::editor::save_config::header" = "Πάρτε τον έλεγχο του ταμπλό σας";
 "ui::panel::lovelace::editor::save_config::para" = "Αυτό το ταμπλό διαχειρίζεται από το Home Assistant. Θα ενημερώνεται αυτόματα όταν νέες οντότητες ή στοιχεία διεπαφής γίνονται διαθέσιμα. Αν πάρετε εσείς τον έλεγχο, αυτό το ταμπλό δεν θα ανανεώνεται πια αυτόματα. Μπορείτε οποιαδήποτε στιγμή να δημιουργήσετε νέο ταμπλό στις ρυθμίσεις αν θέλετε να πειραματιστείτε.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Θέλετε σίγουρα να πάρετε τον έλεγχο της διεπαφής χρήστη;";
+"ui::panel::lovelace::editor::save_config::save" = "Πάρτε τον έλεγχο";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Για να αποκτήσετε τον έλεγχο σε λειτουργία YAML, δημιουργήστε ένα αρχείο YAML με το όνομα που καθορίσατε στη διαμόρφωσή σας για αυτό το ταμπλό ή το προεπιλεγμένο \"ui-lovelace.yaml\".";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Χρησιμοποιείτε τη λειτουργία YAML για αυτό το ταμπλό, πράγμα που σημαίνει ότι δεν μπορείτε να αλλάξετε τη διαμόρφωση του ταμπλό από τη διεπαφή χρήστη. Εάν θέλετε να διαχειριστείτε αυτό το ταμπλό από τη διεπαφή χρήστη, αφαιρέστε το 'mode: yaml' από τη διαμόρφωση του ταμπλό σας στο 'configuration.yaml.'.";
 "ui::panel::lovelace::editor::section::add_badge" = "Προσθήκη σήματος";
@@ -5120,6 +5132,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Ολες οι συσκευές είναι οργανωμένες";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Αντιστοίχιση περιοχής";
 "ui::panel::lovelace::strategy::home::automations" = "Αυτοματισμοί";
+"ui::panel::lovelace::strategy::home::devices" = "Συσκευές";
 "ui::panel::lovelace::strategy::home::favorites" = "Αγαπημένα";
 "ui::panel::lovelace::strategy::home::others" = "Αλλα";
 "ui::panel::lovelace::strategy::home::scenes" = "Σκηνές";
@@ -5182,6 +5195,7 @@
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "Αυτόματο (χρήση ρύθμισης γλώσσας)";
 "ui::panel::profile::date_format::formats::system" = "Χρησιμοποιήστε τοπικές ρυθμίσεις συστήματος";
+"ui::panel::profile::date_format::header" = "Μορφή ημερομηνίας";
 "ui::panel::profile::edit_profile::name" = "Ονομα";
 "ui::panel::profile::edit_profile::name_error_msg" = "Το όνομα είναι υποχρεωτικό";
 "ui::panel::profile::edit_profile::name_helper" = "Αυτό το όνομα χρησιμοποιείται επίσης για το άτομο που συνδέεται με τον χρήστη σας.";
@@ -5256,6 +5270,7 @@
 "ui::panel::profile::themes::dark_mode::dark" = "Σκοτεινό";
 "ui::panel::profile::themes::dark_mode::light" = "Φωτεινό";
 "ui::panel::profile::themes::error_no_theme" = "Δεν υπάρχουν διαθέσιμα θέματα.";
+"ui::panel::profile::themes::header" = "Θέμα";
 "ui::panel::profile::themes::link_promo" = "Μάθετε σχετικά με τα θέματα";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" only has a dark mode.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" only has a light mode.";
@@ -5265,6 +5280,7 @@
 "ui::panel::profile::themes::theme_mode" = "Λειτουργία θέματος";
 "ui::panel::profile::themes::use_default" = "Χρήση προεπιλεγμένου θέματος";
 "ui::panel::profile::time_format::description" = "Επιλέξτε τον τρόπο μορφοποίησης των ωρών.";
+"ui::panel::profile::time_format::header" = "Μορφή Ωρας";
 "ui::panel::profile::time_zone::description" = "Επιλέξτε τη ζώνη ώρας που θα χρησιμοποιήσετε για την εμφάνιση ωρών.";
 "ui::panel::profile::time_zone::options::local" = "Χρήση της τοπικής ζώνης ώρας ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Χρήση ζώνης ώρας server ({timezone})";

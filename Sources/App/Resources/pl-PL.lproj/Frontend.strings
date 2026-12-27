@@ -79,6 +79,12 @@
  many {rozbrojonych}\
  other {rozbrojonych}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {włączone}\
+ few {włączone}\
+ many {włączonych}\
+ other {włączonych}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {odblokowany}\
  few {odblokowane}\
@@ -226,6 +232,7 @@
 "ui::card_features::area_controls::light::on" = "Włącz światła obszaru";
 "ui::card_features::area_controls::switch::off" = "Wyłącz przełączniki obszaru";
 "ui::card_features::area_controls::switch::on" = "Włącz przełączniki obszaru";
+"ui::common::add" = "Utwórz";
 "ui::common::and" = "i";
 "ui::common::apply" = "Zastosuj";
 "ui::common::back" = "Wstecz";
@@ -452,6 +459,7 @@
 "ui::components::target-picker::type::area" = "Obszar";
 "ui::components::target-picker::type::areas" = "Obszary";
 "ui::components::target-picker::type::device" = "Urządzenie";
+"ui::components::target-picker::type::devices" = "Urządzenia";
 "ui::components::target-picker::type::entities" = "Encje";
 "ui::components::target-picker::type::entity" = "Encja";
 "ui::components::target-picker::type::floor" = "Piętro";
@@ -1348,6 +1356,7 @@ other {wiadomości}\
 "ui::panel::config::automation::editor::max::queued" = "Długość kolejki";
 "ui::panel::config::automation::editor::migrate" = "Migracja";
 "ui::panel::config::automation::editor::missing_name" = "Nie można zapisać automatyzacji bez nazwy";
+"ui::panel::config::automation::editor::modes::label" = "Tryb";
 "ui::panel::config::automation::editor::modes::parallel" = "Równoległy";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Uruchom nowy, niezależny bieg automatyzacji równolegle z poprzednimi.";
 "ui::panel::config::automation::editor::modes::queued" = "Kolejkowanie";
@@ -2305,6 +2314,7 @@ Komunikat o błędzie: {error}";
 "ui::panel::config::devices::automation::no_automations" = "Brak automatyzacji";
 "ui::panel::config::devices::automation::related_heading" = "Powiązane";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Brak wyzwalaczy";
+"ui::panel::config::devices::caption" = "Urządzenia";
 "ui::panel::config::devices::child_devices::heading" = "Urządzenia podrzędne";
 "ui::panel::config::devices::confirm_delete" = "Czy na pewno chcesz usunąć to urządzenie?";
 "ui::panel::config::devices::confirm_delete_integration" = "Czy na pewno chcesz usunąć to urządzenie z {integration}?";
@@ -2755,6 +2765,7 @@ other {encji}\
 "ui::panel::config::hardware::system_hardware::search" = "Szukaj sprzętu";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Podsystem";
 "ui::panel::config::hardware::system_hardware::title" = "Sprzęt systemowy";
+"ui::panel::config::helpers::caption" = "Pomocnicy";
 "ui::panel::config::helpers::dialog::categories::input" = "Dane wejściowe";
 "ui::panel::config::helpers::dialog::categories::time" = "Czas";
 "ui::panel::config::helpers::dialog::create" = "Utwórz";
@@ -2816,6 +2827,7 @@ other {{number} pomocników}\
 "ui::panel::config::integrations::add_integration" = "Dodaj integrację";
 "ui::panel::config::integrations::add_matter_device" = "Dodaj urządzenie Matter";
 "ui::panel::config::integrations::browse_by::category" = "Kategoria";
+"ui::panel::config::integrations::caption" = "Integracje";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Jeśli je usuniesz, będziesz musiał wprowadzić dane uwierzytelniające podczas ponownego konfigurowania integracji. Jeśli je zachowasz, zostaną użyte automatycznie podczas ponownej konfiguracji integracji lub będą dostępne z menu \"Poświadczenia aplikacji\".";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Błąd podczas usuwania poświadczeń aplikacji";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Czy chcesz również usunąć poświadczenia aplikacji dla tej integracji?";
@@ -3636,6 +3648,7 @@ other {{number} pomocników}\
 "ui::panel::config::scene::picker::add_scene" = "Utwórz scenę";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Usunąć scenę?";
 "ui::panel::config::scene::picker::delete_scene" = "Usuń scenę";
+"ui::panel::config::scene::picker::duplicate" = "Duplikuj";
 "ui::panel::config::scene::picker::duplicate_scene" = "Duplikuj scenę";
 "ui::panel::config::scene::picker::empty_header" = "Stwórz swoją pierwszą scenę";
 "ui::panel::config::scene::picker::empty_text" = "Sceny zapisują stany encji, co pozwala Ci na późniejsze ich odtworzenie. Na przykład, scena \"Oglądanie telewizji\" przyciemnia światła w salonie, ustawia ciepły biały kolor i włącza telewizor.";
@@ -4980,7 +4993,7 @@ other {{statistic_count} encji}\
 "ui::panel::home::editor::shortcut::path" = "Ścieżka";
 "ui::panel::home::editor::suggested_entities" = "Sugerowane encje";
 "ui::panel::home::editor::suggested_entities_description" = "Show entities you use often alongside your favorites.";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "Your favorites already fill the section. Remove a favorite to make room for suggestions.";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "Your favorites already fill the section. Remove one or more of them to make room for suggestions.";
 "ui::panel::home::editor::summaries" = "Podsumowania";
 "ui::panel::home::editor::summaries_description" = "Wybierz, które podsumowania mają być wyświetlane na stronie przeglądu.";
 "ui::panel::home::editor::title" = "Edytuj stronę przeglądu";
@@ -5186,6 +5199,7 @@ other {{statistic_count} encji}\
 "ui::panel::lovelace::editor::save_config::header" = "Przejmij kontrolę nad panelem";
 "ui::panel::lovelace::editor::save_config::para" = "Ten panel jest obecnie zarządzany przez Home Assistant. Aktualizuje się on automatycznie, gdy pojawią się nowe encje lub komponenty panelu. Jeśli przejmiesz nad nim kontrolę, nie będzie on już aktualizowany automatycznie. Zawsze możesz utworzyć w ustawieniach nowy panel, aby na nim poeksperymentować.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Czy na pewno chcesz przejąć kontrolę nad interfejsem użytkownika?";
+"ui::panel::lovelace::editor::save_config::save" = "Przejmuję kontrolę";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Aby zarządzać w trybie YAML, utwórz plik o nazwie podanej w konfiguracji dla tego panelu lub domyślny 'ui-lovelace.yaml'.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Używasz trybu YAML, co oznacza, że nie możesz zmienić konfiguracji panelu z poziomu interfejsu użytkownika. Jeśli chcesz zarządzać panelem z poziomu interfejsu użytkownika, usuń 'mode: yaml' z konfiguracji panelu w pliku 'configuration.yaml'.";
 "ui::panel::lovelace::editor::section::add_badge" = "Dodaj odznakę";
@@ -5249,6 +5263,7 @@ other {{statistic_count} encji}\
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Wszystkie urządzenia są uporządkowane";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Przypisz obszar";
 "ui::panel::lovelace::strategy::home::automations" = "Automatyzacje";
+"ui::panel::lovelace::strategy::home::devices" = "Urządzenia";
 "ui::panel::lovelace::strategy::home::favorites" = "Ulubione";
 "ui::panel::lovelace::strategy::home::others" = "Inne";
 "ui::panel::lovelace::strategy::home::scenes" = "Sceny";
@@ -5311,6 +5326,7 @@ other {{statistic_count} encji}\
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "Auto (użyj ustawień języka)";
 "ui::panel::profile::date_format::formats::system" = "Użyj ustawień regionalnych systemu";
+"ui::panel::profile::date_format::header" = "Format daty";
 "ui::panel::profile::edit_profile::name" = "Nazwa";
 "ui::panel::profile::edit_profile::name_error_msg" = "Nazwa jest wymagana";
 "ui::panel::profile::edit_profile::name_helper" = "Ta nazwa jest również używana dla osoby powiązanej z Twoim użytkownikiem.";
@@ -5385,6 +5401,7 @@ other {{statistic_count} encji}\
 "ui::panel::profile::themes::dark_mode::dark" = "Ciemny";
 "ui::panel::profile::themes::dark_mode::light" = "Jasny";
 "ui::panel::profile::themes::error_no_theme" = "Brak dostępnych motywów";
+"ui::panel::profile::themes::header" = "Motyw";
 "ui::panel::profile::themes::link_promo" = "Dowiedz się więcej o motywach";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" ma wyłącznie tryb ciemny.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" ma wyłącznie tryb jasny.";
@@ -5394,6 +5411,7 @@ other {{statistic_count} encji}\
 "ui::panel::profile::themes::theme_mode" = "Tryb motywu";
 "ui::panel::profile::themes::use_default" = "Użyj motywu domyślnego";
 "ui::panel::profile::time_format::description" = "Wybierz sposób formatowania czasu.";
+"ui::panel::profile::time_format::header" = "Format czasu";
 "ui::panel::profile::time_zone::description" = "Wybierz strefę czasową używaną do wyświetlania czasu.";
 "ui::panel::profile::time_zone::options::local" = "Użyj lokalnej strefy czasowej ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Użyj strefy czasowej serwera ({timezone})";

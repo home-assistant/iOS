@@ -73,6 +73,10 @@
  one {dinonaktifkan}\
  other {dinonaktifkan}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {nyala}\
+ other {nyala}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {tidak terkunci}\
  other {tidak terkunci}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Nyalakan lampu di area";
 "ui::card_features::area_controls::switch::off" = "Matikan sakelar di area";
 "ui::card_features::area_controls::switch::on" = "Nyalakan sakelar di area";
+"ui::common::add" = "Tambahkan";
 "ui::common::and" = "dan";
 "ui::common::apply" = "Terapkan";
 "ui::common::back" = "Kembali";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Area";
 "ui::components::target-picker::type::areas" = "Area";
 "ui::components::target-picker::type::device" = "Perangkat";
+"ui::components::target-picker::type::devices" = "Perangkat";
 "ui::components::target-picker::type::entities" = "Entitas";
 "ui::components::target-picker::type::entity" = "Entitas";
 "ui::components::target-picker::type::floor" = "Lantai";
@@ -1310,6 +1316,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Panjang antrean";
 "ui::panel::config::automation::editor::migrate" = "Migrasikan";
 "ui::panel::config::automation::editor::missing_name" = "Tidak dapat menyimpan otomasi tanpa nama";
+"ui::panel::config::automation::editor::modes::label" = "Mode";
 "ui::panel::config::automation::editor::modes::parallel" = "Paralel";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Mulai eksekusi baru yang independen dan dijalankan secara paralel dengan eksekusi sebelumnya.";
 "ui::panel::config::automation::editor::modes::queued" = "Diantrekan";
@@ -2242,6 +2249,7 @@
 "ui::panel::config::devices::automation::no_automations" = "Tidak ada otomasi";
 "ui::panel::config::devices::automation::related_heading" = "Terkait";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Tidak ada pemicu";
+"ui::panel::config::devices::caption" = "Perangkat";
 "ui::panel::config::devices::child_devices::heading" = "Perangkat anak";
 "ui::panel::config::devices::confirm_delete" = "Yakin ingin menghapus perangkat ini?";
 "ui::panel::config::devices::confirm_delete_integration" = "Yakin ingin menghapus perangkat dari {integration}?";
@@ -2690,6 +2698,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Cari perangkat keras";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Subsistem";
 "ui::panel::config::hardware::system_hardware::title" = "Perangkat keras sistem";
+"ui::panel::config::helpers::caption" = "Pembantu";
 "ui::panel::config::helpers::dialog::categories::input" = "Input";
 "ui::panel::config::helpers::dialog::categories::time" = "Waktu";
 "ui::panel::config::helpers::dialog::create" = "Buat";
@@ -2749,6 +2758,7 @@
 "ui::panel::config::integrations::add_integration" = "Tambahkan integrasi";
 "ui::panel::config::integrations::add_matter_device" = "Tambahkan perangkat Matter";
 "ui::panel::config::integrations::browse_by::category" = "Category";
+"ui::panel::config::integrations::caption" = "Integrasi";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Jika Anda menghapusnya, Anda harus memasukkan kredensial saat mengatur integrasi lagi. Jika Anda menyimpannya, mereka akan digunakan secara otomatis saat mengatur integrasi lagi atau dapat diakses dari menu Kredensial aplikasi.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Penghapusan kredensial aplikasi gagal";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Apakah Anda juga ingin menghapus kredensial aplikasi untuk integrasi ini?";
@@ -3545,6 +3555,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Buat skenario";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Hapus skenario?";
 "ui::panel::config::scene::picker::delete_scene" = "Hapus skenario";
+"ui::panel::config::scene::picker::duplicate" = "Gandakan";
 "ui::panel::config::scene::picker::duplicate_scene" = "Gandakan skenario";
 "ui::panel::config::scene::picker::empty_header" = "Buat skenario pertama Anda";
 "ui::panel::config::scene::picker::empty_text" = "Skenario merekam status entitas, sehingga nantinya Anda dapat merasakan skenario yang sama lagi. Contohnya, skenario \"Nonton TV\" yang meredupkan lampu ruang keluarga, mengganti warna ke putih hangat, dan menyalakan TV.";
@@ -5058,6 +5069,7 @@
 "ui::panel::lovelace::editor::save_config::header" = "Kendalikan dasbor Anda";
 "ui::panel::lovelace::editor::save_config::para" = "Dasbor ini sedang dikelola oleh Home Assistant. Dasbor ini diperbarui secara otomatis ketika entitas baru atau komponen dasbor baru tersedia. Jika Anda mengambil alih kendali, dasbor ini tidak akan lagi diperbarui secara otomatis. Anda selalu dapat membuat dasbor baru lewat pengaturan untuk diutak-atik.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Yakin ingin mengendalikan antarmuka pengguna Anda?";
+"ui::panel::lovelace::editor::save_config::save" = "Ambil kendali";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Untuk mengambil kendali dalam mode YAML, buat file YAML dengan nama yang Anda tentukan di konfigurasi untuk dasbor ini, atau nama baku 'ui-lovelace.yaml'.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Anda menggunakan mode YAML untuk dasbor ini, yang berarti Anda tidak dapat mengubah dasbor dari antarmuka. Jika Anda ingin mengelola dasbor ini dari antarmuka, hapus 'mode: yaml' dari konfigurasi dasbor dalam 'configuration.yaml.'.";
 "ui::panel::lovelace::editor::section::add_badge" = "Tambahkan lencana";
@@ -5121,6 +5133,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Semua perangkat telah dikelompokkan";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Tetapkan area";
 "ui::panel::lovelace::strategy::home::automations" = "Otomasi";
+"ui::panel::lovelace::strategy::home::devices" = "Perangkat";
 "ui::panel::lovelace::strategy::home::favorites" = "Favorit";
 "ui::panel::lovelace::strategy::home::others" = "Lainnya";
 "ui::panel::lovelace::strategy::home::scenes" = "Skenario";
@@ -5183,6 +5196,7 @@
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "Otomatis (gunakan pengaturan bahasa)";
 "ui::panel::profile::date_format::formats::system" = "Gunakan pelokalan sistem";
+"ui::panel::profile::date_format::header" = "Format tanggal";
 "ui::panel::profile::edit_profile::name" = "Nama";
 "ui::panel::profile::edit_profile::name_error_msg" = "Nama wajib diisi";
 "ui::panel::profile::edit_profile::name_helper" = "Nama ini juga digunakan untuk orang yang terkait dengan akun Anda.";
@@ -5257,6 +5271,7 @@
 "ui::panel::profile::themes::dark_mode::dark" = "Gelap";
 "ui::panel::profile::themes::dark_mode::light" = "Terang";
 "ui::panel::profile::themes::error_no_theme" = "Tidak ada tema yang tersedia.";
+"ui::panel::profile::themes::header" = "Tema";
 "ui::panel::profile::themes::link_promo" = "Pelajari tentang tema";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" only has a dark mode.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" only has a light mode.";
@@ -5266,6 +5281,7 @@
 "ui::panel::profile::themes::theme_mode" = "Mode tema";
 "ui::panel::profile::themes::use_default" = "Gunakan tema bawaan";
 "ui::panel::profile::time_format::description" = "Pilih pemformatan waktu";
+"ui::panel::profile::time_format::header" = "Format waktu";
 "ui::panel::profile::time_zone::description" = "Pilih zona waktu yang akan digunakan untuk menampilkan waktu.";
 "ui::panel::profile::time_zone::options::local" = "Gunakan zona waktu lokal Anda ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Gunakan zona waktu server ({timezone})";

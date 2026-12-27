@@ -73,6 +73,10 @@
  one {désarmée}\
  other {désarmées}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {allumée}\
+ other {allumées}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {déverrouillée}\
  other {déverrouillées}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Activer les lumières de la pièce";
 "ui::card_features::area_controls::switch::off" = "Désactiver les interrupteurs de la pièce";
 "ui::card_features::area_controls::switch::on" = "Activer les interrupteurs de la pièce";
+"ui::common::add" = "Ajouter";
 "ui::common::and" = "et";
 "ui::common::apply" = "Appliquer";
 "ui::common::back" = "Retour";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Pièce";
 "ui::components::target-picker::type::areas" = "Pièces";
 "ui::components::target-picker::type::device" = "Appareil";
+"ui::components::target-picker::type::devices" = "Appareils";
 "ui::components::target-picker::type::entities" = "Entités";
 "ui::components::target-picker::type::entity" = "Entité";
 "ui::components::target-picker::type::floor" = "Étage";
@@ -1311,6 +1317,7 @@ other {l'une des {count} conditions}\
 "ui::panel::config::automation::editor::max::queued" = "Longueur de la file d'attente";
 "ui::panel::config::automation::editor::migrate" = "Migrer";
 "ui::panel::config::automation::editor::missing_name" = "Impossible d'enregistrer l'automatisation sans nom";
+"ui::panel::config::automation::editor::modes::label" = "Mode";
 "ui::panel::config::automation::editor::modes::parallel" = "Parallèle";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Démarre une nouvelle exécution indépendante en parallèle des exécutions précédentes.";
 "ui::panel::config::automation::editor::modes::queued" = "File d'attente";
@@ -2243,6 +2250,7 @@ other {l'une des {count} conditions}\
 "ui::panel::config::devices::automation::no_automations" = "Aucune automatisation";
 "ui::panel::config::devices::automation::related_heading" = "Utilisé dans";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Aucun déclencheur";
+"ui::panel::config::devices::caption" = "Appareils";
 "ui::panel::config::devices::child_devices::heading" = "Appareils enfant";
 "ui::panel::config::devices::confirm_delete" = "Voulez-vous vraiment supprimer cet appareil ?";
 "ui::panel::config::devices::confirm_delete_integration" = "Voulez-vous vraiment supprimer cet appareil de {integration} ?";
@@ -2691,6 +2699,7 @@ other {l'une des {count} conditions}\
 "ui::panel::config::hardware::system_hardware::search" = "Rechercher parmi le matériel";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Sous-système";
 "ui::panel::config::hardware::system_hardware::title" = "Matériel système";
+"ui::panel::config::helpers::caption" = "Entrées";
 "ui::panel::config::helpers::dialog::categories::input" = "Entrées";
 "ui::panel::config::helpers::dialog::categories::time" = "Horodatage";
 "ui::panel::config::helpers::dialog::create" = "Créer";
@@ -2750,6 +2759,7 @@ other {l'une des {count} conditions}\
 "ui::panel::config::integrations::add_integration" = "Ajouter une intégration";
 "ui::panel::config::integrations::add_matter_device" = "Ajouter un appareil Matter";
 "ui::panel::config::integrations::browse_by::category" = "Catégorie";
+"ui::panel::config::integrations::caption" = "Intégrations";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Si vous les supprimez, vous devrez entrer à nouveau des informations d'identification lors de la configuration de l'intégration. Si vous les conservez, elles seront utilisées automatiquement lors de la prochaine configuration de l'intégration ou seront accessibles depuis le menu Informations d'identification de l'application.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Échec de la suppression des informations d'identification de l'application";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Souhaitez-vous également supprimer les informations d'identification de l'application pour cette intégration ?";
@@ -3546,6 +3556,7 @@ other {l'une des {count} conditions}\
 "ui::panel::config::scene::picker::add_scene" = "Créer une scène";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Supprimer la scène ?";
 "ui::panel::config::scene::picker::delete_scene" = "Supprimer la scène";
+"ui::panel::config::scene::picker::duplicate" = "Dupliquer";
 "ui::panel::config::scene::picker::duplicate_scene" = "Dupliquer la scène";
 "ui::panel::config::scene::picker::empty_header" = "Créer votre première scène";
 "ui::panel::config::scene::picker::empty_text" = "Les scènes capturent les états des entités, vous permettant de revivre la même scène plus tard. Par exemple, une scène « Regarder la TV » pourrait diminuer l'intensité des lumières du salon, régler une couleur blanc chaud et allumer la télévision.";
@@ -5064,6 +5075,7 @@ Conseil : abonnez-vous à un type d'événement plus spécifique ou utilisez le
 "ui::panel::lovelace::editor::save_config::header" = "Prenez le contrôle de votre tableau de bord";
 "ui::panel::lovelace::editor::save_config::para" = "Ce tableau de bord est actuellement géré par Home Assistant. Il est automatiquement mis à jour lorsque de nouvelles entités ou composants de tableau de bord deviennent disponibles. Si vous prenez le contrôle, ce tableau de bord ne sera plus automatiquement mis à jour. Vous pouvez toujours créer un nouveau tableau de bord dans les paramètres pour vous amuser à votre guise.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Voulez-vous vraiment prendre le contrôle de l'interface utilisateur ?";
+"ui::panel::lovelace::editor::save_config::save" = "Prendre le contrôle";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Pour prendre le contrôle en mode YAML, créez un fichier YAML avec le nom que vous avez spécifié dans votre configuration pour ce tableau de bord ou utilisez le fichier par défaut « ui-lovelace.yaml ».";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Vous utilisez le mode YAML pour ce tableau de bord, ce qui signifie que vous ne pouvez pas modifier la configuration de votre tableau de bord depuis l'interface utilisateur. Si vous souhaitez gérer ce tableau de bord depuis l'interface utilisateur, supprimez « mode: yaml » de la configuration de votre tableau de bord dans « configuration.yaml ».";
 "ui::panel::lovelace::editor::section::add_badge" = "Ajouter un badge";
@@ -5127,6 +5139,7 @@ Conseil : abonnez-vous à un type d'événement plus spécifique ou utilisez le
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Tous les appareils sont organisés";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Assigner une pièce";
 "ui::panel::lovelace::strategy::home::automations" = "Automatisations";
+"ui::panel::lovelace::strategy::home::devices" = "Appareils";
 "ui::panel::lovelace::strategy::home::favorites" = "Favoris";
 "ui::panel::lovelace::strategy::home::others" = "Autres";
 "ui::panel::lovelace::strategy::home::scenes" = "Scènes";
@@ -5189,6 +5202,7 @@ Conseil : abonnez-vous à un type d'événement plus spécifique ou utilisez le
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "Auto (utiliser le paramètre de langue)";
 "ui::panel::profile::date_format::formats::system" = "Utiliser les paramètres régionaux du système";
+"ui::panel::profile::date_format::header" = "Format de date";
 "ui::panel::profile::edit_profile::name" = "Nom";
 "ui::panel::profile::edit_profile::name_error_msg" = "Le nom est requis";
 "ui::panel::profile::edit_profile::name_helper" = "Ce nom est également utilisé pour la personne liée à votre utilisateur.";
@@ -5263,6 +5277,7 @@ Conseil : abonnez-vous à un type d'événement plus spécifique ou utilisez le
 "ui::panel::profile::themes::dark_mode::dark" = "Sombre";
 "ui::panel::profile::themes::dark_mode::light" = "Clair";
 "ui::panel::profile::themes::error_no_theme" = "Aucun thème disponible.";
+"ui::panel::profile::themes::header" = "Thème";
 "ui::panel::profile::themes::link_promo" = "En savoir plus sur les thèmes";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" only has a dark mode.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" only has a light mode.";
@@ -5272,6 +5287,7 @@ Conseil : abonnez-vous à un type d'événement plus spécifique ou utilisez le
 "ui::panel::profile::themes::theme_mode" = "Mode du thème";
 "ui::panel::profile::themes::use_default" = "Utiliser le thème par défaut";
 "ui::panel::profile::time_format::description" = "Choisissez comment les heures sont formatées.";
+"ui::panel::profile::time_format::header" = "Format de l'heure";
 "ui::panel::profile::time_zone::description" = "Choisissez le fuseau horaire à utiliser pour afficher les heures.";
 "ui::panel::profile::time_zone::options::local" = "Utiliser votre fuseau horaire local ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Utiliser le fuseau horaire du serveur ({timezone})";

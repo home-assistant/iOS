@@ -77,6 +77,10 @@
  one {снято с охраны}\
  other {снято с охраны}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {включено}\
+ other {включено}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {разблокировано}\
  other {разблокировано}\
@@ -222,6 +226,7 @@
 "ui::card_features::area_controls::light::on" = "Включить освещение пространства";
 "ui::card_features::area_controls::switch::off" = "Выключить переключатели пространства";
 "ui::card_features::area_controls::switch::on" = "Включить переключатели пространства";
+"ui::common::add" = "Добавить";
 "ui::common::and" = "и";
 "ui::common::apply" = "Применить";
 "ui::common::back" = "Назад";
@@ -448,6 +453,7 @@
 "ui::components::target-picker::type::area" = "Пространство";
 "ui::components::target-picker::type::areas" = "Пространства";
 "ui::components::target-picker::type::device" = "Устройство";
+"ui::components::target-picker::type::devices" = "Устройства";
 "ui::components::target-picker::type::entities" = "Объекты";
 "ui::components::target-picker::type::entity" = "Объект";
 "ui::components::target-picker::type::floor" = "Этаж";
@@ -1357,6 +1363,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Длина очереди";
 "ui::panel::config::automation::editor::migrate" = "Мигрировать";
 "ui::panel::config::automation::editor::missing_name" = "Невозможно сохранить автоматизацию без названия";
+"ui::panel::config::automation::editor::modes::label" = "Режим";
 "ui::panel::config::automation::editor::modes::parallel" = "Параллельный";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Запустить ещё раз параллельно, независимо от предыдущих.";
 "ui::panel::config::automation::editor::modes::queued" = "Очередь";
@@ -2303,6 +2310,7 @@
 "ui::panel::config::devices::automation::no_automations" = "Нет автоматизаций";
 "ui::panel::config::devices::automation::related_heading" = "Зависимости";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Нет триггеров";
+"ui::panel::config::devices::caption" = "Устройства";
 "ui::panel::config::devices::child_devices::heading" = "Дочерние устройства";
 "ui::panel::config::devices::confirm_delete" = "Вы уверены, что хотите удалить это устройство?";
 "ui::panel::config::devices::confirm_delete_integration" = "Вы уверены, что хотите удалить это устройство из {integration}?";
@@ -2753,6 +2761,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Поиск оборудования";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Подсистема";
 "ui::panel::config::hardware::system_hardware::title" = "Системное оборудование";
+"ui::panel::config::helpers::caption" = "Вспомогательное";
 "ui::panel::config::helpers::dialog::categories::input" = "Объекты ввода";
 "ui::panel::config::helpers::dialog::categories::time" = "Время";
 "ui::panel::config::helpers::dialog::create" = "Создать";
@@ -2814,6 +2823,7 @@
 "ui::panel::config::integrations::add_integration" = "Добавить интеграцию";
 "ui::panel::config::integrations::add_matter_device" = "Добавить устройство Matter";
 "ui::panel::config::integrations::browse_by::category" = "Категория";
+"ui::panel::config::integrations::caption" = "Интеграции";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Если удалить учётные данные приложения, при повторной настройке интеграции потребуется снова ввести их. Если сохранить, при повторной настройке интеграции они будут использованы автоматически. Вы можете просмотреть имеющиеся учётные данные приложения через соответствующее меню.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Не удалось удалить учётные данные приложения";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Удалить учётные данные приложения, связанные с этой интеграцией?";
@@ -3640,6 +3650,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Создать сцену";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Удалить сцену?";
 "ui::panel::config::scene::picker::delete_scene" = "Удалить сцену";
+"ui::panel::config::scene::picker::duplicate" = "Дублировать";
 "ui::panel::config::scene::picker::duplicate_scene" = "Дублировать сцену";
 "ui::panel::config::scene::picker::empty_header" = "Создайте свою первую сцену";
 "ui::panel::config::scene::picker::empty_text" = "Сцены фиксируют состояния объектов, чтобы впоследствии вы могли повторно воссоздавать их. Например, сцена \"Просмотр телевизора\", в которой приглушается свет в гостиной, устанавливается теплый белый цвет и включается телевизор.";
@@ -5206,6 +5217,7 @@
 "ui::panel::lovelace::editor::save_config::header" = "Получение контроля над панелью";
 "ui::panel::lovelace::editor::save_config::para" = "В настоящее время эту панель обслуживает Home Assistant, автоматически добавляя новые объекты и новые компоненты, если они доступны. Если вы получите контроль над этой панелью, Home Assistant не сможет изменять её автоматически. Вы всегда сможете вернуть контроль Home Assistant, очистив конфигурацию этой панели, либо создав новую панель в настройках.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Вы уверены, что хотите самостоятельно контролировать веб-интерфейс?";
+"ui::panel::lovelace::editor::save_config::save" = "Получить контроль";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Чтобы получить контроль в режиме YAML, создайте файл с именем, указанным в настройках этой панели (по умолчанию 'ui-lovelace.yaml').";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Эта панель используется в режиме YAML. В этом режиме невозможно использовать визуальный редактор интерфейса. Если вы всё же хотите редактировать конфигурацию этой панели из пользовательского интерфейса, удалите строку 'mode: yaml' в файле configuration.yaml.";
 "ui::panel::lovelace::editor::section::add_badge" = "Добавить значок";
@@ -5269,6 +5281,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Все устройства организованы";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Указать пространство";
 "ui::panel::lovelace::strategy::home::automations" = "Автоматизации";
+"ui::panel::lovelace::strategy::home::devices" = "Устройства";
 "ui::panel::lovelace::strategy::home::favorites" = "Избранное";
 "ui::panel::lovelace::strategy::home::others" = "Прочее";
 "ui::panel::lovelace::strategy::home::scenes" = "Сцены";
@@ -5331,6 +5344,7 @@
 "ui::panel::profile::date_format::formats::custom" = "Пользовательский";
 "ui::panel::profile::date_format::formats::language" = "Автоматически (определять из настроек языка)";
 "ui::panel::profile::date_format::formats::system" = "Использовать локализацию системы";
+"ui::panel::profile::date_format::header" = "Формат даты";
 "ui::panel::profile::edit_profile::name" = "Имя";
 "ui::panel::profile::edit_profile::name_error_msg" = "Обязательное поле";
 "ui::panel::profile::edit_profile::name_helper" = "Это имя также используется для человека, связанного с вашим пользователем.";
@@ -5405,6 +5419,7 @@
 "ui::panel::profile::themes::dark_mode::dark" = "Тёмная";
 "ui::panel::profile::themes::dark_mode::light" = "Светлая";
 "ui::panel::profile::themes::error_no_theme" = "Нет доступных тем.";
+"ui::panel::profile::themes::header" = "Тема";
 "ui::panel::profile::themes::link_promo" = "Узнать о темах";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "Тема \"{theme}\" поддерживает только тёмный режим.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "Тема \"{theme}\" поддерживает только светлый режим.";
@@ -5414,6 +5429,7 @@
 "ui::panel::profile::themes::theme_mode" = "Режим темы";
 "ui::panel::profile::themes::use_default" = "Использовать тему по умолчанию";
 "ui::panel::profile::time_format::description" = "Отображение времени в веб-интерфейсе";
+"ui::panel::profile::time_format::header" = "Формат времени";
 "ui::panel::profile::time_zone::description" = "Выберите часовой пояс, который будет использоваться для отображения времени.";
 "ui::panel::profile::time_zone::options::local" = "Использовать свой местный часовой пояс ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Использовать часовой пояс сервера ({timezone})";

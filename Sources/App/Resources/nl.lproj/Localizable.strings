@@ -3357,7 +3357,7 @@ Open met de rechtermuisknop het menu van je bureaublad, kies Wijzig widgets, zoe
 "widgets.controls.open_page.configuration.parameter.page" = "Pagina";
 "widgets.controls.open_page.configuration.title" = "Open pagina";
 "widgets.controls.open_page.pending_configuration" = "Kies pagina";
-"widgets.controls.scene.description" = "Scène uitvoeren";
+"widgets.controls.scene.description" = "[%key_id:526473465%]";
 "widgets.controls.scene.display_name" = "Scène";
 "widgets.controls.scenes.pending_configuration" = "Kies scène";
 "widgets.controls.script.description" = "Script uitvoeren";

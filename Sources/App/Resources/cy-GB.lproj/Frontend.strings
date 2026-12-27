@@ -73,6 +73,10 @@
  one {disarmed}\
  other {disarmed}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {on}\
+ other {on}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {unlocked}\
  other {unlocked}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Turn on area lights";
 "ui::card_features::area_controls::switch::off" = "Turn off area switches";
 "ui::card_features::area_controls::switch::on" = "Turn on area switches";
+"ui::common::add" = "Ychwanegu";
 "ui::common::and" = "a";
 "ui::common::apply" = "Apply";
 "ui::common::back" = "Yn ôl";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Area";
 "ui::components::target-picker::type::areas" = "Areas";
 "ui::components::target-picker::type::device" = "Dyfais";
+"ui::components::target-picker::type::devices" = "Dyfeisiau";
 "ui::components::target-picker::type::entities" = "Entities";
 "ui::components::target-picker::type::entity" = "Entity";
 "ui::components::target-picker::type::floor" = "Floor";
@@ -1309,6 +1315,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Hyd y ciw";
 "ui::panel::config::automation::editor::migrate" = "Migrate";
 "ui::panel::config::automation::editor::missing_name" = "Cannot save automation without a name";
+"ui::panel::config::automation::editor::modes::label" = "Modd";
 "ui::panel::config::automation::editor::modes::parallel" = "Cyfochrog";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Cychwyn rhediad newydd, annibynnol ochr yn ochr â rhediadau blaenorol.";
 "ui::panel::config::automation::editor::modes::queued" = "Wedi'i giwio";
@@ -2242,6 +2249,7 @@
 "ui::panel::config::devices::automation::no_automations" = "Dim awtomeiddiadau";
 "ui::panel::config::devices::automation::related_heading" = "Related";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Dim sbardunau";
+"ui::panel::config::devices::caption" = "Dyfeisiau";
 "ui::panel::config::devices::child_devices::heading" = "Child devices";
 "ui::panel::config::devices::confirm_delete" = "Ydych chi'n siŵr eich bod eisiau dileu y ddyfais hon?";
 "ui::panel::config::devices::confirm_delete_integration" = "Are you sure you want to remove this device from {integration}?";
@@ -2690,6 +2698,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Search hardware";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Subsystem";
 "ui::panel::config::hardware::system_hardware::title" = "System hardware";
+"ui::panel::config::helpers::caption" = "Cynorthwywyr";
 "ui::panel::config::helpers::dialog::categories::input" = "Inputs";
 "ui::panel::config::helpers::dialog::categories::time" = "Time";
 "ui::panel::config::helpers::dialog::create" = "Creu";
@@ -2749,6 +2758,7 @@
 "ui::panel::config::integrations::add_integration" = "Ychwanegu integreiddiad";
 "ui::panel::config::integrations::add_matter_device" = "Ychwanegu dyfais Mater";
 "ui::panel::config::integrations::browse_by::category" = "Category";
+"ui::panel::config::integrations::caption" = "Integreiddiadau";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "If you delete them, you will need to enter credentials when setting up the integration again. If you keep them, they will be used automatically when setting up the integration again or may be accessed from the Application credentials menu.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Deleting application credentials failed";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Would you like to also delete application credentials for this integration?";
@@ -3545,6 +3555,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Creu golygfa";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Dileu golygfa?";
 "ui::panel::config::scene::picker::delete_scene" = "Dileu golygfa";
+"ui::panel::config::scene::picker::duplicate" = "Dyblygu";
 "ui::panel::config::scene::picker::duplicate_scene" = "Golygfa ddyblyg";
 "ui::panel::config::scene::picker::empty_header" = "Creu eich golygfa gyntaf";
 "ui::panel::config::scene::picker::empty_text" = "Mae golygfeydd yn dal cyflyrau endidau, fel y gallwch chi ail-brofi'r un olygfa yn ddiweddarach. Er enghraifft, golygfa ''Gwylio'r Teledu'' sy'n pylu goleuadau'r ystafell fyw, yn gosod lliw gwyn cynnes ac yn troi'r teledu ymlaen.";
@@ -4854,7 +4865,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::home::editor::shortcut::path" = "Navigation path";
 "ui::panel::home::editor::suggested_entities" = "Suggested entities";
 "ui::panel::home::editor::suggested_entities_description" = "Show entities you use often alongside your favorites.";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "Your favorites already fill the section. Remove a favorite to make room for suggestions.";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "Your favorites already fill the section. Remove one or more of them to make room for suggestions.";
 "ui::panel::home::editor::summaries" = "Summaries";
 "ui::panel::home::editor::summaries_description" = "Customize the summaries of your Overview page.";
 "ui::panel::home::editor::title" = "Edit Overview page";
@@ -5060,6 +5071,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::editor::save_config::header" = "Cymerwch reolaeth ar eich bwrdd dangos";
 "ui::panel::lovelace::editor::save_config::para" = "Fel rhagsodiad, bydd Home Assistant yn cynnal eich rhyngwyneb defnyddiwr, a'i diweddaru pan fydd endidau neu gydrannau Lovelace newydd yn dod ar gael. Os ydych yn cymryd rheolaeth nawn ddim gwneud newidiadau awtomatig pellach i chi.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Ydych chi wir eisiau cymryd rheolaeth dros eich rhyngwyneb defnyddiwr?";
+"ui::panel::lovelace::editor::save_config::save" = "Cymryd rheolaeth";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "I gymryd rheolaeth yn y modd YAML, crëwch ffeil YAML gyda'r enw a nodwyd gennych yn eich ffurfweddiad ar gyfer y dangosfwrdd hwn, neu'r 'ui-lovelace.yaml' rhagosodedig.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Ydych yn defnyddio YAML modd, sy'n golygu nad ydych yn gallu newid eich Lovelace config o'r UI. Os ydych am newid Lovelace o UI, dileu 'modd: yaml' o eich cyfluniad Lovelace yn 'configuration.yaml.'";
 "ui::panel::lovelace::editor::section::add_badge" = "Ychwanegu bathodyn";
@@ -5123,6 +5135,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Mae pob dyfais wedi'i threfnu";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Neilltuo ardal";
 "ui::panel::lovelace::strategy::home::automations" = "Awtomeiddiadau";
+"ui::panel::lovelace::strategy::home::devices" = "Dyfeisiau";
 "ui::panel::lovelace::strategy::home::favorites" = "Favorites";
 "ui::panel::lovelace::strategy::home::others" = "Others";
 "ui::panel::lovelace::strategy::home::scenes" = "Golygfeydd";
@@ -5185,6 +5198,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "Auto (use language setting)";
 "ui::panel::profile::date_format::formats::system" = "Use system locale";
+"ui::panel::profile::date_format::header" = "Date format";
 "ui::panel::profile::edit_profile::name" = "Name";
 "ui::panel::profile::edit_profile::name_error_msg" = "Name is required";
 "ui::panel::profile::edit_profile::name_helper" = "This name is also used for the person linked to your user.";
@@ -5259,6 +5273,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::themes::dark_mode::dark" = "Tywyll";
 "ui::panel::profile::themes::dark_mode::light" = "Golau";
 "ui::panel::profile::themes::error_no_theme" = "Dim themâu ar gael.";
+"ui::panel::profile::themes::header" = "Thema";
 "ui::panel::profile::themes::link_promo" = "Dysgu am themâu";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" only has a dark mode.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" only has a light mode.";
@@ -5268,6 +5283,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::themes::theme_mode" = "Theme mode";
 "ui::panel::profile::themes::use_default" = "Use default theme";
 "ui::panel::profile::time_format::description" = "Dewisa sut i ddangos amseroedd";
+"ui::panel::profile::time_format::header" = "Ffurf amser";
 "ui::panel::profile::time_zone::description" = "Choose the time zone to use for displaying times.";
 "ui::panel::profile::time_zone::options::local" = "Use your local time zone ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Use server time zone ({timezone})";

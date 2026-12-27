@@ -73,6 +73,10 @@
  one {đã tắt bảo vệ}\
  other {đã tắt bảo vệ}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {đang bật}\
+ other {đang bật}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {đang mở khóa}\
  other {đang mở khóa}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Bật đèn trong khu vực";
 "ui::card_features::area_controls::switch::off" = "Tắt công tắc trong khu vực";
 "ui::card_features::area_controls::switch::on" = "Bật công tắc trong khu vực";
+"ui::common::add" = "Thêm";
 "ui::common::and" = "và";
 "ui::common::apply" = "Áp dụng";
 "ui::common::back" = "Trở lại";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Khu vực";
 "ui::components::target-picker::type::areas" = "Khu vực";
 "ui::components::target-picker::type::device" = "Thiết bị";
+"ui::components::target-picker::type::devices" = "Thiết bị";
 "ui::components::target-picker::type::entities" = "Thực thể";
 "ui::components::target-picker::type::entity" = "Thực thể";
 "ui::components::target-picker::type::floor" = "Tầng";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Độ dài hàng chờ";
 "ui::panel::config::automation::editor::migrate" = "Nhập vào";
 "ui::panel::config::automation::editor::missing_name" = "Không thể lưu tự động hóa mà không có tên";
+"ui::panel::config::automation::editor::modes::label" = "Chế Độ";
 "ui::panel::config::automation::editor::modes::parallel" = "Song song";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Bắt đầu một lượt chạy mới, độc lập song song với các lượt chạy trước đó.";
 "ui::panel::config::automation::editor::modes::queued" = "Xếp hàng";
@@ -2244,6 +2251,7 @@
 "ui::panel::config::devices::automation::no_automations" = "Không có tự động hoá";
 "ui::panel::config::devices::automation::related_heading" = "Liên quan";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Không có bộ kích hoạt";
+"ui::panel::config::devices::caption" = "Thiết bị";
 "ui::panel::config::devices::child_devices::heading" = "Các thiết bị con";
 "ui::panel::config::devices::confirm_delete" = "Bạn có chắc chắn muốn gỡ bỏ thiết bị này không?";
 "ui::panel::config::devices::confirm_delete_integration" = "Bạn có chắc chắn muốn xóa thiết bị này khỏi {integration} không?";
@@ -2692,6 +2700,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Tìm kiếm phần cứng";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Hệ thống con";
 "ui::panel::config::hardware::system_hardware::title" = "Phần cứng hệ thống";
+"ui::panel::config::helpers::caption" = "Biến trợ giúp";
 "ui::panel::config::helpers::dialog::categories::input" = "Đầu vào";
 "ui::panel::config::helpers::dialog::categories::time" = "Thời gian";
 "ui::panel::config::helpers::dialog::create" = "Tạo";
@@ -2751,6 +2760,7 @@
 "ui::panel::config::integrations::add_integration" = "Thêm bộ tích hợp";
 "ui::panel::config::integrations::add_matter_device" = "Thêm thiết bị Matter";
 "ui::panel::config::integrations::browse_by::category" = "Danh mục";
+"ui::panel::config::integrations::caption" = "Bộ tích hợp";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Nếu xóa chúng, bạn sẽ cần nhập thông tin xác thực khi thiết lập lại bộ tích hợp. Nếu bạn giữ chúng, chúng sẽ được sử dụng tự động khi thiết lập lại bộ tích hợp hoặc có thể được truy cập từ menu Thông tin xác thực ứng dụng.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Không xóa được thông tin đăng nhập ứng dụng";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Bạn có muốn xóa thông tin xác thực ứng dụng cho bộ tích hợp này không?";
@@ -3547,6 +3557,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Tạo cảnh";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Xóa cảnh?";
 "ui::panel::config::scene::picker::delete_scene" = "Xóa cảnh";
+"ui::panel::config::scene::picker::duplicate" = "Nhân bản";
 "ui::panel::config::scene::picker::duplicate_scene" = "Nhân bản cảnh";
 "ui::panel::config::scene::picker::empty_header" = "Tạo cảnh đầu tiên của bạn";
 "ui::panel::config::scene::picker::empty_text" = "Cảnh ghi lại trạng thái của các thực thể để bạn có thể trải nghiệm lại cảnh tương tự sau này. Ví dụ: cảnh ''Đang xem TV'' làm mờ đèn phòng khách, đặt màu trắng ấm và bật TV.";
@@ -5062,6 +5073,7 @@ Mẹo: Đăng ký theo dõi loại sự kiện cụ thể hơn, hoặc sử dụ
 "ui::panel::lovelace::editor::save_config::header" = "Lấy quyền kiểm soát bảng điều khiển của bạn";
 "ui::panel::lovelace::editor::save_config::para" = "Bảng điều khiển này hiện đang do Home Assistant quản lý. Nó được tự động cập nhật khi có thực thể hoặc thành phần bảng điều khiển mới xuất hiện. Nếu bạn lấy quyền kiểm soát, bảng điều khiển này sẽ không còn được tự động cập nhật. Bạn luôn có thể tạo một bảng điều khiển mới trong phần cài đặt để thử nghiệm.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Bạn có chắc chắn muốn lấy quyền kiểm soát giao diện của mình không?";
+"ui::panel::lovelace::editor::save_config::save" = "Lấy quyền";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Để kiểm soát trong chế độ YAML, hãy tạo tập tin YAML với tên mà bạn đã chỉ định trong cấu hình hoặc trong 'ui-lovelace.yaml' mặc định.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Bạn đang sử dụng chế độ YAML cho bảng điều khiển này, có nghĩa là bạn không thể thay đổi cấu hình bảng điều khiển từ giao diện người dùng. Nếu bạn muốn quản lý bảng điều khiển này từ giao diện người dùng, loại bỏ 'mode:yaml' trong cấu hình bảng điều khiển của bạn tại 'configuration.yaml'.";
 "ui::panel::lovelace::editor::section::add_badge" = "Thêm huy hiệu";
@@ -5125,6 +5137,7 @@ Mẹo: Đăng ký theo dõi loại sự kiện cụ thể hơn, hoặc sử dụ
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Tất cả các thiết bị đều được sắp xếp gọn gàng.";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Phân bổ khu vực";
 "ui::panel::lovelace::strategy::home::automations" = "Tự động hóa";
+"ui::panel::lovelace::strategy::home::devices" = "Thiết bị";
 "ui::panel::lovelace::strategy::home::favorites" = "Mục yêu thích";
 "ui::panel::lovelace::strategy::home::others" = "Khác";
 "ui::panel::lovelace::strategy::home::scenes" = "Cảnh";
@@ -5187,6 +5200,7 @@ Mẹo: Đăng ký theo dõi loại sự kiện cụ thể hơn, hoặc sử dụ
 "ui::panel::profile::date_format::formats::custom" = "Tùy chỉnh";
 "ui::panel::profile::date_format::formats::language" = "Tự động (dùng thiết lập ngôn ngữ)";
 "ui::panel::profile::date_format::formats::system" = "Dùng vị trí của hệ thống";
+"ui::panel::profile::date_format::header" = "Cách viết ngày";
 "ui::panel::profile::edit_profile::name" = "Tên";
 "ui::panel::profile::edit_profile::name_error_msg" = "Tên là bắt buộc";
 "ui::panel::profile::edit_profile::name_helper" = "Tên này cũng được sử dụng cho người có liên kết với tài khoản người dùng của bạn.";
@@ -5261,6 +5275,7 @@ Mẹo: Đăng ký theo dõi loại sự kiện cụ thể hơn, hoặc sử dụ
 "ui::panel::profile::themes::dark_mode::dark" = "Tối";
 "ui::panel::profile::themes::dark_mode::light" = "Sáng";
 "ui::panel::profile::themes::error_no_theme" = "Không có chủ đề giao diện nào.";
+"ui::panel::profile::themes::header" = "Chủ đề giao diện";
 "ui::panel::profile::themes::link_promo" = "Tìm hiểu về chủ đề giao diện";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" chỉ có chế độ tối.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" chỉ có chế độ sáng.";
@@ -5270,6 +5285,7 @@ Mẹo: Đăng ký theo dõi loại sự kiện cụ thể hơn, hoặc sử dụ
 "ui::panel::profile::themes::theme_mode" = "Chế độ chủ đề";
 "ui::panel::profile::themes::use_default" = "Dùng chủ đề mặc định";
 "ui::panel::profile::time_format::description" = "Chọn cách định dạng thời gian.";
+"ui::panel::profile::time_format::header" = "Định dạng thời gian";
 "ui::panel::profile::time_zone::description" = "Chọn múi giờ dùng để hiển thị thời gian.";
 "ui::panel::profile::time_zone::options::local" = "Dùng múi giờ địa phương ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Dùng múi giờ máy chủ ({timezone})";

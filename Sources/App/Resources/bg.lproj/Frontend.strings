@@ -73,6 +73,10 @@
  one {изключена}\
  other {изключени}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {включена}\
+ other {включени}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {отключена}\
  other {отключени}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Включване на осветлението в областта";
 "ui::card_features::area_controls::switch::off" = "Изключване на превключвателите в областта";
 "ui::card_features::area_controls::switch::on" = "Включване на превключвателите в областта";
+"ui::common::add" = "Добавяне";
 "ui::common::and" = "и";
 "ui::common::apply" = "Приложете";
 "ui::common::back" = "Назад";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Област";
 "ui::components::target-picker::type::areas" = "Области";
 "ui::components::target-picker::type::device" = "Устройство";
+"ui::components::target-picker::type::devices" = "Устройства";
 "ui::components::target-picker::type::entities" = "Обекти";
 "ui::components::target-picker::type::entity" = "Обект";
 "ui::components::target-picker::type::floor" = "Етаж";
@@ -1309,6 +1315,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Дължина на опашката";
 "ui::panel::config::automation::editor::migrate" = "Мигриране";
 "ui::panel::config::automation::editor::missing_name" = "Не може да се запази автоматизация без име";
+"ui::panel::config::automation::editor::modes::label" = "Режим";
 "ui::panel::config::automation::editor::modes::parallel" = "Паралелно";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Start a new, independent run in parallel with previous runs.";
 "ui::panel::config::automation::editor::modes::queued" = "На опашка";
@@ -2241,6 +2248,7 @@
 "ui::panel::config::devices::automation::no_automations" = "Няма автоматизации";
 "ui::panel::config::devices::automation::related_heading" = "Свързани";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Без тригери";
+"ui::panel::config::devices::caption" = "Устройства";
 "ui::panel::config::devices::child_devices::heading" = "Под-устройства";
 "ui::panel::config::devices::confirm_delete" = "Сигурни ли сте, че искате да изтриете устройството?";
 "ui::panel::config::devices::confirm_delete_integration" = "Сигурни ли сте, че искате да премахнете това устройство от {integration}?";
@@ -2689,6 +2697,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Търсене на хардуер";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Подсистема";
 "ui::panel::config::hardware::system_hardware::title" = "Хардуер на системата";
+"ui::panel::config::helpers::caption" = "Помощници";
 "ui::panel::config::helpers::dialog::categories::input" = "Inputs";
 "ui::panel::config::helpers::dialog::categories::time" = "Време";
 "ui::panel::config::helpers::dialog::create" = "Създаване";
@@ -2748,6 +2757,7 @@
 "ui::panel::config::integrations::add_integration" = "Добавяне на интеграция";
 "ui::panel::config::integrations::add_matter_device" = "Добавяне на устройство Matter";
 "ui::panel::config::integrations::browse_by::category" = "Категория";
+"ui::panel::config::integrations::caption" = "Интеграции";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "If you delete them, you will need to enter credentials when setting up the integration again. If you keep them, they will be used automatically when setting up the integration again or may be accessed from the Application credentials menu.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Изтриването на идентификационните данни на приложението не е успешно";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Would you like to also delete application credentials for this integration?";
@@ -3544,6 +3554,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Създаване на сцена";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Изтриване на сцената?";
 "ui::panel::config::scene::picker::delete_scene" = "Изтриване на сцената";
+"ui::panel::config::scene::picker::duplicate" = "Дублиране";
 "ui::panel::config::scene::picker::duplicate_scene" = "Дублиране на сцената";
 "ui::panel::config::scene::picker::empty_header" = "Създайте първата си сцена";
 "ui::panel::config::scene::picker::empty_text" = "Сцените обхващат състоянията на обектите, за да може да изпитате същата сцена в друг момент. Например: сцена \"Гледане на телевизия\", която приглушава лампите в хола, настройва ги на топла светлина и включва телевизора.";
@@ -4853,7 +4864,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::home::editor::shortcut::path" = "Navigation path";
 "ui::panel::home::editor::suggested_entities" = "Предложени обекти";
 "ui::panel::home::editor::suggested_entities_description" = "Show entities you use often alongside your favorites.";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "Your favorites already fill the section. Remove a favorite to make room for suggestions.";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "Your favorites already fill the section. Remove one or more of them to make room for suggestions.";
 "ui::panel::home::editor::summaries" = "Summaries";
 "ui::panel::home::editor::summaries_description" = "Customize the summaries of your Overview page.";
 "ui::panel::home::editor::title" = "Редактиране на страницата с общ преглед";
@@ -5059,6 +5070,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::editor::save_config::header" = "Поемете контрола над вашето табло";
 "ui::panel::lovelace::editor::save_config::para" = "Това табло в момента се поддържа от Home Assistant. То се актуализира автоматично, когато станат достъпни нови обекти или компоненти на таблото. Ако поемете контрола, то вече няма да се актуализира автоматично. Винаги можете да създадете ново табло за управление в настройките, с което да експериментирате.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Наистина ли искате да поемете управлението на потребителския интерфейс?";
+"ui::panel::lovelace::editor::save_config::save" = "Поемете контрола";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "To take control in YAML mode, create a YAML file with the name you specified in your config for this dashboard, or the default 'ui-lovelace.yaml'.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Използвате YAML режим за това табло, което означава, че не можете да промените вашата Lovelace конфигурация от потребителския интерфейс. Ако искате да управлявате това табло от потребителския интерфейс, премахнете „mode: yaml“ от вашата Lovelace конфигурация в „configuration.yaml.“.";
 "ui::panel::lovelace::editor::section::add_badge" = "Добавяне на значка";
@@ -5122,6 +5134,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Всички устройства са организирани";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Присвояване на област";
 "ui::panel::lovelace::strategy::home::automations" = "Автоматизации";
+"ui::panel::lovelace::strategy::home::devices" = "Устройства";
 "ui::panel::lovelace::strategy::home::favorites" = "Любими";
 "ui::panel::lovelace::strategy::home::others" = "Други";
 "ui::panel::lovelace::strategy::home::scenes" = "Сцени";
@@ -5184,6 +5197,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::date_format::formats::custom" = "Персонализирано";
 "ui::panel::profile::date_format::formats::language" = "Авто (езикова настройка)";
 "ui::panel::profile::date_format::formats::system" = "Системна настройка";
+"ui::panel::profile::date_format::header" = "Формат на датата";
 "ui::panel::profile::edit_profile::name" = "Име";
 "ui::panel::profile::edit_profile::name_error_msg" = "Името е задължително";
 "ui::panel::profile::edit_profile::name_helper" = "Това име се използва и за лицето, свързано с вашия потребител.";
@@ -5258,6 +5272,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::themes::dark_mode::dark" = "Тъмна";
 "ui::panel::profile::themes::dark_mode::light" = "Светла";
 "ui::panel::profile::themes::error_no_theme" = "Няма налични теми.";
+"ui::panel::profile::themes::header" = "Тема";
 "ui::panel::profile::themes::link_promo" = "Научете повече за темите";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" only has a dark mode.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" only has a light mode.";
@@ -5267,6 +5282,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::themes::theme_mode" = "Режим на темата";
 "ui::panel::profile::themes::use_default" = "По подразбиране";
 "ui::panel::profile::time_format::description" = "Изберете как да се форматира часа.";
+"ui::panel::profile::time_format::header" = "Формат на часа";
 "ui::panel::profile::time_zone::description" = "Изберете часовата зона, която да се използва за показване на часовете.";
 "ui::panel::profile::time_zone::options::local" = "Вашата часова зона ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Часовата зона на сървъра ({timezone})";
