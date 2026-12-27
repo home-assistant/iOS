@@ -504,7 +504,7 @@ struct DashboardServerClient {
                 command: command,
                 dataJSON: request.data.jsonText ?? "{}"
             ).perform().value
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error("Dashboard: \(command.rawValue) failed: \(error)")
             return .failure(DashboardPanelError(message: error.localizedDescription))
@@ -555,7 +555,7 @@ struct DashboardServerClient {
                 command: command,
                 dataJSON: request.data.jsonText ?? "{}"
             ).perform().value
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error("Dashboard: \(command.rawValue) failed: \(error)")
             return .failure(DashboardPanelError(message: error.localizedDescription))
@@ -595,7 +595,7 @@ struct DashboardServerClient {
                     bodyJSON: request.body?.jsonText ?? "{}"
                 ).perform().value
             }
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error("Dashboard: a data entry flow's request failed: \(Self.loggedReason(error))")
             return .failure(DashboardPanelError(message: Self.flowErrorMessage(error)))
@@ -637,7 +637,7 @@ struct DashboardServerClient {
                 command: command,
                 dataJSON: request.data.jsonText ?? "{}"
             ).perform().value
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error("Dashboard: \(command.rawValue) failed: \(error)")
             return .failure(DashboardPanelError(message: error.localizedDescription))

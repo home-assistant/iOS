@@ -443,7 +443,7 @@
 "watch.home.run.error.no_active_url_hint" = "Öppna Inställningar → Servrar på den här klockan för att granska serverns URL-alternativ.";
 "watch.home.run.error.no_response" = "Servern svarade inte i tid.";
 "watch.home.run.error.title" = "Kunde inte köra åtgärden";
-"watch.home.run.error.token_timeout" = "Det gick inte att hämta ett åtkomsttoken från servern i tid. Försök igen; om du startar om appen åtgärdas en fastnat anslutning.";
+"watch.home.run.error.token_timeout" = "Det gick inte att hämta en åtkomsttoken från servern i tid. Försök igen. Om anslutningen har fastnat kan du starta om appen för att återställa den.";
 "watch.home.sync.syncing" = "Synkroniserar med iPhone…";
 "watch.home.sync.waiting" = "Väntar på iPhone…";
 "watch.home.unsupported.message" = "%@ entiteter kan inte styras från klockappen.";

@@ -389,7 +389,7 @@
 "app_shortcuts.get_entity_state.title" = "取得實體狀態";
 "app_shortcuts.lock.title" = "門鎖";
 "app_shortcuts.open.title" = "開啟";
-"app_shortcuts.perform_action.title" = "執行觸發";
+"app_shortcuts.perform_action.title" = "執行操作";
 "app_shortcuts.set_brightness.title" = "設定亮度";
 "app_shortcuts.set_temperature.title" = "設定溫度";
 "app_shortcuts.show_entity.title" = "顯示實體";
@@ -1460,7 +1460,7 @@
 "native_home.apps.dashboard_stop" = "停止";
 "native_home.apps.dashboard_system_managed_badge" = "系統管理";
 "native_home.apps.dashboard_system_managed_description" = "應用程式由系統管理。設定會自動設定，變更可能會被覆蓋。";
-"native_home.apps.dashboard_system_managed_take_control" = "儲存";
+"native_home.apps.dashboard_system_managed_take_control" = "接管控制權";
 "native_home.apps.dashboard_system_managed_title" = "系統管理";
 "native_home.apps.dashboard_uninstall" = "移除";
 "native_home.apps.dashboard_uninstall_dialog_remove_config" = "同時刪除應用程式的設定資料夾（如有使用）";
@@ -1730,7 +1730,7 @@
 "native_home.automations.editor.show_info" = "更多資訊";
 "native_home.automations.editor.show_trace" = "紀錄";
 "native_home.automations.editor.stay" = "停留";
-"native_home.automations.editor.take_control" = "掌控";
+"native_home.automations.editor.take_control" = "接管控制權";
 "native_home.automations.editor.test_condition" = "測試";
 "native_home.automations.editor.trigger_id" = "觸發 ID";
 "native_home.automations.editor.triggers_description" = "觸發為家庭周圍發生的特定事件，例如：'當太陽下山時'。在此新增任何觸發都會啟動自動化。";
@@ -2973,7 +2973,7 @@
 "native_home.dashboards.energy.words.suggestions.sub" = "選擇每個電表的所屬位置並新增，或將其略過。";
 "native_home.dashboards.energy.words.tabs.electricity" = "電力";
 "native_home.dashboards.energy.words.tabs.gas" = "瓦斯";
-"native_home.dashboards.energy.words.tabs.heat" = "炎熱";
+"native_home.dashboards.energy.words.tabs.heat" = "熱能";
 "native_home.dashboards.energy.words.tabs.water" = "自來水";
 "native_home.dashboards.energy.words.unsaved_confirm_text" = "將喪失未儲存之變更。";
 "native_home.dashboards.energy.words.unsaved_confirm_title" = "退出編輯器？";
@@ -2991,7 +2991,7 @@
 "native_home.dashboards.energy.words.water.dialog.display_name" = "顯示名稱";
 "native_home.dashboards.energy.words.water.dialog.entity_para" = "選擇測量任一 {unit} 水消耗量的感測器。";
 "native_home.dashboards.energy.words.water.dialog.flow_rate_no_volume" = "Home Assistant 無法從此流量計算用水量，請在上方選擇一個水量感測器。";
-"native_home.dashboards.energy.words.water.dialog.flow_rate_para" = "選擇感測器（選項），以測量 {unit} 中任一方向的水流速率。";
+"native_home.dashboards.energy.words.water.dialog.flow_rate_para" = "選擇感測器（選填），以測量 {unit} 中任一方向的水流速率。";
 "native_home.dashboards.energy.words.water.dialog.header" = "設定自來水用量";
 "native_home.dashboards.energy.words.water.dialog.no_cost" = "不追蹤成本";
 "native_home.dashboards.energy.words.water.dialog.paragraph" = "自來水耗水量為由管線流向你家的自來水量。";
@@ -3082,7 +3082,7 @@
 "native_home.dashboards.management.take_control_failed" = "儲存失敗：%@";
 "native_home.dashboards.management.take_control_header" = "自行編輯主面板";
 "native_home.dashboards.management.take_control_paragraph" = "主面板目前正由 Home Assistant 維護、於新實體或主面板 元件可使用時自動進行更新。假如選擇自行編輯，系統將不再為您自動更新主面板，亦可隨時於設定中新增主面板。";
-"native_home.dashboards.management.take_control_save" = "掌控";
+"native_home.dashboards.management.take_control_save" = "接管控制權";
 "native_home.dashboards.management.take_control_sure" = "確定要自行編輯使用者介面？";
 "native_home.dashboards.management.take_control_yaml_control" = "欲使用 YAML 進行設定，新增一個與此儀表板相同名稱的 YAML 檔案，或預設儀表板檔名為「ui-lovelace.yaml」。";
 "native_home.dashboards.management.take_control_yaml_mode" = "正使用 YAML 模式、表示您無法藉由 UI 變更儀表板設定。假如您想由 UI 中進行變更、請於「configuration.yaml」檔案中移除 'mode: yaml' 參數。";
@@ -5131,7 +5131,7 @@
 "native_home.system_pages.backup.update_skip" = "跳過備份";
 "native_home.system_pages.backup.upload" = "上傳備份";
 "native_home.system_pages.backup.upload_select" = "選擇備份檔案";
-"native_home.system_pages.backup.upload_supports" = "支持 .tar 檔案";
+"native_home.system_pages.backup.upload_supports" = "支援 .tar 檔案";
 "native_home.system_pages.backup.upload_unsupported" = "檔案格式不支援";
 "native_home.system_pages.backup.upload_unsupported_text" = "請選擇 Home Assistant 備份檔案 (.tar)";
 "native_home.system_pages.backup.use_data_disk" = "使用資料碟作為備份";
@@ -6084,7 +6084,7 @@
 "nfc.detail.example_trigger" = "觸發範例";
 "nfc.detail.fire" = "觸發事件";
 "nfc.detail.share" = "分享識別";
-"nfc.detail.tag_value" = "邊前識別";
+"nfc.detail.tag_value" = "標籤識別碼";
 "nfc.detail.title" = "NFC標籤";
 "nfc.generic_tag_read" = "標籤讀取";
 "nfc.list.description" = "由 App 寫入的 NFC 標籤將會於於靠近裝置時顯示通知，啟用通知將啟動 App 並觸發事件。\
@@ -6103,7 +6103,7 @@
 "nfc.tag_approval.allow_once" = "允許一次";
 "nfc.tag_approval.copy_tag" = "複製標籤";
 "nfc.tag_approval.description" = "將標籤傳送至 Home Assistant 以觸發連結的自動化。";
-"nfc.tag_approval.tag_id.title" = "標籤識別";
+"nfc.tag_approval.tag_id.title" = "標籤識別碼";
 "nfc.tag_approval.title" = "允許標籤？";
 "nfc.tag_read" = "NFC 標籤讀取";
 "nfc.write.deeplink.start_message" = "將 NFC 標籤靠近您的 %@ ，以建立此實體的深層連結";
@@ -6114,8 +6114,8 @@
 "nfc.write.identifier_choice.manual" = "手動";
 "nfc.write.identifier_choice.message" = "識別有助於區分不同的標籤。";
 "nfc.write.identifier_choice.random" = "隨機（推薦）";
-"nfc.write.identifier_choice.title" = "何種標籤識別";
-"nfc.write.manual_input.title" = "哪一種標籤識別？";
+"nfc.write.identifier_choice.title" = "何種標籤識別碼";
+"nfc.write.manual_input.title" = "哪一種標籤識別碼？";
 "nfc.write.start_message" = "將 %@ 靠近 NFC 標籤";
 "nfc.write.success_message" = "標籤已寫入！";
 "no_label" = "否";
@@ -6143,8 +6143,8 @@
 "notifications_configurator.category.navigation_bar.title" = "類別編輯器";
 "notifications_configurator.category.preview_notification.body" = "這是通知類別 %@ 的一則測試通知訊息";
 "notifications_configurator.category.preview_notification.title" = "測試通知";
-"notifications_configurator.category.rows.actions.footer" = "Categories 最多可包含 10 個 Actions 參數。";
-"notifications_configurator.category.rows.actions.header" = "Actions";
+"notifications_configurator.category.rows.actions.footer" = "類別最多可以包含 10 個操作。";
+"notifications_configurator.category.rows.actions.header" = "操作";
 "notifications_configurator.category.rows.category_summary.default" = "於 %%u 發送 %%@通知";
 "notifications_configurator.category.rows.category_summary.footer" = "當系統群組 Category 通知時，所顯示的摘要說明字串格式。可使用'%%u' 顯示群組內通知數字、'%%@' 顯示通知 Payload 中提供的摘要參數。";
 "notifications_configurator.category.rows.category_summary.header" = "類別摘要";
@@ -6174,7 +6174,7 @@
 "onboarding.connection_test_result.authentication_unsupported.description" = "不支援認證類別%@。";
 "onboarding.connection_test_result.basic_auth.description" = "不支援 HTTP 基本驗證。";
 "onboarding.connection_test_result.certificate_error.action_dont_trust" = "不信任";
-"onboarding.connection_test_result.certificate_error.action_trust" = "信任認證";
+"onboarding.connection_test_result.certificate_error.action_trust" = "信任憑證";
 "onboarding.connection_test_result.certificate_error.title" = "加密連線失敗";
 "onboarding.connection_test_result.client_certificate.description" = "不支援客戶端認證。";
 "onboarding.connection_test_result.error_code" = "錯誤代碼：";
@@ -6415,7 +6415,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "sensors.camera_stream.detail_footer" = "若要在 Home Assistant 中觀看此攝影機，請加入 MJPEG IP 攝影機整合，並使用上方的串流網址。此串流為未加密 HTTP；請在上方設定中設定使用者名稱與密碼以啟用驗證，否則區域網路中的任何人都能進行觀看。串流只會在此 App 於前景開啟時可用。";
 "sensors.camera_stream.footer" = "若要在 Home Assistant 中觀看此攝影機，請加入 MJPEG IP 攝影機整合，並使用上方的串流網址。此串流為未加密 HTTP；請在下方設定使用者名稱與密碼以啟用驗證，否則區域網路中的任何人都能進行觀看。串流只會在此 App 於前景開啟時可用。";
 "sensors.camera_stream.setting.credentials_footer" = "將兩者都留空可允許網路上的任何人觀看串流。設定完成後，請在 Home Assistant 中以相同的使用者名稱與密碼設定 MJPEG 整合。";
-"sensors.camera_stream.setting.credentials_placeholder" = "選項";
+"sensors.camera_stream.setting.credentials_placeholder" = "選填";
 "sensors.camera_stream.setting.frame_rate" = "影格率";
 "sensors.camera_stream.setting.password" = "密碼";
 "sensors.camera_stream.setting.stream_port" = "串流通訊埠";
@@ -7208,7 +7208,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings_details.notifications.badge_section.automatic_setting.description" = "每次啟動 App 時即重置標記。";
 "settings_details.notifications.badge_section.automatic_setting.title" = "自動化";
 "settings_details.notifications.badge_section.button.title" = "重置標記";
-"settings_details.notifications.categories.header" = "Categories";
+"settings_details.notifications.categories.header" = "類別";
 "settings_details.notifications.categories_synced.empty" = "無同步類別";
 "settings_details.notifications.categories_synced.footer" = "於 .yaml 中定義的類別無法於裝置上編輯。";
 "settings_details.notifications.categories_synced.header" = "已同步類別";
@@ -7436,7 +7436,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "thread.border_agent_id.title" = "Border Agent ID";
 "thread.credentials.share_credentials.no_credentials_message" = "請確定已使用 Apple 家庭中擁有者相同的 iCloud 帳號進行登入。";
 "thread.credentials.share_credentials.no_credentials_title" = "沒有可以分享的憑證";
-"thread.extended_pan_id.title" = "Extended PAN ID";
+"thread.extended_pan_id.title" = "擴充 PAN ID";
 "thread.management.title" = "Thread 憑證";
 "thread.network_key.title" = "網路金鑰";
 "thread.save_credential.fail.alert.message" = "儲存 Thread 網路憑證失敗。";
@@ -7601,7 +7601,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "watch.complications.builder.empty" = "尚未有複雜功能。點選 + 以從實體或範本建立一個。";
 "watch.complications.builder.entity" = "實體";
 "watch.complications.builder.family" = "家庭";
-"watch.complications.builder.gauge_range" = "測量範圍（選項）";
+"watch.complications.builder.gauge_range" = "測量範圍（選填）";
 "watch.complications.builder.gauge_template" = "測量模板";
 "watch.complications.builder.icon" = "圖示";
 "watch.complications.builder.icon_color" = "圖示顏色";
@@ -7610,7 +7610,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "watch.complications.builder.minimum" = "最小值";
 "watch.complications.builder.move_token_left" = "向左移動";
 "watch.complications.builder.move_token_right" = "向右移動";
-"watch.complications.builder.name" = "名稱（選項）";
+"watch.complications.builder.name" = "名稱（選填）";
 "watch.complications.builder.new_title" = "新複雜功能";
 "watch.complications.builder.precision" = "小數";
 "watch.complications.builder.precision_automatic" = "自動";

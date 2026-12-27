@@ -34,7 +34,7 @@ extension DashboardServerClient {
                 command: command,
                 dataJSON: dataJSON
             ).perform().value
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error(Self.automationsFailureLog(command.rawValue, error: error))
             return .failure(DashboardPanelError(message: error.localizedDescription))
@@ -69,7 +69,7 @@ extension DashboardServerClient {
                 // A configuration is written as the editor holds it.
                 bodyJSON: request.body?.jsonText
             ).perform().value
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error(Self.automationsFailureLog("\(method) \(path)", error: error))
             // What the server said of what it refused is what the editor shows.

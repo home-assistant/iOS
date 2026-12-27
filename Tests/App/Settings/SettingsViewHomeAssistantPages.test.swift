@@ -162,6 +162,26 @@ struct SettingsViewHomeAssistantPagesTests {
         #expect(!SettingsView.homeAssistantPagesMatch(groups, searchQuery: "no such page"))
     }
 
+    /// The settings are a sheet themselves on a wide screen: an automation opened from them is
+    /// still edited over the whole screen.
+    @Test func anAutomationsEditorCoversTheSettings() async throws {
+        let (driver, viewModel, coordinator) = await show()
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+
+        viewModel.router.openPage("/config/automation/edit/new")
+        let covered = await driver.waitUntil { driver.isCovered }
+        #expect(covered)
+        await driver.settle()
+        #expect(viewModel.router.isCoveredBySettings)
+        #expect(viewModel.router.editor != nil)
+
+        viewModel.router.editor = nil
+        let closed = await driver.waitUntil { driver.presented == nil }
+        #expect(closed)
+        #expect(viewModel.router.isCoveredBySettings)
+    }
+
     @Test func theSettingsStandTheNativeHomeDownWhileTheyAreUp() async throws {
         let (driver, viewModel, coordinator) = await show()
         defer { withExtendedLifetime(coordinator) {} }

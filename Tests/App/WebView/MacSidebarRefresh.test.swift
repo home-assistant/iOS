@@ -43,22 +43,20 @@ struct MacSidebarRefreshTests {
         try await body(viewModel, connection)
     }
 
-    private func userDataReads(_ connection: HAMockConnection) -> Int {
-        connection.pendingRequests.filter { $0.request.type.command == "frontend/get_user_data" }.count
+    private func userDataSubscriptions(_ connection: HAMockConnection) -> Int {
+        connection.pendingSubscriptions.filter { $0.request.type.command == "frontend/subscribe_user_data" }.count
     }
 
     @Test func aSidebarThatIsFollowedReadsItsDataAgain() async throws {
         try await withViewModel { viewModel, connection in
             viewModel.start()
-            let reads = userDataReads(connection)
-            let subscriptions = connection.pendingSubscriptions.count
-            #expect(reads > 0)
+            let subscriptions = userDataSubscriptions(connection)
+            #expect(subscriptions > 0)
 
             viewModel.refresh()
 
-            // The page that is opened on is asked for once more, and the rest is followed afresh.
-            #expect(userDataReads(connection) > reads)
-            #expect(connection.pendingSubscriptions.count >= subscriptions)
+            // The order and the page that is opened on are followed afresh, which answers with what they are.
+            #expect(userDataSubscriptions(connection) > subscriptions)
         }
     }
 

@@ -62,7 +62,7 @@ extension DashboardServerClient {
         }
         do {
             let reply = try await AppsAppIntent(serverId: serverId, dataJSON: dataJSON).perform().value
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error(Self.automationsFailureLog(name, error: error))
             return .failure(Self.dashboardsError(error))

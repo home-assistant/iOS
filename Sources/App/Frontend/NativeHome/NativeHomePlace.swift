@@ -10,6 +10,8 @@ struct NativeHomePlace: Equatable {
     let path: [String]
     let areaSheet: NativeHomeSheet?
     let sheetPath: [String]
+    let editor: NativeHomeSheet?
+    let editorPath: [String]
     /// Whether the page the app is on is on screen.
     let isPageOnScreen: Bool
     /// Whether each of the things that can be presented over the pages is.

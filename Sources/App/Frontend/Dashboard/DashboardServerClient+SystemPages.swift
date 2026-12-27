@@ -31,7 +31,7 @@ extension DashboardServerClient {
                     command: command,
                     dataJSON: call.fields.jsonText ?? "{}"
                 ).perform().value
-                return .success(HADashboardValue(jsonText: reply) ?? .null)
+                return await .success(.reading(reply: reply))
             } catch {
                 Current.Log.error(Self.systemPagesFailureLog(command, error: error))
                 return .failure(Self.systemPagesError(error))
@@ -46,7 +46,7 @@ extension DashboardServerClient {
                     file: call.upload.map { IntentFile(fileURL: $0.file, filename: $0.fileName) },
                     contentType: call.upload?.contentType
                 ).perform().value
-                return .success(call.answersText ? .string(reply ?? "") : HADashboardValue(jsonText: reply) ?? .null)
+                return await .success(call.answersText ? .string(reply ?? "") : .reading(reply: reply))
             } catch {
                 Current.Log.error("Dashboard: \(call.key) failed: \(Self.loggedReason(error))")
                 return .failure(Self.systemPagesError(error))

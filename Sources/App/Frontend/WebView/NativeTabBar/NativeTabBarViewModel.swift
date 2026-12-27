@@ -311,6 +311,7 @@ final class NativeTabBarViewModel: ObservableObject {
     /// Takes the app back to the page it opens on: the first tab, with nothing pushed over it.
     func showRoot() {
         nativeHome.router.popToRoot()
+        nativeHome.router.editor = nil
         nativeHome.router.areaSheet = nil
         if let first = tabItems.first(where: { $0.sidebarItem != nil }) {
             didSelect(first.tab)

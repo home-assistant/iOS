@@ -94,4 +94,8 @@ extension HATypedSubscription {
     static func frontendUserData(key: String) -> Self {
         Self(request: .init(type: "frontend/subscribe_user_data", data: ["key": key]))
     }
+
+    static func frontendSystemData(key: String) -> Self {
+        Self(request: .init(type: "frontend/subscribe_system_data", data: ["key": key]))
+    }
 }
