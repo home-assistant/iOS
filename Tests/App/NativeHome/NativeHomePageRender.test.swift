@@ -25,13 +25,13 @@ struct NativeHomePageRenderTests {
             await driver.settle()
 
             let titles = await barActionTitles(in: driver)
-            #expect(titles.contains(L10n.NativeHome.Menu.assist))
-            #expect(titles.contains(L10n.NativeHome.Menu.editOverview))
+            #expect(titles.contains(FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist))
+            #expect(titles.contains(FrontendStrings.uiPanelLovelaceMenuEditOverview))
             // Shown without a tab bar, the page offers the search itself.
-            #expect(titles.contains(L10n.NativeHome.Menu.search))
+            #expect(titles.contains(FrontendStrings.uiPanelLovelaceMenuSearchHomeAssistant))
 
             // The home's editor is the app's own.
-            let editPicked = await pickBarAction(L10n.NativeHome.Menu.editOverview, in: driver)
+            let editPicked = await pickBarAction(FrontendStrings.uiPanelLovelaceMenuEditOverview, in: driver)
             #expect(editPicked)
             let editing = await driver.waitUntil { viewModel.router.isEditingHome }
             #expect(editing)
@@ -39,7 +39,10 @@ struct NativeHomePageRenderTests {
             viewModel.router.isEditingHome = false
             await driver.waitUntil { driver.presented == nil }
 
-            let assistPicked = await pickBarAction(L10n.NativeHome.Menu.assist, in: driver)
+            let assistPicked = await pickBarAction(
+                FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist,
+                in: driver
+            )
             #expect(assistPicked)
             let assist = await driver.waitUntil { driver.presented != nil }
             #expect(assist)
@@ -77,10 +80,10 @@ struct NativeHomePageRenderTests {
             #expect(pushed)
             // The pushed view has the page's bar, with its own edit entry.
             var titles: [String] = []
-            for _ in 0 ..< 100 where !titles.contains(L10n.NativeHome.Menu.editArea) {
+            for _ in 0 ..< 100 where !titles.contains(FrontendStrings.uiPanelLovelaceMenuEditArea) {
                 titles = await barActionTitles(in: driver)
             }
-            #expect(titles.contains(L10n.NativeHome.Menu.editArea))
+            #expect(titles.contains(FrontendStrings.uiPanelLovelaceMenuEditArea))
 
             // A screen of one of the user's dashboards pushed over the home.
             viewModel.router.path.append("/rooms/second")
@@ -101,7 +104,7 @@ struct NativeHomePageRenderTests {
             try #require(failed)
             stub.failing = []
 
-            let retried = await driver.tapButton(titled: L10n.NativeHome.Error.retry)
+            let retried = await driver.tapButton(titled: FrontendStrings.uiCommonRetry)
             #expect(retried)
             let drawn = await driver.waitUntil { viewModel.rootView != nil }
             #expect(drawn)
@@ -121,7 +124,7 @@ struct NativeHomePageRenderTests {
 
                 stub.failing = []
                 let retried = await driver.tapButton(
-                    titled: L10n.NativeHome.Error.retry,
+                    titled: FrontendStrings.uiCommonRetry,
                     in: driver.presented?.view
                 )
                 #expect(retried)
@@ -330,7 +333,7 @@ struct NativeHomePageRenderTests {
             try #require(drawn)
 
             viewModel.router.isEditingHome = true
-            let summary = L10n.NativeHome.Summary.lights
+            let summary = FrontendStrings.uiPanelLovelaceStrategyLightLights
             try await #require(isLabelled(summary, in: driver))
             await #expect(driver.tapButton(titled: summary))
             await #expect(driver.tapButton(titled: L10n.saveLabel))
@@ -343,7 +346,10 @@ struct NativeHomePageRenderTests {
             }
 
             viewModel.router.isEditingHome = true
-            let areas = L10n.NativeHome.HomeEditing.Editor.areasHint(L10n.NativeHome.HomeEditing.Editor.areasPage)
+            let areas = FrontendStrings.format(
+                FrontendStrings.uiPanelHomeEditorAreasHint,
+                ["areas_page": FrontendStrings.uiPanelHomeEditorAreasPage]
+            )
             try await #require(isLabelled(areas, in: driver))
             await #expect(driver.tapButton(titled: areas))
             let pushed = await driver.waitUntil {
@@ -371,11 +377,11 @@ struct NativeHomePageRenderTests {
             viewModel.router.path = ["areas-kitchen"]
 
             viewModel.router.editedArea = NativeHomeEditedArea(id: "kitchen")
-            try await #require(isLabelled(L10n.NativeHome.Registries.delete, in: driver))
-            await #expect(driver.tapButton(titled: L10n.NativeHome.Registries.delete))
+            try await #require(isLabelled(FrontendStrings.uiCommonDelete, in: driver))
+            await #expect(driver.tapButton(titled: FrontendStrings.uiCommonDelete))
             let asked = await driver.waitUntil { driver.alert != nil }
             try #require(asked)
-            await driver.tapAlertButton(L10n.NativeHome.Registries.delete)
+            await driver.tapAlertButton(FrontendStrings.uiCommonDelete)
 
             let deleted = await driver.waitUntil {
                 stub.connection.sentCommands.contains("config/area_registry/delete")
@@ -421,12 +427,13 @@ struct NativeHomePageRenderTests {
                 "lovelace": ["component_name": "lovelace", "url_path": "lovelace", "title": "Overview"],
             ])
         }) { _, viewModel, driver, _ in
-            let learnMore = L10n.NativeHome.HomeEditing.Banner.learnMore
+            let learnMore = FrontendStrings.uiPanelHomeBannerLearnMore
             try await #require(isLabelled(learnMore, in: driver))
             await #expect(driver.tapButton(titled: learnMore))
 
-            let dashboards = L10n.NativeHome.HomeEditing.NewOverview.existingDashboardsDescription(
-                L10n.NativeHome.HomeEditing.NewOverview.dashboardSettings
+            let dashboards = FrontendStrings.format(
+                FrontendStrings.uiPanelHomeNewOverviewDialogExistingDashboardsDescription,
+                ["dashboard_settings": FrontendStrings.uiPanelHomeNewOverviewDialogDashboardSettings]
             )
             try await #require(isLabelled(dashboards, in: driver))
             await #expect(driver.tapButton(titled: dashboards))
@@ -474,7 +481,7 @@ struct NativeHomePageRenderTests {
             try #require(drawn)
             await driver.settle()
 
-            let wentBack = await driver.tapButton(titled: L10n.NativeHome.back)
+            let wentBack = await driver.tapButton(titled: FrontendStrings.uiCommonBack)
             #expect(wentBack)
             let moved = await driver.waitUntil { address.value == "/rooms/main" }
             #expect(moved)
@@ -579,10 +586,10 @@ struct NativeHomePageRenderTests {
                 let pushed = await driver.waitUntil { driver.depth == 2 }
                 try #require(pushed)
             }
-            let isSaid = await isLabelled(L10n.NativeHome.DashboardEditor.noViews, in: driver)
+            let isSaid = await isLabelled(FrontendStrings.uiPanelLovelaceEditorSelectViewNoViews, in: driver)
             #expect(isSaid)
 
-            let editPicked = await pickBarAction(L10n.NativeHome.Menu.editDashboard, in: driver)
+            let editPicked = await pickBarAction(FrontendStrings.uiPanelLovelaceMenuConfigureUi, in: driver)
             #expect(editPicked)
             #expect(viewModel.router.editedDashboard?.urlPath == "rooms")
         }
@@ -623,14 +630,14 @@ struct NativeHomePageRenderTests {
             let isRead = await driver.waitUntil { viewModel.canAdd && viewModel.hasAssist }
             try #require(isRead)
             var titles: [String] = []
-            for _ in 0 ..< 100 where !titles.contains(L10n.NativeHome.Menu.assist) {
+            for _ in 0 ..< 100 where !titles.contains(FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist) {
                 titles = await barActionTitles(in: driver)
             }
-            try #require(titles.contains(L10n.NativeHome.Menu.assist))
+            try #require(titles.contains(FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist))
 
             // A button of its own, or among the items of the bar's one menu.
-            let offersAdding = titles.contains(L10n.NativeHome.Menu.add)
-                || titles.contains(L10n.NativeHome.Menu.Add.area)
+            let offersAdding = titles.contains(FrontendStrings.uiPanelLovelaceMenuAdd)
+                || titles.contains(FrontendStrings.uiPanelLovelaceMenuCreateArea)
             #expect(offersAdding == adds)
         }
     }

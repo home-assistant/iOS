@@ -21,3 +21,90 @@
 "panel::todo" = "Yapılacaklar listeleri";
 "state::default::unavailable" = "Kullanım dışı";
 "state::default::unknown" = "Bilinmeyen";
+"ui::card::common::entity_not_found" = "Varlık bulunamadı";
+"ui::card::home-summary::all_lights_off" = "Hepsi kapalı";
+"ui::card::home-summary::all_maintenance_good" = "Her şey yolunda";
+"ui::card::home-summary::all_secure" = "Hepsi güvenli";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {aktif uyarı}\
+ other {aktif uyarı}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one { silahsızlandırıldı }\
+ other { silahsızlandırıldı }\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one { kilidi açıldı }\
+ other { kilidi açıldı }\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {kullanılamayan cihaz}\
+ other {kullanılamayan cihaz}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {düşük pil seviyesi}\
+ other {düşük pil seviyesi}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {sorun}\
+ other {sorun}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one { oynuyor }\
+ other { oynuyor }\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {kişi}\
+ other {kişi}\
+} Ev";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {uyarı}\
+ other {uyarı}\
+}";
+"ui::card::home-summary::no_media_playing" = "Medya oynatılmıyor";
+"ui::card::home-summary::nobody_home" = "Evde kimse yok";
+"ui::card::service::run" = "Çalıştır";
+"ui::card::weather::attributes::humidity" = "Nem";
+"ui::card::weather::attributes::temperature" = "Sıcaklık";
+"ui::components::device-picker::unnamed_device" = "Adsız cihaz";
+"ui::components::target-picker::area_not_found" = "Alan bulunamadı";
+"ui::panel::config::areas::picker::other_areas" = "Diğer alanlar";
+"ui::panel::home::editor::summaries" = "Özetler";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "\"{action}\" eylemini çalıştırmak istediğinizden emin misiniz?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant, yapılandırmanızı yüklerken sorunla karşılaştı ve şu anda kurtarma modunda çalışıyor. Neyin yanlış gittiğini görmek için hata günlüğüne bakın.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Kurtarma modu etkinleştirildi";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant başlıyor, lütfen bekleyin …";
+"ui::panel::lovelace::strategy::areas::areas" = "Alanlar";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Diğer cihazlar";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Burası, aktivitenize bağlı olarak en sık kullandığınız varlıklarla yakında dolacak.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Kullanım Tahmini entegrasyonu yüklenmedi.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Yeni cihaz ekle";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Mevcut cihaza atama yapın";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Başlamak için akıllı ışıklarınızı, anahtarlarınızı veya sensörlerinizi bu alana ekleyin.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Bu boş bir tuval";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Atanmamış cihaz kalmadı. Tüm cihazlar alanlara göre düzenlenmiştir.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Tüm cihazlar düzenlenmiştir";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Alan ata";
+"ui::panel::lovelace::strategy::home::automations" = "Otomasyonlar";
+"ui::panel::lovelace::strategy::home::favorites" = "Sık kullanılanlar";
+"ui::panel::lovelace::strategy::home::others" = "Diğerleri";
+"ui::panel::lovelace::strategy::home::scenes" = "Sahneler";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Uyarılar";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Bugünkü enerji";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Medya oynatıcılar";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Varlık";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Hava durumu";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Yeni cihaz ekle";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Başlamak için ışıklar, anahtarlar, sensörler veya diğer akıllı ev cihazlarını ekleyin.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Alanları düzenle";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Burada henüz cihaz yok";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Hoş geldiniz {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Diğer medya oynatıcılar";
+"ui::panel::lovelace::strategy::light::lights" = "Işıklar";
+"ui::panel::lovelace::strategy::light::off" = "Kapalı";
+"ui::panel::lovelace::strategy::light::on" = "Açık";
+"ui::panel::lovelace::strategy::light::other_lights" = "Diğer ışıklar";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "{area} alanındaki açık tüm ışıkları kapatın";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "{area} alanındaki kapalı tüm ışıkları açın";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Aktif uyarılar";
+"ui::panel::lovelace::strategy::security::activity" = "Etkinlik";

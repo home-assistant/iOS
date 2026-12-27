@@ -54,7 +54,7 @@ struct HomeEditingStringsAppTests {
 
     @Test func theWordsAreMadeOnceWithTheOthers() {
         let words = NativeHomeWords.current
-        #expect(words.homeEditing.editorTitle == L10n.NativeHome.HomeEditing.Editor.title)
+        #expect(words.homeEditing.editorTitle == FrontendStrings.uiPanelHomeEditorTitle)
         #expect(words.homeEditing.colorName(.amber) == words.registries.colorName(.amber))
     }
 }

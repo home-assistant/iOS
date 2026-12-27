@@ -29,7 +29,7 @@ enum NativeHomeSearchSettings {
         let blueprints = hass.user?.isAdmin == true ? [DashboardSearchItem(
             kind: .setting,
             target: .page(AutomationsRoute.blueprints.address),
-            title: L10n.NativeHome.Automations.Blueprints.title,
+            title: FrontendStrings.uiPanelConfigBlueprintCaption,
             secondary: L10n.Settings.NavigationBar.title,
             keywords: [],
             icon: Self.blueprintsIcon
@@ -43,7 +43,7 @@ enum NativeHomeSearchSettings {
                     kind: .setting,
                     target: .setting(appPrefix + item.rawValue),
                     title: item.title,
-                    secondary: L10n.NativeHome.Settings.Companion.title,
+                    secondary: FrontendStrings.uiPanelConfigDashboardCompanionMain,
                     keywords: item.searchKeywords,
                     icon: item.materialIcon
                 )

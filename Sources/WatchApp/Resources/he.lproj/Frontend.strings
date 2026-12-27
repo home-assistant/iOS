@@ -21,3 +21,90 @@
 "panel::todo" = "רשימות מטלות";
 "state::default::unavailable" = "לא זמין";
 "state::default::unknown" = "לא ידוע";
+"ui::card::common::entity_not_found" = "הישות לא נמצאה";
+"ui::card::home-summary::all_lights_off" = "הכל כבוי";
+"ui::card::home-summary::all_maintenance_good" = "הכל טוב";
+"ui::card::home-summary::all_secure" = "הכל מאובטח";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {התראה פעילה}\
+ other {התראות פעילות}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {מנוטרל}\
+ other {מנוטרלים}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {אינו נעול}\
+ other {אינם נעולים}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count, plural,\
+  one {מכשיר אחד אינו זמין}\
+  other {{count} מכשירים אינם זמינים}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count, plural, \
+  one {סוללה אחת חלשה} \
+  other {{count} סוללות חלשות}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count, plural,\
+ one {בעיה אחת}\
+ other {{count} בעיות}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {מתנגן}\
+ other {מתנגנים}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {אדם}\
+ other {אנשים}\
+} בית";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {אזהרה}\
+ other {אזהרות}\
+}";
+"ui::card::home-summary::no_media_playing" = "אין מדיה שמתנגנת";
+"ui::card::home-summary::nobody_home" = "אין אף אחד בבית";
+"ui::card::service::run" = "ריצה";
+"ui::card::weather::attributes::humidity" = "לחות";
+"ui::card::weather::attributes::temperature" = "טמפרטורה";
+"ui::components::device-picker::unnamed_device" = "מכשיר ללא שם";
+"ui::components::target-picker::area_not_found" = "המרחב לא נמצא";
+"ui::panel::config::areas::picker::other_areas" = "מרחבים אחרים";
+"ui::panel::home::editor::summaries" = "סיכומים";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "האם בוודאות ברצונך להריץ את הפעולה ''{action}''?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant נתקל בבעיות בעת טעינת התצורה שלך ופועל כעת במצב שחזור. נא לעיין ביומן השגיאות כדי לראות מה השתבש.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "מצב שחזור מופעל";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant מאתחל. נא להמתין…";
+"ui::panel::lovelace::strategy::areas::areas" = "מרחבים";
+"ui::panel::lovelace::strategy::climate::other_devices" = "מכשירים אחרים";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "מקום זה יתמלא בקרוב בישויות בהן אתה משתמש בתדירות הגבוהה ביותר, בהתבסס על הפעילות שלך.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "שילוב חיזוי שימוש אינו נטען.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "הוספת מכשיר חדש";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "הקצאת מכשיר קיים";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "הוספת האורות, המתגים או החיישנים החכמים שלך למרחב זה כדי להתחיל.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "זהו בד ציור ריק";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "לא נותרו מכשירים לא מוקצים. כל המכשירים מאורגנים לפי מרחבים.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "כל המכשירים מאורגנים";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "הקצאת מרחב";
+"ui::panel::lovelace::strategy::home::automations" = "אוטומציות";
+"ui::panel::lovelace::strategy::home::favorites" = "מועדפים";
+"ui::panel::lovelace::strategy::home::others" = "אחרים";
+"ui::panel::lovelace::strategy::home::scenes" = "סצנות";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "התראות";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "אנרגיה יומית";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "נגני מדיה";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "נוכחות";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "מזג אוויר";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "הוספת מכשיר חדש";
+"ui::panel::lovelace::strategy::home::welcome_content" = "הוספת אורות, מתגים, חיישנים או מכשירי בית חכם אחרים כדי להתחיל.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "עריכת מרחבים";
+"ui::panel::lovelace::strategy::home::welcome_title" = "אין כאן עדיין מכשירים";
+"ui::panel::lovelace::strategy::home::welcome_user" = "ברוך בואך {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "נגני מדיה אחרים";
+"ui::panel::lovelace::strategy::light::lights" = "תאורה";
+"ui::panel::lovelace::strategy::light::off" = "כבוי";
+"ui::panel::lovelace::strategy::light::on" = "מופעל";
+"ui::panel::lovelace::strategy::light::other_lights" = "תאורה אחרת";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "דולק, כיבוי כל האורות במרחב {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "כבוי, הדלקת כל האורות במרחב {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "התראות פעילות";
+"ui::panel::lovelace::strategy::security::activity" = "פעילות";

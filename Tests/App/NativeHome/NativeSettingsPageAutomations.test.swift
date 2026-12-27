@@ -242,7 +242,7 @@ struct NativeSettingsPageAutomationsTests {
             id: "u",
             isAdmin: true
         )))
-        let blueprints = try #require(admin.first { $0.title == L10n.NativeHome.Automations.Blueprints.title })
+        let blueprints = try #require(admin.first { $0.title == FrontendStrings.uiPanelConfigBlueprintCaption })
         #expect(blueprints.kind == .setting)
         #expect(blueprints.target == .page("/config/blueprint/dashboard"))
         #expect(blueprints.secondary == L10n.Settings.NavigationBar.title)
@@ -254,8 +254,8 @@ struct NativeSettingsPageAutomationsTests {
             id: "u",
             isAdmin: false
         )))
-        #expect(!anyone.contains { $0.title == L10n.NativeHome.Automations.Blueprints.title })
+        #expect(!anyone.contains { $0.title == FrontendStrings.uiPanelConfigBlueprintCaption })
         let nobody = NativeHomeSearchSettings.items(hass: HomeAssistantSnapshot())
-        #expect(!nobody.contains { $0.title == L10n.NativeHome.Automations.Blueprints.title })
+        #expect(!nobody.contains { $0.title == FrontendStrings.uiPanelConfigBlueprintCaption })
     }
 }

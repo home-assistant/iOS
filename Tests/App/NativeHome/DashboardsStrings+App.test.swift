@@ -54,7 +54,13 @@ struct DashboardsStringsAppTests {
 
     @Test func theSentencesThatNameSomethingNameIt() {
         let management = strings.management
-        #expect(management.confirmDeleteTitle("Garden") == Words.Management.confirmDeleteTitle("Garden"))
+        #expect(
+            management.confirmDeleteTitle("Garden") == FrontendStrings
+                .format(
+                    FrontendStrings.uiPanelConfigLovelaceDashboardsConfirmDeleteTitle,
+                    ["dashboard_title": "Garden"]
+                )
+        )
         #expect(management.confirmDeleteTitle("Garden") == english.management.confirmDeleteTitle("Garden"))
         #expect(management.duplicateTitle("Garden") == english.management.duplicateTitle("Garden"))
         #expect(management.duplicateTitle("Garden").contains("Garden"))
@@ -63,10 +69,16 @@ struct DashboardsStringsAppTests {
         #expect(strings.myLinks.componentNotLoaded("energy") == english.myLinks.componentNotLoaded("energy"))
         #expect(strings.myLinks.componentNotLoaded("energy").contains("energy"))
         #expect(strings.profile.hide("Map") == english.profile.hide("Map"))
-        #expect(strings.profile.show("Map") == Words.Profile.show("Map"))
+        #expect(
+            strings.profile.show("Map") == FrontendStrings
+                .format(FrontendStrings.uiComponentsItemsDisplayEditorShow, ["label": "Map"])
+        )
         #expect(strings.profile.mfaStepDone("totp") == english.profile.mfaStepDone("totp"))
         #expect(strings.energy.setupStep(2, 4) == english.energy.setupStep(2, 4))
-        #expect(strings.energy.setupStep(2, 4) == Words.Energy.setupStep(2, 4))
+        #expect(strings.energy.setupStep(2, 4) == FrontendStrings.format(
+            FrontendStrings.uiPanelEnergySetupStep,
+            ["step": 2, "steps": 4]
+        ))
         #expect(strings.energy.suggestionsTitle(1) == Words.Energy.SuggestionsTitle.one(1))
         #expect(strings.energy.suggestionsTitle(3) == Words.Energy.SuggestionsTitle.other(3))
     }
@@ -74,14 +86,14 @@ struct DashboardsStringsAppTests {
     /// The website's address is not a word: it stays the kit's.
     @Test func theFAQsAddressIsNotTranslated() {
         #expect(strings.myLinks.faqAddress == english.myLinks.faqAddress)
-        #expect(strings.myLinks.faqLink == Words.MyLinks.faqLink)
+        #expect(strings.myLinks.faqLink == FrontendStrings.uiPanelMyFaqLink)
     }
 
     @Test func theEnergyWordsAreKeyedAsTheFrontendKeysThem() {
         let words = strings.energy.words
         #expect(words.count == english.energy.words.count)
         #expect(words == english.energy.words)
-        #expect(words["grid.title"] == Words.Energy.Words.Grid.title)
+        #expect(words["grid.title"] == FrontendStrings.uiPanelConfigEnergyGridTitle)
         #expect(strings.energy.text("save_config_failed", ["error": "no"]).contains("no"))
         #expect(strings.energy.saveFailed("no") == english.energy.saveFailed("no"))
         // The few the app has no translation of are the kit's own.

@@ -9,77 +9,109 @@ extension TVEnergyStrings {
         var strings = TVEnergyStrings()
         strings.notSetUp = Own.notSetUp
         strings.failed = Energy.failed
-        strings.noData = Energy.Graph.noDataPeriod
+        strings.noData = FrontendStrings.uiPanelLovelaceCardsEnergyNoDataPeriod
         strings.nothingNow = Own.nothingNow
-        strings.home = Energy.home
-        strings.grid = Energy.grid
-        strings.solar = Energy.solar
-        strings.battery = Energy.battery
-        strings.gas = Energy.gas
-        strings.water = Energy.water
+        strings.home = FrontendStrings.uiPanelLovelaceEditorCardEnergySourcesTableTypeOptionsHome
+        strings.grid = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionGrid
+        strings.solar = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionSolar
+        strings.battery = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionBattery
+        strings.gas = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionGas
+        strings.water = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionWater
         strings.used = Own.used
         strings.other = Own.other
-        strings.untrackedConsumption = Energy.Phrase.untrackedConsumption
-        strings.overReportedConsumption = Energy.Phrase.overReportedConsumption
-        strings.solarTotal = Energy.Phrase.solarTotal
-        strings.batteryTotal = Energy.Phrase.batteryTotal
-        strings.gridTotal = Energy.Phrase.gridTotal
-        strings.gasTotal = Energy.Phrase.gasTotal
-        strings.waterTotal = Energy.Phrase.waterTotal
-        strings.totalCosts = Energy.Phrase.totalCosts
-        strings.imported = { Energy.Phrase.namedGridImported($0) }
-        strings.exported = { Energy.Phrase.namedGridExported($0) }
-        strings.charged = { Energy.Phrase.namedBatteryCharged($0) }
-        strings.discharged = { Energy.Phrase.namedBatteryDischarged($0) }
-        strings.consumed = { Energy.Phrase.namedGridConsumed($0) }
-        strings.production = { Energy.Graph.production($0) }
+        strings.untrackedConsumption = FrontendStrings
+            .uiPanelLovelaceCardsEnergyEnergyDevicesDetailGraphUntrackedConsumption
+        strings.overReportedConsumption = FrontendStrings
+            .uiPanelLovelaceCardsEnergyEnergyDevicesDetailGraphOverReportedConsumption
+        strings.solarTotal = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableSolarTotal
+        strings.batteryTotal = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableBatteryTotal
+        strings.gridTotal = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableGridTotal
+        strings.gasTotal = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableGasTotal
+        strings.waterTotal = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableWaterTotal
+        strings.totalCosts = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableTotalCosts
+        strings.imported = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableNamedGridImported,
+            ["name": $0]
+        ) }
+        strings.exported = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableNamedGridExported,
+            ["name": $0]
+        ) }
+        strings.charged = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableNamedBatteryCharged,
+            ["name": $0]
+        ) }
+        strings.discharged = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableNamedBatteryDischarged,
+            ["name": $0]
+        ) }
+        strings.consumed = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergyUsageGraphNamedGridConsumed,
+            ["name": $0]
+        ) }
+        strings.production = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergySolarGraphProduction,
+            ["name": $0]
+        ) }
         strings.untracked = { Energy.Phrase.untracked($0) }
         strings.day = Own.day
         strings.week = Own.week
         strings.month = Own.month
         strings.year = Own.year
-        strings.now = Energy.Date.now
-        strings.previous = Energy.Date.previous
-        strings.next = Energy.Date.next
+        strings.now = FrontendStrings.uiPanelLovelaceComponentsEnergyPeriodSelectorNow
+        strings.previous = FrontendStrings.uiPanelLovelaceComponentsEnergyPeriodSelectorPrevious
+        strings.next = FrontendStrings.uiPanelLovelaceComponentsEnergyPeriodSelectorNext
         strings.compare = Own.compare
-        strings.combineSources = Energy.Date.combineSources
-        strings.compareInfo = { Energy.Compare.info($0, $1) }
+        strings.combineSources = FrontendStrings.uiPanelLovelaceComponentsEnergyPeriodSelectorCombineSources
+        strings.compareInfo = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergyCompareInfo,
+            ["start": $0, "end": $1]
+        ) }
         strings.total = { Energy.Graph.total($0) }
         strings.totalProduced = { Energy.Graph.totalProduced($0) }
-        strings.netCost = { Energy.Graph.netCost($0) }
+        strings.netCost = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergyUsageGraphTotalCost,
+            ["cost": $0]
+        ) }
         strings.distributionHint = Own.distributionHint
         strings.returnedToGrid = Own.returned
         strings.netImport = { Energy.Balance.netImport($0) }
         strings.netExport = { Energy.Balance.netExport($0) }
-        strings.source = Energy.Table.source
-        strings.energy = Energy.Table.energy
-        strings.cost = Energy.Table.cost
-        strings.previousEnergy = Energy.Table.previousEnergy
-        strings.previousCost = Energy.Table.previousCost
+        strings.source = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableSource
+        strings.energy = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableEnergy
+        strings.cost = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableCost
+        strings.previousEnergy = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTablePreviousEnergy
+        strings.previousCost = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTablePreviousCost
         strings.gauge = { text(of: $0) }
         return strings
     }
 
     private static func text(of gauge: EnergyGaugeText) -> String {
-        typealias Gauge = L10n.NativeHome.Energy.Gauge
-        return switch gauge {
-        case .netReturnedGrid: Gauge.netReturnedGrid
-        case .netConsumedGrid: Gauge.netConsumedGrid
-        case .gridNeutralityTooltip: Gauge.neutralityTooltip
-        case .gridNeutralityColors: Gauge.neutralityColors
-        case .gridNeutralityNotCalculated: Gauge.neutralityNotCalculated
-        case .selfConsumedSolar: Gauge.selfConsumedSolar
-        case .solarConsumedTooltip: Gauge.solarConsumedTooltip
-        case .solarConsumedBatteryTooltip: Gauge.solarConsumedBatteryTooltip
-        case .notProducedSolar: Gauge.notProducedSolar
-        case .solarConsumedNotCalculated: Gauge.solarConsumedNotCalculated
-        case .selfSufficiency: Gauge.selfSufficiency
-        case .selfSufficiencyTooltip: Gauge.selfSufficiencyTooltip
-        case .selfSufficiencyNotCalculated: Gauge.selfSufficiencyNotCalculated
-        case .lowCarbonConsumed: Gauge.lowCarbonConsumed
-        case .lowCarbonTooltip: Gauge.lowCarbonTooltip
-        case .lowCarbonNotCalculated: Gauge.lowCarbonNotCalculated
-        case .entityNotFound: Gauge.entityNotFound
+        switch gauge {
+        case .netReturnedGrid: FrontendStrings.uiPanelLovelaceCardsEnergyGridNeutralityGaugeNetReturnedGrid
+        case .netConsumedGrid: FrontendStrings.uiPanelLovelaceCardsEnergyGridNeutralityGaugeNetConsumedGrid
+        case .gridNeutralityTooltip: FrontendStrings.uiPanelLovelaceCardsEnergyGridNeutralityGaugeEnergyDependency
+        case .gridNeutralityColors: FrontendStrings.uiPanelLovelaceCardsEnergyGridNeutralityGaugeColorExplain
+        case .gridNeutralityNotCalculated: FrontendStrings
+            .uiPanelLovelaceCardsEnergyGridNeutralityGaugeGridNeutralityNotCalculated
+        case .selfConsumedSolar: FrontendStrings.uiPanelLovelaceCardsEnergySolarConsumedGaugeSelfConsumedSolarEnergy
+        case .solarConsumedTooltip: FrontendStrings
+            .uiPanelLovelaceCardsEnergySolarConsumedGaugeCardIndicatesSolarEnergyUsed
+        case .solarConsumedBatteryTooltip: FrontendStrings
+            .uiPanelLovelaceCardsEnergySolarConsumedGaugeCardIndicatesSolarEnergyUsedChargeHomeBat
+        case .notProducedSolar: FrontendStrings.uiPanelLovelaceCardsEnergySolarConsumedGaugeNotProducedSolarEnergy
+        case .solarConsumedNotCalculated: FrontendStrings
+            .uiPanelLovelaceCardsEnergySolarConsumedGaugeSelfConsumedSolarCouldNotCalc
+        case .selfSufficiency: FrontendStrings.uiPanelLovelaceCardsEnergySelfSufficiencyGaugeSelfSufficiencyQuota
+        case .selfSufficiencyTooltip: FrontendStrings
+            .uiPanelLovelaceCardsEnergySelfSufficiencyGaugeCardIndicatesSelfSufficiencyQuota
+        case .selfSufficiencyNotCalculated: FrontendStrings
+            .uiPanelLovelaceCardsEnergySelfSufficiencyGaugeSelfSufficiencyCouldNotCalc
+        case .lowCarbonConsumed: FrontendStrings.uiPanelLovelaceCardsEnergyCarbonConsumedGaugeLowCarbonEnergyConsumed
+        case .lowCarbonTooltip: FrontendStrings.uiPanelLovelaceCardsEnergyCarbonConsumedGaugeCardIndicatesEnergyUsed
+        case .lowCarbonNotCalculated: FrontendStrings
+            .uiPanelLovelaceCardsEnergyCarbonConsumedGaugeLowCarbonEnergyNotCalculated
+        case .entityNotFound: FrontendStrings.uiPanelLovelaceEditorHeadingBadgesEntityNotFound
         }
     }
 }

@@ -11,17 +11,26 @@ struct RegistriesStringsAppTests {
     private typealias Words = L10n.NativeHome.Registries
 
     @Test func whatIsNamedIsInTheSentence() {
-        #expect(strings.editItem("Kitchen") == Words.editItem("Kitchen"))
+        #expect(
+            strings.editItem("Kitchen") == FrontendStrings
+                .format(FrontendStrings.uiCommonEditItem, ["name": "Kitchen"])
+        )
         #expect(strings.areaDeleteTitle("Kitchen").contains("Kitchen"))
         #expect(strings.labelDeleteText("Night").contains("Night"))
         #expect(strings.tagDeleteText("Door").contains("Door"))
-        #expect(strings.tagQRCode("Door") == Words.tagQrCode("Door"))
+        #expect(
+            strings.tagQRCode("Door") == FrontendStrings
+                .format(FrontendStrings.uiPanelConfigTagQrCodeImage, ["name": "Door"])
+        )
         #expect(strings.personDeleteTitle("Anna").contains("Anna"))
         #expect(strings.personDeleteUserText("Anna").contains("Anna"))
         #expect(strings.userDeleteTitle("Anna").contains("Anna"))
-        #expect(strings.cancel == Words.cancel)
-        #expect(strings.areasTitle == Words.areasTitle)
-        #expect(strings.pictureTooLarge("picture.png") == Words.pictureTooLarge("picture.png"))
+        #expect(strings.cancel == FrontendStrings.uiCommonCancel)
+        #expect(strings.areasTitle == FrontendStrings.uiComponentsTargetPickerTypeAreas)
+        #expect(
+            strings.pictureTooLarge("picture.png") == FrontendStrings
+                .format(FrontendStrings.uiCommonUploadImageTooLarge, ["name": "picture.png"])
+        )
         #expect(strings.pictureTooLarge("picture.png").contains("picture.png"))
     }
 
@@ -29,23 +38,25 @@ struct RegistriesStringsAppTests {
         for color in RegistriesThemeColor.palette {
             #expect(!strings.colorName(color).isEmpty, "\(color)")
         }
-        #expect(strings.colorName(.deepPurple) == Words.ColorName.deepPurple)
+        #expect(strings.colorName(.deepPurple) == FrontendStrings.uiComponentsColorPickerColorsDeepPurple)
         #expect(strings.colorName(.unknown).isEmpty)
         #expect(Set(RegistriesThemeColor.palette.map(strings.colorName)).count == RegistriesThemeColor.palette.count)
         #expect(ConfigCategoryScope.allCases.map(strings.categoryScope) == [
-            Words.CategoryScope.automation, Words.CategoryScope.scene, Words.CategoryScope.script,
-            Words.CategoryScope.helpers,
+            FrontendStrings.uiPanelConfigDevicesAutomationAutomationsHeading,
+            FrontendStrings.uiPanelConfigDevicesSceneScenesHeading,
+            FrontendStrings.uiPanelConfigDevicesScriptScriptsHeading,
+            L10n.NativeHome.Registries.CategoryScope.helpers,
         ])
-        #expect(strings.userGroup(.admin) == Words.UserGroup.admin)
-        #expect(strings.userGroup(.users) == Words.UserGroup.users)
-        #expect(strings.userGroup(.readOnly) == Words.UserGroup.readOnly)
+        #expect(strings.userGroup(.admin) == FrontendStrings.groupsSystemAdmin)
+        #expect(strings.userGroup(.users) == FrontendStrings.uiPanelConfigUsersCaption)
+        #expect(strings.userGroup(.readOnly) == FrontendStrings.groupsSystemReadOnly)
         #expect(strings.userGroup(.unknown).isEmpty)
     }
 
     @Test func theHelpersWords() {
         let helpers = strings.helpers
         #expect(Set(HelperDomain.allCases.map(helpers.typeName)).count == HelperDomain.allCases.count)
-        #expect(helpers.typeName(.inputBoolean) == Words.Helpers.TypeName.inputBoolean)
+        #expect(helpers.typeName(.inputBoolean) == FrontendStrings.uiPanelConfigHelpersTypesInputBoolean)
         #expect(helpers.createPlatform("Timer").contains("Timer"))
         #expect(helpers.deleteConfirmText("Away").contains("Away"))
         // The integration is named twice in the sentence, from the one name.
@@ -53,8 +64,11 @@ struct RegistriesStringsAppTests {
         #expect(helpers.errorSavingEntity("boom").contains("boom"))
         #expect(helpers.confirmNew("Hue").contains("Hue"))
         #expect(
-            helpers.scheduleBlockLabel("Monday", "08:00", "09:00") == Words.Helpers
-                .scheduleBlockLabel("Monday", "08:00", "09:00")
+            helpers.scheduleBlockLabel("Monday", "08:00", "09:00") == FrontendStrings
+                .format(
+                    FrontendStrings.uiDialogsHelperSettingsScheduleBlockLabel,
+                    ["day": "Monday", "from": "08:00", "to": "09:00"]
+                )
         )
         #expect(helpers.scheduleBlockLabelWithData("Monday", "08:00", "09:00").contains("09:00"))
         #expect(helpers.scheduleDayOptions("Monday").contains("Monday"))
@@ -64,8 +78,8 @@ struct RegistriesStringsAppTests {
 
     @Test func aDevicesWords() {
         let devices = strings.devices
-        #expect(devices.typeName(true) == Words.Devices.TypeName.service)
-        #expect(devices.typeName(false) == Words.Devices.TypeName.device)
+        #expect(devices.typeName(true) == FrontendStrings.uiPanelConfigDevicesTypeService)
+        #expect(devices.typeName(false) == FrontendStrings.uiPanelConfigDevicesTypeDevice)
         #expect(devices.unnamedDevice("device").contains("device"))
         #expect(devices.relatedNone("device") == Words.Devices.relatedNone("device"))
         #expect(devices.relatedNone("device").contains("device"))
@@ -73,11 +87,14 @@ struct RegistriesStringsAppTests {
         #expect(devices.deleteDeviceIntegration("Hue").contains("Hue"))
         #expect(devices.confirmDeleteIntegration("Hue").contains("Hue"))
         #expect(devices.enabledLabel("device").contains("device"))
-        #expect(devices.enabledCause("device", "User") == Words.Devices.enabledCause("device", "User"))
-        #expect(devices.disabledBy(.user) == Words.Devices.DisabledBy.user)
-        #expect(devices.disabledBy(.integration) == Words.Devices.DisabledBy.integration)
-        #expect(devices.disabledBy(.configEntry) == Words.Devices.DisabledBy.configEntry)
-        #expect(devices.disabledBy(.device) == Words.Devices.DisabledBy.device)
+        #expect(
+            devices.enabledCause("device", "User") == FrontendStrings
+                .format(FrontendStrings.uiPanelConfigDevicesEnabledCause, ["type": "device", "cause": "User"])
+        )
+        #expect(devices.disabledBy(.user) == FrontendStrings.uiPanelConfigToolsTabsActionHistoryUser)
+        #expect(devices.disabledBy(.integration) == FrontendStrings.uiPanelConfigDevicesDataTableIntegration)
+        #expect(devices.disabledBy(.configEntry) == FrontendStrings.configEntryDisabledByConfigEntry)
+        #expect(devices.disabledBy(.device) == FrontendStrings.uiPanelConfigDevicesDataTableDevice)
         #expect(devices.disabledBy(.hass) == RegistryDisabler.hass.rawValue)
         #expect(devices.confirmDisableEntryMessage("Hue").contains("Hue"))
         #expect(devices.addToTitle("Lamp").contains("Lamp"))
@@ -92,7 +109,7 @@ struct RegistriesStringsAppTests {
             Set(RegistriesConfigEntryAction.allCases.map(entries.action)).count
                 == RegistriesConfigEntryAction.allCases.count
         )
-        #expect(entries.action(.reload) == Words.Entries.Action.reload)
+        #expect(entries.action(.reload) == FrontendStrings.uiPanelConfigIntegrationsConfigEntryReload)
         #expect(entries.disableConfirmTitle("Hue").contains("Hue"))
         #expect(entries.deleteConfirmTitle("Hue").contains("Hue"))
         #expect(entries.systemOptionsTitle("Hue").contains("Hue"))
@@ -102,7 +119,10 @@ struct RegistriesStringsAppTests {
 
     @Test func anEntitysWords() {
         let entities = strings.entities
-        #expect(entities.noUniqueId("light.a", "FAQ") == Words.Entities.noUniqueId("light.a", "FAQ"))
+        #expect(
+            entities.noUniqueId("light.a", "FAQ") == FrontendStrings
+                .format(FrontendStrings.uiDialogsEntityRegistryNoUniqueId, ["entity_id": "light.a", "faq_link": "FAQ"])
+        )
         #expect(entities.mainEntity("Lamp").contains("Lamp"))
         #expect(entities.precisionDefault("0.1").contains("0.1"))
         #expect(entities.typeDefault("Door").contains("Door"))
@@ -121,18 +141,21 @@ struct RegistriesStringsAppTests {
         #expect(entities.configureState("Hue").contains("Hue"))
         #expect(entities.configureStateSecondary("Hue").contains("Hue"))
         #expect(entities.aliasesNoUniqueId("FAQ").contains("FAQ"))
-        #expect(entities.disabledByName(.user) == Words.Entities.DisabledByName.user)
-        #expect(entities.disabledByName(.integration) == Words.Entities.DisabledByName.integration)
-        #expect(entities.disabledByName(.configEntry) == Words.Entities.DisabledByName.configEntry)
-        #expect(entities.disabledByName(.device) == Words.Entities.DisabledByName.device)
+        #expect(entities.disabledByName(.user) == FrontendStrings.uiPanelConfigToolsTabsActionHistoryUser)
+        #expect(entities.disabledByName(.integration) == FrontendStrings.uiPanelConfigEntitiesPickerHeadersIntegration)
+        #expect(entities.disabledByName(.configEntry) == FrontendStrings.configEntryDisabledByConfigEntry)
+        #expect(entities.disabledByName(.device) == FrontendStrings.uiPanelConfigEntitiesPickerHeadersDevice)
         #expect(entities.disabledByName(.unknown) == RegistryDisabler.unknown.rawValue)
-        #expect(entities.hiddenByName(.user) == Words.Entities.HiddenByName.user)
-        #expect(entities.hiddenByName(.integration) == Words.Entities.HiddenByName.integration)
-        #expect(entities.hiddenByName(.device) == Words.Entities.HiddenByName.device)
+        #expect(entities.hiddenByName(.user) == FrontendStrings.uiPanelConfigToolsTabsActionHistoryUser)
+        #expect(entities.hiddenByName(.integration) == FrontendStrings.uiPanelConfigEntitiesPickerHeadersIntegration)
+        #expect(entities.hiddenByName(.device) == FrontendStrings.uiPanelConfigEntitiesPickerHeadersDevice)
         #expect(entities.hiddenByName(.unknown) == RegistriesEntityHider.unknown.rawValue)
-        #expect(entities.assistantName(.assist) == Words.Entities.AssistantName.assist)
-        #expect(entities.assistantName(.alexa) == Words.Entities.AssistantName.alexa)
-        #expect(entities.assistantName(.googleAssistant) == Words.Entities.AssistantName.googleAssistant)
+        #expect(entities.assistantName(.assist) == FrontendStrings.uiPanelConfigCloudAccountAssistCardTitle)
+        #expect(entities.assistantName(.alexa) == FrontendStrings.uiPanelConfigCloudAccountOnboardingAlexaName)
+        #expect(
+            entities.assistantName(.googleAssistant) == FrontendStrings
+                .uiPanelConfigCloudAccountOnboardingGoogleName
+        )
         #expect(entities.assistantName(.unknown) == VoiceAssistant.unknown.rawValue)
         // The app has no words for the classes: `NativeHomeWords` takes the server's.
         #expect(entities.deviceClassName("cover", "garage") == "Garage door")
@@ -144,8 +167,14 @@ struct RegistriesStringsAppTests {
             #expect(count(domain, 1) != count(domain, 2))
             #expect(count(domain, 2).contains("2"))
         }
-        #expect(count(.automation, 1) == Words.Entities.ConfirmDeleteCount.Automation.one(1))
-        #expect(count(.scene, 3) == Words.Entities.ConfirmDeleteCount.Scene.other(3))
+        #expect(count(.automation, 1) == FrontendStrings.format(
+            FrontendStrings.uiDialogsEntityRegistryEditorConfirmDeleteCountAutomation,
+            ["count": 1]
+        ))
+        #expect(count(.scene, 3) == FrontendStrings.format(
+            FrontendStrings.uiDialogsEntityRegistryEditorConfirmDeleteCountScene,
+            ["count": 3]
+        ))
         #expect(count(.unknown, 3).isEmpty)
     }
 }

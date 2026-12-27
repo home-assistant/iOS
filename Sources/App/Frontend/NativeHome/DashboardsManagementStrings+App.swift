@@ -5,86 +5,100 @@ extension DashboardsManagementStrings {
     /// The dashboards' and their resources' pages' words in the user's language, from the app's translations.
     static var app: DashboardsManagementStrings {
         var strings = DashboardsManagementStrings()
-        strings.caption = L10n.NativeHome.Dashboards.Management.caption
-        strings.builtIn = L10n.NativeHome.Dashboards.Management.builtIn
-        strings.userCreated = L10n.NativeHome.Dashboards.Management.userCreated
-        strings.defaultBadge = L10n.NativeHome.Dashboards.Management.defaultBadge
-        strings.defaultDashboard = L10n.NativeHome.Dashboards.Management.defaultDashboard
-        strings.yaml = L10n.NativeHome.Dashboards.Management.yaml
-        strings.adminOnly = L10n.NativeHome.Dashboards.Management.adminOnly
-        strings.inSidebar = L10n.NativeHome.Dashboards.Management.inSidebar
-        strings.open = L10n.NativeHome.Dashboards.Management.open
-        strings.edit = L10n.NativeHome.Dashboards.Management.edit
-        strings.duplicate = L10n.NativeHome.Dashboards.Management.duplicate
-        strings.delete = L10n.NativeHome.Dashboards.Management.delete
-        strings.addDashboard = L10n.NativeHome.Dashboards.Management.addDashboard
-        strings.setAsDefault = L10n.NativeHome.Dashboards.Management.setAsDefault
-        strings.loadFailed = L10n.NativeHome.Dashboards.Management.loadFailed
+        strings.caption = FrontendStrings.uiPanelConfigLovelaceDashboardsCaption
+        strings.builtIn = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerTypeBuiltIn
+        strings.userCreated = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerTypeUserCreated
+        strings.defaultBadge = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerHeadersDefault
+        strings.defaultDashboard = FrontendStrings.uiPanelConfigLovelaceDashboardsDefaultDashboard
+        strings.yaml = FrontendStrings.uiPanelConfigLovelaceDashboardsConfModeYaml
+        strings.adminOnly = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailRequireAdmin
+        strings.inSidebar = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerHeadersSidebar
+        strings.open = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerOpen
+        strings.edit = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerEdit
+        strings.duplicate = FrontendStrings.uiCommonDuplicate
+        strings.delete = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailDelete
+        strings.addDashboard = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerAddDashboard
+        strings.setAsDefault = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerSetAsDefault
+        strings.loadFailed = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerLoadFailed
         strings.panelTitles = NavigationPageStrings.appPanelTitles
-        strings.confirmDeleteTitle = { L10n.NativeHome.Dashboards.Management.confirmDeleteTitle($0) }
-        strings.confirmDeleteText = L10n.NativeHome.Dashboards.Management.confirmDeleteText
-        strings.duplicateTitle = { L10n.NativeHome.Dashboards.Management.duplicateTitle($0) }
-        strings.duplicateFailed = L10n.NativeHome.Dashboards.Management.duplicateFailed
-        strings.cantEditYAML = L10n.NativeHome.Dashboards.Management.cantEditYaml
-        strings.editDashboard = L10n.NativeHome.Dashboards.Management.editDashboard
-        strings.newDashboard = L10n.NativeHome.Dashboards.Management.newDashboard
-        strings.title = L10n.NativeHome.Dashboards.Management.title
-        strings.icon = L10n.NativeHome.Dashboards.Management.icon
-        strings.url = L10n.NativeHome.Dashboards.Management.url
-        strings.urlError = L10n.NativeHome.Dashboards.Management.urlError
-        strings.requireAdmin = L10n.NativeHome.Dashboards.Management.requireAdmin
-        strings.showInSidebar = L10n.NativeHome.Dashboards.Management.showInSidebar
-        strings.update = L10n.NativeHome.Dashboards.Management.update
-        strings.create = L10n.NativeHome.Dashboards.Management.create
-        strings.setDefaultConfirmTitle = L10n.NativeHome.Dashboards.Management.setDefaultConfirmTitle
-        strings.setDefaultConfirmText = L10n.NativeHome.Dashboards.Management.setDefaultConfirmText
-        strings.setDefaultConfirmNote = L10n.NativeHome.Dashboards.Management.setDefaultConfirmNote
-        strings.setDefaultAdminOnlyTitle = L10n.NativeHome.Dashboards.Management.setDefaultAdminOnlyTitle
-        strings.setDefaultAdminOnlyText = L10n.NativeHome.Dashboards.Management.setDefaultAdminOnlyText
-        strings.editPanel = L10n.NativeHome.Dashboards.Management.editPanel
-        strings.resetToDefault = L10n.NativeHome.Dashboards.Management.resetToDefault
-        strings.requireAdminHelper = L10n.NativeHome.Dashboards.Management.requireAdminHelper
-        strings.newHeader = L10n.NativeHome.Dashboards.Management.newHeader
-        strings.createEmpty = L10n.NativeHome.Dashboards.Management.createEmpty
-        strings.createEmptyDescription = L10n.NativeHome.Dashboards.Management.createEmptyDescription
-        strings.newHeadingDefault = L10n.NativeHome.Dashboards.Management.newHeadingDefault
-        strings.searchDashboards = L10n.NativeHome.Dashboards.Management.searchDashboards
-        strings.strategyMapTitle = L10n.NativeHome.Dashboards.Management.strategyMapTitle
-        strings.strategyMapDescription = L10n.NativeHome.Dashboards.Management.strategyMapDescription
-        strings.strategyWebpageTitle = L10n.NativeHome.Dashboards.Management.strategyWebpageTitle
-        strings.strategyWebpageDescription = L10n.NativeHome.Dashboards.Management.strategyWebpageDescription
-        strings.strategyOverviewLegacyTitle = L10n.NativeHome.Dashboards.Management.strategyOverviewLegacyTitle
+        strings.confirmDeleteTitle = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigLovelaceDashboardsConfirmDeleteTitle,
+            ["dashboard_title": $0]
+        ) }
+        strings.confirmDeleteText = FrontendStrings.uiPanelConfigLovelaceDashboardsConfirmDeleteText
+        strings.duplicateTitle = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigLovelaceDashboardsDuplicateTitle,
+            ["title": $0]
+        ) }
+        strings.duplicateFailed = FrontendStrings.uiPanelConfigLovelaceDashboardsDuplicateFailed
+        strings.cantEditYAML = FrontendStrings.uiPanelConfigLovelaceDashboardsCantEditYaml
+        strings.editDashboard = FrontendStrings.uiPanelLovelaceMenuConfigureUi
+        strings.newDashboard = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailNewDashboard
+        strings.title = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailTitle
+        strings.icon = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailIcon
+        strings.url = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailUrl
+        strings.urlError = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailUrlErrorMsg
+        strings.requireAdmin = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailRequireAdmin
+        strings.showInSidebar = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailShowSidebar
+        strings.update = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailUpdate
+        strings.create = FrontendStrings.uiPanelConfigHelpersDialogCreate
+        strings.setDefaultConfirmTitle = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailSetDefaultConfirmTitle
+        strings.setDefaultConfirmText = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailSetDefaultConfirmText
+        strings.setDefaultConfirmNote = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailSetDefaultConfirmNote
+        strings.setDefaultAdminOnlyTitle = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailSetDefaultAdminOnlyTitle
+        strings.setDefaultAdminOnlyText = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailSetDefaultAdminOnlyText
+        strings.editPanel = FrontendStrings.uiPanelConfigLovelaceDashboardsPanelDetailEditPanel
+        strings.resetToDefault = FrontendStrings.uiPanelConfigLovelaceDashboardsPanelDetailResetToDefault
+        strings.requireAdminHelper = FrontendStrings.uiPanelConfigLovelaceDashboardsPanelDetailRequireAdminHelper
+        strings.newHeader = FrontendStrings.uiPanelConfigLovelaceDashboardsDialogNewHeader
+        strings.createEmpty = FrontendStrings.uiPanelConfigLovelaceDashboardsDialogNewCreateEmpty
+        strings.createEmptyDescription = FrontendStrings.uiPanelConfigLovelaceDashboardsDialogNewCreateEmptyDescription
+        strings.newHeadingDefault = FrontendStrings.uiPanelConfigLovelaceDashboardsDialogNewHeadingDefault
+        strings.searchDashboards = FrontendStrings.uiPanelConfigLovelaceDashboardsDialogNewSearchDashboards
+        strings.strategyMapTitle = FrontendStrings.uiPanelLovelaceEditorCardMapName
+        strings.strategyMapDescription = FrontendStrings.uiPanelConfigLovelaceDashboardsDialogNewStrategyMapDescription
+        strings.strategyWebpageTitle = FrontendStrings.uiPanelConfigLovelaceDashboardsDialogNewStrategyIframeTitle
+        strings.strategyWebpageDescription = FrontendStrings
+            .uiPanelConfigLovelaceDashboardsDialogNewStrategyIframeDescription
+        strings.strategyOverviewLegacyTitle = FrontendStrings
+            .uiPanelConfigLovelaceDashboardsDialogNewStrategyOverviewLegacyTitle
         strings.strategyOverviewLegacyDescription =
-            L10n.NativeHome.Dashboards.Management.strategyOverviewLegacyDescription
-        strings.webpageURL = L10n.NativeHome.Dashboards.Management.webpageUrl
-        strings.defaultSectionTitle = L10n.NativeHome.Dashboards.Management.defaultSectionTitle
-        strings.resourcesCaption = L10n.NativeHome.Dashboards.Management.resourcesCaption
+            FrontendStrings.uiPanelConfigLovelaceDashboardsDialogNewStrategyOverviewLegacyDescription
+        strings.webpageURL = FrontendStrings.uiPanelLovelaceEditorStrategyIframeUrl
+        strings.defaultSectionTitle = FrontendStrings.uiPanelLovelaceEditorSectionDefaultSectionTitle
+        strings.resourcesCaption = FrontendStrings.uiPanelConfigLovelaceResourcesCaption
         strings.resourceTypes = [
-            "css": L10n.NativeHome.Dashboards.Management.ResourceTypes.css,
-            "html": L10n.NativeHome.Dashboards.Management.ResourceTypes.html,
-            "js": L10n.NativeHome.Dashboards.Management.ResourceTypes.js,
-            "module": L10n.NativeHome.Dashboards.Management.ResourceTypes.module,
+            "css": FrontendStrings.uiPanelConfigLovelaceResourcesTypesCss,
+            "html": FrontendStrings.uiPanelConfigLovelaceResourcesTypesHtml,
+            "js": FrontendStrings.uiPanelConfigLovelaceResourcesTypesJs,
+            "module": FrontendStrings.uiPanelConfigLovelaceResourcesTypesModule,
         ]
-        strings.resourcesUnavailable = L10n.NativeHome.Dashboards.Management.resourcesUnavailable
-        strings.resourcesUnavailableSafeMode = L10n.NativeHome.Dashboards.Management.resourcesUnavailableSafeMode
-        strings.noResources = L10n.NativeHome.Dashboards.Management.noResources
-        strings.addResource = L10n.NativeHome.Dashboards.Management.addResource
-        strings.resourceConfirmDeleteTitle = L10n.NativeHome.Dashboards.Management.resourceConfirmDeleteTitle
-        strings.resourceConfirmDeleteText = { L10n.NativeHome.Dashboards.Management.resourceConfirmDeleteText($0) }
-        strings.resourcesCantEditYAML = L10n.NativeHome.Dashboards.Management.resourcesCantEditYaml
-        strings.newResource = L10n.NativeHome.Dashboards.Management.newResource
-        strings.resourceWarningHeader = L10n.NativeHome.Dashboards.Management.resourceWarningHeader
-        strings.resourceWarningText = L10n.NativeHome.Dashboards.Management.resourceWarningText
-        strings.resourceURL = L10n.NativeHome.Dashboards.Management.resourceUrl
-        strings.resourceType = L10n.NativeHome.Dashboards.Management.resourceType
-        strings.takeControlHeader = L10n.NativeHome.Dashboards.Management.takeControlHeader
-        strings.takeControlParagraph = L10n.NativeHome.Dashboards.Management.takeControlParagraph
-        strings.takeControlSure = L10n.NativeHome.Dashboards.Management.takeControlSure
-        strings.takeControlYAMLMode = L10n.NativeHome.Dashboards.Management.takeControlYamlMode
-        strings.takeControlYAMLControl = L10n.NativeHome.Dashboards.Management.takeControlYamlControl
-        strings.takeControlEmpty = L10n.NativeHome.Dashboards.Management.takeControlEmpty
+        strings.resourcesUnavailable = FrontendStrings.uiPanelConfigLovelaceResourcesUnavailable
+        strings.resourcesUnavailableSafeMode = FrontendStrings.uiPanelConfigLovelaceResourcesUnavailableSafeMode
+        strings.noResources = FrontendStrings.uiPanelConfigLovelaceResourcesPickerNoResources
+        strings.addResource = FrontendStrings.uiPanelConfigLovelaceResourcesPickerAddResource
+        strings.resourceConfirmDeleteTitle = FrontendStrings.uiPanelConfigLovelaceResourcesConfirmDeleteTitle
+        strings.resourceConfirmDeleteText = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigLovelaceResourcesConfirmDeleteText,
+            ["url": $0]
+        ) }
+        strings.resourcesCantEditYAML = FrontendStrings.uiPanelConfigLovelaceResourcesCantEditYaml
+        strings.newResource = FrontendStrings.uiPanelConfigLovelaceResourcesDetailNewResource
+        strings.resourceWarningHeader = FrontendStrings.uiPanelConfigLovelaceResourcesDetailWarningHeader
+        strings.resourceWarningText = FrontendStrings.uiPanelConfigLovelaceResourcesDetailWarningText
+        strings.resourceURL = FrontendStrings.uiPanelConfigLovelaceDashboardsDetailUrl
+        strings.resourceType = FrontendStrings.uiPanelConfigLovelaceResourcesDetailType
+        strings.takeControlHeader = FrontendStrings.uiPanelLovelaceEditorSaveConfigHeader
+        strings.takeControlParagraph = FrontendStrings.uiPanelLovelaceEditorSaveConfigPara
+        strings.takeControlSure = FrontendStrings.uiPanelLovelaceEditorSaveConfigParaSure
+        strings.takeControlYAMLMode = FrontendStrings.uiPanelLovelaceEditorSaveConfigYamlMode
+        strings.takeControlYAMLControl = FrontendStrings.uiPanelLovelaceEditorSaveConfigYamlControl
+        strings.takeControlEmpty = FrontendStrings.uiPanelLovelaceEditorSaveConfigEmptyConfig
         strings.takeControlSave = L10n.NativeHome.Dashboards.Management.takeControlSave
-        strings.takeControlFailed = { L10n.NativeHome.Dashboards.Management.takeControlFailed($0) }
+        strings.takeControlFailed = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAutomationEditorErrorsSaveFailed,
+            ["problems": $0]
+        ) }
         return strings
     }
 }

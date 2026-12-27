@@ -24,7 +24,7 @@ struct NativeHomeConnectionBannerTests {
 
         let labels = await driver.accessibilityLabels()
         #expect(labels.contains(L10n.NativeHome.Connection.disconnected("Cabin")))
-        let tapped = await driver.tapButton(titled: L10n.NativeHome.Error.retry)
+        let tapped = await driver.tapButton(titled: FrontendStrings.uiCommonRetry)
         #expect(tapped)
         #expect(retried == 1)
     }
@@ -66,7 +66,7 @@ struct NativeHomeConnectionBannerTests {
         #expect(labels.contains(message))
 
         stub.failing = []
-        let tapped = await driver.tapButton(titled: L10n.NativeHome.Error.retry)
+        let tapped = await driver.tapButton(titled: FrontendStrings.uiCommonRetry)
         #expect(tapped)
         let connected = await driver.waitUntil { viewModel.connectionStatus == .connected }
         #expect(connected)

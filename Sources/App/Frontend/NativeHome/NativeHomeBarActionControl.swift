@@ -15,11 +15,14 @@ struct NativeHomeBarActionControl: View {
         case .add:
             NativeHomeAddMenu(viewModel: viewModel)
         case .search:
-            NativeHomeBarActionButton(action: action, title: L10n.NativeHome.Menu.search) {
+            NativeHomeBarActionButton(action: action, title: FrontendStrings.uiPanelLovelaceMenuSearchHomeAssistant) {
                 viewModel.showSearch()
             }
         case .assist:
-            NativeHomeBarActionButton(action: action, title: L10n.NativeHome.Menu.assist) {
+            NativeHomeBarActionButton(
+                action: action,
+                title: FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist
+            ) {
                 viewModel.showAssist()
             }
         case .edit:

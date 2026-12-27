@@ -24,7 +24,7 @@ struct NativeHomeAddMenu: View {
             }
         } label: {
             Label {
-                Text(L10n.NativeHome.Menu.add)
+                Text(FrontendStrings.uiPanelLovelaceMenuAdd)
             } icon: {
                 NativeHomeBarAction.add.icon
             }

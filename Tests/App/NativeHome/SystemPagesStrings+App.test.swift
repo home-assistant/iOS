@@ -51,11 +51,17 @@ struct SystemPagesStringsAppTests {
         // Held by reference and built once: asked for again, they are the same words.
         let again = DashboardSystemPagesStrings.app
         #expect(strings === again)
-        #expect(strings.backup.title == Words.Backup.title)
-        #expect(strings.core.logsDownload == Words.Core.logsDownload)
-        #expect(strings.core.logsNoIssuesSearch("zha") == Words.Core.logsNoIssuesSearch("zha"))
+        #expect(strings.backup.title == FrontendStrings.uiPanelConfigBackupCaption)
+        #expect(strings.core.logsDownload == FrontendStrings.uiPanelConfigLogsDownloadLogs)
+        #expect(
+            strings.core.logsNoIssuesSearch("zha") == FrontendStrings
+                .format(FrontendStrings.uiPanelConfigLogsNoIssuesSearch, ["term": "zha"])
+        )
         #expect(strings.core.logsNoIssuesSearch("zha").contains("zha"))
-        #expect(strings.core.logsFailedGetLogs("Core", "timeout") == Words.Core.logsFailedGetLogs("Core", "timeout"))
+        #expect(
+            strings.core.logsFailedGetLogs("Core", "timeout") == FrontendStrings
+                .format(FrontendStrings.uiPanelConfigLogsFailedGetLogs, ["provider": "Core", "error": "timeout"])
+        )
         #expect(strings.machine.dataDiskExtra("32 GB", "S123").contains("S123"))
         #expect(strings.machine.dataDiskDescription("/dev/sda", 12).contains("12"))
         #expect(strings.tools.statisticsFixUnitsText1("Energy", "sensor.energy", "kWh", "Wh").contains("sensor.energy"))
@@ -66,31 +72,64 @@ struct SystemPagesStringsAppTests {
     }
 
     @Test func whatIsCountedIsSaidForOneAndForMany() {
-        #expect(strings.backup.countAutomatic(1) == Words.Backup.CountAutomatic.one(1))
-        #expect(strings.backup.countAutomatic(4) == Words.Backup.CountAutomatic.other(4))
+        #expect(strings.backup.countAutomatic(1) == FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupOverviewBackupsAutomatic,
+            ["count": 1]
+        ))
+        #expect(strings.backup.countAutomatic(4) == FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupOverviewBackupsAutomatic,
+            ["count": 4]
+        ))
         #expect(strings.backup.countManual(1) != strings.backup.countManual(2))
-        #expect(strings.backup.countAppUpdate(1) == Words.Backup.CountAppUpdate.one(1))
-        #expect(strings.backup.keepBackups(3) == Words.Backup.KeepBackups.other(3))
-        #expect(strings.backup.keepDays(1) == Words.Backup.KeepDays.one(1))
-        #expect(strings.backup.locationsMany(2) == Words.Backup.LocationsMany.other(2))
+        #expect(strings.backup.countAppUpdate(1) == FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupOverviewBackupsAppUpdate,
+            ["count": 1]
+        ))
+        #expect(strings.backup.keepBackups(3) == FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleCopiesBackups,
+            ["count": 3]
+        ))
+        #expect(strings.backup.keepDays(1) == FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleCopiesDays,
+            ["count": 1]
+        ))
+        #expect(strings.backup.locationsMany(2) == FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupOverviewSettingsLocationsMany,
+            ["count": 2]
+        ))
         #expect(
             strings.backup.summaryLastSuccessful("an hour ago", 1)
-                == Words.Backup.SummaryLastSuccessful.one("an hour ago", 1)
+                == FrontendStrings.format(
+                    FrontendStrings.uiPanelConfigBackupOverviewSummaryLastSuccessfulBackupDescription,
+                    ["relative_time": "an hour ago", "count": 1]
+                )
         )
         #expect(
             strings.backup.summaryLastSuccessful("an hour ago", 2)
-                == Words.Backup.SummaryLastSuccessful.other("an hour ago", 2)
+                == FrontendStrings.format(
+                    FrontendStrings.uiPanelConfigBackupOverviewSummaryLastSuccessfulBackupDescription,
+                    ["relative_time": "an hour ago", "count": 2]
+                )
         )
         #expect(strings.backup.locationKeepsBackups(1) == Words.Backup.LocationKeepsBackups.one(1))
         #expect(strings.backup.locationKeepsBackups(3) == Words.Backup.LocationKeepsBackups.other(3))
         #expect(strings.backup.locationKeepsDays(1) == Words.Backup.LocationKeepsDays.one(1))
         #expect(strings.backup.locationKeepsDays(7) == Words.Backup.LocationKeepsDays.other(7))
-        #expect(strings.tools.statisticsMultiDeleteText(1) == Words.Tools.StatisticsMultiDeleteText.one)
-        #expect(strings.tools.statisticsMultiDeleteText(5) == Words.Tools.StatisticsMultiDeleteText.other(5))
+        #expect(strings.tools.statisticsMultiDeleteText(1) == FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsMultiDeleteInfoText,
+            ["statistic_count": 1]
+        ))
+        #expect(strings.tools.statisticsMultiDeleteText(5) == FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsMultiDeleteInfoText,
+            ["statistic_count": 5]
+        ))
     }
 
     @Test func whatABackupsPagesNameIsSaid() {
-        #expect(strings.backup.agentError("NAS") == Words.Backup.agentError("NAS"))
+        #expect(
+            strings.backup.agentError("NAS") == FrontendStrings
+                .format(FrontendStrings.uiPanelConfigBackupOverviewAgentError, ["name": "NAS"])
+        )
         #expect(strings.backup.agentError("NAS").contains("NAS"))
         #expect(strings.backup.appUpdateLoadError("timeout").contains("timeout"))
         #expect(strings.backup.appUpdateSaveError("timeout").contains("timeout"))
@@ -101,8 +140,8 @@ struct SystemPagesStringsAppTests {
 
     @Test func theEmergencyKitIsWrittenInTheAppsLanguage() {
         let kit = strings.backup.emergencyKit
-        #expect(kit.title == Words.Backup.EmergencyKit.title)
-        #expect(kit.encryptionKey == Words.Backup.EmergencyKit.encryptionKey)
+        #expect(kit.title == FrontendStrings.uiPanelConfigBackupEmergencyKitFileTitle)
+        #expect(kit.encryptionKey == FrontendStrings.uiPanelConfigBackupDialogsDownloadEncryptionKey)
         #expect(kit.moreInfo("https://example.org").contains("https://example.org"))
         for text in [kit.title, kit.description, kit.date, kit.instance, kit.url, kit.encryptionKey] {
             #expect(!text.isEmpty)
@@ -111,35 +150,69 @@ struct SystemPagesStringsAppTests {
     }
 
     @Test func theMCPServerSaysWhereItIsDocumented() {
-        #expect(strings.core.mcpDescription("docs") == Words.Core.mcpDescription("docs"))
+        #expect(
+            strings.core.mcpDescription("docs") == FrontendStrings
+                .format(FrontendStrings.uiPanelConfigMcpDescription, ["documentation_link": "docs"])
+        )
         #expect(strings.core.mcpDescription("docs").contains("docs"))
         #expect(strings.core.mcpDescriptionDisabled("docs").contains("docs"))
     }
 
     @Test func aScheduleIsSaidWithAndWithoutItsTime() {
-        #expect(strings.backup.scheduleDaily(nil) == Words.Backup.scheduleDaily)
-        #expect(strings.backup.scheduleDaily("04:45") == Words.Backup.scheduleDailyAt("04:45"))
-        #expect(strings.backup.scheduleDays("Mo, Tu", nil) == Words.Backup.scheduleDays("Mo, Tu"))
-        #expect(strings.backup.scheduleDays("Mo, Tu", "04:45") == Words.Backup.scheduleDaysAt("Mo, Tu", "04:45"))
+        #expect(
+            strings.backup.scheduleDaily(nil) == FrontendStrings
+                .uiPanelConfigBackupOverviewSettingsScheduleOptimizedDaily
+        )
+        #expect(
+            strings.backup.scheduleDaily("04:45") == FrontendStrings
+                .format(FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleDaily, ["time": "04:45"])
+        )
+        #expect(
+            strings.backup.scheduleDays("Mo, Tu", nil) == FrontendStrings
+                .format(FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleOptimizedDays, ["days": "Mo, Tu"])
+        )
+        #expect(
+            strings.backup.scheduleDays("Mo, Tu", "04:45") == FrontendStrings
+                .format(
+                    FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleDays,
+                    ["days": "Mo, Tu", "time": "04:45"]
+                )
+        )
     }
 
     @Test func everyRestartActionHasItsWords() {
         #expect(RestartAction.allCases.map(strings.core.restartTitle) == [
-            Words.Core.RestartTitle.restart, Words.Core.RestartTitle.reboot, Words.Core.RestartTitle.shutdown,
-            Words.Core.RestartTitle.restartSafeMode,
+            FrontendStrings.uiPanelConfigSystemDashboardRestartHomeassistant,
+            FrontendStrings.uiDialogsRestartRebootTitle, FrontendStrings.uiDialogsRestartShutdownTitle,
+            FrontendStrings.uiDialogsRestartRestartSafeModeTitle,
         ])
-        #expect(strings.core.restartConfirmAction(.restart, false) == Words.Core.RestartConfirmAction.restart)
         #expect(
-            strings.core.restartConfirmAction(.restartSafeMode, true) == Words.Core.RestartConfirmAction
-                .restartWait
+            strings.core.restartConfirmAction(.restart, false) == FrontendStrings
+                .uiDialogsRestartRestartConfirmAction
         )
-        #expect(strings.core.restartConfirmAction(.reboot, false) == Words.Core.RestartConfirmAction.reboot)
-        #expect(strings.core.restartConfirmAction(.reboot, true) == Words.Core.RestartConfirmAction.rebootWait)
-        #expect(strings.core.restartConfirmAction(.shutdown, false) == Words.Core.RestartConfirmAction.shutdown)
-        #expect(strings.core.restartConfirmAction(.shutdown, true) == Words.Core.RestartConfirmAction.shutdownWait)
+        #expect(
+            strings.core.restartConfirmAction(.restartSafeMode, true) == FrontendStrings
+                .uiDialogsRestartRestartConfirmActionBackup
+        )
+        #expect(strings.core.restartConfirmAction(.reboot, false) == FrontendStrings.uiPanelConfigDashboardReboot)
+        #expect(
+            strings.core.restartConfirmAction(.reboot, true) == FrontendStrings
+                .uiDialogsRestartRebootConfirmActionBackup
+        )
+        #expect(
+            strings.core.restartConfirmAction(.shutdown, false) == FrontendStrings
+                .uiDialogsRestartShutdownConfirmAction
+        )
+        #expect(
+            strings.core.restartConfirmAction(.shutdown, true) == FrontendStrings
+                .uiDialogsRestartShutdownConfirmActionBackup
+        )
         #expect(strings.core.restartFailed(.restartSafeMode) == strings.core.restartFailed(.restart))
-        #expect(strings.core.restartHostActionProgress(.shutdown) == Words.Core.RestartHostActionProgress.shutdown)
-        #expect(strings.core.restartHostActionProgress(.reboot) == Words.Core.RestartHostActionProgress.reboot)
+        #expect(
+            strings.core.restartHostActionProgress(.shutdown) == FrontendStrings
+                .uiDialogsRestartShutdownActionToast
+        )
+        #expect(strings.core.restartHostActionProgress(.reboot) == FrontendStrings.uiDialogsRestartRebootActionToast)
         for action in RestartAction.allCases {
             #expect(!strings.core.restartDescription(action).isEmpty)
             #expect(!strings.core.restartConfirmTitle(action).isEmpty)

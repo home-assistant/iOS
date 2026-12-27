@@ -77,7 +77,7 @@ struct NativeHomeViewModelDashboardHomeEditingHostTests {
 
     @Test func theSecurityPagesMenuOpensItsEditorForAnAdministrator() async {
         let (viewModel, _) = await viewModel(isAdmin: true)
-        #expect(viewModel.editTitle(forViewPath: "security") == L10n.NativeHome.HomeEditing.Security.title)
+        #expect(viewModel.editTitle(forViewPath: "security") == FrontendStrings.uiPanelSecurityEditorTitle)
         #expect(viewModel.editTitle(forViewPath: "climate") == nil)
 
         viewModel.edit(viewPath: "security")

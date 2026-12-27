@@ -21,3 +21,90 @@
 "panel::todo" = "할 일 목록";
 "state::default::unavailable" = "사용할 수 없음";
 "state::default::unknown" = "알 수 없음";
+"ui::card::common::entity_not_found" = "엔티티를 찾을 수 없습니다";
+"ui::card::home-summary::all_lights_off" = "모두 끄기";
+"ui::card::home-summary::all_maintenance_good" = "모두 양호";
+"ui::card::home-summary::all_secure" = "모두 안전함";
+"ui::card::home-summary::count_active_alerts" = "{count}개 {count, plural,\
+ one {활성 경보}\
+ other {활성 경보}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count}개 {count, plural,\
+one {경계 해제됨}\
+other {경계 해제됨}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count}개 {count, plural,\
+one {잠금 해제됨}\
+other {잠금 해제됨}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count}개 {count, plural,\
+ one {사용할 수 없는 기기}\
+ other {사용할 수 없는 기기}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count}개 {count, plural,\
+ one {배터리 부족}\
+ other {배터리 부족}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "문제 {count}{count, plural,\
+ one {개}\
+ other {개}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count}개 {count, plural,\
+one {재생 중}\
+other {재생 중}\
+}";
+"ui::card::home-summary::count_persons_home" = "집에 {count}명 {count, plural,\
+one {있음}\
+other {있음}\
+}";
+"ui::card::home-summary::count_warnings" = "{count}개 {count, plural,\
+ one {경고}\
+ other {경고}\
+}";
+"ui::card::home-summary::no_media_playing" = "재생 중인 미디어 없음";
+"ui::card::home-summary::nobody_home" = "집에 아무도 없음";
+"ui::card::service::run" = "실행";
+"ui::card::weather::attributes::humidity" = "습도";
+"ui::card::weather::attributes::temperature" = "기온";
+"ui::components::device-picker::unnamed_device" = "이름 없는 기기";
+"ui::components::target-picker::area_not_found" = "영역을 찾을 수 없습니다";
+"ui::panel::config::areas::picker::other_areas" = "기타 영역";
+"ui::panel::home::editor::summaries" = "요약";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "\"{action}\" 액션을 실행하시겠습니까?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant에서 구성을 로드하는 동안 문제가 발생하여 현재 복구 모드로 실행 중입니다. 오류 로그에서 문제의 원인을 확인하세요.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "복구 모드 활성화됨";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant가 시작 중입니다. 잠시 기다려 주세요…";
+"ui::panel::lovelace::strategy::areas::areas" = "영역";
+"ui::panel::lovelace::strategy::climate::other_devices" = "기타 기기";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "이곳은 사용 내역을 바탕으로 자주 사용하는 엔티티로 채워질 것입니다.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "사용량 예측 통합 구성 요소가 로드되지 않았습니다.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "새 기기 추가";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "기존 기기 할당";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "시작하려면 스마트 조명, 스위치 또는 센서를 이 영역에 추가하세요.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "이곳은 빈 캔버스입니다";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "할당되지 않은 기기가 남아 있지 않습니다. 모든 기기는 영역으로 정리되어 있습니다.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "모든 기기가 정리되었습니다";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "영역 할당";
+"ui::panel::lovelace::strategy::home::automations" = "자동화";
+"ui::panel::lovelace::strategy::home::favorites" = "즐겨찾기";
+"ui::panel::lovelace::strategy::home::others" = "기타";
+"ui::panel::lovelace::strategy::home::scenes" = "장면";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "경보";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "오늘 에너지 사용량";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "미디어 플레이어";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "재실 상태";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "날씨";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "새 기기 추가";
+"ui::panel::lovelace::strategy::home::welcome_content" = "시작하려면 조명, 스위치, 센서 또는 기타 스마트홈 기기를 추가하세요.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "영역 편집";
+"ui::panel::lovelace::strategy::home::welcome_title" = "아직 기기가 없습니다";
+"ui::panel::lovelace::strategy::home::welcome_user" = "환영합니다, {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "기타 미디어 플레이어";
+"ui::panel::lovelace::strategy::light::lights" = "조명";
+"ui::panel::lovelace::strategy::light::off" = "꺼짐";
+"ui::panel::lovelace::strategy::light::on" = "켜짐";
+"ui::panel::lovelace::strategy::light::other_lights" = "기타 조명";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "켜짐, {area}의 모든 조명 끄기";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "꺼짐, {area}의 모든 조명 켜기";
+"ui::panel::lovelace::strategy::security::active_alerts" = "활성 알림";
+"ui::panel::lovelace::strategy::security::activity" = "내역";
