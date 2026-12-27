@@ -139,36 +139,20 @@ struct WatchMagicViewRow: View {
                 name: viewModel.item.name(info: viewModel.itemInfo),
                 subtitle: subtitleToDisplay,
                 textColor: textColor,
-                icon: { iconToDisplay.animation(.bouncy, value: viewModel.state) },
-                accessory: {
-                    // Rows that navigate as a whole (locks, climate, vacuums) show the same chevron as
-                    // folders.
-                    if viewModel.wholeRowNavigationDestination != nil {
-                        Image(systemSymbol: .chevronRight)
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                icon: { iconToDisplay.animation(.bouncy, value: viewModel.state) }
             )
         }
     }
 
     /// A capable entity (light, cover, fan) splits the row in two sibling tap targets: the icon
-    /// keeps toggling while the row body pushes its controls screen — the chevron promises a
-    /// push, so it must not be presented modally. The pushed screen resolves in `WatchHomeView`'s
-    /// destination registration.
+    /// keeps toggling while the row body pushes its controls screen. The pushed screen resolves in
+    /// `WatchHomeView`'s destination registration.
     private func splitControlsLabel(destination: WatchHomeNavigation) -> some View {
         WatchHomeItemLabel(
             name: viewModel.item.name(info: viewModel.itemInfo),
             subtitle: subtitleToDisplay,
             textColor: textColor,
             icon: { iconToDisplay.animation(.bouncy, value: viewModel.state) },
-            accessory: {
-                // Same chevron as folder rows: the row body navigates somewhere.
-                Image(systemSymbol: .chevronRight)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
-            },
             onIconTap: { viewModel.executeItem() },
             onBodyTap: { navigate(destination) }
         )
@@ -186,10 +170,13 @@ struct WatchMagicViewRow: View {
 
     private var iconToDisplay: some View {
         VStack {
-            stateIcon(size: 24)
+            stateIcon(size: 22)
                 .padding()
         }
-        .watchRowIconContainer(color: viewModel.iconColor)
+        .watchRowIconContainer(
+            color: viewModel.iconColor,
+            showsCircle: viewModel.wholeRowNavigationDestination == nil && !viewModel.isDisplayOnly
+        )
         .overlay(alignment: .bottomTrailing) {
             staleStateBadge
         }

@@ -497,7 +497,12 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
 
                 // Observe activity lifecycle — clean up and notify HA when dismissed
                 group.addTask {
-                    for await state in activity.activityStateUpdates {
+                    // The updates only tell of changes from here on. An activity that ended before this
+                    // got to run is told by the state it is in, unless the registry ended it, which cancels
+                    // this first.
+                    var updates = activity.activityStateUpdates.makeAsyncIterator()
+                    var nextState: ActivityState? = activity.activityState
+                    while !Task.isCancelled, let state = nextState {
                         switch state {
                         case .dismissed, .ended:
                             await self.reportActivityDismissed(tag: activity.attributes.tag)
@@ -511,6 +516,7 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
                         @unknown default:
                             break
                         }
+                        nextState = await updates.next()
                     }
                 }
             }

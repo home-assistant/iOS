@@ -3,7 +3,7 @@ import Shared
 import SwiftUI
 
 /// Row content used by the on-watch configuration screens (the add picker and the edit-mode list).
-/// It renders a `MagicItem` the same way the home rows do (circular icon + bold name) and can show an
+/// It renders a `MagicItem` the same way the home rows do (icon + name) and can show an
 /// optional context subtitle underneath (e.g. `Area • Device`) to mirror the iOS entity picker. It's
 /// pure content with no tap handling, so callers wrap it in a `Button` or `NavigationLink`.
 struct WatchConfigItemRow: View {
@@ -49,12 +49,12 @@ struct WatchConfigItemRow: View {
 
     private var icon: some View {
         Image(uiImage: item.icon(info: itemInfo).image(
-            ofSize: .init(width: 24, height: 24),
+            ofSize: .init(width: 22, height: 22),
             color: iconColor
         ))
         .foregroundStyle(Color(uiColor: iconColor))
         .padding()
-        .watchRowIconContainer(color: iconColor)
+        .watchRowIconContainer(color: iconColor, showsCircle: false)
     }
 }
 
@@ -87,26 +87,9 @@ struct WatchReorderControls: View {
 }
 
 extension View {
-    /// Shared list-row background for the watch configuration rows.
+    /// The platter of the home items (`watchHomeItemRowStyle(tint:)`) as a list-row background, for the rows
+    /// of the watch configuration that hold several controls.
     func watchConfigRowBackground() -> some View {
-        listRowBackground(Color.gray.opacity(0.3).cornerRadius(14))
-    }
-
-    /// Matches the shape/material of the home item rows (`WatchMagicViewRow`): a glass pill on
-    /// watchOS 26, a gray rounded row on older versions. Use on the action rows (add / entity /
-    /// folder) so they look like the items.
-    @ViewBuilder
-    func watchItemRowStyle() -> some View {
-        modify { view in
-            if #available(watchOS 26.0, *) {
-                view
-                    .listRowBackground(Color.clear)
-                    .buttonStyle(.glass)
-                    .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            } else {
-                view
-                    .listRowBackground(Color.gray.opacity(0.3).cornerRadius(14))
-            }
-        }
+        listRowBackground(Color.white.opacity(0.14).cornerRadius(DesignSystem.CornerRadius.two))
     }
 }
