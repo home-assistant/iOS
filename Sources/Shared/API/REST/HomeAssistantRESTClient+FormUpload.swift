@@ -20,11 +20,19 @@ public extension HomeAssistantRESTClient {
         /// Writes the form's body to a file, a part of this one at a time, letting other work run
         /// after each part. It takes as much storage as the file, until the upload is done.
         public func writeMultipartBody(boundary: String, to destination: URL) async throws {
+            try await writeMultipartBody(
+                boundary: boundary,
+                to: destination,
+                availableStorage: Self.availableStorage(at: destination.deletingLastPathComponent())
+            )
+        }
+
+        func writeMultipartBody(boundary: String, to destination: URL, availableStorage: Int64?) async throws {
             let head = FormFile.head(boundary: boundary, fileName: fileName, contentType: contentType)
             let tail = FormFile.tail(boundary: boundary)
             try Self.requireStorage(
                 for: file.resourceValues(forKeys: [.fileSizeKey]).fileSize.map { Int64($0 + head.count + tail.count) },
-                available: Self.availableStorage(at: destination.deletingLastPathComponent())
+                available: availableStorage
             )
             let source = try FileHandle(forReadingFrom: file)
             defer { try? source.close() }

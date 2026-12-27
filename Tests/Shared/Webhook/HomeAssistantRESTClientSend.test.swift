@@ -231,6 +231,38 @@ struct HomeAssistantRESTClientSendTests {
         try require(10, nil)
     }
 
+    /// The form is a little larger than its file: with room for the file alone, nothing is written.
+    @Test func theFormAroundTheFileCountsAsWell() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let data = Data("backup".utf8)
+        let file = folder.appendingPathComponent("night.tar")
+        let form = folder.appendingPathComponent("form")
+        try data.write(to: file)
+        let upload = HomeAssistantRESTClient.FormUpload(
+            file: file,
+            fileName: "night.tar",
+            contentType: "application/x-tar"
+        )
+        let whole = HomeAssistantRESTClient.FormFile(
+            data: data,
+            fileName: "night.tar",
+            contentType: "application/x-tar"
+        ).multipartBody(boundary: "B")
+
+        for available in [data.count, whole.count - 1] {
+            await #expect(throws: CocoaError(.fileWriteOutOfSpace)) {
+                try await upload.writeMultipartBody(boundary: "B", to: form, availableStorage: Int64(available))
+            }
+            #expect(!FileManager.default.fileExists(atPath: form.path))
+        }
+
+        try await upload.writeMultipartBody(boundary: "B", to: form, availableStorage: Int64(whole.count))
+        let written = try Data(contentsOf: form)
+        #expect(written == whole)
+    }
+
     // MARK: - Refusals
 
     @Test func unacceptableStatusesThrowWithTheBody() async {
