@@ -62,6 +62,9 @@ final class NativeHomeRouter: ObservableObject {
     /// The view shown in a sheet over the dashboard: an area, out of its tile on the overview.
     @Published var areaSheet: NativeHomeSheet? {
         didSet {
+            if areaSheet != oldValue {
+                closesAreaSheetAfterEditor = false
+            }
             if areaSheet == nil, !sheetPath.isEmpty {
                 sheetPath = []
             }
@@ -75,11 +78,21 @@ final class NativeHomeRouter: ObservableObject {
     /// was opened from: a sheet over the pages and the app's settings among them.
     @Published var editor: NativeHomeSheet? {
         didSet {
-            if editor == nil, !editorPath.isEmpty {
+            guard editor == nil else {
+                return
+            }
+            if !editorPath.isEmpty {
                 editorPath = []
+            }
+            if closesAreaSheetAfterEditor {
+                areaSheet = nil
             }
         }
     }
+
+    /// Whether the area in the sheet was deleted while an editor was over it: closing the sheet then
+    /// would take the editor down with what is not saved, so it closes after it.
+    private var closesAreaSheetAfterEditor = false
 
     /// The screens pushed inside that editor.
     @Published var editorPath: [String] = []
@@ -242,7 +255,11 @@ final class NativeHomeRouter: ObservableObject {
         sheetPath.removeAll { $0 == viewPath }
         editorPath.removeAll { $0 == viewPath }
         if areaSheet?.route == viewPath {
-            areaSheet = nil
+            if editor == nil {
+                areaSheet = nil
+            } else {
+                closesAreaSheetAfterEditor = true
+            }
         }
     }
 

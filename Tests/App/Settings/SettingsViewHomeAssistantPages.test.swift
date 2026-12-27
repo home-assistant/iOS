@@ -185,6 +185,61 @@ struct SettingsViewHomeAssistantPagesTests {
         #expect(viewModel.router.isCoveredBySettings)
     }
 
+    /// On a wide screen the settings are a sheet: the editor covers it, and leaves it up when it closes.
+    @Test func anAutomationsEditorCoversTheSettingsSheetAndReturnsToIt() async throws {
+        let (driver, viewModel, coordinator) = await show(inSheet: true)
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+        let settingsAreUp = await driver.waitUntil {
+            driver.presented != nil && viewModel.router.isCoveredBySettings
+        }
+        #expect(settingsAreUp)
+        let sheet = try #require(driver.presented)
+        #expect(!driver.isCovered)
+
+        viewModel.router.openPage("/config/automation/edit/new")
+        let covered = await driver.waitUntil { driver.isCovered }
+        #expect(covered)
+        #expect(sheet.presentingViewController != nil)
+
+        viewModel.router.editor = nil
+        let returned = await driver.waitUntil { driver.presented === sheet }
+        #expect(returned)
+        #expect(viewModel.router.isCoveredBySettings)
+    }
+
+    /// The plus of the automations' page asks what to start from, and opens the editor over the
+    /// settings instead of pushing it onto them.
+    @Test func anAutomationCreatedInTheSettingsIsEditedOverThem() async throws {
+        let (driver, viewModel, coordinator) = await show()
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+        let root = driver.depth
+        await #expect(driver.tapButton(titled: ConfigDashboardPage.automations.title))
+        let pushed = await driver.waitUntil { driver.depth > root }
+        #expect(pushed)
+        let depth = driver.depth
+        _ = await driver.accessibilityLabels()
+
+        await driver.tapBarButton(titled: FrontendStrings.uiPanelConfigAutomationPickerAddAutomation)
+        let asked = await driver.waitUntil { driver.presented != nil }
+        #expect(asked)
+        let sheet = try #require(driver.presented?.view)
+        let empty = try await #require(driver.accessibilityLabels().first {
+            $0.contains(FrontendStrings.uiPanelConfigAutomationDialogNewCreateEmpty)
+        })
+        await #expect(driver.tapButton(titled: empty, in: sheet))
+
+        let covered = await driver.waitUntil { driver.isCovered }
+        #expect(covered)
+        #expect(viewModel.router.editor?.route.hasSuffix("/config/automation/edit/new") == true)
+
+        viewModel.router.editor = nil
+        let closed = await driver.waitUntil { driver.presented == nil }
+        #expect(closed)
+        #expect(driver.depth == depth)
+    }
+
     @Test func theSettingsStandTheNativeHomeDownWhileTheyAreUp() async throws {
         let (driver, viewModel, coordinator) = await show()
         defer { withExtendedLifetime(coordinator) {} }
@@ -198,7 +253,12 @@ struct SettingsViewHomeAssistantPagesTests {
     }
 
     /// The settings over a native home whose server has answered, as an administrator.
-    private func show(height: CGFloat = 1400) async -> (SwiftUIScreenDriver, NativeHomeViewModel, MockAppCoordinator) {
+    ///
+    /// - Parameter inSheet: whether they are a sheet over another screen, as on a wide one.
+    private func show(
+        height: CGFloat = 1400,
+        inSheet: Bool = false
+    ) async -> (SwiftUIScreenDriver, NativeHomeViewModel, MockAppCoordinator) {
         let viewModel = await NativeHomeStubServer.install(
             reply: NativeHomeStubServer.homeReply(components: [
                 "conversation",
@@ -212,13 +272,17 @@ struct SettingsViewHomeAssistantPagesTests {
         coordinator.frontend = NativeHomeFrontend(viewModel: viewModel, showRoot: {})
         let presenter = AppSettingsPresenter()
         presenter.appCoordinator = coordinator
+        let settings = SettingsView(
+            recentAlerts: RecentServerAlertsObserver(fetch: { [] }),
+            nativeHome: NativeHomeState(isEnabled: true)
+        )
+        .environment(\.appSettingsPresenter, presenter)
+        .injectingViewControllerProvider()
+        let screen = inSheet
+            ? AnyView(Color.clear.sheet(isPresented: .constant(true)) { settings })
+            : AnyView(settings)
         let driver = await SwiftUIScreenDriver.show(
-            SettingsView(
-                recentAlerts: RecentServerAlertsObserver(fetch: { [] }),
-                nativeHome: NativeHomeState(isEnabled: true)
-            )
-            .environment(\.appSettingsPresenter, presenter)
-            .injectingViewControllerProvider(),
+            screen,
             size: CGSize(width: 390, height: height),
             inNavigationStack: false
         )
