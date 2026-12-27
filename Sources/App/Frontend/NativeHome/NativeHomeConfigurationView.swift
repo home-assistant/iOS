@@ -57,6 +57,14 @@ struct NativeHomeConfigurationView: View {
             } footer: {
                 Text(L10n.NativeHome.Configuration.AutomationEditor.footer)
             }
+            Section {
+                Toggle(
+                    L10n.NativeHome.Configuration.PlatformComponents.title,
+                    isOn: $configuration.usesPlatformComponents
+                )
+            } footer: {
+                Text(L10n.NativeHome.Configuration.PlatformComponents.footer)
+            }
         }
         .navigationTitle(L10n.Settings.AppLabs.NativeHome.title)
         .navigationBarTitleDisplayMode(.inline)
