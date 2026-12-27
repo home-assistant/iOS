@@ -431,10 +431,10 @@
 "watch.home.areas.section.controls.title" = "控制";
 "watch.home.areas.section.sensors.title" = "感測器";
 "watch.home.areas.title" = "分區";
-"watch.home.dashboard.action_failed" = "The action could not be performed";
-"watch.home.dashboard.empty" = "Nothing here can be shown on your watch";
-"watch.home.dashboard.title" = "Home";
-"watch.home.dashboard.unavailable" = "This is not available on your watch";
+"watch.home.dashboard.action_failed" = "無法執行此操作";
+"watch.home.dashboard.empty" = "此處沒有可在手錶上顯示的內容";
+"watch.home.dashboard.title" = "首頁";
+"watch.home.dashboard.unavailable" = "您的手錶無法使用此功能";
 "watch.home.device.empty" = "此裝置沒有相容的實體。";
 "watch.home.device.part_of" = "%@的一部分";
 "watch.home.run.confirmation.title" = "確定要執行 \"%@\"？";

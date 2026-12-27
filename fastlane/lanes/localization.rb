@@ -4,7 +4,6 @@ require 'base64'
 require 'json'
 require 'net/http'
 require 'set'
-require 'tempfile'
 require 'tmpdir'
 require 'uri'
 
@@ -135,8 +134,9 @@ def lokalise_queue_export!(project_id:, token:, export_params:, export_name:)
   lokalise_process_id!(queue_response, "Lokalise did not return a process id for #{export_name}.")
 end
 
-def lokalise_upload_file!(token:, project_id:, file_path:, lang_iso:, file_name: File.basename(file_path))
-  UI.message("Uploading #{file_name} (#{lang_iso}) to Lokalise...")
+def lokalise_upload_file!(token:, project_id:, file_path:, lang_iso:)
+  file_name = File.basename(file_path)
+  UI.message("Uploading #{file_name} to Lokalise...")
   upload_context = lokalise_upload_context(
     token: token, project_id: project_id, file_path: file_path, file_name: file_name, lang_iso: lang_iso
   )
@@ -180,9 +180,7 @@ def lokalise_upload_body(file_path:, file_name:, lang_iso:)
   {
     data: Base64.strict_encode64(File.binread(file_path)),
     filename: file_name,
-    lang_iso: lang_iso,
-    # The watch app's file has keys the app's one has too.
-    distinguish_by_file: true
+    lang_iso: lang_iso
   }
 end
 
@@ -299,8 +297,7 @@ end
 
 LOKALISE_KEYS_PAGE_LIMIT = 500
 
-# Resolve requested key names to { name => [key] }, exact match only. A name has several keys when
-# several files have it, like the strings the watch app shares with the app.
+# Resolve requested key names to { name => key }, exact match only.
 # We page through every key and match names locally rather than relying on the
 # Lokalise `filter_keys` query param: its matching semantics are loosely defined
 # (and a comma-joined value is unreliable), which is too risky for a destructive op.
@@ -330,7 +327,7 @@ end
 def lokalise_collect_keys!(keys:, key_names:, found:)
   keys.each do |key|
     match = key_names.find { |name| lokalise_key_names(key).include?(name) }
-    (found[match] ||= []) << key if match
+    found[match] = key if match
   end
 end
 
@@ -370,42 +367,6 @@ end
 def lokalise_platforms_confirmed?(key:, updated:)
   result = updated.find { |candidate| candidate['key_id'] == key['key_id'] }
   !result.nil? && ((key['platforms'] | ['ios']) - result['platforms']).empty?
-end
-
-# The watch app's Localizable.strings goes by another name in Lokalise, to tell it from the app's.
-WATCH_STRINGS_LOKALISE_NAME = 'WatchLocalizable.strings'.freeze
-WATCH_RESOURCES_DIR = '../Sources/WatchApp/Resources'.freeze
-
-# Uploads the watch app's strings, and the translations it has: a string that is new to the watch app
-# comes with the ones of the app. Lokalise keeps the translations it already has.
-def lokalise_upload_watch_strings!(token:, project_id:)
-  english_path = File.expand_path("#{WATCH_RESOURCES_DIR}/en.lproj/Localizable.strings")
-  upload = { token: token, project_id: project_id, file_name: WATCH_STRINGS_LOKALISE_NAME }
-  lokalise_upload_file!(**upload, file_path: english_path, lang_iso: 'en')
-
-  english = strings_entries(english_path)
-  (Dir.glob(File.expand_path("#{WATCH_RESOURCES_DIR}/*.lproj/Localizable.strings")) - [english_path]).each do |path|
-    # An untranslated string has the English text, which is not a translation to upload.
-    translated = strings_entries(path) - english
-    lokalise_upload_entries!(upload: upload, path: path, entries: translated) unless translated.empty?
-  end
-end
-
-def lokalise_upload_entries!(upload:, path:, entries:)
-  Tempfile.create(['watch', '.strings']) do |file|
-    file.write(entries.join)
-    file.flush
-    lokalise_upload_file!(**upload, file_path: file.path, lang_iso: File.basename(File.dirname(path), '.lproj'))
-  end
-end
-
-# The export writes every file next to the app's.
-def move_downloaded_watch_strings!(resources_dir)
-  Dir.glob("#{resources_dir}/*.lproj/#{WATCH_STRINGS_LOKALISE_NAME}").each do |path|
-    directory = File.expand_path("#{WATCH_RESOURCES_DIR}/#{File.basename(File.dirname(path))}")
-    FileUtils.mkdir_p(directory)
-    FileUtils.mv(path, "#{directory}/Localizable.strings")
-  end
 end
 
 desc 'Download latest localization files from Lokalize'
@@ -458,7 +419,6 @@ lane :update_strings do
         include_description: false
       }
     )
-    move_downloaded_watch_strings!(resources_dir_full)
   ensure
     Dir.glob("#{resources_dir_full}/*.lproj/Intents.strings").each do |path|
       File.delete(path)
@@ -623,8 +583,6 @@ lane :push_strings do
       )
     end
   end
-
-  lokalise_upload_watch_strings!(token: token, project_id: project_id)
 end
 
 desc 'Delete keys completely from the iOS app Lokalise project'
@@ -654,7 +612,7 @@ lane :delete_lokalise_keys do
 
   UI.message("Resolving #{key_names.count} key(s) in Lokalise project #{project_id}...")
   found = lokalise_find_keys!(token: token, project_id: project_id, key_names: key_names)
-          .transform_values { |keys| keys.map { |key| key['key_id'] } }
+          .transform_values { |key| key['key_id'] }
 
   missing = key_names - found.keys
   UI.important("Not found (skipped): #{missing.join(', ')}") unless missing.empty?
@@ -679,7 +637,7 @@ lane :delete_lokalise_keys do
     UI.user_error!("Confirmation required: set LOKALISE_DELETE_CONFIRMATION to 'DELETE' to proceed.")
   end
 
-  lokalise_delete_keys!(token: token, project_id: project_id, key_ids: found.values.flatten)
+  lokalise_delete_keys!(token: token, project_id: project_id, key_ids: found.values)
   UI.success("Deleted #{found.count} key(s) from Lokalise project #{project_id}.")
 end
 
@@ -709,7 +667,6 @@ lane :add_ios_platform_to_frontend_keys do
 
   UI.message("Resolving #{key_names.count} key(s) in the frontend Lokalise project...")
   found = lokalise_find_keys!(token: token, project_id: project_id, key_names: key_names)
-          .transform_values(&:last)
 
   missing = key_names - found.keys
   UI.important("Not found (skipped): #{missing.join(', ')}") unless missing.empty?
@@ -755,13 +712,6 @@ def strings_keys(lines)
     match = line.match(/\A"((?:[^"\\]|\\.)*)" = /)
     match && match[1]
   end
-end
-
-# The entries of the file, each with all of its lines.
-def strings_entries(path)
-  lines = File.readlines(path, encoding: 'UTF-8')
-  starts = lines.each_index.select { |index| lines[index].start_with?('"') }
-  starts.map { |start| lines[start..strings_entry_end(lines, start)].join }
 end
 
 # Lines with every entry whose key is in key_set removed (the whole multi-line entry).

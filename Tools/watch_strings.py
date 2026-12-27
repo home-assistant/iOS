@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Keep the watch app's own `Localizable.strings` in step with the strings its code uses.
+"""Cut the watch app's own strings out of the app's: only those its code uses.
 
-The watch app has its own, much smaller `Localizable.strings`, because the app's one is too large for
-the App Store's 75 MB limit on watch apps. `L10n` is generated from the app's file, so a string the
-watch code uses has to be in both, or the watch shows its key.
+The app's `Localizable.strings` and `Frontend.strings` are too large for the App Store's 75 MB limit on
+watch apps, so the watch app has a much smaller file of each. The accessors are generated from the
+app's files, so a string the watch code uses has to be in the watch's file too, or the watch shows its
+key. The translations are the app's: Lokalise knows nothing of these files.
 
 Usage:
-    python3 Tools/watch_strings.py          Add the missing strings, and remove the unused ones
+    python3 Tools/watch_strings.py          Write the files again
     python3 Tools/watch_strings.py --check  Only fail when a string is missing
 """
 
@@ -16,10 +17,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "HomeAssistant.xcodeproj/project.pbxproj"
-ACCESSORS = ROOT / "Sources/Shared/Resources/Swiftgen/Strings.swift"
+SWIFTGEN = ROOT / "Sources/Shared/Resources/Swiftgen"
 APP_RESOURCES = ROOT / "Sources/App/Resources"
 WATCH_RESOURCES = ROOT / "Sources/WatchApp/Resources"
-TABLE = "Localizable.strings"
+# Each table the watch has its own file of, with the enum and the file of its accessors.
+TABLES = {"Localizable": ("L10n", "Strings.swift"), "Frontend": ("FrontendStrings", "FrontendStrings.swift")}
 
 # The targets whose code runs on the watch and can read the table.
 TARGETS = ("WatchApp", "Shared-watchOS", "Extensions-WatchWidgets")
@@ -60,8 +62,8 @@ NOT_SHOWN = {
 
 ENTRY = re.compile(r'^"((?:[^"\\]|\\.)*)"\s*=\s*"(?:[^"\\]|\\.)*"\s*;', re.MULTILINE | re.DOTALL)
 STRING_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)+)"')
-REFERENCE = re.compile(r"\bL10n((?:\s*\.\s*`?\w+`?)+)")
-ALIAS = re.compile(r"\b(?:typealias|let|var)\s+(\w+)\s*=\s*L10n((?:\.\w+)*?)(?:\.self)?[ \t]*$", re.MULTILINE)
+# A key whose last part is only known when the app runs: `"state::default::\\(state)"`.
+STRING_PREFIX = re.compile(r'"((?:\w+::)+)\\\(')
 PROJECT_TOKEN = re.compile(r'/\*.*?\*/|//[^\n]*|"((?:[^"\\]|\\.)*)"|([{}()=;,])|([^\s{}()=;,"]+)', re.DOTALL)
 
 
@@ -147,11 +149,13 @@ class Project:
                 files.update(file for file in present if exceptions.isdisjoint({file, *file.parents}))
             else:
                 files.update(exceptions)
-        return {file for file in files if file.suffix == ".swift" and ROOT / file != ACCESSORS}
+        accessors = {SWIFTGEN / file for _, file in TABLES.values()}
+        return {file for file in files if file.suffix == ".swift" and ROOT / file not in accessors}
 
 
-def accessor_keys(text):
+def accessor_keys(text, enum, table):
     """The key of each accessor SwiftGen writes, such as `Watch.Home.title`."""
+    call = re.compile(rf'{enum}\.tr\("{table}", "((?:[^"\\]|\\.)*)"')
     keys = {}
     enums = []
     name = None
@@ -164,31 +168,36 @@ def accessor_keys(text):
             enums.append((match[1], indentation))
         elif match := re.match(r"\s*public static (?:var|func) `?(\w+)", line):
             name = match[1]
-        if match := re.search(r'L10n\.tr\("Localizable", "((?:[^"\\]|\\.)*)"', line):
-            keys[".".join([enum for enum, _ in enums[1:]] + [name])] = match[1]
+        if match := call.search(line):
+            keys[".".join([outer for outer, _ in enums[1:]] + [name])] = match[1]
     return keys
 
 
-def expand_aliases(source, accessors):
+def expand_aliases(source, enum, accessors):
     """Write out what goes through `typealias Strings = L10n.Watch` or `let strings = L10n.Watch.self`."""
+    alias = re.compile(
+        rf"\b(?:typealias|let|var)\s+(\w+)\s*=\s*{enum}((?:\.\w+)*?)(?:\.self)?[ \t]*$", re.MULTILINE
+    )
     expanded = set()
     while True:
         aliases = {
             name: path
-            for name, path in ALIAS.findall(source)
+            for name, path in alias.findall(source)
             if name not in expanded and path[1:] not in accessors
         }
         if not aliases:
             return source
         for name, path in aliases.items():
-            source = re.sub(rf"(?<![\w.]){name}(?=\s*\.)", f"L10n{path}", source)
+            source = re.sub(rf"(?<![\w.]){name}(?=\s*\.)", f"{enum}{path}", source)
             expanded.add(name)
 
 
-def used_keys(source, accessors, known):
-    source = expand_aliases(source, accessors)
+def used_keys(source, enum, accessors, known):
+    source = expand_aliases(source, enum, accessors)
     used = {key for key in STRING_LITERAL.findall(source) if key in known}
-    for reference in REFERENCE.findall(source):
+    prefixes = tuple(STRING_PREFIX.findall(source))
+    used.update(key for key in known if prefixes and key.startswith(prefixes))
+    for reference in re.findall(rf"\b{enum}((?:\s*\.\s*`?\w+`?)+)", source):
         parts = re.findall(r"\w+", reference)
         names = (".".join(parts[:count]) for count in range(len(parts), 0, -1))
         accessor = next((name for name in names if name in accessors), None)
@@ -203,22 +212,12 @@ def read_entries(path):
     return {match[1]: match[0] for match in ENTRY.finditer(path.read_text(encoding="utf-8"))}
 
 
-def update(keys):
-    english = {
-        entry
-        for resources in (APP_RESOURCES, WATCH_RESOURCES)
-        for entry in read_entries(resources / "en.lproj" / TABLE).values()
-    }
-    for app_path in sorted(APP_RESOURCES.glob(f"*.lproj/{TABLE}")):
-        path = WATCH_RESOURCES / app_path.parent.name / TABLE
-        app, watch = read_entries(app_path), read_entries(path)
-        if app_path.parent.name != "en.lproj":
-            # The translations are what Lokalise has for the watch app. It sends the English text for what
-            # it has none of, and the app may have one.
-            app.update((key, entry) for key, entry in watch.items() if key not in app or entry not in english)
+def write(table, keys):
+    for source in sorted(APP_RESOURCES.glob(f"*.lproj/{table}.strings")):
+        entries = read_entries(source)
+        path = WATCH_RESOURCES / source.parent.name / source.name
         path.parent.mkdir(parents=True, exist_ok=True)
-        lines = [app[key] for key in sorted(keys) if key in app]
-        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        path.write_text("".join(f"{entries[key]}\n" for key in sorted(keys) if key in entries), encoding="utf-8")
 
 
 def main():
@@ -229,26 +228,27 @@ def main():
 
     project = Project(PROJECT.read_text(encoding="utf-8"))
     files = set().union(*(project.swift_files(target) for target in TARGETS))
-    accessors = accessor_keys(ACCESSORS.read_text(encoding="utf-8"))
-    known = read_entries(APP_RESOURCES / "en.lproj" / TABLE).keys()
-    keys = set()
-    for file in files:
-        used = used_keys((ROOT / file).read_text(encoding="utf-8"), accessors, known) & known
-        hidden = NOT_SHOWN.get(file.as_posix())
-        keys.update(key for key in used if hidden is None or not re.search(hidden, key))
+    sources = {file: (ROOT / file).read_text(encoding="utf-8") for file in files}
+    failed = False
+    for table, (enum, file_name) in TABLES.items():
+        accessors = accessor_keys((SWIFTGEN / file_name).read_text(encoding="utf-8"), enum, table)
+        known = read_entries(APP_RESOURCES / "en.lproj" / f"{table}.strings").keys()
+        keys = set()
+        for file, source in sources.items():
+            used = used_keys(source, enum, accessors, known) & known
+            hidden = NOT_SHOWN.get(file.as_posix())
+            keys.update(key for key in used if hidden is None or not re.search(hidden, key))
 
-    if not arguments:
-        update(keys)
-        print(f"The watch app uses {len(keys)} strings")
-        return 0
-
-    missing = sorted(keys - read_entries(WATCH_RESOURCES / "en.lproj" / TABLE).keys())
-    if missing:
-        print("The watch app uses strings its Localizable.strings doesn't have:", file=sys.stderr)
-        print("\n".join(f"  {key}" for key in missing), file=sys.stderr)
+        if not arguments:
+            write(table, keys)
+            print(f"The watch app uses {len(keys)} strings of {table}.strings")
+        elif missing := sorted(keys - read_entries(WATCH_RESOURCES / "en.lproj" / f"{table}.strings").keys()):
+            failed = True
+            print(f"The watch app uses strings its {table}.strings doesn't have:", file=sys.stderr)
+            print("\n".join(f"  {key}" for key in missing), file=sys.stderr)
+    if failed:
         print("Run `python3 Tools/watch_strings.py` to add them.", file=sys.stderr)
-        return 1
-    return 0
+    return int(failed)
 
 
 if __name__ == "__main__":

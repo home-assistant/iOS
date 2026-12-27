@@ -49,11 +49,11 @@
 "app_intents.entity.property.server" = "Сервер";
 "app_intents.error.failed_servers" = "Failed servers: %@";
 "app_intents.error.http_status" = "Home Assistant вернул HTTP %li";
-"app_intents.error.invalid_response" = "Unexpected response from Home Assistant";
+"app_intents.error.invalid_response" = "Непредвиденный ответ от Home Assistant";
 "app_intents.error.no_server" = "Нет предоставленных серверов";
 "app_intents.error.timed_out" = "Тайм-аут через %li секунд";
 "app_intents.error.token_unavailable" = "Не удалось получить токен доступа для этого сервера";
-"app_intents.find.camera.description" = "Finds your cameras by name or entity ID";
+"app_intents.find.camera.description" = "Находит ваши камеры по имени или ID объекта";
 "app_intents.find.cover.description" = "Находит ваши ограждающие устройства, такие как жалюзи, шторы и гаражные ворота, а также их группы по названию, пространству, устройству, этажу или серверу.";
 "app_intents.find.dimmable_light.description" = "Находит источники света, яркость которых можно настроить, по названию, пространству, устройству, этажу или серверу.";
 "app_intents.find.lock.description" = "Находит ваши замки по названию, пространству, устройству, этажу или серверу";
@@ -415,7 +415,7 @@
 "watch.debug.complication_refresh.finished.failed_line" = "%1$@ failed in %2$@: %3$@";
 "watch.debug.complication_refresh.finished.kept_previous_line" = "%1$@ failed in %2$@ (%3$@) — still showing %4$@";
 "watch.debug.complication_refresh.finished.summary" = "%1$li succeeded, %2$li failed in %3$@";
-"watch.debug.complication_refresh.finished.title" = "Complications reload finished";
+"watch.debug.complication_refresh.finished.title" = "Перезагрузка расширений завершена";
 "watch.debug.complication_refresh.finished.unknown_reason" = "unknown reason";
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ updated to %2$@ in %3$@";
 "watch.debug.complication_refresh.started.body" = "Reloading %1$li complication(s): %2$@";
@@ -523,7 +523,7 @@
 "watch.settings.delete_local_data.confirm.delete" = "Удалить";
 "watch.settings.delete_local_data.confirm.message" = "Это приведет к удалению автономной базы данных и кэшированных файлов, хранящихся на этих часах. Ваш iPhone и серверы не пострадают. Для повторной синхронизации обновите страницу с главного экрана.";
 "watch.settings.delete_local_data.confirm.title" = "Удалить локальные данные?";
-"watch.settings.delete_local_data.error" = "Couldn't delete local data";
+"watch.settings.delete_local_data.error" = "Не удалось удалить локальные данные";
 "watch.settings.delete_local_data.footer" = "Удаляет автономную базу данных и кэшированные данные, хранящиеся только на этих часах.";
 "watch.settings.delete_local_data.success" = "Локальные данные удалены";
 "watch.settings.delete_local_data.title" = "Удалить локальные данные";

@@ -25,22 +25,22 @@ python3 Tools/detect_unused_strings.py
 
 ### watch_strings.py
 
-Keeps the watch app's own `Localizable.strings`, in `Sources/WatchApp/Resources`, in step with the
-strings its code uses. The app's file is too large for the App Store's 75 MB limit on watch apps.
-`fastlane lint` and the CI lint job run it with `--check`, and `fastlane update_strings` runs it after
-a download.
+Cuts the watch app's own `Localizable.strings` and `Frontend.strings`, in `Sources/WatchApp/Resources`,
+out of the app's: only the strings its code uses, in every language. The app's files are too large for
+the App Store's 75 MB limit on watch apps. `fastlane lint` and the CI lint job run it with `--check`, and
+`fastlane update_strings` runs it after a download.
 
 **Usage:**
 ```bash
-python3 Tools/watch_strings.py          # Add the missing strings, and remove the unused ones
+python3 Tools/watch_strings.py          # Write the files again
 python3 Tools/watch_strings.py --check  # Only fail when a string is missing
 ```
 
 **What it does:**
 1. Reads from the Xcode project which Swift files the watch targets compile
-2. Collects the `L10n` accessors and `Localizable` keys those files use
+2. Collects the `L10n` and `FrontendStrings` accessors and the keys those files use
    (`NOT_SHOWN` lists the shared code whose strings the watch never shows)
-3. Copies the strings the watch app doesn't have yet from the app's file, in every language
+3. Copies those strings from the app's files, in every language
 
 **Exit codes:**
 - `0`: The watch app has every string it uses

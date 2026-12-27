@@ -823,6 +823,7 @@
 		42479B7530013FE400F7FCD3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				/Localized/Frontend.strings,
 				Info.plist,
 				"Utilities/WKInterfaceDevice+Size.swift",
 			);
@@ -831,6 +832,7 @@
 		42479B7630013FE400F7FCD3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				/Localized/Frontend.strings,
 				"Utilities/WKInterfaceDevice+Size.swift",
 			);
 			target = B67CE82322200D420034C1D0 /* Shared-watchOS */;
@@ -1260,7 +1262,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				/Localized/Core.strings,
-				/Localized/Frontend.strings,
 			);
 			target = B67CE82322200D420034C1D0 /* Shared-watchOS */;
 		};

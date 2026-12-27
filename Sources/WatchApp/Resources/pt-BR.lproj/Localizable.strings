@@ -431,10 +431,10 @@
 "watch.home.areas.section.controls.title" = "Controles";
 "watch.home.areas.section.sensors.title" = "Sensores";
 "watch.home.areas.title" = "Áreas";
-"watch.home.dashboard.action_failed" = "The action could not be performed";
-"watch.home.dashboard.empty" = "Nothing here can be shown on your watch";
-"watch.home.dashboard.title" = "Home";
-"watch.home.dashboard.unavailable" = "This is not available on your watch";
+"watch.home.dashboard.action_failed" = "Não foi possível executar a ação";
+"watch.home.dashboard.empty" = "Nada aqui pode ser exibido no seu relógio";
+"watch.home.dashboard.title" = "Início";
+"watch.home.dashboard.unavailable" = "Isto não está disponível no seu relógio";
 "watch.home.device.empty" = "Não há entidades compatíveis deste dispositivo.";
 "watch.home.device.part_of" = "Parte de %@";
 "watch.home.run.confirmation.title" = "Tem certeza de que deseja executar \"%@\"?";
