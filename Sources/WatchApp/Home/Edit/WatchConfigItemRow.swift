@@ -3,7 +3,7 @@ import Shared
 import SwiftUI
 
 /// Row content used by the on-watch configuration screens (the add picker and the edit-mode list).
-/// It renders a `MagicItem` the same way the home rows do (circular icon + bold name) and can show an
+/// It renders a `MagicItem` the same way the home rows do (icon + name) and can show an
 /// optional context subtitle underneath (e.g. `Area • Device`) to mirror the iOS entity picker. It's
 /// pure content with no tap handling, so callers wrap it in a `Button` or `NavigationLink`.
 struct WatchConfigItemRow: View {
@@ -54,7 +54,7 @@ struct WatchConfigItemRow: View {
         ))
         .foregroundStyle(Color(uiColor: iconColor))
         .padding()
-        .watchRowIconContainer(color: iconColor)
+        .watchRowIconContainer(color: iconColor, showsCircle: false)
     }
 }
 
