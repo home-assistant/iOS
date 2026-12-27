@@ -38,6 +38,11 @@ struct NativeTabBarMoreView: View {
                         } action: { frame in
                             rowFrames[item.id] = frame
                         }
+                        .contextMenu {
+                            if viewModel.canOpenInNewWindow(item) {
+                                NativeTabBarNewWindowButton { viewModel.openInNewWindow(item) }
+                            }
+                        }
                         // App Labs: the page a row opens grows out of the row.
                         .modify { view in
                             if let transitionNamespace {

@@ -298,4 +298,48 @@ struct AppContainerCoordinatorRoutingTests {
             #expect(world.frontend.shownAlerts == [alert])
         }
     }
+
+    @Test func aNewWindowOpensThePageItWasAskedForWith() async {
+        await withWorld(serverCount: 2) { world in
+            let page = NewWindowPage(serverId: world.servers.all[0].identifier.rawValue, path: "/energy")
+
+            world.coordinator.openPage(of: page.activity)
+
+            let hasOpened = await waitUntil { !world.frontend.openedInlineURLs.isEmpty }
+            #expect(hasOpened)
+            #expect(world.frontend.openedInlineURLs.map(\.path) == ["/energy"])
+        }
+    }
+
+    @Test func aNewWindowOfAnotherServerSwitchesToItFirst() async {
+        await withWorld(serverCount: 2) { world in
+            let other = MockWebFrontend(server: world.servers.all[1], presentationWindow: world.window)
+            var switched: [Server] = []
+            world.coordinator.onOpenServer = { server in
+                switched.append(server)
+                world.coordinator.setFrontend(other)
+            }
+
+            world.coordinator.openPage(of: NewWindowPage(
+                serverId: other.server.identifier.rawValue,
+                path: "/energy"
+            ).activity)
+
+            let hasOpened = await waitUntil { !other.openedInlineURLs.isEmpty }
+            #expect(hasOpened)
+            #expect(switched.map(\.identifier) == [other.server.identifier])
+            #expect(other.openedInlineURLs.map(\.path) == ["/energy"])
+            #expect(world.frontend.openedInlineURLs.isEmpty)
+        }
+    }
+
+    @Test func aWindowWithoutAPageOrOfAnUnknownServerStaysAsItIs() async {
+        await withWorld { world in
+            world.coordinator.openPage(of: SceneActivity.webView.activity(with: [:]))
+            world.coordinator.openPage(of: NewWindowPage(serverId: "gone", path: "/energy").activity)
+
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            #expect(world.frontend.openedInlineURLs.isEmpty)
+        }
+    }
 }

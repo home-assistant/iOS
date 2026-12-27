@@ -103,6 +103,9 @@ final class NativeTabBarViewModel: ObservableObject {
     /// The coordinator of the window this tab bar lives in, so switching servers from it stays in that window.
     var appCoordinator: () -> Guarantee<AppCoordinator> = { Current.sceneManager.appCoordinator }
 
+    var supportsMultipleWindows: () -> Bool = { Current.sceneManager.supportsMultipleScenes }
+    var onOpenNewWindow: (NewWindowPage) -> Void = { Current.sceneManager.openNewWindow(showing: $0) }
+
     private let allServers: () -> [Server]
     private let extrasStore: NativeTabBarExtrasStore
     private var extras: NativeTabBarExtras
@@ -398,6 +401,16 @@ final class NativeTabBarViewModel: ObservableObject {
         case .assist:
             perform(item.tab, sourceFrame: sourceFrame)
         }
+    }
+
+    /// Search and Assist are actions of the window they are in, only the pages can have their own.
+    func canOpenInNewWindow(_ item: NativeTabBarItem) -> Bool {
+        item.sidebarItem?.navigationPath != nil && supportsMultipleWindows()
+    }
+
+    func openInNewWindow(_ item: NativeTabBarItem) {
+        guard let path = item.sidebarItem?.navigationPath else { return }
+        onOpenNewWindow(NewWindowPage(serverId: sidebar.server.identifier.rawValue, path: path))
     }
 
     /// A sidebar row: the More header's profile, notifications and Settings, or a page from the More list.

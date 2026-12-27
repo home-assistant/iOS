@@ -35,6 +35,11 @@ struct ContainerView: View {
         .onChange(of: state.screen) { screen in
             fadeOutLaunchSplashIfNeeded(for: screen)
         }
+        .onContinueUserActivity(SceneActivity.webView.activityIdentifier) { activity in
+            // The activity can arrive before the view appears.
+            bindCoordinator()
+            coordinator.openPage(of: activity)
+        }
         // `fullScreenCover` is deliberately left alone: it carries the forced onboarding-permissions
         // decision, which a deep link must not be able to skip.
         .dismissesOnAppNavigation { viewModel.presentedSheet = nil }

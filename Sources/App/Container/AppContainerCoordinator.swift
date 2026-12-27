@@ -138,6 +138,25 @@ final class AppContainerCoordinator: AppCoordinator {
         return promise
     }
 
+    /// Opens the page this window was asked for with, when its activity names one.
+    @MainActor
+    func openPage(of activity: NSUserActivity) {
+        guard let page = NewWindowPage(activity: activity),
+              let server = Current.servers.all.first(where: { $0.identifier.rawValue == page.serverId }) else {
+            return
+        }
+        // The page is what the user asked for, so switching home by location must not replace it.
+        LocationBasedServerSwitcher.shared.deepLinkWillOpen()
+        open(
+            from: .deeplink,
+            server: server,
+            urlString: page.path,
+            skipConfirm: true,
+            avoidUnnecessaryReload: true,
+            isComingFromAppIntent: false
+        )
+    }
+
     func activate(server: Server) {
         if let current = frontend, current.server.identifier == server.identifier {
             // Already showing this server, so `open(server:)` would be a no-op: send the frontend back to
