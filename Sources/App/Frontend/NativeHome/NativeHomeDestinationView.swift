@@ -71,6 +71,10 @@ struct NativeHomeDestinationView<BarItems: ToolbarContent>: View {
                 Group {
                     if let view = viewModel.view(atPath: route) {
                         DashboardViewScreen(view: view)
+                            .environment(
+                                \.dashboardEditEntry,
+                                isHomeRoot ? viewModel.editEntry(forViewPath: route) : nil
+                            )
                             .navigationTitle(view.title ?? viewModel.title(forViewPath: route) ?? "")
                             .refreshable {
                                 await viewModel.reload()

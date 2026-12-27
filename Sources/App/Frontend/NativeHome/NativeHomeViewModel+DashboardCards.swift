@@ -2,9 +2,21 @@ import HADashboardPanelsKit
 import HADashboardUIKit
 import Shared
 
-/// What a long press on a card of one of the user's dashboards leads to, for whoever may edit it.
+/// What a long press on a dashboard's card leads to, for whoever may edit the dashboard.
 extension NativeHomeViewModel {
-    /// The way to the dashboard's editor in a card's menu; `nil` for who may not edit it.
+    /// The way to the editor of a view of the home dashboard in a card's menu; `nil` where the view
+    /// has no editor, or for who may not use it.
+    func editEntry(forViewPath viewPath: String) -> DashboardEditEntry? {
+        guard let title = editTitle(forViewPath: viewPath) else {
+            return nil
+        }
+        return DashboardEditEntry(title: title) { [weak self] in
+            self?.edit(viewPath: viewPath)
+        }
+    }
+
+    /// The way to the editor of one of the user's dashboards in a card's menu; `nil` for who may not
+    /// edit it.
     ///
     /// - Parameters:
     ///   - viewId: the view that is shown.
