@@ -51,6 +51,33 @@ struct NativeHomePlatformComponentsTests {
         }
     }
 
+    /// The whole configuration screen, tall enough for the switch and its footer at the end.
+    private func assertConfigurationSnapshots(
+        of configuration: NativeHomeConfiguration,
+        testName: String = #function
+    ) {
+        assertLightDarkSnapshots(
+            of: NavigationView { NativeHomeConfigurationView(configuration: configuration) },
+            drawHierarchyInKeyWindow: true,
+            layout: .fixed(width: 390, height: 1300),
+            testName: testName
+        )
+    }
+
+    @Test func configurationWithTheSwitchOff() async throws {
+        try await withConfiguration { configuration in
+            assertConfigurationSnapshots(of: configuration)
+        }
+    }
+
+    @Test func configurationWithTheSwitchOn() async throws {
+        try await withConfiguration { configuration in
+            configuration.usesPlatformComponents = true
+
+            assertConfigurationSnapshots(of: configuration)
+        }
+    }
+
     @Test func theConfigurationHasASwitchForThem() async throws {
         try await withConfiguration { configuration in
             let driver = await SwiftUIScreenDriver.show(NativeHomeConfigurationView(configuration: configuration))
