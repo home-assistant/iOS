@@ -8,9 +8,7 @@ enum DashboardHomeSummaryText {
     static func text(for status: HomeSummaryStatus) -> String? {
         switch status {
         case let .lights(on):
-            return on > 0 ? FrontendStrings
-                .format(FrontendStrings.uiCardHumidifierOnEntity, ["name": on]) : FrontendStrings
-                .uiCardHomeSummaryAllLightsOff
+            return on > 0 ? L10n.NativeHome.Status.Lights.countOn(on) : FrontendStrings.uiCardHomeSummaryAllLightsOff
         case let .temperatureRange(lowest, highest):
             let low = lowest.formatted(.number.precision(.fractionLength(1)))
             let high = highest.formatted(.number.precision(.fractionLength(1)))

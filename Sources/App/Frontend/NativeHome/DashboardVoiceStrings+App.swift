@@ -69,7 +69,7 @@ extension DashboardVoiceStrings {
         strings.addAssistantTitle = FrontendStrings
             .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailAddAssistantTitle
         strings.create = FrontendStrings.uiPanelConfigHelpersDialogCreate
-        strings.update = FrontendStrings.uiPanelConfigDevicesUpdate
+        strings.update = FrontendStrings.uiCommonUpdate
         strings.tryVoice = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailTryTts
         strings.addStreamingWakeWord = FrontendStrings
             .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailAddStreamingWakeWord
@@ -86,7 +86,7 @@ extension DashboardVoiceStrings {
         strings.voice = FrontendStrings.uiPanelConfigCloudAccountOverviewFeatureVoice
         strings.wakeWordEngine = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailFormWakeWordEntity
         strings.wakeWord = FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesWakeWord
-        strings.none = FrontendStrings.uiPanelConfigMatterVisualizationStrengthNone
+        strings.none = FrontendStrings.uiCommonNone
         strings.stepConfigTitle = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailStepsConfigTitle
         strings.stepConfigDescription = FrontendStrings
             .uiPanelConfigVoiceAssistantsAssistantsPipelineDetailStepsConfigDescription
@@ -103,7 +103,7 @@ extension DashboardVoiceStrings {
         strings.stepWakeWordNote = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailStepsWakewordNote
         strings.noCloudMessage = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailNoCloudMessage
         strings.noCloudAction = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailNoCloudAction
-        strings.unknownError = FrontendStrings.uiPanelConfigDevicesUnknownError
+        strings.unknownError = FrontendStrings.uiCommonUnknownError
         strings.tryHeader = FrontendStrings.uiPanelConfigCloudAccountTtsDialogHeader
         strings.tryMessage = FrontendStrings.uiPanelConfigCloudAccountTtsDialogMessage
         strings.tryMessageExample = FrontendStrings.uiDialogsTtsTryMessageExample

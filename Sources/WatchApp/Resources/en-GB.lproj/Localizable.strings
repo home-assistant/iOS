@@ -237,6 +237,8 @@
 "magic_item.item_type.assist_prompt.title" = "Assist prompt";
 "magic_item.text_color.title" = "Text colour";
 "magic_item.use_custom_colors.title" = "Use custom colours";
+"native_home.devices" = "Devices";
+"native_home.status.lights.count_on" = "%li on";
 "network.error.no_active_url.description" = "“%@” has no URL this device can use right now.";
 "no_label" = "No";
 "notification_service.failed_to_load" = "Failed to load attachment";

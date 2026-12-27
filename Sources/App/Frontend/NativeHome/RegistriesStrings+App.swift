@@ -11,17 +11,17 @@ extension RegistriesStrings {
         strings.devices = .app
         strings.entries = .app
         strings.entities = .app
-        strings.cancel = FrontendStrings.uiPanelConfigCloudLoginCancel
-        strings.save = FrontendStrings.uiPanelConfigSceneEditorSave
+        strings.cancel = FrontendStrings.uiCommonCancel
+        strings.save = FrontendStrings.uiCommonSave
         strings.create = FrontendStrings.uiPanelConfigHelpersDialogCreate
-        strings.update = FrontendStrings.uiPanelConfigDevicesUpdate
-        strings.delete = FrontendStrings.uiPanelConfigAreasEditorDelete
+        strings.update = FrontendStrings.uiCommonUpdate
+        strings.delete = FrontendStrings.uiCommonDelete
         strings.add = FrontendStrings.uiPanelConfigAppsRegistriesAdd
         strings.remove = FrontendStrings.uiPanelConfigAppsRegistriesRemove
-        strings.edit = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerEdit
-        strings.close = FrontendStrings.uiPanelConfigIntegrationsConfigFlowClose
+        strings.edit = FrontendStrings.uiCommonEdit
+        strings.close = FrontendStrings.uiCommonClose
         strings.ok = FrontendStrings.uiCommonOk
-        strings.unknownError = FrontendStrings.uiPanelConfigAreasEditorUnknownError
+        strings.unknownError = FrontendStrings.uiCommonUnknownError
         strings.editItem = { FrontendStrings.format(FrontendStrings.uiCommonEditItem, ["name": $0]) }
         strings.loadFailed = Words.loadFailed
         strings.required = FrontendStrings.uiPanelConfigZoneDetailRequiredErrorMsg
@@ -67,7 +67,7 @@ extension RegistriesStrings {
         strings.pictureTooLarge = { FrontendStrings.format(FrontendStrings.uiCommonUploadImageTooLarge, ["name": $0]) }
         strings.pictureUnsupported = FrontendStrings.uiComponentsPictureUploadUnsupportedFormat
         strings.pictureUseOriginal = FrontendStrings.uiDialogsImageCropperUseOriginal
-        strings.areasTitle = FrontendStrings.uiPanelConfigFloorsEditorAreasSection
+        strings.areasTitle = FrontendStrings.uiComponentsTargetPickerTypeAreas
         strings.addToHome = FrontendStrings.uiPanelConfigAreasPickerAddDialogTitle
         strings.floor = FrontendStrings.uiPanelConfigAreasEditorFloor
         strings.floorDescription = FrontendStrings.uiPanelConfigAreasPickerAddDialogFloorDescription
@@ -149,10 +149,10 @@ extension RegistriesStrings {
         strings.categoryDeleteText = FrontendStrings.uiPanelConfigCategoryEditorConfirmDeleteText
         strings.categoryScope = { value in
             switch value {
-            case .automation: FrontendStrings.uiPanelConfigToolsTabsYamlSectionReloadingAutomation
-            case .scene: FrontendStrings.uiPanelConfigToolsTabsYamlSectionReloadingScene
-            case .script: FrontendStrings.uiPanelConfigToolsTabsYamlSectionReloadingScript
-            case .helpers: FrontendStrings.uiPanelConfigAutomationEditorHelpers
+            case .automation: FrontendStrings.uiPanelConfigDevicesAutomationAutomationsHeading
+            case .scene: FrontendStrings.uiPanelConfigDevicesSceneScenesHeading
+            case .script: FrontendStrings.uiPanelConfigDevicesScriptScriptsHeading
+            case .helpers: L10n.NativeHome.Registries.CategoryScope.helpers
             }
         }
         strings.tagsTitle = FrontendStrings.uiPanelConfigDashboardTagsMain
@@ -179,7 +179,7 @@ extension RegistriesStrings {
         strings.personNameRequired = FrontendStrings.uiPanelConfigAreasEditorNameRequired
         strings.personPicture = FrontendStrings.uiPanelLovelaceEditorCardPictureName
         strings.personLinkedUser = FrontendStrings.uiPanelConfigPersonDetailLinkedUser
-        strings.personNoUser = FrontendStrings.uiPanelConfigBackupDataAppsNone
+        strings.personNoUser = FrontendStrings.uiCommonNone
         strings.personDeviceTrackersIntro = FrontendStrings.uiPanelConfigPersonDetailDeviceTrackerIntro
         strings.personNoDeviceTrackers = FrontendStrings.uiPanelConfigPersonDetailNoDeviceTrackerAvailableIntro
         strings.personTrackDevice = FrontendStrings.uiPanelConfigPersonDetailDeviceTrackerPicked
@@ -196,7 +196,7 @@ extension RegistriesStrings {
             FrontendStrings.uiPanelConfigPersonDetailConfirmDeleteUserText,
             ["name": $0]
         ) }
-        strings.zonesTitle = FrontendStrings.uiPanelLovelaceCardsMapOverviewZones
+        strings.zonesTitle = FrontendStrings.uiPanelConfigZoneCaption
         strings.zonesNone = FrontendStrings.uiPanelConfigZoneNoZonesCreatedYet
         strings.zonesYAMLNote = FrontendStrings.uiPanelConfigZoneConfiguredInYaml
         strings.zoneCreate = FrontendStrings.uiPanelConfigZoneCreateZone
@@ -214,7 +214,7 @@ extension RegistriesStrings {
         strings.zoneCannotEdit = FrontendStrings.uiPanelConfigZoneCanNotEdit
         strings.zoneHomeLocation = FrontendStrings.uiPanelConfigZoneCoreLocationDialog
         strings.metres = Words.metres
-        strings.usersTitle = FrontendStrings.uiPanelConfigMatterLockUsersTitle
+        strings.usersTitle = FrontendStrings.uiPanelConfigUsersCaption
         strings.userAdd = FrontendStrings.uiPanelConfigUsersPickerAddUser
         strings.userView = FrontendStrings.uiPanelConfigUsersEditorCaption
         strings.userDisplayName = FrontendStrings.uiPanelConfigEnergyDeviceConsumptionDialogDisplayName

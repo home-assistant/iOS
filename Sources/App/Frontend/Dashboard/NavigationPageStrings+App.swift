@@ -11,8 +11,8 @@ extension NavigationPageStrings {
             .scene: FrontendStrings.uiPanelConfigDevicesSceneScenesHeading,
             .script: FrontendStrings.uiPanelConfigDevicesScriptScriptsHeading,
             .tools: FrontendStrings.uiPanelConfigDashboardToolsMain,
-            .integrations: FrontendStrings.uiPanelConfigCloudAccountIntegrations,
-            .devices: FrontendStrings.uiPanelConfigLorawanDevices,
+            .integrations: L10n.NativeHome.Config.integrationsTitle,
+            .devices: L10n.NativeHome.Config.devicesTitle,
             .entities: FrontendStrings.uiPanelConfigDevicesEntitiesEntities,
         ]
         strings.groupTitles = [
@@ -28,19 +28,19 @@ extension NavigationPageStrings {
     /// The names of the built-in panels, by their address.
     static var appPanelTitles: [String: String] {
         [
-            "home": FrontendStrings.uiPanelConfigEnergyCustomiseGroupsOverview,
-            "light": FrontendStrings.uiPanelLovelaceEditorFeaturesTypesAreaControlsControlsOptionsLight,
-            "security": FrontendStrings.uiPanelLovelaceStrategyAreasGroupsSecurity,
-            "climate": FrontendStrings.uiPanelLovelaceStrategyAreasGroupsClimate,
-            "energy": FrontendStrings.uiPanelConfigEnergyGridDialogEnergy,
-            "maintenance": FrontendStrings.uiPanelLovelaceStrategyHomeSummaryListMaintenance,
-            "map": FrontendStrings.uiPanelLovelaceEditorCardMapName,
-            "logbook": FrontendStrings.uiPanelLovelaceEditorCardLogbookName,
-            "history": FrontendStrings.uiPanelConfigBackupDataHistory,
+            "home": FrontendStrings.panelHome,
+            "light": FrontendStrings.panelLight,
+            "security": FrontendStrings.panelSecurity,
+            "climate": FrontendStrings.panelClimate,
+            "energy": FrontendStrings.panelEnergy,
+            "maintenance": FrontendStrings.panelMaintenance,
+            "map": FrontendStrings.panelMap,
+            "logbook": FrontendStrings.panelLogbook,
+            "history": FrontendStrings.panelHistory,
             "todo": FrontendStrings.panelTodo,
-            "calendar": FrontendStrings.uiPanelConfigAutomationEditorTriggersTypeCalendarLabel,
-            "media-browser": FrontendStrings.uiPanelConfigBackupDataMedia,
-            "config": FrontendStrings.uiPanelConfigAutomationPickerShowSettings,
+            "calendar": FrontendStrings.panelCalendar,
+            "media-browser": FrontendStrings.panelMediaBrowser,
+            "config": FrontendStrings.panelConfig,
             "profile": FrontendStrings.panelProfile,
             "lovelace": FrontendStrings.panelStates,
         ]

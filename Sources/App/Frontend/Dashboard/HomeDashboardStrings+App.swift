@@ -10,7 +10,7 @@ extension HomeDashboardStrings {
         var strings = HomeDashboardStrings()
         strings.areas = FrontendStrings.uiPanelLovelaceStrategyAreasAreas
         strings.otherAreas = FrontendStrings.uiPanelConfigAreasPickerOtherAreas
-        strings.devices = FrontendStrings.uiPanelConfigLorawanDevices
+        strings.devices = L10n.NativeHome.devices
         strings.favorites = FrontendStrings.uiPanelLovelaceStrategyHomeFavorites
         strings.summaries = FrontendStrings.uiPanelHomeEditorSummaries
         strings.scenes = FrontendStrings.uiPanelLovelaceStrategyHomeScenes
@@ -34,9 +34,9 @@ extension HomeDashboardStrings {
         strings.activity = FrontendStrings.uiPanelLovelaceStrategySecurityActivity
         strings.temperature = FrontendStrings.uiCardWeatherAttributesTemperature
         strings.humidity = FrontendStrings.uiCardWeatherAttributesHumidity
-        strings.climate = FrontendStrings.uiPanelLovelaceStrategyAreasGroupsClimate
-        strings.security = FrontendStrings.uiPanelLovelaceStrategyAreasGroupsSecurity
-        strings.maintenance = FrontendStrings.uiPanelLovelaceStrategyHomeSummaryListMaintenance
+        strings.climate = FrontendStrings.panelClimate
+        strings.security = FrontendStrings.panelSecurity
+        strings.maintenance = FrontendStrings.panelMaintenance
         strings.mediaPlayers = FrontendStrings.uiPanelLovelaceStrategyHomeSummaryListMediaPlayers
         strings.otherMediaPlayers = FrontendStrings.uiPanelLovelaceStrategyHomeMediaPlayersOtherMediaPlayers
         strings.weather = FrontendStrings.uiPanelLovelaceStrategyHomeSummaryListWeather

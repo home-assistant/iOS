@@ -14,7 +14,7 @@ enum NativeHomeSearchScope: String, CaseIterable, Hashable {
         case .all: FrontendStrings.uiPanelConfigIntegrationsConnectionAll
         case .pages: FrontendStrings.uiCommonSubpageTabs
         case .entities: FrontendStrings.uiPanelConfigDevicesEntitiesEntities
-        case .devices: FrontendStrings.uiPanelConfigLorawanDevices
+        case .devices: L10n.NativeHome.Search.Scope.devices
         case .areas: FrontendStrings.uiPanelLovelaceStrategyAreasAreas
         }
     }

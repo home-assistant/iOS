@@ -6,9 +6,9 @@ extension DashboardSearchKind {
     var sectionTitle: String {
         switch self {
         case .page: FrontendStrings.uiCommonSubpageTabs
-        case .setting: FrontendStrings.uiDialogsEntityRegistrySettings
+        case .setting: FrontendStrings.panelConfig
         case .entity: FrontendStrings.uiPanelConfigDevicesEntitiesEntities
-        case .device: FrontendStrings.uiPanelConfigLorawanDevices
+        case .device: L10n.NativeHome.Search.Section.devices
         case .area: FrontendStrings.uiPanelLovelaceStrategyAreasAreas
         }
     }

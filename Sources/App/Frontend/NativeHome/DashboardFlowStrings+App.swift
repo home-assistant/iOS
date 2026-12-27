@@ -23,7 +23,7 @@ extension DashboardFlowStrings {
         strings.optionsSaved = FrontendStrings.uiDialogsOptionsFlowSuccessDescription
         strings.repaired = FrontendStrings.uiDialogsRepairFlowSuccessDescription
         strings.aborted = FrontendStrings.uiPanelConfigIntegrationsConfigFlowAborted
-        strings.optionsTitle = FrontendStrings.uiPanelConfigMatterPanelOptionsTitle
+        strings.optionsTitle = FrontendStrings.uiDialogsHelperSettingsInputSelectOptions
         strings.repairTitle = FrontendStrings.uiDialogsRepairFlowFormHeader
         strings.inProgress = L10n.NativeHome.Flow.inProgress
         strings.requiredFieldsMissing = FrontendStrings.uiPanelConfigIntegrationsConfigFlowNotAllRequiredFields

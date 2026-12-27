@@ -34,7 +34,7 @@ struct NativeTabBarProfileMenuItems: View {
                     Label(L10n.NativeHome.Debug.configuration, systemSymbol: .sliderHorizontal3)
                 }
             } label: {
-                Label(FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDetailDebug, systemSymbol: .ladybug)
+                Label(L10n.NativeHome.Debug.title, systemSymbol: .ladybug)
             }
         }
         if viewModel.hasMultipleServers {

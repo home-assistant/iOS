@@ -237,6 +237,8 @@
 "magic_item.item_type.assist_prompt.title" = "Запрос Assist";
 "magic_item.text_color.title" = "Цвет текста";
 "magic_item.use_custom_colors.title" = "Использовать пользовательские цвета";
+"native_home.devices" = "Devices";
+"native_home.status.lights.count_on" = "%li on";
 "network.error.no_active_url.description" = "\"%@\" не имеет URL, который это устройство могло бы использовать прямо сейчас.";
 "no_label" = "Нет";
 "notification_service.failed_to_load" = "Не удалось загрузить вложение";

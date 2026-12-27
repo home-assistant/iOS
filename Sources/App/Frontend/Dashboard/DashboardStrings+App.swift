@@ -85,15 +85,15 @@ extension DashboardStrings {
             $0.deleteItem = FrontendStrings.uiPanelLovelaceCardsTodoListDeleteItem
             $0.deleteConfirmTitle = FrontendStrings.uiPanelLovelaceCardsTodoListDeleteConfirmTitle
             $0.deleteConfirmText = { L10n.NativeHome.Cards.TodoList.deleteConfirmText($0) }
-            $0.delete = FrontendStrings.uiPanelLovelaceEditorEditCardDelete
+            $0.delete = FrontendStrings.uiCommonDelete
         }
         strings.calendarCard = with(CalendarCardStrings()) {
-            $0.today = FrontendStrings.uiPanelLovelaceEditorCardStatisticPeriodsToday
+            $0.today = FrontendStrings.uiComponentsCalendarToday
             $0.allDay = L10n.NativeHome.Cards.Calendar.allDay
             $0.noEvents = L10n.NativeHome.Cards.Calendar.noEvents
             $0.addEvent = FrontendStrings.uiComponentsCalendarEventAdd
             $0.previous = FrontendStrings.uiPanelLovelaceComponentsEnergyPeriodSelectorPrevious
-            $0.next = FrontendStrings.uiPanelLovelaceComponentsEnergyPeriodSelectorNext
+            $0.next = FrontendStrings.uiCommonNext
             $0.month = FrontendStrings.uiPanelLovelaceEditorCardCalendarViewsDayGridMonth
             $0.day = FrontendStrings.uiPanelLovelaceEditorCardCalendarViewsDayGridDay
             $0.list = FrontendStrings.uiPanelLovelaceEditorCardCalendarViewsListWeek
@@ -112,7 +112,7 @@ extension DashboardStrings {
             $0.resume = FrontendStrings.uiComponentsTimerListResume
             $0.cancel = FrontendStrings.uiComponentsTimerListCancel
             $0.remove = FrontendStrings.uiComponentsTimerListRemove
-            $0.unavailable = FrontendStrings.uiPanelConfigMqttVisualizationUnavailable
+            $0.unavailable = FrontendStrings.stateDefaultUnavailable
             $0.start = FrontendStrings.uiComponentsTimerListStart
             $0.name = FrontendStrings.uiComponentsTimerListName
             $0.duration = FrontendStrings.uiComponentsHistoryChartsDuration
@@ -155,7 +155,7 @@ extension DashboardStrings {
         ) }
         strings.settingsVisibleDescription = FrontendStrings.uiDialogsEntityRegistryEditorHiddenExplanation
         strings.settingsUseDeviceAreaDescription = L10n.NativeHome.MoreInfo.Settings.useDeviceAreaDescription
-        strings.settingsVoiceAssistants = FrontendStrings.uiPanelConfigCloudAccountOnboardingChipVoice
+        strings.settingsVoiceAssistants = FrontendStrings.uiPanelConfigDashboardVoiceAssistantsMain
         strings.settingsVoiceAssistantsDescription = FrontendStrings.uiDialogsEntityRegistryEditorNoAliases
         strings.settingsAddLabel = FrontendStrings.uiPanelConfigAutomationPickerBulkActionsAddLabel
         strings.settingsRestoreName = FrontendStrings.uiDialogsEntityRegistryEditorRestoreName
@@ -193,7 +193,7 @@ extension DashboardStrings {
         strings.settingsName = FrontendStrings.uiDialogsEntityRegistryEditorName
         strings.settingsIcon = FrontendStrings.uiDialogsEntityRegistryEditorIcon
         strings.settingsEntityId = FrontendStrings.uiDialogsEntityRegistryEditorEntityId
-        strings.settingsArea = FrontendStrings.uiDialogsVacuumSegmentMappingAreaLabel
+        strings.settingsArea = FrontendStrings.uiComponentsRelatedItemsArea
         strings.settingsUseDeviceArea = FrontendStrings.uiDialogsEntityRegistryEditorUseDeviceArea
         strings.settingsEnabled = FrontendStrings.uiDialogsEntityRegistryEditorEnabledLabel
         strings.settingsVisible = FrontendStrings.uiDialogsEntityRegistryEditorVisibleLabel

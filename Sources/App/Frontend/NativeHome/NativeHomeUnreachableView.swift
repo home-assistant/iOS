@@ -19,7 +19,7 @@ struct NativeHomeUnreachableView: View {
                 .accessibilityHidden(true)
             Text(L10n.NativeHome.Error.title)
                 .font(DesignSystem.Font.title3)
-            Button(FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain, action: onRetry)
+            Button(FrontendStrings.uiCommonRetry, action: onRetry)
                 .buttonStyle(.primaryButton)
         }
         .multilineTextAlignment(.center)

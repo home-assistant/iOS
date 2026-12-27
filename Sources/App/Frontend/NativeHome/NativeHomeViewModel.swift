@@ -917,9 +917,9 @@ final class NativeHomeViewModel: ObservableObject {
     func title(forViewPath viewPath: String) -> String? {
         switch HomeSummary(rawValue: viewPath) {
         case .light: return FrontendStrings.uiPanelLovelaceStrategyLightLights
-        case .climate: return FrontendStrings.uiPanelLovelaceStrategyAreasGroupsClimate
-        case .security: return FrontendStrings.uiPanelLovelaceStrategyAreasGroupsSecurity
-        case .maintenance: return FrontendStrings.uiPanelLovelaceStrategyHomeSummaryListMaintenance
+        case .climate: return FrontendStrings.panelClimate
+        case .security: return FrontendStrings.panelSecurity
+        case .maintenance: return FrontendStrings.panelMaintenance
         default: return nil
         }
     }

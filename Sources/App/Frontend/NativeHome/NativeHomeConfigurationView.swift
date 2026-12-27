@@ -27,7 +27,7 @@ struct NativeHomeConfigurationView: View {
             }
             Section {
                 Picker(
-                    FrontendStrings.uiPanelConfigModbusStateNotConnected,
+                    L10n.NativeHome.Configuration.Disconnected.header,
                     selection: $configuration.disconnectedStyle
                 ) {
                     ForEach(NativeHomeDisconnectedStyle.allCases) { style in
@@ -37,7 +37,7 @@ struct NativeHomeConfigurationView: View {
                 .pickerStyle(.inline)
                 .labelsHidden()
             } header: {
-                Text(FrontendStrings.uiPanelConfigModbusStateNotConnected)
+                Text(L10n.NativeHome.Configuration.Disconnected.header)
             } footer: {
                 Text(L10n.NativeHome.Configuration.Disconnected.footer)
             }

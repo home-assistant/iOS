@@ -70,12 +70,11 @@ extension HomeEditingStrings {
         strings.newOverviewUnderstood = FrontendStrings.uiPanelHomeNewOverviewDialogOkUnderstood
         strings.summaryNames = [
             HomeShortcutSummaryKey.light.rawValue: FrontendStrings.uiPanelLovelaceStrategyLightLights,
-            HomeShortcutSummaryKey.climate.rawValue: FrontendStrings.uiPanelLovelaceStrategyAreasGroupsClimate,
-            HomeShortcutSummaryKey.security.rawValue: FrontendStrings.uiPanelLovelaceStrategyAreasGroupsSecurity,
+            HomeShortcutSummaryKey.climate.rawValue: FrontendStrings.panelClimate,
+            HomeShortcutSummaryKey.security.rawValue: FrontendStrings.panelSecurity,
             HomeShortcutSummaryKey.mediaPlayers.rawValue: FrontendStrings
                 .uiPanelLovelaceStrategyHomeSummaryListMediaPlayers,
-            HomeShortcutSummaryKey.maintenance.rawValue: FrontendStrings
-                .uiPanelLovelaceStrategyHomeSummaryListMaintenance,
+            HomeShortcutSummaryKey.maintenance.rawValue: FrontendStrings.panelMaintenance,
             HomeShortcutSummaryKey.weather.rawValue: FrontendStrings.uiPanelLovelaceStrategyHomeSummaryListWeather,
             HomeShortcutSummaryKey.energy.rawValue: FrontendStrings.uiPanelLovelaceStrategyHomeSummaryListEnergy,
         ]

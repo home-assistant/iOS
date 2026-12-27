@@ -237,6 +237,8 @@
 "magic_item.item_type.assist_prompt.title" = "Anmodning til Assist";
 "magic_item.text_color.title" = "Tekstfarve";
 "magic_item.use_custom_colors.title" = "Brug egne farver";
+"native_home.devices" = "Enheder";
+"native_home.status.lights.count_on" = "Tændt: %li";
 "network.error.no_active_url.description" = "Der er i øjeblikket ingen URL til “%@”, som denne enhed kan bruge.";
 "no_label" = "Nej";
 "notification_service.failed_to_load" = "Den vedhæftede fil kunne ikke indlæses";

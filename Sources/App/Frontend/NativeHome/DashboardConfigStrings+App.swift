@@ -10,7 +10,7 @@ extension DashboardConfigStrings {
         strings.loadFailed = Config.loadFailed
         strings.search = FrontendStrings.uiPanelLovelaceEditorCardGenericSearch
         strings.noResults = Config.noResults
-        strings.areasTitle = FrontendStrings.uiPanelConfigFloorsEditorAreasSection
+        strings.areasTitle = FrontendStrings.uiComponentsTargetPickerTypeAreas
         strings.areasOtherAreas = FrontendStrings.uiPanelConfigAreasPickerOtherAreas
         strings.areasNoAreas = FrontendStrings.uiPanelConfigAreasPickerNoAreas
         strings.areaNotFound = FrontendStrings.uiCardAreaAreaNotFound
@@ -18,7 +18,7 @@ extension DashboardConfigStrings {
         strings.areaNoEntities = FrontendStrings.uiPanelConfigAreasEditorNoLinkedEntities
         strings.areaAssigned = FrontendStrings.uiPanelConfigAreasAssignedToArea
         strings.areaTargeting = FrontendStrings.uiPanelConfigAreasTargetingArea
-        strings.devicesTitle = FrontendStrings.uiPanelConfigLorawanDevices
+        strings.devicesTitle = L10n.NativeHome.Config.devicesTitle
         strings.devicesNone = FrontendStrings.uiPanelConfigDevicesNoDevices
         strings.unnamedDevice = FrontendStrings.uiPanelLovelaceStrategyHomeUnnamedDevice
         strings.automationsHeading = FrontendStrings.uiPanelConfigDevicesAutomationAutomationsHeading
@@ -31,7 +31,7 @@ extension DashboardConfigStrings {
         strings.status = FrontendStrings.uiPanelConfigEntitiesPickerHeadersStatus
         strings.dontGroup = FrontendStrings.uiComponentsSubpageDataTableDontGroupBy
         strings.ungrouped = FrontendStrings.uiComponentsDataTableUngrouped
-        strings.columnArea = FrontendStrings.uiPanelConfigBluetoothArea
+        strings.columnArea = FrontendStrings.uiComponentsRelatedItemsArea
         strings.columnAvailability = FrontendStrings.uiPanelConfigEntitiesPickerHeadersAvailability
         strings.columnIntegration = FrontendStrings.uiPanelConfigDevicesDataTableIntegration
         strings.columnManufacturer = FrontendStrings.uiPanelConfigDevicesDataTableManufacturer
@@ -56,7 +56,7 @@ extension DashboardConfigStrings {
         strings.entitiesSensor = FrontendStrings.uiPanelConfigDevicesEntitiesSensor
         strings.entitiesNotify = FrontendStrings.uiPanelConfigDevicesEntitiesNotify
         strings.entitiesEvent = FrontendStrings.uiPanelConfigDevicesEntitiesEvent
-        strings.entitiesAssist = FrontendStrings.uiPanelConfigToolsTabsAssistTab
+        strings.entitiesAssist = FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist
         strings.entitiesConfig = FrontendStrings.uiPanelConfigDevicesEntitiesConfig
         strings.entitiesDiagnostic = FrontendStrings.uiPanelConfigDevicesEntitiesDiagnostic
         strings.entitiesNone = FrontendStrings.uiPanelConfigDevicesEntitiesNone
@@ -66,7 +66,7 @@ extension DashboardConfigStrings {
         strings.entitiesNoEntities = FrontendStrings.uiPanelConfigZhaGroupsNoEntities
         strings.statusAvailable = FrontendStrings.uiPanelConfigEntitiesPickerStatusAvailable
         strings.statusVisible = FrontendStrings.uiPanelConfigEntitiesPickerStatusVisible
-        strings.integrationsTitle = FrontendStrings.uiPanelConfigCloudAccountIntegrations
+        strings.integrationsTitle = L10n.NativeHome.Config.integrationsTitle
         strings.integrationsSearch = FrontendStrings.uiPanelConfigIntegrationsSearch
         strings.integrationsNone = FrontendStrings.uiPanelConfigIntegrationsNone
         strings.integrationsNoneFound = FrontendStrings.uiPanelConfigIntegrationsNoneFound
@@ -93,11 +93,11 @@ extension DashboardConfigStrings {
         strings.automationDisabled = FrontendStrings.uiPanelConfigAutomationEditorDisabled
         strings.automationUnavailable = FrontendStrings.uiPanelConfigAutomationEditorUnavailable
         strings.automationDescription = FrontendStrings.uiPanelConfigTagDetailDescription
-        strings.automationMode = FrontendStrings.uiPanelConfigAutomationEditorTriggersTypeTimeMode
+        strings.automationMode = L10n.NativeHome.Config.automationMode
         strings.category = FrontendStrings.uiPanelConfigIntegrationsBrowseByCategory
         strings.labelsTitle = FrontendStrings.uiPanelConfigLabelsCaption
         strings.sceneEntities = FrontendStrings.uiPanelConfigDevicesEntitiesEntities
-        strings.helpersTitle = FrontendStrings.uiPanelConfigAutomationEditorHelpers
+        strings.helpersTitle = L10n.NativeHome.Config.helpersTitle
         strings.helpersNone = FrontendStrings.uiPanelConfigHelpersPickerNoHelpers
         strings.labelsNone = FrontendStrings.uiPanelConfigLabelsNoLabels
         strings.categoriesTitle = FrontendStrings.uiPanelConfigIntegrationsSearchSectionCategory
@@ -112,7 +112,7 @@ extension DashboardConfigStrings {
         strings.zonesNone = FrontendStrings.uiPanelConfigZoneNoZonesCreatedYet
         strings.zonesConfiguredInYAML = FrontendStrings.uiPanelConfigZoneConfiguredInYaml
         strings.zonesHome = FrontendStrings.uiPanelConfigZoneCoreLocationDialog
-        strings.usersTitle = FrontendStrings.uiPanelConfigMatterLockUsersTitle
+        strings.usersTitle = FrontendStrings.uiPanelConfigUsersCaption
         strings.usersOwner = FrontendStrings.uiPanelConfigUsersEditorOwner
         strings.usersSystem = FrontendStrings.uiPanelConfigUsersIsSystem
         strings.usersLocal = FrontendStrings.uiPanelConfigUsersIsLocal
@@ -220,7 +220,7 @@ extension DashboardConfigStrings {
             case .admin: FrontendStrings.groupsSystemAdmin
             case .users: FrontendStrings.uiPanelConfigUsersCaption
             case .readOnly: FrontendStrings.groupsSystemReadOnly
-            case .unknown: FrontendStrings.uiPanelConfigMatterNodeTypeUnknown
+            case .unknown: FrontendStrings.stateDefaultUnknown
             }
         }
         strings.deviceDisabledBy = { isService, cause in

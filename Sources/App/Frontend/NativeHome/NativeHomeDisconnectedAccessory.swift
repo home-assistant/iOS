@@ -30,8 +30,7 @@ struct NativeHomeDisconnectedAccessory: View {
                 .frame(width: Self.symbolWidth)
             VStack(alignment: .leading, spacing: 0) {
                 Text(
-                    isRetrying ? L10n.NativeHome.Connection.Lost.retrying : FrontendStrings
-                        .uiPanelConfigCloudAccountNotConnected
+                    isRetrying ? L10n.NativeHome.Connection.Lost.retrying : L10n.NativeHome.Connection.Lost.title
                 )
                 .font(.subheadline.weight(.semibold))
                 .contentTransition(.interpolate)
@@ -44,7 +43,7 @@ struct NativeHomeDisconnectedAccessory: View {
             .lineLimit(1)
             Spacer(minLength: DesignSystem.Spaces.one)
             if placement != .inline, !isRetrying {
-                Button(FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain, action: retry)
+                Button(FrontendStrings.uiCommonRetry, action: retry)
                     .font(.subheadline.weight(.semibold))
                     .transition(.opacity.combined(with: .scale(scale: 0.8)))
             }

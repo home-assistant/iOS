@@ -15,9 +15,9 @@ extension DashboardsCommonStrings {
         strings.add = FrontendStrings.uiPanelConfigEnergySuggestionsAdd
         strings.edit = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerEdit
         strings.next = FrontendStrings.uiCommonNext
-        strings.back = FrontendStrings.uiPanelConfigZwaveJsCommonBack
+        strings.back = FrontendStrings.uiCommonBack
         strings.remove = FrontendStrings.uiCommonRemove
-        strings.unknownError = FrontendStrings.uiPanelConfigDevicesUnknownError
+        strings.unknownError = FrontendStrings.uiCommonUnknownError
         strings.failedToLoad = L10n.NativeHome.Dashboards.Common.failedToLoad
         return strings
     }

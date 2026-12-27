@@ -95,18 +95,18 @@ struct NativeHomeStatusAccessoryTests {
         defer { driver.close() }
 
         let labels = await driver.accessibilityLabels()
-        #expect(labels.contains(FrontendStrings.uiPanelConfigCloudAccountNotConnected))
+        #expect(labels.contains(L10n.NativeHome.Connection.Lost.title))
         #expect(labels.contains(L10n.NativeHome.Connection.Lost.reconnecting("Cabin")))
 
-        let tapped = await driver.tapButton(titled: FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain)
+        let tapped = await driver.tapButton(titled: FrontendStrings.uiCommonRetry)
         #expect(tapped)
         let reached = await driver.waitUntil { retried == 1 }
         #expect(reached)
         let retrying = await waitForLabels(of: driver) { $0.contains(L10n.NativeHome.Connection.Lost.retrying) }
         #expect(retrying)
         let back = await waitForLabels(of: driver) {
-            $0.contains(FrontendStrings.uiPanelConfigCloudAccountNotConnected) && $0
-                .contains(FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain)
+            $0.contains(L10n.NativeHome.Connection.Lost.title) && $0
+                .contains(FrontendStrings.uiCommonRetry)
         }
         #expect(back)
     }
@@ -121,12 +121,12 @@ struct NativeHomeStatusAccessoryTests {
         )
         defer { driver.close() }
 
-        let tapped = await driver.tapButton(titled: FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain)
+        let tapped = await driver.tapButton(titled: FrontendStrings.uiCommonRetry)
         #expect(tapped)
         let retrying = await waitForLabels(of: driver) { $0.contains(L10n.NativeHome.Connection.Lost.retrying) }
         #expect(retrying)
         let back = await waitForLabels(of: driver) {
-            $0.contains(FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain)
+            $0.contains(FrontendStrings.uiCommonRetry)
         }
         #expect(back)
     }
@@ -163,12 +163,12 @@ struct NativeHomeStatusAccessoryTests {
             await viewModel.start()
             try #require(viewModel.connectionStatus == .disconnected)
             let said = await waitForLabels(of: driver) {
-                $0.contains(FrontendStrings.uiPanelConfigCloudAccountNotConnected)
+                $0.contains(L10n.NativeHome.Connection.Lost.title)
             }
             #expect(said)
 
             stub.failing = []
-            let tapped = await driver.tapButton(titled: FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain)
+            let tapped = await driver.tapButton(titled: FrontendStrings.uiCommonRetry)
             #expect(tapped)
             let connected = await driver.waitUntil { viewModel.connectionStatus == .connected }
             #expect(connected)
@@ -182,7 +182,7 @@ struct NativeHomeStatusAccessoryTests {
             await viewModel.start()
             try #require(viewModel.connectionStatus == .disconnected)
             let labels = await driver.accessibilityLabels()
-            #expect(!labels.contains(FrontendStrings.uiPanelConfigCloudAccountNotConnected))
+            #expect(!labels.contains(L10n.NativeHome.Connection.Lost.title))
         }
     }
 
@@ -210,11 +210,11 @@ struct NativeHomeStatusAccessoryTests {
             await viewModel.reload()
             try #require(viewModel.connectionStatus == .disconnected)
             let lost = await waitForLabels(of: driver) {
-                $0.contains(FrontendStrings.uiPanelConfigCloudAccountNotConnected)
+                $0.contains(L10n.NativeHome.Connection.Lost.title)
             }
             #expect(lost)
             stub.failing = []
-            let retried = await driver.tapButton(titled: FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain)
+            let retried = await driver.tapButton(titled: FrontendStrings.uiCommonRetry)
             #expect(retried)
             let connected = await driver.waitUntil { viewModel.connectionStatus == .connected }
             #expect(connected)
@@ -229,7 +229,7 @@ struct NativeHomeStatusAccessoryTests {
             await viewModel.start()
             try #require(viewModel.connectionStatus == .disconnected)
             let said = await waitForLabels(of: driver) {
-                $0.contains(FrontendStrings.uiPanelConfigCloudAccountNotConnected)
+                $0.contains(L10n.NativeHome.Connection.Lost.title)
             }
             #expect(said)
         }

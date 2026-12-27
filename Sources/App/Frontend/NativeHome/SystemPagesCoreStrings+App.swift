@@ -195,9 +195,9 @@ extension SystemPagesCoreStrings {
         strings.entityIdFormatReset = FrontendStrings.uiPanelConfigEntityIdFormatCardReset
         strings.entityIdParts = [
             "floor": FrontendStrings.uiPanelConfigAreasEditorFloor,
-            "area": FrontendStrings.uiPanelConfigBluetoothArea,
+            "area": FrontendStrings.uiComponentsRelatedItemsArea,
             "parent_device": FrontendStrings.uiPanelConfigDevicesDataTableParentDevice,
-            "device": FrontendStrings.uiPanelConfigLorawanDevice,
+            "device": FrontendStrings.uiComponentsTargetPickerTypeDevice,
             "entity": FrontendStrings.uiPanelConfigToolsTabsStatisticsEntity,
         ]
         strings.entityIdExamples = [

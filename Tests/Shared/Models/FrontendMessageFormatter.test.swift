@@ -36,6 +36,19 @@ struct FrontendMessageFormatterTests {
         #expect(format(message, ["hasReason": true, "reason": "Rain"]) == "Stop because: Rain")
     }
 
+    @Test func theSpacesOfAValueStay() {
+        #expect(format("Copy of  {name} {b}", ["name": "Living  Room", "b": " x"]) == "Copy of Living  Room  x")
+    }
+
+    @Test func aMessageWithoutATranslationTakesTheEnglishForms() throws {
+        let english = FrontendStrings.uiCardHomeSummaryCountActiveAlerts
+        #expect(FrontendStrings.language(of: english, preferred: "sl") == "en")
+        #expect(FrontendStrings.language(of: Self.polishDevices, preferred: "pl") == "pl")
+        // Slovenian has the same form for 101 as for 1.
+        #expect(format(english, ["count": 101], language: "sl") == "101 active alert")
+        #expect(format(english, ["count": 101], language: "en") == "101 active alerts")
+    }
+
     @Test func anArgumentWithoutAValueStays() {
         #expect(format("Rebuild {device}", [:]) == "Rebuild {device}")
     }

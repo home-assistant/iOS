@@ -104,7 +104,7 @@ struct NativeHomePageRenderTests {
             try #require(failed)
             stub.failing = []
 
-            let retried = await driver.tapButton(titled: FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain)
+            let retried = await driver.tapButton(titled: FrontendStrings.uiCommonRetry)
             #expect(retried)
             let drawn = await driver.waitUntil { viewModel.rootView != nil }
             #expect(drawn)
@@ -117,14 +117,14 @@ struct NativeHomePageRenderTests {
                 let failed = await driver.waitUntil { viewModel.connectionStatus == .disconnected }
                 try #require(failed)
 
-                let opened = await driver.tapButton(titled: FrontendStrings.uiPanelConfigCloudAccountNotConnected)
+                let opened = await driver.tapButton(titled: L10n.NativeHome.Connection.Lost.title)
                 #expect(opened)
                 let shown = await driver.waitUntil { driver.presented != nil }
                 try #require(shown)
 
                 stub.failing = []
                 let retried = await driver.tapButton(
-                    titled: FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain,
+                    titled: FrontendStrings.uiCommonRetry,
                     in: driver.presented?.view
                 )
                 #expect(retried)
@@ -377,11 +377,11 @@ struct NativeHomePageRenderTests {
             viewModel.router.path = ["areas-kitchen"]
 
             viewModel.router.editedArea = NativeHomeEditedArea(id: "kitchen")
-            try await #require(isLabelled(FrontendStrings.uiPanelConfigAreasEditorDelete, in: driver))
-            await #expect(driver.tapButton(titled: FrontendStrings.uiPanelConfigAreasEditorDelete))
+            try await #require(isLabelled(FrontendStrings.uiCommonDelete, in: driver))
+            await #expect(driver.tapButton(titled: FrontendStrings.uiCommonDelete))
             let asked = await driver.waitUntil { driver.alert != nil }
             try #require(asked)
-            await driver.tapAlertButton(FrontendStrings.uiPanelConfigAreasEditorDelete)
+            await driver.tapAlertButton(FrontendStrings.uiCommonDelete)
 
             let deleted = await driver.waitUntil {
                 stub.connection.sentCommands.contains("config/area_registry/delete")

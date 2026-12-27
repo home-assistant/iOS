@@ -556,7 +556,7 @@ struct SettingsView: View {
             } header: {
                 // In a search the pages sit among the app's own, and say whose they are.
                 if index == 0, searchQuery != nil {
-                    Text(FrontendStrings.uiPanelConfigAnalyticsHeader)
+                    Text(L10n.NativeHome.Settings.HomeAssistant.header)
                 }
             }
             after(index)

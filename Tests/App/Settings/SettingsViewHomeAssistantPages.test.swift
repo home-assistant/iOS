@@ -111,7 +111,7 @@ struct SettingsViewHomeAssistantPagesTests {
         await driver.search(ConfigDashboardPage.areas.summary)
 
         let labels = await driver.accessibilityLabels()
-        #expect(labels.contains { $0.contains(FrontendStrings.uiPanelConfigAnalyticsHeader) })
+        #expect(labels.contains { $0.contains(L10n.NativeHome.Settings.HomeAssistant.header) })
         #expect(labels.contains { $0.contains(ConfigDashboardPage.areas.title) })
     }
 

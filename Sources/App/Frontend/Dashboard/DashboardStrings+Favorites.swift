@@ -13,7 +13,7 @@ extension DashboardStrings {
             default: FrontendStrings.uiDialogsMoreInfoControlCoverResetFavoritesText
             }
         }
-        favoritesReset = FrontendStrings.uiPanelConfigCloudAccountReset
+        favoritesReset = FrontendStrings.uiCommonReset
         favoritesCopy = L10n.copyLabel
         favoritesCopyEntities = FrontendStrings.uiDialogsMqttDeviceDebugInfoEntities
         favoritesCopyHelper = { domain in

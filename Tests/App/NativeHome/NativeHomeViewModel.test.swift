@@ -470,16 +470,13 @@ struct NativeHomeViewModelTests {
 
             #expect(viewModel.title(forViewPath: "light") == FrontendStrings.uiPanelLovelaceStrategyLightLights)
             #expect(
-                viewModel.title(forViewPath: "climate") == FrontendStrings
-                    .uiPanelLovelaceStrategyAreasGroupsClimate
+                viewModel.title(forViewPath: "climate") == FrontendStrings.panelClimate
             )
             #expect(
-                viewModel.title(forViewPath: "security") == FrontendStrings
-                    .uiPanelLovelaceStrategyAreasGroupsSecurity
+                viewModel.title(forViewPath: "security") == FrontendStrings.panelSecurity
             )
             #expect(
-                viewModel.title(forViewPath: "maintenance") == FrontendStrings
-                    .uiPanelLovelaceStrategyHomeSummaryListMaintenance
+                viewModel.title(forViewPath: "maintenance") == FrontendStrings.panelMaintenance
             )
             #expect(viewModel.title(forViewPath: "areas-kitchen") == nil)
 

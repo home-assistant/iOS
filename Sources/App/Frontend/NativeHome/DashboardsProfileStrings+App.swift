@@ -11,7 +11,7 @@ extension DashboardsProfileStrings {
         strings.defaultSuffix = FrontendStrings.uiSidebarDefault
         strings.resetToDefaults = FrontendStrings.uiPanelConfigAppsConfigurationResetDefaults
         strings.resetConfirmation = FrontendStrings.uiSidebarResetConfirmation
-        strings.hidden = FrontendStrings.uiPanelConfigDevicesEntitiesHidden
+        strings.hidden = FrontendStrings.uiPanelConfigEntitiesPickerStatusHidden
         strings.hide = { FrontendStrings.format(FrontendStrings.uiComponentsItemsDisplayEditorHide, ["label": $0]) }
         strings.show = { FrontendStrings.format(FrontendStrings.uiComponentsItemsDisplayEditorShow, ["label": $0]) }
         strings.mfaTitleAborted = FrontendStrings.uiPanelProfileMfaSetupTitleAborted

@@ -7,9 +7,9 @@ extension AutomationsEditorStrings {
     /// The editors' own words in the user's language, from the app's translations.
     static var app: AutomationsEditorStrings {
         var strings = AutomationsEditorStrings()
-        strings.save = FrontendStrings.uiPanelConfigSceneEditorSave
-        strings.cancel = FrontendStrings.uiPanelConfigCloudLoginCancel
-        strings.delete = FrontendStrings.uiPanelConfigAreasEditorDelete
+        strings.save = FrontendStrings.uiCommonSave
+        strings.cancel = FrontendStrings.uiCommonCancel
+        strings.delete = FrontendStrings.uiCommonDelete
         strings.duplicate = FrontendStrings.uiCommonDuplicate
         strings.rename = FrontendStrings.uiCommonRename
         strings.add = FrontendStrings.uiPanelConfigApplicationCredentialsEditorAdd
@@ -22,7 +22,7 @@ extension AutomationsEditorStrings {
         strings.createScene = FrontendStrings.uiPanelConfigScenePickerAddScene
         strings.moveUp = FrontendStrings.uiCommonMoveUp
         strings.moveDown = FrontendStrings.uiCommonMoveDown
-        strings.leave = FrontendStrings.uiPanelConfigAutomationEditorTriggersTypeZoneLeave
+        strings.leave = FrontendStrings.uiCommonLeave
         strings.stay = FrontendStrings.uiCommonStay
         strings.failed = Words.failed
         strings.newAutomation = FrontendStrings.uiPanelConfigAutomationEditorDefaultName

@@ -50,6 +50,17 @@ public class LocalizedManager {
             .replacingOccurrences(of: "%", with: "%%")
     }
 
+    /// The frontend's English messages with plurals, as their accessors return them.
+    static func englishFrontendPlurals() -> Set<String> {
+        let messages = bundle(forTable: "Frontend")
+            .url(forResource: "Frontend", withExtension: "strings", subdirectory: nil, localization: "en")
+            .flatMap { NSDictionary(contentsOf: $0) as? [String: String] } ?? [:]
+        return Set(
+            messages.values.filter { $0.contains("plural,") }
+                .map { $0.replacingOccurrences(of: "''", with: "'") }
+        )
+    }
+
     public func core(_ key: String) -> String? {
         let result = string(key, "Core")
         guard result != key else {

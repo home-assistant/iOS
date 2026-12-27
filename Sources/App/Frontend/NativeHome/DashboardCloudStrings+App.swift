@@ -14,7 +14,7 @@ extension DashboardCloudStrings {
         strings.disable = FrontendStrings.uiCommonDisable
         strings.ok = FrontendStrings.uiCommonOk
         strings.unknownError = FrontendStrings.uiCommonUnknownError
-        strings.unknownErrorShort = FrontendStrings.uiPanelConfigDevicesUnknownError
+        strings.unknownErrorShort = FrontendStrings.uiCommonUnknownError
         strings.copied = FrontendStrings.uiCommonCopiedClipboard
         strings.copyLink = FrontendStrings.uiPanelConfigCommonCopyLink
         strings.learnMore = FrontendStrings.uiPanelConfigCommonLearnMore

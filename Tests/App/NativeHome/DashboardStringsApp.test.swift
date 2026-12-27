@@ -132,11 +132,10 @@ struct DashboardStringsAppTests {
         let words = strings.navigation
         #expect(words.panelTitles == DashboardsManagementStrings.app.panelTitles)
         #expect(
-            words.panelTitles["light"] == FrontendStrings
-                .uiPanelLovelaceEditorFeaturesTypesAreaControlsControlsOptionsLight
+            words.panelTitles["light"] == FrontendStrings.panelLight
         )
         #expect(Set(words.routeTitles.keys) == Set(NavigationConfigRoute.allCases))
-        #expect(words.routeTitles[.devices] == FrontendStrings.uiPanelConfigLorawanDevices)
+        #expect(words.routeTitles[.devices] == L10n.NativeHome.Config.devicesTitle)
         #expect(words.groupTitles[.otherRoutes] == FrontendStrings.uiComponentsNavigationPickerOtherRoutes)
         #expect(words.groupTitles[.views] == FrontendStrings.uiComponentsNavigationPickerViews)
         #expect(words.assist == FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist)

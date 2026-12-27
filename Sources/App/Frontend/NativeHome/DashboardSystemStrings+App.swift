@@ -106,11 +106,11 @@ extension DashboardSystemStrings {
         strings.dashboardsInSidebar = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerHeadersSidebar
         strings.dashboardsPanelTitles = [
             "home": FrontendStrings.panelHome,
-            "light": FrontendStrings.uiPanelLovelaceEditorFeaturesTypesAreaControlsControlsOptionsLight,
-            "security": FrontendStrings.uiPanelProfileTabsSecurity,
-            "climate": FrontendStrings.uiPanelLovelaceStrategyAreasGroupsClimate,
-            "energy": FrontendStrings.uiPanelConfigEnergyGridDialogEnergy,
-            "maintenance": FrontendStrings.uiPanelLovelaceStrategyHomeSummaryListMaintenance,
+            "light": FrontendStrings.panelLight,
+            "security": FrontendStrings.panelSecurity,
+            "climate": FrontendStrings.panelClimate,
+            "energy": FrontendStrings.panelEnergy,
+            "maintenance": FrontendStrings.panelMaintenance,
         ]
         strings.dashboardsTitle = FrontendStrings.uiPanelConfigLovelaceDashboardsCaption
         strings.dashboardsUserCreated = FrontendStrings.uiPanelConfigLovelaceDashboardsPickerTypeUserCreated

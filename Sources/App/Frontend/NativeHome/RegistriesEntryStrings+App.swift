@@ -66,7 +66,7 @@ extension RegistriesEntryStrings {
             ["integration": $0]
         ) }
         strings.restartHomeAssistant = FrontendStrings.uiDialogsConfigEntrySystemOptionsRestartHomeAssistant
-        strings.systemOptionsUpdate = FrontendStrings.uiPanelConfigDevicesUpdate
+        strings.systemOptionsUpdate = FrontendStrings.uiCommonUpdate
         strings.credentialsCaption = FrontendStrings
             .uiPanelConfigIntegrationsConfigEntryApplicationCredentialsDeleteTitle
         strings.credentialsAdd = FrontendStrings.uiPanelConfigApplicationCredentialsPickerAddApplicationCredential

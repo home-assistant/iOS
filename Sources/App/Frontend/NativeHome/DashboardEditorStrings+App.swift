@@ -20,7 +20,7 @@ extension DashboardEditorStrings {
         strings.cut = FrontendStrings.uiPanelLovelaceEditorEditCardCut
         strings.duplicate = FrontendStrings.uiCommonDuplicate
         strings.ok = L10n.okLabel
-        strings.leave = FrontendStrings.uiPanelConfigAutomationEditorTriggersTypeZoneLeave
+        strings.leave = FrontendStrings.uiCommonLeave
         strings.stay = FrontendStrings.uiCommonStay
         strings.successfullyDeleted = FrontendStrings.uiCommonSuccessfullyDeleted
         strings.deletingFailed = FrontendStrings.uiCommonDeletingFailed

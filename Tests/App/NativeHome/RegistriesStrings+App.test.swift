@@ -25,8 +25,8 @@ struct RegistriesStringsAppTests {
         #expect(strings.personDeleteTitle("Anna").contains("Anna"))
         #expect(strings.personDeleteUserText("Anna").contains("Anna"))
         #expect(strings.userDeleteTitle("Anna").contains("Anna"))
-        #expect(strings.cancel == FrontendStrings.uiPanelConfigCloudLoginCancel)
-        #expect(strings.areasTitle == FrontendStrings.uiPanelConfigFloorsEditorAreasSection)
+        #expect(strings.cancel == FrontendStrings.uiCommonCancel)
+        #expect(strings.areasTitle == FrontendStrings.uiComponentsTargetPickerTypeAreas)
         #expect(
             strings.pictureTooLarge("picture.png") == FrontendStrings
                 .format(FrontendStrings.uiCommonUploadImageTooLarge, ["name": "picture.png"])
@@ -42,10 +42,10 @@ struct RegistriesStringsAppTests {
         #expect(strings.colorName(.unknown).isEmpty)
         #expect(Set(RegistriesThemeColor.palette.map(strings.colorName)).count == RegistriesThemeColor.palette.count)
         #expect(ConfigCategoryScope.allCases.map(strings.categoryScope) == [
-            FrontendStrings.uiPanelConfigToolsTabsYamlSectionReloadingAutomation,
-            FrontendStrings.uiPanelConfigToolsTabsYamlSectionReloadingScene,
-            FrontendStrings.uiPanelConfigToolsTabsYamlSectionReloadingScript,
-            FrontendStrings.uiPanelConfigAutomationEditorHelpers,
+            FrontendStrings.uiPanelConfigDevicesAutomationAutomationsHeading,
+            FrontendStrings.uiPanelConfigDevicesSceneScenesHeading,
+            FrontendStrings.uiPanelConfigDevicesScriptScriptsHeading,
+            L10n.NativeHome.Registries.CategoryScope.helpers,
         ])
         #expect(strings.userGroup(.admin) == FrontendStrings.groupsSystemAdmin)
         #expect(strings.userGroup(.users) == FrontendStrings.uiPanelConfigUsersCaption)

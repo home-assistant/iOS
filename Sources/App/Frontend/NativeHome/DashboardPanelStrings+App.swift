@@ -208,7 +208,7 @@ extension DashboardPanelStrings {
         strings.historyStartSearchTitle = FrontendStrings.uiPanelHistoryStartSearchTitle
         strings.historyTargetAdd = FrontendStrings.uiComponentsTargetPickerAddTarget
         strings.historyTargetAreas = FrontendStrings.uiComponentsTargetPickerTypeAreas
-        strings.historyTargetDevices = FrontendStrings.uiPanelConfigZhaGroupsMembers
+        strings.historyTargetDevices = L10n.NativeHome.History.Target.devices
         strings.historyTargetEntities = FrontendStrings.uiComponentsTargetPickerTypeEntities
         strings.historyTargetEntitiesCount = { count in
             FrontendStrings.format(FrontendStrings.uiPanelConfigMatterPanelEntityCount, ["count": count])
@@ -221,7 +221,7 @@ extension DashboardPanelStrings {
         strings.logbookNoTargets = FrontendStrings.uiPanelLogbookNoTargets
         strings.mapActivity = FrontendStrings.uiPanelLovelaceCardsMapOverviewActivity
         strings.mapActivityUnavailable = FrontendStrings.uiPanelLovelaceCardsMapOverviewActivityUnavailable
-        strings.mapBack = FrontendStrings.uiPanelEnergySetupBack
+        strings.mapBack = FrontendStrings.uiCommonBack
         strings.mapDevices = FrontendStrings.uiPanelLovelaceCardsMapOverviewDevices
         strings.mapDirections = FrontendStrings.uiPanelLovelaceCardsMapOverviewDirections
         strings.mapMe = FrontendStrings.uiPanelLovelaceCardsMapOverviewMe
@@ -237,7 +237,7 @@ extension DashboardPanelStrings {
             ["count": $0]
         ) }
         strings.mapResetFocus = FrontendStrings.uiPanelLovelaceCardsMapResetFocus
-        strings.mapSettings = FrontendStrings.uiPanelConfigBackupDataPickerSettings
+        strings.mapSettings = FrontendStrings.panelConfig
         strings.mapShowList = L10n.NativeHome.Map.showList
         strings.mapShowMore = FrontendStrings.uiPanelLovelaceCardsMapOverviewShowMore
         strings.mapZones = FrontendStrings.uiPanelLovelaceCardsMapOverviewZones
@@ -304,7 +304,7 @@ extension DashboardPanelStrings {
         strings.updatesSkipped = FrontendStrings.uiPanelConfigUpdatesSkipped
         strings.updatesSkippedTitle = L10n.NativeHome.Updates.skippedTitle
         strings.updatesTitle = FrontendStrings.uiPanelConfigUpdatesCaption
-        strings.updatesUpdate = FrontendStrings.uiPanelConfigDevicesUpdate
+        strings.updatesUpdate = FrontendStrings.uiCommonUpdate
         strings.updatesUpdateAll = FrontendStrings.uiPanelConfigUpdatesUpdateAll
         strings.system = .app
         strings.mediaBrowserChoosePlayer = FrontendStrings.uiComponentsMediaBrowserChoosePlayer
@@ -313,7 +313,7 @@ extension DashboardPanelStrings {
         strings.mediaBrowserNotShown = { L10n.NativeHome.MediaBrowser.notShown($0) }
         strings.mediaBrowserNothingPlaying = FrontendStrings.uiCardMediaPlayerNothingPlaying
         strings.mediaBrowserPlay = FrontendStrings.uiComponentsMediaBrowserPlay
-        strings.mediaBrowserRetry = FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain
+        strings.mediaBrowserRetry = FrontendStrings.uiCommonRetry
         strings.mediaBrowserThisDevice = FrontendStrings.uiComponentsMediaBrowserThisDevice
         strings.profileAccessTokensConfirmDeleteText = { FrontendStrings.format(
             FrontendStrings.uiPanelProfileLongLivedAccessTokensConfirmDeleteText,
@@ -353,28 +353,27 @@ extension DashboardPanelStrings {
         strings.profileChangePasswordSubmit = FrontendStrings.uiPanelProfileChangePasswordSubmit
         strings.profileChangePasswordSuccess = FrontendStrings.uiPanelProfileChangePasswordSuccess
         strings.profileCopied = FrontendStrings.uiCommonCopiedClipboard
-        strings.profileCopy = FrontendStrings.uiPanelConfigRepairsCopy
+        strings.profileCopy = FrontendStrings.uiCommonCopy
         strings.profileCustomizeSidebar = FrontendStrings.uiPanelProfileCustomizeSidebarHeader
         strings.profileDashboard = FrontendStrings.uiPanelProfileDashboardHeader
-        strings.profileDashboardClimate = FrontendStrings.uiPanelLovelaceStrategyAreasGroupsClimate
+        strings.profileDashboardClimate = FrontendStrings.panelClimate
         strings.profileDashboardDescription = FrontendStrings.uiPanelProfileDashboardDescription
-        strings.profileDashboardEnergy = FrontendStrings.uiPanelConfigEnergyGridDialogEnergy
+        strings.profileDashboardEnergy = FrontendStrings.panelEnergy
         strings.profileDashboardHome = FrontendStrings.uiPanelProfileDashboardHome
-        strings.profileDashboardLight = FrontendStrings
-            .uiPanelLovelaceEditorFeaturesTypesAreaControlsControlsOptionsLight
+        strings.profileDashboardLight = FrontendStrings.panelLight
         strings.profileDashboardLovelace = FrontendStrings.uiPanelProfileDashboardLovelace
-        strings.profileDashboardMaintenance = FrontendStrings.uiPanelLovelaceStrategyHomeSummaryListMaintenance
-        strings.profileDashboardSecurity = FrontendStrings.uiPanelProfileTabsSecurity
+        strings.profileDashboardMaintenance = FrontendStrings.panelMaintenance
+        strings.profileDashboardSecurity = FrontendStrings.panelSecurity
         strings.profileDashboardSystem = FrontendStrings.uiPanelProfileDashboardSystem
-        strings.profileDateFormat = FrontendStrings.uiPanelLovelaceEditorCardDateDateFormat
+        strings.profileDateFormat = L10n.NativeHome.Profile.dateFormat
         strings.profileDateFormatDescription = FrontendStrings.uiPanelProfileDateFormatDescription
         strings.profileDateFormatDMY = FrontendStrings.uiPanelProfileDateFormatFormatsDMY
         strings.profileDateFormatMDY = FrontendStrings.uiPanelProfileDateFormatFormatsMDY
         strings.profileDateFormatYMD = FrontendStrings.uiPanelProfileDateFormatFormatsYMD
-        strings.profileDelete = FrontendStrings.uiPanelConfigDevicesDelete
+        strings.profileDelete = FrontendStrings.uiCommonDelete
         strings.profileDeleteAll = FrontendStrings.uiCommonDeleteAll
         strings.profileDisable = FrontendStrings.uiPanelProfileMfaDisable
-        strings.profileEdit = FrontendStrings.uiPanelLovelaceEditorCommonEdit
+        strings.profileEdit = FrontendStrings.uiCommonEdit
         strings.profileEditName = FrontendStrings.uiPanelProfileEditProfileName
         strings.profileEditNameHelper = FrontendStrings.uiPanelProfileEditProfileNameHelper
         strings.profileEditNameHelperReadOnly = FrontendStrings.uiPanelProfileEditProfileNameHelperYaml
@@ -455,7 +454,7 @@ extension DashboardPanelStrings {
         ) }
         strings.profileSessionsNeverExpires = FrontendStrings.uiPanelProfileRefreshTokensNeverExpires
         strings.profileSessionsNotUsed = FrontendStrings.uiPanelProfileRefreshTokensNotUsed
-        strings.profileTheme = FrontendStrings.uiPanelMarketplaceCommonTypeTheme
+        strings.profileTheme = FrontendStrings.uiPanelLovelaceEditorCardGenericTheme
         strings.profileThemeAuto = FrontendStrings.uiPanelProfileThemesDarkModeAuto
         strings.profileThemeDark = FrontendStrings.uiPanelProfileThemesDarkModeDark
         strings.profileThemeLearnMore = FrontendStrings.uiPanelProfileThemesLinkPromo
@@ -490,7 +489,7 @@ extension DashboardPanelStrings {
         strings.profileThemeReset = FrontendStrings.uiPanelProfileThemesReset
         strings.profileThemeSaveFailed = FrontendStrings.uiNotificationToastThemeSaveFailed
         strings.profileThemeUseDefault = FrontendStrings.uiPanelProfileThemesUseDefault
-        strings.profileTimeFormat = FrontendStrings.uiPanelLovelaceEditorCardGenericTimeFormat
+        strings.profileTimeFormat = L10n.NativeHome.Profile.timeFormat
         strings.profileTimeFormat12 = L10n.NativeHome.Profile.timeFormat12
         strings.profileTimeFormat24 = L10n.NativeHome.Profile.timeFormat24
         strings.profileTimeFormatDescription = FrontendStrings.uiPanelProfileTimeFormatDescription

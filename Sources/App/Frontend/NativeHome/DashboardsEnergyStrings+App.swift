@@ -8,7 +8,7 @@ extension DashboardsEnergyStrings {
         strings.learnMore = FrontendStrings.uiPanelConfigCommonLearnMore
         strings.unsavedConfirmTitle = FrontendStrings.uiPanelConfigAutomationEditorUnsavedConfirmTitle
         strings.unsavedConfirmText = FrontendStrings.uiPanelConfigAutomationEditorUnsavedConfirmText
-        strings.leave = FrontendStrings.uiPanelConfigAutomationEditorTriggersTypeZoneLeave
+        strings.leave = FrontendStrings.uiCommonLeave
         strings.setupNext = FrontendStrings.uiPanelEnergySetupNext
         strings.setupBack = FrontendStrings.uiPanelEnergySetupBack
         strings.setupDone = FrontendStrings.uiPanelEnergySetupDone
@@ -438,7 +438,7 @@ extension DashboardsEnergyStrings {
             "fixed_costs.amount_per_period.year":
                 FrontendStrings.uiPanelConfigEnergyFixedCostsAmountPerPeriodYear,
             "fixed_costs.dialog.header": FrontendStrings.uiPanelConfigEnergyFixedCostsDialogHeader,
-            "fixed_costs.dialog.name": FrontendStrings.uiPanelConfigAutomationPickerHeadersName,
+            "fixed_costs.dialog.name": FrontendStrings.uiCommonName,
             "fixed_costs.dialog.amount_type": FrontendStrings.uiPanelConfigEnergyFixedCostsDialogAmountType,
             "fixed_costs.dialog.amount_number": FrontendStrings.uiPanelConfigEnergyFixedCostsDialogAmountNumber,
             "fixed_costs.dialog.amount_entity": FrontendStrings.uiPanelConfigEnergyFixedCostsDialogAmountEntity,
@@ -595,7 +595,7 @@ extension DashboardsEnergyStrings {
             ),
         ]
         strings.downloadDiagnostics = FrontendStrings.uiPanelConfigDevicesDownloadDiagnostics
-        strings.retry = FrontendStrings.uiPanelConfigVoiceAssistantsSatelliteWizardCheckRetry
+        strings.retry = FrontendStrings.uiCommonRetry
         strings
             .suggestionsTitle = {
                 $0 == 1 ? L10n.NativeHome.Dashboards.Energy.SuggestionsTitle.one($0) : L10n.NativeHome.Dashboards.Energy
