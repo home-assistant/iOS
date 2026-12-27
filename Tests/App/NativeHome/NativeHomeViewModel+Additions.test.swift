@@ -164,7 +164,6 @@ struct NativeHomeViewModelAdditionsTests {
         }
 
         let toast = try #require(ToastPresenter.shared.toast)
-        let words = L10n.NativeHome.Menu.Add.self
         #expect(
             toast
                 .title ==
