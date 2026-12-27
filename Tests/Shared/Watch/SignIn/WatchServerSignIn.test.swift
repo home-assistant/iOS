@@ -82,6 +82,13 @@ struct WatchServerSignInTests {
         #expect(revoked.tokens.isEmpty)
     }
 
+    @Test func theIPhoneIsToldOfEveryServer() {
+        let own = Server.fake(identifier: "own")
+        own.keepWatchSession(token)
+        let states = [own, Server.fake(identifier: "shared")].watchSignInStates
+        #expect(states == ["own": "own", "shared": "iphone"])
+    }
+
     @Test func onlyASessionOfTheWatchsOwnCanEnd() {
         let shared = Server.fake()
         shared.endWatchSession()

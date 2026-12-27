@@ -10,8 +10,12 @@ enum AppleWatchSignInLink {
     private static let statesTimeout: TimeInterval = 5
 
     /// Signs in the watch that showed the offer.
-    static func send(_ grant: WatchPairingGrant, to offer: WatchPairingOffer) async throws -> PairingReply {
-        try await WatchPairingSender(offer: offer).send(grant) { try await exchange($0) }
+    static func send(
+        _ grant: WatchPairingGrant,
+        to offer: WatchPairingOffer,
+        over communicator: WatchConnectivityManager = Communicator.shared
+    ) async throws -> PairingReply {
+        try await WatchPairingSender(offer: offer).send(grant) { try await exchange($0, over: communicator) }
     }
 
     /// - Throws: ``AppleWatchSignInError``.

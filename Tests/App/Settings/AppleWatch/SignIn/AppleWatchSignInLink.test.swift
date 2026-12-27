@@ -1,4 +1,5 @@
 import Foundation
+import HADevicePairing
 @testable import HomeAssistant
 @testable import Shared
 import Testing
@@ -21,6 +22,8 @@ struct AppleWatchSignInLinkTests {
         var remainingComplicationUserInfoTransfersProxy = 0
         var watchDirectoryURLProxy: URL?
         var answer: ([String: Any]) -> [String: Any] = { _ in [:] }
+        /// Answers in its own time, instead of `answer`.
+        var answerLater: (([String: Any], @escaping ([String: Any]) -> Void) -> Void)?
 
         func activateProxy() {}
         func sendMessageProxy(
@@ -28,6 +31,10 @@ struct AppleWatchSignInLinkTests {
             replyHandler: (([String: Any]) -> Void)?,
             errorHandler: ((Error) -> Void)?
         ) {
+            if let answerLater, let replyHandler {
+                answerLater(message, replyHandler)
+                return
+            }
             replyHandler?(answer(message))
             // A session that reports twice must not end the wait twice.
             errorHandler?(URLError(.timedOut))
@@ -70,6 +77,29 @@ struct AppleWatchSignInLinkTests {
             ).jsonRepresentation()
         }
         return try await AppleWatchSignInLink.exchange(Data("out".utf8), over: .init(session: session))
+    }
+
+    /// From the scanned code to the watch's own answer.
+    @Test func aGrantReachesTheWatchThatShowedTheCode() async throws {
+        let receiver = WatchPairingReceiver()
+        let grant = WatchPairingGrant(serverID: "home", serverName: "Home", authorizationCode: "code")
+        let session = Session()
+        session.answerLater = { message, reply in
+            Task {
+                let content = message["content"] as? [String: Any] ?? [:]
+                guard case let .sealed(data)? = WatchSignInPayload(content: content),
+                      let answer = try? await receiver.answer(data, with: { $0 == grant ? .signedIn : .refused }) else {
+                    reply([:])
+                    return
+                }
+                reply(HAWatchConnectivity.ImmediateMessage(
+                    identifier: InteractiveImmediateResponses.watchSignInResponse.rawValue,
+                    content: WatchSignInPayload.sealed(answer).content
+                ).jsonRepresentation())
+            }
+        }
+        let reply = try await AppleWatchSignInLink.send(grant, to: receiver.offer, over: .init(session: session))
+        #expect(reply == .signedIn)
     }
 
     @Test func bringsTheAnswerBack() async throws {
