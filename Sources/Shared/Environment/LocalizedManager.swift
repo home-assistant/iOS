@@ -34,7 +34,7 @@ public class LocalizedManager {
     }
 
     /// A string of the frontend for its generated accessor, which reads what it gets as a format: the
-    /// frontend writes a percent sign as it is.
+    /// frontend writes a percent sign as it is, and an apostrophe as two.
     ///
     /// The app can't correct the frontend's translations, and a few have an argument the English
     /// doesn't, which nothing would fill in. The English is used instead of those.
@@ -45,7 +45,9 @@ public class LocalizedManager {
            .isSubset(of: FrontendMessageFormatter.arguments(in: english)) {
             text = english
         }
-        return text.replacingOccurrences(of: "%", with: "%%")
+        return text
+            .replacingOccurrences(of: "''", with: "'")
+            .replacingOccurrences(of: "%", with: "%%")
     }
 
     public func core(_ key: String) -> String? {

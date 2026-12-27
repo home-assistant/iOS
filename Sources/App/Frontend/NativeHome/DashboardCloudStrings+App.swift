@@ -7,302 +7,325 @@ extension DashboardCloudStrings {
     /// Home Assistant Cloud's pages' words in the user's language, from the app's translations.
     static var app: DashboardCloudStrings {
         var strings = DashboardCloudStrings()
-        strings.title = Words.title
-        strings.cancel = Words.cancel
-        strings.yes = Words.yes
-        strings.no = Words.no
-        strings.disable = Words.disable
-        strings.ok = Words.ok
-        strings.unknownError = Words.unknownError
-        strings.unknownErrorShort = Words.unknownErrorShort
-        strings.copied = Words.copied
-        strings.copyLink = Words.copyLink
-        strings.learnMore = Words.learnMore
-        strings.saved = Words.saved
-        strings.errorTitle = Words.errorTitle
-        strings.heroTitle = Words.heroTitle
-        strings.heroLead = Words.heroLead
+        strings.title = FrontendStrings.uiPanelConfigCloudAccountOnboardingHaCloudTitle
+        strings.cancel = FrontendStrings.uiCommonCancel
+        strings.yes = FrontendStrings.uiCommonYes
+        strings.no = FrontendStrings.uiCommonNo
+        strings.disable = FrontendStrings.uiCommonDisable
+        strings.ok = FrontendStrings.uiCommonOk
+        strings.unknownError = FrontendStrings.uiCommonUnknownError
+        strings.unknownErrorShort = FrontendStrings.uiPanelConfigDevicesUnknownError
+        strings.copied = FrontendStrings.uiCommonCopiedClipboard
+        strings.copyLink = FrontendStrings.uiPanelConfigCommonCopyLink
+        strings.learnMore = FrontendStrings.uiPanelConfigCommonLearnMore
+        strings.saved = FrontendStrings.uiCommonSuccessfullySaved
+        strings.errorTitle = FrontendStrings.uiPanelConfigCloudAccountOverviewError
+        strings.heroTitle = FrontendStrings.uiPanelConfigCloudLoginHeroTitle
+        strings.heroLead = FrontendStrings.uiPanelConfigCloudLoginHeroLead
         strings.featureTitle = { feature in
             switch feature {
-            case .support: Words.FeatureTitle.support
-            case .remote: Words.FeatureTitle.remote
-            case .backup: Words.FeatureTitle.backup
-            case .voiceControl: Words.FeatureTitle.voiceControl
-            case .voiceQuality: Words.FeatureTitle.voiceQuality
-            case .companion: Words.FeatureTitle.companion
+            case .support: FrontendStrings.uiPanelConfigCloudLoginFeatureSupportTitle
+            case .remote: FrontendStrings.uiPanelConfigCloudLoginFeatureRemoteTitle
+            case .backup: FrontendStrings.uiPanelConfigCloudLoginFeatureBackupTitle
+            case .voiceControl: FrontendStrings.uiPanelConfigCloudLoginFeatureVoiceControlTitle
+            case .voiceQuality: FrontendStrings.uiPanelConfigCloudLoginFeatureVoiceQualityTitle
+            case .companion: FrontendStrings.uiPanelConfigCloudLoginFeatureCompanionTitle
             }
         }
         strings.featureBody = { feature in
             switch feature {
-            case .support: Words.FeatureBody.support
-            case .remote: Words.FeatureBody.remote
-            case .backup: Words.FeatureBody.backup
-            case .voiceControl: Words.FeatureBody.voiceControl
-            case .voiceQuality: Words.FeatureBody.voiceQuality
-            case .companion: Words.FeatureBody.companion
+            case .support: FrontendStrings.uiPanelConfigCloudLoginFeatureSupportBody
+            case .remote: FrontendStrings.uiPanelConfigCloudLoginFeatureRemoteBody
+            case .backup: FrontendStrings.uiPanelConfigCloudLoginFeatureBackupBody
+            case .voiceControl: FrontendStrings.uiPanelConfigCloudLoginFeatureVoiceControlBody
+            case .voiceQuality: FrontendStrings.uiPanelConfigCloudLoginFeatureVoiceQualityBody
+            case .companion: FrontendStrings.uiPanelConfigCloudLoginFeatureCompanionBody
             }
         }
-        strings.trialNote = Words.trialNote
+        strings.trialNote = FrontendStrings.uiPanelConfigCloudLoginTrialNote
         strings.partnerNote = Words.partnerNote
-        strings.signIn = Words.signIn
-        strings.signInLead = Words.signInLead
-        strings.email = Words.email
-        strings.emailError = Words.emailError
-        strings.password = Words.password
-        strings.passwordError = Words.passwordError
-        strings.totpTitle = Words.totpTitle
-        strings.totpCode = Words.totpCode
-        strings.submit = Words.submit
-        strings.forgotPassword = Words.forgotPassword
-        strings.passwordChangeRequired = Words.passwordChangeRequired
+        strings.signIn = FrontendStrings.uiPanelConfigCloudLoginSignIn
+        strings.signInLead = FrontendStrings.uiPanelConfigCloudLoginSignInLead
+        strings.email = FrontendStrings.uiPanelConfigCloudAccountEmail
+        strings.emailError = FrontendStrings.uiPanelConfigCloudLoginEmailErrorMsg
+        strings.password = FrontendStrings.uiPanelConfigCloudLoginPassword
+        strings.passwordError = FrontendStrings.uiPanelConfigCloudLoginPasswordErrorMsg
+        strings.totpTitle = FrontendStrings.uiPanelConfigCloudLoginTotpCodePromptTitle
+        strings.totpCode = FrontendStrings.uiPanelConfigCloudLoginTotpCode
+        strings.submit = FrontendStrings.uiCommonSubmit
+        strings.forgotPassword = FrontendStrings.uiPanelConfigCloudLoginForgotPassword
+        strings.passwordChangeRequired = FrontendStrings.uiPanelConfigCloudLoginAlertPasswordChangeRequired
         strings.loginError = { code in
             switch code {
-            case .userNotConfirmed: Words.LoginError.userNotConfirmed
-            case .mfaRequired: Words.LoginError.mfaRequired
-            case .mfaExpiredOrNotStarted: Words.LoginError.mfaExpiredOrNotStarted
-            case .invalidTotpCode: Words.LoginError.invalidTotpCode
-            case .passwordChangeRequired: Words.LoginError.passwordChangeRequired
-            case .alreadyConnected, .userNotFound, .unknown: Words.LoginError.unknown
+            case .userNotConfirmed: FrontendStrings.uiPanelConfigCloudLoginAlertEmailConfirmNecessary
+            case .mfaRequired: FrontendStrings.uiPanelConfigCloudLoginAlertMfaCodeRequired
+            case .mfaExpiredOrNotStarted: FrontendStrings.uiPanelConfigCloudLoginAlertMfaExpiredOrNotStarted
+            case .invalidTotpCode: FrontendStrings.uiPanelConfigCloudLoginAlertTotpCodeInvalid
+            case .passwordChangeRequired: FrontendStrings.uiPanelConfigCloudLoginAlertPasswordChangeRequired
+            case .alreadyConnected, .userNotFound, .unknown: FrontendStrings.uiPanelConfigDevicesUnknownError
             }
         }
-        strings.alreadyConnectedHeading = Words.alreadyConnectedHeading
-        strings.alreadyConnectedDescription = Words.alreadyConnectedDescription
-        strings.alreadyConnectedOther = Words.alreadyConnectedOther
-        strings.alreadyConnectedName = Words.alreadyConnectedName
-        strings.alreadyConnectedVersion = Words.alreadyConnectedVersion
-        strings.alreadyConnectedIP = Words.alreadyConnectedIp
-        strings.alreadyConnectedAt = Words.alreadyConnectedAt
-        strings.alreadyConnectedShowIP = Words.alreadyConnectedShowIp
-        strings.alreadyConnectedHideIP = Words.alreadyConnectedHideIp
-        strings.alreadyConnectedBackupsTitle = Words.alreadyConnectedBackupsTitle
-        strings.alreadyConnectedBackupsText = Words.alreadyConnectedBackupsText
-        strings.alreadyConnectedLogInHere = Words.alreadyConnectedLogInHere
-        strings.forgotTitle = Words.forgotTitle
-        strings.forgotSubtitle = Words.forgotSubtitle
-        strings.forgotInstructions = Words.forgotInstructions
-        strings.forgotSend = Words.forgotSend
-        strings.forgotCheckEmail = Words.forgotCheckEmail
-        strings.registerHeadline = Words.registerHeadline
-        strings.registerCreateAccount = Words.registerCreateAccount
-        strings.registerInformation = Words.registerInformation
-        strings.registerEmail = Words.registerEmail
+        strings.alreadyConnectedHeading = FrontendStrings.uiPanelConfigCloudDialogAlreadyConnectedHeading
+        strings.alreadyConnectedDescription = FrontendStrings.uiPanelConfigCloudDialogAlreadyConnectedDescription
+        strings.alreadyConnectedOther = FrontendStrings.uiPanelConfigCloudDialogAlreadyConnectedOtherHomeAssistant
+        strings.alreadyConnectedName = FrontendStrings.uiPanelConfigCloudDialogAlreadyConnectedInstanceName
+        strings.alreadyConnectedVersion = FrontendStrings.uiPanelConfigCloudDialogAlreadyConnectedInstanceVersion
+        strings.alreadyConnectedIP = FrontendStrings.uiPanelConfigCloudDialogAlreadyConnectedIpAddress
+        strings.alreadyConnectedAt = FrontendStrings.uiPanelConfigCloudDialogAlreadyConnectedConnectedAt
+        strings.alreadyConnectedShowIP = FrontendStrings.uiPanelConfigCloudDialogAlreadyConnectedObfuscatedIpShow
+        strings.alreadyConnectedHideIP = FrontendStrings.uiPanelConfigCloudDialogAlreadyConnectedObfuscatedIpHide
+        strings.alreadyConnectedBackupsTitle = FrontendStrings.uiPanelConfigCloudDialogAlreadyConnectedInfoBackupsTitle
+        strings.alreadyConnectedBackupsText = FrontendStrings
+            .uiPanelConfigCloudDialogAlreadyConnectedInfoBackupsDescription
+        strings.alreadyConnectedLogInHere = FrontendStrings.uiPanelConfigCloudDialogAlreadyConnectedLoginHere
+        strings.forgotTitle = FrontendStrings.uiPanelConfigCloudForgotPasswordTitle
+        strings.forgotSubtitle = FrontendStrings.uiPanelConfigCloudForgotPasswordSubtitle
+        strings.forgotInstructions = FrontendStrings.uiPanelConfigCloudForgotPasswordInstructions
+        strings.forgotSend = FrontendStrings.uiPanelConfigCloudForgotPasswordSendResetEmail
+        strings.forgotCheckEmail = FrontendStrings.uiPanelConfigCloudForgotPasswordCheckYourEmail
+        strings.registerHeadline = FrontendStrings.uiPanelConfigCloudRegisterHeadline
+        strings.registerCreateAccount = FrontendStrings.uiPanelConfigCloudRegisterCreateAccount
+        strings.registerInformation = FrontendStrings.uiPanelConfigCloudRegisterInformation
+        strings.registerEmail = FrontendStrings.uiPanelConfigCloudRegisterEmailAddress
         strings.registerTerms = Words.registerTerms
-        strings.registerStartTrial = Words.registerStartTrial
-        strings.registerSignInInstead = Words.registerSignInInstead
-        strings.registerCheckEmail = Words.registerCheckEmail
-        strings.registerConfirmBody = { Words.registerConfirmBody($0) }
-        strings.registerWaiting = Words.registerWaiting
-        strings.registerChecking = Words.registerChecking
-        strings.registerAutoLoginFailed = Words.registerAutoLoginFailed
+        strings.registerStartTrial = FrontendStrings.uiPanelConfigCloudRegisterStartTrial
+        strings.registerSignInInstead = FrontendStrings.uiPanelConfigCloudRegisterSignInInstead
+        strings.registerCheckEmail = FrontendStrings.uiPanelConfigCloudRegisterCheckYourEmail
+        strings.registerConfirmBody = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCloudRegisterConfirmEmailBody,
+            ["email": $0]
+        ) }
+        strings.registerWaiting = FrontendStrings.uiPanelConfigCloudRegisterWaitingForConfirmation
+        strings.registerChecking = FrontendStrings.uiPanelConfigCloudRegisterCheckingConfirmation
+        strings.registerAutoLoginFailed = FrontendStrings.uiPanelConfigCloudRegisterAutoLoginFailed
         strings.registerNothingArrived = Words.registerNothingArrived
-        strings.registerResend = Words.registerResend
-        strings.registerClickedConfirm = Words.registerClickedConfirm
-        strings.registerVerificationSent = Words.registerVerificationSent
-        strings.thankYouTitle = Words.thankYouTitle
-        strings.thankYouNote = Words.thankYouNote
-        strings.fundingNote = Words.fundingNote
-        strings.gettingRenewalDate = Words.gettingRenewalDate
-        strings.showEmail = Words.showEmail
-        strings.hideEmail = Words.hideEmail
-        strings.subscription = Words.subscription
+        strings.registerResend = FrontendStrings.uiPanelConfigCloudRegisterResendLink
+        strings.registerClickedConfirm = FrontendStrings.uiPanelConfigCloudRegisterClickedConfirm
+        strings.registerVerificationSent = FrontendStrings.uiPanelConfigCloudRegisterVerificationEmailSent
+        strings.thankYouTitle = FrontendStrings.uiPanelConfigCloudAccountThankYouTitle
+        strings.thankYouNote = FrontendStrings.uiPanelConfigCloudAccountThankYouNote
+        strings.fundingNote = FrontendStrings.uiPanelConfigCloudAccountFundingNote
+        strings.gettingRenewalDate = FrontendStrings.uiPanelConfigCloudAccountGettingRenewalDate
+        strings.showEmail = FrontendStrings.uiPanelConfigCloudAccountShowEmail
+        strings.hideEmail = FrontendStrings.uiPanelConfigCloudAccountHideEmail
+        strings.subscription = FrontendStrings.uiPanelConfigCloudAccountSubscription
         strings.subscriptionDetail = { state, date in
             switch state {
-            case .subscribed: Words.SubscriptionDetail.subscribed(date)
-            case .trial: Words.SubscriptionDetail.trial(date)
-            case .canceled: Words.SubscriptionDetail.canceled(date)
-            case .expired: Words.SubscriptionDetail.expired
-            case .unknown: Words.SubscriptionDetail.unknown
+            case .subscribed: FrontendStrings.format(FrontendStrings.uiPanelConfigCloudAccountRenews, ["date": date])
+            case .trial: FrontendStrings.format(FrontendStrings.uiPanelConfigCloudAccountTrialEnds, ["date": date])
+            case .canceled: FrontendStrings.format(FrontendStrings.uiPanelConfigCloudAccountAccessEnds, ["date": date])
+            case .expired: FrontendStrings.uiPanelConfigCloudAccountExpiredLabel
+            case .unknown: FrontendStrings.uiPanelConfigCloudAccountStatusUnknown
             }
         }
         strings.subscriptionAlertTitle = { state in
             switch state {
-            case .trial: Words.SubscriptionAlertTitle.trial
-            case .canceled: Words.SubscriptionAlertTitle.canceled
-            case .expired: Words.SubscriptionAlertTitle.expired
+            case .trial: FrontendStrings.uiPanelConfigCloudAccountOverviewTrialTitle
+            case .canceled: FrontendStrings.uiPanelConfigCloudAccountOverviewCanceledTitle
+            case .expired: FrontendStrings.uiPanelConfigCloudAccountOverviewExpiredTitle
             case .subscribed, .unknown: ""
             }
         }
         strings.subscriptionAlertText = { state, date in
             switch state {
-            case .trial: Words.SubscriptionAlertText.trial
-            case .canceled: Words.SubscriptionAlertText.canceled(date)
-            case .expired: Words.SubscriptionAlertText.expired
+            case .trial: FrontendStrings.uiPanelConfigCloudAccountOverviewTrialText
+            case .canceled: FrontendStrings.format(
+                    FrontendStrings.uiPanelConfigCloudAccountOverviewCanceledText,
+                    ["date": date]
+                )
+            case .expired: FrontendStrings.uiPanelConfigCloudAccountOverviewExpiredText
             case .subscribed, .unknown: ""
             }
         }
         strings.subscriptionAlertAction = { state in
             switch state {
-            case .trial: Words.SubscriptionAlertAction.trial
-            case .canceled: Words.SubscriptionAlertAction.canceled
-            case .expired: Words.SubscriptionAlertAction.expired
+            case .trial: FrontendStrings.uiPanelConfigCloudAccountOverviewAddPayment
+            case .canceled: FrontendStrings.uiPanelConfigCloudAccountOverviewResubscribe
+            case .expired: FrontendStrings.uiPanelConfigCloudAccountOverviewRenew
             case .subscribed, .unknown: ""
             }
         }
-        strings.featuresTitle = Words.featuresTitle
-        strings.featuresIntro = Words.featuresIntro
-        strings.featureRemote = Words.featureRemote
-        strings.featureBackups = Words.featureBackups
-        strings.featureVoice = Words.featureVoice
-        strings.featureVoiceSub = Words.featureVoiceSub
-        strings.featureCompanion = Words.featureCompanion
-        strings.featureCompanionSub = Words.featureCompanionSub
-        strings.featureAlexaGoogle = Words.featureAlexaGoogle
+        strings.featuresTitle = FrontendStrings.uiPanelConfigCloudAccountOverviewFeaturesTitle
+        strings.featuresIntro = FrontendStrings.uiPanelConfigCloudAccountOverviewFeaturesIntro
+        strings.featureRemote = FrontendStrings.uiPanelConfigCloudAccountOverviewFeatureRemote
+        strings.featureBackups = FrontendStrings.uiPanelConfigCloudAccountOverviewFeatureBackups
+        strings.featureVoice = FrontendStrings.uiPanelConfigCloudAccountOverviewFeatureVoice
+        strings.featureVoiceSub = FrontendStrings.uiPanelConfigCloudAccountOverviewFeatureVoiceSub
+        strings.featureCompanion = FrontendStrings.uiPanelConfigCloudAccountOverviewFeatureCompanion
+        strings.featureCompanionSub = FrontendStrings.uiPanelConfigCloudAccountOverviewFeatureCompanionSub
+        strings.featureAlexaGoogle = FrontendStrings.uiPanelConfigCloudAccountOverviewFeatureAlexaGoogle
         strings.assistantLinks = { links in
             switch links {
-            case .both: Words.AssistantLinks.both
-            case .alexa: Words.AssistantLinks.alexa
-            case .google: Words.AssistantLinks.google
-            case .none: Words.AssistantLinks.none
+            case .both: FrontendStrings.uiPanelConfigCloudAccountOverviewAlexaGoogleBoth
+            case .alexa: FrontendStrings.uiPanelConfigCloudAccountOverviewAlexaGoogleAlexa
+            case .google: FrontendStrings.uiPanelConfigCloudAccountOverviewAlexaGoogleGoogle
+            case .none: FrontendStrings.uiPanelConfigCloudAccountOverviewAlexaGoogleNone
             }
         }
-        strings.featureCameras = Words.featureCameras
-        strings.featureWebhooks = Words.featureWebhooks
-        strings.webhooksActive = { Words.webhooksActive($0) }
+        strings.featureCameras = FrontendStrings.uiPanelConfigCloudAccountOverviewFeatureCameras
+        strings.featureWebhooks = FrontendStrings.uiPanelConfigCloudAccountOverviewFeatureWebhooks
+        strings.webhooksActive = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCloudAccountOverviewWebhooksActive,
+            ["count": $0]
+        ) }
         strings.featureStatus = { status in
             switch status {
-            case .on: Words.FeatureStatus.on
-            case .off: Words.FeatureStatus.off
-            case .inactive: Words.FeatureStatus.inactive
-            case .preparing: Words.FeatureStatus.preparing
-            case .error: Words.FeatureStatus.error
+            case .on: FrontendStrings.uiPanelConfigCloudAccountOverviewOn
+            case .off: FrontendStrings.uiPanelConfigCloudAccountOverviewOff
+            case .inactive: FrontendStrings.uiPanelConfigCloudAccountOverviewInactive
+            case .preparing: FrontendStrings.uiPanelConfigCloudAccountOverviewPreparing
+            case .error: FrontendStrings.uiPanelConfigCloudAccountOverviewError
             }
         }
-        strings.nabuCasaAccount = Words.nabuCasaAccount
-        strings.manageAccount = Words.manageAccount
-        strings.signOut = Words.signOut
-        strings.signOutConfirm = Words.signOutConfirm
-        strings.resetData = Words.resetData
-        strings.resetDataConfirmTitle = Words.resetDataConfirmTitle
-        strings.resetDataConfirmText = Words.resetDataConfirmText
-        strings.reset = Words.reset
-        strings.resetDataFailed = Words.resetDataFailed
-        strings.remoteTitle = Words.remoteTitle
-        strings.remoteReconnecting = Words.remoteReconnecting
+        strings.nabuCasaAccount = FrontendStrings.uiPanelConfigCloudAccountNabuCasaAccount
+        strings.manageAccount = FrontendStrings.uiPanelConfigCloudAccountManageAccount
+        strings.signOut = FrontendStrings.uiPanelConfigCloudAccountSignOut
+        strings.signOutConfirm = FrontendStrings.uiPanelConfigCloudAccountSignOutConfirm
+        strings.resetData = FrontendStrings.uiPanelConfigCloudAccountResetCloudData
+        strings.resetDataConfirmTitle = FrontendStrings.uiPanelConfigCloudAccountResetDataConfirmTitle
+        strings.resetDataConfirmText = FrontendStrings.uiPanelConfigCloudAccountResetDataConfirmText
+        strings.reset = FrontendStrings.uiCommonReset
+        strings.resetDataFailed = FrontendStrings.uiPanelConfigCloudAccountResetDataFailed
+        strings.remoteTitle = FrontendStrings.uiPanelConfigCloudAccountOnboardingRemoteTitle
+        strings.remoteReconnecting = FrontendStrings.uiPanelConfigCloudAccountRemoteReconnecting
         strings.remotePreparing = { status in
             switch status {
-            case .error: Words.RemotePreparing.error
-            case .loading: Words.RemotePreparing.loading
-            case .loaded: Words.RemotePreparing.loaded
-            default: Words.RemotePreparing.other
+            case .error: FrontendStrings.uiPanelConfigCloudAccountRemoteCerificateError
+            case .loading: FrontendStrings.uiPanelConfigCloudAccountRemoteCerificateLoading
+            case .loaded: FrontendStrings.uiPanelConfigCloudAccountRemoteCerificateLoaded
+            default: FrontendStrings.uiPanelConfigCloudAccountRemoteAccessIsBeingPrepared
             }
         }
-        strings.remoteInfo = Words.remoteInfo
-        strings.remoteWillBeAvailable = Words.remoteWillBeAvailable
-        strings.learnHowItWorks = Words.learnHowItWorks
-        strings.remoteSecurityOptions = Words.remoteSecurityOptions
-        strings.remoteExternalActivation = Words.remoteExternalActivation
-        strings.remoteExternalActivationSecondary = Words.remoteExternalActivationSecondary
-        strings.remoteCertificateInfo = Words.remoteCertificateInfo
-        strings.remoteCertificateExpire = { Words.remoteCertificateExpire($0) }
-        strings.remoteMoreInfo = Words.remoteMoreInfo
+        strings.remoteInfo = FrontendStrings.uiPanelConfigCloudAccountRemoteInfo
+        strings.remoteWillBeAvailable = FrontendStrings.uiPanelConfigCloudAccountRemoteInfoInstanceWillBeAvailable
+        strings.learnHowItWorks = FrontendStrings.uiPanelConfigCloudAccountRemoteLinkLearnHowItWorks
+        strings.remoteSecurityOptions = FrontendStrings.uiPanelConfigCloudAccountRemoteSecurityOptions
+        strings.remoteExternalActivation = FrontendStrings.uiPanelConfigCloudAccountRemoteExternalActivation
+        strings.remoteExternalActivationSecondary = FrontendStrings
+            .uiPanelConfigCloudAccountRemoteExternalActivationSecondary
+        strings.remoteCertificateInfo = FrontendStrings.uiPanelConfigCloudAccountRemoteCertificateInfo
+        strings.remoteCertificateExpire = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCloudAccountRemoteCertificateExpire,
+            ["date": $0]
+        ) }
+        strings.remoteMoreInfo = FrontendStrings.uiPanelConfigCloudAccountRemoteMoreInfo
         strings.remoteTipCustomDomain = Words.remoteTipCustomDomain
-        strings.showAddress = Words.showAddress
-        strings.hideAddress = Words.hideAddress
-        strings.certificateInformation = Words.certificateInformation
-        strings.certificateExpirationDate = Words.certificateExpirationDate
-        strings.certificateAutoRenewed = Words.certificateAutoRenewed
-        strings.certificateFingerprint = Words.certificateFingerprint
-        strings.certificateAlternativeNames = Words.certificateAlternativeNames
-        strings.close = Words.close
-        strings.ttsTitle = Words.ttsTitle
-        strings.assistCardTitle = Words.assistCardTitle
-        strings.assistDescription = Words.assistDescription
-        strings.assistConfigure = Words.assistConfigure
-        strings.ttsDefaultLanguage = Words.ttsDefaultLanguage
-        strings.ttsDefaultLanguageDescription = Words.ttsDefaultLanguageDescription
-        strings.ttsDefaultVoice = Words.ttsDefaultVoice
-        strings.ttsDefaultVoiceDescription = Words.ttsDefaultVoiceDescription
-        strings.ttsSelectedVoiceId = Words.ttsSelectedVoiceId
-        strings.ttsCopyVoiceId = Words.ttsCopyVoiceId
-        strings.ttsTry = Words.ttsTry
+        strings.showAddress = FrontendStrings.uiPanelConfigIntegrationsDisableShow
+        strings.hideAddress = FrontendStrings.uiCommonHide
+        strings.certificateInformation = FrontendStrings.uiPanelConfigCloudAccountRemoteCertificateInfo
+        strings.certificateExpirationDate = FrontendStrings.uiPanelConfigCloudDialogCertificateCertificateExpirationDate
+        strings.certificateAutoRenewed = FrontendStrings.uiPanelConfigCloudDialogCertificateWillBeAutoRenewed
+        strings.certificateFingerprint = FrontendStrings.uiPanelConfigCloudDialogCertificateFingerprint
+        strings.certificateAlternativeNames = FrontendStrings.uiPanelConfigCloudDialogCertificateAlternativeNames
+        strings.close = FrontendStrings.uiPanelConfigCloudDialogAlreadyConnectedClose
+        strings.ttsTitle = FrontendStrings.uiPanelConfigCloudAccountTtsTitle
+        strings.assistCardTitle = FrontendStrings.uiPanelConfigCloudAccountAssistCardTitle
+        strings.assistDescription = FrontendStrings.uiPanelConfigCloudAccountAssistDescription
+        strings.assistConfigure = FrontendStrings.uiPanelConfigCloudAccountAssistConfigure
+        strings.ttsDefaultLanguage = FrontendStrings.uiPanelConfigCloudAccountTtsDefaultLanguage
+        strings.ttsDefaultLanguageDescription = FrontendStrings.uiPanelConfigCloudAccountTtsDefaultLanguageDescription
+        strings.ttsDefaultVoice = FrontendStrings.uiPanelConfigCloudAccountTtsDefaultVoice
+        strings.ttsDefaultVoiceDescription = FrontendStrings.uiPanelConfigCloudAccountTtsDefaultVoiceDescription
+        strings.ttsSelectedVoiceId = FrontendStrings.uiComponentsMediaBrowserTtsSelectedVoiceId
+        strings.ttsCopyVoiceId = FrontendStrings.uiComponentsMediaBrowserTtsCopyVoiceId
+        strings.ttsTry = FrontendStrings.uiPanelConfigCloudAccountTtsTry
         strings.ttsUnableToSaveLanguage = Words.ttsUnableToSaveLanguage
         strings.ttsUnableToSaveVoice = Words.ttsUnableToSaveVoice
-        strings.ttsTip = Words.ttsTip
-        strings.sttCardTitle = Words.sttCardTitle
-        strings.sttDescription = Words.sttDescription
-        strings.iceServersTitle = Words.iceServersTitle
-        strings.iceServersInfo = Words.iceServersInfo
-        strings.webhooksTitle = Words.webhooksTitle
-        strings.webhooksInfo = Words.webhooksInfo
-        strings.webhooksLoading = Words.webhooksLoading
+        strings.ttsTip = FrontendStrings.uiPanelConfigCloudAccountTtsTip
+        strings.sttCardTitle = FrontendStrings.uiPanelConfigCloudAccountSttCardTitle
+        strings.sttDescription = FrontendStrings.uiPanelConfigCloudAccountSttDescription
+        strings.iceServersTitle = FrontendStrings.uiPanelConfigCloudAccountIceServersTitle
+        strings.iceServersInfo = FrontendStrings.uiPanelConfigCloudAccountIceServersInfo
+        strings.webhooksTitle = FrontendStrings.uiPanelConfigCloudAccountWebhooksTitle
+        strings.webhooksInfo = FrontendStrings.uiPanelConfigCloudAccountWebhooksInfo
+        strings.webhooksLoading = FrontendStrings.uiPanelConfigCloudAccountWebhooksLoading
         strings.webhooksNone = Words.webhooksNone
-        strings.webhooksIntegrations = Words.webhooksIntegrations
-        strings.webhooksAutomation = Words.webhooksAutomation
-        strings.webhooksLearnMore = Words.webhooksLearnMore
-        strings.webhooksManage = Words.webhooksManage
-        strings.webhooksDisableError = Words.webhooksDisableError
-        strings.webhooksCompanionTitle = Words.webhooksCompanionTitle
-        strings.webhooksCompanionInfo = Words.webhooksCompanionInfo
-        strings.webhooksAboutTitle = Words.webhooksAboutTitle
-        strings.webhooksAboutInfo = Words.webhooksAboutInfo
+        strings.webhooksIntegrations = FrontendStrings.uiPanelConfigCloudAccountWebhooksNoHooksYetLinkIntegration
+        strings.webhooksAutomation = FrontendStrings.uiPanelConfigCloudAccountWebhooksNoHooksYetLinkAutomation
+        strings.webhooksLearnMore = FrontendStrings.uiPanelConfigCloudAccountWebhooksLinkLearnMore
+        strings.webhooksManage = FrontendStrings.uiPanelConfigCloudAccountWebhooksManage
+        strings.webhooksDisableError = FrontendStrings.uiPanelConfigCloudAccountWebhooksDisableHookErrorMsg
+        strings.webhooksCompanionTitle = FrontendStrings.uiPanelConfigCloudAccountWebhooksCompanionTitle
+        strings.webhooksCompanionInfo = FrontendStrings.uiPanelConfigCloudAccountWebhooksCompanionInfo
+        strings.webhooksAboutTitle = FrontendStrings.uiPanelConfigCloudAccountWebhooksAboutTitle
+        strings.webhooksAboutInfo = FrontendStrings.uiPanelConfigCloudAccountWebhooksAboutInfo
         strings.webhooksExamples = [
-            Words.WebhooksExamples.item1,
-            Words.WebhooksExamples.item2,
-            Words.WebhooksExamples.item3,
-            Words.WebhooksExamples.item4,
-            Words.WebhooksExamples.item5,
+            FrontendStrings.uiPanelConfigCloudAccountWebhooksExampleCamera,
+            FrontendStrings.uiPanelConfigCloudAccountWebhooksExampleLocation,
+            FrontendStrings.uiPanelConfigCloudAccountWebhooksExampleIfttt,
+            FrontendStrings.uiPanelConfigCloudAccountWebhooksExampleNfc,
+            FrontendStrings.uiPanelConfigCloudAccountWebhooksExampleSms,
         ]
-        strings.webhooksAboutNote = Words.webhooksAboutNote
-        strings.cloudhookFor = { Words.cloudhookFor($0) }
-        strings.cloudhookManaged = Words.cloudhookManaged
-        strings.cloudhookDisableInfo = Words.cloudhookDisableInfo
-        strings.cloudhookDisableLink = Words.cloudhookDisableLink
-        strings.cloudhookPublicURL = Words.cloudhookPublicUrl
-        strings.cloudhookDocumentation = Words.cloudhookDocumentation
-        strings.cloudhookDisableTitle = Words.cloudhookDisableTitle
-        strings.cloudhookDisableText = { Words.cloudhookDisableText($0) }
-        strings.companionTitle = Words.companionTitle
-        strings.companionConnectedTitle = Words.companionConnectedTitle
-        strings.companionConnectedIntro = Words.companionConnectedIntro
+        strings.webhooksAboutNote = FrontendStrings.uiPanelConfigCloudAccountWebhooksAboutNote
+        strings.cloudhookFor = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCloudDialogCloudhookWebhookFor,
+            ["name": $0]
+        ) }
+        strings.cloudhookManaged = FrontendStrings.uiPanelConfigCloudDialogCloudhookManagedByIntegration
+        strings.cloudhookDisableInfo = FrontendStrings.uiPanelConfigCloudDialogCloudhookInfoDisableWebhook
+        strings.cloudhookDisableLink = FrontendStrings.uiPanelConfigCloudDialogCloudhookLinkDisableWebhook
+        strings.cloudhookPublicURL = FrontendStrings.uiPanelConfigCloudDialogCloudhookPublicUrl
+        strings.cloudhookDocumentation = FrontendStrings.uiPanelConfigCloudDialogCloudhookViewDocumentation
+        strings.cloudhookDisableTitle = FrontendStrings.uiPanelConfigCloudDialogCloudhookConfirmDisableTitle
+        strings.cloudhookDisableText = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCloudDialogCloudhookConfirmDisableText,
+            ["name": $0]
+        ) }
+        strings.companionTitle = FrontendStrings.uiPanelConfigCloudAccountCompanionTitle
+        strings.companionConnectedTitle = FrontendStrings.uiPanelConfigCloudAccountCompanionConnectedTitle
+        strings.companionConnectedIntro = FrontendStrings.uiPanelConfigCloudAccountCompanionConnectedIntro
         strings.companionBullets = [
-            Words.CompanionBullets.item1,
-            Words.CompanionBullets.item2,
-            Words.CompanionBullets.item3,
-            Words.CompanionBullets.item4,
-            Words.CompanionBullets.item5,
+            FrontendStrings.uiPanelConfigCloudAccountCompanionBulletSensors,
+            FrontendStrings.uiPanelConfigCloudAccountCompanionBulletPresence,
+            FrontendStrings.uiPanelConfigCloudAccountCompanionBulletAlerts,
+            FrontendStrings.uiPanelConfigCloudAccountCompanionBulletSecure,
+            FrontendStrings.uiPanelConfigCloudAccountCompanionBulletPush,
         ]
-        strings.companionWebhookTitle = Words.companionWebhookTitle
-        strings.companionWebhookInfoOne = Words.companionWebhookInfoOne
-        strings.companionWebhookInfoTwo = Words.companionWebhookInfoTwo
-        strings.backupTitle = Words.backupTitle
-        strings.backupCardTitle = Words.backupCardTitle
-        strings.backupInfo = Words.backupInfo
+        strings.companionWebhookTitle = FrontendStrings.uiPanelConfigCloudAccountCompanionWebhookTitle
+        strings.companionWebhookInfoOne = FrontendStrings.uiPanelConfigCloudAccountCompanionWebhookInfoOne
+        strings.companionWebhookInfoTwo = FrontendStrings.uiPanelConfigCloudAccountCompanionWebhookInfoTwo
+        strings.backupTitle = FrontendStrings.uiPanelConfigCloudAccountBackupTitle
+        strings.backupCardTitle = FrontendStrings.uiPanelConfigCloudAccountBackupCardTitle
+        strings.backupInfo = FrontendStrings.uiPanelConfigCloudAccountBackupCloudInfo
         strings.backupBullets = [
-            Words.BackupBullets.item1,
-            Words.BackupBullets.item2,
-            Words.BackupBullets.item3,
-            Words.BackupBullets.item4,
+            FrontendStrings.uiPanelConfigCloudAccountBackupCloudInfoOneBackup,
+            FrontendStrings.uiPanelConfigCloudAccountBackupCloudInfoSizeLimit,
+            FrontendStrings.uiPanelConfigCloudAccountBackupCloudInfoEncrypted,
+            FrontendStrings.uiPanelConfigCloudAccountBackupCloudInfoNoAccess,
         ]
-        strings.backupStatusTitle = Words.backupStatusTitle
-        strings.backupConfigure = Words.backupConfigure
-        strings.alexaTitle = Words.alexaTitle
-        strings.alexaInfo = Words.alexaInfo
-        strings.alexaNotConfiguredTitle = Words.alexaNotConfiguredTitle
-        strings.alexaNotConfiguredText = Words.alexaNotConfiguredText
-        strings.alexaEnableSkill = Words.alexaEnableSkill
-        strings.configDocumentation = Words.configDocumentation
-        strings.alexaExposeNewInfo = Words.alexaExposeNewInfo
-        strings.alexaStateReportingInfo = Words.alexaStateReportingInfo
+        strings.backupStatusTitle = FrontendStrings.uiPanelConfigCloudAccountBackupStatusCardTitle
+        strings.backupConfigure = FrontendStrings.uiPanelConfigCloudAccountBackupConfigure
+        strings.alexaTitle = FrontendStrings.uiPanelConfigCloudAccountAlexaTitle
+        strings.alexaInfo = FrontendStrings.uiPanelConfigCloudAccountAlexaInfo
+        strings.alexaNotConfiguredTitle = FrontendStrings.uiPanelConfigCloudAccountAlexaNotConfiguredTitle
+        strings.alexaNotConfiguredText = FrontendStrings.uiPanelConfigCloudAccountAlexaNotConfiguredText
+        strings.alexaEnableSkill = FrontendStrings.uiPanelConfigCloudAccountAlexaEnableHaSkill
+        strings.configDocumentation = FrontendStrings.uiPanelConfigCloudAccountGoogleConfigDocumentation
+        strings.alexaExposeNewInfo = FrontendStrings.uiPanelConfigCloudAccountAlexaExposeNewEntitiesInfo
+        strings.alexaStateReportingInfo = FrontendStrings.uiPanelConfigCloudAccountAlexaInfoStateReporting
         strings.stateReportingError = { $0 ? Words.StateReportingError.enable : Words.StateReportingError.disable }
-        strings.googleTitle = Words.googleTitle
-        strings.googleInfo = Words.googleInfo
-        strings.googleNotConfiguredTitle = Words.googleNotConfiguredTitle
-        strings.googleNotConfiguredText = Words.googleNotConfiguredText
-        strings.googleSSLWarningTitle = Words.googleSslWarningTitle
-        strings.googleSSLWarningText = Words.googleSslWarningText
-        strings.exposeNewEntities = Words.exposeNewEntities
-        strings.googleExposeNewInfo = Words.googleExposeNewInfo
-        strings.enableStateReporting = Words.enableStateReporting
-        strings.googleStateReportingInfo = Words.googleStateReportingInfo
-        strings.googleSecurityDevices = Words.googleSecurityDevices
-        strings.googlePinInfo = Words.googlePinInfo
-        strings.googleDevicesPin = Words.googleDevicesPin
-        strings.googlePinHint = Words.googlePinHint
-        strings.googlePinError = Words.googlePinError
-        strings.save = Words.save
-        strings.showEntities = Words.showEntities
-        strings.exposedEntities = { $0 == 1 ? Words.ExposedEntities.one($0) : Words.ExposedEntities.other($0) }
-        strings.manualConfig = Words.manualConfig
+        strings.googleTitle = FrontendStrings.uiPanelConfigCloudAccountGoogleTitle
+        strings.googleInfo = FrontendStrings.uiPanelConfigCloudAccountGoogleInfo
+        strings.googleNotConfiguredTitle = FrontendStrings.uiPanelConfigCloudAccountGoogleNotConfiguredTitle
+        strings.googleNotConfiguredText = FrontendStrings.uiPanelConfigCloudAccountGoogleNotConfiguredText
+        strings.googleSSLWarningTitle = FrontendStrings.uiPanelConfigCloudAccountGoogleHttpUseSslWarningTitle
+        strings.googleSSLWarningText = FrontendStrings.uiPanelConfigCloudAccountGoogleHttpUseSslWarningText
+        strings.exposeNewEntities = FrontendStrings.uiPanelConfigCloudAccountGoogleExposeNewEntities
+        strings.googleExposeNewInfo = FrontendStrings.uiPanelConfigCloudAccountGoogleExposeNewEntitiesInfo
+        strings.enableStateReporting = FrontendStrings.uiPanelConfigCloudAccountGoogleEnableStateReporting
+        strings.googleStateReportingInfo = FrontendStrings.uiPanelConfigCloudAccountGoogleInfoStateReporting
+        strings.googleSecurityDevices = FrontendStrings.uiPanelConfigCloudAccountGoogleSecurityDevices
+        strings.googlePinInfo = FrontendStrings.uiPanelConfigCloudAccountGoogleEnterPinInfo
+        strings.googleDevicesPin = FrontendStrings.uiPanelConfigCloudAccountGoogleDevicesPin
+        strings.googlePinHint = FrontendStrings.uiPanelConfigCloudAccountGoogleEnterPinHint
+        strings.googlePinError = FrontendStrings.uiPanelConfigCloudAccountGoogleEnterPinError
+        strings.save = FrontendStrings.uiCommonSave
+        strings.showEntities = FrontendStrings.uiPanelConfigCloudAccountGoogleShowEntities
+        strings.exposedEntities = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCloudAccountGoogleExposedEntities,
+            ["number": $0]
+        ) }
+        strings.manualConfig = FrontendStrings.uiPanelConfigCloudAccountGoogleManualConfig
         return strings
     }
 }

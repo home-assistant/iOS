@@ -6,9 +6,11 @@ import Foundation
 struct FrontendMessageFormatter {
     let language: String
 
-    /// An argument without a value stays in the text as written.
+    /// An argument without a value stays in the text as written. Spaces in a row become one, as in a
+    /// browser: a message can have one before a group and another inside it.
     func string(from message: String, values: [String: any CustomStringConvertible]) -> String {
         fill(message[...], values: values, count: nil)
+            .replacingOccurrences(of: " {2,}", with: " ", options: .regularExpression)
     }
 
     /// The names of the arguments a message has, those inside its branches included.

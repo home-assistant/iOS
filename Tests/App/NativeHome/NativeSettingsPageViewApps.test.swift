@@ -141,8 +141,8 @@ struct NativeSettingsPageViewAppsTests {
         _ = await driver.waitUntil { words != nil }
 
         #expect(words === NativeHomeWords.current.apps)
-        #expect(words?.caption == L10n.NativeHome.Apps.caption)
-        #expect(words?.dashboardUninstallDialogTitle == L10n.NativeHome.Apps.dashboardUninstallDialogTitle)
+        #expect(words?.caption == FrontendStrings.uiPanelConfigAppsCaption)
+        #expect(words?.dashboardUninstallDialogTitle == FrontendStrings.uiPanelConfigAppsDashboardUninstallDialogTitle)
     }
 
     /// Reads the pages' words from where a page would.

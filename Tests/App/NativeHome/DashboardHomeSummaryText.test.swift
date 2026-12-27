@@ -5,11 +5,12 @@ import Testing
 
 /// A home summary's figures in words, as `hui-home-summary-card` writes them.
 struct DashboardHomeSummaryTextTests {
-    private typealias Strings = L10n.NativeHome.Status
-
     @Test func lightsAreCountedOrAllOff() {
-        #expect(DashboardHomeSummaryText.text(for: .lights(on: 3)) == Strings.Lights.countOn(3))
-        #expect(DashboardHomeSummaryText.text(for: .lights(on: 0)) == Strings.Lights.allOff)
+        #expect(DashboardHomeSummaryText.text(for: .lights(on: 3)) == FrontendStrings.format(
+            FrontendStrings.uiCardHumidifierOnEntity,
+            ["name": 3]
+        ))
+        #expect(DashboardHomeSummaryText.text(for: .lights(on: 0)) == FrontendStrings.uiCardHomeSummaryAllLightsOff)
     }
 
     @Test func aTemperatureRangeCollapsesWhenItsEndsMeet() {
@@ -25,8 +26,14 @@ struct DashboardHomeSummaryTextTests {
 
     @Test func alertsAreOnlyMentionedWhenThereAreAny() {
         #expect(DashboardHomeSummaryText.text(for: .alerts(active: 0)) == nil)
-        #expect(DashboardHomeSummaryText.text(for: .alerts(active: 1)) == Strings.Alerts.CountActive.one(1))
-        #expect(DashboardHomeSummaryText.text(for: .alerts(active: 5)) == Strings.Alerts.CountActive.other(5))
+        #expect(DashboardHomeSummaryText.text(for: .alerts(active: 1)) == FrontendStrings.format(
+            FrontendStrings.uiCardHomeSummaryCountActiveAlerts,
+            ["count": 1]
+        ))
+        #expect(DashboardHomeSummaryText.text(for: .alerts(active: 5)) == FrontendStrings.format(
+            FrontendStrings.uiCardHomeSummaryCountActiveAlerts,
+            ["count": 5]
+        ))
     }
 
     @Test func securitySaysWhatIsOpen() {
@@ -39,45 +46,78 @@ struct DashboardHomeSummaryTextTests {
             ))
         }
         #expect(text(0, 0, 0, false) == nil)
-        #expect(text(1, 0, 0, false) == Strings.Security.CountWarnings.one(1))
-        #expect(text(2, 0, 0, false) == Strings.Security.CountWarnings.other(2))
-        #expect(text(0, 2, 1, true) == Strings.Security.countUnlocked(2))
-        #expect(text(0, 0, 1, true) == Strings.Security.countDisarmed(1))
-        #expect(text(0, 0, 0, true) == Strings.Security.allSecure)
+        #expect(text(1, 0, 0, false) == FrontendStrings.format(
+            FrontendStrings.uiCardHomeSummaryCountWarnings,
+            ["count": 1]
+        ))
+        #expect(text(2, 0, 0, false) == FrontendStrings.format(
+            FrontendStrings.uiCardHomeSummaryCountWarnings,
+            ["count": 2]
+        ))
+        #expect(text(0, 2, 1, true) == FrontendStrings.format(
+            FrontendStrings.uiCardHomeSummaryCountLocksUnlocked,
+            ["count": 2]
+        ))
+        #expect(text(0, 0, 1, true) == FrontendStrings.format(
+            FrontendStrings.uiCardHomeSummaryCountAlarmsDisarmed,
+            ["count": 1]
+        ))
+        #expect(text(0, 0, 0, true) == FrontendStrings.uiCardHomeSummaryAllSecure)
         // A warning is not contradicted by "All secure".
-        #expect(text(1, 0, 0, true) == Strings.Security.CountWarnings.one(1))
+        #expect(text(1, 0, 0, true) == FrontendStrings.format(
+            FrontendStrings.uiCardHomeSummaryCountWarnings,
+            ["count": 1]
+        ))
         #expect(
             text(3, 1, 0, true) ==
-                "\(Strings.Security.CountWarnings.other(3)), \(Strings.Security.countUnlocked(1))"
+                "\(FrontendStrings.format(FrontendStrings.uiCardHomeSummaryCountWarnings, ["count": 3])), \(FrontendStrings.format(FrontendStrings.uiCardHomeSummaryCountLocksUnlocked, ["count": 1]))"
         )
     }
 
     @Test func mediaPlayersAreCountedOrNonePlaying() {
-        #expect(DashboardHomeSummaryText.text(for: .mediaPlayers(playing: 2)) == Strings.Media.countPlaying(2))
-        #expect(DashboardHomeSummaryText.text(for: .mediaPlayers(playing: 0)) == Strings.Media.nonePlaying)
+        #expect(DashboardHomeSummaryText.text(for: .mediaPlayers(playing: 2)) == FrontendStrings.format(
+            FrontendStrings.uiCardHomeSummaryCountMediaPlaying,
+            ["count": 2]
+        ))
+        #expect(
+            DashboardHomeSummaryText.text(for: .mediaPlayers(playing: 0)) == FrontendStrings
+                .uiCardHomeSummaryNoMediaPlaying
+        )
     }
 
     @Test func maintenanceListsEveryIssueOrAllGood() {
         #expect(
             DashboardHomeSummaryText.text(for: .maintenance(lowBatteries: 0, problems: 0, unavailable: 0))
-                == Strings.Maintenance.allGood
+                == FrontendStrings.uiCardHomeSummaryAllMaintenanceGood
         )
         #expect(DashboardHomeSummaryText.text(for: .maintenance(lowBatteries: 1, problems: 1, unavailable: 1)) == [
-            Strings.Maintenance.LowBattery.one(1),
-            Strings.Maintenance.Problem.one(1),
-            Strings.Maintenance.Unavailable.one(1),
+            FrontendStrings.format(FrontendStrings.uiCardHomeSummaryCountMaintenanceLowBatteryIssues, ["count": 1]),
+            FrontendStrings.format(FrontendStrings.uiCardHomeSummaryCountMaintenanceProblemIssues, ["count": 1]),
+            FrontendStrings.format(
+                FrontendStrings.uiCardHomeSummaryCountMaintenanceIssuesUnavailableBatteryEntities,
+                ["count": 1]
+            ),
         ].joined(separator: ", "))
         #expect(DashboardHomeSummaryText.text(for: .maintenance(lowBatteries: 2, problems: 3, unavailable: 4)) == [
-            Strings.Maintenance.LowBattery.other(2),
-            Strings.Maintenance.Problem.other(3),
-            Strings.Maintenance.Unavailable.other(4),
+            FrontendStrings.format(FrontendStrings.uiCardHomeSummaryCountMaintenanceLowBatteryIssues, ["count": 2]),
+            FrontendStrings.format(FrontendStrings.uiCardHomeSummaryCountMaintenanceProblemIssues, ["count": 3]),
+            FrontendStrings.format(
+                FrontendStrings.uiCardHomeSummaryCountMaintenanceIssuesUnavailableBatteryEntities,
+                ["count": 4]
+            ),
         ].joined(separator: ", "))
     }
 
     @Test func peopleAtHomeAreCountedOrNobody() {
-        #expect(DashboardHomeSummaryText.text(for: .persons(home: 0)) == Strings.Persons.nobodyHome)
-        #expect(DashboardHomeSummaryText.text(for: .persons(home: 1)) == Strings.Persons.CountHome.one(1))
-        #expect(DashboardHomeSummaryText.text(for: .persons(home: 4)) == Strings.Persons.CountHome.other(4))
+        #expect(DashboardHomeSummaryText.text(for: .persons(home: 0)) == FrontendStrings.uiCardHomeSummaryNobodyHome)
+        #expect(DashboardHomeSummaryText.text(for: .persons(home: 1)) == FrontendStrings.format(
+            FrontendStrings.uiCardHomeSummaryCountPersonsHome,
+            ["count": 1]
+        ))
+        #expect(DashboardHomeSummaryText.text(for: .persons(home: 4)) == FrontendStrings.format(
+            FrontendStrings.uiCardHomeSummaryCountPersonsHome,
+            ["count": 4]
+        ))
     }
 
     @Test func nothingToSayIsNoText() {

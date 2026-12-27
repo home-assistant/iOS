@@ -19,16 +19,16 @@ struct NativeHomeDisconnectedButton: View {
             Image(systemSymbol: .wifiSlash)
                 .foregroundStyle(Color.haWarning)
         }
-        .accessibilityLabel(L10n.NativeHome.Connection.Lost.title)
+        .accessibilityLabel(FrontendStrings.uiPanelConfigCloudAccountNotConnected)
         .popover(isPresented: $isShowingNote) {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
-                Text(L10n.NativeHome.Connection.Lost.title)
+                Text(FrontendStrings.uiPanelConfigCloudAccountNotConnected)
                     .font(.headline)
                 Text(L10n.NativeHome.Connection.Lost.message(serverName))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Button(L10n.NativeHome.Error.retry) {
+                Button(FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain) {
                     isShowingNote = false
                     onRetry()
                 }

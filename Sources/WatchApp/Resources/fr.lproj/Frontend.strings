@@ -21,3 +21,95 @@
 "panel::todo" = "Listes de tâches";
 "state::default::unavailable" = "Indisponible";
 "state::default::unknown" = "Inconnu";
+"ui::card::common::entity_not_found" = "Entité non trouvée";
+"ui::card::home-summary::all_lights_off" = "Éteintes";
+"ui::card::home-summary::all_maintenance_good" = "Tout va bien";
+"ui::card::home-summary::all_secure" = "Sécurisé";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {alerte active}\
+ other {alertes actives}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {désarmée}\
+ other {désarmées}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {déverrouillée}\
+ other {déverrouillées}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {appareil indisponible}\
+ other {appareils indisponibles}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {batterie faible}\
+ other {batteries faibles}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural, \
+ one {problème} \
+ other {problèmes}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {lecture}\
+ other {lectures}\
+} en cours";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {personne}\
+ other {personnes}\
+} à la maison";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {avertissement}\
+ other {avertissements}\
+}";
+"ui::card::home-summary::no_media_playing" = "Pas de lecture en cours";
+"ui::card::home-summary::nobody_home" = "Personne à la maison";
+"ui::card::humidifier::on_entity" = "{name} allumé";
+"ui::card::service::run" = "Exécuter";
+"ui::card::weather::attributes::humidity" = "Humidité";
+"ui::card::weather::attributes::temperature" = "Température";
+"ui::components::device-picker::unnamed_device" = "Appareil sans nom";
+"ui::components::target-picker::area_not_found" = "Pièce non trouvée";
+"ui::panel::config::areas::picker::other_areas" = "Autres pièces";
+"ui::panel::config::lorawan::devices" = "Devices";
+"ui::panel::home::editor::summaries" = "Résumés";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Voulez-vous vraiment exécuter l'action « {action} » ?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant a rencontré des problèmes lors du chargement de votre configuration et fonctionne désormais en mode de récupération. Jetez un œil au journal des erreurs pour voir ce qui ne va pas.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Mode de récupération activé";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant est en train de démarrer, veuillez patienter...";
+"ui::panel::lovelace::strategy::areas::areas" = "Pièces";
+"ui::panel::lovelace::strategy::areas::groups::climate" = "Climatisation";
+"ui::panel::lovelace::strategy::areas::groups::security" = "Sécurité";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Autres appareils";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Cet espace se remplira rapidement des entités que vous utilisez le plus souvent, en fonction de votre activité.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "L'intégration de la prédiction d'utilisation n'est pas chargée.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Ajouter un nouvel appareil";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Assigner un appareil existant";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Ajoutez vos éclairages, interrupteurs ou capteurs connectés à cette pièce pour commencer.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Cet espace est vide";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Aucun orphelin. Tous les appareils sont affectés à une pièce.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Tous les appareils sont organisés";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Assigner une pièce";
+"ui::panel::lovelace::strategy::home::automations" = "Automatisations";
+"ui::panel::lovelace::strategy::home::favorites" = "Favoris";
+"ui::panel::lovelace::strategy::home::others" = "Autres";
+"ui::panel::lovelace::strategy::home::scenes" = "Scènes";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Alertes";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Énergie du jour";
+"ui::panel::lovelace::strategy::home::summary_list::maintenance" = "Maintenance";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Lecteurs multimédias";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Présence";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Météo";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Ajouter un nouvel appareil";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Ajoutez vos éclairages, interrupteurs, capteurs ou autres appareils domotiques pour commencer.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Modifier les pièces";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Aucun appareil ici pour le moment";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Bienvenue {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Autres lecteurs multimédias";
+"ui::panel::lovelace::strategy::light::lights" = "Lumières";
+"ui::panel::lovelace::strategy::light::off" = "Éteint";
+"ui::panel::lovelace::strategy::light::on" = "Allumé";
+"ui::panel::lovelace::strategy::light::other_lights" = "Autres lumières";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "On, turn off all lights in {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Off, turn on all lights in {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Alertes actives";
+"ui::panel::lovelace::strategy::security::activity" = "Activité";

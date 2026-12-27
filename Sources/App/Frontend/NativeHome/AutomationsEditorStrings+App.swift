@@ -7,121 +7,137 @@ extension AutomationsEditorStrings {
     /// The editors' own words in the user's language, from the app's translations.
     static var app: AutomationsEditorStrings {
         var strings = AutomationsEditorStrings()
-        strings.save = Words.save
-        strings.cancel = Words.cancel
-        strings.delete = Words.delete
-        strings.duplicate = Words.duplicate
-        strings.rename = Words.rename
-        strings.add = Words.add
-        strings.enable = Words.enable
-        strings.disable = Words.disable
-        strings.ok = Words.ok
-        strings.edit = Words.edit
-        strings.createAutomation = Words.createAutomation
-        strings.createScript = Words.createScript
-        strings.createScene = Words.createScene
-        strings.moveUp = Words.moveUp
-        strings.moveDown = Words.moveDown
-        strings.leave = Words.leave
-        strings.stay = Words.stay
+        strings.save = FrontendStrings.uiPanelConfigSceneEditorSave
+        strings.cancel = FrontendStrings.uiPanelConfigCloudLoginCancel
+        strings.delete = FrontendStrings.uiPanelConfigAreasEditorDelete
+        strings.duplicate = FrontendStrings.uiCommonDuplicate
+        strings.rename = FrontendStrings.uiCommonRename
+        strings.add = FrontendStrings.uiPanelConfigApplicationCredentialsEditorAdd
+        strings.enable = FrontendStrings.uiPanelConfigAutomationEditorActionsEnable
+        strings.disable = FrontendStrings.uiCommonDisable
+        strings.ok = FrontendStrings.uiCommonOk
+        strings.edit = FrontendStrings.uiCommonEdit
+        strings.createAutomation = FrontendStrings.uiPanelConfigAutomationPickerAddAutomation
+        strings.createScript = FrontendStrings.uiPanelConfigBlueprintOverviewCreateScript
+        strings.createScene = FrontendStrings.uiPanelConfigScenePickerAddScene
+        strings.moveUp = FrontendStrings.uiCommonMoveUp
+        strings.moveDown = FrontendStrings.uiCommonMoveDown
+        strings.leave = FrontendStrings.uiPanelConfigAutomationEditorTriggersTypeZoneLeave
+        strings.stay = FrontendStrings.uiCommonStay
         strings.failed = Words.failed
-        strings.newAutomation = Words.newAutomation
-        strings.newScript = Words.newScript
-        strings.missingName = Words.missingName
-        strings.automationReadOnly = Words.automationReadOnly
-        strings.scriptReadOnly = Words.scriptReadOnly
-        strings.automationUnavailable = Words.automationUnavailable
-        strings.scriptUnavailable = Words.scriptUnavailable
-        strings.automationDisabled = Words.automationDisabled
-        strings.automationNotEditable = Words.automationNotEditable
-        strings.scriptNotEditable = Words.scriptNotEditable
-        strings.deprecatedTitle = Words.deprecatedTitle
-        strings.deprecatedDescription = Words.deprecatedDescription
-        strings.automationConfirmTakeControl = Words.automationConfirmTakeControl
-        strings.scriptConfirmTakeControl = Words.scriptConfirmTakeControl
-        strings.yes = Words.yes
-        strings.no = Words.no
-        strings.showInfo = Words.showInfo
-        strings.runActions = Words.runActions
-        strings.runScript = Words.runScript
-        strings.showTrace = Words.showTrace
-        strings.changeMode = Words.changeMode
-        strings.migrate = Words.migrate
-        strings.takeControl = Words.takeControl
-        strings.editYAML = Words.editYaml
-        strings.editUI = Words.editUi
-        strings.deleteAutomationTitle = Words.deleteAutomationTitle
-        strings.deleteScriptTitle = Words.deleteScriptTitle
-        strings.deleteText = { Words.deleteText($0) }
-        strings.migrateAutomationTitle = Words.migrateAutomationTitle
-        strings.migrateAutomationText = Words.migrateAutomationText
-        strings.migrateScriptTitle = Words.migrateScriptTitle
-        strings.migrateScriptText = Words.migrateScriptText
-        strings.unsavedTitle = Words.unsavedTitle
+        strings.newAutomation = FrontendStrings.uiPanelConfigAutomationEditorDefaultName
+        strings.newScript = FrontendStrings.uiPanelConfigScriptEditorDefaultName
+        strings.missingName = FrontendStrings.uiPanelConfigAutomationEditorMissingName
+        strings.automationReadOnly = FrontendStrings.uiPanelConfigAutomationEditorReadOnly
+        strings.scriptReadOnly = FrontendStrings.uiPanelConfigScriptEditorReadOnly
+        strings.automationUnavailable = FrontendStrings.uiPanelConfigAutomationEditorUnavailable
+        strings.scriptUnavailable = FrontendStrings.uiPanelConfigScriptEditorUnavailable
+        strings.automationDisabled = FrontendStrings.uiPanelConfigAutomationEditorDisabled
+        strings.automationNotEditable = FrontendStrings.uiPanelConfigAutomationEditorLoadErrorNotEditable
+        strings.scriptNotEditable = FrontendStrings.uiPanelConfigScriptEditorLoadErrorNotEditable
+        strings.deprecatedTitle = FrontendStrings.uiPanelConfigAutomationEditorDeprecatedMigratedTitle
+        strings.deprecatedDescription = FrontendStrings.uiPanelConfigAutomationEditorDeprecatedMigratedDescription
+        strings.automationConfirmTakeControl = FrontendStrings.uiPanelConfigAutomationEditorConfirmTakeControl
+        strings.scriptConfirmTakeControl = FrontendStrings.uiPanelConfigScriptEditorConfirmTakeControl
+        strings.yes = FrontendStrings.uiCommonYes
+        strings.no = FrontendStrings.uiCommonNo
+        strings.showInfo = FrontendStrings.uiPanelConfigAutomationEditorShowInfo
+        strings.runActions = FrontendStrings.uiPanelConfigAutomationEditorRun
+        strings.runScript = FrontendStrings.uiPanelConfigScriptPickerRunScript
+        strings.showTrace = FrontendStrings.uiPanelConfigAutomationEditorShowTrace
+        strings.changeMode = FrontendStrings.uiPanelConfigAutomationEditorChangeMode
+        strings.migrate = FrontendStrings.uiPanelConfigAutomationEditorMigrate
+        strings.takeControl = FrontendStrings.uiPanelConfigAutomationEditorTakeControl
+        strings.editYAML = FrontendStrings.uiPanelConfigAutomationEditorEditYaml
+        strings.editUI = FrontendStrings.uiPanelConfigAutomationEditorEditUi
+        strings.deleteAutomationTitle = FrontendStrings.uiPanelConfigAutomationPickerDeleteConfirmTitle
+        strings.deleteScriptTitle = FrontendStrings.uiPanelConfigScriptEditorDeleteConfirmTitle
+        strings.deleteText = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAutomationPickerDeleteConfirmText,
+            ["name": $0]
+        ) }
+        strings.migrateAutomationTitle = FrontendStrings.uiPanelConfigAutomationPickerMigrateAutomation
+        strings.migrateAutomationText = FrontendStrings.uiPanelConfigAutomationPickerMigrateAutomationDescription
+        strings.migrateScriptTitle = FrontendStrings.uiPanelConfigScriptPickerMigrateScript
+        strings.migrateScriptText = FrontendStrings.uiPanelConfigScriptPickerMigrateScriptDescription
+        strings.unsavedTitle = FrontendStrings.uiPanelConfigAutomationEditorLeaveUnsavedConfirmTitle
         strings.useWebEditor = Words.useWebEditor
-        strings.unsavedAutomationText = Words.unsavedAutomationText
-        strings.unsavedScriptText = Words.unsavedScriptText
+        strings.unsavedAutomationText = FrontendStrings.uiPanelConfigAutomationEditorLeaveUnsavedConfirmText
+        strings.unsavedScriptText = FrontendStrings.uiPanelConfigScriptEditorLeaveUnsavedConfirmText
         strings.discard = Words.discard
-        strings.alias = Words.alias
-        strings.icon = Words.icon
-        strings.descriptionLabel = Words.descriptionLabel
-        strings.descriptionPlaceholder = Words.descriptionPlaceholder
-        strings.modeLabel = Words.modeLabel
+        strings.alias = FrontendStrings.uiPanelConfigAutomationEditorAlias
+        strings.icon = FrontendStrings.uiPanelConfigAutomationEditorIcon
+        strings.descriptionLabel = FrontendStrings.uiPanelConfigAutomationEditorDescriptionLabel
+        strings.descriptionPlaceholder = FrontendStrings.uiPanelConfigAutomationEditorDescriptionPlaceholder
+        strings.modeLabel = FrontendStrings.uiPanelConfigAutomationEditorTriggersTypeTimeMode
         strings.modes = [
-            "single": Words.Modes.single,
-            "restart": Words.Modes.restart,
-            "queued": Words.Modes.queued,
-            "parallel": Words.Modes.parallel,
+            "single": FrontendStrings.uiPanelConfigAutomationEditorModesSingle,
+            "restart": FrontendStrings.uiPanelConfigAutomationEditorModesRestart,
+            "queued": FrontendStrings.uiPanelConfigAutomationEditorModesQueued,
+            "parallel": FrontendStrings.uiPanelConfigAutomationEditorModesParallel,
         ]
         strings.modeDescriptions = [
-            "single": Words.ModeDescriptions.single,
-            "restart": Words.ModeDescriptions.restart,
-            "queued": Words.ModeDescriptions.queued,
-            "parallel": Words.ModeDescriptions.parallel,
+            "single": FrontendStrings.uiPanelConfigAutomationEditorModesSingleDescription,
+            "restart": FrontendStrings.uiPanelConfigAutomationEditorModesRestartDescription,
+            "queued": FrontendStrings.uiPanelConfigAutomationEditorModesQueuedDescription,
+            "parallel": FrontendStrings.uiPanelConfigAutomationEditorModesParallelDescription,
         ]
-        strings.maxQueued = Words.maxQueued
-        strings.maxParallel = Words.maxParallel
-        strings.triggersHeader = Words.triggersHeader
-        strings.triggersDescription = Words.triggersDescription
-        strings.conditionsHeader = Words.conditionsHeader
-        strings.conditionsDescription = { Words.conditionsDescription($0) }
-        strings.actionsHeader = Words.actionsHeader
-        strings.actionsDescription = Words.actionsDescription
-        strings.optional = Words.optional
-        strings.sequenceHeader = Words.sequenceHeader
-        strings.addTrigger = Words.addTrigger
-        strings.addCondition = Words.addCondition
-        strings.addAction = Words.addAction
-        strings.blueprintHeader = Words.blueprintHeader
-        strings.blueprintToUse = Words.blueprintToUse
-        strings.noBlueprints = Words.noBlueprints
-        strings.noInputs = Words.noInputs
-        strings.fieldsHeader = Words.fieldsHeader
-        strings.addField = Words.addField
-        strings.fieldKey = Words.fieldKey
-        strings.fieldName = Words.fieldName
-        strings.fieldDescription = Words.fieldDescription
-        strings.fieldRequired = Words.fieldRequired
-        strings.fieldSelector = Words.fieldSelector
-        strings.triggerId = Words.triggerId
-        strings.continueOnError = Words.continueOnError
-        strings.continueOnErrorDescription = Words.continueOnErrorDescription
-        strings.disabled = Words.disabled
-        strings.runAction = Words.runAction
-        strings.runActionSuccess = Words.runActionSuccess
-        strings.runActionError = Words.runActionError
-        strings.testCondition = Words.testCondition
-        strings.conditionPasses = Words.conditionPasses
-        strings.conditionFails = Words.conditionFails
-        strings.invalidCondition = Words.invalidCondition
-        strings.invalidAction = Words.invalidAction
-        strings.unsupportedTrigger = { Words.unsupportedTrigger($0) }
-        strings.unsupportedCondition = { Words.unsupportedCondition($0) }
-        strings.unsupportedAction = Words.unsupportedAction
+        strings.maxQueued = FrontendStrings.uiPanelConfigAutomationEditorMaxQueued
+        strings.maxParallel = FrontendStrings.uiPanelConfigAutomationEditorMaxParallel
+        strings.triggersHeader = FrontendStrings.uiPanelConfigAutomationEditorTriggersHeader
+        strings.triggersDescription = FrontendStrings.uiPanelConfigAutomationEditorTriggersDescription
+        strings.conditionsHeader = FrontendStrings.uiPanelConfigAutomationEditorConditionsHeader
+        strings.conditionsDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAutomationEditorConditionsDescription,
+            ["user": $0]
+        ) }
+        strings.actionsHeader = FrontendStrings.uiPanelConfigAutomationEditorActionsHeader
+        strings.actionsDescription = FrontendStrings.uiPanelConfigAutomationEditorActionsDescription
+        strings.optional = FrontendStrings.uiCommonOptional
+        strings.sequenceHeader = FrontendStrings.uiPanelConfigScriptEditorSequence
+        strings.addTrigger = FrontendStrings.uiPanelConfigAutomationEditorTriggersAdd
+        strings.addCondition = FrontendStrings.uiPanelConfigAutomationEditorConditionsAdd
+        strings.addAction = FrontendStrings.uiPanelConfigAutomationEditorActionsAdd
+        strings.blueprintHeader = FrontendStrings.uiPanelConfigAutomationEditorBlueprintHeader
+        strings.blueprintToUse = FrontendStrings.uiPanelConfigAutomationEditorBlueprintBlueprintToUse
+        strings.noBlueprints = FrontendStrings.uiPanelConfigAutomationEditorBlueprintNoBlueprints
+        strings.noInputs = FrontendStrings.uiPanelConfigAutomationEditorBlueprintNoInputs
+        strings.fieldsHeader = FrontendStrings.uiPanelConfigScriptEditorFieldFields
+        strings.addField = FrontendStrings.uiPanelConfigScriptEditorFieldAddField
+        strings.fieldKey = FrontendStrings.uiPanelConfigScriptEditorFieldKey
+        strings.fieldName = FrontendStrings.uiPanelConfigAutomationEditorAlias
+        strings.fieldDescription = FrontendStrings.uiPanelConfigAutomationEditorDescriptionLabel
+        strings.fieldRequired = FrontendStrings.uiPanelConfigScriptEditorFieldRequired
+        strings.fieldSelector = FrontendStrings.uiPanelConfigScriptEditorFieldSelector
+        strings.triggerId = FrontendStrings.uiPanelConfigAutomationEditorTriggersId
+        strings.continueOnError = FrontendStrings.uiPanelConfigAutomationEditorActionsContinueOnError
+        strings.continueOnErrorDescription = FrontendStrings
+            .uiPanelConfigAutomationEditorActionsContinueOnErrorDescription
+        strings.disabled = FrontendStrings.uiPanelConfigAutomationEditorActionsDisabled
+        strings.runAction = FrontendStrings.uiPanelConfigAutomationEditorActionsRun
+        strings.runActionSuccess = FrontendStrings.uiPanelConfigAutomationEditorActionsRunActionSuccess
+        strings.runActionError = FrontendStrings.uiPanelConfigAutomationEditorActionsRunActionError
+        strings.testCondition = FrontendStrings.uiPanelConfigAutomationEditorConditionsTest
+        strings.conditionPasses = FrontendStrings.uiPanelConfigAutomationEditorConditionsTestingPass
+        strings.conditionFails = FrontendStrings.uiPanelConfigAutomationEditorConditionsTestingError
+        strings.invalidCondition = FrontendStrings.uiPanelConfigAutomationEditorConditionsInvalidCondition
+        strings.invalidAction = FrontendStrings.uiPanelConfigAutomationEditorActionsInvalidAction
+        strings.unsupportedTrigger = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAutomationEditorTriggersUnsupportedPlatform,
+            ["platform": $0]
+        ) }
+        strings.unsupportedCondition = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAutomationEditorConditionsUnsupportedCondition,
+            ["condition": $0]
+        ) }
+        strings.unsupportedAction = FrontendStrings.uiPanelConfigAutomationEditorActionsUnsupportedAction
         strings.invalidYAML = Words.invalidYaml
-        strings.saveFailed = { Words.saveFailed($0) }
+        strings.saveFailed = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigAutomationEditorErrorsSaveFailed,
+            ["problems": $0]
+        ) }
         strings.problemsFound = { count in
-            count == 1 ? Words.ProblemsFound.one(count) : Words.ProblemsFound.other(count)
+            FrontendStrings.format(FrontendStrings.uiPanelConfigAutomationEditorErrorsProblemsFound, ["count": count])
         }
         return strings
     }

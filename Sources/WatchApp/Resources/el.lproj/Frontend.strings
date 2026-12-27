@@ -21,3 +21,95 @@
 "panel::todo" = "Λίστες εκκρεμοτήτων";
 "state::default::unavailable" = "Μη διαθέσιμο";
 "state::default::unknown" = "Άγνωστη";
+"ui::card::common::entity_not_found" = "Η οντότητα δεν βρέθηκε";
+"ui::card::home-summary::all_lights_off" = "Απενεργοποίηση όλων";
+"ui::card::home-summary::all_maintenance_good" = "Ολα καλά";
+"ui::card::home-summary::all_secure" = "Ολα ασφαλή";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {ενεργή προειδοποίηση}\
+ other {ενεργές προειδοποιήσεις}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {αφοπλισμένο}\
+ other {αφοπλισμένα}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {ξεκλείδωτο}\
+ other {ξεκλείδωτα}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {μη διαθέσιμη συσκευή}\
+ other {μη διαθέσιμες συσκευές}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {χαμηλή μπαταρία}\
+ other {χαμηλές μπαταρίες}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {problem}\
+ other {problems}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {παίζει}\
+ other {παίζουν}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {άτομο}\
+ other {άτομα}\
+} σπίτι";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {προειδοποίηση}\
+ other {προειδοποιήσεις}\
+}";
+"ui::card::home-summary::no_media_playing" = "Χωρίς αναπαραγωγή πολυμέσων";
+"ui::card::home-summary::nobody_home" = "Δεν είναι κανείς στο σπίτι";
+"ui::card::humidifier::on_entity" = "{name} ενεργοποιημένο";
+"ui::card::service::run" = "Εκτέλεση";
+"ui::card::weather::attributes::humidity" = "Υγρασία";
+"ui::card::weather::attributes::temperature" = "Θερμοκρασία";
+"ui::components::device-picker::unnamed_device" = "Συσκευή χωρίς όνομα";
+"ui::components::target-picker::area_not_found" = "Η περιοχή δεν βρέθηκε";
+"ui::panel::config::areas::picker::other_areas" = "Αλλες περιοχές";
+"ui::panel::config::lorawan::devices" = "Devices";
+"ui::panel::home::editor::summaries" = "Συνόψεις";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Θέλετε σίγουρα να εκτελέσετε την ενέργεια \"{action}\";";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Το Home Assistant αντιμετώπισε πρόβλημα κατά τη φόρτωση της διαμόρφωσής σας και τώρα εκτελείται σε λειτουργία ανάκτησης. Ρίξτε μια ματιά στο αρχείο καταγραφής σφαλμάτων για να δείτε τι πήγε στραβά.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Η λειτουργία ανάκτησης ενεργοποιήθηκε";
+"ui::panel::lovelace::cards::starting::description" = "Το Home Assistant ξεκινά, παρακαλώ περιμένετε…";
+"ui::panel::lovelace::strategy::areas::areas" = "Περιοχές";
+"ui::panel::lovelace::strategy::areas::groups::climate" = "Κλίμα";
+"ui::panel::lovelace::strategy::areas::groups::security" = "Ασφάλεια";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Αλλες συσκευές";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Αυτός ο χώρος θα γεμίσει σύντομα με τις οντότητες που χρησιμοποιείτε πιο συχνά, με βάση τη δραστηριότητά σας.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Η ενσωμάτωση πρόβλεψης χρήσης δεν έχει φορτωθεί.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Προσθήκη νέας συσκευής";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Αντιστοίχιση υπάρχουσας συσκευής";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Προσθέστε τα έξυπνα φώτα, τους διακόπτες ή τους αισθητήρες σας σε αυτή την περιοχή για να ξεκινήσετε.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Αυτός είναι ένας άδειος καμβάς";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Δεν έχουν απομείνει μη εκχωρημένες συσκευές. Ολες οι συσκευές είναι οργανωμένες σε περιοχές.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Ολες οι συσκευές είναι οργανωμένες";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Αντιστοίχιση περιοχής";
+"ui::panel::lovelace::strategy::home::automations" = "Αυτοματισμοί";
+"ui::panel::lovelace::strategy::home::favorites" = "Αγαπημένα";
+"ui::panel::lovelace::strategy::home::others" = "Αλλα";
+"ui::panel::lovelace::strategy::home::scenes" = "Σκηνές";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Προειδοποιήσεις";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Η σημερινή ενέργεια";
+"ui::panel::lovelace::strategy::home::summary_list::maintenance" = "Συντήρηση";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Συσκευές αναπαραγωγής πολυμέσων";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Παρουσία";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Καιρός";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Προσθήκη νέας συσκευής";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Προσθέστε φώτα, διακόπτες, αισθητήρες ή άλλες έξυπνες οικιακές συσκευές για να ξεκινήσετε.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Επεξεργασία περιοχών";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Δεν υπάρχουν ακόμα συσκευές εδώ";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Καλώς όρισες {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Αλλες συσκευές αναπαραγωγής πολυμέσων";
+"ui::panel::lovelace::strategy::light::lights" = "Φώτα";
+"ui::panel::lovelace::strategy::light::off" = "Ανενεργό";
+"ui::panel::lovelace::strategy::light::on" = "Ενεργό";
+"ui::panel::lovelace::strategy::light::other_lights" = "Αλλα φώτα";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "Ενεργοποιημένο, απενεργοποίησε όλα τα φώτα στην περιοχή {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Απενεργοποιημένο, ενεργοποίησε όλα τα φώτα στην περιοχή {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Active alerts";
+"ui::panel::lovelace::strategy::security::activity" = "Δραστηριότητα";

@@ -21,3 +21,95 @@
 "panel::todo" = "Списъци със задачи";
 "state::default::unavailable" = "Недостъпен";
 "state::default::unknown" = "Неизвестно";
+"ui::card::common::entity_not_found" = "Обектът не е намерен";
+"ui::card::home-summary::all_lights_off" = "Всички изключени";
+"ui::card::home-summary::all_maintenance_good" = "Всичко е наред";
+"ui::card::home-summary::all_secure" = "All secure";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {активно предупреждение}\
+ other {активни предупреждения}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {изключена}\
+ other {изключени}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {отключена}\
+ other {отключени}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {неналично устройство}\
+ other {неналични устройства}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {изтощена батерия}\
+ other {изтощени батерии}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {проблем}\
+ other {проблема}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {playing}\
+ other {playing}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {човек}\
+ other {човека}\
+} вкъщи";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {предупреждение}\
+ other {предупреждения}\
+}";
+"ui::card::home-summary::no_media_playing" = "No media playing";
+"ui::card::home-summary::nobody_home" = "Няма никой вкъщи";
+"ui::card::humidifier::on_entity" = "{name} на";
+"ui::card::service::run" = "Изпълни";
+"ui::card::weather::attributes::humidity" = "Влажност";
+"ui::card::weather::attributes::temperature" = "Температура";
+"ui::components::device-picker::unnamed_device" = "Устройство без име";
+"ui::components::target-picker::area_not_found" = "Областта не е намерена";
+"ui::panel::config::areas::picker::other_areas" = "Други области";
+"ui::panel::config::lorawan::devices" = "Устройства";
+"ui::panel::home::editor::summaries" = "Summaries";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Сигурни ли сте, че искате да стартирате действието ''{action}''?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant се сблъска с проблеми при зареждането на вашата конфигурация и в момента работи в режим на възстановяване. Разгледайте журнала за грешки, за да видите какво е станало.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Активиран е режим на възстановяване";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant стартира, моля, изчакайте …";
+"ui::panel::lovelace::strategy::areas::areas" = "Области";
+"ui::panel::lovelace::strategy::areas::groups::climate" = "Климат";
+"ui::panel::lovelace::strategy::areas::groups::security" = "Сигурност";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Други устройства";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "This place will soon fill up with the entities you use most often, based on your activity.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Usage Prediction integration is not loaded.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Добавяне на ново устройство";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Присвояване на съществуващо устройство";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Добавете вашите интелигентни светлини, ключове или сензори към тази област, за да започнете.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "This is a blank canvas";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Няма останали неразпределени устройства. Всички устройства са организирани в области.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Всички устройства са организирани";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Присвояване на област";
+"ui::panel::lovelace::strategy::home::automations" = "Автоматизации";
+"ui::panel::lovelace::strategy::home::favorites" = "Любими";
+"ui::panel::lovelace::strategy::home::others" = "Други";
+"ui::panel::lovelace::strategy::home::scenes" = "Сцени";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Предупреждения";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Today's energy";
+"ui::panel::lovelace::strategy::home::summary_list::maintenance" = "Поддръжка";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Медийни плейъри";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Присъствие";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Времето";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Добавяне на ново устройство";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Добавете светлини, ключове, сензори или други устройства за интелигентен дом, за да започнете.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Редактиране на области";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Все още няма устройства тук";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Добре дошли {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Други медийни плейъри";
+"ui::panel::lovelace::strategy::light::lights" = "Светлини";
+"ui::panel::lovelace::strategy::light::off" = "Изкл.";
+"ui::panel::lovelace::strategy::light::on" = "Вкл.";
+"ui::panel::lovelace::strategy::light::other_lights" = "Други светлини";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "On, turn off all lights in {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Off, turn on all lights in {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Active alerts";
+"ui::panel::lovelace::strategy::security::activity" = "Дейност";

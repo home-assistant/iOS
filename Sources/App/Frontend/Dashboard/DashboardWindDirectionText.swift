@@ -4,22 +4,22 @@ import Shared
 enum DashboardWindDirectionText {
     static func text(for direction: CardinalDirection) -> String {
         switch direction {
-        case .n: L10n.NativeHome.Weather.CardinalDirection.n
-        case .nne: L10n.NativeHome.Weather.CardinalDirection.nne
-        case .ne: L10n.NativeHome.Weather.CardinalDirection.ne
-        case .ene: L10n.NativeHome.Weather.CardinalDirection.ene
-        case .e: L10n.NativeHome.Weather.CardinalDirection.e
-        case .ese: L10n.NativeHome.Weather.CardinalDirection.ese
-        case .se: L10n.NativeHome.Weather.CardinalDirection.se
-        case .sse: L10n.NativeHome.Weather.CardinalDirection.sse
-        case .s: L10n.NativeHome.Weather.CardinalDirection.s
-        case .ssw: L10n.NativeHome.Weather.CardinalDirection.ssw
-        case .sw: L10n.NativeHome.Weather.CardinalDirection.sw
-        case .wsw: L10n.NativeHome.Weather.CardinalDirection.wsw
-        case .w: L10n.NativeHome.Weather.CardinalDirection.w
-        case .wnw: L10n.NativeHome.Weather.CardinalDirection.wnw
-        case .nw: L10n.NativeHome.Weather.CardinalDirection.nw
-        case .nnw: L10n.NativeHome.Weather.CardinalDirection.nnw
+        case .n: FrontendStrings.uiCardWeatherCardinalDirectionN
+        case .nne: FrontendStrings.uiCardWeatherCardinalDirectionNne
+        case .ne: FrontendStrings.uiCardWeatherCardinalDirectionNe
+        case .ene: FrontendStrings.uiCardWeatherCardinalDirectionEne
+        case .e: FrontendStrings.uiCardWeatherCardinalDirectionE
+        case .ese: FrontendStrings.uiCardWeatherCardinalDirectionEse
+        case .se: FrontendStrings.uiCardWeatherCardinalDirectionSe
+        case .sse: FrontendStrings.uiCardWeatherCardinalDirectionSse
+        case .s: FrontendStrings.uiCardWeatherCardinalDirectionS
+        case .ssw: FrontendStrings.uiCardWeatherCardinalDirectionSsw
+        case .sw: FrontendStrings.uiCardWeatherCardinalDirectionSw
+        case .wsw: FrontendStrings.uiCardWeatherCardinalDirectionWsw
+        case .w: FrontendStrings.uiCardWeatherCardinalDirectionW
+        case .wnw: FrontendStrings.uiCardWeatherCardinalDirectionWnw
+        case .nw: FrontendStrings.uiCardWeatherCardinalDirectionNw
+        case .nnw: FrontendStrings.uiCardWeatherCardinalDirectionNnw
         }
     }
 }

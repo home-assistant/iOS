@@ -21,3 +21,107 @@
 "panel::todo" = "Списки дел";
 "state::default::unavailable" = "Недоступно";
 "state::default::unknown" = "Неизвестно";
+"ui::card::common::entity_not_found" = "Объект не найден";
+"ui::card::home-summary::all_lights_off" = "Всё выключено";
+"ui::card::home-summary::all_maintenance_good" = "Не требуется";
+"ui::card::home-summary::all_secure" = "Всё безопасно";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {активное оповещение}\
+ few {активных оповещения}\
+ many {активных оповещений}\
+ other {активных оповещений}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {снято с охраны}\
+ other {снято с охраны}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {разблокировано}\
+ other {разблокировано}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {устройство}\
+ few {устройства}\
+ many {устройств}\
+ other {устройств}\
+} недоступно";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {батарея разряжена}\
+ few {батареи разряжена}\
+ many {батарей разряжены}\
+ other {батарей разряжены}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {проблема}\
+ few {проблемы}\
+ many {проблем}\
+ other {проблем}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {воспроизводит}\
+ other {воспроизводят}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {человек}\
+ few {человека}\
+ many {человек}\
+ other {человек}\
+} дома";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {предупреждение}\
+ few {предупреждения}\
+ many {предупреждений}\
+ other {предупреждений}\
+}";
+"ui::card::home-summary::no_media_playing" = "Не воспроизводят";
+"ui::card::home-summary::nobody_home" = "Никого нет дома";
+"ui::card::humidifier::on_entity" = "{name} включено";
+"ui::card::service::run" = "Запустить";
+"ui::card::weather::attributes::humidity" = "Влажность";
+"ui::card::weather::attributes::temperature" = "Температура";
+"ui::components::device-picker::unnamed_device" = "Устройство без названия";
+"ui::components::target-picker::area_not_found" = "Пространство не найдено";
+"ui::panel::config::areas::picker::other_areas" = "Другие пространства";
+"ui::panel::config::lorawan::devices" = "Устройства";
+"ui::panel::home::editor::summaries" = "Сводка";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Вы уверены, что хотите запустить действие ''{action}''?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant столкнулся с проблемой при загрузке вашей конфигурации и теперь работает в режиме восстановления. Ознакомьтесь с журналом работы сервера, чтобы увидеть что пошло не так.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Активирован режим восстановления";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant запускается, пожалуйста, подождите…";
+"ui::panel::lovelace::strategy::areas::areas" = "Пространства";
+"ui::panel::lovelace::strategy::areas::groups::climate" = "Климат";
+"ui::panel::lovelace::strategy::areas::groups::security" = "Безопасность";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Прочие устройства";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Это место скоро заполнится объектами, которые вы используете чаще всего, на основе вашей активности.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Интеграции прогнозирования использования не загружена.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Добавить новое устройство";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Назначить существующее устройство";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Для начала добавьте в это пространство свои умные светильники, выключатели или датчики.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Это чистый холст";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Все устройства уже назначены и распределены по пространствам.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Все устройства организованы";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Указать пространство";
+"ui::panel::lovelace::strategy::home::automations" = "Автоматизации";
+"ui::panel::lovelace::strategy::home::favorites" = "Избранное";
+"ui::panel::lovelace::strategy::home::others" = "Прочее";
+"ui::panel::lovelace::strategy::home::scenes" = "Сцены";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Предупреждения";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Энергия сегодня";
+"ui::panel::lovelace::strategy::home::summary_list::maintenance" = "Обслуживание";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Медиаплееры";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Присутствие";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Погода";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Добавить новое устройство";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Для начала добавьте светильники, выключатели, датчики или другие устройства умного дома.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Редактировать пространства";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Здесь пока нет устройств";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Добро пожаловать, {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Прочие медиаплееры";
+"ui::panel::lovelace::strategy::light::lights" = "Освещение";
+"ui::panel::lovelace::strategy::light::off" = "Выключено";
+"ui::panel::lovelace::strategy::light::on" = "Включено";
+"ui::panel::lovelace::strategy::light::other_lights" = "Прочее освещение";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "Включено. Выключить весь свет в пространстве «{area}»";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Выключено. Включить весь свет в пространстве «{area}»";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Активные оповещения";
+"ui::panel::lovelace::strategy::security::activity" = "Активность";

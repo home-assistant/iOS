@@ -21,3 +21,95 @@
 "panel::todo" = "Tasgau";
 "state::default::unavailable" = "Dim ar gael";
 "state::default::unknown" = "Anhysbys";
+"ui::card::common::entity_not_found" = "Entity not found";
+"ui::card::home-summary::all_lights_off" = "All off";
+"ui::card::home-summary::all_maintenance_good" = "Popeth yn iawn";
+"ui::card::home-summary::all_secure" = "All secure";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {active alert}\
+ other {active alerts}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {disarmed}\
+ other {disarmed}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {unlocked}\
+ other {unlocked}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {unavailable device}\
+ other {unavailable devices}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {low battery}\
+ other {low batteries}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {problem}\
+ other {problems}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {yn chwarae}\
+ other {yn chwarae}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {person}\
+ other {people}\
+} home";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {warning}\
+ other {warnings}\
+}";
+"ui::card::home-summary::no_media_playing" = "Dim cyfryngau yn chwarae";
+"ui::card::home-summary::nobody_home" = "No one home";
+"ui::card::humidifier::on_entity" = "{name} ymlaen";
+"ui::card::service::run" = "Rhedeg";
+"ui::card::weather::attributes::humidity" = "Lleithder";
+"ui::card::weather::attributes::temperature" = "Tymheredd";
+"ui::components::device-picker::unnamed_device" = "Unnamed device";
+"ui::components::target-picker::area_not_found" = "Area not found";
+"ui::panel::config::areas::picker::other_areas" = "Ardaloedd eraill";
+"ui::panel::config::lorawan::devices" = "Devices";
+"ui::panel::home::editor::summaries" = "Summaries";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Ydych chi'n siŵr eich bod chi eisiau rhedeg y weithred ''{action}''?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant ran into trouble while loading your configuration and is now running in recovery mode. Take a look at the error log to see what went wrong.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Recovery mode activated";
+"ui::panel::lovelace::cards::starting::description" = "Mae Home Assistant wrthi'n dechrau, arhoswch…";
+"ui::panel::lovelace::strategy::areas::areas" = "Areas";
+"ui::panel::lovelace::strategy::areas::groups::climate" = "Hinsawdd";
+"ui::panel::lovelace::strategy::areas::groups::security" = "Diogelwch";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Other devices";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "This place will soon fill up with the entities you use most often, based on your activity.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Usage Prediction integration is not loaded.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Ychwanegu dyfais newydd";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Neilltuo dyfais sy'n bodoli eisoes";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Ychwanegwch eich goleuadau, switshis neu synwyryddion clyfar i'r ardal hon i ddechrau.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Cynfas gwag yw hwn";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Nid oes unrhyw ddyfeisiau heb eu neilltuo ar ôl. Mae pob dyfais wedi'i threfnu mewn ardaloedd.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Mae pob dyfais wedi'i threfnu";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Neilltuo ardal";
+"ui::panel::lovelace::strategy::home::automations" = "Awtomeiddiadau";
+"ui::panel::lovelace::strategy::home::favorites" = "Favorites";
+"ui::panel::lovelace::strategy::home::others" = "Others";
+"ui::panel::lovelace::strategy::home::scenes" = "Golygfeydd";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Alerts";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Today's energy";
+"ui::panel::lovelace::strategy::home::summary_list::maintenance" = "Cynnal a Chadw";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Chwaraewyr cyfryngau";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Presence";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Tywydd";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Ychwanegu dyfais newydd";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Ychwanegwch oleuadau, switshis, synwyryddion, neu ddyfeisiau cartref clyfar eraill i ddechrau.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Golygu ardaloedd";
+"ui::panel::lovelace::strategy::home::welcome_title" = "No devices here yet";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Croeso {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Chwaraewyr cyfryngau eraill";
+"ui::panel::lovelace::strategy::light::lights" = "Goleuadau";
+"ui::panel::lovelace::strategy::light::off" = "Off";
+"ui::panel::lovelace::strategy::light::on" = "On";
+"ui::panel::lovelace::strategy::light::other_lights" = "Other lights";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "On, turn off all lights in {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Off, turn on all lights in {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Active alerts";
+"ui::panel::lovelace::strategy::security::activity" = "Gweithgaredd";

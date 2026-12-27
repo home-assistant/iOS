@@ -9,17 +9,20 @@ import Testing
 struct DashboardFlowStringsAppTests {
     @Test func theFlowsWordsAreTheApps() {
         let strings = DashboardFlowStrings.app
-        #expect(strings.submit == L10n.NativeHome.Flow.submit)
-        #expect(strings.addIntegration == L10n.NativeHome.Flow.addIntegration)
-        #expect(String(format: strings.createdConfig, "Hue") == L10n.NativeHome.Flow.createdConfig("Hue"))
+        #expect(strings.submit == FrontendStrings.uiCommonSubmit)
+        #expect(strings.addIntegration == FrontendStrings.uiPanelConfigIntegrationsAddIntegration)
+        #expect(
+            String(format: strings.createdConfig, "Hue") == FrontendStrings
+                .format(FrontendStrings.uiPanelConfigIntegrationsConfigFlowCreatedConfig, ["name": "Hue"])
+        )
         #expect(strings.supportedBy("Nest", "Google") == L10n.NativeHome.Flow.supportedBy("Nest", "Google"))
-        #expect(DashboardPanelStrings.app.flow.configure == L10n.NativeHome.Flow.configure)
+        #expect(DashboardPanelStrings.app.flow.configure == FrontendStrings.uiPanelConfigIntegrationsConfigure)
     }
 
     @Test func theFormsWordsAreTheApps() {
         let strings = DashboardFormStrings.app
-        #expect(strings.targetDevice == L10n.NativeHome.Form.targetDevice)
+        #expect(strings.targetDevice == FrontendStrings.uiComponentsTargetPickerTypeDevice)
         #expect(String(format: strings.fieldUnavailable, "Upload") == L10n.NativeHome.Form.fieldUnavailable("Upload"))
-        #expect(DashboardStrings.app.form.unknownItem == L10n.NativeHome.Form.unknownItem)
+        #expect(DashboardStrings.app.form.unknownItem == FrontendStrings.uiComponentsComboBoxUnknownItem)
     }
 }

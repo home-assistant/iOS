@@ -44,7 +44,7 @@ struct NativeHomeActionsMenu: View {
         }
         // A bar button is the colour of the bar's other glyphs, not the accent's.
         .tint(.primary)
-        .accessibilityLabel(L10n.NativeHome.Menu.label)
+        .accessibilityLabel(FrontendStrings.uiPanelLovelaceEditorCardTileSectionsMoreName)
     }
 }
 

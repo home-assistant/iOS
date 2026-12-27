@@ -11,11 +11,11 @@ enum NativeHomeSearchScope: String, CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .all: L10n.NativeHome.Search.Scope.all
-        case .pages: L10n.NativeHome.Search.Scope.pages
-        case .entities: L10n.NativeHome.Search.Scope.entities
-        case .devices: L10n.NativeHome.Search.Scope.devices
-        case .areas: L10n.NativeHome.Search.Scope.areas
+        case .all: FrontendStrings.uiPanelConfigIntegrationsConnectionAll
+        case .pages: FrontendStrings.uiCommonSubpageTabs
+        case .entities: FrontendStrings.uiPanelConfigDevicesEntitiesEntities
+        case .devices: FrontendStrings.uiPanelConfigLorawanDevices
+        case .areas: FrontendStrings.uiPanelLovelaceStrategyAreasAreas
         }
     }
 

@@ -8,162 +8,174 @@ extension DashboardEditorStrings {
     /// The words of the dashboard editor in the user's language, from the app's translations.
     static var app: DashboardEditorStrings {
         let strings = DashboardEditorStrings()
-        strings.undo = Words.undo
-        strings.redo = Words.redo
-        strings.refresh = Words.refresh
+        strings.undo = FrontendStrings.uiCommonUndo
+        strings.redo = FrontendStrings.uiCommonRedo
+        strings.refresh = FrontendStrings.uiPanelConfigLogsRefresh
         strings.retry = L10n.retryLabel
         strings.cancel = L10n.cancelLabel
         strings.save = L10n.saveLabel
         strings.delete = L10n.delete
         strings.edit = L10n.editLabel
         strings.copy = L10n.copyLabel
-        strings.cut = Words.cut
-        strings.duplicate = Words.duplicate
+        strings.cut = FrontendStrings.uiPanelLovelaceEditorEditCardCut
+        strings.duplicate = FrontendStrings.uiCommonDuplicate
         strings.ok = L10n.okLabel
-        strings.leave = Words.leave
-        strings.stay = Words.stay
-        strings.successfullyDeleted = Words.successfullyDeleted
-        strings.deletingFailed = Words.deletingFailed
+        strings.leave = FrontendStrings.uiPanelConfigAutomationEditorTriggersTypeZoneLeave
+        strings.stay = FrontendStrings.uiCommonStay
+        strings.successfullyDeleted = FrontendStrings.uiCommonSuccessfullyDeleted
+        strings.deletingFailed = FrontendStrings.uiCommonDeletingFailed
         strings.failedToLoad = L10n.NativeHome.HomeEditing.failedToLoad
-        strings.editDashboard = L10n.NativeHome.Menu.editDashboard
+        strings.editDashboard = FrontendStrings.uiPanelLovelaceMenuConfigureUi
         strings.done = L10n.doneLabel
-        strings.manageDashboards = Words.manageDashboards
-        strings.manageResources = Words.manageResources
-        strings.editTitle = Words.editTitle
-        strings.titleHeader = Words.titleHeader
-        strings.titleExplanation = Words.titleExplanation
-        strings.title = Words.title
-        strings.yamlUnsupported = Words.yamlUnsupported
-        strings.failedToApply = { Words.failedToApply($0) }
-        strings.savingFailed = Words.savingFailed
+        strings.manageDashboards = FrontendStrings.uiPanelLovelaceEditorMenuManageDashboards
+        strings.manageResources = FrontendStrings.uiPanelLovelaceEditorMenuManageResources
+        strings.editTitle = FrontendStrings.uiPanelLovelaceEditorEditLovelaceEditTitle
+        strings.titleHeader = FrontendStrings.uiPanelLovelaceEditorEditLovelaceHeader
+        strings.titleExplanation = FrontendStrings.uiPanelLovelaceEditorEditLovelaceExplanation
+        strings.title = FrontendStrings.uiPanelLovelaceEditorEditLovelaceTitle
+        strings.yamlUnsupported = FrontendStrings.uiPanelLovelaceEditorYamlUnsupported
+        strings.failedToApply = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceEditorUndoRedoFailedToApplyChanges,
+            ["error": $0]
+        ) }
+        strings.savingFailed = FrontendStrings.uiPanelLovelaceEditorEditViewSavingFailed
         strings.savingFailedExplanation = Words.savingFailedExplanation
-        strings.changedElsewhere = Words.changedElsewhere
+        strings.changedElsewhere = FrontendStrings.uiPanelLovelaceExternallyUpdatedToastMessage
         strings.keepMine = Words.keepMine
-        strings.unsavedChanges = Words.unsavedChanges
-        strings.confirmCancel = Words.confirmCancel
+        strings.unsavedChanges = FrontendStrings.uiPanelLovelaceEditorEditCardUnsavedChanges
+        strings.confirmCancel = FrontendStrings.uiPanelLovelaceEditorEditCardConfirmCancel
         strings.leaveExplanation = Words.leaveExplanation
-        strings.addCard = Words.addCard
-        strings.editCard = Words.editCard
-        strings.paste = Words.paste
-        strings.moveToView = Words.moveToView
-        strings.changePosition = Words.changePosition
-        strings.moveBack = Words.moveBack
-        strings.moveForward = Words.moveForward
-        strings.moveUp = Words.moveUp
-        strings.moveDown = Words.moveDown
-        strings.moveLeft = Words.moveLeft
-        strings.moveRight = Words.moveRight
-        strings.moreOptions = Words.moreOptions
-        strings.cardCopied = Words.cardCopied
-        strings.cardCut = Words.cardCut
-        strings.cardPasteError = Words.cardPasteError
-        strings.cardReplaced = Words.cardReplaced
-        strings.changePositionText = Words.changePositionText
+        strings.addCard = FrontendStrings.uiPanelLovelaceEditorEditCardAdd
+        strings.editCard = FrontendStrings.uiPanelLovelaceEditorEditCardEditLabel
+        strings.paste = FrontendStrings.uiPanelLovelaceEditorSectionPaste
+        strings.moveToView = FrontendStrings.uiPanelLovelaceEditorEditViewMoveToView
+        strings.changePosition = FrontendStrings.uiPanelLovelaceEditorEditCardChangePosition
+        strings.moveBack = FrontendStrings.uiPanelLovelaceEditorEditCardDecreasePosition
+        strings.moveForward = FrontendStrings.uiPanelLovelaceEditorEditCardIncreasePosition
+        strings.moveUp = FrontendStrings.uiCommonMoveUp
+        strings.moveDown = FrontendStrings.uiCommonMoveDown
+        strings.moveLeft = FrontendStrings.uiComponentsResizeHandleMoveLeft
+        strings.moveRight = FrontendStrings.uiComponentsResizeHandleMoveRight
+        strings.moreOptions = FrontendStrings.uiPanelLovelaceEditorEditCardOptions
+        strings.cardCopied = FrontendStrings.uiPanelLovelaceEditorEditCardCopiedToClipboard
+        strings.cardCut = FrontendStrings.uiPanelLovelaceEditorEditCardCutToClipboard
+        strings.cardPasteError = FrontendStrings.uiPanelLovelaceEditorEditCardPasteError
+        strings.cardReplaced = FrontendStrings.uiPanelLovelaceEditorEditCardReplaced
+        strings.changePositionText = FrontendStrings.uiPanelLovelaceEditorChangePositionText
         strings.moveToSidebar = Words.moveToSidebar
         strings.moveToMainColumn = Words.moveToMainColumn
-        strings.pasteFromClipboard = Words.pasteFromClipboard
+        strings.pasteFromClipboard = FrontendStrings.uiPanelLovelaceEditorCardGenericPaste
         strings.typeRequired = Words.typeRequired
         strings.invalidYAML = Words.invalidYaml
-        strings.configuration = Words.configuration
-        strings.preview = Words.preview
-        strings.moveCardHeader = Words.moveCardHeader
-        strings.moveCardStrategyTitle = Words.moveCardStrategyTitle
-        strings.moveCardStrategyText = Words.moveCardStrategyText
-        strings.moveCardSuccess = Words.moveCardSuccess
-        strings.moveCardError = Words.moveCardError
-        strings.dashboard = Words.dashboard
-        strings.overview = L10n.NativeHome.Dashboards.Management.PanelTitles.lovelace
-        strings.viewsHeading = { Words.viewsHeading($0) }
-        strings.noConfig = Words.noConfig
-        strings.noViews = Words.noViews
-        strings.strategyView = Words.strategyView
-        strings.addBadge = Words.addBadge
-        strings.editBadge = Words.editBadge
-        strings.badgeCopied = Words.badgeCopied
-        strings.badgeCut = Words.badgeCut
-        strings.badgePasteError = Words.badgePasteError
-        strings.createSection = Words.createSection
-        strings.manualSection = Words.manualSection
-        strings.pasteSection = Words.pasteSection
-        strings.sectionSettings = Words.sectionSettings
-        strings.automaticSection = Words.automaticSection
-        strings.defaultSectionTitle = L10n.NativeHome.Dashboards.Management.defaultSectionTitle
-        strings.sectionCopied = Words.sectionCopied
-        strings.sectionCut = Words.sectionCut
-        strings.sectionPasteError = Words.sectionPasteError
-        strings.deleteSection = Words.deleteSection
-        strings.deleteSectionText = Words.deleteSectionText
-        strings.importedCards = Words.importedCards
-        strings.importedCardsDescription = Words.importedCardsDescription
-        strings.addTitle = Words.addTitle
-        strings.addFooter = Words.addFooter
+        strings.configuration = FrontendStrings.uiPanelConfigToolsTabsYamlTitle
+        strings.preview = FrontendStrings.uiPanelLovelaceEditorEditSectionPreview
+        strings.moveCardHeader = FrontendStrings.uiPanelLovelaceEditorMoveCardHeader
+        strings.moveCardStrategyTitle = FrontendStrings.uiPanelLovelaceEditorMoveCardStrategyErrorTitle
+        strings.moveCardStrategyText = FrontendStrings.uiPanelLovelaceEditorMoveCardStrategyErrorTextStrategy
+        strings.moveCardSuccess = FrontendStrings.uiPanelLovelaceEditorMoveCardSuccess
+        strings.moveCardError = FrontendStrings.uiPanelLovelaceEditorMoveCardError
+        strings.dashboard = FrontendStrings.uiPanelLovelaceEditorSelectViewDashboardLabel
+        strings.overview = FrontendStrings.panelStates
+        strings.viewsHeading = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceEditorSelectViewViewsHeading,
+            ["dashboard": $0]
+        ) }
+        strings.noConfig = FrontendStrings.uiPanelLovelaceEditorSelectViewNoConfig
+        strings.noViews = FrontendStrings.uiPanelLovelaceEditorSelectViewNoViews
+        strings.strategyView = FrontendStrings.uiPanelLovelaceEditorSelectViewStrategyType
+        strings.addBadge = FrontendStrings.uiPanelLovelaceEditorSectionAddBadge
+        strings.editBadge = FrontendStrings.uiPanelLovelaceEditorBadgesEdit
+        strings.badgeCopied = FrontendStrings.uiPanelLovelaceEditorEditBadgeCopiedToClipboard
+        strings.badgeCut = FrontendStrings.uiPanelLovelaceEditorEditBadgeCutToClipboard
+        strings.badgePasteError = FrontendStrings.uiPanelLovelaceEditorEditBadgePasteError
+        strings.createSection = FrontendStrings.uiPanelLovelaceEditorSectionCreateSection
+        strings.manualSection = FrontendStrings.uiPanelLovelaceEditorCreateSectionManual
+        strings.pasteSection = FrontendStrings.uiPanelLovelaceEditorCreateSectionPaste
+        strings.sectionSettings = FrontendStrings.uiPanelLovelaceEditorEditSectionHeader
+        strings.automaticSection = FrontendStrings.uiPanelLovelaceEditorSectionAutomatic
+        strings.defaultSectionTitle = FrontendStrings.uiPanelLovelaceEditorSectionDefaultSectionTitle
+        strings.sectionCopied = FrontendStrings.uiPanelLovelaceEditorSectionCopiedToClipboard
+        strings.sectionCut = FrontendStrings.uiPanelLovelaceEditorSectionCutToClipboard
+        strings.sectionPasteError = FrontendStrings.uiPanelLovelaceEditorSectionPasteError
+        strings.deleteSection = FrontendStrings.uiPanelLovelaceEditorDeleteSectionTitle
+        strings.deleteSectionText = FrontendStrings.uiPanelLovelaceEditorDeleteSectionText
+        strings.importedCards = FrontendStrings.uiPanelLovelaceEditorSectionImportedCardsTitle
+        strings.importedCardsDescription = FrontendStrings.uiPanelLovelaceEditorSectionImportedCardsDescription
+        strings.addTitle = FrontendStrings.uiPanelLovelaceEditorEditViewHeaderAddTitle
+        strings.addFooter = FrontendStrings.uiPanelLovelaceEditorEditViewFooterAdd
         strings.defaultTitle = Words.defaultTitle
-        strings.viewConfiguration = Words.viewConfiguration
-        strings.namedViewConfiguration = { Words.namedViewConfiguration($0) }
-        strings.addView = Words.addView
-        strings.editView = Words.editView
-        strings.deleteView = Words.deleteView
-        strings.moveViewLeft = Words.moveViewLeft
-        strings.moveViewRight = Words.moveViewRight
-        strings.layout = Words.layout
+        strings.viewConfiguration = FrontendStrings.uiPanelLovelaceEditorEditViewHeader
+        strings.namedViewConfiguration = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceEditorEditViewHeaderName,
+            ["name": $0]
+        ) }
+        strings.addView = FrontendStrings.uiPanelLovelaceEditorEditViewAdd
+        strings.editView = FrontendStrings.uiPanelLovelaceEditorEditViewEdit
+        strings.deleteView = FrontendStrings.uiPanelLovelaceEditorEditViewDelete
+        strings.moveViewLeft = FrontendStrings.uiPanelLovelaceEditorEditViewMoveLeft
+        strings.moveViewRight = FrontendStrings.uiPanelLovelaceEditorEditViewMoveRight
+        strings.layout = FrontendStrings.uiPanelLovelaceEditorEditViewHeaderSettingsLayout
         strings.layoutNames = [
-            HADashboardViewType.sections.rawValue: Words.Layouts.sections,
-            HADashboardViewType.masonry.rawValue: Words.Layouts.masonry,
-            HADashboardViewType.sidebar.rawValue: Words.Layouts.sidebar,
-            HADashboardViewType.panel.rawValue: Words.Layouts.panel,
+            HADashboardViewType.sections.rawValue: FrontendStrings.uiPanelLovelaceEditorEditViewTypesSections,
+            HADashboardViewType.masonry.rawValue: FrontendStrings.uiPanelLovelaceEditorEditViewTypesMasonry,
+            HADashboardViewType.sidebar.rawValue: FrontendStrings.uiPanelLovelaceEditorEditViewTypesSidebar,
+            HADashboardViewType.panel.rawValue: FrontendStrings.uiPanelLovelaceEditorEditViewTypesPanel,
         ]
-        strings.showIconAndTitle = Words.showIconAndTitle
-        strings.showIconAndTitleHelper = Words.showIconAndTitleHelper
-        strings.subview = Words.subview
-        strings.subviewHelper = Words.subviewHelper
-        strings.url = Words.url
-        strings.urlHelper = Words.urlHelper
-        strings.icon = Words.icon
-        strings.theme = Words.theme
-        strings.sectionsSettings = Words.sectionsSettings
-        strings.maxColumns = Words.maxColumns
-        strings.densePlacement = Words.densePlacement
-        strings.densePlacementHelper = Words.densePlacementHelper
-        strings.topMargin = Words.topMargin
-        strings.topMarginHelper = Words.topMarginHelper
-        strings.layoutCannotChange = Words.layoutCannotChange
-        strings.sameURL = Words.sameUrl
-        strings.invalidURL = Words.invalidUrl
-        strings.numberURL = Words.numberUrl
-        strings.unnamedView = Words.unnamedView
+        strings.showIconAndTitle = FrontendStrings.uiPanelLovelaceEditorEditViewShowIconAndTitle
+        strings.showIconAndTitleHelper = FrontendStrings.uiPanelLovelaceEditorEditViewShowIconAndTitleHelper
+        strings.subview = FrontendStrings.uiPanelLovelaceEditorEditViewSubview
+        strings.subviewHelper = FrontendStrings.uiPanelLovelaceEditorEditViewSubviewHelper
+        strings.url = FrontendStrings.uiPanelLovelaceEditorCardGenericUrl
+        strings.urlHelper = FrontendStrings.uiPanelLovelaceEditorEditViewPathHelper
+        strings.icon = FrontendStrings.uiPanelLovelaceEditorCardGenericIcon
+        strings.theme = FrontendStrings.uiPanelLovelaceEditorCardGenericTheme
+        strings.sectionsSettings = FrontendStrings.uiPanelLovelaceEditorEditViewSectionSpecifics
+        strings.maxColumns = FrontendStrings.uiPanelLovelaceEditorEditViewMaxColumns
+        strings.densePlacement = FrontendStrings.uiPanelLovelaceEditorEditViewDenseSectionPlacement
+        strings.densePlacementHelper = FrontendStrings.uiPanelLovelaceEditorEditViewDenseSectionPlacementHelper
+        strings.topMargin = FrontendStrings.uiPanelLovelaceEditorEditViewTopMargin
+        strings.topMarginHelper = FrontendStrings.uiPanelLovelaceEditorEditViewTopMarginHelper
+        strings.layoutCannotChange = FrontendStrings.uiPanelLovelaceEditorEditViewSectionToCardNotSupported
+        strings.sameURL = FrontendStrings.uiPanelLovelaceEditorEditViewErrorSameUrl
+        strings.invalidURL = FrontendStrings.uiPanelLovelaceEditorEditViewErrorInvalidPath
+        strings.numberURL = FrontendStrings.uiPanelLovelaceEditorEditViewErrorNumber
+        strings.unnamedView = FrontendStrings.uiPanelLovelaceViewsUnnamedView
         strings.deleteNamedView = { name, content in
             switch content {
-            case .card: Words.DeleteNamedView.cards(name)
-            case .section: Words.DeleteNamedView.sections(name)
-            default: Words.DeleteNamedView.only(name)
+            case .card: FrontendStrings.format(FrontendStrings.uiPanelLovelaceViewsDeleteNamedViewCards, ["name": name])
+            case .section: FrontendStrings.format(
+                    FrontendStrings.uiPanelLovelaceViewsDeleteNamedViewSections,
+                    ["name": name]
+                )
+            default: FrontendStrings.format(FrontendStrings.uiPanelLovelaceViewsDeleteNamedViewOnly, ["name": name])
             }
         }
         strings.deleteUnnamedView = { content in
             switch content {
-            case .card: Words.DeleteUnnamedView.cards
-            case .section: Words.DeleteUnnamedView.sections
-            default: Words.DeleteUnnamedView.only
+            case .card: FrontendStrings.uiPanelLovelaceViewsDeleteUnnamedViewCards
+            case .section: FrontendStrings.uiPanelLovelaceViewsDeleteUnnamedViewSections
+            default: FrontendStrings.uiPanelLovelaceViewsDeleteUnnamedViewOnly
             }
         }
-        strings.panelShowsOneCard = Words.panelShowsOneCard
+        strings.panelShowsOneCard = FrontendStrings.uiPanelLovelaceEditorViewPanelModeWarningMultipleCards
         strings.strategyViewNote = Words.strategyViewNote
         strings.takeControlOnlyEmpty = Words.takeControlOnlyEmpty
-        strings.editAutomaticSection = Words.editAutomaticSection
-        strings.convertToManual = Words.convertToManual
-        strings.convertToManualText = Words.convertToManualText
-        strings.convertToManualConfirm = Words.convertToManualConfirm
-        strings.convertToManualError = Words.convertToManualError
-        strings.moveSectionHeader = Words.moveSectionHeader
-        strings.moveSectionErrorTitle = Words.moveSectionErrorTitle
-        strings.moveSectionErrorText = Words.moveSectionErrorText
-        strings.moveSectionSuccess = Words.moveSectionSuccess
-        strings.moveSectionError = Words.moveSectionError
-        strings.moveToDashboard = Words.moveToDashboard
-        strings.chooseDashboard = Words.chooseDashboard
-        strings.moveViewSuccess = Words.moveViewSuccess
-        strings.moveViewError = Words.moveViewError
-        strings.moveViewToStrategy = Words.moveViewToStrategy
-        strings.dashboardConfigFailed = Words.dashboardConfigFailed
+        strings.editAutomaticSection = FrontendStrings.uiPanelLovelaceEditorSectionEditAutomatic
+        strings.convertToManual = FrontendStrings.uiPanelLovelaceEditorSectionConvertToManual
+        strings.convertToManualText = FrontendStrings.uiPanelLovelaceEditorSectionConvertToManualText
+        strings.convertToManualConfirm = FrontendStrings.uiPanelLovelaceEditorSectionConvertToManualConfirm
+        strings.convertToManualError = FrontendStrings.uiPanelLovelaceEditorSectionConvertToManualError
+        strings.moveSectionHeader = FrontendStrings.uiPanelLovelaceEditorMoveSectionHeader
+        strings.moveSectionErrorTitle = FrontendStrings.uiPanelLovelaceEditorMoveSectionErrorTitle
+        strings.moveSectionErrorText = FrontendStrings.uiPanelLovelaceEditorMoveSectionErrorText
+        strings.moveSectionSuccess = FrontendStrings.uiPanelLovelaceEditorMoveSectionSuccess
+        strings.moveSectionError = FrontendStrings.uiPanelLovelaceEditorMoveSectionError
+        strings.moveToDashboard = FrontendStrings.uiPanelLovelaceEditorEditViewMoveToDashboard
+        strings.chooseDashboard = FrontendStrings.uiPanelLovelaceEditorSelectDashboardHeader
+        strings.moveViewSuccess = FrontendStrings.uiPanelLovelaceEditorSelectDashboardSuccess
+        strings.moveViewError = FrontendStrings.uiPanelLovelaceEditorSelectDashboardMoveFailed
+        strings.moveViewToStrategy = FrontendStrings.uiPanelLovelaceEditorSelectDashboardCannotMoveToStrategy
+        strings.dashboardConfigFailed = FrontendStrings.uiPanelLovelaceEditorSelectDashboardGetConfigFailed
         return strings
     }
 }

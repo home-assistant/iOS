@@ -54,16 +54,16 @@ extension NativeHomeViewModel {
 
     func sayAreaIsCreated(_ areaId: String) {
         sayItIsAdded(
-            L10n.NativeHome.Menu.Add.areaCreated,
-            actionTitle: L10n.NativeHome.Menu.Add.viewArea,
+            FrontendStrings.uiPanelLovelaceMenuCreateAreaSuccess,
+            actionTitle: FrontendStrings.uiPanelLovelaceMenuCreateAreaAction,
             address: "/config/areas/area/\(areaId)"
         )
     }
 
     func sayPersonIsAdded() {
         sayItIsAdded(
-            L10n.NativeHome.Menu.Add.personAdded,
-            actionTitle: L10n.NativeHome.Menu.Add.viewPersons,
+            FrontendStrings.uiPanelLovelaceMenuAddPersonSuccess,
+            actionTitle: FrontendStrings.uiPanelLovelaceMenuAddPersonAction,
             address: "/config/person"
         )
     }

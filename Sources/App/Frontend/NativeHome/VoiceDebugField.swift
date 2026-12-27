@@ -22,17 +22,17 @@ enum VoiceDebugField: String, CaseIterable {
     /// whichever stage it is.
     var label: String {
         switch self {
-        case .engine: L10n.NativeHome.Voice.DebugField.engine
-        case .input, .intentInput, .textToSpeechInput: L10n.NativeHome.Voice.DebugField.input
-        case .language: L10n.NativeHome.Voice.DebugField.language
-        case .model: L10n.NativeHome.Voice.DebugField.model
-        case .output: L10n.NativeHome.Voice.DebugField.output
-        case .pipeline: L10n.NativeHome.Voice.DebugField.pipeline
-        case .prefersLocal: L10n.NativeHome.Voice.DebugField.preferLocal
-        case .processedLocally: L10n.NativeHome.Voice.DebugField.processedLocally
-        case .responseType: L10n.NativeHome.Voice.DebugField.responseType
-        case .timestamp: L10n.NativeHome.Voice.DebugField.timestamp
-        case .voice: L10n.NativeHome.Voice.DebugField.voice
+        case .engine: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesEngine
+        case .input, .intentInput, .textToSpeechInput: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesInput
+        case .language: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesLanguage
+        case .model: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesModel
+        case .output: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesOutput
+        case .pipeline: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesPipeline
+        case .prefersLocal: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesPreferLocal
+        case .processedLocally: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesProcessedLocally
+        case .responseType: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesResponseType
+        case .timestamp: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesTimestamp
+        case .voice: FrontendStrings.uiPanelConfigVoiceAssistantsDebugStagesVoice
         }
     }
 }

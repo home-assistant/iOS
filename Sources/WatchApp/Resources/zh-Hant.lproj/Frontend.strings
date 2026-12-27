@@ -21,3 +21,95 @@
 "panel::todo" = "待辦事項列表";
 "state::default::unavailable" = "不可用";
 "state::default::unknown" = "未知";
+"ui::card::common::entity_not_found" = "找不到實體";
+"ui::card::home-summary::all_lights_off" = "全部關閉";
+"ui::card::home-summary::all_maintenance_good" = "全部正常";
+"ui::card::home-summary::all_secure" = "全部安全";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {個主動警報}\
+ other {個主動警報}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {個已解除佈防}\
+ other {個已解除佈防}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {道為解鎖}\
+ other {道為解鎖}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {個不可用裝置}\
+ other {個不可用裝置}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {個電量低}\
+ other {個電量低}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {個問題}\
+ other {個問題}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {個正在播放}\
+ other {個正在播放}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {位人員}\
+ other {位人員}\
+}在家";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {個警告}\
+ other {個警告}\
+}";
+"ui::card::home-summary::no_media_playing" = "沒有正在播放的媒體";
+"ui::card::home-summary::nobody_home" = "沒人在家";
+"ui::card::humidifier::on_entity" = "{name} 已開啟";
+"ui::card::service::run" = "執行";
+"ui::card::weather::attributes::humidity" = "濕度";
+"ui::card::weather::attributes::temperature" = "溫度";
+"ui::components::device-picker::unnamed_device" = "未命名的裝置";
+"ui::components::target-picker::area_not_found" = "找不到分區";
+"ui::panel::config::areas::picker::other_areas" = "其他分區";
+"ui::panel::config::lorawan::devices" = "裝置";
+"ui::panel::home::editor::summaries" = "摘要";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "確定要執行操作 ''{action}''？";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant 於載入設定時發生問題、正以回復模式執行中。請參閱錯誤日誌、以找出問題。";
+"ui::panel::lovelace::cards::recovery-mode::header" = "回復模式已啟動";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant 正在啟動，請稍候…";
+"ui::panel::lovelace::strategy::areas::areas" = "分區";
+"ui::panel::lovelace::strategy::areas::groups::climate" = "空調";
+"ui::panel::lovelace::strategy::areas::groups::security" = "保全";
+"ui::panel::lovelace::strategy::climate::other_devices" = "其他裝置";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "此區塊會根據您的活動，填上最常使用實體。";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "使用量預測整合未載入。";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "新增裝置";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "指派既有裝置";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "將智慧燈光、開關或感測器加入此分區以開始使用。";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "這是一張空白的畫布";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "沒有剩餘未分配的裝置。所有裝置都已指派到分區中。";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "所有裝置皆已指派";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "指派分區";
+"ui::panel::lovelace::strategy::home::automations" = "自動化";
+"ui::panel::lovelace::strategy::home::favorites" = "最愛";
+"ui::panel::lovelace::strategy::home::others" = "其他";
+"ui::panel::lovelace::strategy::home::scenes" = "場景";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "警告";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "今日能源";
+"ui::panel::lovelace::strategy::home::summary_list::maintenance" = "維護";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "媒體播放器";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "在場";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "天氣";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "新增裝置";
+"ui::panel::lovelace::strategy::home::welcome_content" = "新增燈光、開關、感測器器或其他智慧家庭裝置以開始使用。";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "編輯分區";
+"ui::panel::lovelace::strategy::home::welcome_title" = "沒有任何裝置";
+"ui::panel::lovelace::strategy::home::welcome_user" = "歡迎 {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "其他媒體播放器";
+"ui::panel::lovelace::strategy::light::lights" = "燈光";
+"ui::panel::lovelace::strategy::light::off" = "關閉";
+"ui::panel::lovelace::strategy::light::on" = "開啟";
+"ui::panel::lovelace::strategy::light::other_lights" = "其他燈光";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "開啟，關閉 {area} 中的所有燈光";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "關閉，開啟 {area} 中的所有燈光";
+"ui::panel::lovelace::strategy::security::active_alerts" = "主動警報";
+"ui::panel::lovelace::strategy::security::activity" = "活動";

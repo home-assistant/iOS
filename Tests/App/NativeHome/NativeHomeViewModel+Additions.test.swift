@@ -165,8 +165,22 @@ struct NativeHomeViewModelAdditionsTests {
 
         let toast = try #require(ToastPresenter.shared.toast)
         let words = L10n.NativeHome.Menu.Add.self
-        #expect(toast.title == (isArea ? words.areaCreated : words.personAdded))
-        #expect(toast.actionTitle == (isArea ? words.viewArea : words.viewPersons))
+        #expect(
+            toast
+                .title ==
+                (
+                    isArea ? FrontendStrings.uiPanelLovelaceMenuCreateAreaSuccess : FrontendStrings
+                        .uiPanelLovelaceMenuAddPersonSuccess
+                )
+        )
+        #expect(
+            toast
+                .actionTitle ==
+                (
+                    isArea ? FrontendStrings.uiPanelLovelaceMenuCreateAreaAction : FrontendStrings
+                        .uiPanelLovelaceMenuAddPersonAction
+                )
+        )
 
         toast.action?()
         #expect(ToastPresenter.shared.toast == nil)

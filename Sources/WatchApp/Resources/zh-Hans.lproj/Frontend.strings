@@ -21,3 +21,95 @@
 "panel::todo" = "待办事项清单";
 "state::default::unavailable" = "不可用";
 "state::default::unknown" = "未知";
+"ui::card::common::entity_not_found" = "未找到实体";
+"ui::card::home-summary::all_lights_off" = "全部关闭";
+"ui::card::home-summary::all_maintenance_good" = "全部良好";
+"ui::card::home-summary::all_secure" = "全部安全";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {个活跃警报}\
+ other {个活跃警报}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} 个{count, plural,\
+ one {已撤防}\
+ other {已撤防}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} 个{count, plural,\
+ one {已解锁}\
+ other {已解锁}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {个设备不可用}\
+ other {个设备不可用}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {个电池电量不足}\
+ other {个电池电量不足}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {个问题}\
+ other {个问题}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} 项{count, plural,\
+ one {正在播放}\
+ other {正在播放}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {个人}\
+ other {个人}\
+}在家";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {个警告}\
+ other {个警告}\
+}";
+"ui::card::home-summary::no_media_playing" = "没有播放媒体";
+"ui::card::home-summary::nobody_home" = "家中无人";
+"ui::card::humidifier::on_entity" = "{name} 已打开";
+"ui::card::service::run" = "运行";
+"ui::card::weather::attributes::humidity" = "湿度";
+"ui::card::weather::attributes::temperature" = "温度";
+"ui::components::device-picker::unnamed_device" = "未命名设备";
+"ui::components::target-picker::area_not_found" = "未找到区域";
+"ui::panel::config::areas::picker::other_areas" = "其它区域";
+"ui::panel::config::lorawan::devices" = "设备";
+"ui::panel::home::editor::summaries" = "摘要";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "您确定要执行动作“{action}”吗？";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant 在加载您的配置时遇到了问题，现正在恢复模式下运行。请查看错误日志以查找问题。";
+"ui::panel::lovelace::cards::recovery-mode::header" = "恢复模式已激活";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant 正在启动，请稍候。";
+"ui::panel::lovelace::strategy::areas::areas" = "区域";
+"ui::panel::lovelace::strategy::areas::groups::climate" = "空调";
+"ui::panel::lovelace::strategy::areas::groups::security" = "安全";
+"ui::panel::lovelace::strategy::climate::other_devices" = "其它设备";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "依据您的活动，这个地方很快就会填满您最常使用的实体。";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "未加载 Usage Prediction 集成。";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "添加新设备";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "分配现有设备";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "首先，您可以将灯光、开关或传感器添加到此区域。";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "这是一张空白的画布";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "所有设备均已分配完毕，没有未分配的设备。所有设备都已按区域分类。";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "所有设备都已整理完毕。";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "分配区域";
+"ui::panel::lovelace::strategy::home::automations" = "自动化";
+"ui::panel::lovelace::strategy::home::favorites" = "收藏夹";
+"ui::panel::lovelace::strategy::home::others" = "其他";
+"ui::panel::lovelace::strategy::home::scenes" = "场景";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "警报";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "今日能源";
+"ui::panel::lovelace::strategy::home::summary_list::maintenance" = "维护";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "媒体播放器";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "人体存在";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "天气";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "添加新设备";
+"ui::panel::lovelace::strategy::home::welcome_content" = "添加灯光、开关、传感器或其它智能家居设备即可开始使用。";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "编辑区域";
+"ui::panel::lovelace::strategy::home::welcome_title" = "这里还没有设备。";
+"ui::panel::lovelace::strategy::home::welcome_user" = "欢迎 {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "其它媒体播放器";
+"ui::panel::lovelace::strategy::light::lights" = "灯光";
+"ui::panel::lovelace::strategy::light::off" = "关闭";
+"ui::panel::lovelace::strategy::light::on" = "开启";
+"ui::panel::lovelace::strategy::light::other_lights" = "其它灯光";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "On, turn off all lights in {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Off, turn on all lights in {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "活跃警报";
+"ui::panel::lovelace::strategy::security::activity" = "活动";

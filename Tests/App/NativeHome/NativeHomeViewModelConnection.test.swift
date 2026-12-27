@@ -56,8 +56,8 @@ struct NativeHomeViewModelConnectionTests {
             let started = Task { await viewModel.start() }
             let connecting = await waitUntil { viewModel.connectionStatus == .connecting }
             #expect(connecting)
-            #expect(viewModel.connectingMessage == L10n.NativeHome.Connection.connecting)
-            #expect(viewModel.statusMessage == L10n.NativeHome.Connection.connecting)
+            #expect(viewModel.connectingMessage == FrontendStrings.uiPanelConfigCloudAccountConnecting)
+            #expect(viewModel.statusMessage == FrontendStrings.uiPanelConfigCloudAccountConnecting)
             // Nothing to put on screen yet: the launch screen stays up.
             #expect(!viewModel.hasSomethingToShow)
 

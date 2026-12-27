@@ -21,3 +21,95 @@
 "panel::todo" = "Takenlijsten";
 "state::default::unavailable" = "Niet beschikbaar";
 "state::default::unknown" = "Onbekend";
+"ui::card::common::entity_not_found" = "Entiteit niet gevonden";
+"ui::card::home-summary::all_lights_off" = "Alles uit";
+"ui::card::home-summary::all_maintenance_good" = "Alles in orde";
+"ui::card::home-summary::all_secure" = "Alles veilig";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {actieve melding}\
+ other {actieve meldingen}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {uitgeschakeld}\
+ other {uitgeschakeld}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {ontgrendeld}\
+ other {ontgrendeld}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {niet beschikbaar apparaat}\
+ other {niet beschikbare apparaten}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {batterij bijna leeg}\
+ other {batterijen bijna leeg}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {probleem}\
+ other {problemen}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {speelt af}\
+ other {spelen af}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {persoon}\
+ other {personen}\
+} thuis";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {waarschuwing}\
+ other {waarschuwingen}\
+}";
+"ui::card::home-summary::no_media_playing" = "Geen mediaweergave";
+"ui::card::home-summary::nobody_home" = "Niemand thuis";
+"ui::card::humidifier::on_entity" = "{name} aan";
+"ui::card::service::run" = "Voer uit";
+"ui::card::weather::attributes::humidity" = "Vochtigheid";
+"ui::card::weather::attributes::temperature" = "Temperatuur";
+"ui::components::device-picker::unnamed_device" = "Naamloos apparaat";
+"ui::components::target-picker::area_not_found" = "Ruimte niet gevonden";
+"ui::panel::config::areas::picker::other_areas" = "Andere ruimtes";
+"ui::panel::config::lorawan::devices" = "Apparaten";
+"ui::panel::home::editor::summaries" = "Samenvattingen";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Weet je zeker dat je actie ‘{action}’ wilt uitvoeren?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant heeft problemen ondervonden tijdens het laden van de configuratie en draait nu in de herstelmodus. Bekijk het logboek om te zien wat er mis is gegaan.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Herstelmodus geactiveerd";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant is aan het opstarten, even geduld…";
+"ui::panel::lovelace::strategy::areas::areas" = "Ruimtes";
+"ui::panel::lovelace::strategy::areas::groups::climate" = "Klimaat";
+"ui::panel::lovelace::strategy::areas::groups::security" = "Beveiliging";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Andere apparaten";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Deze plek vult zich binnenkort met de entiteiten die je het vaakst gebruikt, op basis van je activiteit.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "De gebruiksprognose-integratie is niet geladen.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Nieuw apparaat toevoegen";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Bestaand apparaat toewijzen";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Voeg je slimme lampen, schakelaars of sensoren toe aan deze ruimte om aan de slag te gaan.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Dit is een schone lei";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Er zijn geen apparaten meer die niet zijn toegewezen. Alle apparaten zijn onderverdeeld in ruimtes.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Alle apparaten zijn onderverdeeld";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Ruimte toewijzen";
+"ui::panel::lovelace::strategy::home::automations" = "Automatiseringen";
+"ui::panel::lovelace::strategy::home::favorites" = "Favorieten";
+"ui::panel::lovelace::strategy::home::others" = "Andere";
+"ui::panel::lovelace::strategy::home::scenes" = "Scènes";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Waarschuwingen";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Energie vandaag";
+"ui::panel::lovelace::strategy::home::summary_list::maintenance" = "Onderhoud";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Mediaspelers";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Aanwezigheid";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Het weer";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Nieuw apparaat toevoegen";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Voeg lampen, schakelaars, sensoren of andere slimme apparaten toe om aan de slag te gaan.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Wijzig ruimtes";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Nog geen apparaten hier";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Welkom {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Andere mediaspelers";
+"ui::panel::lovelace::strategy::light::lights" = "Lampen";
+"ui::panel::lovelace::strategy::light::off" = "Uit";
+"ui::panel::lovelace::strategy::light::on" = "Aan";
+"ui::panel::lovelace::strategy::light::other_lights" = "Andere lampen";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "Aan, zet alle lampen in {area} uit";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Uit, zet alle lampen in {area} aan";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Actieve alarmen";
+"ui::panel::lovelace::strategy::security::activity" = "Activiteit";

@@ -66,7 +66,7 @@ struct NativeHomeWebAutomationEditor: View {
                     role: .destructive,
                     action: model.discardChanges
                 )
-                Button(L10n.NativeHome.Automations.Editor.cancel, role: .cancel) {}
+                Button(FrontendStrings.uiPanelConfigCloudLoginCancel, role: .cancel) {}
             } message: {
                 Text(L10n.NativeHome.Automations.Editor.webUnsavedText)
             }

@@ -6,10 +6,11 @@ enum DashboardHomeSummaryText {
     /// - Returns: `nil` when the summary has nothing to say, which leaves the tile with its name
     ///   alone.
     static func text(for status: HomeSummaryStatus) -> String? {
-        typealias Strings = L10n.NativeHome.Status
         switch status {
         case let .lights(on):
-            return on > 0 ? Strings.Lights.countOn(on) : Strings.Lights.allOff
+            return on > 0 ? FrontendStrings
+                .format(FrontendStrings.uiCardHumidifierOnEntity, ["name": on]) : FrontendStrings
+                .uiCardHomeSummaryAllLightsOff
         case let .temperatureRange(lowest, highest):
             let low = lowest.formatted(.number.precision(.fractionLength(1)))
             let high = highest.formatted(.number.precision(.fractionLength(1)))
@@ -18,45 +19,58 @@ enum DashboardHomeSummaryText {
             guard active > 0 else {
                 return nil
             }
-            return active == 1 ? Strings.Alerts.CountActive.one(active) : Strings.Alerts.CountActive.other(active)
+            return FrontendStrings.format(FrontendStrings.uiCardHomeSummaryCountActiveAlerts, ["count": active])
         case let .security(warnings, unlockedLocks, disarmedAlarms, hasLocksOrAlarms):
-            let warningText: String? = warnings == 0 ? nil : warnings == 1
-                ? Strings.Security.CountWarnings.one(warnings)
-                : Strings.Security.CountWarnings.other(warnings)
+            let warningText: String? = warnings == 0 ? nil : FrontendStrings.format(
+                FrontendStrings.uiCardHomeSummaryCountWarnings,
+                ["count": warnings]
+            )
             guard hasLocksOrAlarms else {
                 return warningText
             }
             let statusText: String?
             if unlockedLocks > 0 {
-                statusText = Strings.Security.countUnlocked(unlockedLocks)
+                statusText = FrontendStrings.format(
+                    FrontendStrings.uiCardHomeSummaryCountLocksUnlocked,
+                    ["count": unlockedLocks]
+                )
             } else if disarmedAlarms > 0 {
-                statusText = Strings.Security.countDisarmed(disarmedAlarms)
+                statusText = FrontendStrings.format(
+                    FrontendStrings.uiCardHomeSummaryCountAlarmsDisarmed,
+                    ["count": disarmedAlarms]
+                )
             } else {
                 // With a warning to report, "All secure" would contradict it.
-                statusText = warningText == nil ? Strings.Security.allSecure : nil
+                statusText = warningText == nil ? FrontendStrings.uiCardHomeSummaryAllSecure : nil
             }
             return [warningText, statusText].compactMap { $0 }.joined(separator: ", ")
         case let .mediaPlayers(playing):
-            return playing > 0 ? Strings.Media.countPlaying(playing) : Strings.Media.nonePlaying
+            return playing > 0 ? FrontendStrings.format(
+                FrontendStrings.uiCardHomeSummaryCountMediaPlaying,
+                ["count": playing]
+            ) : FrontendStrings.uiCardHomeSummaryNoMediaPlaying
         case let .maintenance(lowBatteries, problems, unavailable):
             let parts: [String?] = [
-                lowBatteries == 0 ? nil : lowBatteries == 1
-                    ? Strings.Maintenance.LowBattery.one(lowBatteries)
-                    : Strings.Maintenance.LowBattery.other(lowBatteries),
-                problems == 0 ? nil : problems == 1
-                    ? Strings.Maintenance.Problem.one(problems)
-                    : Strings.Maintenance.Problem.other(problems),
-                unavailable == 0 ? nil : unavailable == 1
-                    ? Strings.Maintenance.Unavailable.one(unavailable)
-                    : Strings.Maintenance.Unavailable.other(unavailable),
+                lowBatteries == 0 ? nil : FrontendStrings.format(
+                    FrontendStrings.uiCardHomeSummaryCountMaintenanceLowBatteryIssues,
+                    ["count": lowBatteries]
+                ),
+                problems == 0 ? nil : FrontendStrings.format(
+                    FrontendStrings.uiCardHomeSummaryCountMaintenanceProblemIssues,
+                    ["count": problems]
+                ),
+                unavailable == 0 ? nil : FrontendStrings.format(
+                    FrontendStrings.uiCardHomeSummaryCountMaintenanceIssuesUnavailableBatteryEntities,
+                    ["count": unavailable]
+                ),
             ]
             let issues = parts.compactMap { $0 }
-            return issues.isEmpty ? Strings.Maintenance.allGood : issues.joined(separator: ", ")
+            return issues.isEmpty ? FrontendStrings.uiCardHomeSummaryAllMaintenanceGood : issues.joined(separator: ", ")
         case let .persons(home):
             guard home > 0 else {
-                return Strings.Persons.nobodyHome
+                return FrontendStrings.uiCardHomeSummaryNobodyHome
             }
-            return home == 1 ? Strings.Persons.CountHome.one(home) : Strings.Persons.CountHome.other(home)
+            return FrontendStrings.format(FrontendStrings.uiCardHomeSummaryCountPersonsHome, ["count": home])
         case .none:
             return nil
         }

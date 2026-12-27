@@ -31,6 +31,11 @@ struct FrontendMessageFormatterTests {
         #expect(format("{name}", ["name": "{count} #"]) == "{count} #")
     }
 
+    @Test func spacesAroundAGroupBecomeOne() {
+        let message = "Stop {hasReason, select, true { because: {reason}} other {}}"
+        #expect(format(message, ["hasReason": true, "reason": "Rain"]) == "Stop because: Rain")
+    }
+
     @Test func anArgumentWithoutAValueStays() {
         #expect(format("Rebuild {device}", [:]) == "Rebuild {device}")
     }

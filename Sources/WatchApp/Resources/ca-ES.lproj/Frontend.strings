@@ -21,3 +21,95 @@
 "panel::todo" = "Llistes de tasques";
 "state::default::unavailable" = "No disponible";
 "state::default::unknown" = "Desconegut";
+"ui::card::common::entity_not_found" = "Entitat no trobada";
+"ui::card::home-summary::all_lights_off" = "Tot apagat";
+"ui::card::home-summary::all_maintenance_good" = "Tot correcte";
+"ui::card::home-summary::all_secure" = "Tot segur";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {alerta activa}\
+ other {alertes actives}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {desactivada}\
+ other {desactivades}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {desbloquejat}\
+ other {desbloquejats}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {dispositiu no disponible}\
+ other {dispositius no disponibles}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {bateria baixa}\
+ other {bateria baixa}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {problema}\
+ other {problemes}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {reproduint}\
+ other {reproduint-se}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {persona}\
+ other {persones}\
+} a casa";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {avís}\
+ other {avisos}\
+}";
+"ui::card::home-summary::no_media_playing" = "No s'està reproduint multimèdia";
+"ui::card::home-summary::nobody_home" = "Ningú a casa";
+"ui::card::humidifier::on_entity" = "{name} ON";
+"ui::card::service::run" = "Executa";
+"ui::card::weather::attributes::humidity" = "Humitat";
+"ui::card::weather::attributes::temperature" = "Temperatura";
+"ui::components::device-picker::unnamed_device" = "Dispositiu sense nom";
+"ui::components::target-picker::area_not_found" = "Àrea no trobada";
+"ui::panel::config::areas::picker::other_areas" = "Altres àrees";
+"ui::panel::config::lorawan::devices" = "Dispositius";
+"ui::panel::home::editor::summaries" = "Resums";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Segur que vols executar l'acció ''{action}''?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant ha tingut algun problema en carregar la configuració i ara s'està executant en mode recuperació. Mira el registre d'errors per veure què ha anat malament.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Mode recuperació activat";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant s'està iniciant, espera un moment…";
+"ui::panel::lovelace::strategy::areas::areas" = "Àrees";
+"ui::panel::lovelace::strategy::areas::groups::climate" = "Climatització";
+"ui::panel::lovelace::strategy::areas::groups::security" = "Seguretat";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Altres dispositius";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Aquest lloc aviat s'omplirà amb les entitats que utilitzis més sovint, en funció de la teva activitat.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "La integració de Predicció d'ús no està carregada.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Afegeix nou dispositiu";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Assigna dispositiu existent";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Per començar, afegeix els teus llums, interruptors o sensors intel·ligents a aquesta àrea.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Això està en blanc";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "No queden dispositius sense assignar. Tots els dispositius estan organitzats en àrees.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Tots els dispositius estan organitzats";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Assigna àrea";
+"ui::panel::lovelace::strategy::home::automations" = "Automatitzacions";
+"ui::panel::lovelace::strategy::home::favorites" = "Preferits";
+"ui::panel::lovelace::strategy::home::others" = "Altres";
+"ui::panel::lovelace::strategy::home::scenes" = "Escenes";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Alertes";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Energia, avui";
+"ui::panel::lovelace::strategy::home::summary_list::maintenance" = "Manteniment";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Reproductors multimèdia";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Presència";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Temps";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Afegeix nou dispositiu";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Per començar, afegeix llums, interruptors, sensors o altres dispositius intel·ligents.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Edita àrees";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Encara no hi ha dispositius";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Hola {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Altres reproductors multimèdia";
+"ui::panel::lovelace::strategy::light::lights" = "Llums";
+"ui::panel::lovelace::strategy::light::off" = "Apagat";
+"ui::panel::lovelace::strategy::light::on" = "Encès";
+"ui::panel::lovelace::strategy::light::other_lights" = "Altres llums";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "Encesos, apaga tots els llums a {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Apagats, encén tots els llums a {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Alertes actives";
+"ui::panel::lovelace::strategy::security::activity" = "Activitat";

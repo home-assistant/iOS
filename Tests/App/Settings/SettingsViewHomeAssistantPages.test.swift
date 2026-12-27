@@ -21,7 +21,7 @@ struct SettingsViewHomeAssistantPagesTests {
 
         let labels = await driver.accessibilityLabels()
         #expect(labels.contains { $0.contains(ConfigDashboardPage.areas.title) })
-        #expect(labels.contains { $0.contains(L10n.NativeHome.Settings.Companion.title) })
+        #expect(labels.contains { $0.contains(FrontendStrings.uiPanelConfigDashboardCompanionMain) })
         #expect(viewModel.router.isCoveredBySettings)
 
         // A page the app draws is pushed.
@@ -33,7 +33,7 @@ struct SettingsViewHomeAssistantPagesTests {
 
         // The app's own settings are behind their row.
         let companion = try await #require(driver.accessibilityLabels().first {
-            $0.contains(L10n.NativeHome.Settings.Companion.title)
+            $0.contains(FrontendStrings.uiPanelConfigDashboardCompanionMain)
         })
         await #expect(driver.tapButton(titled: companion))
         let pushedTheApps = await driver.waitUntil { driver.depth > root }
@@ -46,7 +46,7 @@ struct SettingsViewHomeAssistantPagesTests {
         let (driver, _, coordinator) = await show()
         defer { withExtendedLifetime(coordinator) {} }
         defer { driver.close() }
-        let companionTitle = L10n.NativeHome.Settings.Companion.title
+        let companionTitle = FrontendStrings.uiPanelConfigDashboardCompanionMain
         let root = driver.depth
         let companion = try await #require(driver.accessibilityLabels().first { $0.contains(companionTitle) })
         await #expect(driver.tapButton(titled: companion))
@@ -72,7 +72,7 @@ struct SettingsViewHomeAssistantPagesTests {
         let (driver, _, coordinator) = await show(height: 6000)
         defer { withExtendedLifetime(coordinator) {} }
         defer { driver.close() }
-        let companionTitle = L10n.NativeHome.Settings.Companion.title
+        let companionTitle = FrontendStrings.uiPanelConfigDashboardCompanionMain
         let aboutTitle = L10n.Settings.NavigationBar.AboutButton.title
         let companion = try await #require(driver.accessibilityLabels().first { $0.contains(companionTitle) })
         await #expect(driver.tapButton(titled: companion))
@@ -111,7 +111,7 @@ struct SettingsViewHomeAssistantPagesTests {
         await driver.search(ConfigDashboardPage.areas.summary)
 
         let labels = await driver.accessibilityLabels()
-        #expect(labels.contains { $0.contains(L10n.NativeHome.Settings.HomeAssistant.header) })
+        #expect(labels.contains { $0.contains(FrontendStrings.uiPanelConfigAnalyticsHeader) })
         #expect(labels.contains { $0.contains(ConfigDashboardPage.areas.title) })
     }
 
@@ -121,7 +121,7 @@ struct SettingsViewHomeAssistantPagesTests {
         let (driver, _, coordinator) = await show()
         defer { withExtendedLifetime(coordinator) {} }
         defer { driver.close() }
-        let title = L10n.NativeHome.Automations.Blueprints.title
+        let title = FrontendStrings.uiPanelConfigBlueprintCaption
 
         let labels = await driver.accessibilityLabels()
         let automations = try #require(labels.firstIndex { $0.contains(ConfigDashboardPage.automations.title) })
@@ -143,7 +143,7 @@ struct SettingsViewHomeAssistantPagesTests {
     @Test func theBlueprintsRowIsShownInASearchForItsNameOnly() {
         #expect(SettingsView.blueprintsMatch(searchQuery: nil))
         #expect(SettingsView.blueprintsMatch(searchQuery: "blueprint"))
-        #expect(SettingsView.blueprintsMatch(searchQuery: L10n.NativeHome.Automations.Blueprints.title))
+        #expect(SettingsView.blueprintsMatch(searchQuery: FrontendStrings.uiPanelConfigBlueprintCaption))
         #expect(!SettingsView.blueprintsMatch(searchQuery: ConfigDashboardPage.automations.title))
         #expect(!SettingsView.blueprintsMatch(searchQuery: "zones"))
     }
@@ -158,7 +158,10 @@ struct SettingsViewHomeAssistantPagesTests {
         #expect(pages(ConfigDashboardPage.people.title) == [[.people]])
         #expect(pages("no such page").isEmpty)
         #expect(pages(nil) == groups)
-        #expect(SettingsView.homeAssistantPagesMatch(groups, searchQuery: L10n.NativeHome.Automations.Blueprints.title))
+        #expect(SettingsView.homeAssistantPagesMatch(
+            groups,
+            searchQuery: FrontendStrings.uiPanelConfigBlueprintCaption
+        ))
         #expect(!SettingsView.homeAssistantPagesMatch(groups, searchQuery: "no such page"))
     }
 

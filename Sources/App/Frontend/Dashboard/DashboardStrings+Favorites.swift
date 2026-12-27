@@ -4,71 +4,86 @@ extension DashboardStrings {
     /// What the screens that edit, reset and copy the favourites of a light, a cover or a valve
     /// say.
     mutating func applyFavorites() {
-        favoritesEditColors = L10n.NativeHome.MoreInfo.Favorites.editColors
-        favoritesResetColors = L10n.NativeHome.MoreInfo.Favorites.resetColors
+        favoritesEditColors = FrontendStrings.uiDialogsMoreInfoControlLightEditMode
+        favoritesResetColors = FrontendStrings.uiDialogsMoreInfoControlLightResetFavorites
         favoritesResetText = { domain in
             switch domain {
-            case .light: L10n.NativeHome.MoreInfo.Favorites.ResetText.light
-            case .valve: L10n.NativeHome.MoreInfo.Favorites.ResetText.valve
-            default: L10n.NativeHome.MoreInfo.Favorites.ResetText.cover
+            case .light: FrontendStrings.uiDialogsMoreInfoControlLightResetFavoritesText
+            case .valve: FrontendStrings.uiDialogsMoreInfoControlValveResetFavoritesText
+            default: FrontendStrings.uiDialogsMoreInfoControlCoverResetFavoritesText
             }
         }
-        favoritesReset = L10n.NativeHome.MoreInfo.Favorites.resetConfirm
+        favoritesReset = FrontendStrings.uiPanelConfigCloudAccountReset
         favoritesCopy = L10n.copyLabel
-        favoritesCopyEntities = L10n.NativeHome.MoreInfo.Favorites.copyEntities
+        favoritesCopyEntities = FrontendStrings.uiDialogsMqttDeviceDebugInfoEntities
         favoritesCopyHelper = { domain in
             switch domain {
-            case .light: L10n.NativeHome.MoreInfo.Favorites.CopyHelper.light
-            case .valve: L10n.NativeHome.MoreInfo.Favorites.CopyHelper.valve
-            default: L10n.NativeHome.MoreInfo.Favorites.CopyHelper.cover
+            case .light: FrontendStrings.uiDialogsMoreInfoControlLightCopyFavoritesHelper
+            case .valve: FrontendStrings.uiDialogsMoreInfoControlValveCopyFavoritesHelper
+            default: FrontendStrings.uiDialogsMoreInfoControlCoverCopyFavoritesHelper
             }
         }
-        favoritesCopyFailed = { L10n.NativeHome.MoreInfo.Favorites.copyFailed($0) }
+        favoritesCopyFailed = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCommonMultiselectFailed,
+            ["number": $0]
+        ) }
         favoriteAdd = { kind in
             switch kind {
-            case .colors: L10n.NativeHome.MoreInfo.Favorites.Colors.add
-            case .positions: L10n.NativeHome.MoreInfo.Favorites.Positions.add
-            case .tiltPositions: L10n.NativeHome.MoreInfo.Favorites.TiltPositions.add
+            case .colors: FrontendStrings.uiDialogsMoreInfoControlLightFavoriteColorAdd
+            case .positions: FrontendStrings.uiDialogsMoreInfoControlCoverFavoritePositionAdd
+            case .tiltPositions: FrontendStrings.uiDialogsMoreInfoControlCoverFavoriteTiltPositionAdd
             }
         }
         favoriteAddTitle = { kind in
             switch kind {
-            case .colors: L10n.NativeHome.MoreInfo.Favorites.Colors.addTitle
-            case .positions: L10n.NativeHome.MoreInfo.Favorites.Positions.addTitle
-            case .tiltPositions: L10n.NativeHome.MoreInfo.Favorites.TiltPositions.addTitle
+            case .colors: FrontendStrings.uiDialogsMoreInfoControlLightFavoriteColorAddTitle
+            case .positions: FrontendStrings.uiDialogsMoreInfoControlCoverFavoritePositionAddTitle
+            case .tiltPositions: FrontendStrings.uiDialogsMoreInfoControlCoverFavoriteTiltPositionAddTitle
             }
         }
         favoriteEditTitle = { kind in
             switch kind {
-            case .colors: L10n.NativeHome.MoreInfo.Favorites.Colors.editTitle
-            case .positions: L10n.NativeHome.MoreInfo.Favorites.Positions.editTitle
-            case .tiltPositions: L10n.NativeHome.MoreInfo.Favorites.TiltPositions.editTitle
+            case .colors: FrontendStrings.uiDialogsMoreInfoControlLightFavoriteColorEditTitle
+            case .positions: FrontendStrings.uiDialogsMoreInfoControlCoverFavoritePositionEditTitle
+            case .tiltPositions: FrontendStrings.uiDialogsMoreInfoControlCoverFavoriteTiltPositionEditTitle
             }
         }
         favoriteDelete = { kind, number in
             switch kind {
-            case .colors: L10n.NativeHome.MoreInfo.Favorites.Colors.delete(number)
-            case .positions: L10n.NativeHome.MoreInfo.Favorites.Positions.delete(number)
-            case .tiltPositions: L10n.NativeHome.MoreInfo.Favorites.TiltPositions.delete(number)
+            case .colors: FrontendStrings.format(
+                    FrontendStrings.uiDialogsMoreInfoControlLightFavoriteColorDelete,
+                    ["number": number]
+                )
+            case .positions: FrontendStrings.format(
+                    FrontendStrings.uiDialogsMoreInfoControlCoverFavoritePositionDelete,
+                    ["number": number]
+                )
+            case .tiltPositions: FrontendStrings.format(
+                    FrontendStrings.uiDialogsMoreInfoControlCoverFavoriteTiltPositionDelete,
+                    ["number": number]
+                )
             }
         }
         favoriteDeleteTitle = { kind in
             switch kind {
-            case .colors: L10n.NativeHome.MoreInfo.Favorites.Colors.deleteTitle
-            case .positions: L10n.NativeHome.MoreInfo.Favorites.Positions.deleteTitle
-            case .tiltPositions: L10n.NativeHome.MoreInfo.Favorites.TiltPositions.deleteTitle
+            case .colors: FrontendStrings.uiDialogsMoreInfoControlLightFavoriteColorDeleteConfirmTitle
+            case .positions: FrontendStrings.uiDialogsMoreInfoControlCoverFavoritePositionDeleteConfirmTitle
+            case .tiltPositions: FrontendStrings.uiDialogsMoreInfoControlCoverFavoriteTiltPositionDeleteConfirmTitle
             }
         }
         favoriteDeleteText = { kind in
             switch kind {
-            case .colors: L10n.NativeHome.MoreInfo.Favorites.Colors.deleteText
-            case .positions: L10n.NativeHome.MoreInfo.Favorites.Positions.deleteText
-            case .tiltPositions: L10n.NativeHome.MoreInfo.Favorites.TiltPositions.deleteText
+            case .colors: FrontendStrings.uiDialogsMoreInfoControlLightFavoriteColorDeleteConfirmText
+            case .positions: FrontendStrings.uiDialogsMoreInfoControlCoverFavoritePositionDeleteConfirmText
+            case .tiltPositions: FrontendStrings.uiDialogsMoreInfoControlCoverFavoriteTiltPositionDeleteConfirmText
             }
         }
-        favoriteEditColor = { L10n.NativeHome.MoreInfo.Favorites.editColorNumber($0) }
+        favoriteEditColor = { FrontendStrings.format(
+            FrontendStrings.uiDialogsMoreInfoControlLightFavoriteColorEdit,
+            ["number": $0]
+        ) }
         favoriteSave = L10n.saveLabel
-        favoriteColorMode = L10n.NativeHome.MoreInfo.Favorites.Mode.color
-        favoriteTemperatureMode = L10n.NativeHome.MoreInfo.Favorites.Mode.temperature
+        favoriteColorMode = FrontendStrings.uiDialogsMoreInfoControlLightColorPickerModeColor
+        favoriteTemperatureMode = FrontendStrings.uiDialogsMoreInfoControlClimateTemperature
     }
 }

@@ -26,8 +26,8 @@ struct NativeHomeNotificationsRenderTests {
         defer { driver.close() }
 
         let labels = await driver.accessibilityLabels()
-        #expect(labels.contains(L10n.NativeHome.Notifications.empty))
-        #expect(!labels.contains(L10n.NativeHome.Notifications.dismissAll))
+        #expect(labels.contains(FrontendStrings.uiNotificationDrawerEmpty))
+        #expect(!labels.contains(FrontendStrings.uiNotificationDrawerDismissAll))
     }
 
     @Test func theNotificationsAreListedAndDismissedOneOrAllAtOnce() async throws {
@@ -49,7 +49,7 @@ struct NativeHomeNotificationsRenderTests {
         #expect(dismissed)
         #expect(calls(stub, service: "dismiss").first?["notification_id"] as? String == "b")
 
-        await #expect(driver.tapButton(titled: L10n.NativeHome.Notifications.dismissAll))
+        await #expect(driver.tapButton(titled: FrontendStrings.uiNotificationDrawerDismissAll))
         let dismissedAll = await driver.waitUntil { !calls(stub, service: "dismiss_all").isEmpty }
         #expect(dismissedAll)
     }
@@ -74,15 +74,15 @@ struct NativeHomeNotificationsRenderTests {
         )
         defer { driver.close() }
 
-        await #expect(driver.tapBarButton(titled: L10n.NativeHome.Notifications.title))
+        await #expect(driver.tapBarButton(titled: FrontendStrings.uiNotificationDrawerTitle))
         #expect(viewModel.router.isShowingNotifications)
         #expect(viewModel.router.notificationsSourceID == sourceID)
 
         await #expect(driver.tapBarButton(titled: "Edit overview"))
         #expect(edits == 1)
-        await #expect(driver.tapBarButton(titled: L10n.NativeHome.Menu.search))
+        await #expect(driver.tapBarButton(titled: FrontendStrings.uiPanelLovelaceMenuSearchHomeAssistant))
         #expect(viewModel.router.isShowingSearch)
-        await #expect(driver.tapBarButton(titled: L10n.NativeHome.Menu.assist))
+        await #expect(driver.tapBarButton(titled: FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist))
         #expect(viewModel.router.assist != nil)
         #expect(driver.menuButtonsInViewOrder.isEmpty)
     }
@@ -102,15 +102,15 @@ struct NativeHomeNotificationsRenderTests {
         defer { driver.close() }
 
         let titles = driver.barButtons.compactMap { $0.title ?? $0.accessibilityLabel }
-        #expect(titles.contains(L10n.NativeHome.Menu.search))
-        #expect(!titles.contains(L10n.NativeHome.Menu.assist))
+        #expect(titles.contains(FrontendStrings.uiPanelLovelaceMenuSearchHomeAssistant))
+        #expect(!titles.contains(FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist))
         #expect(!titles.contains("Edit overview"))
 
         let rows = await driver.overflowMenuActions().map(\.title)
-        #expect(rows == [L10n.NativeHome.Menu.assist, "Edit overview"])
+        #expect(rows == [FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist, "Edit overview"])
         await #expect(driver.chooseOverflowMenuItem("Edit overview"))
         #expect(edits == 1)
-        await #expect(driver.chooseOverflowMenuItem(L10n.NativeHome.Menu.assist))
+        await #expect(driver.chooseOverflowMenuItem(FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist))
         #expect(viewModel.router.assist != nil)
     }
 
@@ -131,7 +131,7 @@ struct NativeHomeNotificationsRenderTests {
 
         let menu = try #require(driver.menuButtonsInViewOrder.first)
         let titles = await driver.menuItemTitles(of: menu)
-        #expect(titles == [L10n.NativeHome.Menu.assist, "Edit overview"])
+        #expect(titles == [FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist, "Edit overview"])
         await #expect(driver.chooseMenuItem("Edit overview", in: menu))
         #expect(edits == 1)
         await #expect(driver.overflowMenuActions().isEmpty)
@@ -151,10 +151,14 @@ struct NativeHomeNotificationsRenderTests {
         defer { driver.close() }
 
         let titles = driver.barButtons.compactMap { $0.title ?? $0.accessibilityLabel }
-        #expect(!titles.contains(L10n.NativeHome.Menu.search))
+        #expect(!titles.contains(FrontendStrings.uiPanelLovelaceMenuSearchHomeAssistant))
         let rows = await driver.overflowMenuActions().map(\.title)
-        #expect(rows == [L10n.NativeHome.Menu.search, L10n.NativeHome.Menu.assist, "Edit overview"])
-        await #expect(driver.chooseOverflowMenuItem(L10n.NativeHome.Menu.search))
+        #expect(rows == [
+            FrontendStrings.uiPanelLovelaceMenuSearchHomeAssistant,
+            FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist,
+            "Edit overview",
+        ])
+        await #expect(driver.chooseOverflowMenuItem(FrontendStrings.uiPanelLovelaceMenuSearchHomeAssistant))
         #expect(viewModel.router.isShowingSearch)
     }
 
@@ -169,7 +173,7 @@ struct NativeHomeNotificationsRenderTests {
         )
         defer { driver.close() }
 
-        await #expect(!driver.tapBarButton(titled: L10n.NativeHome.Menu.search))
+        await #expect(!driver.tapBarButton(titled: FrontendStrings.uiPanelLovelaceMenuSearchHomeAssistant))
         await #expect(driver.tapBarButton(titled: "Edit overview"))
         #expect(!viewModel.router.isShowingSearch)
     }
@@ -189,15 +193,19 @@ struct NativeHomeNotificationsRenderTests {
 
         let menu = try #require(driver.menuButtonsInViewOrder.first)
         let titles = await driver.menuItemTitles(of: menu)
-        #expect(titles == [L10n.NativeHome.Menu.search, L10n.NativeHome.Menu.assist, "Edit overview"])
+        #expect(titles == [
+            FrontendStrings.uiPanelLovelaceMenuSearchHomeAssistant,
+            FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist,
+            "Edit overview",
+        ])
         await #expect(driver.chooseMenuItem("Edit overview", in: menu))
         #expect(edits == 1)
-        await #expect(driver.chooseMenuItem(L10n.NativeHome.Menu.search, in: menu))
+        await #expect(driver.chooseMenuItem(FrontendStrings.uiPanelLovelaceMenuSearchHomeAssistant, in: menu))
         #expect(viewModel.router.isShowingSearch)
-        await #expect(driver.chooseMenuItem(L10n.NativeHome.Menu.assist, in: menu))
+        await #expect(driver.chooseMenuItem(FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist, in: menu))
         #expect(viewModel.router.assist != nil)
 
-        await #expect(driver.tapBarButton(titled: L10n.NativeHome.Notifications.title))
+        await #expect(driver.tapBarButton(titled: FrontendStrings.uiNotificationDrawerTitle))
         #expect(viewModel.router.isShowingNotifications)
     }
 
@@ -221,14 +229,15 @@ struct NativeHomeNotificationsRenderTests {
         if #available(iOS 27.0, *), !usesLegacyItems {
             // A bar button of its own, whose menu the system fills as it opens.
             let button = driver.barButtons.first {
-                $0.title == L10n.NativeHome.Menu.add || $0.accessibilityLabel == L10n.NativeHome.Menu.add
+                $0.title == FrontendStrings.uiPanelLovelaceMenuAdd || $0.accessibilityLabel == FrontendStrings
+                    .uiPanelLovelaceMenuAdd
             }
             #expect(button?.menu != nil)
         } else {
             let menu = try #require(driver.menuButtonsInViewOrder.first)
             let titles = await driver.menuItemTitles(of: menu)
             #expect(titles.starts(with: NativeHomeAddition.allCases.map(\.title)))
-            await #expect(driver.chooseMenuItem(L10n.NativeHome.Menu.Add.area, in: menu))
+            await #expect(driver.chooseMenuItem(FrontendStrings.uiPanelLovelaceMenuCreateArea, in: menu))
             #expect(viewModel.router.addition == .area)
         }
     }
@@ -332,7 +341,7 @@ struct NativeHomeNotificationsRenderTests {
         )
         defer { driver.close() }
 
-        await #expect(driver.tapBarButton(titled: L10n.NativeHome.Notifications.title))
+        await #expect(driver.tapBarButton(titled: FrontendStrings.uiNotificationDrawerTitle))
         #expect(viewModel.router.isShowingNotifications)
     }
 

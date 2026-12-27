@@ -21,3 +21,95 @@
 "panel::todo" = "Daftar tugas";
 "state::default::unavailable" = "Tidak tersedia";
 "state::default::unknown" = "Tidak diketahui";
+"ui::card::common::entity_not_found" = "Entitas tidak ditemukan";
+"ui::card::home-summary::all_lights_off" = "Semuanya mati";
+"ui::card::home-summary::all_maintenance_good" = "Semuanya siap";
+"ui::card::home-summary::all_secure" = "Semua aman";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {peringatan aktif}\
+ other {peringatan aktif}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {dinonaktifkan}\
+ other {dinonaktifkan}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {tidak terkunci}\
+ other {tidak terkunci}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {perangkat tidak tersedia}\
+ other {perangkat tidak tersedia}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {baterai hampir habis}\
+ other {baterai hampir habis}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {masalah}\
+ other {masalah}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {diputar}\
+ other {diputar}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {orang}\
+ other {orang}\
+} di rumah";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {peringatan}\
+ other {peringatan}\
+}";
+"ui::card::home-summary::no_media_playing" = "Tidak ada media diputar";
+"ui::card::home-summary::nobody_home" = "Tidak ada orang di rumah.";
+"ui::card::humidifier::on_entity" = "{name} nyala";
+"ui::card::service::run" = "Jalankan";
+"ui::card::weather::attributes::humidity" = "Kelembaban";
+"ui::card::weather::attributes::temperature" = "Suhu";
+"ui::components::device-picker::unnamed_device" = "Perangkat tanpa nama";
+"ui::components::target-picker::area_not_found" = "Area tidak ditemukan";
+"ui::panel::config::areas::picker::other_areas" = "Area lainnya";
+"ui::panel::config::lorawan::devices" = "Perangkat";
+"ui::panel::home::editor::summaries" = "Ringkasan";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Yakin ingin menjalankan aksi ''{action}''?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant mengalami masalah saat memuat konfigurasi Anda dan sekarang berjalan dalam mode pemulihan. Lihat catatan kesalahan untuk melihat kesalahannya.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Mode pemulihan diaktifkan";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant sedang memulai, harap tunggu…";
+"ui::panel::lovelace::strategy::areas::areas" = "Area";
+"ui::panel::lovelace::strategy::areas::groups::climate" = "Iklim";
+"ui::panel::lovelace::strategy::areas::groups::security" = "Keamanan";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Perangkat lainnya";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Tempat ini akan segera terisi dengan entitas yang paling sering digunakan, berdasarkan aktivitas Anda.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Integrasi Prediksi Penggunaan tidak dimuat.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Tambahkan perangkat baru";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Tetapkan perangkat yang sudah ada";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Tambahkan lampu cerdas, sakelar, atau sensor Anda ke area ini untuk memulai.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Ini adalah kanvas kosong.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Tidak ada sisa perangkat yang belum ditetapkan. Semua perangkat telah dikelompokkan ke dalam area.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Semua perangkat telah dikelompokkan";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Tetapkan area";
+"ui::panel::lovelace::strategy::home::automations" = "Otomasi";
+"ui::panel::lovelace::strategy::home::favorites" = "Favorit";
+"ui::panel::lovelace::strategy::home::others" = "Lainnya";
+"ui::panel::lovelace::strategy::home::scenes" = "Skenario";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Peringatan";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Energi hari ini";
+"ui::panel::lovelace::strategy::home::summary_list::maintenance" = "Pemeliharaan";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Pemutar media";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Kehadiran";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Cuaca";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Tambahkan perangkat baru";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Tambahkan lampu, sakelar, atau sensor atau perangkat rumah cerdas lainnya untuk memulai.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Edit area";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Belum ada perangkat di sini.";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Selamat datang {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Pemutar media lainnya";
+"ui::panel::lovelace::strategy::light::lights" = "Lampu";
+"ui::panel::lovelace::strategy::light::off" = "Mati";
+"ui::panel::lovelace::strategy::light::on" = "Nyala";
+"ui::panel::lovelace::strategy::light::other_lights" = "Lampu lainnya";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "Nyala, matikan semua lampu di {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Mati, nyalakan semua lampu di {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Peringatan aktif";
+"ui::panel::lovelace::strategy::security::activity" = "Aktivitas";

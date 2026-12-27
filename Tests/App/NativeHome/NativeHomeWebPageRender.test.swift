@@ -36,7 +36,7 @@ struct NativeHomeWebPageRenderTests {
         let labels = await driver.accessibilityLabels()
         #expect(labels.contains(L10n.NativeHome.Web.Error.title))
         #expect(labels.contains(L10n.NativeHome.Web.Error.address))
-        #expect(!labels.contains(L10n.NativeHome.Error.retry))
+        #expect(!labels.contains(FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain))
     }
 
     @Test func anAddOnThatCouldNotBeOpenedIsTriedAgain() async {
@@ -51,7 +51,7 @@ struct NativeHomeWebPageRenderTests {
         #expect(failed)
         let asked = stub.sent("supervisor/ingress/info").count
 
-        await #expect(driver.tapButton(titled: L10n.NativeHome.Error.retry))
+        await #expect(driver.tapButton(titled: FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain))
 
         let askedAgain = await driver.waitUntil { stub.sent("supervisor/ingress/info").count > asked }
         #expect(askedAgain)

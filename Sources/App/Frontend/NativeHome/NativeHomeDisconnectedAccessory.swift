@@ -29,9 +29,12 @@ struct NativeHomeDisconnectedAccessory: View {
                 .symbolEffect(.rotate, options: .repeat(.continuous), isActive: isRetrying)
                 .frame(width: Self.symbolWidth)
             VStack(alignment: .leading, spacing: 0) {
-                Text(isRetrying ? L10n.NativeHome.Connection.Lost.retrying : L10n.NativeHome.Connection.Lost.title)
-                    .font(.subheadline.weight(.semibold))
-                    .contentTransition(.interpolate)
+                Text(
+                    isRetrying ? L10n.NativeHome.Connection.Lost.retrying : FrontendStrings
+                        .uiPanelConfigCloudAccountNotConnected
+                )
+                .font(.subheadline.weight(.semibold))
+                .contentTransition(.interpolate)
                 if placement != .inline {
                     Text(L10n.NativeHome.Connection.Lost.reconnecting(serverName))
                         .font(.caption)
@@ -41,7 +44,7 @@ struct NativeHomeDisconnectedAccessory: View {
             .lineLimit(1)
             Spacer(minLength: DesignSystem.Spaces.one)
             if placement != .inline, !isRetrying {
-                Button(L10n.NativeHome.Error.retry, action: retry)
+                Button(FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain, action: retry)
                     .font(.subheadline.weight(.semibold))
                     .transition(.opacity.combined(with: .scale(scale: 0.8)))
             }

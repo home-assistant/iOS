@@ -21,3 +21,95 @@
 "panel::todo" = "Gjøremålslister";
 "state::default::unavailable" = "Utilgjengelig";
 "state::default::unknown" = "Ukjent";
+"ui::card::common::entity_not_found" = "Entitet ikke funnet";
+"ui::card::home-summary::all_lights_off" = "Alle av";
+"ui::card::home-summary::all_maintenance_good" = "Alt i orden";
+"ui::card::home-summary::all_secure" = "Alt sikkert";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {aktivt varsel}\
+ other {aktive varsler}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {deaktivert}\
+ other {deaktivert}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {ulåst}\
+ other {ulåst}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {utilgjengelig enhet}\
+ other {utilgjengelige enheter}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {lavt batteri}\
+ other {lave batterier}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {problem}\
+ other {problemer}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {spiller}\
+ other {spiller}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {person}\
+ other {personer}\
+} hjemme";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {advarsel}\
+ other {advarsler}\
+}";
+"ui::card::home-summary::no_media_playing" = "Ingen medier spilles av";
+"ui::card::home-summary::nobody_home" = "Ingen hjemme";
+"ui::card::humidifier::on_entity" = "{name} på";
+"ui::card::service::run" = "Kjør";
+"ui::card::weather::attributes::humidity" = "Luftfuktighet";
+"ui::card::weather::attributes::temperature" = "Temperatur";
+"ui::components::device-picker::unnamed_device" = "Ikke navngitt enhet";
+"ui::components::target-picker::area_not_found" = "Området ble ikke funnet";
+"ui::panel::config::areas::picker::other_areas" = "Andre områder";
+"ui::panel::config::lorawan::devices" = "Enheter";
+"ui::panel::home::editor::summaries" = "Sammendrag";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Er du sikker på at du vil kjøre handlingen '' {action} ''?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant fikk problemer under lasting av konfigurasjonen og kjører nå i sikkermodus. Ta en titt på feilloggen for å se hva som gikk galt.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Gjenopprettingsmodus aktivert";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant starter, vennligst vent…";
+"ui::panel::lovelace::strategy::areas::areas" = "Områder";
+"ui::panel::lovelace::strategy::areas::groups::climate" = "Klima";
+"ui::panel::lovelace::strategy::areas::groups::security" = "Sikkerhet";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Andre enheter";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Basert på aktiviteten din, vil dette stedet snart fylles opp med entitetene du bruker oftest.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Integrasjonen for bruksprognoser er ikke lastet inn.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Legg til ny enhet";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Tilordne eksisterende enhet";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Legg til smartlys, brytere eller sensorer i dette området for å komme i gang.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Dette er et blankt lerret";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Det er ingen ledige enheter igjen. Alle enhetene er organisert i områder.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Alle enheter er organisert";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Tildel område";
+"ui::panel::lovelace::strategy::home::automations" = "Automasjoner";
+"ui::panel::lovelace::strategy::home::favorites" = "Favoritter";
+"ui::panel::lovelace::strategy::home::others" = "Andre";
+"ui::panel::lovelace::strategy::home::scenes" = "Scener";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Varsler";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Dagens energi";
+"ui::panel::lovelace::strategy::home::summary_list::maintenance" = "Vedlikehold";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Mediespillere";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Tilstedeværelse";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Vær";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Legg til ny enhet";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Legg til lys, brytere, sensorer eller andre smarthjemenheter for å komme i gang.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Rediger områder";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Ingen enheter her ennå";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Velkommen {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Andre mediespillere";
+"ui::panel::lovelace::strategy::light::lights" = "Lys";
+"ui::panel::lovelace::strategy::light::off" = "Av";
+"ui::panel::lovelace::strategy::light::on" = "På";
+"ui::panel::lovelace::strategy::light::other_lights" = "Andre lys";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "På, slå av alle lysene i {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Av, slå på alle lysene i {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Aktive varsler";
+"ui::panel::lovelace::strategy::security::activity" = "Aktivitet";

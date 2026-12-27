@@ -468,16 +468,28 @@ struct NativeHomeViewModelTests {
         try await withViewModel { _, viewModel in
             await viewModel.start()
 
-            #expect(viewModel.title(forViewPath: "light") == L10n.NativeHome.Summary.lights)
-            #expect(viewModel.title(forViewPath: "climate") == L10n.NativeHome.Summary.climate)
-            #expect(viewModel.title(forViewPath: "security") == L10n.NativeHome.Summary.security)
-            #expect(viewModel.title(forViewPath: "maintenance") == L10n.NativeHome.Summary.maintenance)
+            #expect(viewModel.title(forViewPath: "light") == FrontendStrings.uiPanelLovelaceStrategyLightLights)
+            #expect(
+                viewModel.title(forViewPath: "climate") == FrontendStrings
+                    .uiPanelLovelaceStrategyAreasGroupsClimate
+            )
+            #expect(
+                viewModel.title(forViewPath: "security") == FrontendStrings
+                    .uiPanelLovelaceStrategyAreasGroupsSecurity
+            )
+            #expect(
+                viewModel.title(forViewPath: "maintenance") == FrontendStrings
+                    .uiPanelLovelaceStrategyHomeSummaryListMaintenance
+            )
             #expect(viewModel.title(forViewPath: "areas-kitchen") == nil)
 
-            #expect(viewModel.editTitle(forViewPath: NativeHomePath.overview) == L10n.NativeHome.Menu.editOverview)
+            #expect(
+                viewModel.editTitle(forViewPath: NativeHomePath.overview) == FrontendStrings
+                    .uiPanelLovelaceMenuEditOverview
+            )
             let first = try #require(viewModel.dashboard?.views.first?.id)
-            #expect(viewModel.editTitle(forViewPath: first) == L10n.NativeHome.Menu.editOverview)
-            #expect(viewModel.editTitle(forViewPath: "areas-kitchen") == L10n.NativeHome.Menu.editArea)
+            #expect(viewModel.editTitle(forViewPath: first) == FrontendStrings.uiPanelLovelaceMenuEditOverview)
+            #expect(viewModel.editTitle(forViewPath: "areas-kitchen") == FrontendStrings.uiPanelLovelaceMenuEditArea)
             #expect(viewModel.editTitle(forViewPath: "light") == nil)
 
             viewModel.edit(viewPath: NativeHomePath.overview)
@@ -541,7 +553,7 @@ struct NativeHomeViewModelTests {
             viewModel.router.moreInfo = nil
 
             perform(.moreInfo(entityId: "light.gone"))
-            #expect(viewModel.router.unsupportedAction?.message == L10n.NativeHome.entityNotFound)
+            #expect(viewModel.router.unsupportedAction?.message == FrontendStrings.uiCardCommonEntityNotFound)
 
             perform(.assist)
             #expect(viewModel.router.assist != nil)

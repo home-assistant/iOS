@@ -15,7 +15,7 @@ struct NativeHomeConnectionBanner: View {
         HAAlertView(alertType: .warning) {
             Text(L10n.NativeHome.Connection.disconnected(serverName))
         } action: {
-            Button(L10n.NativeHome.Error.retry, action: onRetry)
+            Button(FrontendStrings.uiPanelConfigZhaAddDevicePageSearchAgain, action: onRetry)
                 .buttonStyle(.bordered)
                 .tint(.haWarning)
         }
