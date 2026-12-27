@@ -2212,7 +2212,6 @@ Aktuell wird mTLS nur unter iOS 17 und höher unterstützt. Es kann zu Problemen
 "native_home.config.automations_empty_title" = "Beginne mit der Automation";
 "native_home.config.automations_heading" = "Automationen";
 "native_home.config.automations_none" = "Keine Automationen";
-"native_home.config.automations_none_found" = "Es wurden keine Automationen gefunden";
 "native_home.config.automations_search.one" = "%li Automation durchsuchen";
 "native_home.config.automations_search.other" = "%li Automationen durchsuchen";
 "native_home.config.automations_title" = "Automationen";
@@ -2351,7 +2350,6 @@ Aktuell wird mTLS nur unter iOS 17 und höher unterstützt. Es kann zu Problemen
 "native_home.config.scenes_empty_title" = "Erstelle deine erste Szene";
 "native_home.config.scenes_heading" = "Szenen";
 "native_home.config.scenes_none" = "Keine Szenen";
-"native_home.config.scenes_none_found" = "Es wurden keine Szenen gefunden";
 "native_home.config.scenes_search.one" = "%li Szene durchsuchen";
 "native_home.config.scenes_search.other" = "%li Szenen durchsuchen";
 "native_home.config.scenes_title" = "Szenen";
@@ -2359,7 +2357,6 @@ Aktuell wird mTLS nur unter iOS 17 und höher unterstützt. Es kann zu Problemen
 "native_home.config.scripts_empty_title" = "Erstelle dein erstes Skript";
 "native_home.config.scripts_heading" = "Skripte";
 "native_home.config.scripts_none" = "Keine Skripte";
-"native_home.config.scripts_none_found" = "Es wurden keine Skripte gefunden";
 "native_home.config.scripts_search.one" = "%li Skript durchsuchen";
 "native_home.config.scripts_search.other" = "%li Skripte durchsuchen";
 "native_home.config.scripts_title" = "Skripte";
@@ -4493,7 +4490,6 @@ Füge hier deinen Text ein, Template-Variablen werden unterstützt ✨";
 "native_home.system.actions_action" = "Aktion";
 "native_home.system.actions_all_parameters" = "Alle verfügbaren Parameter";
 "native_home.system.actions_copy_template" = "Als Template in Zwischenablage kopieren";
-"native_home.system.actions_data" = "Aktionsdaten (YAML, optional)";
 "native_home.system.actions_description" = "Mit dem Aktionen-Werkzeug kannst du jede in Home Assistant verfügbare Aktion ausführen.";
 "native_home.system.actions_failed" = "Die Aktion %@ konnte nicht ausgeführt werden.";
 "native_home.system.actions_fill_examples" = "Mit Beispieldaten füllen";
@@ -4765,7 +4761,6 @@ Tipp: Abonniere einen spezifischeren Ereignistyp oder verwende den Filter, um di
 "native_home.system.storage_lifetime" = "Lebensdauer";
 "native_home.system.storage_lifetime_description" = "%@ belegt";
 "native_home.system.storage_lifetime_info" = "Der Verschleißgrad des Laufwerks wird als Prozentsatz angezeigt, basierend auf den vom Gerät über die Felder „NVMe SMART“ oder „eMMC lifetime estimate“ gemeldeten Haltbarkeitsindikatoren.";
-"native_home.system.storage_no_supervisor" = "Wie voll das Laufwerk ist, lässt sich nur unter Home Assistant OS ablesen.";
 "native_home.system.storage_title" = "Speicher";
 "native_home.system.storage_used" = "Belegter Speicherplatz";
 "native_home.system.storage_used_space" = "Speicher";

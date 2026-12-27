@@ -2212,7 +2212,6 @@ För närvarande stöds mTLS endast på iOS 17 och senare. Det kan uppstå probl
 "native_home.config.automations_empty_title" = "Börja automatisera";
 "native_home.config.automations_heading" = "Automatiseringar";
 "native_home.config.automations_none" = "Inga automatiseringar";
-"native_home.config.automations_none_found" = "Vi kunde inte hitta några automatiseringar";
 "native_home.config.automations_search.one" = "Sök efter %li automatisering";
 "native_home.config.automations_search.other" = "Sök %li automatiseringar";
 "native_home.config.automations_title" = "Automatiseringar";
@@ -2351,7 +2350,6 @@ För närvarande stöds mTLS endast på iOS 17 och senare. Det kan uppstå probl
 "native_home.config.scenes_empty_title" = "Skapa din första scen";
 "native_home.config.scenes_heading" = "Scener";
 "native_home.config.scenes_none" = "Inga scener";
-"native_home.config.scenes_none_found" = "Vi kunde inte hitta några scener";
 "native_home.config.scenes_search.one" = "Sök efter %li scen";
 "native_home.config.scenes_search.other" = "Sök efter %li scener";
 "native_home.config.scenes_title" = "Scener";
@@ -2359,7 +2357,6 @@ För närvarande stöds mTLS endast på iOS 17 och senare. Det kan uppstå probl
 "native_home.config.scripts_empty_title" = "Skapa ditt första skript";
 "native_home.config.scripts_heading" = "Skript";
 "native_home.config.scripts_none" = "Inga skript";
-"native_home.config.scripts_none_found" = "Vi kunde inte hitta några skript";
 "native_home.config.scripts_search.one" = "Sök efter %li skript";
 "native_home.config.scripts_search.other" = "Sök efter %li skript";
 "native_home.config.scripts_title" = "Skript";
@@ -4493,7 +4490,6 @@ Lägg till din text här, mallvariabler stöds ✨";
 "native_home.system.actions_action" = "Åtgärd";
 "native_home.system.actions_all_parameters" = "Alla tillgängliga parametrar";
 "native_home.system.actions_copy_template" = "Kopiera till urklipp som mall";
-"native_home.system.actions_data" = "Åtgärdsdata (YAML, valfritt)";
 "native_home.system.actions_description" = "Med hjälp av åtgärdsverktyget kan du utföra alla åtgärder som är tillgängliga i Home Assistant.";
 "native_home.system.actions_failed" = "Det gick inte att utföra åtgärden %@.";
 "native_home.system.actions_fill_examples" = "Fyll i exempeldata";
@@ -4765,7 +4761,6 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "native_home.system.storage_lifetime" = "Livstid";
 "native_home.system.storage_lifetime_description" = "%@ använt";
 "native_home.system.storage_lifetime_info" = "Diskens slitagenivå visas som en procentandel, baserat på uthållighetsindikatorer som rapporteras av enheten via fält för beräknad livslängd från NVMe-SMART eller eMMC.";
-"native_home.system.storage_no_supervisor" = "Hur full hårddisken är kan endast avläsas i Home Assistant OS.";
 "native_home.system.storage_title" = "Lagring";
 "native_home.system.storage_used" = "Använd utrymme";
 "native_home.system.storage_used_space" = "Lagring";
