@@ -394,7 +394,8 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
         }
     }
 
-    /// Follows one inclusion over its subscription, for five minutes at most.
+    /// Follows one inclusion over its subscription, searching for five minutes at most. Once a device
+    /// is found its interview takes as long as it needs.
     private func follow() async {
         guard let run else {
             return
@@ -406,8 +407,9 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
             dsk: run.dsk
         )))
         let isS2Device = run.provisioningInfo != nil || run.dsk != nil
+        let search = Task { try await Task.sleep(for: .seconds(ZWaveJSAddNodeFlow.timeoutMinutes * 60)) }
         var outcome = Outcome.closed
-        await withTaskGroup(of: Outcome.self) { group in
+        await withTaskGroup(of: Outcome?.self) { group in
             group.addTask { @MainActor in
                 for await message in events {
                     for effect in flow.handle(message, isS2Device: isS2Device) {
@@ -421,17 +423,23 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
                         case .unsubscribe:
                             return .unsubscribed
                         case .cancelTimeout:
-                            break
+                            search.cancel()
                         }
                     }
                 }
                 return .closed
             }
             group.addTask {
-                try? await Task.sleep(for: .seconds(ZWaveJSAddNodeFlow.timeoutMinutes * 60))
-                return .timedOut
+                // Nothing when the search ended before its time was up.
+                await (try? search.value).map { .timedOut }
             }
-            outcome = await group.next() ?? .closed
+            for await ended in group {
+                if let ended {
+                    outcome = ended
+                    break
+                }
+            }
+            search.cancel()
             group.cancelAll()
         }
         guard !Task.isCancelled else {

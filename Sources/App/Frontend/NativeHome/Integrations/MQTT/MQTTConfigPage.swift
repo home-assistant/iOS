@@ -89,7 +89,7 @@ struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
             for await value in host.integrationsEvents(.mqtt(.topic(listenTopic, qos: listenQoS))) {
                 heardCount += 1
                 heard = [Heard(id: heardCount - 1, message: MQTTMessage(value: value), time: now ?? Date())]
-                    + (heard.count > 30 ? Array(heard.prefix(29)) : heard)
+                    + heard.prefix(29)
             }
             // Closed by the server: no longer listening.
             if !Task.isCancelled {
