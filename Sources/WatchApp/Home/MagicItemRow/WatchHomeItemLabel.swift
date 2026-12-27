@@ -1,9 +1,9 @@
 import Shared
 import SwiftUI
 
-/// Shared layout for a watch home item row: a circular glass icon, a bold name with an optional
-/// subtitle, and an optional trailing accessory (e.g. a chevron for folders). Keeps `WatchMagicViewRow`
-/// and `WatchFolderRow` visually identical.
+/// Shared layout for a watch home item row: an icon, a name with an optional subtitle, and an optional
+/// trailing accessory (e.g. a chevron for folders). Looks like the tiles of the home dashboard
+/// (`HADashboardWatchKit`), which are on the same screen.
 ///
 /// The split variant (`onIconTap` + `onBodyTap`) renders the icon and the rest of the row as two
 /// sibling plain buttons — SwiftUI doesn't support nesting a button inside another, so a split
@@ -53,10 +53,8 @@ struct WatchHomeItemLabel<Icon: View, Accessory: View>: View {
                 bodyContent
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.leading, DesignSystem.Spaces.one)
-        .padding(.trailing, DesignSystem.Spaces.one)
-        .padding(.vertical, DesignSystem.Spaces.half)
+        .padding(DesignSystem.Spaces.one)
+        .frame(maxWidth: .infinity, minHeight: 52)
         .contentShape(Rectangle())
     }
 
@@ -64,13 +62,13 @@ struct WatchHomeItemLabel<Icon: View, Accessory: View>: View {
         HStack(spacing: DesignSystem.Spaces.one) {
             VStack(alignment: .leading, spacing: .zero) {
                 Text(name)
-                    .font(.body.bold())
+                    .font(.system(.body, design: .rounded).weight(.medium))
                     .foregroundStyle(textColor)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle)
-                        .font(.caption2)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -84,20 +82,12 @@ struct WatchHomeItemLabel<Icon: View, Accessory: View>: View {
 }
 
 extension View {
-    /// The 38pt circular glass (watchOS 26) / translucent-circle (legacy) container for a watch home
-    /// row's leading icon. Apply to the icon content (image or state view).
-    @ViewBuilder
-    func watchRowIconContainer(color: UIColor) -> some View {
-        frame(width: 38, height: 38)
-            .modify { view in
-                if #available(watchOS 26.0, *) {
-                    view.glassEffect(.clear.tint(Color(uiColor: color).opacity(0.3)), in: .circle)
-                } else {
-                    view
-                        .background(Color(uiColor: color).opacity(0.3))
-                        .clipShape(Circle())
-                }
-            }
-            .padding([.vertical, .trailing], DesignSystem.Spaces.half)
+    /// The place of a watch home row's leading icon. Apply to the icon content (image or state view).
+    ///
+    /// - Parameter showsCircle: whether the icon is in a circle of its color, which tells one that does
+    ///   something when it is tapped from one that only says what the row is.
+    func watchRowIconContainer(color: UIColor, showsCircle: Bool = true) -> some View {
+        frame(width: 36, height: 36)
+            .background(Color(uiColor: color).opacity(showsCircle ? 0.25 : 0), in: Circle())
     }
 }

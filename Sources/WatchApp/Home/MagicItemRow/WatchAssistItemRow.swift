@@ -69,7 +69,7 @@ struct WatchAssistItemRow: View {
     private var iconView: some View {
         VStack {
             Image(uiImage: item.icon(info: itemInfo).image(
-                ofSize: .init(width: 24, height: 24),
+                ofSize: .init(width: 22, height: 22),
                 color: iconColor
             ))
             .foregroundStyle(Color(uiColor: iconColor))
