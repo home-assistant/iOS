@@ -59,6 +59,9 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
             Current.Log.verbose("Requested notifications access \(granted), \(String(describing: error))")
         }
 
+        // Follows the servers from here on, also when the app is only opened in the background.
+        _ = WatchSignInStatus.shared
+
         setupWatchCommunicator()
         WatchWidgetComplicationSnapshotStore.update()
         observeLegacyComplicationRenders()
@@ -306,8 +309,16 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
         Communicator.shared.interactiveImmediateMessage.observations.store[.init(queue: .main)] = { message in
             Current.Log.verbose("Received message: \(message.identifier)")
 
-            if message.identifier == InteractiveImmediateMessages.watchSignIn.rawValue {
+            switch InteractiveImmediateMessages(rawValue: message.identifier) {
+            case .watchSignIn:
                 MainActor.assumeIsolated { WatchSignInModel.shared.receive(message) }
+            case .watchSignInStates:
+                message.reply(.init(
+                    identifier: InteractiveImmediateResponses.watchSignInStatesResponse.rawValue,
+                    content: [WatchContext.signIn.rawValue: Current.servers.all.watchSignInStates]
+                ))
+            default:
+                break
             }
 
             self.endWatchConnectivityBackgroundTaskIfNecessary()
@@ -716,6 +727,14 @@ enum WatchWidgetComplicationSnapshotStore {
         Task { await refresh() }
     }
 
+    /// Hands the widget extension the sessions the watch has now, without waiting for a refresh that may have
+    /// handed over the previous ones already.
+    static func updateCredentials() {
+        Task {
+            await writeWidgetCredentials(to: UserDefaults(suiteName: AppConstants.AppGroupID))
+        }
+    }
+
     /// Write each server's self-fetch credential to the shared app group for the widget extension.
     private static func writeWidgetCredentials(to defaults: UserDefaults?) async {
         var credentials: [WatchWidgetServerCredential] = []
@@ -724,7 +743,10 @@ enum WatchWidgetComplicationSnapshotStore {
                 credentials.append(credential)
             }
         }
-        WatchWidgetServerCredential.write(credentials, to: defaults)
+        // Resolving an address or a token takes a while: a session that was replaced or ended meanwhile is not
+        // written over the newer one.
+        let sessions = Set(Current.servers.all.map(\.info.token.refreshToken))
+        WatchWidgetServerCredential.write(credentials.filter { sessions.contains($0.refreshToken) }, to: defaults)
     }
 
     /// Serializes `refresh()` so overlapping triggers share one run instead of racing.

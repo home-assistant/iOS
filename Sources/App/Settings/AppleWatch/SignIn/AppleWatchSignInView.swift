@@ -11,26 +11,22 @@ struct AppleWatchSignInView: View {
     @ObservedObject private var store: AppleWatchSignInStore
 
     private let servers: [Server]
-    private let onDone: () -> Void
 
     init(
         offer: WatchPairingOffer,
-        servers: [Server] = Current.servers.all,
-        onDone: @escaping () -> Void = {}
+        servers: [Server] = Current.servers.all
     ) {
-        self.init(model: AppleWatchSignInModel(offer: offer), servers: servers, store: .shared, onDone: onDone)
+        self.init(model: AppleWatchSignInModel(offer: offer), servers: servers, store: .shared)
     }
 
     init(
         model: @autoclosure @escaping () -> AppleWatchSignInModel,
         servers: [Server],
-        store: AppleWatchSignInStore,
-        onDone: @escaping () -> Void = {}
+        store: AppleWatchSignInStore
     ) {
         self._model = StateObject(wrappedValue: model())
         self.servers = servers
         self.store = store
-        self.onDone = onDone
     }
 
     var body: some View {
@@ -57,9 +53,9 @@ struct AppleWatchSignInView: View {
                             HStack(spacing: DesignSystem.Spaces.one) {
                                 Text(server.info.name)
                                 Spacer()
-                                if model.current == server {
+                                if model.current == server || (model.isChecking && state(of: server) == .unknown) {
                                     ProgressView()
-                                } else if store.state(of: server) == .own {
+                                } else if state(of: server) == .own {
                                     AppleWatchSignInStateLabel(state: .own)
                                 } else {
                                     Button(Strings.button) {
@@ -95,11 +91,11 @@ struct AppleWatchSignInView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 if servers.isEmpty {
-                    Button(Strings.NoServer.add, action: close)
+                    Button(Strings.NoServer.add) { dismiss() }
                         .buttonStyle(.primaryButton)
                         .padding()
-                } else if servers.contains(where: { store.state(of: $0) == .own }) {
-                    Button(L10n.doneLabel, action: close)
+                } else if servers.contains(where: { state(of: $0) == .own }) {
+                    Button(L10n.doneLabel) { dismiss() }
                         .buttonStyle(.primaryButton)
                         .disabled(model.current != nil)
                         .padding()
@@ -107,11 +103,13 @@ struct AppleWatchSignInView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    CloseButton { close() }
+                    CloseButton { dismiss() }
+                        .disabled(model.current != nil)
                 }
             }
         }
         .interactiveDismissDisabled(model.current != nil)
+        .task { await model.checkWatch() }
         .sheet(item: $model.login) { login in
             OnboardingAuthLoginView(viewModel: login, style: .modal)
         }
@@ -119,8 +117,12 @@ struct AppleWatchSignInView: View {
 
     private typealias Strings = L10n.Settings.AppleWatch.SignIn
 
+    private func state(of server: Server) -> WatchSignInState {
+        model.state(of: server, lastKnown: store.state(of: server))
+    }
+
     private var isComplete: Bool {
-        !servers.isEmpty && servers.allSatisfy { store.state(of: $0) == .own }
+        !servers.isEmpty && servers.allSatisfy { state(of: $0) == .own }
     }
 
     private var isReplacingPhoneSession: Bool {
@@ -139,11 +141,6 @@ struct AppleWatchSignInView: View {
             get: { model.failure?.server == server },
             set: { if !$0 { model.failure = nil } }
         )
-    }
-
-    private func close() {
-        dismiss()
-        onDone()
     }
 }
 

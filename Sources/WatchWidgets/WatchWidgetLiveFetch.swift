@@ -109,7 +109,15 @@ enum WatchWidgetLiveFetch {
         // drop that server so we skip the request entirely rather than send an expired token — the latter
         // is what the server logs as invalid auth and eventually IP-bans.
         let (usable, persist) = await validated(stored)
-        if let persist { WatchWidgetServerCredential.write(persist, to: defaults) }
+        if let persist {
+            // The app may have written another session since these were read, or taken one away: only those still
+            // there are renewed.
+            let renewed = Dictionary(persist.map { ($0.serverId, $0) }, uniquingKeysWith: { first, _ in first })
+            WatchWidgetServerCredential.write(WatchWidgetServerCredential.read(from: defaults).map { current in
+                guard current.refreshToken == stored[current.serverId]?.refreshToken else { return current }
+                return renewed[current.serverId] ?? current
+            }, to: defaults)
+        }
         guard !usable.isEmpty else {
             return "Failed: no valid access token for server(s) " + stored.keys.sorted().joined(separator: ", ")
         }

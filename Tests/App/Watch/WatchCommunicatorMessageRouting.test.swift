@@ -166,6 +166,14 @@ struct WatchCommunicatorMessageRoutingTests {
         }
     }
 
+    /// It only ever goes to the watch.
+    @Test func aSignInIsNotAnswered() async throws {
+        try await withHarness { harness in
+            let reply = try await harness.send(InteractiveImmediateMessages.watchSignIn.rawValue, expectReply: false)
+            #expect(reply == nil)
+        }
+    }
+
     @Test func httpRequestWithoutPayloadStillReplies() async throws {
         try await withHarness { harness in
             let reply = try await harness.send(.httpRequest)

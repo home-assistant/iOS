@@ -1,5 +1,6 @@
 import CoreGraphics
 @testable import HADevicePairing
+import SwiftUI
 import Testing
 import Vision
 
@@ -25,9 +26,12 @@ struct QRMatrixTests {
                 ))
             }
         }
+        return try read(#require(context.makeImage()))
+    }
+
+    private func read(_ image: CGImage) throws -> String? {
         let request = VNDetectBarcodesRequest()
         request.symbologies = [.qr]
-        let image = try #require(context.makeImage())
         try VNImageRequestHandler(cgImage: image).perform([request])
         return request.results?.first?.payloadStringValue
     }
@@ -40,6 +44,20 @@ struct QRMatrixTests {
         #expect(matrix.size == size)
         let read = try read(matrix)
         #expect(read == text)
+    }
+
+    /// As the watch draws it: the smallest one has 118 points for it, at 2 pixels a point.
+    @MainActor @Test(arguments: [118, 154, 190])
+    func theViewIsReadBack(side: CGFloat) throws {
+        let link = try #require(WatchPairingReceiver().offer.url?.absoluteString)
+        let matrix = try #require(QRMatrix(link))
+        let renderer = ImageRenderer(
+            content: QRMatrixView(matrix).frame(width: side, height: side).padding()
+                .background(.black).environment(\.displayScale, 2)
+        )
+        renderer.scale = 2
+        let read = try read(#require(renderer.cgImage))
+        #expect(read == link)
     }
 
     @Test func aTextThatIsTooLongHasNoCode() {

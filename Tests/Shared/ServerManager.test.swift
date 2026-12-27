@@ -277,6 +277,13 @@ class ServerManagerTests: XCTestCase {
         servers = ServerManagerImpl(keychain: keychain, historicKeychain: historicKeychain, mirrorStore: mirrorStore)
         XCTAssertTrue(servers.restorableState().isEmpty)
 
+        // Nor are some of them, or ones whose entry cannot be read.
+        try setupRegular(["fake1": .fake()])
+        try keychain.set(Data("broken".utf8), key: "fake2")
+        servers = ServerManagerImpl(keychain: keychain, historicKeychain: historicKeychain, mirrorStore: mirrorStore)
+        XCTAssertTrue(servers.restorableState().isEmpty)
+        try keychain.removeAll()
+
         let watch = ServerManagerImpl(
             keychain: FakeServerManagerKeychain(),
             historicKeychain: FakeServerManagerKeychain(),

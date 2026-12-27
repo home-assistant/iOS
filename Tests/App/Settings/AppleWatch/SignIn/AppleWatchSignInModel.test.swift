@@ -90,6 +90,13 @@ struct AppleWatchSignInModelTests {
         #expect(model.current == nil)
     }
 
+    @Test func aLoginThatFailsIsSaid() async {
+        let model = makeModel(code: .failure(URLError(.badServerResponse)))
+        await model.signIn(to: makeServer())
+        #expect(model.failure?.error == .refused)
+        #expect(sent.grants.isEmpty)
+    }
+
     @Test(arguments: [
         (Swift.Result<PairingReply, Error>.success(.refused), AppleWatchSignInError.refused),
         (.success(.serverUnreachable), .serverUnreachable(serverName: "home")),

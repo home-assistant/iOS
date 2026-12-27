@@ -6,9 +6,9 @@ import SwiftUI
 struct AppleWatchSignInFlowModifier: ViewModifier {
     @Binding var isScanning: Bool
     /// Called when the sign-in was closed, whether or not it was used.
-    let onDone: () -> Void
+    let onDone: (() -> Void)?
     /// See ``PairingCodeScannerView/prepareCamera``.
-    let prepareCamera: (BarcodeScannerCamera) -> Void
+    let prepareCamera: ((BarcodeScannerCamera) -> Void)?
 
     /// What was scanned, held until the scanner is gone: two presentations cannot cross.
     @State private var scanned: WatchPairingOffer?
@@ -25,12 +25,12 @@ struct AppleWatchSignInFlowModifier: ViewModifier {
                     title: L10n.Settings.AppleWatch.SignIn.scan,
                     description: L10n.Settings.AppleWatch.SignIn.scanDescription,
                     onScanned: handle,
-                    prepareCamera: prepareCamera
+                    prepareCamera: { prepareCamera?($0) }
                 )
                 .ignoresSafeArea()
             }
-            .sheet(item: $offer) { offer in
-                AppleWatchSignInView(offer: offer, onDone: onDone)
+            .sheet(item: $offer, onDismiss: onDone) { offer in
+                AppleWatchSignInView(offer: offer)
             }
             .alert(
                 L10n.Settings.AppleWatch.SignIn.Error.title,
@@ -60,8 +60,8 @@ struct AppleWatchSignInFlowModifier: ViewModifier {
 extension View {
     func appleWatchSignInFlow(
         isScanning: Binding<Bool>,
-        prepareCamera: @escaping (BarcodeScannerCamera) -> Void = { _ in },
-        onDone: @escaping () -> Void = {}
+        prepareCamera: ((BarcodeScannerCamera) -> Void)? = nil,
+        onDone: (() -> Void)? = nil
     ) -> some View {
         modifier(AppleWatchSignInFlowModifier(isScanning: isScanning, onDone: onDone, prepareCamera: prepareCamera))
     }

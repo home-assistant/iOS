@@ -6,7 +6,8 @@ import Shared
 /// What the paired watch last said of how it is signed in to each server, and when to ask for more.
 @MainActor
 final class AppleWatchSignInStore: ObservableObject {
-    static let shared = AppleWatchSignInStore()
+    /// Replaceable so tests keep a state of their own.
+    static var shared = AppleWatchSignInStore()
 
     private static let statesKey = "appleWatchSignInStates"
 

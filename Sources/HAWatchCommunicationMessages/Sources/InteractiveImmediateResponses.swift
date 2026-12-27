@@ -60,4 +60,6 @@ public enum InteractiveImmediateResponses: String, CaseIterable {
     case httpRequestResponse
     /// Watch → phone: reply to `watchSignIn`, `WatchSignInPayload`.
     case watchSignInResponse
+    /// Watch → phone: reply to `watchSignInStates`, with what `WatchContext.signIn` has under the same key.
+    case watchSignInStatesResponse
 }

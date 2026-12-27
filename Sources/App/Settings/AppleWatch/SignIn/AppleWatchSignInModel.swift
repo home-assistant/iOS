@@ -12,6 +12,7 @@ import Shared
 final class AppleWatchSignInModel: ObservableObject {
     typealias Login = @MainActor (OnboardingAuthLoginViewModel) async throws -> String
     typealias Send = (WatchPairingOffer, WatchPairingGrant) async throws -> PairingReply
+    typealias Ask = () async -> [String: Any]?
 
     struct Failure: Equatable {
         let error: AppleWatchSignInError
@@ -23,24 +24,49 @@ final class AppleWatchSignInModel: ObservableObject {
     /// The login page to show.
     @Published var login: OnboardingAuthLoginViewModel?
     @Published var failure: Failure?
+    /// Whether the watch is being asked how it is signed in.
+    @Published private(set) var isChecking = true
+
+    /// Whether the store has the word of the watch whose code was scanned, and not of one there was before.
+    private var isVerified = false
+    private var signedIn: Set<Identifier<Server>> = []
 
     private let offer: WatchPairingOffer
     private let store: AppleWatchSignInStore
     private let waitForLogin: Login
     private let send: Send
+    private let askWatch: Ask
 
     init(
         offer: WatchPairingOffer,
-        store: AppleWatchSignInStore = .shared,
+        store: AppleWatchSignInStore? = nil,
         waitForLogin: @escaping Login = { try await $0.resultPromise.asyncValue().code },
-        send: @escaping Send = { offer, grant in
-            try await WatchPairingSender(offer: offer).send(grant) { try await AppleWatchSignInLink.exchange($0) }
-        }
+        send: @escaping Send = { try await AppleWatchSignInLink.send($1, to: $0) },
+        askWatch: @escaping Ask = { await AppleWatchSignInLink.states() }
     ) {
         self.offer = offer
-        self.store = store
+        self.store = store ?? .shared
         self.waitForLogin = waitForLogin
         self.send = send
+        self.askWatch = askWatch
+    }
+
+    /// Asks the watch how it is signed in. What the phone last heard may be of another watch.
+    func checkWatch() async {
+        if let answer = await askWatch() {
+            isVerified = true
+            store.update(from: answer)
+        }
+        isChecking = false
+    }
+
+    /// - Parameter lastKnown: what the store has. That the watch is signed in is not taken from it before the
+    ///   watch has said so itself, as there would be no way to sign in to that server.
+    func state(of server: Server, lastKnown: WatchSignInState) -> WatchSignInState {
+        if signedIn.contains(server.identifier) {
+            return .own
+        }
+        return lastKnown == .own && !isVerified ? .unknown : lastKnown
     }
 
     func signIn(to server: Server) async {
@@ -60,6 +86,7 @@ final class AppleWatchSignInModel: ObservableObject {
             if let error = AppleWatchSignInError(reply, serverName: server.info.name) {
                 throw error
             }
+            signedIn.insert(server.identifier)
             store.markSignedIn(to: server)
             // The watch shows what the phone knows of the server, and a phone set up a moment ago may not have
             // read it yet. What is read is sent to the watch.

@@ -80,8 +80,9 @@ final class LaunchMessagesState: ObservableObject {
     }
 
     /// The watch may only say that it uses the phone's session once it was opened, long after the app was.
-    func askAboutWatchSignIn(store: AppleWatchSignInStore = .shared) {
-        guard Self.didEvaluate, presented == nil, pending.isEmpty, store.isAnnouncementDue() else { return }
+    func askAboutWatchSignIn(store: AppleWatchSignInStore? = nil) {
+        guard Self.didEvaluate, presented == nil, pending.isEmpty,
+              (store ?? .shared).isAnnouncementDue() else { return }
         presented = .watchSignInAnnouncement
     }
 

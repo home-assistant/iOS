@@ -39,6 +39,25 @@ struct AppleWatchSignInLinkTests {
         func transferCurrentComplicationUserInfoProxy(_ userInfo: [String: Any]) -> WCTransferHandle { Handle() }
     }
 
+    @Test func theWatchSaysHowItIsSignedIn() async {
+        let session = Session()
+        let states = ["home": "own"]
+        session.answer = { message in
+            guard message["identifier"] as? String == InteractiveImmediateMessages.watchSignInStates.rawValue else {
+                return [:]
+            }
+            return HAWatchConnectivity.ImmediateMessage(
+                identifier: InteractiveImmediateResponses.watchSignInStatesResponse.rawValue,
+                content: [WatchContext.signIn.rawValue: states]
+            ).jsonRepresentation()
+        }
+        let answer = await AppleWatchSignInLink.states(over: .init(session: session))
+        #expect(answer?[WatchContext.signIn.rawValue] as? [String: String] == states)
+        session.isReachableProxy = false
+        let none = await AppleWatchSignInLink.states(over: .init(session: session))
+        #expect(none == nil)
+    }
+
     private func exchange(_ content: [String: Any]?, isReachable: Bool = true) async throws -> Data {
         let session = Session()
         session.isReachableProxy = isReachable

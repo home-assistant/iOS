@@ -41,15 +41,24 @@ struct WatchServerSignInTests {
     @Test func aRefusalLeavesTheIPhonesSession() async {
         let server = Server.fake()
         let before = server.info
-        let outcome = await signIn { _, _ in throw HAAuthError.invalidTokenResponse }
-            .signIn(to: server, authorizationCode: "code")
+        let outcome = await signIn { _, _ in throw HAAuthError.serverError(
+            statusCode: 400,
+            errorCode: "invalid_request",
+            error: nil
+        ) }
+        .signIn(to: server, authorizationCode: "code")
         #expect(outcome == .refused)
         #expect(server.info == before)
     }
 
-    @Test func aServerThatIsAwayIsNotARefusal() async {
+    @Test(arguments: [
+        URLError(.cannotConnectToHost) as any Error,
+        HAAuthError.serverError(statusCode: 503, errorCode: nil, error: "Restarting"),
+        HAAuthError.emptyResponse(statusCode: 502),
+    ])
+    func aServerThatIsAwayIsNotARefusal(error: any Error) async {
         let server = Server.fake()
-        let outcome = await signIn { _, _ in throw URLError(.cannotConnectToHost) }
+        let outcome = await signIn { _, _ in throw error }
             .signIn(to: server, authorizationCode: "code")
         #expect(outcome == .unreachable)
         #expect(server.info.watchSignIn == .iPhone)

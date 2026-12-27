@@ -35,7 +35,8 @@ public struct WatchServerSignIn: Sendable {
             Current.resetAPICache(for: [server.identifier])
             Current.Log.info("[Sign-in] The watch has a session of its own for \(server.identifier.rawValue)")
             return .signedIn
-        } catch let error as AuthenticationAPI.AuthenticationError {
+        } catch let error as AuthenticationAPI.AuthenticationError
+            where error.shouldRequireReauthentication {
             Current.Log.error("[Sign-in] The server refused the sign-in: \(error)")
             return .refused
         } catch {

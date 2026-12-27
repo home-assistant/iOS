@@ -31,6 +31,10 @@ final class WatchSignInStatus: ObservableObject {
         servers.filter { state(of: $0) == .ended }
     }
 
+    func isSignedIn(toServerWithID id: String) -> Bool {
+        states[Identifier<Server>(rawValue: id)].map { [.own, .iPhone].contains($0) } ?? false
+    }
+
     func state(of server: Server) -> WatchSignInState {
         states[server.identifier] ?? .signedOut
     }
@@ -46,6 +50,8 @@ final class WatchSignInStatus: ObservableObject {
         if hasNewlyEnded {
             SignInReminder(interval: .day).reset()
         }
+        // The complications have a copy of each session, which is of no use once it ended or was replaced.
+        WatchWidgetComplicationSnapshotStore.updateCredentials()
         // The iPhone lists how the watch is signed in.
         HomeAssistantAPI.syncWatchContext()
     }

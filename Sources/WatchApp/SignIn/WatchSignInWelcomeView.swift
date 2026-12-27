@@ -1,3 +1,4 @@
+import SFSafeSymbols
 import Shared
 import SwiftUI
 
@@ -8,6 +9,7 @@ struct WatchSignInWelcomeView: View {
 
     @ObservedObject private var status = WatchSignInStatus.shared
     @State private var isShowingCode = false
+    @State private var isShowingSettings = false
 
     var body: some View {
         NavigationStack {
@@ -38,9 +40,24 @@ struct WatchSignInWelcomeView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    Button {
+                        isShowingSettings = true
+                    } label: {
+                        Label(L10n.Watch.Settings.title, systemSymbol: .gearshapeFill)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
+            }
+            .sheet(isPresented: $isShowingSettings) {
+                WatchSettingsView()
+            }
+            .onAppear {
+                openRequestedSettings()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: WatchSettingsLaunch.launchNotification)) { _ in
+                openRequestedSettings()
             }
             .navigationDestination(isPresented: $isShowingCode) {
                 WatchSignInView {
@@ -49,6 +66,13 @@ struct WatchSignInWelcomeView: View {
                 }
             }
         }
+    }
+
+    /// The "Open app settings" App Intent, which the home screen takes care of otherwise.
+    private func openRequestedSettings() {
+        guard WatchSettingsLaunch.pendingLaunch else { return }
+        WatchSettingsLaunch.pendingLaunch = false
+        isShowingSettings = true
     }
 }
 

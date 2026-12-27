@@ -26,3 +26,10 @@ public extension Server {
         }
     }
 }
+
+public extension Sequence<Server> {
+    /// What a watch tells its iPhone of how it is signed in: `WatchSignInState` raw values by server.
+    var watchSignInStates: [String: String] {
+        Dictionary(map { ($0.identifier.rawValue, $0.info.watchSignIn.rawValue) }, uniquingKeysWith: { $1 })
+    }
+}

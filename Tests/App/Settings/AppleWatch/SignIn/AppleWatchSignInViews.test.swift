@@ -19,10 +19,14 @@ struct AppleWatchSignInViewsTests {
         return store
     }
 
-    private func signIn(_ states: [String: String], servers: [Server]? = nil) throws -> some View {
+    private func signIn(_ states: [String: String], servers: [Server]? = nil) async throws -> some View {
         let store = try store(states)
+        let model = AppleWatchSignInModel(offer: WatchPairingReceiver().offer, store: store, askWatch: {
+            [WatchContext.signIn.rawValue: states]
+        })
+        await model.checkWatch()
         return AppleWatchSignInView(
-            model: AppleWatchSignInModel(offer: WatchPairingReceiver().offer, store: store),
+            model: model,
             servers: servers ?? self.servers,
             store: store
         )
@@ -32,29 +36,32 @@ struct AppleWatchSignInViewsTests {
         assertLightDarkSnapshots(of: AppleWatchSignInAnnouncementView(), drawHierarchyInKeyWindow: true)
     }
 
-    @Test func noneSignedIn() throws {
-        try assertLightDarkSnapshots(
-            of: signIn(["Home": "iphone", "Beach House": "iphone"]),
-            drawHierarchyInKeyWindow: true
-        )
+    @Test func noneSignedIn() async throws {
+        let view = try await signIn(["Home": "iphone", "Beach House": "iphone"])
+        assertLightDarkSnapshots(of: view, drawHierarchyInKeyWindow: true)
     }
 
-    @Test func oneSignedIn() throws {
-        try assertLightDarkSnapshots(
-            of: signIn(["Home": "own", "Beach House": "iphone"]),
-            drawHierarchyInKeyWindow: true
-        )
+    @Test func oneSignedIn() async throws {
+        let view = try await signIn(["Home": "own", "Beach House": "iphone"])
+        assertLightDarkSnapshots(of: view, drawHierarchyInKeyWindow: true)
     }
 
-    @Test func allSignedIn() throws {
-        try assertLightDarkSnapshots(
-            of: signIn(["Home": "own", "Beach House": "own"]),
-            drawHierarchyInKeyWindow: true
-        )
+    @Test func allSignedIn() async throws {
+        let view = try await signIn(["Home": "own", "Beach House": "own"])
+        assertLightDarkSnapshots(of: view, drawHierarchyInKeyWindow: true)
     }
 
-    @Test func withoutAServer() throws {
-        try assertLightDarkSnapshots(of: signIn([:], servers: []), drawHierarchyInKeyWindow: true)
+    @Test func withoutAServer() async throws {
+        let view = try await signIn([:], servers: [])
+        assertLightDarkSnapshots(of: view, drawHierarchyInKeyWindow: true)
+    }
+
+    @Test func settingsSectionOfANewWatch() throws {
+        let store = try store(["Home": "signed_out", "Beach House": "ended"])
+        assertLightDarkSnapshots(
+            of: List { AppleWatchSignInSection(store: store, servers: servers) },
+            drawHierarchyInKeyWindow: true
+        )
     }
 
     @Test func settingsSection() throws {

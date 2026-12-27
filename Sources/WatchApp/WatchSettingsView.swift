@@ -28,6 +28,8 @@ struct WatchSettingsView: View {
             .onAppear {
                 viewModel.reload()
             }
+            // Not on the button, which goes once the last server is signed in to.
+            .sheet(isPresented: $isSigningIn) { WatchSignInSheet(start: .code) }
             .navigationTitle(Text(verbatim: L10n.Watch.Settings.title))
             .alert(
                 Text(
@@ -195,7 +197,6 @@ struct WatchSettingsView: View {
                     } label: {
                         Label(L10n.Watch.SignIn.signIn, systemSymbol: .qrcode)
                     }
-                    .sheet(isPresented: $isSigningIn) { WatchSignInSheet(start: .code) }
                 }
             }
         } footer: {

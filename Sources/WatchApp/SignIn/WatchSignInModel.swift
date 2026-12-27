@@ -29,6 +29,9 @@ final class WatchSignInModel: ObservableObject {
     /// and is at the login page.
     private var receivers: [WatchPairingReceiver] = []
     private var renewal: Task<Void, Never>?
+    /// Counts the times the screen was opened, so that a sign-in that ends after it was closed changes nothing
+    /// on the next one.
+    private var generation = 0
     private let serverSignIn: WatchServerSignIn
 
     init(serverSignIn: WatchServerSignIn = WatchServerSignIn()) {
@@ -38,6 +41,8 @@ final class WatchSignInModel: ObservableObject {
     /// Shows a code, and takes sign-ins until ``stop()``.
     func start() {
         guard renewal == nil else { return }
+        generation += 1
+        state = .code(nil)
         // Keeps the screen on, and the app reachable, while the person is busy with the iPhone.
         WatchExtendedRuntimeSessionManager.shared.begin(.signIn)
         // New servers and client certificates, to have them when the sign-in comes.
@@ -108,25 +113,33 @@ final class WatchSignInModel: ObservableObject {
     }
 
     private func signIn(with grant: WatchPairingGrant) async -> PairingReply {
+        let generation = generation
         state = .signingIn(serverName: grant.serverName)
         guard let server = await server(withID: grant.serverID) else {
-            return fail(.serverUnreachable, serverName: grant.serverName)
+            return fail(.serverUnreachable, serverName: grant.serverName, generation: generation)
         }
         switch await serverSignIn.signIn(to: server, authorizationCode: grant.authorizationCode) {
         case .signedIn:
-            state = .servers
-            WKInterfaceDevice.current().play(.success)
-            // Hands the complications the new session, in place of the iPhone's.
+            if isShown(generation) {
+                state = .servers
+                WKInterfaceDevice.current().play(.success)
+            }
             WatchWidgetComplicationSnapshotStore.update()
             return .signedIn
         case .refused:
-            return fail(.refused, serverName: grant.serverName)
+            return fail(.refused, serverName: grant.serverName, generation: generation)
         case .unreachable:
-            return fail(.serverUnreachable, serverName: grant.serverName)
+            return fail(.serverUnreachable, serverName: grant.serverName, generation: generation)
         }
     }
 
-    private func fail(_ reply: PairingReply, serverName: String) -> PairingReply {
+    /// Whether the screen is still the one the sign-in began on.
+    private func isShown(_ generation: Int) -> Bool {
+        renewal != nil && generation == self.generation
+    }
+
+    private func fail(_ reply: PairingReply, serverName: String, generation: Int) -> PairingReply {
+        guard isShown(generation) else { return reply }
         state = .failed(
             message: reply == .refused
                 ? L10n.Watch.SignIn.Failed.refused

@@ -77,4 +77,7 @@ public enum InteractiveImmediateMessages: String, CaseIterable {
     /// Phone → watch, unlike the others: a sign-in for the watch, `WatchSignInPayload`, encrypted for the
     /// QR code on its screen. The watch replies with `watchSignInResponse` once it has signed in, or not.
     case watchSignIn
+    /// Phone → watch: asks how the watch is signed in right now, before the phone goes by what it last heard,
+    /// which may be of another watch. Replied to with `watchSignInStatesResponse`.
+    case watchSignInStates
 }

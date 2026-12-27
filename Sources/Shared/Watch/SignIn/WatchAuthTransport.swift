@@ -14,7 +14,10 @@ struct WatchAuthTransport: HAAuthTransport, @unchecked Sendable {
     /// Whether the address is one the watch may use by itself. One that is only good for the iPhone to put
     /// its own in place of is not, and a token must not go there.
     let isDirectAllowed: Bool
-    var relay: Relay = { try await WatchRequestRelay.perform($0, server: $1, budget: $2) }
+    var relay: Relay = {
+        try await WatchRequestRelay.perform($0, server: $1, budget: $2, requiresPhoneAddress: true)
+    }
+
     var perform: Perform = { try await ServerRequestPerformer.perform($0, server: $1, configuration: $2) }
 
     func data(for request: URLRequest) async throws -> (Data, HTTPURLResponse) {

@@ -1,3 +1,4 @@
+import HADevicePairing
 import SFSafeSymbols
 import Shared
 import SwiftUI
@@ -23,14 +24,18 @@ struct WatchSignInView: View {
     }
 
     var body: some View {
-        Group {
+        // Not a group, which would hand what is done on appearing to each state's view.
+        ZStack {
             switch model.state {
             case let .code(matrix):
                 GeometryReader { geometry in
                     ScrollView {
                         VStack(spacing: DesignSystem.Spaces.half) {
                             if let matrix {
-                                WatchQRCodeView(matrix: matrix)
+                                QRMatrixView(matrix)
+                                    .accessibilityElement()
+                                    .accessibilityLabel(Text(verbatim: L10n.Watch.SignIn.Code.label))
+                                    .accessibilityAddTraits(.isImage)
                             } else {
                                 ProgressView()
                             }

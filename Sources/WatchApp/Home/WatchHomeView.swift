@@ -104,7 +104,7 @@ struct WatchHomeView: View {
             navigationPath.append(destination)
         })
         .environment(\.watchPresentAssist, WatchPresentAssistAction { presentation in
-            assistPresentation = presentation
+            presentAssist(presentation)
         })
         ._statusBarHidden(isClockHidden)
         .onReceive(NotificationCenter.default.publisher(for: AssistDefaultComplication.launchNotification)) { _ in
@@ -135,7 +135,7 @@ struct WatchHomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: WatchAssistLaunch.launchNotification)) { _ in
             guard let presentation = WatchAssistLaunch.pendingPresentation else { return }
             WatchAssistLaunch.pendingPresentation = nil
-            assistPresentation = presentation
+            presentAssist(presentation)
         }
         .fullScreenCover(item: $assistPresentation, content: { presentation in
             switch presentation {
@@ -239,7 +239,7 @@ struct WatchHomeView: View {
             }
             if let presentation = WatchAssistLaunch.pendingPresentation {
                 WatchAssistLaunch.pendingPresentation = nil
-                assistPresentation = presentation
+                presentAssist(presentation)
             }
             updateIPhoneReachability(Communicator.shared.currentReachability)
             startReachabilityObservation()
@@ -681,9 +681,19 @@ struct WatchHomeView: View {
     private func presentConfiguredAssist() {
         if let serverId = viewModel.watchConfig.assist.serverId,
            let pipelineId = viewModel.watchConfig.assist.pipelineId {
-            assistPresentation = .session(serverId: serverId, pipelineId: pipelineId, prompt: nil)
+            presentAssist(.session(serverId: serverId, pipelineId: pipelineId, prompt: nil))
         } else {
-            assistPresentation = .unconfigured
+            presentAssist(.unconfigured)
+        }
+    }
+
+    /// Assist runs on the iPhone, as it needs a WebSocket. That is no way around a server the watch is not
+    /// signed in to.
+    private func presentAssist(_ presentation: WatchAssistPresentation) {
+        if case let .session(serverId, _, _) = presentation, !signInStatus.isSignedIn(toServerWithID: serverId) {
+            signInSheet = .code
+        } else {
+            assistPresentation = presentation
         }
     }
 

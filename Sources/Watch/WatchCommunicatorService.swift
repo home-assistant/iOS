@@ -289,8 +289,8 @@ final class WatchCommunicatorService {
                     handleVacuumCleanableAreas(message: message)
                 case .httpRequest:
                     handleHTTPRequest(message: message)
-                case .watchSignIn:
-                    Current.Log.error("Received a sign-in, which only goes to the watch")
+                case .watchSignIn, .watchSignInStates:
+                    Current.Log.error("Received \(messageId.rawValue), which only goes to the watch")
                 }
             }
     }

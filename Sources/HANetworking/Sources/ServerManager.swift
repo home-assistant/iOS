@@ -650,17 +650,20 @@ public final class ServerManagerImpl: ServerManager {
     // MARK: State Restoration
 
     public func restorableState() -> Data {
-        // A Keychain that is empty while the mirror has servers nobody deleted cannot be read yet, or was
-        // lost. Sent as "no servers", it would end the sessions the watch has of its own.
-        guard !keychain.allKeys().isEmpty || restorableMirroredServers().isEmpty else {
-            HANetworkingEnvironment.current.log.error("not sending servers: the Keychain has none, the mirror does")
-            return Data()
-        }
-
+        let deletedServers = deletedServers
         var state = [String: ServerInfo]()
 
         for (id, info) in mergedServerInfo(deletedServers: deletedServers) {
             state[id] = info
+        }
+
+        // Servers nobody deleted that are missing cannot be read yet, or were lost. Sent as deleted, they
+        // would take the sessions the watch has of its own with them.
+        let known = Set(keychain.allKeys()).union(restorableMirroredServers().map(\.0))
+            .filter { !deletedServers.contains(.init(keychainKey: $0)) }
+        guard known.isSubset(of: state.keys) else {
+            HANetworkingEnvironment.current.log.error("not sending servers to the watch: some cannot be read")
+            return Data()
         }
 
         do {
