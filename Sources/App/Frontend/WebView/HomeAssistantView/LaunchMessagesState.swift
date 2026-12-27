@@ -1,6 +1,7 @@
 import Foundation
 import HADevicePairing
 import Shared
+import SwiftUI
 
 @MainActor
 final class LaunchMessagesState: ObservableObject {
@@ -67,6 +68,13 @@ final class LaunchMessagesState: ObservableObject {
         RestoredRegistrationsViewModel(servers: servers, ownership: ownership, onFinished: { [weak self] in
             self?.presented = nil
         })
+    }
+
+    /// Asks again about what may have changed while the app was away.
+    func sceneChanged(to phase: ScenePhase) {
+        guard phase == .active else { return }
+        askAboutRestoredRegistrationsAgain()
+        askAboutWatchSignIn()
     }
 
     /// Asks about registrations still another device's each time the app comes back, not just once per launch:

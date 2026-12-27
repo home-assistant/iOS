@@ -137,12 +137,7 @@ struct HomeAssistantView: View, WebFrontendView {
                 launchMessages.evaluateIfNeeded()
             }
         }
-        .onChange(of: scenePhase) { phase in
-            if phase == .active {
-                launchMessages.askAboutRestoredRegistrationsAgain()
-                launchMessages.askAboutWatchSignIn()
-            }
-        }
+        .onChange(of: scenePhase, perform: launchMessages.sceneChanged(to:))
         .onChange(of: reduceMotion) { reduceMotion in
             viewModel.updateReduceMotion(reduceMotion)
         }

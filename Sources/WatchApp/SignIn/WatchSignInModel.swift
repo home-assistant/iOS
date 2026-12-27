@@ -81,6 +81,7 @@ final class WatchSignInModel: ObservableObject {
 
     // MARK: - What the iPhone sends
 
+    // periphery:ignore - `ExtensionDelegate` calls it when a message arrives, which the scan does not see
     func receive(_ message: HAWatchConnectivity.InteractiveImmediateMessage) {
         Task {
             let answer = await answer(to: WatchSignInPayload(content: message.content))

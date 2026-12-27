@@ -97,6 +97,22 @@ final class LaunchMessagesStateTests: XCTestCase {
         }
     }
 
+    func testOnlyComingBackAsksAgain() {
+        withRegistrationIdentifier(from: "other-device") { servers in
+            servers.addFake()
+            let sut = LaunchMessagesState()
+
+            withLaunchMessagesEvaluated {
+                sut.sceneChanged(to: .inactive)
+                sut.sceneChanged(to: .background)
+                XCTAssertNil(sut.presented)
+
+                sut.sceneChanged(to: .active)
+                XCTAssertEqual(sut.presented?.id, "restoredRegistrations")
+            }
+        }
+    }
+
     func testComingBackDoesNotCoverAnotherMessageOrJumpTheQueue() {
         withRegistrationIdentifier(from: "other-device") { servers in
             servers.addFake()
