@@ -191,8 +191,9 @@ struct NativeHomeViewModelConnectionTests {
 
             stub.connection.heldCommands = [DashboardServerCommand.dashboardConfiguration.rawValue]
             let load = Task { await viewModel.loadDashboard(urlPath: "rooms") }
+            // Nothing throws from here to the end of the read, so that it never outlives the test.
             let isUnderWay = await waitUntil { stub.connection.heldAnswers.count == 1 }
-            try #require(isUnderWay)
+            #expect(isUnderWay)
             stub.dashboards["rooms"] = HAData(value: [
                 "title": "Rooms",
                 "views": [["title": "Only", "path": "only", "cards": [[String: Any]]()]],
@@ -209,11 +210,13 @@ struct NativeHomeViewModelConnectionTests {
                 )
             }
             let isBack = await waitUntil { issueReads() > before }
-            try #require(isBack)
-            try? await Task.sleep(for: .milliseconds(50))
+            #expect(isBack)
+            // The main actor runs its tasks in order: once this one has run, the dashboard's, which was
+            // queued before the issues were asked for, waits for the read under way.
+            await Task { @MainActor in }.value
             stub.connection.releaseAnswers()
-
             await load.value
+
             let readAgain = await waitUntil { viewModel.userDashboards["rooms"]?.views.count == 1 }
             #expect(readAgain)
         }
