@@ -538,6 +538,12 @@ final class SwiftUIScreenDriver {
         return controller === host ? nil : controller
     }
 
+    /// Whether what is presented on top takes the whole screen, and is not a sheet.
+    var isCovered: Bool {
+        guard let presented else { return false }
+        return [.fullScreen, .overFullScreen].contains(presented.modalPresentationStyle)
+    }
+
     /// The alert or confirmation dialog on top, if any.
     var alert: UIAlertController? {
         presented as? UIAlertController

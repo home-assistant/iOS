@@ -356,6 +356,92 @@ struct NativeHomeRouterTests {
         #expect(!fixture.router.isShowingMapOverview)
     }
 
+    /// From wherever it is opened, an automation's editor has the whole screen: neither the page's
+    /// stack nor a sheet's holds it.
+    @Test(arguments: [("/home", false), ("/home", true), ("/energy", false)])
+    func anAutomationsEditorOpensOverTheWholeScreen(address: String, isInASheet: Bool) {
+        let fixture = makeFixture(address: address)
+        let sheet = isInASheet ? NativeHomeSheet(route: "areas-kitchen", sourceID: nil) : nil
+        fixture.router.areaSheet = sheet
+        fixture.router.moreInfo = DashboardMoreInfoTarget(entityId: "automation.morning", sourceID: nil)
+
+        for page in ["automation", "script", "scene"] {
+            fixture.router.editor = nil
+            fixture.router.openPage("/config/\(page)/edit/1")
+
+            #expect(fixture.router.editor?.route == "automations:/config/\(page)/edit/1")
+            #expect(fixture.router.moreInfo == nil)
+            #expect(fixture.router.path.isEmpty)
+            #expect(fixture.router.sheetPath.isEmpty)
+        }
+        #expect(fixture.router.areaSheet == sheet)
+        #expect(fixture.router.unsupportedAction == nil)
+    }
+
+    @Test func whatAnEditorLeadsToIsPushedInsideIt() async {
+        let fixture = makeFixture()
+        let traces = "/config/automation/trace/1?run_id=r1"
+        fixture.router.areaSheet = NativeHomeSheet(route: "lights", sourceID: nil)
+        fixture.router.openPage("/config/automation/edit/1")
+
+        // The page already on top is not pushed again.
+        fixture.router.openPage("/config/automation/edit/1")
+        #expect(fixture.router.editorPath.isEmpty)
+
+        fixture.router.openPage(traces)
+        fixture.router.openPage(traces)
+        fixture.router.navigate(to: "areas-kitchen")
+        fixture.router.openPage("/lovelace/garden")
+        await settle()
+        #expect(fixture.router.editorPath == ["automations:" + traces, "areas-kitchen", "/lovelace/garden"])
+        #expect(fixture.router.sheetPath.isEmpty)
+        #expect(fixture.router.path.isEmpty)
+
+        fixture.router.replaceView("garden", with: "terrace", ofDashboard: "lovelace")
+        #expect(fixture.router.editorPath.last == "/lovelace/terrace")
+        fixture.router.leaveArea("kitchen")
+        #expect(fixture.router.editorPath == ["automations:" + traces, "/lovelace/terrace"])
+
+        // The overview is what they are all over.
+        fixture.router.navigate(to: NativeHomePath.overview)
+        #expect(fixture.router.editor == nil)
+        #expect(fixture.router.editorPath.isEmpty)
+        #expect(fixture.router.areaSheet == nil)
+    }
+
+    /// An editor may hold changes that are not saved: only a move to another page takes it down.
+    @Test func anEditorStaysUntilTheAppMovesToAnotherPage() {
+        let fixture = makeFixture(address: nil)
+        fixture.router.openPage("/config/automation/edit/1")
+
+        fixture.router.didMove(to: "/home")
+        #expect(fixture.router.editor != nil)
+        fixture.router.didMove(to: "/home")
+        #expect(fixture.router.editor != nil)
+
+        fixture.router.didMove(to: "/energy")
+        #expect(fixture.router.editor == nil)
+
+        fixture.router.openPage("/config/automation/edit/1")
+        fixture.router.dismissAll()
+        #expect(fixture.router.editor == nil)
+    }
+
+    /// Something presented over the pages takes the sheet's place, but leaves the one an editor is
+    /// over: the editor would go with it.
+    @Test func theSheetUnderAnEditorStays() {
+        let fixture = makeFixture()
+        fixture.router.areaSheet = NativeHomeSheet(route: "areas-kitchen", sourceID: nil)
+        fixture.router.openPage("/config/automation/edit/1")
+
+        fixture.router.closeAreaSheet()
+        #expect(fixture.router.areaSheet != nil)
+
+        fixture.router.editor = nil
+        fixture.router.closeAreaSheet()
+        #expect(fixture.router.areaSheet == nil)
+    }
+
     /// An editor left behind would come back over the page the screen is next opened on.
     @Test(arguments: [true, false])
     func somewhereElseTakesTheEditorsDown(byDismissing isDismissed: Bool) {

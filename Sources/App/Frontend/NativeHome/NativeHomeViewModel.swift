@@ -1024,7 +1024,7 @@ final class NativeHomeViewModel: ObservableObject {
 
     /// Search has no native version yet, which is said.
     func showSearch() {
-        router.areaSheet = nil
+        router.closeAreaSheet()
         router.isShowingSearch = true
     }
 
@@ -1033,7 +1033,7 @@ final class NativeHomeViewModel: ObservableObject {
     /// - Parameter sourceID: the bell that was tapped, as a transition source, for the
     ///   notifications to grow out of. `nil` when they were asked for some other way.
     func showNotifications(from sourceID: String? = nil) {
-        router.areaSheet = nil
+        router.closeAreaSheet()
         router.notificationsSourceID = sourceID
         router.isShowingNotifications = true
     }
@@ -1064,7 +1064,7 @@ final class NativeHomeViewModel: ObservableObject {
     ///
     /// - Parameter server: the server to talk to, when it is not the one whose pages are shown.
     func showAssist(pipelineId: String = "", startsListening: Bool = false, server: Server? = nil) {
-        router.areaSheet = nil
+        router.closeAreaSheet()
         router.moreInfo = nil
         router.isShowingNotifications = false
         router.assist = NativeHomeAssistRequest(
