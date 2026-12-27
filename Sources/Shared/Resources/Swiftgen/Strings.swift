@@ -4461,6 +4461,12 @@ public enum L10n {
         /// Line under the title
         public static var subtitle: String { return L10n.tr("Localizable", "native_home.configuration.disconnected.subtitle") }
       }
+      public enum PlatformComponents {
+        /// Shows Apple's own text fields, menus, sliders and switches instead of Home Assistant's.
+        public static var footer: String { return L10n.tr("Localizable", "native_home.configuration.platform_components.footer") }
+        /// Use platform components
+        public static var title: String { return L10n.tr("Localizable", "native_home.configuration.platform_components.title") }
+      }
       public enum ViewPicker {
         /// Bottom tab menu picker
         public static var bottomMenu: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.bottom_menu") }

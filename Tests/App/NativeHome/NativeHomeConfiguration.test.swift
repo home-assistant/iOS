@@ -24,6 +24,21 @@ struct NativeHomeConfigurationTests {
         #expect(configuration.disconnectedStyle == .bottomAccessory)
         #expect(configuration.viewPickerStyle == .titleMenu)
         #expect(configuration.automationEditorStyle == .platform)
+        #expect(!configuration.usesPlatformComponents)
+        #expect(configuration.componentStyle == .frontend)
+    }
+
+    @Test(arguments: [true, false])
+    func whetherTheSystemsComponentsAreUsedIsKept(isOn: Bool) throws {
+        let (defaults, name) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set(!isOn, forKey: "nativeHome.usesPlatformComponents")
+
+        NativeHomeConfiguration(defaults: defaults).usesPlatformComponents = isOn
+
+        let kept = NativeHomeConfiguration(defaults: defaults)
+        #expect(kept.usesPlatformComponents == isOn)
+        #expect(kept.componentStyle == (isOn ? .platform : .frontend))
     }
 
     @Test(arguments: NativeHomeDisconnectedStyle.allCases)

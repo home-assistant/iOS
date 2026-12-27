@@ -46,6 +46,19 @@ struct DomainToggleTests {
         #expect(Domain.sensor.toggleService(state: "21.5") == nil)
     }
 
+    /// `toggleEntity`: an automation is enabled or disabled, never triggered, and a running script
+    /// stops. Home Assistant picks when the state that decides isn't known.
+    @Test func anEntitysToggleIsNotItsMainAction() {
+        #expect(Domain.toggleAction(entityId: "automation.arrival", state: "off") == ("automation", "turn_on"))
+        #expect(Domain.toggleAction(entityId: "automation.arrival", state: "on") == ("automation", "turn_off"))
+        #expect(Domain.toggleAction(entityId: "script.leave", state: "on") == ("script", "turn_off"))
+        #expect(Domain.toggleAction(entityId: "group.lights", state: "on") == ("homeassistant", "turn_off"))
+        #expect(Domain.toggleAction(entityId: "scene.movie", state: "") == ("scene", "turn_on"))
+        #expect(Domain.toggleAction(entityId: "lock.door", state: "") == ("homeassistant", "toggle"))
+        #expect(Domain.toggleAction(entityId: "sensor.power", state: "21") == ("homeassistant", "toggle"))
+        #expect(Domain.toggleAction(entityId: "unknown_domain.thing", state: "on") == ("homeassistant", "toggle"))
+    }
+
     /// `canToggleState`: the domains whose on/off pair depends on `supported_features` need those
     /// bits; every other domain toggles regardless, and an unread state leaves it to the domain.
     @Test func supportedFeaturesGateTheDependentDomains() {

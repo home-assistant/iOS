@@ -220,6 +220,22 @@ struct CarPlayDashboardSessionTests {
         }
     }
 
+    /// A tap in the car runs an automation; it never enables or disables it.
+    @Test func anAutomationIsTriggered() async throws {
+        try await withSession { stub, session in
+            try await start(stub, session)
+            stub.sendStates(["automation.arrival": [
+                "s": "off", "a": ["friendly_name": "Arrival"], "c": "c", "lc": 1_700_000_000.0,
+            ]])
+            let isKnown = await carPlayEventually { session.context.states.state("automation.arrival") == "off" }
+            try #require(isKnown)
+            try await session.performMainAction(entityId: "automation.arrival")
+            let services = stub.connection.sent.filter { $0.type.command == "call_service" }
+                .compactMap { $0.data["service"] as? String }
+            #expect(services == ["trigger"])
+        }
+    }
+
     @Test func theServersOwnIconsAreUsedOnceTheyArrive() async throws {
         let icons = NativeHomeIconsStub(fetched: ["light": ["_": EntityComponentIcon(
             defaultIcon: "mdi:lamp",
