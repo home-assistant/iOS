@@ -22,7 +22,7 @@ extension DashboardServerClient {
                 command: command,
                 dataJSON: request.data.jsonText ?? "{}"
             ).perform().value
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error(Self.registriesFailureLog(command, error: error))
             return .failure(DashboardPanelError(message: error.localizedDescription))
@@ -57,7 +57,7 @@ extension DashboardServerClient {
                 },
                 contentType: upload?.contentType
             ).perform().value
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error("Dashboard: \(method) \(path) failed: \(Self.loggedReason(error))")
             return .failure(DashboardPanelError(message: Self.flowErrorMessage(error)))
