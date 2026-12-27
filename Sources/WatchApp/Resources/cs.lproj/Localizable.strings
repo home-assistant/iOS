@@ -237,8 +237,6 @@
 "magic_item.item_type.assist_prompt.title" = "Dotaz Assist";
 "magic_item.text_color.title" = "Barva textu";
 "magic_item.use_custom_colors.title" = "Použít vlastní barvy";
-"native_home.devices" = "Zařízení";
-"native_home.status.lights.count_on" = "%li on";
 "network.error.no_active_url.description" = "\"%@\" nemá žádnou URL adresu, kterou by toto zařízení mohlo v tuto chvíli použít.";
 "no_label" = "Ne";
 "notification_service.failed_to_load" = "Načtení přílohy se nezdařilo";

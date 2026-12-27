@@ -33,6 +33,10 @@
  one {已撤防}\
  other {已撤防}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} 个{count, plural,\
+ one {打开}\
+ other {打开}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} 个{count, plural,\
  one {已解锁}\
  other {已解锁}\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "所有设备都已整理完毕。";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "分配区域";
 "ui::panel::lovelace::strategy::home::automations" = "自动化";
+"ui::panel::lovelace::strategy::home::devices" = "设备";
 "ui::panel::lovelace::strategy::home::favorites" = "收藏夹";
 "ui::panel::lovelace::strategy::home::others" = "其他";
 "ui::panel::lovelace::strategy::home::scenes" = "场景";

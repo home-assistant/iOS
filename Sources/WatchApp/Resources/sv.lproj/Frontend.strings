@@ -33,6 +33,10 @@
  one {avlarmad}\
  other {avlarmade}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {på}\
+ other {på}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {olåst}\
  other {olåsta}\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Alla enheter är organiserade";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Tilldela område";
 "ui::panel::lovelace::strategy::home::automations" = "Automatiseringar";
+"ui::panel::lovelace::strategy::home::devices" = "Enheter";
 "ui::panel::lovelace::strategy::home::favorites" = "Favoriter";
 "ui::panel::lovelace::strategy::home::others" = "Andra";
 "ui::panel::lovelace::strategy::home::scenes" = "Scener";

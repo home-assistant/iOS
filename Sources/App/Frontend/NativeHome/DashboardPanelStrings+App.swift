@@ -208,7 +208,7 @@ extension DashboardPanelStrings {
         strings.historyStartSearchTitle = FrontendStrings.uiPanelHistoryStartSearchTitle
         strings.historyTargetAdd = FrontendStrings.uiComponentsTargetPickerAddTarget
         strings.historyTargetAreas = FrontendStrings.uiComponentsTargetPickerTypeAreas
-        strings.historyTargetDevices = L10n.NativeHome.History.Target.devices
+        strings.historyTargetDevices = FrontendStrings.uiComponentsTargetPickerTypeDevices
         strings.historyTargetEntities = FrontendStrings.uiComponentsTargetPickerTypeEntities
         strings.historyTargetEntitiesCount = { count in
             FrontendStrings.format(FrontendStrings.uiPanelConfigMatterPanelEntityCount, ["count": count])
@@ -365,7 +365,7 @@ extension DashboardPanelStrings {
         strings.profileDashboardMaintenance = FrontendStrings.panelMaintenance
         strings.profileDashboardSecurity = FrontendStrings.panelSecurity
         strings.profileDashboardSystem = FrontendStrings.uiPanelProfileDashboardSystem
-        strings.profileDateFormat = L10n.NativeHome.Profile.dateFormat
+        strings.profileDateFormat = FrontendStrings.uiPanelProfileDateFormatHeader
         strings.profileDateFormatDescription = FrontendStrings.uiPanelProfileDateFormatDescription
         strings.profileDateFormatDMY = FrontendStrings.uiPanelProfileDateFormatFormatsDMY
         strings.profileDateFormatMDY = FrontendStrings.uiPanelProfileDateFormatFormatsMDY
@@ -454,7 +454,7 @@ extension DashboardPanelStrings {
         ) }
         strings.profileSessionsNeverExpires = FrontendStrings.uiPanelProfileRefreshTokensNeverExpires
         strings.profileSessionsNotUsed = FrontendStrings.uiPanelProfileRefreshTokensNotUsed
-        strings.profileTheme = FrontendStrings.uiPanelLovelaceEditorCardGenericTheme
+        strings.profileTheme = FrontendStrings.uiPanelProfileThemesHeader
         strings.profileThemeAuto = FrontendStrings.uiPanelProfileThemesDarkModeAuto
         strings.profileThemeDark = FrontendStrings.uiPanelProfileThemesDarkModeDark
         strings.profileThemeLearnMore = FrontendStrings.uiPanelProfileThemesLinkPromo
@@ -489,7 +489,7 @@ extension DashboardPanelStrings {
         strings.profileThemeReset = FrontendStrings.uiPanelProfileThemesReset
         strings.profileThemeSaveFailed = FrontendStrings.uiNotificationToastThemeSaveFailed
         strings.profileThemeUseDefault = FrontendStrings.uiPanelProfileThemesUseDefault
-        strings.profileTimeFormat = L10n.NativeHome.Profile.timeFormat
+        strings.profileTimeFormat = FrontendStrings.uiPanelProfileTimeFormatHeader
         strings.profileTimeFormat12 = L10n.NativeHome.Profile.timeFormat12
         strings.profileTimeFormat24 = L10n.NativeHome.Profile.timeFormat24
         strings.profileTimeFormatDescription = FrontendStrings.uiPanelProfileTimeFormatDescription

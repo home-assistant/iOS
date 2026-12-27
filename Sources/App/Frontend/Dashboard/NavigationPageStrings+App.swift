@@ -11,8 +11,8 @@ extension NavigationPageStrings {
             .scene: FrontendStrings.uiPanelConfigDevicesSceneScenesHeading,
             .script: FrontendStrings.uiPanelConfigDevicesScriptScriptsHeading,
             .tools: FrontendStrings.uiPanelConfigDashboardToolsMain,
-            .integrations: L10n.NativeHome.Config.integrationsTitle,
-            .devices: L10n.NativeHome.Config.devicesTitle,
+            .integrations: FrontendStrings.uiPanelConfigIntegrationsCaption,
+            .devices: FrontendStrings.uiPanelConfigDevicesCaption,
             .entities: FrontendStrings.uiPanelConfigDevicesEntitiesEntities,
         ]
         strings.groupTitles = [

@@ -22,7 +22,7 @@ extension AutomationsSceneStrings {
         strings.apply = FrontendStrings.uiCommonApply
         strings.deleteScene = FrontendStrings.uiPanelConfigScenePickerDeleteScene
         strings.duplicateScene = FrontendStrings.uiPanelConfigScenePickerDuplicateScene
-        strings.duplicateSuffix = L10n.NativeHome.Automations.Scenes.duplicateSuffix
+        strings.duplicateSuffix = FrontendStrings.uiPanelConfigScenePickerDuplicate
         strings.deleteTitle = FrontendStrings.uiPanelConfigScenePickerDeleteConfirmTitle
         strings.devicesHeader = FrontendStrings.uiPanelConfigSceneEditorDevicesHeader
         strings.devicesIntroduction = FrontendStrings.uiPanelConfigSceneEditorDevicesIntroduction

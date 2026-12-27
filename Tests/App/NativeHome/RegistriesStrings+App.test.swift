@@ -45,7 +45,7 @@ struct RegistriesStringsAppTests {
             FrontendStrings.uiPanelConfigDevicesAutomationAutomationsHeading,
             FrontendStrings.uiPanelConfigDevicesSceneScenesHeading,
             FrontendStrings.uiPanelConfigDevicesScriptScriptsHeading,
-            L10n.NativeHome.Registries.CategoryScope.helpers,
+            FrontendStrings.uiPanelConfigHelpersCaption,
         ])
         #expect(strings.userGroup(.admin) == FrontendStrings.groupsSystemAdmin)
         #expect(strings.userGroup(.users) == FrontendStrings.uiPanelConfigUsersCaption)

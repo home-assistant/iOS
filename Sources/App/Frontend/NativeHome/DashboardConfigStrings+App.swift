@@ -18,7 +18,7 @@ extension DashboardConfigStrings {
         strings.areaNoEntities = FrontendStrings.uiPanelConfigAreasEditorNoLinkedEntities
         strings.areaAssigned = FrontendStrings.uiPanelConfigAreasAssignedToArea
         strings.areaTargeting = FrontendStrings.uiPanelConfigAreasTargetingArea
-        strings.devicesTitle = L10n.NativeHome.Config.devicesTitle
+        strings.devicesTitle = FrontendStrings.uiPanelConfigDevicesCaption
         strings.devicesNone = FrontendStrings.uiPanelConfigDevicesNoDevices
         strings.unnamedDevice = FrontendStrings.uiPanelLovelaceStrategyHomeUnnamedDevice
         strings.automationsHeading = FrontendStrings.uiPanelConfigDevicesAutomationAutomationsHeading
@@ -66,7 +66,7 @@ extension DashboardConfigStrings {
         strings.entitiesNoEntities = FrontendStrings.uiPanelConfigZhaGroupsNoEntities
         strings.statusAvailable = FrontendStrings.uiPanelConfigEntitiesPickerStatusAvailable
         strings.statusVisible = FrontendStrings.uiPanelConfigEntitiesPickerStatusVisible
-        strings.integrationsTitle = L10n.NativeHome.Config.integrationsTitle
+        strings.integrationsTitle = FrontendStrings.uiPanelConfigIntegrationsCaption
         strings.integrationsSearch = FrontendStrings.uiPanelConfigIntegrationsSearch
         strings.integrationsNone = FrontendStrings.uiPanelConfigIntegrationsNone
         strings.integrationsNoneFound = FrontendStrings.uiPanelConfigIntegrationsNoneFound
@@ -93,11 +93,11 @@ extension DashboardConfigStrings {
         strings.automationDisabled = FrontendStrings.uiPanelConfigAutomationEditorDisabled
         strings.automationUnavailable = FrontendStrings.uiPanelConfigAutomationEditorUnavailable
         strings.automationDescription = FrontendStrings.uiPanelConfigTagDetailDescription
-        strings.automationMode = L10n.NativeHome.Config.automationMode
+        strings.automationMode = FrontendStrings.uiPanelConfigAutomationEditorModesLabel
         strings.category = FrontendStrings.uiPanelConfigIntegrationsBrowseByCategory
         strings.labelsTitle = FrontendStrings.uiPanelConfigLabelsCaption
         strings.sceneEntities = FrontendStrings.uiPanelConfigDevicesEntitiesEntities
-        strings.helpersTitle = L10n.NativeHome.Config.helpersTitle
+        strings.helpersTitle = FrontendStrings.uiPanelConfigHelpersCaption
         strings.helpersNone = FrontendStrings.uiPanelConfigHelpersPickerNoHelpers
         strings.labelsNone = FrontendStrings.uiPanelConfigLabelsNoLabels
         strings.categoriesTitle = FrontendStrings.uiPanelConfigIntegrationsSearchSectionCategory

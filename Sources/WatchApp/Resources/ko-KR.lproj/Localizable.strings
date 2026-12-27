@@ -237,8 +237,6 @@
 "magic_item.item_type.assist_prompt.title" = "Assist 프롬프트";
 "magic_item.text_color.title" = "텍스트 색상";
 "magic_item.use_custom_colors.title" = "사용자 정의 색상 사용";
-"native_home.devices" = "기기";
-"native_home.status.lights.count_on" = "%li개 켜짐";
 "network.error.no_active_url.description" = "“%@”에 이 기기에서 지금 사용할 수 있는 URL이 없습니다.";
 "no_label" = "아니요";
 "notification_service.failed_to_load" = "첨부파일을 로드하지 못했습니다.";

@@ -10,7 +10,7 @@ extension HomeDashboardStrings {
         var strings = HomeDashboardStrings()
         strings.areas = FrontendStrings.uiPanelLovelaceStrategyAreasAreas
         strings.otherAreas = FrontendStrings.uiPanelConfigAreasPickerOtherAreas
-        strings.devices = L10n.NativeHome.devices
+        strings.devices = FrontendStrings.uiPanelLovelaceStrategyHomeDevices
         strings.favorites = FrontendStrings.uiPanelLovelaceStrategyHomeFavorites
         strings.summaries = FrontendStrings.uiPanelHomeEditorSummaries
         strings.scenes = FrontendStrings.uiPanelLovelaceStrategyHomeScenes

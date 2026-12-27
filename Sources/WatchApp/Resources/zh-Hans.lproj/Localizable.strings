@@ -237,8 +237,6 @@
 "magic_item.item_type.assist_prompt.title" = "语音助手提示词";
 "magic_item.text_color.title" = "文本颜色";
 "magic_item.use_custom_colors.title" = "使用自定义颜色";
-"native_home.devices" = "Devices";
-"native_home.status.lights.count_on" = "%li on";
 "network.error.no_active_url.description" = "“%@” has no URL this device can use right now.";
 "no_label" = "否";
 "notification_service.failed_to_load" = "无法加载附件";

@@ -6,7 +6,10 @@ import Testing
 /// A home summary's figures in words, as `hui-home-summary-card` writes them.
 struct DashboardHomeSummaryTextTests {
     @Test func lightsAreCountedOrAllOff() {
-        #expect(DashboardHomeSummaryText.text(for: .lights(on: 3)) == L10n.NativeHome.Status.Lights.countOn(3))
+        #expect(DashboardHomeSummaryText.text(for: .lights(on: 3)) == FrontendStrings.format(
+            FrontendStrings.uiCardHomeSummaryCountLightsOn,
+            ["count": 3]
+        ))
         #expect(DashboardHomeSummaryText.text(for: .lights(on: 0)) == FrontendStrings.uiCardHomeSummaryAllLightsOff)
     }
 

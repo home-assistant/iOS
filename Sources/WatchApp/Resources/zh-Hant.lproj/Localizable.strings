@@ -237,8 +237,6 @@
 "magic_item.item_type.assist_prompt.title" = "助理提示";
 "magic_item.text_color.title" = "文字顏色";
 "magic_item.use_custom_colors.title" = "使用自訂顏色";
-"native_home.devices" = "裝置";
-"native_home.status.lights.count_on" = "%li 個開啟";
 "network.error.no_active_url.description" = "“%@“ 目前在此裝置上沒有可用的網址。";
 "no_label" = "否";
 "notification_service.failed_to_load" = "載入附帶檔案失敗";

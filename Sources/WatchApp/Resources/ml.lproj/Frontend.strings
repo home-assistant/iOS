@@ -33,6 +33,10 @@
  one {നിരായുധീകരിച്ചു}\
  other {നിരായുധീകരിച്ചു}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one { ഓൺ }\
+ other { ഓൺ }\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one { പൂട്ടുതുറന്നു }\
  other { പൂട്ടുതുറന്നു }\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "All devices are organized";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Assign area";
 "ui::panel::lovelace::strategy::home::automations" = "Automations";
+"ui::panel::lovelace::strategy::home::devices" = "Devices";
 "ui::panel::lovelace::strategy::home::favorites" = "ഇഷ്ടപ്പെട്ടവ";
 "ui::panel::lovelace::strategy::home::others" = "മറ്റുള്ളവ";
 "ui::panel::lovelace::strategy::home::scenes" = "Scenes";

@@ -33,6 +33,10 @@
  one {個已解除佈防}\
  other {個已解除佈防}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {盞為開啟}\
+ other {盞為開啟}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {道為解鎖}\
  other {道為解鎖}\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "所有裝置皆已指派";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "指派分區";
 "ui::panel::lovelace::strategy::home::automations" = "自動化";
+"ui::panel::lovelace::strategy::home::devices" = "裝置";
 "ui::panel::lovelace::strategy::home::favorites" = "最愛";
 "ui::panel::lovelace::strategy::home::others" = "其他";
 "ui::panel::lovelace::strategy::home::scenes" = "場景";

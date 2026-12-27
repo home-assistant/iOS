@@ -35,6 +35,10 @@
  one {снято с охраны}\
  other {снято с охраны}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {включено}\
+ other {включено}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {разблокировано}\
  other {разблокировано}\
@@ -98,6 +102,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Все устройства организованы";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Указать пространство";
 "ui::panel::lovelace::strategy::home::automations" = "Автоматизации";
+"ui::panel::lovelace::strategy::home::devices" = "Устройства";
 "ui::panel::lovelace::strategy::home::favorites" = "Избранное";
 "ui::panel::lovelace::strategy::home::others" = "Прочее";
 "ui::panel::lovelace::strategy::home::scenes" = "Сцены";

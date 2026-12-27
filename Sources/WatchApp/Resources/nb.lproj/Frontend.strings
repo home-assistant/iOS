@@ -33,6 +33,10 @@
  one {deaktivert}\
  other {deaktivert}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {på}\
+ other {på}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {ulåst}\
  other {ulåst}\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Alle enheter er organisert";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Tildel område";
 "ui::panel::lovelace::strategy::home::automations" = "Automasjoner";
+"ui::panel::lovelace::strategy::home::devices" = "Enheter";
 "ui::panel::lovelace::strategy::home::favorites" = "Favoritter";
 "ui::panel::lovelace::strategy::home::others" = "Andre";
 "ui::panel::lovelace::strategy::home::scenes" = "Scener";
