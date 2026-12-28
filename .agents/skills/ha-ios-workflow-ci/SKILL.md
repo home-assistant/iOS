@@ -106,6 +106,8 @@ All lint checks and tests must pass before a PR can be merged.
 
 A separate, advisory `Dead code` workflow (`.github/workflows/dead_code.yml`) scans the iOS and Mac Catalyst builds with Periphery and comments when the lines a PR changes declare something nothing uses. It never blocks a merge: remove what it lists, or mark a declaration used in a way Periphery cannot see with `// periphery:ignore` and say why. Run it locally with `Tools/build_tool periphery scan` (see `Tools/README.md`).
 
+The `Persistence changes` workflow (`.github/workflows/persistence_changes.yml`) is advisory too: it comments when a PR changes the GRDB schema, a GRDB record, or what is stored in UserDefaults. Go through the checks it lists for people who update from an older version. Run it locally with `python3 Tools/persistence_changes.py --base origin/main`.
+
 ### Changing a GitHub workflow
 
 - Run `yamllint` on the changed files.
