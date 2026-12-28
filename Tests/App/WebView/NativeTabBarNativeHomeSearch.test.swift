@@ -85,7 +85,8 @@ struct NativeTabBarNativeHomeSearchTests {
         viewModel.didSelect(.search)
 
         let shown = await driver.waitUntil {
-            driver.views(of: UINavigationBar.self).contains { $0.topItem?.title == L10n.NativeHome.Search.title }
+            driver.views(of: UINavigationBar.self)
+                .contains { $0.topItem?.title == FrontendStrings.uiComponentsDataTableSearch }
         }
         #expect(shown)
     }

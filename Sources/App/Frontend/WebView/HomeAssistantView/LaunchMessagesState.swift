@@ -1,16 +1,23 @@
 import Foundation
+import HADevicePairing
 import Shared
+import SwiftUI
 
 @MainActor
 final class LaunchMessagesState: ObservableObject {
     enum Message: Identifiable {
         case restoredRegistrations([Server])
+        /// The code of a watch, scanned before the app had a server.
+        case watchSignIn(WatchPairingOffer)
+        case watchSignInAnnouncement
         case whatsNew(WhatsNewRelease)
         case testFlight(TestFlightMessage)
 
         var id: String {
             switch self {
             case .restoredRegistrations: return "restoredRegistrations"
+            case .watchSignIn: return "watchSignIn"
+            case .watchSignInAnnouncement: return "watchSignInAnnouncement"
             case let .whatsNew(release): return "whatsNew-\(release.id)"
             case let .testFlight(message): return "testFlight-\(message.id.rawValue)"
             }
@@ -40,6 +47,11 @@ final class LaunchMessagesState: ObservableObject {
         if !restoredServers.isEmpty {
             queue.append(.restoredRegistrations(restoredServers))
         }
+        if let offer = AppleWatchSignInStore.shared.pendingOffer, !Current.servers.all.isEmpty {
+            queue.append(.watchSignIn(offer))
+        } else if AppleWatchSignInStore.shared.isAnnouncementDue() {
+            queue.append(.watchSignInAnnouncement)
+        }
         if let release = WhatsNewEngine().releaseToShow() {
             queue.append(.whatsNew(release))
         }
@@ -58,6 +70,13 @@ final class LaunchMessagesState: ObservableObject {
         })
     }
 
+    /// Asks again about what may have changed while the app was away.
+    func sceneChanged(to phase: ScenePhase) {
+        guard phase == .active else { return }
+        askAboutRestoredRegistrationsAgain()
+        askAboutWatchSignIn()
+    }
+
     /// Asks about registrations still another device's each time the app comes back, not just once per launch:
     /// what this device reports stays held back until each is settled, and an app kept running by location
     /// updates can go days without a launch. Waits for anything already on screen or queued.
@@ -66,6 +85,13 @@ final class LaunchMessagesState: ObservableObject {
         let servers = RegistrationOwnership().serversRegisteredByAnotherDevice()
         guard !servers.isEmpty else { return }
         presented = .restoredRegistrations(servers)
+    }
+
+    /// The watch may only say that it uses the phone's session once it was opened, long after the app was.
+    func askAboutWatchSignIn(store: AppleWatchSignInStore? = nil) {
+        guard Self.didEvaluate, presented == nil, pending.isEmpty,
+              (store ?? .shared).isAnnouncementDue() else { return }
+        presented = .watchSignInAnnouncement
     }
 
     /// Presents the next queued message, if any. Called on evaluation and on each sheet dismiss so a

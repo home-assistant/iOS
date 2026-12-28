@@ -397,8 +397,16 @@ final class CarPlayDashboardSession {
 
     // MARK: - Acting
 
-    /// Does what an entity is for: turns it on or off, opens it, runs it.
+    /// Does what an entity is for: turns it on or off, opens it, runs it. In the car a tap on an
+    /// automation runs it, also where its card is configured to toggle it.
     func performMainAction(entityId: String) async throws {
+        if let domain = Domain(entityId: entityId), let service = domain.explicitMainAction {
+            return try await perform(HADashboardServiceCall(
+                domain: domain.serviceDomain,
+                service: service.rawValue,
+                target: ["entity_id": .string(entityId)]
+            ))
+        }
         _ = try await ToggleDashboardEntityAppIntent(
             serverId: serverId,
             entityId: entityId,

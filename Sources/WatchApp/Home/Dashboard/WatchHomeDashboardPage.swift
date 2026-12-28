@@ -33,16 +33,11 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
     var body: some View {
         Group {
             if let view = model.view(atPath: viewPath), view.hasContentOnWatch {
-                WatchDashboardView(view: view, header: {
-                    header
-                    if model.isStale {
-                        WatchHomeDashboardOfflineView(onRetry: model.retry)
-                    }
-                }, footer: { footer })
+                WatchDashboardView(view: view, header: { header }, footer: { footer })
             } else {
                 ScrollView {
                     header
-                    if model.isStale {
+                    if model.isUnreachable {
                         WatchHomeDashboardOfflineView(onRetry: model.retry)
                     } else if model.isReady {
                         Text(verbatim: L10n.Watch.Home.Dashboard.empty)
@@ -61,6 +56,10 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
         }
         .environmentObject(model.context)
         .environment(\.watchDashboardNavigation, WatchDashboardNavigation { model.canOpen($0) })
+        .environment(\.watchDashboardEntityUpdates, WatchDashboardEntityUpdates(
+            start: model.entityPollers.start,
+            stop: model.entityPollers.stop
+        ))
         .sheet(item: $details) { details in
             WatchEntityDetailsView(viewModel: .init(
                 item: item(entityId: details.id),

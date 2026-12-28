@@ -1,10 +1,12 @@
 import Shared
 import SwiftUI
 
-/// The app's QR code scanner, for the code an Apple TV shows.
+/// The app's QR code scanner, for the code an Apple TV or Apple Watch shows to be signed in.
 ///
 /// It goes through the scanner's hosting controller, which keeps the camera the right way up.
-struct AppleTVScannerView: UIViewControllerRepresentable {
+struct PairingCodeScannerView: UIViewControllerRepresentable {
+    let title: String
+    let description: String
     /// Called with what each code says. The scanner stays up until it is dismissed.
     let onScanned: (String) -> Void
     /// Called with the camera before it starts. Replaceable so tests never raise the system prompt.
@@ -12,8 +14,8 @@ struct AppleTVScannerView: UIViewControllerRepresentable {
 
     func makeUIViewController(context: Context) -> BarcodeScannerHostingController {
         let scanner = BarcodeScannerView(
-            title: L10n.Settings.AppleTv.scan,
-            description: L10n.Settings.AppleTv.scanDescription,
+            title: title,
+            description: description,
             viewModel: BarcodeScannerViewModel(onScanned: { code, _ in onScanned(code) })
         )
         prepareCamera(scanner.cameraDataModel.camera)
@@ -24,5 +26,10 @@ struct AppleTVScannerView: UIViewControllerRepresentable {
 }
 
 #Preview {
-    AppleTVScannerView(onScanned: { _ in }, prepareCamera: { _ in })
+    PairingCodeScannerView(
+        title: L10n.Settings.AppleTv.scan,
+        description: L10n.Settings.AppleTv.scanDescription,
+        onScanned: { _ in },
+        prepareCamera: { _ in }
+    )
 }

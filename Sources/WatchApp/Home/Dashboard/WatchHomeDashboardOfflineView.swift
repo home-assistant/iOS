@@ -2,8 +2,7 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-/// Says that the server can't be reached, in place of a home that was never read or above one that is out
-/// of date.
+/// Says that the server can't be reached, in place of a home that was never read.
 struct WatchHomeDashboardOfflineView: View {
     let onRetry: () -> Void
 

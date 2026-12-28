@@ -10,6 +10,8 @@ struct WatchSettingsView: View {
     @State private var showDeleteLocalDataConfirmation = false
     @State private var showDeleteLocalDataResult = false
     @State private var deleteLocalDataSucceeded = false
+    @ObservedObject private var signInStatus = WatchSignInStatus.shared
+    @State private var isSigningIn = false
 
     var body: some View {
         NavigationView {
@@ -26,6 +28,8 @@ struct WatchSettingsView: View {
             .onAppear {
                 viewModel.reload()
             }
+            // Not on the button, which goes once the last server is signed in to.
+            .sheet(isPresented: $isSigningIn) { WatchSignInSheet(start: .code) }
             .navigationTitle(Text(verbatim: L10n.Watch.Settings.title))
             .alert(
                 Text(
@@ -187,6 +191,13 @@ struct WatchSettingsView: View {
                         )
                     }
                 }
+                if !signInStatus.isComplete {
+                    Button {
+                        isSigningIn = true
+                    } label: {
+                        Label(L10n.Watch.SignIn.signIn, systemSymbol: .qrcode)
+                    }
+                }
             }
         } footer: {
             // When the synchronized data is from — refreshed via the Home screen's reload button.
@@ -205,6 +216,7 @@ struct WatchSettingsView: View {
 /// (no sync, no complication updates) and offers the internal-URL opt-in.
 private struct WatchServersListView: View {
     @ObservedObject var viewModel: WatchSettingsViewModel
+    @ObservedObject private var signInStatus = WatchSignInStatus.shared
     @State private var attentionContext: WatchInternalURLPromptContext?
 
     var body: some View {
@@ -213,11 +225,7 @@ private struct WatchServersListView: View {
                 NavigationLink {
                     WatchServerDetailView(server: server)
                 } label: {
-                    Label {
-                        Text(verbatim: server.info.name)
-                    } icon: {
-                        Image(systemSymbol: .network)
-                    }
+                    WatchSignInServerRow(name: server.info.name, state: signInStatus.state(of: server))
                 }
                 if viewModel.serversNeedingAttention.contains(server.identifier.rawValue) {
                     Button {

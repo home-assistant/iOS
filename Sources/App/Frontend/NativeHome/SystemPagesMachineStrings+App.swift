@@ -7,165 +7,199 @@ extension SystemPagesMachineStrings {
     /// The network's, storage's and hardware's pages' words in the user's language, from the app's translations.
     static var app: SystemPagesMachineStrings {
         var strings = SystemPagesMachineStrings()
-        strings.hostnameTitle = Words.hostnameTitle
-        strings.hostnameDescription = Words.hostnameDescription
-        strings.hostnameFailed = Words.hostnameFailed
-        strings.save = Words.save
-        strings.interfacesTitle = Words.interfacesTitle
-        strings.interfaceConnectedTo = { Words.interfaceConnectedTo($0) }
-        strings.interfaceScan = Words.interfaceScan
-        strings.interfaceAccessPoints = Words.interfaceAccessPoints
-        strings.interfaceReset = Words.interfaceReset
-        strings.interfaceSignalStrength = Words.interfaceSignalStrength
-        strings.interfaceAuthOpen = Words.interfaceAuthOpen
-        strings.interfaceAuthWEP = Words.interfaceAuthWep
-        strings.interfaceAuthWPA = Words.interfaceAuthWpa
-        strings.interfaceAuthWPA3 = Words.interfaceAuthWpa3
-        strings.interfaceWifi = Words.interfaceWifi
-        strings.interfaceWifiPassword = Words.interfaceWifiPassword
-        strings.interfaceWarning = Words.interfaceWarning
-        strings.interfaceStatic = Words.interfaceStatic
-        strings.interfaceAuto = Words.interfaceAuto
-        strings.interfaceDisabled = Words.interfaceDisabled
-        strings.interfaceIP = Words.interfaceIp
-        strings.interfaceNetmask = Words.interfaceNetmask
-        strings.interfacePrefix = Words.interfacePrefix
-        strings.interfaceAddAddress = Words.interfaceAddAddress
-        strings.interfaceGateway = Words.interfaceGateway
-        strings.interfaceDNSServer = Words.interfaceDnsServer
-        strings.interfaceAddDNSServer = Words.interfaceAddDnsServer
-        strings.interfaceCustomDNS = Words.interfaceCustomDns
-        strings.interfaceFailedToChange = Words.interfaceFailedToChange
+        strings.hostnameTitle = FrontendStrings.uiPanelConfigNetworkSupervisorHostnameTitle
+        strings.hostnameDescription = FrontendStrings.uiPanelConfigNetworkSupervisorHostnameDescription
+        strings.hostnameFailed = FrontendStrings.uiPanelConfigNetworkSupervisorHostnameFailedToSetHostname
+        strings.save = FrontendStrings.uiCommonSave
+        strings.interfacesTitle = FrontendStrings.uiPanelConfigNetworkSupervisorTitle
+        strings.interfaceConnectedTo = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigNetworkSupervisorConnectedTo,
+            ["ssid": $0]
+        ) }
+        strings.interfaceScan = FrontendStrings.uiPanelConfigNetworkSupervisorScanAp
+        strings.interfaceAccessPoints = FrontendStrings.uiPanelConfigNetworkSupervisorAccessPoints
+        strings.interfaceReset = FrontendStrings.uiPanelConfigNetworkSupervisorReset
+        strings.interfaceSignalStrength = FrontendStrings.uiPanelConfigNetworkSupervisorSignalStrength
+        strings.interfaceAuthOpen = FrontendStrings.uiPanelConfigNetworkSupervisorOpen
+        strings.interfaceAuthWEP = FrontendStrings.uiPanelConfigNetworkSupervisorWep
+        strings.interfaceAuthWPA = FrontendStrings.uiPanelConfigNetworkSupervisorWpa
+        strings.interfaceAuthWPA3 = FrontendStrings.uiPanelConfigNetworkSupervisorWpa3
+        strings.interfaceWifi = FrontendStrings.uiPanelConfigNetworkSupervisorWifi
+        strings.interfaceWifiPassword = FrontendStrings.uiPanelConfigNetworkSupervisorWifiPassword
+        strings.interfaceWarning = FrontendStrings.uiPanelConfigNetworkSupervisorWarning
+        strings.interfaceStatic = FrontendStrings.uiPanelConfigNetworkSupervisorStatic
+        strings.interfaceAuto = FrontendStrings.uiPanelConfigNetworkSupervisorAuto
+        strings.interfaceDisabled = FrontendStrings.uiPanelConfigNetworkSupervisorDisabled
+        strings.interfaceIP = FrontendStrings.uiPanelConfigNetworkSupervisorIp
+        strings.interfaceNetmask = FrontendStrings.uiPanelConfigNetworkSupervisorNetmask
+        strings.interfacePrefix = FrontendStrings.uiPanelConfigNetworkSupervisorPrefix
+        strings.interfaceAddAddress = FrontendStrings.uiPanelConfigNetworkSupervisorAddAddress
+        strings.interfaceGateway = FrontendStrings.uiPanelConfigNetworkSupervisorGateway
+        strings.interfaceDNSServer = FrontendStrings.uiPanelConfigNetworkSupervisorDnsServer
+        strings.interfaceAddDNSServer = FrontendStrings.uiPanelConfigNetworkSupervisorAddDnsServer
+        strings.interfaceCustomDNS = FrontendStrings.uiPanelConfigNetworkSupervisorCustomDns
+        strings.interfaceFailedToChange = FrontendStrings.uiPanelConfigNetworkSupervisorFailedToChange
         strings.interfaceScanFailed = Words.interfaceScanFailed
-        strings.delete = Words.delete
-        strings.urlDescription = Words.urlDescription
-        strings.urlManageCloud = Words.urlManageCloud
-        strings.urlGetCloud = Words.urlGetCloud
-        strings.urlStartTrial = Words.urlStartTrial
-        strings.urlRemoteNotEnabled = Words.urlRemoteNotEnabled
-        strings.urlEnableRemote = Words.urlEnableRemote
-        strings.urlAutomaticDescription = Words.urlAutomaticDescription
-        strings.urlHTTPSErrorTitle = Words.urlHttpsErrorTitle
-        strings.urlHTTPSErrorDescription = Words.urlHttpsErrorDescription
-        strings.urlInternalPlaceholder = { Words.urlInternalPlaceholder($0, $1) }
-        strings.urlExternalPlaceholder = { Words.urlExternalPlaceholder($0, $1) }
-        strings.urlInvalid = Words.urlInvalid
-        strings.urlShow = Words.urlShow
-        strings.urlHide = Words.urlHide
-        strings.copy = Words.copy
-        strings.httpTitle = Words.httpTitle
-        strings.httpDescription = Words.httpDescription
-        strings.httpSave = Words.httpSave
-        strings.httpSaveNoChanges = Words.httpSaveNoChanges
-        strings.httpSaveError = Words.httpSaveError
-        strings.httpPortWarning = Words.httpPortWarning
-        strings.httpServerHostWarning = Words.httpServerHostWarning
-        strings.httpInvalidHost = Words.httpInvalidHost
-        strings.httpInvalidNetwork = Words.httpInvalidNetwork
-        strings.httpInvalidPort = Words.httpInvalidPort
-        strings.httpInvalidLoginAttempts = Words.httpInvalidLoginAttempts
-        strings.httpRunningDefault = Words.httpRunningDefault
-        strings.httpRunningDefaultLegacyPort = Words.httpRunningDefaultLegacyPort
-        strings.httpRevertedNotConfirmed = Words.httpRevertedNotConfirmed
-        strings.httpRevertedFailed = { Words.httpRevertedFailed($0) }
-        strings.httpRevertedAction = Words.httpRevertedAction
-        strings.httpSaveConfirmTitle = Words.httpSaveConfirmTitle
-        strings.httpSaveConfirmText = Words.httpSaveConfirmText
-        strings.httpSaveConfirmAction = Words.httpSaveConfirmAction
-        strings.httpRestartAddressTitle = Words.httpRestartAddressTitle
-        strings.httpRestartAddressText = Words.httpRestartAddressText
-        strings.httpRestartAddressNote = Words.httpRestartAddressNote
-        strings.httpProfileModernV6 = Words.httpProfileModernV6
-        strings.httpProfileModernV6Description = Words.httpProfileModernV6Description
-        strings.httpProfileIntermediateV6 = Words.httpProfileIntermediateV6
-        strings.httpProfileIntermediateV6Description = Words.httpProfileIntermediateV6Description
-        strings.httpProfileModernV4 = Words.httpProfileModernV4
-        strings.httpProfileModernV4Description = Words.httpProfileModernV4Description
-        strings.httpProfileIntermediateV4 = Words.httpProfileIntermediateV4
-        strings.httpProfileIntermediateV4Description = Words.httpProfileIntermediateV4Description
-        strings.httpSectionSSL = Words.httpSectionSsl
-        strings.httpSectionReverseProxy = Words.httpSectionReverseProxy
-        strings.httpSectionIPBanning = Words.httpSectionIpBanning
-        strings.httpSectionAdvanced = Words.httpSectionAdvanced
-        strings.httpFieldServerPort = Words.httpFieldServerPort
-        strings.httpFieldServerHost = Words.httpFieldServerHost
-        strings.httpFieldSSLCertificate = Words.httpFieldSslCertificate
-        strings.httpFieldSSLKey = Words.httpFieldSslKey
-        strings.httpFieldSSLPeerCertificate = Words.httpFieldSslPeerCertificate
-        strings.httpFieldSSLPeerCertificateRemote = Words.httpFieldSslPeerCertificateRemote
-        strings.httpFieldSSLProfile = Words.httpFieldSslProfile
-        strings.httpFieldCORSAllowedOrigins = Words.httpFieldCorsAllowedOrigins
-        strings.httpFieldUseXForwardedFor = Words.httpFieldUseXForwardedFor
-        strings.httpFieldTrustedProxies = Words.httpFieldTrustedProxies
-        strings.httpFieldUseXFrameOptions = Words.httpFieldUseXFrameOptions
-        strings.httpFieldIPBanEnabled = Words.httpFieldIpBanEnabled
-        strings.httpFieldLoginAttemptsUnlimited = Words.httpFieldLoginAttemptsUnlimited
-        strings.httpFieldLoginAttemptsThreshold = Words.httpFieldLoginAttemptsThreshold
-        strings.httpHelperServerPort = { Words.httpHelperServerPort($0) }
-        strings.httpHelperServerHost = Words.httpHelperServerHost
-        strings.httpHelperSSLCertificate = Words.httpHelperSslCertificate
-        strings.httpHelperSSLKey = Words.httpHelperSslKey
-        strings.httpHelperSSLPeerCertificate = Words.httpHelperSslPeerCertificate
-        strings.httpHelperSSLPeerCertificateRemote = Words.httpHelperSslPeerCertificateRemote
-        strings.httpHelperSSLProfile = Words.httpHelperSslProfile
-        strings.httpHelperCORSAllowedOrigins = Words.httpHelperCorsAllowedOrigins
-        strings.httpHelperUseXForwardedFor = Words.httpHelperUseXForwardedFor
-        strings.httpHelperTrustedProxies = Words.httpHelperTrustedProxies
-        strings.httpHelperUseXFrameOptions = Words.httpHelperUseXFrameOptions
-        strings.httpHelperIPBanEnabled = Words.httpHelperIpBanEnabled
-        strings.httpHelperLoginAttemptsUnlimited = Words.httpHelperLoginAttemptsUnlimited
-        strings.httpHelperLoginAttemptsThreshold = Words.httpHelperLoginAttemptsThreshold
-        strings.httpPendingTitle = Words.httpPendingTitle
-        strings.httpPendingDescription = Words.httpPendingDescription
-        strings.httpPendingAutoRevert = { Words.httpPendingAutoRevert($0) }
-        strings.httpPendingReverted = Words.httpPendingReverted
-        strings.httpPendingChangesLabel = Words.httpPendingChangesLabel
-        strings.httpPendingNotSet = Words.httpPendingNotSet
-        strings.httpPendingConfirm = Words.httpPendingConfirm
-        strings.httpPendingRevert = Words.httpPendingRevert
-        strings.httpPendingClose = Words.httpPendingClose
-        strings.httpPendingConfirmError = { Words.httpPendingConfirmError($0) }
-        strings.httpPendingRevertError = { Words.httpPendingRevertError($0) }
-        strings.yes = Words.yes
-        strings.no = Words.no
-        strings.adapterAutoConfigureHint = Words.adapterAutoConfigureHint
-        strings.adapterAdapter = Words.adapterAdapter
-        strings.adapterDefault = Words.adapterDefault
-        strings.hardwareTitle = Words.hardwareTitle
-        strings.hardwareProcessor = Words.hardwareProcessor
-        strings.hardwareMemory = Words.hardwareMemory
-        strings.hardwareLoadingSystemData = Words.hardwareLoadingSystemData
-        strings.hardwareGeneric = Words.hardwareGeneric
-        strings.hardwareDocumentation = Words.hardwareDocumentation
-        strings.hardwareDocumentationDescription = Words.hardwareDocumentationDescription
-        strings.hardwareSystemHardware = Words.hardwareSystemHardware
-        strings.hardwareSearch = Words.hardwareSearch
-        strings.hardwareFailedToGet = Words.hardwareFailedToGet
-        strings.hardwareRestart = Words.hardwareRestart
-        strings.mountsTitle = Words.mountsTitle
-        strings.mountsReload = Words.mountsReload
-        strings.mountsNone = Words.mountsNone
+        strings.delete = FrontendStrings.uiCommonDelete
+        strings.urlDescription = FrontendStrings.uiPanelConfigUrlDescription
+        strings.urlManageCloud = FrontendStrings.uiPanelConfigUrlManageHaCloud
+        strings.urlGetCloud = FrontendStrings.uiPanelConfigUrlExternalGetHaCloud
+        strings.urlStartTrial = FrontendStrings.uiPanelConfigCloudRegisterStartTrial
+        strings.urlRemoteNotEnabled = FrontendStrings.uiPanelConfigUrlHaCloudRemoteNotEnabled
+        strings.urlEnableRemote = FrontendStrings.uiCommonEnable
+        strings.urlAutomaticDescription = FrontendStrings.uiPanelConfigUrlInternalUrlAutomaticDescription
+        strings.urlHTTPSErrorTitle = FrontendStrings.uiPanelConfigUrlInternalUrlHttpsErrorTitle
+        strings.urlHTTPSErrorDescription = FrontendStrings.uiPanelConfigUrlInternalUrlHttpsErrorDescription
+        strings.urlInternalPlaceholder = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigUrlInternalUrlPlaceholder,
+            ["protocol": $0, "port": $1]
+        ) }
+        strings.urlExternalPlaceholder = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigUrlExternalUrlPlaceholder,
+            ["protocol": $0, "port": $1]
+        ) }
+        strings.urlInvalid = FrontendStrings.uiPanelConfigUrlInvalidUrl
+        strings.urlShow = FrontendStrings.uiPanelConfigIntegrationsDisableShow
+        strings.urlHide = FrontendStrings.uiCommonHide
+        strings.copy = FrontendStrings.uiCommonCopy
+        strings.httpTitle = FrontendStrings.uiPanelConfigNetworkHttpCaption
+        strings.httpDescription = FrontendStrings.uiPanelConfigNetworkHttpDescription
+        strings.httpSave = FrontendStrings.uiPanelConfigNetworkHttpSave
+        strings.httpSaveNoChanges = FrontendStrings.uiPanelConfigNetworkHttpSaveNoChanges
+        strings.httpSaveError = FrontendStrings.uiPanelConfigNetworkHttpSaveError
+        strings.httpPortWarning = FrontendStrings.uiPanelConfigNetworkHttpPortWarning
+        strings.httpServerHostWarning = FrontendStrings.uiPanelConfigNetworkHttpServerHostWarning
+        strings.httpInvalidHost = FrontendStrings.uiPanelConfigNetworkHttpInvalidHost
+        strings.httpInvalidNetwork = FrontendStrings.uiPanelConfigNetworkHttpInvalidNetwork
+        strings.httpInvalidPort = FrontendStrings.uiPanelConfigNetworkHttpInvalidPort
+        strings.httpInvalidLoginAttempts = FrontendStrings.uiPanelConfigNetworkHttpInvalidLoginAttemptsThreshold
+        strings.httpRunningDefault = FrontendStrings.uiPanelConfigNetworkHttpRunningDefault
+        strings.httpRunningDefaultLegacyPort = FrontendStrings.uiPanelConfigNetworkHttpRunningDefaultLegacyPort
+        strings.httpRevertedNotConfirmed = FrontendStrings.uiPanelConfigNetworkHttpRevertedNotConfirmed
+        strings.httpRevertedFailed = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigNetworkHttpRevertedFailed,
+            ["error": $0]
+        ) }
+        strings.httpRevertedAction = FrontendStrings.uiPanelConfigNetworkHttpRevertedAction
+        strings.httpSaveConfirmTitle = FrontendStrings.uiPanelConfigNetworkHttpSaveConfirmTitle
+        strings.httpSaveConfirmText = FrontendStrings.uiPanelConfigNetworkHttpSaveConfirmText
+        strings.httpSaveConfirmAction = FrontendStrings.uiPanelConfigNetworkHttpSaveConfirmConfirm
+        strings.httpRestartAddressTitle = FrontendStrings.uiPanelConfigNetworkHttpRestartAddressTitle
+        strings.httpRestartAddressText = FrontendStrings.uiPanelConfigNetworkHttpRestartAddressText
+        strings.httpRestartAddressNote = FrontendStrings.uiPanelConfigNetworkHttpRestartAddressNote
+        strings.httpProfileModernV6 = FrontendStrings.uiPanelConfigNetworkHttpSslProfileModernV6
+        strings.httpProfileModernV6Description = FrontendStrings.uiPanelConfigNetworkHttpSslProfileModernV6Description
+        strings.httpProfileIntermediateV6 = FrontendStrings.uiPanelConfigNetworkHttpSslProfileIntermediateV6
+        strings.httpProfileIntermediateV6Description = FrontendStrings
+            .uiPanelConfigNetworkHttpSslProfileIntermediateV6Description
+        strings.httpProfileModernV4 = FrontendStrings.uiPanelConfigNetworkHttpSslProfileModernV4
+        strings.httpProfileModernV4Description = FrontendStrings.uiPanelConfigNetworkHttpSslProfileModernV4Description
+        strings.httpProfileIntermediateV4 = FrontendStrings.uiPanelConfigNetworkHttpSslProfileIntermediateV4
+        strings.httpProfileIntermediateV4Description = FrontendStrings
+            .uiPanelConfigNetworkHttpSslProfileIntermediateV4Description
+        strings.httpSectionSSL = FrontendStrings.uiPanelConfigNetworkHttpSectionsSsl
+        strings.httpSectionReverseProxy = FrontendStrings.uiPanelConfigNetworkHttpSectionsReverseProxy
+        strings.httpSectionIPBanning = FrontendStrings.uiPanelConfigNetworkHttpSectionsIpBanning
+        strings.httpSectionAdvanced = FrontendStrings.uiPanelConfigNetworkHttpSectionsAdvanced
+        strings.httpFieldServerPort = FrontendStrings.uiPanelConfigNetworkHttpFieldsServerPort
+        strings.httpFieldServerHost = FrontendStrings.uiPanelConfigNetworkHttpFieldsServerHost
+        strings.httpFieldSSLCertificate = FrontendStrings.uiPanelConfigNetworkHttpFieldsSslCertificate
+        strings.httpFieldSSLKey = FrontendStrings.uiPanelConfigNetworkHttpFieldsSslKey
+        strings.httpFieldSSLPeerCertificate = FrontendStrings.uiPanelConfigNetworkHttpFieldsSslPeerCertificate
+        strings.httpFieldSSLPeerCertificateRemote = FrontendStrings
+            .uiPanelConfigNetworkHttpFieldsSslPeerCertificateRemote
+        strings.httpFieldSSLProfile = FrontendStrings.uiPanelConfigNetworkHttpFieldsSslProfile
+        strings.httpFieldCORSAllowedOrigins = FrontendStrings.uiPanelConfigNetworkHttpFieldsCorsAllowedOrigins
+        strings.httpFieldUseXForwardedFor = FrontendStrings.uiPanelConfigNetworkHttpFieldsUseXForwardedFor
+        strings.httpFieldTrustedProxies = FrontendStrings.uiPanelConfigNetworkHttpFieldsTrustedProxies
+        strings.httpFieldUseXFrameOptions = FrontendStrings.uiPanelConfigNetworkHttpFieldsUseXFrameOptions
+        strings.httpFieldIPBanEnabled = FrontendStrings.uiPanelConfigNetworkHttpFieldsIpBanEnabled
+        strings.httpFieldLoginAttemptsUnlimited = FrontendStrings.uiPanelConfigNetworkHttpFieldsLoginAttemptsUnlimited
+        strings.httpFieldLoginAttemptsThreshold = FrontendStrings.uiPanelConfigNetworkHttpFieldsLoginAttemptsThreshold
+        strings.httpHelperServerPort = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigNetworkHttpHelpersServerPort,
+            ["port": $0]
+        ) }
+        strings.httpHelperServerHost = FrontendStrings.uiPanelConfigNetworkHttpHelpersServerHost
+        strings.httpHelperSSLCertificate = FrontendStrings.uiPanelConfigNetworkHttpHelpersSslCertificate
+        strings.httpHelperSSLKey = FrontendStrings.uiPanelConfigNetworkHttpHelpersSslKey
+        strings.httpHelperSSLPeerCertificate = FrontendStrings.uiPanelConfigNetworkHttpHelpersSslPeerCertificate
+        strings.httpHelperSSLPeerCertificateRemote = FrontendStrings
+            .uiPanelConfigNetworkHttpHelpersSslPeerCertificateRemote
+        strings.httpHelperSSLProfile = FrontendStrings.uiPanelConfigNetworkHttpHelpersSslProfile
+        strings.httpHelperCORSAllowedOrigins = FrontendStrings.uiPanelConfigNetworkHttpHelpersCorsAllowedOrigins
+        strings.httpHelperUseXForwardedFor = FrontendStrings.uiPanelConfigNetworkHttpHelpersUseXForwardedFor
+        strings.httpHelperTrustedProxies = FrontendStrings.uiPanelConfigNetworkHttpHelpersTrustedProxies
+        strings.httpHelperUseXFrameOptions = FrontendStrings.uiPanelConfigNetworkHttpHelpersUseXFrameOptions
+        strings.httpHelperIPBanEnabled = FrontendStrings.uiPanelConfigNetworkHttpHelpersIpBanEnabled
+        strings.httpHelperLoginAttemptsUnlimited = FrontendStrings.uiPanelConfigNetworkHttpHelpersLoginAttemptsUnlimited
+        strings.httpHelperLoginAttemptsThreshold = FrontendStrings.uiPanelConfigNetworkHttpHelpersLoginAttemptsThreshold
+        strings.httpPendingTitle = FrontendStrings.uiDialogsHttpPendingConfigTitle
+        strings.httpPendingDescription = FrontendStrings.uiDialogsHttpPendingConfigDescription
+        strings.httpPendingAutoRevert = { FrontendStrings.format(
+            FrontendStrings.uiDialogsHttpPendingConfigAutoRevert,
+            ["time": $0]
+        ) }
+        strings.httpPendingReverted = FrontendStrings.uiDialogsHttpPendingConfigReverted
+        strings.httpPendingChangesLabel = FrontendStrings.uiDialogsHttpPendingConfigChangesLabel
+        strings.httpPendingNotSet = FrontendStrings.uiDialogsHttpPendingConfigNotSet
+        strings.httpPendingConfirm = FrontendStrings.uiDialogsHttpPendingConfigConfirm
+        strings.httpPendingRevert = FrontendStrings.uiDialogsHttpPendingConfigRevert
+        strings.httpPendingClose = FrontendStrings.uiDialogsHttpPendingConfigClose
+        strings.httpPendingConfirmError = { FrontendStrings.format(
+            FrontendStrings.uiDialogsHttpPendingConfigConfirmError,
+            ["error": $0]
+        ) }
+        strings.httpPendingRevertError = { FrontendStrings.format(
+            FrontendStrings.uiDialogsHttpPendingConfigRevertError,
+            ["error": $0]
+        ) }
+        strings.yes = FrontendStrings.uiCommonYes
+        strings.no = FrontendStrings.uiCommonNo
+        strings.adapterAutoConfigureHint = FrontendStrings.uiPanelConfigNetworkAdapterAutoConfigureManualHint
+        strings.adapterAdapter = FrontendStrings.uiPanelConfigNetworkAdapterAdapter
+        strings.adapterDefault = FrontendStrings.uiCommonDefault
+        strings.hardwareTitle = FrontendStrings.uiPanelConfigHardwareCaption
+        strings.hardwareProcessor = FrontendStrings.uiPanelConfigHardwareProcessor
+        strings.hardwareMemory = FrontendStrings.uiPanelConfigHardwareMemory
+        strings.hardwareLoadingSystemData = FrontendStrings.uiPanelConfigHardwareLoadingSystemData
+        strings.hardwareGeneric = FrontendStrings.uiPanelConfigHardwareGenericHardware
+        strings.hardwareDocumentation = FrontendStrings.uiPanelConfigHardwareDocumentation
+        strings.hardwareDocumentationDescription = FrontendStrings.uiPanelConfigHardwareDocumentationDescription
+        strings.hardwareSystemHardware = FrontendStrings.uiPanelConfigHardwareSystemHardwareTitle
+        strings.hardwareSearch = FrontendStrings.uiPanelConfigHardwareSystemHardwareSearch
+        strings.hardwareFailedToGet = FrontendStrings.uiPanelConfigHardwareSystemHardwareFailedToGet
+        strings.hardwareRestart = FrontendStrings.uiPanelConfigSystemDashboardRestartHomeassistant
+        strings.mountsTitle = FrontendStrings.uiPanelConfigStorageNetworkMountsTitle
+        strings.mountsReload = FrontendStrings.uiPanelConfigStorageNetworkMountsReload
+        strings.mountsNone = FrontendStrings.uiPanelConfigStorageNetworkMountsNoMounts
         strings.mountUsages = [
-            "backup": Words.MountUsages.backup,
-            "media": Words.MountUsages.media,
-            "share": Words.MountUsages.share,
+            "backup": FrontendStrings.uiPanelConfigStorageNetworkMountsMountUsageBackup,
+            "media": FrontendStrings.uiPanelConfigBackupOverviewProgressSegmentsMedia,
+            "share": FrontendStrings.uiPanelConfigStorageNetworkMountsMountUsageShare,
         ]
         strings.mountTypes = [
-            "nfs": Words.MountTypes.nfs,
-            "cifs": Words.MountTypes.cifs,
-            "disk": Words.MountTypes.disk,
+            "nfs": FrontendStrings.uiPanelConfigStorageNetworkMountsMountTypeNfs,
+            "cifs": FrontendStrings.uiPanelConfigStorageNetworkMountsMountTypeCifs,
+            "disk": FrontendStrings.uiPanelConfigStorageNetworkMountsMountTypeDisk,
         ]
-        strings.dataDiskTitle = Words.dataDiskTitle
-        strings.dataDiskDescription = { Words.dataDiskDescription($0, $1) }
-        strings.dataDiskExtra = { Words.dataDiskExtra($0, $1) }
-        strings.dataDiskSelect = Words.dataDiskSelect
-        strings.dataDiskNoDevicesTitle = Words.dataDiskNoDevicesTitle
-        strings.dataDiskNoDevicesText = Words.dataDiskNoDevicesText
-        strings.dataDiskMoving = Words.dataDiskMoving
-        strings.dataDiskMovingDescription = Words.dataDiskMovingDescription
-        strings.dataDiskFailed = Words.dataDiskFailed
-        strings.dataDiskMove = Words.dataDiskMove
-        strings.menu = Words.menu
+        strings.dataDiskTitle = FrontendStrings.uiPanelConfigStorageDatadiskTitle
+        strings.dataDiskDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigStorageDatadiskDescription,
+            ["current_path": $0, "time": $1]
+        ) }
+        strings.dataDiskExtra = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigStorageDatadiskExtraInformation,
+            ["size": $0, "serial": $1]
+        ) }
+        strings.dataDiskSelect = FrontendStrings.uiPanelConfigStorageDatadiskSelectDevice
+        strings.dataDiskNoDevicesTitle = FrontendStrings.uiPanelConfigStorageDatadiskNoDevicesTitle
+        strings.dataDiskNoDevicesText = FrontendStrings.uiPanelConfigStorageDatadiskNoDevicesText
+        strings.dataDiskMoving = FrontendStrings.uiPanelConfigStorageDatadiskMoving
+        strings.dataDiskMovingDescription = FrontendStrings.uiPanelConfigStorageDatadiskMovingDesc
+        strings.dataDiskFailed = FrontendStrings.uiPanelConfigStorageDatadiskFailedToMove
+        strings.dataDiskMove = FrontendStrings.uiPanelConfigStorageDatadiskMove
+        strings.menu = FrontendStrings.uiCommonMenu
         return strings
     }
 }

@@ -18,6 +18,11 @@ struct LocalizedManagerFrontendFormatTests {
         #expect(manager.frontend(Self.inProgress) == translation)
     }
 
+    @Test func twoApostrophesAreOne() {
+        let manager = manager(translating: "ui::common::save", to: "Save ''scripts.yaml''")
+        #expect(manager.frontendFormat("ui::common::save", "Frontend") == "Save 'scripts.yaml'")
+    }
+
     @Test func aTranslationThatLeavesOutAnArgumentIsKept() {
         let manager = manager(translating: Self.inProgress, to: "{device} se actualiza")
         #expect(manager.frontendFormat(Self.inProgress, "Frontend") == "{device} se actualiza")

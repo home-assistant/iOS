@@ -28,6 +28,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appSettingsPresenter) private var appSettingsPresenter
     @ObservedObject private var nativeHome: NativeHomeState
+    @ObservedObject private var watchSignIn = AppleWatchSignInStore.shared
     /// The page of Home Assistant's that was asked for and has no native version yet.
     @State private var unavailableHomeAssistantPage: String?
     /// The screens pushed over the first one.
@@ -239,8 +240,8 @@ struct SettingsView: View {
                             NavigationLink(value: PushedScreen.companion) {
                                 Label {
                                     VStack(alignment: .leading) {
-                                        Text(L10n.NativeHome.Settings.Companion.title)
-                                        Text(L10n.NativeHome.Settings.Companion.description)
+                                        Text(FrontendStrings.uiPanelConfigDashboardCompanionMain)
+                                        Text(FrontendStrings.uiPanelConfigDashboardCompanionSecondary)
                                             .font(.footnote)
                                             .foregroundStyle(.secondary)
                                     }
@@ -337,7 +338,7 @@ struct SettingsView: View {
         }
         .accessibilityIdentifier(AccessibilityIdentifier.settingsList.rawValue)
         .modifier(SettingsListChrome(
-            title: isRoot ? L10n.Settings.NavigationBar.title : L10n.NativeHome.Settings.Companion.title,
+            title: isRoot ? L10n.Settings.NavigationBar.title : FrontendStrings.uiPanelConfigDashboardCompanionMain,
             isRoot: isRoot,
             searchText: $searchText,
             unavailablePage: $unavailableHomeAssistantPage
@@ -435,7 +436,7 @@ struct SettingsView: View {
     static func homeAssistantPages(
         _ groups: [[ConfigDashboardPage]],
         matching searchQuery: String?,
-        blueprintsTitle: String = L10n.NativeHome.Automations.Blueprints.title
+        blueprintsTitle: String = FrontendStrings.uiPanelConfigBlueprintCaption
     ) -> [[ConfigDashboardPage]] {
         groups.map { pages in
             pages.filter { page in
@@ -594,7 +595,7 @@ struct SettingsView: View {
     /// is what was searched for.
     static func blueprintsMatch(
         searchQuery: String?,
-        title: String = L10n.NativeHome.Automations.Blueprints.title
+        title: String = FrontendStrings.uiPanelConfigBlueprintCaption
     ) -> Bool {
         searchQuery.map { title.localizedStandardContains($0) } ?? true
     }
@@ -603,7 +604,7 @@ struct SettingsView: View {
     /// and lists it nowhere in its settings. A search shows it when it is what was searched for.
     @ViewBuilder
     private func blueprintsRow(searchQuery: String?) -> some View {
-        let title = L10n.NativeHome.Automations.Blueprints.title
+        let title = FrontendStrings.uiPanelConfigBlueprintCaption
         if let viewModel = nativeHomeViewModel,
            let page = NativeSettingsPage(address: AutomationsRoute.blueprints.address),
            Self.blueprintsMatch(searchQuery: searchQuery) {
@@ -764,22 +765,35 @@ struct SettingsView: View {
     }
 
     private func settingsItemLabel(_ item: SettingsItem, subtitle: String? = nil) -> some View {
-        Label {
-            VStack(alignment: .leading) {
-                HStack(spacing: DesignSystem.Spaces.one) {
-                    Text(item.title)
-                        .fontWeight(
-                            Current.isCatalyst && macSidebarSelection == .item(item) ? .semibold : .regular
-                        )
-                        .lineLimit(Current.isCatalyst ? 1 : nil)
-                    if item == .complications || item == .remindersSync {
-                        LabsLabel()
+        let watchSignInCount = item == .watch ? watchSignIn.pending().count : 0
+        let subtitle = watchSignInCount > 0 ? L10n.Settings.AppleWatch.SignIn.needed : subtitle
+        return Label {
+            HStack {
+                VStack(alignment: .leading) {
+                    HStack(spacing: DesignSystem.Spaces.one) {
+                        Text(item.title)
+                            .fontWeight(
+                                Current.isCatalyst && macSidebarSelection == .item(item) ? .semibold : .regular
+                            )
+                            .lineLimit(Current.isCatalyst ? 1 : nil)
+                        if item == .complications || item == .remindersSync {
+                            LabsLabel()
+                        }
+                    }
+                    if let subtitle {
+                        Text(subtitle)
+                            .haFont(.footnote)
+                            .foregroundColor(.secondary)
                     }
                 }
-                if let subtitle {
-                    Text(subtitle)
-                        .haFont(.footnote)
-                        .foregroundColor(.secondary)
+                if watchSignInCount > 0 {
+                    Spacer()
+                    Text(watchSignInCount.formatted())
+                        .font(.footnote.bold())
+                        .foregroundStyle(.white)
+                        .frame(minWidth: 24, minHeight: 24)
+                        .background(.red, in: Capsule())
+                        .accessibilityHidden(true)
                 }
             }
         } icon: {

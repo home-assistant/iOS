@@ -44,7 +44,7 @@ Sources/
 ├── TVApp/            # tvOS app target
 ├── TVShared/         # The tvOS app's own half of `Shared`
 ├── TVTopShelf/       # The tvOS app's Top Shelf extension
-├── HADevicePairing/  # Local package: signing an Apple TV in with an iPhone
+├── HADevicePairing/  # Local package: signing an Apple TV or Apple Watch in with an iPhone
 ├── MacBridge/        # macOS Catalyst bridge
 ├── CarPlay/          # CarPlay integration
 ├── Extensions/       # App Extensions (widgets, notifications, intents)
@@ -103,6 +103,16 @@ The Xcode project pins `HADashboardKit` and `HADesignSystemKit` to a commit (`ki
 - **A client certificate (mTLS)** is copied from the iPhone app with the sign-in, when the person agrees: the phone sends the file it keeps for the Apple Watch (`ClientCertificateManager.transferMaterial`), and the TV keeps it with HAAuthKit's `HAKeychainClientCertificateStore`. Everything the TV asks of the server over HTTP goes through `Server.http` (`ServerHTTP`), which shows the certificate to that server's addresses only. The system's video player cannot use one, so a camera with HLS alone shows pictures there.
 - **CI tests the TV app** in the `test-tvos` job (`fastlane test_tvos`), with the tests of `HADevicePairing`. A file `TVApp` or `Shared-tvOS` shares is listed in the project's exceptions for them, and must not import anything without a tvOS version, `HADashboardUIKit` among them.
 - **`HADevicePairing`** (local package, linked by both apps) is the sign-in. The TV listens on the local network and shows a QR code (`PairingOffer`, a link to `home-assistant.io/get-mobile-app` with the offer after the `#`, so that the system camera opens the app, or the App Store without it) with its address and a one-time public key. The phone logs in on the server's own page, then sends the authorization code encrypted with that key (`PairingSender`); the TV exchanges it for its own tokens (`ServerSignIn`). The phone's tokens are never shared. An offer that leads outside the local network is refused.
+
+## Apple Watch Sign-In
+
+The watch has sessions of its own, one for each server. It never uses the iPhone's for a server it gets now.
+
+- **Signing in** is the Apple TV's flow over another link, since watchOS lets no app listen on the network: the watch shows a QR code (`WatchPairingOffer`), the phone logs in on the server's page and sends the encrypted authorization code as the `watchSignIn` message, and the watch exchanges it (`WatchServerSignIn`). One code does for every server. watchOS has no Core Image, so `QRMatrix` makes the code.
+- **Whose token it is** is a setting of the server (`ServerTokenOwner`), stored with the token in one step. `ServerInfo.restored(over:)` decides what a sync from the iPhone may change: never a session of the watch's own. A server the watch did not have comes without a session (`withoutSession`).
+- **`WatchSignInState`** is what follows from that: `own`, `iPhone` (a watch from before, not migrated yet), `ended` (deleted in Home Assistant) and `signedOut`. The watch sends it in its `WatchContext`; `AppleWatchSignInStore` keeps it on the phone.
+- **A watch from before keeps working** with the iPhone's session until the person signs in, and is reminded (`SignInReminder`: daily on the watch, weekly on the iPhone). Do not remove the shared session, or stop sending tokens to the watch, before that migration is given an end.
+- The simulators cannot carry WatchConnectivity messages between an iPhone and a watch (`appconduitd` is missing), so the flow needs real devices, or a stand-in for `WCSessionProtocol`.
 
 Cards never call the server: they hand a `DashboardActionRequest` to the `DashboardContext`, so the whole tree renders from `DashboardPreviewFixtures` in a preview.
 

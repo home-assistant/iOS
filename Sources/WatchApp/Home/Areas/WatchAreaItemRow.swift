@@ -50,12 +50,12 @@ struct WatchAreaItemRow: View {
                 icon: {
                     VStack {
                         Image(uiImage: icon.image(
-                            ofSize: .init(width: 24, height: 24),
+                            ofSize: .init(width: 22, height: 22),
                             color: iconColor
                         ))
                         .padding()
                     }
-                    .watchRowIconContainer(color: iconColor)
+                    .watchRowIconContainer(color: iconColor, showsCircle: false)
                 },
                 accessory: {
                     Image(systemSymbol: .chevronRight)

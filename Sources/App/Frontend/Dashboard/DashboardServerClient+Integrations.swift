@@ -57,7 +57,7 @@ extension DashboardServerClient {
                 command: command,
                 dataJSON: dataJSON
             ).perform().value
-            return .success(HADashboardValue(jsonText: reply) ?? .null)
+            return await .success(.reading(reply: reply))
         } catch {
             Current.Log.error(Self.integrationsFailureLog(command, error: error))
             return .failure(Self.dashboardsError(error))

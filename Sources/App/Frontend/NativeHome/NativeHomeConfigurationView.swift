@@ -43,7 +43,7 @@ struct NativeHomeConfigurationView: View {
             }
             Section {
                 Picker(
-                    L10n.NativeHome.Configuration.AutomationEditor.header,
+                    FrontendStrings.uiPanelConfigAutomationPickerHeader,
                     selection: $configuration.automationEditorStyle
                 ) {
                     ForEach(NativeHomeAutomationEditorStyle.allCases) { style in
@@ -53,9 +53,17 @@ struct NativeHomeConfigurationView: View {
                 .pickerStyle(.inline)
                 .labelsHidden()
             } header: {
-                Text(L10n.NativeHome.Configuration.AutomationEditor.header)
+                Text(FrontendStrings.uiPanelConfigAutomationPickerHeader)
             } footer: {
                 Text(L10n.NativeHome.Configuration.AutomationEditor.footer)
+            }
+            Section {
+                Toggle(
+                    L10n.NativeHome.Configuration.PlatformComponents.title,
+                    isOn: $configuration.usesPlatformComponents
+                )
+            } footer: {
+                Text(L10n.NativeHome.Configuration.PlatformComponents.footer)
             }
         }
         .navigationTitle(L10n.Settings.AppLabs.NativeHome.title)

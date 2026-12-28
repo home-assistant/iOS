@@ -370,6 +370,14 @@ final class SceneManager {
         bringAppToFrontIfNeeded()
     }
 
+    /// Always asks for another window, also when one is open already.
+    func openNewWindow(showing page: NewWindowPage) {
+        application().requestSceneSessionActivation(nil, userActivity: page.activity, options: nil) { error in
+            Current.Log.error(error)
+        }
+        bringAppToFrontIfNeeded()
+    }
+
     private func bringAppToFrontIfNeeded() {
         #if targetEnvironment(macCatalyst)
         Current.macBridge.activateApp()

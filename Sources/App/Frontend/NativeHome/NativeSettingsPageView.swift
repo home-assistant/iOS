@@ -11,6 +11,8 @@ struct NativeSettingsPageView: View {
     /// Whether the page is pushed on a stack. At the root of a sheet it is not, and an
     /// editor draws its own way out there.
     var isPushed = true
+    /// What a new automation, script or scene starts with in its editor, which its address does not say.
+    var initialConfig: HADashboardValue?
 
     var body: some View {
         switch page {
@@ -22,7 +24,7 @@ struct NativeSettingsPageView: View {
         case let .system(route):
             SystemPagesRouteView(route: route, host: viewModel)
         case let .automations(route):
-            AutomationsRouteView(route: route, host: viewModel, isPushed: isPushed)
+            AutomationsRouteView(route: route, host: viewModel, initialConfig: initialConfig, isPushed: isPushed)
         case let .voice(route):
             VoiceRouteView(route: route, host: viewModel)
         case let .config(page):

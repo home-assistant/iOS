@@ -538,9 +538,22 @@ final class SwiftUIScreenDriver {
         return controller === host ? nil : controller
     }
 
+    /// Whether what is presented on top takes the whole screen, and is not a sheet.
+    var isCovered: Bool {
+        guard let presented else { return false }
+        return [.fullScreen, .overFullScreen].contains(presented.modalPresentationStyle)
+    }
+
     /// The alert or confirmation dialog on top, if any.
     var alert: UIAlertController? {
         presented as? UIAlertController
+    }
+
+    /// What the confirmation dialog on top points at, in the window's coordinates: the frame of the
+    /// button or row it is attached to.
+    var alertAnchor: CGRect? {
+        guard let popover = alert?.popoverPresentationController, let source = popover.sourceView else { return nil }
+        return source.convert(popover.sourceRect, to: window)
     }
 
     /// Taps the button of the alert on top whose title is `title` (the first one when `nil`).

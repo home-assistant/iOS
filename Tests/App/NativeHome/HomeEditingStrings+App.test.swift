@@ -13,6 +13,8 @@ struct HomeEditingStringsAppTests {
         colorName: { $0 == .teal ? "Turquoise" : $0.englishName }
     )
     private let english = HomeEditingStrings()
+    /// What the frontend says differently since the kit's own words were written.
+    private let reworded: Set = ["suggestedEntitiesDisabledDescription"]
 
     @Test func everyWordIsThereAndIsTheKitsOwnInEnglish() {
         let children = Array(Mirror(reflecting: strings).children)
@@ -27,6 +29,9 @@ struct HomeEditingStringsAppTests {
             #expect(!text.isEmpty, "\(child.label ?? "") is empty")
             // A key that is not in the table comes back as the key itself.
             #expect(!text.hasPrefix("native_home."), "\(child.label ?? "")")
+            guard !reworded.contains(child.label ?? "") else {
+                continue
+            }
             #expect(text == original.value as? String, "\(child.label ?? "")")
         }
         // The rest are the two sentences with a link in them and the two sets of names.
@@ -54,7 +59,7 @@ struct HomeEditingStringsAppTests {
 
     @Test func theWordsAreMadeOnceWithTheOthers() {
         let words = NativeHomeWords.current
-        #expect(words.homeEditing.editorTitle == L10n.NativeHome.HomeEditing.Editor.title)
+        #expect(words.homeEditing.editorTitle == FrontendStrings.uiPanelHomeEditorTitle)
         #expect(words.homeEditing.colorName(.amber) == words.registries.colorName(.amber))
     }
 }

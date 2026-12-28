@@ -8,307 +8,396 @@ extension SystemPagesBackupStrings {
     /// The backups' pages' words in the user's language, from the app's translations.
     static var app: SystemPagesBackupStrings {
         var strings = SystemPagesBackupStrings()
-        strings.title = Words.title
-        strings.backupNow = Words.backupNow
-        strings.newAutomatic = Words.newAutomatic
-        strings.newAutomaticDescription = Words.newAutomaticDescription
-        strings.newManual = Words.newManual
-        strings.newManualDescription = Words.newManualDescription
-        strings.createFailed = Words.createFailed
-        strings.summarySuccess = Words.summarySuccess
+        strings.title = FrontendStrings.uiPanelConfigBackupCaption
+        strings.backupNow = FrontendStrings.uiPanelConfigBackupOverviewNewBackup
+        strings.newAutomatic = FrontendStrings.uiPanelConfigBackupOverviewSettingsTitle
+        strings.newAutomaticDescription = FrontendStrings.uiPanelConfigBackupDialogsNewAutomaticDescription
+        strings.newManual = FrontendStrings.uiPanelConfigBackupDialogsNewManualTitle
+        strings.newManualDescription = FrontendStrings.uiPanelConfigBackupDialogsNewManualDescription
+        strings.createFailed = FrontendStrings.uiPanelConfigBackupOverviewCreateBackupFailed
+        strings.summarySuccess = FrontendStrings.uiPanelConfigBackupOverviewSummaryBackupSuccessHeading
         strings.summaryLastSuccessful = { time, count in
-            count == 1 ? Words.SummaryLastSuccessful.one(time, count) : Words.SummaryLastSuccessful.other(time, count)
+            FrontendStrings.format(
+                FrontendStrings.uiPanelConfigBackupOverviewSummaryLastSuccessfulBackupDescription,
+                ["relative_time": time, "count": count]
+            )
         }
-        strings.summaryFailed = Words.summaryFailed
-        strings.summaryFailedDescription = { Words.summaryFailedDescription($0) }
-        strings.summaryNoBackup = Words.summaryNoBackup
-        strings.summaryNoBackupDescription = Words.summaryNoBackupDescription
-        strings.summaryNoAutomatic = Words.summaryNoAutomatic
-        strings.summaryNext = { Words.summaryNext($0, $1) }
-        strings.today = Words.today
-        strings.tomorrow = Words.tomorrow
-        strings.progressCreating = Words.progressCreating
-        strings.progressRestoring = Words.progressRestoring
-        strings.progressReceiving = Words.progressReceiving
-        strings.myBackups = Words.myBackups
+        strings.summaryFailed = FrontendStrings.uiPanelConfigBackupOverviewSummaryLastBackupFailedHeading
+        strings.summaryFailedDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupOverviewSummaryLastBackupFailedDescription,
+            ["relative_time": $0]
+        ) }
+        strings.summaryNoBackup = FrontendStrings.uiPanelConfigBackupOverviewSummaryNoBackupHeading
+        strings.summaryNoBackupDescription = FrontendStrings.uiPanelConfigBackupOverviewSummaryNoBackupDescription
+        strings.summaryNoAutomatic = FrontendStrings.uiPanelConfigBackupOverviewSummaryNoAutomaticBackup
+        strings.summaryNext = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupOverviewSummaryNextAutomaticBackup,
+            ["day": $0, "time": $1]
+        ) }
+        strings.today = FrontendStrings.uiPanelConfigBackupOverviewSummaryToday
+        strings.tomorrow = FrontendStrings.uiPanelConfigBackupOverviewSummaryTomorrow
+        strings.progressCreating = FrontendStrings.uiPanelConfigBackupOverviewProgressHeadingCreateBackup
+        strings.progressRestoring = FrontendStrings.uiPanelConfigBackupDialogsRestoreProgressRestoring
+        strings.progressReceiving = FrontendStrings.uiPanelConfigBackupOverviewProgressHeadingReceiveBackup
+        strings.myBackups = FrontendStrings.uiPanelConfigBackupOverviewBackupsTitle
         strings.countAutomatic = {
-            $0 == 1 ? Words.CountAutomatic.one($0) : Words.CountAutomatic.other($0)
+            FrontendStrings.format(FrontendStrings.uiPanelConfigBackupOverviewBackupsAutomatic, ["count": $0])
         }
         strings.countManual = {
-            $0 == 1 ? Words.CountManual.one($0) : Words.CountManual.other($0)
+            FrontendStrings.format(FrontendStrings.uiPanelConfigBackupOverviewBackupsManual, ["count": $0])
         }
         strings.countAppUpdate = {
-            $0 == 1 ? Words.CountAppUpdate.one($0) : Words.CountAppUpdate.other($0)
+            FrontendStrings.format(FrontendStrings.uiPanelConfigBackupOverviewBackupsAppUpdate, ["count": $0])
         }
-        strings.totalSize = { Words.totalSize($0) }
-        strings.showAll = Words.showAll
-        strings.automaticBackup = Words.automaticBackup
-        strings.configure = Words.configure
-        strings.settingsSchedule = Words.settingsSchedule
-        strings.scheduleNever = Words.scheduleNever
-        strings.scheduleDaily = { $0.map { Words.scheduleDailyAt($0) } ?? Words.scheduleDaily }
+        strings.totalSize = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupOverviewBackupsTotalSize,
+            ["size": $0]
+        ) }
+        strings.showAll = FrontendStrings.uiPanelConfigBackupOverviewBackupsShowAll
+        strings.automaticBackup = FrontendStrings.uiPanelConfigBackupOverviewSettingsTitle
+        strings.configure = FrontendStrings.uiPanelConfigBackupOverviewSettingsConfigure
+        strings.settingsSchedule = FrontendStrings.uiPanelConfigBackupOverviewSettingsSchedule
+        strings.scheduleNever = FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleNever
+        strings.scheduleDaily = { $0.map { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleDaily,
+            ["time": $0]
+        ) } ?? FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleOptimizedDaily }
         strings.scheduleDays = { days, time in
-            time.map { Words.scheduleDaysAt(days, $0) } ?? Words.scheduleDays(days)
+            time.map { FrontendStrings.format(
+                FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleDays,
+                ["days": days, "time": $0]
+            ) } ?? FrontendStrings.format(
+                FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleOptimizedDays,
+                ["days": days]
+            )
         }
-        strings.keepAll = Words.keepAll
+        strings.keepAll = FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleCopiesAll
         strings.keepBackups = {
-            $0 == 1 ? Words.KeepBackups.one($0) : Words.KeepBackups.other($0)
+            FrontendStrings.format(
+                FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleCopiesBackups,
+                ["count": $0]
+            )
         }
         strings.keepDays = {
-            $0 == 1 ? Words.KeepDays.one($0) : Words.KeepDays.other($0)
+            FrontendStrings.format(
+                FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleCopiesDays,
+                ["count": $0]
+            )
         }
-        strings.settingsData = Words.settingsData
-        strings.dataSettingsHistory = Words.dataSettingsHistory
-        strings.dataSettingsOnly = Words.dataSettingsOnly
-        strings.settingsLocations = Words.settingsLocations
-        strings.locationsOne = { Words.locationsOne($0) }
+        strings.settingsData = FrontendStrings.uiPanelConfigBackupOverviewSettingsData
+        strings.dataSettingsHistory = FrontendStrings.uiPanelConfigBackupOverviewSettingsDataSettingsHistory
+        strings.dataSettingsOnly = FrontendStrings.uiPanelConfigBackupOverviewSettingsDataSettingsOnly
+        strings.settingsLocations = FrontendStrings.uiPanelConfigBackupOverviewSettingsLocations
+        strings.locationsOne = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupOverviewSettingsLocationsOne,
+            ["name": $0]
+        ) }
         strings.locationsMany = {
-            $0 == 1 ? Words.LocationsMany.one($0) : Words.LocationsMany.other($0)
+            FrontendStrings.format(FrontendStrings.uiPanelConfigBackupOverviewSettingsLocationsMany, ["count": $0])
         }
-        strings.locationsLocalOnly = Words.locationsLocalOnly
-        strings.locationsNone = Words.locationsNone
+        strings.locationsLocalOnly = FrontendStrings.uiPanelConfigBackupOverviewSettingsLocationsLocalOnly
+        strings.locationsNone = FrontendStrings.uiPanelConfigBackupOverviewSettingsLocationsNone
         strings.shortWeekdays = [
-            "mon": Words.ShortWeekdays.mon,
-            "tue": Words.ShortWeekdays.tue,
-            "wed": Words.ShortWeekdays.wed,
-            "thu": Words.ShortWeekdays.thu,
-            "fri": Words.ShortWeekdays.fri,
-            "sat": Words.ShortWeekdays.sat,
-            "sun": Words.ShortWeekdays.sun,
+            "mon": FrontendStrings.uiPanelConfigBackupOverviewSettingsShortWeekdaysMon,
+            "tue": FrontendStrings.uiPanelConfigBackupOverviewSettingsShortWeekdaysTue,
+            "wed": FrontendStrings.uiPanelConfigBackupOverviewSettingsShortWeekdaysWed,
+            "thu": FrontendStrings.uiPanelConfigBackupOverviewSettingsShortWeekdaysThu,
+            "fri": FrontendStrings.uiPanelConfigBackupOverviewSettingsShortWeekdaysFri,
+            "sat": FrontendStrings.uiPanelConfigBackupOverviewSettingsShortWeekdaysSat,
+            "sun": FrontendStrings.uiPanelConfigBackupOverviewSettingsShortWeekdaysSun,
         ]
-        strings.noBackups = Words.noBackups
-        strings.type = Words.type
-        strings.typeAutomatic = Words.typeAutomatic
-        strings.typeManual = Words.typeManual
-        strings.typeAppUpdate = Words.typeAppUpdate
-        strings.typeAll = Words.typeAll
-        strings.backup = Words.backup
-        strings.notFound = Words.notFound
-        strings.notFoundDescription = { Words.notFoundDescription($0) }
-        strings.detailsError = Words.detailsError
-        strings.size = Words.size
-        strings.created = Words.created
-        strings.summaryError = Words.summaryError
-        strings.failedLocations = Words.failedLocations
-        strings.failedApps = Words.failedApps
-        strings.failedFolders = Words.failedFolders
-        strings.restoreTitle = Words.restoreTitle
-        strings.restore = Words.restore
-        strings.locations = Words.locations
-        strings.locationFailed = Words.locationFailed
-        strings.unencrypted = Words.unencrypted
-        strings.encrypted = Words.encrypted
-        strings.downloadFromLocation = Words.downloadFromLocation
-        strings.download = Words.download
-        strings.delete = Words.delete
-        strings.thisSystem = Words.thisSystem
-        strings.pickerSettings = Words.pickerSettings
-        strings.pickerSettingsAndHistory = Words.pickerSettingsAndHistory
-        strings.media = Words.media
-        strings.shareFolder = Words.shareFolder
-        strings.localApps = Words.localApps
-        strings.ssl = Words.ssl
-        strings.apps = Words.apps
-        strings.deleteTitle = Words.deleteTitle
-        strings.deleteText = Words.deleteText
-        strings.deleteFailed = Words.deleteFailed
-        strings.restoreDialogTitle = Words.restoreDialogTitle
-        strings.restoreConfirm = Words.restoreConfirm
-        strings.restoreFailed = Words.restoreFailed
-        strings.restoreDifferentKey = Words.restoreDifferentKey
-        strings.restoreIncorrectKey = Words.restoreIncorrectKey
-        strings.restoreKeyDescription = Words.restoreKeyDescription
-        strings.restoreKeyWarning = Words.restoreKeyWarning
-        strings.encryptionKey = Words.encryptionKey
-        strings.restoreRestarting = Words.restoreRestarting
-        strings.restoreRestoring = Words.restoreRestoring
+        strings.noBackups = FrontendStrings.uiPanelConfigBackupNoBackups
+        strings.type = FrontendStrings.uiPanelConfigBackupBackupType
+        strings.typeAutomatic = FrontendStrings.uiPanelConfigBackupTypeAutomatic
+        strings.typeManual = FrontendStrings.uiPanelConfigBackupTypeManual
+        strings.typeAppUpdate = FrontendStrings.uiPanelConfigBackupTypeAppUpdate
+        strings.typeAll = FrontendStrings.uiPanelConfigBackupDataAppsAll
+        strings.backup = FrontendStrings.uiPanelConfigBackupDetailsSummaryTitle
+        strings.notFound = FrontendStrings.uiPanelConfigBackupLocationNotFound
+        strings.notFoundDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupDetailsNotFoundDescription,
+            ["backupId": $0]
+        ) }
+        strings.detailsError = FrontendStrings.uiPanelConfigBackupDetailsError
+        strings.size = FrontendStrings.uiPanelConfigBackupDetailsSummarySize
+        strings.created = FrontendStrings.uiPanelConfigBackupDetailsSummaryCreated
+        strings.summaryError = FrontendStrings.uiPanelConfigBackupDetailsSummaryErrorTitle
+        strings.failedLocations = FrontendStrings.uiPanelConfigBackupDetailsSummaryErrorFailedLocations
+        strings.failedApps = FrontendStrings.uiPanelConfigBackupDetailsSummaryErrorFailedApps
+        strings.failedFolders = FrontendStrings.uiPanelConfigBackupDetailsSummaryErrorFailedFolders
+        strings.restoreTitle = FrontendStrings.uiPanelConfigBackupDetailsRestoreTitle
+        strings.restore = FrontendStrings.uiPanelConfigBackupDialogsRestoreActionsRestore
+        strings.locations = FrontendStrings.uiPanelConfigBackupDialogsGenerateSyncLocations
+        strings.locationFailed = FrontendStrings.uiPanelConfigBackupDetailsLocationsBackupFailed
+        strings.unencrypted = FrontendStrings.uiPanelConfigBackupDetailsLocationsUnencrypted
+        strings.encrypted = FrontendStrings.uiPanelConfigBackupDetailsLocationsEncrypted
+        strings.downloadFromLocation = FrontendStrings.uiPanelConfigBackupDetailsLocationsDownload
+        strings.download = FrontendStrings.uiCommonDownload
+        strings.delete = FrontendStrings.uiCommonDelete
+        strings.thisSystem = FrontendStrings.uiPanelConfigBackupAgentsLocalAgent
+        strings.pickerSettings = FrontendStrings.uiPanelConfigBackupDataPickerSettings
+        strings.pickerSettingsAndHistory = FrontendStrings.uiPanelConfigBackupOverviewSettingsDataSettingsHistory
+        strings.media = FrontendStrings.uiPanelConfigBackupOverviewProgressSegmentsMedia
+        strings.shareFolder = FrontendStrings.uiPanelConfigBackupDataShareFolder
+        strings.localApps = FrontendStrings.uiPanelConfigBackupDataLocalApps
+        strings.ssl = FrontendStrings.uiPanelConfigBackupDataPickerSsl
+        strings.apps = FrontendStrings.uiPanelConfigBackupOverviewProgressSegmentsApps
+        strings.deleteTitle = FrontendStrings.uiPanelConfigBackupDialogsDeleteTitle
+        strings.deleteText = FrontendStrings.uiPanelConfigBackupDialogsDeleteText
+        strings.deleteFailed = FrontendStrings.uiPanelConfigBackupDialogsDeleteFailed
+        strings.restoreDialogTitle = FrontendStrings.uiPanelConfigBackupDialogsRestoreTitle
+        strings.restoreConfirm = FrontendStrings.uiPanelConfigBackupDialogsRestoreConfirmDescription
+        strings.restoreFailed = FrontendStrings.uiPanelConfigBackupDialogsRestoreRestoreFailed
+        strings.restoreDifferentKey = FrontendStrings.uiPanelConfigBackupDialogsRestoreEncryptionDifferentKey
+        strings.restoreIncorrectKey = FrontendStrings.uiPanelConfigBackupDialogsRestoreEncryptionIncorrectKey
+        strings.restoreKeyDescription = FrontendStrings.uiPanelConfigBackupDialogsRestoreEncryptionDescription
+        strings.restoreKeyWarning = FrontendStrings.uiPanelConfigBackupDialogsRestoreEncryptionWarning
+        strings.encryptionKey = FrontendStrings.uiPanelConfigBackupDialogsDownloadEncryptionKey
+        strings.restoreRestarting = FrontendStrings.uiPanelConfigBackupDialogsRestoreProgressRestarting
+        strings.restoreRestoring = FrontendStrings.uiPanelConfigBackupOverviewProgressHeadingRestoreBackup
         strings.restoreStages = [
-            "addon_repositories": Words.RestoreStages.addonRepositories,
-            "app_repositories": Words.RestoreStages.appRepositories,
-            "addons": Words.RestoreStages.addons,
-            "apps": Words.RestoreStages.apps,
-            "await_addon_restarts": Words.RestoreStages.awaitAddonRestarts,
-            "await_app_restarts": Words.RestoreStages.awaitAppRestarts,
-            "await_home_assistant_restart": Words.RestoreStages.awaitHomeAssistantRestart,
-            "check_home_assistant": Words.RestoreStages.checkHomeAssistant,
-            "docker_config": Words.RestoreStages.dockerConfig,
-            "download_from_agent": Words.RestoreStages.downloadFromAgent,
-            "folders": Words.RestoreStages.folders,
-            "home_assistant": Words.RestoreStages.homeAssistant,
-            "remove_delta_addons": Words.RestoreStages.removeDeltaAddons,
-            "remove_delta_apps": Words.RestoreStages.removeDeltaApps,
+            "addon_repositories": FrontendStrings
+                .uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupAppRepositories,
+            "app_repositories": FrontendStrings
+                .uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupAppRepositories,
+            "addons": FrontendStrings.uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupApps,
+            "apps": FrontendStrings.uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupApps,
+            "await_addon_restarts": FrontendStrings
+                .uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupAwaitAppRestarts,
+            "await_app_restarts": FrontendStrings
+                .uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupAwaitAppRestarts,
+            "await_home_assistant_restart": FrontendStrings
+                .uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupAwaitHomeAssistantRestart,
+            "check_home_assistant": FrontendStrings
+                .uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupCheckHomeAssistant,
+            "docker_config": FrontendStrings.uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupDockerConfig,
+            "download_from_agent": FrontendStrings
+                .uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupDownloadFromAgent,
+            "folders": FrontendStrings.uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupFolders,
+            "home_assistant": FrontendStrings.uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupHomeAssistant,
+            "remove_delta_addons": FrontendStrings
+                .uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupRemoveDeltaApps,
+            "remove_delta_apps": FrontendStrings
+                .uiPanelConfigBackupOverviewProgressDescriptionRestoreBackupRemoveDeltaApps,
         ]
-        strings.downloadTitle = Words.downloadTitle
-        strings.downloadDescription = Words.downloadDescription
+        strings.downloadTitle = FrontendStrings.uiPanelConfigBackupDialogsDownloadTitle
+        strings.downloadDescription = FrontendStrings.uiPanelConfigBackupDialogsDownloadDescription
         strings.downloadEncryptedNote = Words.downloadEncryptedNote
-        strings.downloadEncrypted = Words.downloadEncrypted
-        strings.incorrectKey = Words.incorrectKey
-        strings.decryptionNotSupported = Words.decryptionNotSupported
-        strings.decryptionUnsupportedTitle = Words.decryptionUnsupportedTitle
-        strings.decryptionUnsupported = Words.decryptionUnsupported
-        strings.checkErrorTitle = Words.checkErrorTitle
-        strings.checkErrorDescription = { Words.checkErrorDescription($0) }
-        strings.backupData = Words.backupData
-        strings.synchronization = Words.synchronization
-        strings.backupName = Words.backupName
-        strings.locationsDescription = Words.locationsDescription
-        strings.locationsAll = { Words.locationsAll($0) }
-        strings.custom = Words.custom
-        strings.cloudAlertTitle = Words.cloudAlertTitle
-        strings.cloudAlertDescription = Words.cloudAlertDescription
-        strings.createBackup = Words.createBackup
-        strings.next = Words.next
-        strings.dataSettings = Words.dataSettings
-        strings.dataSettingsDescription = Words.dataSettingsDescription
-        strings.dataSettingsIncludedDescription = Words.dataSettingsIncludedDescription
-        strings.dataHistory = Words.dataHistory
-        strings.dataHistoryDescription = Words.dataHistoryDescription
-        strings.dataMediaDescription = Words.dataMediaDescription
-        strings.dataShareDescription = Words.dataShareDescription
-        strings.dataLocalAppsDescription = Words.dataLocalAppsDescription
-        strings.dataAppsDescription = Words.dataAppsDescription
-        strings.appsAll = Words.appsAll
-        strings.appsNone = Words.appsNone
-        strings.settingsTitle = Words.settingsTitle
-        strings.cycleTitle = Words.cycleTitle
-        strings.cycleDescription = Words.cycleDescription
-        strings.schedule = Words.schedule
-        strings.scheduleDescription = Words.scheduleDescription
-        strings.optionNever = Words.optionNever
-        strings.optionDaily = Words.optionDaily
-        strings.optionCustomDays = Words.optionCustomDays
-        strings.backupEvery = Words.backupEvery
-        strings.time = Words.time
-        strings.timeDescription = { Words.timeDescription($0, $1) }
-        strings.timeDefault = Words.timeDefault
-        strings.customTimeLabel = Words.customTimeLabel
-        strings.retention = Words.retention
-        strings.retentionDescription = Words.retentionDescription
-        strings.retentionThree = Words.retentionThree
-        strings.retentionForever = Words.retentionForever
-        strings.keepOnly = Words.keepOnly
-        strings.unitBackups = Words.unitBackups
-        strings.unitDays = Words.unitDays
-        strings.settingsLocationsDescription = Words.settingsLocationsDescription
-        strings.noLocation = Words.noLocation
-        strings.noLocationDescription = Words.noLocationDescription
-        strings.encryptionTurnedOff = Words.encryptionTurnedOff
-        strings.networkStorage = Words.networkStorage
-        strings.encryptionKeyDescription = Words.encryptionKeyKitDescription
-        strings.showKey = Words.showKey
-        strings.showKeyDescription = Words.showKeyDescription
-        strings.show = Words.show
-        strings.copy = Words.copy
-        strings.menu = Words.menu
-        strings.back = Words.back
-        strings.hide = Words.hide
-        strings.locationTitle = Words.locationTitle
-        strings.locationNotFound = Words.locationNotFound
-        strings.locationNotFoundDescription = { Words.locationNotFoundDescription($0) }
-        strings.locationConfiguration = Words.locationConfiguration
-        strings.locationCloudDescription = Words.locationCloudDescription
-        strings.locationEncryption = Words.locationEncryption
-        strings.locationEncryptionDescription = Words.locationEncryptionDescription
-        strings.locationEncrypted = Words.locationEncrypted
-        strings.locationUnencrypted = Words.locationUnencrypted
-        strings.locationEncryptedDescription = Words.locationEncryptedDescription
-        strings.locationEncryptedCloudDescription = Words.locationEncryptedCloudDescription
-        strings.locationUnencryptedDescription = Words.locationUnencryptedDescription
-        strings.encryptionTurnOn = Words.encryptionTurnOn
-        strings.encryptionTurnOff = Words.encryptionTurnOff
-        strings.encryptionTurnOffTitle = Words.encryptionTurnOffTitle
-        strings.encryptionTurnOffText = Words.encryptionTurnOffText
-        strings.encryptionTurnOffAction = Words.encryptionTurnOffAction
-        strings.locationSaveError = { Words.locationSaveError($0) }
-        strings.save = Words.save
-        strings.setupTitle = Words.setupTitle
-        strings.setupDescription = Words.setupDescription
-        strings.setupKeyDescription = Words.setupKeyDescription
-        strings.setupChoiceTitle = Words.setupChoiceTitle
-        strings.setupRecommended = Words.setupRecommended
-        strings.setupRecommendedDescription = Words.setupRecommendedDescription
-        strings.setupCustomDescription = Words.setupCustomDescription
-        strings.setupDataDescription = Words.setupDataDescription
-        strings.setupLocationsDescription = Words.setupLocationsDescription
-        strings.setupSaveAndCreate = Words.setupSaveAndCreate
+        strings.downloadEncrypted = FrontendStrings.uiPanelConfigBackupDialogsDownloadDownloadItEncrypted
+        strings.incorrectKey = FrontendStrings.uiPanelConfigBackupDialogsDownloadIncorrectEncryptionKey
+        strings.decryptionNotSupported = FrontendStrings.uiPanelConfigBackupDialogsDownloadDecryptionNotSupported
+        strings.decryptionUnsupportedTitle = FrontendStrings
+            .uiPanelConfigBackupDialogsDownloadDecryptionUnsupportedTitle
+        strings.decryptionUnsupported = FrontendStrings.uiPanelConfigBackupDialogsDownloadDecryptionUnsupported
+        strings.checkErrorTitle = FrontendStrings.uiPanelConfigBackupDialogsDownloadErrorCheckTitle
+        strings.checkErrorDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupDialogsDownloadErrorCheckDescription,
+            ["error": $0]
+        ) }
+        strings.backupData = FrontendStrings.uiPanelConfigBackupDialogsGenerateDataTitle
+        strings.synchronization = FrontendStrings.uiPanelConfigBackupDialogsGenerateSyncTitle
+        strings.backupName = FrontendStrings.uiPanelConfigBackupDialogsGenerateSyncName
+        strings.locationsDescription = FrontendStrings.uiPanelConfigBackupDialogsGenerateSyncLocationsDescription
+        strings.locationsAll = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupDialogsGenerateSyncLocationsOptionsAll,
+            ["count": $0]
+        ) }
+        strings.custom = FrontendStrings.uiPanelConfigBackupDialogsGenerateSyncLocationsOptionsCustom
+        strings.cloudAlertTitle = FrontendStrings.uiPanelConfigBackupDialogsGenerateSyncHaCloudAlertTitle
+        strings.cloudAlertDescription = FrontendStrings.uiPanelConfigBackupDialogsGenerateSyncHaCloudAlertDescription
+        strings.createBackup = FrontendStrings.uiPanelConfigBackupCreateBackup
+        strings.next = FrontendStrings.uiCommonNext
+        strings.dataSettings = FrontendStrings.uiPanelConfigBackupDataHaSettings
+        strings.dataSettingsDescription = FrontendStrings.uiPanelConfigBackupDataHaSettingsDescription
+        strings.dataSettingsIncludedDescription = FrontendStrings.uiPanelConfigBackupDataHaSettingsIncludedDescription
+        strings.dataHistory = FrontendStrings.uiPanelConfigBackupDataHistory
+        strings.dataHistoryDescription = FrontendStrings.uiPanelConfigBackupDataHistoryDescription
+        strings.dataMediaDescription = FrontendStrings.uiPanelConfigBackupDataMediaDescription
+        strings.dataShareDescription = FrontendStrings.uiPanelConfigBackupDataShareFolderDesc
+        strings.dataLocalAppsDescription = FrontendStrings.uiPanelConfigBackupDataLocalAppsDescription
+        strings.dataAppsDescription = FrontendStrings.uiPanelConfigBackupDataAppsDescription
+        strings.appsAll = FrontendStrings.uiPanelConfigBackupDataAppsAll
+        strings.appsNone = FrontendStrings.uiPanelConfigBackupDataAppsNone
+        strings.settingsTitle = FrontendStrings.uiPanelConfigBackupDialogsOnboardingScheduleTitle
+        strings.cycleTitle = FrontendStrings.uiPanelConfigBackupSettingsScheduleTitle
+        strings.cycleDescription = FrontendStrings.uiPanelConfigBackupDialogsOnboardingScheduleDescription
+        strings.schedule = FrontendStrings.uiPanelConfigBackupScheduleSchedule
+        strings.scheduleDescription = FrontendStrings.uiPanelConfigBackupScheduleScheduleDescription
+        strings.optionNever = FrontendStrings.uiPanelConfigBackupScheduleScheduleOptionsNever
+        strings.optionDaily = FrontendStrings.uiPanelConfigBackupOverviewSettingsScheduleOptimizedDaily
+        strings.optionCustomDays = FrontendStrings.uiPanelConfigBackupScheduleScheduleOptionsCustomDays
+        strings.backupEvery = FrontendStrings.uiPanelConfigBackupScheduleBackupEvery
+        strings.time = FrontendStrings.uiPanelConfigBackupScheduleTime
+        strings.timeDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupScheduleScheduleTimeDescription,
+            ["time_range_start": $0, "time_range_end": $1]
+        ) }
+        strings.timeDefault = FrontendStrings.uiPanelConfigBackupScheduleTimeOptionsDefault
+        strings.customTimeLabel = FrontendStrings.uiPanelConfigBackupScheduleCustomTimeLabel
+        strings.retention = FrontendStrings.uiPanelConfigBackupScheduleRetention
+        strings.retentionDescription = FrontendStrings.uiPanelConfigBackupScheduleRetentionDescription
+        strings.retentionThree = FrontendStrings.uiPanelConfigBackupScheduleRetentionPresetsCopies3
+        strings.retentionForever = FrontendStrings.uiPanelConfigBackupScheduleRetentionPresetsForever
+        strings.keepOnly = FrontendStrings.uiPanelConfigBackupScheduleCustomRetentionLabel
+        strings.unitBackups = FrontendStrings.uiPanelConfigBackupScheduleRetentionUnitsCopies
+        strings.unitDays = FrontendStrings.uiPanelConfigBackupScheduleRetentionUnitsDays
+        strings.settingsLocationsDescription = FrontendStrings.uiPanelConfigBackupSettingsLocationsDescription
+        strings.noLocation = FrontendStrings.uiPanelConfigBackupSettingsLocationsNoLocation
+        strings.noLocationDescription = FrontendStrings.uiPanelConfigBackupSettingsLocationsNoLocationDescription
+        strings.encryptionTurnedOff = FrontendStrings.uiPanelConfigBackupDetailsLocationsEncryptionTurnedOff
+        strings.networkStorage = FrontendStrings.uiPanelConfigBackupAgentsNetworkMountAgentDescription
+        strings.encryptionKeyDescription = FrontendStrings.uiPanelConfigBackupSettingsEncryptionKeyDescription
+        strings.showKey = FrontendStrings.uiPanelConfigBackupEncryptionKeyShowEncryptionKey
+        strings.showKeyDescription = FrontendStrings.uiPanelConfigBackupEncryptionKeyShowEncryptionKeyDescription
+        strings.show = FrontendStrings.uiPanelConfigBackupEncryptionKeyShowEncryptionKeyAction
+        strings.copy = FrontendStrings.uiCommonCopy
+        strings.menu = FrontendStrings.uiCommonMenu
+        strings.back = FrontendStrings.uiCommonBack
+        strings.hide = FrontendStrings.uiCommonHide
+        strings.locationTitle = FrontendStrings.uiPanelConfigBackupLocationHeader
+        strings.locationNotFound = FrontendStrings.uiPanelConfigBackupLocationNotFound
+        strings.locationNotFoundDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupLocationNotFoundDescription,
+            ["backupId": $0]
+        ) }
+        strings.locationConfiguration = FrontendStrings.uiPanelConfigBackupLocationConfigurationTitle
+        strings.locationCloudDescription = FrontendStrings.uiPanelConfigBackupLocationConfigurationCloudDescription
+        strings.locationEncryption = FrontendStrings.uiPanelConfigBackupLocationEncryptionTitle
+        strings.locationEncryptionDescription = FrontendStrings.uiPanelConfigBackupLocationEncryptionDescription
+        strings.locationEncrypted = FrontendStrings.uiPanelConfigBackupLocationEncryptionLocationEncrypted
+        strings.locationUnencrypted = FrontendStrings.uiPanelConfigBackupLocationEncryptionLocationUnencrypted
+        strings.locationEncryptedDescription = FrontendStrings
+            .uiPanelConfigBackupLocationEncryptionLocationEncryptedDescription
+        strings.locationEncryptedCloudDescription = FrontendStrings
+            .uiPanelConfigBackupLocationEncryptionLocationEncryptedCloudDescription
+        strings.locationUnencryptedDescription = FrontendStrings
+            .uiPanelConfigBackupLocationEncryptionLocationUnencryptedDescription
+        strings.encryptionTurnOn = FrontendStrings.uiPanelConfigBackupLocationEncryptionEncryptionTurnOn
+        strings.encryptionTurnOff = FrontendStrings.uiPanelConfigBackupLocationEncryptionEncryptionTurnOff
+        strings.encryptionTurnOffTitle = FrontendStrings
+            .uiPanelConfigBackupLocationEncryptionEncryptionTurnOffConfirmTitle
+        strings.encryptionTurnOffText = FrontendStrings
+            .uiPanelConfigBackupLocationEncryptionEncryptionTurnOffConfirmText
+        strings.encryptionTurnOffAction = FrontendStrings
+            .uiPanelConfigBackupLocationEncryptionEncryptionTurnOffConfirmAction
+        strings.locationSaveError = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupLocationSaveError,
+            ["error": $0]
+        ) }
+        strings.save = FrontendStrings.uiPanelConfigNetworkHttpSave
+        strings.setupTitle = FrontendStrings.uiPanelConfigBackupOverviewOnboardingTitle
+        strings.setupDescription = FrontendStrings.uiPanelConfigBackupOverviewOnboardingDescription
+        strings.setupKeyDescription = FrontendStrings.uiPanelConfigBackupDialogsOnboardingKeyDescription
+        strings.setupChoiceTitle = FrontendStrings.uiPanelConfigBackupDialogsOnboardingSetupTitle
+        strings.setupRecommended = FrontendStrings.uiPanelConfigBackupDialogsOnboardingSetupRecommendedHeading
+        strings.setupRecommendedDescription = FrontendStrings
+            .uiPanelConfigBackupDialogsOnboardingSetupRecommendedDescription
+        strings.setupCustomDescription = FrontendStrings.uiPanelConfigBackupDialogsOnboardingSetupCustomDescription
+        strings.setupDataDescription = FrontendStrings.uiPanelConfigBackupDialogsOnboardingDataDescription
+        strings.setupLocationsDescription = FrontendStrings.uiPanelConfigBackupDialogsOnboardingLocationsDescription
+        strings.setupSaveAndCreate = FrontendStrings.uiPanelConfigBackupDialogsOnboardingSaveAndCreate
         strings.setupSaveFailed = Words.setupSaveFailed
-        strings.upload = Words.upload
-        strings.uploadSelect = Words.uploadSelect
-        strings.uploadSupports = Words.uploadSupports
-        strings.uploadUnsupported = Words.uploadUnsupported
-        strings.uploadUnsupportedText = Words.uploadUnsupportedText
-        strings.agentError = { Words.agentError($0) }
-        strings.appUpdateBackup = Words.appUpdateBackup
-        strings.appUpdateBackupDescription = Words.appUpdateBackupDescription
-        strings.appUpdateBackups = Words.appUpdateBackups
-        strings.appUpdateBackupsDescription = Words.appUpdateBackupsDescription
-        strings.appUpdateLocalOnly = Words.appUpdateLocalOnly
-        strings.appUpdateRetentionDescription = Words.appUpdateRetentionDescription
-        strings.updatePreference = Words.updatePreference
-        strings.updatePreferenceDescription = Words.updatePreferenceDescription
-        strings.updateSkip = Words.updateSkip
-        strings.updateBackUp = Words.updateBackUp
-        strings.appUpdateLoadError = { Words.appUpdateLoadError($0) }
-        strings.appUpdateSaveError = { Words.appUpdateSaveError($0) }
-        strings.customTimeDescription = { Words.customTimeDescription($0) }
-        strings.scheduleTip = { Words.scheduleTip($0) }
-        strings.kitDownload = Words.kitDownload
-        strings.kitDescription = Words.kitDescription
-        strings.kitDownloadOld = Words.kitDownloadOld
-        strings.changeKey = Words.changeKey
-        strings.changeKeyDescription = Words.changeKeyDescription
-        strings.changeKeyAction = Words.changeKeyAction
-        strings.setKey = Words.setKey
-        strings.setKeyDescription = Words.setKeyDescription
-        strings.setKeyAction = Words.setKeyAction
-        strings.changeKeyCurrentTitle = Words.changeKeyCurrentTitle
-        strings.changeKeyCurrentDescription = Words.changeKeyCurrentDescription
-        strings.changeKeyNewTitle = Words.changeKeyNewTitle
-        strings.changeKeyNewDescription = Words.changeKeyNewDescription
-        strings.changeKeyDoneTitle = Words.changeKeyDoneTitle
-        strings.setKeyNewDescription = Words.setKeyNewDescription
-        strings.setKeyDoneTitle = Words.setKeyDoneTitle
-        strings.done = Words.done
-        strings.cloudNote = Words.cloudNote
-        strings.cloudNoSubscription = Words.cloudNoSubscription
-        strings.locationsUnavailable = Words.locationsUnavailable
-        strings.locationSettings = Words.locationSettings
-        strings.locationKeepsAll = Words.locationKeepsAll
-        strings.locationRetentionPaused = Words.locationRetentionPaused
-        strings.moreLocations = Words.moreLocations
-        strings.manageStorage = Words.manageStorage
+        strings.upload = FrontendStrings.uiPanelConfigBackupOverviewMenuUploadBackup
+        strings.uploadSelect = FrontendStrings.uiPanelConfigBackupDialogsUploadInputLabel
+        strings.uploadSupports = FrontendStrings.uiPanelConfigBackupDialogsUploadSupportsTar
+        strings.uploadUnsupported = FrontendStrings.uiPanelConfigBackupDialogsUploadUnsupportedTitle
+        strings.uploadUnsupportedText = FrontendStrings.uiPanelConfigBackupDialogsUploadUnsupportedText
+        strings.agentError = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupOverviewAgentError,
+            ["name": $0]
+        ) }
+        strings.appUpdateBackup = FrontendStrings.uiPanelConfigBackupOverviewAppUpdateBackupTitle
+        strings.appUpdateBackupDescription = FrontendStrings.uiPanelConfigBackupOverviewAppUpdateBackupDescription
+        strings.appUpdateBackups = FrontendStrings.uiPanelConfigBackupAppUpdateBackupsHeader
+        strings.appUpdateBackupsDescription = FrontendStrings.uiPanelConfigBackupSettingsAppUpdateBackupDescription
+        strings.appUpdateLocalOnly = FrontendStrings.uiPanelConfigBackupSettingsAppUpdateBackupLocalOnly
+        strings.appUpdateRetentionDescription = FrontendStrings
+            .uiPanelConfigBackupSettingsAppUpdateBackupRetentionDescription
+        strings.updatePreference = FrontendStrings.uiPanelConfigBackupScheduleUpdatePreferenceLabel
+        strings.updatePreferenceDescription = FrontendStrings.uiPanelConfigBackupScheduleUpdatePreferenceSupportingText
+        strings.updateSkip = FrontendStrings.uiPanelConfigBackupScheduleUpdatePreferenceSkipBackups
+        strings.updateBackUp = FrontendStrings.uiPanelConfigBackupScheduleUpdatePreferenceBackupBeforeUpdate
+        strings.appUpdateLoadError = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupSettingsAppUpdateBackupErrorLoad,
+            ["error": $0]
+        ) }
+        strings.appUpdateSaveError = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupSettingsAppUpdateBackupErrorSave,
+            ["error": $0]
+        ) }
+        strings.customTimeDescription = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupScheduleCustomTimeDescription,
+            ["time": $0]
+        ) }
+        strings.scheduleTip = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupScheduleTip,
+            ["backup_create": $0]
+        ) }
+        strings.kitDownload = FrontendStrings.uiPanelConfigBackupEncryptionKeyDownloadEmergencyKit
+        strings.kitDescription = FrontendStrings.uiPanelConfigBackupEncryptionKeyDownloadEmergencyKitDescription
+        strings.kitDownloadOld = FrontendStrings.uiPanelConfigBackupEncryptionKeyDownloadOldEmergencyKit
+        strings.changeKey = FrontendStrings.uiPanelConfigBackupDialogsChangeEncryptionKeyActionsChange
+        strings.changeKeyDescription = FrontendStrings.uiPanelConfigBackupEncryptionKeyChangeEncryptionKeyDescription
+        strings.changeKeyAction = FrontendStrings.uiPanelConfigBackupEncryptionKeyChangeEncryptionKeyAction
+        strings.setKey = FrontendStrings.uiPanelConfigBackupDialogsSetEncryptionKeyKeyTitle
+        strings.setKeyDescription = FrontendStrings.uiPanelConfigBackupEncryptionKeySetEncryptionKeyDescription
+        strings.setKeyAction = FrontendStrings.uiPanelConfigBackupEncryptionKeySetEncryptionKeyAction
+        strings.changeKeyCurrentTitle = FrontendStrings.uiPanelConfigBackupDialogsChangeEncryptionKeyCurrentTitle
+        strings.changeKeyCurrentDescription = FrontendStrings
+            .uiPanelConfigBackupDialogsChangeEncryptionKeyCurrentDescription
+        strings.changeKeyNewTitle = FrontendStrings.uiPanelConfigBackupDialogsChangeEncryptionKeyNewTitle
+        strings.changeKeyNewDescription = FrontendStrings.uiPanelConfigBackupDialogsChangeEncryptionKeyNewDescription
+        strings.changeKeyDoneTitle = FrontendStrings.uiPanelConfigBackupDialogsChangeEncryptionKeyDoneTitle
+        strings.setKeyNewDescription = FrontendStrings.uiPanelConfigBackupDialogsSetEncryptionKeyKeyDescription
+        strings.setKeyDoneTitle = FrontendStrings.uiPanelConfigBackupDialogsSetEncryptionKeyDoneTitle
+        strings.done = FrontendStrings.uiPanelConfigBackupDialogsChangeEncryptionKeyActionsDone
+        strings.cloudNote = FrontendStrings.uiPanelConfigBackupAgentsCloudAgentDescription
+        strings.cloudNoSubscription = FrontendStrings.uiPanelConfigBackupAgentsCloudAgentNoSubcription
+        strings.locationsUnavailable = FrontendStrings.uiPanelConfigBackupAgentsUnavailableAgents
+        strings.locationSettings = FrontendStrings.uiPanelConfigBackupAgentsLocationSettings
+        strings.locationKeepsAll = FrontendStrings.uiPanelConfigBackupAgentsRetentionAll
+        strings.locationRetentionPaused = FrontendStrings.uiPanelConfigBackupAgentsRetentionInactive
+        strings.moreLocations = FrontendStrings.uiPanelConfigBackupSettingsLocationsMoreLocations
+        strings.manageStorage = FrontendStrings.uiPanelConfigBackupSettingsLocationsManageNetworkStorage
         strings.cloudBackup = Words.cloudBackup
-        strings.cloudBackupDescription = Words.cloudBackupDescription
-        strings.cloudSignIn = Words.cloudSignIn
-        strings.cloudTry = Words.cloudTry
-        strings.changeDefaultLocation = Words.changeDefaultLocation
-        strings.defaultLocationTitle = Words.defaultLocationTitle
-        strings.defaultLocationDescription = Words.defaultLocationDescription
-        strings.defaultLocationNote = Words.defaultLocationNote
-        strings.defaultLocation = Words.defaultLocation
-        strings.useDataDisk = Words.useDataDisk
-        strings.mountsFailed = Words.mountsFailed
-        strings.mountsUnsupported = Words.mountsUnsupported
-        strings.retentionGlobal = Words.retentionGlobal
-        strings.customRetention = Words.customRetention
-        strings.locationRetentionInactive = Words.locationRetentionInactive
-        strings.learnMore = Words.learnMore
-        strings.encryptionTurnedOffWarning = Words.encryptionTurnedOffWarning
+        strings.cloudBackupDescription = FrontendStrings.uiPanelConfigBackupSettingsLocationsHaCloudDescription
+        strings.cloudSignIn = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsCloudSignIn
+        strings.cloudTry = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsCloudTryOneMonth
+        strings.changeDefaultLocation = FrontendStrings.uiPanelConfigBackupSettingsMenuChangeDefaultLocation
+        strings.defaultLocationTitle = FrontendStrings.uiPanelConfigBackupDialogsLocalBackupLocationTitle
+        strings.defaultLocationDescription = FrontendStrings.uiPanelConfigBackupDialogsLocalBackupLocationDescription
+        strings.defaultLocationNote = FrontendStrings.uiPanelConfigBackupDialogsLocalBackupLocationNote
+        strings.defaultLocation = FrontendStrings
+            .uiPanelConfigBackupDialogsLocalBackupLocationOptionsDefaultBackupMountName
+        strings.useDataDisk = FrontendStrings.uiComponentsMountPickerUseDatadisk
+        strings.mountsFailed = FrontendStrings.uiComponentsMountPickerErrorFetchMounts
+        strings.mountsUnsupported = FrontendStrings.uiComponentsMountPickerErrorNoSupervisor
+        strings.retentionGlobal = FrontendStrings.uiPanelConfigBackupScheduleRetentionPresetsGlobal
+        strings.customRetention = FrontendStrings.uiPanelConfigBackupScheduleCustomRetention
+        strings.locationRetentionInactive = FrontendStrings.uiPanelConfigBackupLocationRetentionInactive
+        strings.learnMore = FrontendStrings.uiPanelConfigCommonLearnMore
+        strings.encryptionTurnedOffWarning = FrontendStrings
+            .uiPanelConfigBackupLocationEncryptionWarningEncryptionTurnOffDescription
         strings
             .locationKeepsBackups = {
                 $0 == 1 ? Words.LocationKeepsBackups.one($0) : Words.LocationKeepsBackups.other($0)
             }
         strings.locationKeepsDays = { $0 == 1 ? Words.LocationKeepsDays.one($0) : Words.LocationKeepsDays.other($0) }
-        strings.retentionForThisSystem = Words.retentionForThisSystem
-        strings.retentionFor = { Words.retentionFor($0) }
+        strings.retentionForThisSystem = FrontendStrings.uiPanelConfigBackupLocationRetentionForThisSystem
+        strings.retentionFor = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupLocationRetentionForLocation,
+            ["location": $0]
+        ) }
         strings.emergencyKit = BackupEmergencyKitWords(
-            title: Words.EmergencyKit.title,
-            description: Words.EmergencyKit.description,
-            date: Words.EmergencyKit.date,
-            instance: Words.EmergencyKit.instance,
-            url: Words.EmergencyKit.url,
-            encryptionKey: Words.EmergencyKit.encryptionKey,
-            moreInfo: { Words.EmergencyKit.moreInfo($0) }
+            title: FrontendStrings.uiPanelConfigBackupEmergencyKitFileTitle,
+            description: FrontendStrings.uiPanelConfigBackupEmergencyKitFileDescription,
+            date: FrontendStrings.uiPanelConfigBackupEmergencyKitFileDate,
+            instance: FrontendStrings.uiPanelConfigBackupEmergencyKitFileInstance,
+            url: FrontendStrings.uiPanelConfigAppsRepositoriesUrl,
+            encryptionKey: FrontendStrings.uiPanelConfigBackupDialogsDownloadEncryptionKey,
+            moreInfo: {
+                FrontendStrings.format(FrontendStrings.uiPanelConfigBackupEmergencyKitFileMoreInfo, ["link": $0])
+            }
         )
         return strings
     }

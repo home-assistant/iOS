@@ -36,7 +36,7 @@ struct NativeHomeNotificationsButton: View {
         } label: {
             if #available(iOS 26.0, *) {
                 Label {
-                    Text(L10n.NativeHome.Notifications.title)
+                    Text(FrontendStrings.uiNotificationDrawerTitle)
                 } icon: {
                     MaterialDesignIconsImage.templateImage(icon: .bellIcon, size: Constants.iconSize)
                 }
@@ -51,7 +51,7 @@ struct NativeHomeNotificationsButton: View {
         }
         // The bell is the colour of the bar's other glyphs.
         .tint(.primary)
-        .accessibilityLabel(L10n.NativeHome.Notifications.title)
+        .accessibilityLabel(FrontendStrings.uiNotificationDrawerTitle)
         .accessibilityValue(NativeTabBarNotificationsBadge.text(for: count))
     }
 

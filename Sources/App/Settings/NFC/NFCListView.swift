@@ -62,6 +62,27 @@ struct NFCListView: View {
                                 .renderingMode(.template)
                             }
                         }
+                        .confirmationDialog(
+                            L10n.Nfc.Write.IdentifierChoice.title,
+                            isPresented: $showWriteOptions,
+                            titleVisibility: .visible
+                        ) {
+                            Button(L10n.Nfc.Write.IdentifierChoice.random) {
+                                writeRandomTag()
+                            }
+
+                            Button(L10n.Nfc.Write.IdentifierChoice.manual) {
+                                // Pre-populate with last manual identifier before showing alert
+                                if let lastValue = lastManualIdentifier {
+                                    manualIdentifier = lastValue
+                                }
+                                showManualInput = true
+                            }
+
+                            Button(L10n.cancelLabel, role: .cancel) {}
+                        } message: {
+                            Text(L10n.Nfc.Write.IdentifierChoice.message)
+                        }
                     }
                 } else {
                     Section {
@@ -84,27 +105,6 @@ struct NFCListView: View {
                 EmptyView()
             }
             .hidden()
-        }
-        .confirmationDialog(
-            L10n.Nfc.Write.IdentifierChoice.title,
-            isPresented: $showWriteOptions,
-            titleVisibility: .visible
-        ) {
-            Button(L10n.Nfc.Write.IdentifierChoice.random) {
-                writeRandomTag()
-            }
-
-            Button(L10n.Nfc.Write.IdentifierChoice.manual) {
-                // Pre-populate with last manual identifier before showing alert
-                if let lastValue = lastManualIdentifier {
-                    manualIdentifier = lastValue
-                }
-                showManualInput = true
-            }
-
-            Button(L10n.cancelLabel, role: .cancel) {}
-        } message: {
-            Text(L10n.Nfc.Write.IdentifierChoice.message)
         }
         .alert(L10n.Nfc.Write.ManualInput.title, isPresented: $showManualInput) {
             TextField("", text: $manualIdentifier)

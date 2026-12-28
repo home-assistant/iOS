@@ -1,0 +1,115 @@
+"panel::apps" = "Alkalmazások";
+"panel::calendar" = "Naptár";
+"panel::climate" = "Klíma";
+"panel::config" = "Beállítások";
+"panel::demo" = "Demó";
+"panel::developer_tools" = "Fejlesztői eszközök";
+"panel::energy" = "Energia";
+"panel::history" = "Előzmények";
+"panel::home" = "Áttekintés";
+"panel::light" = "Világítás";
+"panel::logbook" = "Napló";
+"panel::mailbox" = "Postafiók";
+"panel::maintenance" = "Karbantartás";
+"panel::map" = "Térkép";
+"panel::media_browser" = "Média";
+"panel::notfound" = "Az oldal nem található";
+"panel::profile" = "Profil";
+"panel::security" = "Biztonság";
+"panel::shopping_list" = "Bevásárlólista";
+"panel::states" = "Áttekintés";
+"panel::todo" = "Teendők listája";
+"state::default::unavailable" = "Nem elérhető";
+"state::default::unknown" = "Ismeretlen";
+"ui::card::common::entity_not_found" = "Az entitás nem található";
+"ui::card::home-summary::all_lights_off" = "Minden kikapcsolva";
+"ui::card::home-summary::all_maintenance_good" = "Minden rendben";
+"ui::card::home-summary::all_secure" = "Minden biztonságban";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {aktív riasztás}\
+ other {aktív riasztás}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+  one {hatástalanítva}\
+  other {hatástalanítva}\
+}";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+  one {bekapcsolva}\
+  other {bekapcsolva}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+  one {nyitva}\
+  other {nyitva}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {nem elérhető eszköz}\
+ other {nem elérhető eszköz}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {lemerült akkumulátor}\
+ other {lemerült akkumulátor}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {probléma}\
+ other {probléma}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+  one {lejátszás alatt}\
+  other {lejátszás alatt}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {fő}\
+ other {fő}\
+} otthon";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {figyelmeztetés}\
+ other {figyelmeztetés}\
+}";
+"ui::card::home-summary::no_media_playing" = "Nincs lejátszott média";
+"ui::card::home-summary::nobody_home" = "Nincs senki otthon";
+"ui::card::service::run" = "Mehet";
+"ui::card::weather::attributes::humidity" = "Páratartalom";
+"ui::card::weather::attributes::temperature" = "Hőmérséklet";
+"ui::components::device-picker::unnamed_device" = "Névtelen eszköz";
+"ui::components::target-picker::area_not_found" = "A terület nem található";
+"ui::panel::config::areas::picker::other_areas" = "Egyéb területek";
+"ui::panel::home::editor::summaries" = "Összefoglalók";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Biztos benne, hogy futtatni szeretné ezt a műveletet: \"{action}\"?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "A Home Assistant problémába ütközött a konfiguráció betöltése során, ezért helyreállítási módba lépett. Nézze meg a hibajelentést, hogy kiderítse, mi ment félre.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Helyreállítási üzemmód aktiválva";
+"ui::panel::lovelace::cards::starting::description" = "A Home Assistant elindul, kérjük várjon...";
+"ui::panel::lovelace::strategy::areas::areas" = "Területek";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Egyéb eszközök";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Ez a rész hamarosan megtelik a leggyakrabban használt entitásaival a tevékenysége alapján.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "A Használatbecslés integráció nincs betöltve";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Új eszköz hozzáadása";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Meglévő eszköz hozzárendelése";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Kezdéshez adja hozzá ehhez a területhez az okos lámpáit, kapcsolóit vagy érzékelőit.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Ez egy üres vászon";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Nincsenek nem hozzárendelt eszközök. Minden eszköz területekbe van rendezve.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Minden eszköz rendezve van";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Terület hozzárendelése";
+"ui::panel::lovelace::strategy::home::automations" = "Automatizmusok";
+"ui::panel::lovelace::strategy::home::devices" = "Eszközök";
+"ui::panel::lovelace::strategy::home::favorites" = "Kedvencek";
+"ui::panel::lovelace::strategy::home::others" = "Egyebek";
+"ui::panel::lovelace::strategy::home::scenes" = "Jelenetek";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Riasztások";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Mai energiafogyasztás";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Médialejátszók";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Jelenlét";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Időjárás";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Új eszköz hozzáadása";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Kezdéshez adjon hozzá lámpákat, kapcsolókat, érzékelőket vagy más okosotthon-eszközöket.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Területek szerkesztése";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Itt még nincsenek eszközök";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Üdvözöljük, {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Egyéb médialejátszók";
+"ui::panel::lovelace::strategy::light::lights" = "Lámpák";
+"ui::panel::lovelace::strategy::light::off" = "Kikapcsolva";
+"ui::panel::lovelace::strategy::light::on" = "Bekapcsolva";
+"ui::panel::lovelace::strategy::light::other_lights" = "Egyéb lámpák";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "Be, az összes lámpa kikapcsolása itt: {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Ki, az összes lámpa bekapcsolása itt: {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Aktív riasztások";
+"ui::panel::lovelace::strategy::security::activity" = "Aktivitás";

@@ -35,6 +35,7 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
             Group {
                 if let view = viewModel.rootView {
                     DashboardViewScreen(view: view)
+                        .environment(\.dashboardEditEntry, viewModel.editEntry(forViewPath: NativeHomePath.overview))
                         .refreshable {
                             await viewModel.reload()
                         }
@@ -59,7 +60,7 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                         .ignoresSafeArea()
                 }
             }
-            .navigationTitle(L10n.NativeHome.title)
+            .navigationTitle(FrontendStrings.panelHome)
             .dashboardBarStyle()
             .toolbar {
                 // The tab's buttons, then the menu in a container of its own.

@@ -70,6 +70,7 @@ enum WatchRequestRelay {
     ///
     /// - Parameters:
     ///   - priority: where the send queues behind the watch's other traffic to the phone.
+    ///   - requiresPhoneAddress: see `WatchHTTPRequestPayload.requiresPhoneAddress`.
     ///   - isAvailable: whether to relay at all; the live answer unless a test pins it.
     ///   - deliver: the link to the phone, injected the same way `WatchRelayRequestHandler` injects
     ///     the network on the far side, so everything but the WatchConnectivity call itself can be
@@ -79,6 +80,7 @@ enum WatchRequestRelay {
         server: Server,
         budget: TimeInterval,
         priority: HAWatchConnectivity.SendPriority = .normal,
+        requiresPhoneAddress: Bool = false,
         onStep: ((String) -> Void)? = nil,
         isAvailable: Bool = WatchRequestRelay.isAvailable,
         deliver: Deliver = { await WatchRequestRelay.deliver($0, budget: $1, priority: $2) }
@@ -91,7 +93,8 @@ enum WatchRequestRelay {
             method: request.httpMethod ?? "GET",
             headers: request.allHTTPHeaderFields ?? [:],
             body: request.httpBody,
-            timeout: requestTimeout(forBudget: budget)
+            timeout: requestTimeout(forBudget: budget),
+            requiresPhoneAddress: requiresPhoneAddress
         )
 
         onStep?("Relaying through iPhone…")

@@ -1,0 +1,115 @@
+"panel::apps" = "Appar";
+"panel::calendar" = "Kalender";
+"panel::climate" = "Klimat";
+"panel::config" = "Inställningar";
+"panel::demo" = "Demo";
+"panel::developer_tools" = "Utvecklarverktyg";
+"panel::energy" = "Energi";
+"panel::history" = "Historik";
+"panel::home" = "Översikt";
+"panel::light" = "Lampor";
+"panel::logbook" = "Aktivitet";
+"panel::mailbox" = "Brevlåda";
+"panel::maintenance" = "Underhåll";
+"panel::map" = "Karta";
+"panel::media_browser" = "Media";
+"panel::notfound" = "Sidan hittades inte";
+"panel::profile" = "Profil";
+"panel::security" = "Säkerhet";
+"panel::shopping_list" = "Inköpslista";
+"panel::states" = "Översikt";
+"panel::todo" = "Att-göra-listor";
+"state::default::unavailable" = "Otillgänglig";
+"state::default::unknown" = "Okänd";
+"ui::card::common::entity_not_found" = "Entitet hittades inte";
+"ui::card::home-summary::all_lights_off" = "Allt avstängt";
+"ui::card::home-summary::all_maintenance_good" = "Allt bra";
+"ui::card::home-summary::all_secure" = "Allt säkert";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {aktiv varning}\
+ other {aktiva varningar}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {avlarmad}\
+ other {avlarmade}\
+}";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {på}\
+ other {på}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {olåst}\
+ other {olåsta}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {otillgänglig enhet}\
+ other {otillgängliga enheter}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {låg batterinivå}\
+ other {låga batterinivåer}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {problem}\
+ other {problem}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {spelar}\
+ other {spelar}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {person}\
+ other {personer}\
+} hemma";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {varning}\
+ other {varningar}\
+}";
+"ui::card::home-summary::no_media_playing" = "Ingen media spelas upp";
+"ui::card::home-summary::nobody_home" = "Ingen hemma";
+"ui::card::service::run" = "Kör";
+"ui::card::weather::attributes::humidity" = "Luftfuktighet";
+"ui::card::weather::attributes::temperature" = "Temperatur";
+"ui::components::device-picker::unnamed_device" = "Namnlös enhet";
+"ui::components::target-picker::area_not_found" = "Område hittades inte";
+"ui::panel::config::areas::picker::other_areas" = "Andra områden";
+"ui::panel::home::editor::summaries" = "Sammanfattningar";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Är du säker på att du vill köra åtgärden ”{action}”?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant stötte på problem när din konfiguration lästes in och körs nu i återställningsläge. Titta i felloggen för att se vad som gick fel.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Återställningsläge aktiverat";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant startar. Vänta…";
+"ui::panel::lovelace::strategy::areas::areas" = "Områden";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Andra enheter";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Den här platsen kommer snart att fyllas med de entiteter du använder oftast, baserat på din aktivitet.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Integrationen Usage Prediction är inte inläst.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Lägg till ny enhet";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Tilldela befintlig enhet";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Lägg till dina smarta lampor, strömbrytare eller sensorer i det här området för att komma igång.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Det här är en tom yta";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Det finns inga otilldelade enheter kvar. Alla enheter är organiserade i områden.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Alla enheter är organiserade";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Tilldela område";
+"ui::panel::lovelace::strategy::home::automations" = "Automatiseringar";
+"ui::panel::lovelace::strategy::home::devices" = "Enheter";
+"ui::panel::lovelace::strategy::home::favorites" = "Favoriter";
+"ui::panel::lovelace::strategy::home::others" = "Andra";
+"ui::panel::lovelace::strategy::home::scenes" = "Scener";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Varningar";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Dagens energi";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Mediaspelare";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Närvaro";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Väder";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Lägg till ny enhet";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Lägg till lampor, strömbrytare, sensorer eller andra smarta hemenheter för att komma igång.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Redigera områden";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Inga enheter här ännu";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Välkommen {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Andra mediaspelare";
+"ui::panel::lovelace::strategy::light::lights" = "Lampor";
+"ui::panel::lovelace::strategy::light::off" = "Av";
+"ui::panel::lovelace::strategy::light::on" = "På";
+"ui::panel::lovelace::strategy::light::other_lights" = "Andra lampor";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "På, släck alla lampor i {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Av, tänd alla lampor i {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Aktiva varningar";
+"ui::panel::lovelace::strategy::security::activity" = "Aktivitet";

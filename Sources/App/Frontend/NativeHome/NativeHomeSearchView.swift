@@ -78,7 +78,7 @@ struct NativeHomeSearchView: View {
                     Text(scope.title).tag(scope)
                 }
             }
-            .navigationTitle(L10n.NativeHome.Search.title)
+            .navigationTitle(FrontendStrings.uiComponentsDataTableSearch)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if leaveTab == nil {

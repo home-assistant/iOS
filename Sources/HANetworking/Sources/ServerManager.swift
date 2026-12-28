@@ -22,7 +22,9 @@ public protocol ServerManager {
     func add(observer: ServerObserver)
     func remove(observer: ServerObserver)
 
+    /// The servers for a paired watch. Empty data, which restores nothing, while they cannot be read.
     func restorableState() -> Data
+    /// Takes over the servers of the paired iPhone, but not its session: see `ServerInfo.restored(over:)`.
     func restoreState(_ state: Data)
 }
 
@@ -648,10 +650,20 @@ public final class ServerManagerImpl: ServerManager {
     // MARK: State Restoration
 
     public func restorableState() -> Data {
+        let deletedServers = deletedServers
         var state = [String: ServerInfo]()
 
         for (id, info) in mergedServerInfo(deletedServers: deletedServers) {
             state[id] = info
+        }
+
+        // Servers nobody deleted that are missing cannot be read yet, or were lost. Sent as deleted, they
+        // would take the sessions the watch has of its own with them.
+        let known = Set(keychain.allKeys()).union(restorableMirroredServers().map(\.0))
+            .filter { !deletedServers.contains(.init(keychainKey: $0)) }
+        guard known.isSubset(of: state.keys) else {
+            HANetworkingEnvironment.current.log.error("not sending servers to the watch: some cannot be read")
+            return Data()
         }
 
         do {
@@ -663,6 +675,10 @@ public final class ServerManagerImpl: ServerManager {
     }
 
     public func restoreState(_ state: Data) {
+        guard !state.isEmpty else {
+            return
+        }
+
         suppressNotify = true
 
         do {
@@ -676,18 +692,11 @@ public final class ServerManagerImpl: ServerManager {
             // set the values for the still-existing or new servers
             for (key, serverInfo) in state {
                 let identifier = Identifier<Server>(rawValue: key)
-                if let existing = cache.read({ $0.server[identifier] }) {
-                    var incoming = serverInfo
-                    // Don't let a restored snapshot downgrade a token this instance already refreshed to a
-                    // later expiry — e.g. the watch refreshing independently of the phone that produced this
-                    // snapshot. Keeping the fresher token avoids sending a stale one the server rejects.
-                    let current = existing.info.token
-                    if current.expiration > incoming.token.expiration {
-                        incoming.token = current
-                    }
-                    existing.info = incoming
+                if let existing = server(for: identifier) {
+                    // In one step, so a token refreshed or signed in with meanwhile is not lost.
+                    existing.update { $0 = serverInfo.restored(over: $0) }
                 } else {
-                    add(identifier: identifier, serverInfo: serverInfo)
+                    add(identifier: identifier, serverInfo: serverInfo.withoutSession)
                 }
             }
         } catch {

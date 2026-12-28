@@ -34,7 +34,7 @@ public class LocalizedManager {
     }
 
     /// A string of the frontend for its generated accessor, which reads what it gets as a format: the
-    /// frontend writes a percent sign as it is.
+    /// frontend writes a percent sign as it is, and an apostrophe as two.
     ///
     /// The app can't correct the frontend's translations, and a few have an argument the English
     /// doesn't, which nothing would fill in. The English is used instead of those.
@@ -45,7 +45,20 @@ public class LocalizedManager {
            .isSubset(of: FrontendMessageFormatter.arguments(in: english)) {
             text = english
         }
-        return text.replacingOccurrences(of: "%", with: "%%")
+        return text
+            .replacingOccurrences(of: "''", with: "'")
+            .replacingOccurrences(of: "%", with: "%%")
+    }
+
+    /// The frontend's English messages with plurals, as their accessors return them.
+    static func englishFrontendPlurals() -> Set<String> {
+        let messages = bundle(forTable: "Frontend")
+            .url(forResource: "Frontend", withExtension: "strings", subdirectory: nil, localization: "en")
+            .flatMap { NSDictionary(contentsOf: $0) as? [String: String] } ?? [:]
+        return Set(
+            messages.values.filter { $0.contains("plural,") }
+                .map { $0.replacingOccurrences(of: "''", with: "'") }
+        )
     }
 
     public func core(_ key: String) -> String? {
@@ -75,9 +88,9 @@ public class LocalizedManager {
             .localizedString(forKey: key, value: nil, table: table)
     }
 
-    /// The watch app has `Localizable.strings` in its own bundle, the only place its App Intents look for it.
-    /// `Shared` doesn't carry a second copy there: in every language, it is large enough to take the watch
-    /// app over the App Store's 75 MB limit.
+    /// The watch app has its own, much smaller `Localizable.strings`: in every language, the app's one is
+    /// large enough to take it over the App Store's 75 MB limit. It is in the watch app's bundle, the only
+    /// place its App Intents look for it. `Tools/watch_strings.py` cuts it out of the app's.
     private static func bundle(forTable table: String) -> Bundle {
         #if os(watchOS)
         if table == "Localizable" {

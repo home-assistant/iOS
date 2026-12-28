@@ -56,8 +56,8 @@ struct NativeHomeViewModelConnectionTests {
             let started = Task { await viewModel.start() }
             let connecting = await waitUntil { viewModel.connectionStatus == .connecting }
             #expect(connecting)
-            #expect(viewModel.connectingMessage == L10n.NativeHome.Connection.connecting)
-            #expect(viewModel.statusMessage == L10n.NativeHome.Connection.connecting)
+            #expect(viewModel.connectingMessage == FrontendStrings.uiPanelConfigCloudAccountConnecting)
+            #expect(viewModel.statusMessage == FrontendStrings.uiPanelConfigCloudAccountConnecting)
             // Nothing to put on screen yet: the launch screen stays up.
             #expect(!viewModel.hasSomethingToShow)
 
@@ -151,6 +151,74 @@ struct NativeHomeViewModelConnectionTests {
             let readAgain = await waitUntil { registryReads(stub) > reads }
             #expect(readAgain)
             #expect(viewModel.connectionStatus == .connected)
+        }
+    }
+
+    @Test func aDashboardChangedWhileTheConnectionWasAwayIsReadAgain() async throws {
+        try await withViewModel { stub, viewModel in
+            await viewModel.start()
+            await viewModel.loadDashboard(urlPath: "rooms")
+            let drawn = try #require(viewModel.userDashboards["rooms"])
+
+            // Without a connection there is no answer, which leaves what is drawn.
+            stub.connection.state = .disconnected(reason: .disconnected)
+            stub.dashboards["rooms"] = nil
+            await viewModel.loadDashboard(urlPath: "rooms")
+            #expect(viewModel.userDashboards["rooms"] == drawn)
+
+            stub.dashboards["rooms"] = HAData(value: [
+                "title": "Rooms",
+                "views": [["title": "Only", "path": "only", "cards": [[String: Any]]()]],
+            ])
+            for state in [HAConnectionState.disconnected(reason: .disconnected), .ready(version: "1.0-stub")] {
+                stub.connection.state = state
+                NotificationCenter.default.post(
+                    name: HAConnectionState.didTransitionToStateNotification,
+                    object: stub.connection
+                )
+            }
+            let readAgain = await waitUntil { viewModel.userDashboards["rooms"]?.views.count == 1 }
+            #expect(readAgain)
+        }
+    }
+
+    /// The answer that is under way when the connection comes back is from before the change.
+    @Test func aDashboardBeingReadWhenTheConnectionComesBackIsReadOnceMore() async throws {
+        try await withViewModel { stub, viewModel in
+            await viewModel.start()
+            await viewModel.loadDashboard(urlPath: "rooms")
+            try #require((viewModel.userDashboards["rooms"]?.views.count ?? 0) > 1)
+
+            stub.connection.heldCommands = [DashboardServerCommand.dashboardConfiguration.rawValue]
+            let load = Task { await viewModel.loadDashboard(urlPath: "rooms") }
+            // Nothing throws from here to the end of the read, so that it never outlives the test.
+            let isUnderWay = await waitUntil { stub.connection.heldAnswers.count == 1 }
+            #expect(isUnderWay)
+            stub.dashboards["rooms"] = HAData(value: [
+                "title": "Rooms",
+                "views": [["title": "Only", "path": "only", "cards": [[String: Any]]()]],
+            ])
+
+            // The issues are asked for right after the dashboards.
+            let issueReads = { stub.connection.sentCommands.filter { $0 == "repairs/list_issues" }.count }
+            let before = issueReads()
+            for state in [HAConnectionState.disconnected(reason: .disconnected), .ready(version: "1.0-stub")] {
+                stub.connection.state = state
+                NotificationCenter.default.post(
+                    name: HAConnectionState.didTransitionToStateNotification,
+                    object: stub.connection
+                )
+            }
+            let isBack = await waitUntil { issueReads() > before }
+            #expect(isBack)
+            // The main actor runs its tasks in order: once this one has run, the dashboard's, which was
+            // queued before the issues were asked for, waits for the read under way.
+            await Task { @MainActor in }.value
+            stub.connection.releaseAnswers()
+            await load.value
+
+            let readAgain = await waitUntil { viewModel.userDashboards["rooms"]?.views.count == 1 }
+            #expect(readAgain)
         }
     }
 

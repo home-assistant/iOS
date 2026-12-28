@@ -7,146 +7,208 @@ extension SystemPagesToolsStrings {
     /// The developer tools' and the discovery browsers' words in the user's language, from the app's translations.
     static var app: SystemPagesToolsStrings {
         var strings = SystemPagesToolsStrings()
-        strings.refresh = Words.refresh
-        strings.leave = Words.leave
-        strings.stay = Words.stay
-        strings.copiedClipboard = Words.copiedClipboard
-        strings.menu = Words.menu
-        strings.search = Words.search
-        strings.statesTitle = Words.statesTitle
-        strings.statesDescription1 = Words.statesDescription1
-        strings.statesDescription2 = Words.statesDescription2
-        strings.statesEntity = Words.statesEntity
-        strings.statesState = Words.statesState
-        strings.statesCurrentState = Words.statesCurrentState
-        strings.statesStateAttributes = Words.statesStateAttributes
-        strings.statesSetState = Words.statesSetState
-        strings.statesSetFailed = Words.statesSetFailed
-        strings.statesDiscardTitle = Words.statesDiscardTitle
-        strings.statesDiscardText = Words.statesDiscardText
-        strings.statesSearch = Words.statesSearch
-        strings.statesNoMatches = Words.statesNoMatches
-        strings.statesAttribute = Words.statesAttribute
-        strings.statesAttributeFilterHint = Words.statesAttributeFilterHint
-        strings.statesCopyEntityId = Words.statesCopyEntityId
-        strings.statesVisual = Words.statesVisual
-        strings.statesYAML = Words.statesYaml
-        strings.statesHistory = Words.statesHistory
-        strings.statesMoreInfo = Words.statesMoreInfo
-        strings.statesLastUpdated = Words.statesLastUpdated
-        strings.statesLastChanged = Words.statesLastChanged
-        strings.statesAttributes = Words.statesAttributes
-        strings.statesNotFoundTitle = Words.statesNotFoundTitle
-        strings.statesNotFound = Words.statesNotFound
-        strings.dhcpTitle = Words.dhcpTitle
-        strings.dhcpMacAddress = Words.dhcpMacAddress
-        strings.dhcpHostname = Words.dhcpHostname
-        strings.dhcpIPAddress = Words.dhcpIpAddress
-        strings.dhcpNoDevices = Words.dhcpNoDevices
-        strings.ssdpTitle = Words.ssdpTitle
-        strings.ssdpName = Words.ssdpName
-        strings.ssdpSearchTarget = Words.ssdpSearchTarget
-        strings.ssdpLocation = Words.ssdpLocation
-        strings.ssdpHeaders = Words.ssdpHeaders
-        strings.ssdpUPnP = Words.ssdpUPnP
-        strings.ssdpDiscoveryInformation = Words.ssdpDiscoveryInformation
-        strings.ssdpCopyToClipboard = Words.ssdpCopyToClipboard
-        strings.ssdpNoDevices = Words.ssdpNoDevices
-        strings.ssdpShowRawData = Words.ssdpShowRawData
+        strings.refresh = FrontendStrings.uiCommonRefresh
+        strings.leave = FrontendStrings.uiCommonLeave
+        strings.stay = FrontendStrings.uiCommonStay
+        strings.copiedClipboard = FrontendStrings.uiCommonCopiedClipboard
+        strings.menu = FrontendStrings.uiCommonMenu
+        strings.search = FrontendStrings.uiComponentsDataTableSearch
+        strings.statesTitle = FrontendStrings.uiPanelConfigToolsTabsStatesTitle
+        strings.statesDescription1 = FrontendStrings.uiPanelConfigToolsTabsStatesDescription1
+        strings.statesDescription2 = FrontendStrings.uiPanelConfigToolsTabsStatesDescription2
+        strings.statesEntity = FrontendStrings.uiPanelConfigToolsTabsStatesEntity
+        strings.statesState = FrontendStrings.uiPanelConfigToolsTabsStatesState
+        strings.statesCurrentState = FrontendStrings.uiPanelConfigToolsTabsStatesCurrentState
+        strings.statesStateAttributes = FrontendStrings.uiPanelConfigToolsTabsStatesStateAttributes
+        strings.statesSetState = FrontendStrings.uiPanelConfigToolsTabsStatesSetState
+        strings.statesSetFailed = FrontendStrings.uiPanelConfigToolsTabsStatesSetFailed
+        strings.statesDiscardTitle = FrontendStrings.uiPanelConfigToolsTabsStatesDiscardTitle
+        strings.statesDiscardText = FrontendStrings.uiPanelConfigToolsTabsStatesDiscardText
+        strings.statesSearch = FrontendStrings.uiPanelConfigToolsTabsStatesSearch
+        strings.statesNoMatches = FrontendStrings.uiPanelConfigToolsTabsStatesNoMatches
+        strings.statesAttribute = FrontendStrings.uiPanelConfigToolsTabsStatesAttribute
+        strings.statesAttributeFilterHint = FrontendStrings.uiPanelConfigToolsTabsStatesAttributeFilterHint
+        strings.statesCopyEntityId = FrontendStrings.uiPanelConfigToolsTabsStatesCopyEntityId
+        strings.statesVisual = FrontendStrings.uiPanelConfigToolsTabsStatesVisual
+        strings.statesYAML = FrontendStrings.uiPanelConfigToolsTabsStatesYaml
+        strings.statesHistory = FrontendStrings.uiPanelConfigToolsTabsStatesHistory
+        strings.statesMoreInfo = FrontendStrings.uiCommonMoreInfo
+        strings.statesLastUpdated = FrontendStrings.uiDialogsMoreInfoControlLastUpdated
+        strings.statesLastChanged = FrontendStrings.uiDialogsMoreInfoControlLastChanged
+        strings.statesAttributes = FrontendStrings.uiPanelConfigToolsTabsStatesAttributes
+        strings.statesNotFoundTitle = FrontendStrings.uiDialogsMoreInfoControlUnavailableNotFoundTitle
+        strings.statesNotFound = FrontendStrings.uiDialogsMoreInfoControlUnavailableNotFound
+        strings.dhcpTitle = FrontendStrings.uiPanelConfigNetworkDiscoveryDhcp
+        strings.dhcpMacAddress = FrontendStrings.uiPanelConfigDhcpMacAddress
+        strings.dhcpHostname = FrontendStrings.uiPanelConfigDhcpHostname
+        strings.dhcpIPAddress = FrontendStrings.uiPanelConfigDhcpIpAddress
+        strings.dhcpNoDevices = FrontendStrings.uiPanelConfigDhcpNoDevicesFound
+        strings.ssdpTitle = FrontendStrings.uiPanelConfigNetworkDiscoverySsdp
+        strings.ssdpName = FrontendStrings.uiPanelConfigSsdpName
+        strings.ssdpSearchTarget = FrontendStrings.uiPanelConfigSsdpSsdpSt
+        strings.ssdpLocation = FrontendStrings.uiPanelConfigSsdpSsdpLocation
+        strings.ssdpHeaders = FrontendStrings.uiPanelConfigSsdpSsdpHeaders
+        strings.ssdpUPnP = FrontendStrings.uiPanelConfigSsdpUpnp
+        strings.ssdpDiscoveryInformation = FrontendStrings.uiPanelConfigSsdpDiscoveryInformation
+        strings.ssdpCopyToClipboard = FrontendStrings.uiPanelConfigSsdpCopyToClipboard
+        strings.ssdpNoDevices = FrontendStrings.uiPanelConfigSsdpNoDevicesFound
+        strings.ssdpShowRawData = FrontendStrings.uiPanelConfigSsdpShowRawData
         strings.ssdpRawDataTitle = { Words.ssdpRawDataTitle($0) }
-        strings.zeroconfTitle = Words.zeroconfTitle
-        strings.zeroconfName = Words.zeroconfName
-        strings.zeroconfType = Words.zeroconfType
-        strings.zeroconfPort = Words.zeroconfPort
-        strings.zeroconfIPAddresses = Words.zeroconfIpAddresses
-        strings.zeroconfProperties = Words.zeroconfProperties
-        strings.zeroconfDiscoveryInformation = Words.zeroconfDiscoveryInformation
-        strings.zeroconfCopyToClipboard = Words.zeroconfCopyToClipboard
-        strings.zeroconfNoDevices = Words.zeroconfNoDevices
-        strings.delete = Words.delete
-        strings.back = Words.back
-        strings.statisticsTitle = Words.statisticsTitle
-        strings.statisticsNoIssue = Words.statisticsNoIssue
-        strings.statisticsNone = Words.statisticsNone
-        strings.statisticsStatisticId = Words.statisticsStatisticId
-        strings.statisticsUnit = Words.statisticsUnit
-        strings.statisticsSource = Words.statisticsSource
-        strings.statisticsIssue = Words.statisticsIssue
-        strings.statisticsSelectAllIssues = Words.statisticsSelectAllIssues
-        strings.statisticsEnterSelection = Words.statisticsEnterSelection
-        strings.statisticsExitSelection = Words.statisticsExitSelection
-        strings.statisticsSelectAll = Words.statisticsSelectAll
-        strings.statisticsSelectNone = Words.statisticsSelectNone
-        strings.statisticsIssueUnitsChanged = { Words.statisticsIssueUnitsChanged($0, $1) }
-        strings.statisticsIssueMeanTypeChanged = { Words.statisticsIssueMeanTypeChanged($0, $1) }
-        strings.statisticsIssueStateClassRemoved = Words.statisticsIssueStateClassRemoved
-        strings.statisticsIssueEntityNotRecorded = Words.statisticsIssueEntityNotRecorded
-        strings.statisticsIssueEntityNoLongerRecorded = Words.statisticsIssueEntityNoLongerRecorded
-        strings.statisticsIssueNoState = Words.statisticsIssueNoState
+        strings.zeroconfTitle = FrontendStrings.uiPanelConfigNetworkDiscoveryZeroconf
+        strings.zeroconfName = FrontendStrings.uiPanelConfigZeroconfName
+        strings.zeroconfType = FrontendStrings.uiPanelConfigZeroconfType
+        strings.zeroconfPort = FrontendStrings.uiPanelConfigZeroconfPort
+        strings.zeroconfIPAddresses = FrontendStrings.uiPanelConfigZeroconfIpAddresses
+        strings.zeroconfProperties = FrontendStrings.uiPanelConfigZeroconfProperties
+        strings.zeroconfDiscoveryInformation = FrontendStrings.uiPanelConfigZeroconfDiscoveryInformation
+        strings.zeroconfCopyToClipboard = FrontendStrings.uiPanelConfigZeroconfCopyToClipboard
+        strings.zeroconfNoDevices = FrontendStrings.uiPanelConfigZeroconfNoDevicesFound
+        strings.delete = FrontendStrings.uiCommonDelete
+        strings.back = FrontendStrings.uiCommonBack
+        strings.statisticsTitle = FrontendStrings.uiPanelConfigToolsTabsStatisticsTitle
+        strings.statisticsNoIssue = FrontendStrings.uiPanelConfigToolsTabsStatisticsNoIssue
+        strings.statisticsNone = FrontendStrings.uiComponentsStatisticsChartsNoStatisticsFound
+        strings.statisticsStatisticId = FrontendStrings.uiPanelConfigToolsTabsStatisticsDataTableStatisticId
+        strings.statisticsUnit = FrontendStrings.uiPanelConfigToolsTabsStatisticsDataTableStatisticsUnit
+        strings.statisticsSource = FrontendStrings.uiPanelConfigToolsTabsStatisticsDataTableSource
+        strings.statisticsIssue = FrontendStrings.uiPanelConfigToolsTabsStatisticsDataTableIssue
+        strings.statisticsSelectAllIssues = FrontendStrings.uiPanelConfigToolsTabsStatisticsDataTableSelectAllIssues
+        strings.statisticsEnterSelection = FrontendStrings.uiComponentsSubpageDataTableEnterSelectionMode
+        strings.statisticsExitSelection = FrontendStrings.uiComponentsSubpageDataTableExitSelectionMode
+        strings.statisticsSelectAll = FrontendStrings.uiComponentsSubpageDataTableSelectAll
+        strings.statisticsSelectNone = FrontendStrings.uiComponentsSubpageDataTableSelectNone
+        strings.statisticsIssueUnitsChanged = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsIssuesUnitsChanged,
+            ["metadata_unit": $0, "state_unit": $1]
+        ) }
+        strings.statisticsIssueMeanTypeChanged = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsIssuesMeanTypeChanged,
+            ["metadata_mean_type": $0, "state_mean_type": $1]
+        ) }
+        strings.statisticsIssueStateClassRemoved = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsIssuesStateClassRemoved
+        strings.statisticsIssueEntityNotRecorded = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsIssuesEntityNotRecorded
+        strings.statisticsIssueEntityNoLongerRecorded = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsIssuesEntityNoLongerRecorded
+        strings.statisticsIssueNoState = FrontendStrings.uiPanelConfigToolsTabsStatisticsIssuesNoState
         strings.statisticsMeanTypeNone = Words.statisticsMeanTypeNone
         strings.statisticsMeanTypeArithmetic = Words.statisticsMeanTypeArithmetic
         strings.statisticsMeanTypeCircular = Words.statisticsMeanTypeCircular
-        strings.statisticsDeleteSelected = Words.statisticsDeleteSelected
-        strings.statisticsMultiDeleteTitle = Words.statisticsMultiDeleteTitle
+        strings.statisticsDeleteSelected = FrontendStrings.uiPanelConfigToolsTabsStatisticsDeleteSelected
+        strings.statisticsMultiDeleteTitle = FrontendStrings.uiPanelConfigToolsTabsStatisticsMultiDeleteTitle
         strings.statisticsMultiDeleteText = {
-            $0 == 1 ? Words.StatisticsMultiDeleteText.one : Words.StatisticsMultiDeleteText.other($0)
+            FrontendStrings.format(
+                FrontendStrings.uiPanelConfigToolsTabsStatisticsMultiDeleteInfoText,
+                ["statistic_count": $0]
+            )
         }
-        strings.statisticsAdjustSum = Words.statisticsAdjustSum
-        strings.statisticsFix = Words.statisticsFix
-        strings.statisticsInfo = Words.statisticsInfo
-        strings.statisticsClearingFailed = Words.statisticsClearingFailed
-        strings.statisticsClearingTimeoutTitle = Words.statisticsClearingTimeoutTitle
-        strings.statisticsClearingTimeoutText = Words.statisticsClearingTimeoutText
-        strings.statisticsFixNoSupportTitle = Words.statisticsFixNoSupportTitle
-        strings.statisticsFixNoSupportText = Words.statisticsFixNoSupportText
-        strings.statisticsFixNoStateTitle = Words.statisticsFixNoStateTitle
-        strings.statisticsFixNoStateText1 = { Words.statisticsFixNoStateText1($0, $1) }
-        strings.statisticsFixDeleteQuestion = { Words.statisticsFixDeleteQuestion($0) }
-        strings.statisticsFixNotRecordedTitle = Words.statisticsFixNotRecordedTitle
-        strings.statisticsFixNotRecordedText1 = { Words.statisticsFixNotRecordedText1($0, $1) }
-        strings.statisticsFixExcludedText = Words.statisticsFixExcludedText
-        strings.statisticsFixRecorderLink = Words.statisticsFixRecorderLink
-        strings.statisticsFixNoLongerRecordedTitle = Words.statisticsFixNoLongerRecordedTitle
-        strings.statisticsFixNoLongerRecordedText1 = { Words.statisticsFixNoLongerRecordedText1($0, $1) }
-        strings.statisticsFixNoLongerRecordedText4 = Words.statisticsFixNoLongerRecordedText4
-        strings.statisticsFixStateClassTitle = Words.statisticsFixStateClassTitle
-        strings.statisticsFixStateClassText1 = { Words.statisticsFixStateClassText1($0, $1) }
-        strings.statisticsFixStateClassText2 = Words.statisticsFixStateClassText2
-        strings.statisticsFixStateClassText3 = Words.statisticsFixStateClassText3
-        strings.statisticsFixStateClassText4 = Words.statisticsFixStateClassText4
-        strings.statisticsFixStateClassLink = Words.statisticsFixStateClassLink
-        strings.statisticsFixStateClassText5 = Words.statisticsFixStateClassText5
-        strings.statisticsFixUnitsTitle = Words.statisticsFixUnitsTitle
-        strings.statisticsFixUnitsUpdate = { Words.statisticsFixUnitsUpdate($0, $1) }
-        strings.statisticsFixUnitsClear = Words.statisticsFixUnitsClear
-        strings.statisticsFixUnitsHowTo = Words.statisticsFixUnitsHowTo
-        strings.statisticsFixUnitsText1 = { Words.statisticsFixUnitsText1($0, $1, $2, $3) }
-        strings.statisticsFixUnitsText2 = Words.statisticsFixUnitsText2
-        strings.statisticsFixUnitsText3 = Words.statisticsFixUnitsText3
-        strings.statisticsFixMeanTypeTitle = Words.statisticsFixMeanTypeTitle
-        strings.statisticsFixMeanTypeText1 = { Words.statisticsFixMeanTypeText1($0, $1, $2, $3) }
-        strings.statisticsFixMeanTypeText2 = Words.statisticsFixMeanTypeText2
-        strings.statisticsAdjustTitle = Words.statisticsAdjustTitle
-        strings.statisticsAdjustNone = Words.statisticsAdjustNone
-        strings.statisticsAdjustInfo = Words.statisticsAdjustInfo
-        strings.statisticsAdjustPickATime = Words.statisticsAdjustPickATime
-        strings.statisticsAdjustValues = Words.statisticsAdjustValues
-        strings.statisticsAdjustStatistic = Words.statisticsAdjustStatistic
-        strings.statisticsAdjustStart = Words.statisticsAdjustStart
-        strings.statisticsAdjustEnd = Words.statisticsAdjustEnd
-        strings.statisticsAdjustNewValue = Words.statisticsAdjustNewValue
-        strings.statisticsAdjustAdjust = Words.statisticsAdjustAdjust
-        strings.statisticsAdjustOutliers = Words.statisticsAdjustOutliers
-        strings.statisticsAdjustDone = Words.statisticsAdjustDone
-        strings.statisticsAdjustFailed = { Words.statisticsAdjustFailed($0) }
-        strings.statisticsAdjustLoadFailed = { Words.statisticsAdjustLoadFailed($0) }
-        strings.statisticsClearRangeTitle = Words.statisticsClearRangeTitle
-        strings.statisticsClearRangeInfo = { Words.statisticsClearRangeInfo($0) }
-        strings.statisticsClearRangeInvalid = Words.statisticsClearRangeInvalid
-        strings.statisticsClearRangeNone = Words.statisticsClearRangeNone
-        strings.statisticsClearRangeDeleted = Words.statisticsClearRangeDeleted
-        strings.statisticsRangeStart = Words.statisticsRangeStart
-        strings.statisticsRangeEnd = Words.statisticsRangeEnd
+        strings.statisticsAdjustSum = FrontendStrings.uiPanelConfigToolsTabsStatisticsAdjustSum
+        strings.statisticsFix = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueFix
+        strings.statisticsInfo = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueInfo
+        strings.statisticsClearingFailed = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueClearingFailed
+        strings.statisticsClearingTimeoutTitle = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueClearingTimeoutTitle
+        strings.statisticsClearingTimeoutText = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueClearingTimeoutText
+        strings.statisticsFixNoSupportTitle = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueNoSupportTitle
+        strings.statisticsFixNoSupportText = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueNoSupportInfoText1
+        strings.statisticsFixNoStateTitle = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueNoStateTitle
+        strings.statisticsFixNoStateText1 = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueNoStateInfoText1,
+            ["name": $0, "statistic_id": $1]
+        ) }
+        strings.statisticsFixDeleteQuestion = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueNoStateInfoText2,
+            ["statistic_id": $0]
+        ) }
+        strings.statisticsFixNotRecordedTitle = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueEntityNotRecordedTitle
+        strings.statisticsFixNotRecordedText1 = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueEntityNotRecordedInfoText1,
+            ["name": $0, "statistic_id": $1]
+        ) }
+        strings.statisticsFixExcludedText = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueEntityNotRecordedInfoText2
+        strings.statisticsFixRecorderLink = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueEntityNotRecordedInfoText3Link
+        strings.statisticsFixNoLongerRecordedTitle = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueEntityNoLongerRecordedTitle
+        strings.statisticsFixNoLongerRecordedText1 = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueEntityNoLongerRecordedInfoText1,
+            ["name": $0, "statistic_id": $1]
+        ) }
+        strings.statisticsFixNoLongerRecordedText4 = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueEntityNoLongerRecordedInfoText4
+        strings.statisticsFixStateClassTitle = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueStateClassRemovedTitle
+        strings.statisticsFixStateClassText1 = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueStateClassRemovedInfoText1,
+            ["name": $0, "statistic_id": $1]
+        ) }
+        strings.statisticsFixStateClassText2 = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueStateClassRemovedInfoText2
+        strings.statisticsFixStateClassText3 = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueStateClassRemovedInfoText3
+        strings.statisticsFixStateClassText4 = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueStateClassRemovedInfoText4
+        strings.statisticsFixStateClassLink = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueStateClassRemovedInfoText4Link
+        strings.statisticsFixStateClassText5 = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueStateClassRemovedInfoText5
+        strings.statisticsFixUnitsTitle = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueUnitsChangedTitle
+        strings.statisticsFixUnitsUpdate = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueUnitsChangedUpdate,
+            ["metadata_unit": $0, "state_unit": $1]
+        ) }
+        strings.statisticsFixUnitsClear = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueUnitsChangedClear
+        strings.statisticsFixUnitsHowTo = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueUnitsChangedHowToFix
+        strings.statisticsFixUnitsText1 = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueUnitsChangedInfoText1,
+            ["name": $0, "statistic_id": $1, "current_unit": $2, "previous_unit": $3]
+        ) }
+        strings.statisticsFixUnitsText2 = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueUnitsChangedInfoText2
+        strings.statisticsFixUnitsText3 = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueUnitsChangedInfoText3
+        strings.statisticsFixMeanTypeTitle = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueMeanTypeChangedTitle
+        strings.statisticsFixMeanTypeText1 = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueMeanTypeChangedInfoText1,
+            ["name": $0, "statistic_id": $1, "metadata_mean_type": $2, "state_mean_type": $3]
+        ) }
+        strings.statisticsFixMeanTypeText2 = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueMeanTypeChangedInfoText2
+        strings.statisticsAdjustTitle = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumTitle
+        strings.statisticsAdjustNone = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumNoStatisticsFound
+        strings.statisticsAdjustInfo = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumInfoText1
+        strings.statisticsAdjustPickATime = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumPickATime
+        strings.statisticsAdjustValues = FrontendStrings
+            .uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumStatisticValues
+        strings.statisticsAdjustStatistic = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumStatistic
+        strings.statisticsAdjustStart = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumStart
+        strings.statisticsAdjustEnd = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumEnd
+        strings.statisticsAdjustNewValue = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumNewValue
+        strings.statisticsAdjustAdjust = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumAdjust
+        strings.statisticsAdjustOutliers = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumOutliers
+        strings.statisticsAdjustDone = FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumSumAdjusted
+        strings.statisticsAdjustFailed = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumErrorSumAdjusted,
+            ["message": $0]
+        ) }
+        strings.statisticsAdjustLoadFailed = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsFixIssueAdjustSumErrorLoadingStatistics,
+            ["message": $0]
+        ) }
+        strings.statisticsClearRangeTitle = FrontendStrings.uiPanelConfigToolsTabsStatisticsClearRangeTitle
+        strings.statisticsClearRangeInfo = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigToolsTabsStatisticsClearRangeInfoText,
+            ["name": $0]
+        ) }
+        strings.statisticsClearRangeInvalid = FrontendStrings.uiPanelConfigToolsTabsStatisticsClearRangeInvalidRange
+        strings.statisticsClearRangeNone = FrontendStrings.uiPanelConfigToolsTabsStatisticsClearRangeNoStatisticsFound
+        strings.statisticsClearRangeDeleted = FrontendStrings.uiPanelConfigToolsTabsStatisticsClearRangeDeleted
+        strings.statisticsRangeStart = FrontendStrings.uiComponentsDateRangePickerStartDate
+        strings.statisticsRangeEnd = FrontendStrings.uiComponentsDateRangePickerEndDate
         return strings
     }
 }

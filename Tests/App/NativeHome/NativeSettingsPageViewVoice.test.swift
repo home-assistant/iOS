@@ -116,7 +116,7 @@ struct NativeSettingsPageViewVoiceTests {
         defer { driver.close() }
         _ = await driver.waitUntil { title != nil }
 
-        #expect(title == L10n.NativeHome.Voice.title)
+        #expect(title == FrontendStrings.uiPanelConfigDashboardVoiceAssistantsMain)
     }
 
     private static let probedPaths = [

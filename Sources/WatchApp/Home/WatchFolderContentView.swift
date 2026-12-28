@@ -193,10 +193,10 @@ struct WatchFolderContentView: View {
             activeSheet = .add
         } label: {
             Label(L10n.Watch.Config.Add.title, systemSymbol: .plus)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, minHeight: 52)
                 .contentShape(Rectangle())
         }
-        .watchItemRowStyle()
+        .watchHomeItemRowStyle(tint: nil)
     }
 
     private var doneFooterRow: some View {

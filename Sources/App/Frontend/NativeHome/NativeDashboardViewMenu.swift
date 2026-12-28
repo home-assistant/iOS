@@ -15,7 +15,7 @@ struct NativeDashboardViewMenu: View {
     var body: some View {
         Menu {
             // A picker, for the checkmark the system puts beside the view on screen.
-            Picker(L10n.NativeHome.views, selection: Binding(
+            Picker(FrontendStrings.uiComponentsNavigationPickerViews, selection: Binding(
                 get: { selection },
                 set: { viewId in
                     if viewId != selection {
@@ -47,7 +47,7 @@ struct NativeDashboardViewMenu: View {
         }
         .tint(.primary)
         .accessibilityLabel(title)
-        .accessibilityHint(L10n.NativeHome.views)
+        .accessibilityHint(FrontendStrings.uiComponentsNavigationPickerViews)
     }
 }
 

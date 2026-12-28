@@ -21,12 +21,12 @@ struct WatchHomeDashboardRow: View {
                 icon: {
                     VStack {
                         Image(uiImage: MaterialDesignIcons.homeIcon.image(
-                            ofSize: .init(width: 24, height: 24),
+                            ofSize: .init(width: 22, height: 22),
                             color: .haPrimary
                         ))
                         .padding()
                     }
-                    .watchRowIconContainer(color: .haPrimary)
+                    .watchRowIconContainer(color: .haPrimary, showsCircle: false)
                 },
                 accessory: {
                     Image(systemSymbol: .chevronRight)

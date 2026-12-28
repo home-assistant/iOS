@@ -145,15 +145,13 @@ struct NativeSettingsPageAutomationsTests {
         return condition()
     }
 
-    @Test func aTapPushesAnEditorWithItsIdAndItsQuery() {
+    @Test func aTapPushesAPageWithItsIdAndItsQuery() {
         let (router, dataSource) = router()
 
-        router.openPage("/config/automation/edit/1700000000001")
         router.openPage("/config/script/trace/good_night?run_id=r2")
         router.openPage("/config/blueprint/edit/homeassistant/motion_light.yaml")
 
         #expect(router.path == [
-            "automations:/config/automation/edit/1700000000001",
             "automations:/config/script/trace/good_night?run_id=r2",
             "automations:/config/blueprint/edit/homeassistant/motion_light.yaml",
         ])
@@ -173,9 +171,10 @@ struct NativeSettingsPageAutomationsTests {
         }
 
         #expect(router.unsupportedAction == nil)
-        #expect(router.path.count == 1 + added.count)
-        #expect(router.path.first == "automations:/config/scene/edit/1700000000002")
-        for route in router.path.dropFirst() {
+        #expect(router.path.isEmpty)
+        #expect(router.editor?.route == "automations:/config/scene/edit/1700000000002")
+        #expect(router.editorPath.count == added.count)
+        for route in router.editorPath {
             let page = try #require(NativeSettingsPage(route: route))
             switch page {
             case let .automations(.automationEditor(id, _, add)), let .automations(.scriptEditor(id, _, add)):
@@ -210,6 +209,7 @@ struct NativeSettingsPageAutomationsTests {
 
         router.openPage("/config/automation/edit/1700000000001")
         #expect(router.path.isEmpty)
+        #expect(router.editor == nil)
         #expect(
             router.unsupportedAction?.message
                 == L10n.NativeHome.Unsupported.page("/config/automation/edit/1700000000001")
@@ -230,7 +230,8 @@ struct NativeSettingsPageAutomationsTests {
 
         #expect(router.currentViewPath == NativeHomePath.overview)
         router.dashboardDidChange()
-        #expect(router.path == ["automations:/config/scene/edit/new"])
+        #expect(router.path.isEmpty)
+        #expect(router.editor?.route == "automations:/config/scene/edit/new")
         withExtendedLifetime(dataSource) {}
     }
 
@@ -241,7 +242,7 @@ struct NativeSettingsPageAutomationsTests {
             id: "u",
             isAdmin: true
         )))
-        let blueprints = try #require(admin.first { $0.title == L10n.NativeHome.Automations.Blueprints.title })
+        let blueprints = try #require(admin.first { $0.title == FrontendStrings.uiPanelConfigBlueprintCaption })
         #expect(blueprints.kind == .setting)
         #expect(blueprints.target == .page("/config/blueprint/dashboard"))
         #expect(blueprints.secondary == L10n.Settings.NavigationBar.title)
@@ -253,8 +254,8 @@ struct NativeSettingsPageAutomationsTests {
             id: "u",
             isAdmin: false
         )))
-        #expect(!anyone.contains { $0.title == L10n.NativeHome.Automations.Blueprints.title })
+        #expect(!anyone.contains { $0.title == FrontendStrings.uiPanelConfigBlueprintCaption })
         let nobody = NativeHomeSearchSettings.items(hass: HomeAssistantSnapshot())
-        #expect(!nobody.contains { $0.title == L10n.NativeHome.Automations.Blueprints.title })
+        #expect(!nobody.contains { $0.title == FrontendStrings.uiPanelConfigBlueprintCaption })
     }
 }

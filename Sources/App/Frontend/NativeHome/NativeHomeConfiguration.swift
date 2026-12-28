@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import HADesignSystemKit
 
 /// The choices the Native Home experiment leaves to whoever is trying it: alternatives for parts
 /// of the native dashboards that are still being decided. Kept on this device.
@@ -10,6 +11,7 @@ final class NativeHomeConfiguration: ObservableObject {
         static let viewPickerStyle = "nativeHome.viewPickerStyle"
         static let disconnectedStyle = "nativeHome.disconnectedStyle"
         static let automationEditorStyle = "nativeHome.automationEditorStyle"
+        static let usesPlatformComponents = "nativeHome.usesPlatformComponents"
     }
 
     private let defaults: UserDefaults
@@ -35,6 +37,18 @@ final class NativeHomeConfiguration: ObservableObject {
         }
     }
 
+    /// Whether text fields, menus, sliders and switches are the system's instead of the frontend's.
+    @Published var usesPlatformComponents: Bool {
+        didSet {
+            defaults.set(usesPlatformComponents, forKey: Key.usesPlatformComponents)
+        }
+    }
+
+    /// The look the components of the native pages are drawn in.
+    var componentStyle: HAComponentStyle {
+        usesPlatformComponents ? .platform : .frontend
+    }
+
     /// Whether the configuration is asked for over the dashboard, from the debug menu.
     @Published var isPresented = false
 
@@ -47,5 +61,6 @@ final class NativeHomeConfiguration: ObservableObject {
             .flatMap(NativeHomeDisconnectedStyle.init(rawValue:)) ?? .bottomAccessory
         self.automationEditorStyle = defaults.string(forKey: Key.automationEditorStyle)
             .flatMap(NativeHomeAutomationEditorStyle.init(rawValue:)) ?? .platform
+        self.usesPlatformComponents = defaults.bool(forKey: Key.usesPlatformComponents)
     }
 }

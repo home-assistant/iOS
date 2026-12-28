@@ -36,6 +36,12 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
             let tabs = dashboard.views.filter { !$0.isSubview }
             let title = view.title ?? dashboard.title ?? viewModel.dashboardTitle(urlPath: urlPath) ?? ""
             DashboardViewScreen(view: view, dashboardBackground: dashboard.background)
+                .environment(\.dashboardEditEntry, viewModel.editEntry(
+                    urlPath: urlPath,
+                    viewId: view.id,
+                    viewPath: viewPath
+                ))
+                .environment(\.dashboardCardMover, viewModel.cardMover(urlPath: urlPath, viewId: view.id))
                 .refreshable {
                     await viewModel.loadDashboard(urlPath: urlPath)
                 }
@@ -58,7 +64,7 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
                                 Image(systemSymbol: .chevronBackward)
                             }
                             .tint(.primary)
-                            .accessibilityLabel(L10n.NativeHome.back)
+                            .accessibilityLabel(FrontendStrings.uiCommonBack)
                         }
                     }
                     barItems
@@ -68,7 +74,7 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
             // Nothing to draw yet: the editor is where its first view is added.
             HAEmptyStateView(
                 icon: .viewDashboardOutlineIcon,
-                heading: L10n.NativeHome.DashboardEditor.noViews
+                heading: FrontendStrings.uiPanelLovelaceEditorSelectViewNoViews
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(FrontendColors.primaryBackgroundColor.color.ignoresSafeArea())
@@ -95,7 +101,8 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
     private func menuItem(editing viewId: String?) -> NativeHomeMenuItem {
         NativeHomeMenuItem(
             viewModel: viewModel,
-            editTitle: viewModel.canEditDashboard(urlPath: urlPath) ? L10n.NativeHome.Menu.editDashboard : nil,
+            editTitle: viewModel.canEditDashboard(urlPath: urlPath) ? FrontendStrings
+                .uiPanelLovelaceMenuConfigureUi : nil,
             onEdit: { viewModel.edit(urlPath: urlPath, viewId: viewId, viewPath: viewPath) },
             notificationsSourceID: notificationsSourceID,
             offersAdding: true

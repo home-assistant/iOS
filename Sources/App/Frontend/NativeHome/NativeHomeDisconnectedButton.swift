@@ -28,7 +28,7 @@ struct NativeHomeDisconnectedButton: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Button(L10n.NativeHome.Error.retry) {
+                Button(FrontendStrings.uiCommonRetry) {
                     isShowingNote = false
                     onRetry()
                 }

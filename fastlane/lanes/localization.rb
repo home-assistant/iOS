@@ -325,20 +325,36 @@ def lokalise_keys_page!(token:, project_id:, page:)
 end
 
 def lokalise_collect_keys!(keys:, key_names:, found:)
+  requested = key_names.to_set
   keys.each do |key|
-    match = key_names.find { |name| lokalise_key_names(key).include?(name) }
+    match = lokalise_key_names(key).find { |name| requested.include?(name) }
     found[match] = key if match
   end
 end
 
 def lokalise_delete_keys!(token:, project_id:, key_ids:)
-  lokalise_request!(
-    project_id: project_id,
-    token: token,
-    http_method: :delete,
-    path: '/keys',
-    body: { keys: key_ids }
-  )
+  key_ids.each_slice(LOKALISE_KEYS_PAGE_LIMIT) do |batch|
+    lokalise_request!(
+      project_id: project_id,
+      token: token,
+      http_method: :delete,
+      path: '/keys',
+      body: { keys: batch }
+    )
+  end
+end
+
+# The keys come in a file when there may be thousands: an environment variable cannot hold that many on Linux.
+def requested_keys_to_delete
+  file = ENV.fetch('LOKALISE_DELETE_KEYS_FILE', '')
+  raw_keys = if file.empty?
+               ENV.fetch('LOKALISE_DELETE_KEYS') { prompt(text: 'Keys to delete (comma or newline separated)') }
+             else
+               File.read(file)
+             end
+  key_names = raw_keys.split(/[,\n]/).map(&:strip).reject(&:empty?).uniq
+  UI.user_error!('No keys provided to delete.') if key_names.empty?
+  key_names
 end
 
 LOKALISE_PLATFORM_UPDATE_BATCH = 100
@@ -545,6 +561,7 @@ lane :update_strings do
   end
 
   sh('cd ../ && ./Tools/build_tool swiftgen')
+  sh('cd ../ && python3 Tools/watch_strings.py')
 end
 
 desc 'Upload localized strings to Lokalise'
@@ -600,11 +617,7 @@ lane :delete_lokalise_keys do
     )
   end
 
-  raw_keys = ENV.fetch('LOKALISE_DELETE_KEYS') do
-    prompt(text: 'Keys to delete (comma or newline separated)')
-  end
-  key_names = raw_keys.split(/[,\n]/).map(&:strip).reject(&:empty?).uniq
-  UI.user_error!('No keys provided to delete.') if key_names.empty?
+  key_names = requested_keys_to_delete
 
   dry_run = ENV.fetch('LOKALISE_DELETE_DRY_RUN', 'true').to_s.strip.downcase != 'false'
   confirmation = ENV.fetch('LOKALISE_DELETE_CONFIRMATION', '').to_s.strip
@@ -636,6 +649,8 @@ lane :delete_lokalise_keys do
     UI.user_error!("Confirmation required: set LOKALISE_DELETE_CONFIRMATION to 'DELETE' to proceed.")
   end
 
+  # Tells the workflow that keys may be gone, even if a later batch fails.
+  File.write(ENV['GITHUB_OUTPUT'], "deleting=true\n", mode: 'a') if ENV['GITHUB_OUTPUT']
   lokalise_delete_keys!(token: token, project_id: project_id, key_ids: found.values)
   UI.success("Deleted #{found.count} key(s) from Lokalise project #{project_id}.")
 end
@@ -695,7 +710,7 @@ lane :add_ios_platform_to_frontend_keys do
   UI.success("Added iOS to #{pending.count} key(s) in the frontend Lokalise project.")
 end
 
-LOCALIZABLE_STRINGS_GLOB = 'Sources/App/Resources/*.lproj/Localizable.strings'.freeze
+LOCALIZABLE_STRINGS_GLOB = 'Sources/{App,WatchApp}/Resources/*.lproj/Localizable.strings'.freeze
 
 # Index of the last physical line of the .strings entry starting at `start`.
 # Entries may span lines via trailing-backslash continuation; the last line ends with ';'.
@@ -741,11 +756,7 @@ end
 
 desc 'Remove keys from all Localizable.strings files and regenerate SwiftGen output'
 lane :delete_local_strings do
-  raw_keys = ENV.fetch('LOKALISE_DELETE_KEYS') do
-    prompt(text: 'Keys to delete (comma or newline separated)')
-  end
-  key_names = raw_keys.split(/[,\n]/).map(&:strip).reject(&:empty?).uniq
-  UI.user_error!('No keys provided to delete.') if key_names.empty?
+  key_names = requested_keys_to_delete
 
   key_set = key_names.to_set
   files = Dir.glob(File.expand_path("../#{LOCALIZABLE_STRINGS_GLOB}"))
