@@ -7141,7 +7141,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
 			requirement = {
 				kind = revision;
-				revision = 4303bc6008eb3e1ad44033e438d8f431e2dcf346;
+				revision = 1f725b72d4d5399548e6082d89dfad703d24d2d4;
 			};
 		};
 		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */ = {
