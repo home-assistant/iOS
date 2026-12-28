@@ -158,6 +158,32 @@ struct CarPlayConfigTests {
         #expect(CarPlayTab.home.name == L10n.CarPlay.Navigation.Tab.home)
     }
 
+    @Test func outsideTestFlightThereIsNoHomeDashboardAndTheAreasHaveTheirTab() {
+        Current.isTestFlight = false
+
+        #expect(CarPlayConfig().tabs == [.quickAccess, .areas, .settings])
+        #expect(!CarPlayTab.allCases.contains(.home))
+        #expect(!CarPlayTab.home.isAvailable)
+        #expect(!CarPlayTab.dashboard(CarPlayDashboardTab(serverId: "server", path: "home")).isAvailable)
+        #expect(CarPlayTab.dashboard(CarPlayDashboardTab(serverId: "server", path: "lovelace")).isAvailable)
+    }
+
+    @Test func theDefaultTabsReplaceOnesThatAreAllUnavailable() {
+        Current.isTestFlight = false
+
+        #expect(CarPlayConfig(tabs: [.home, .cameras]).availableTabs == [.quickAccess, .areas, .settings])
+        #expect(CarPlayConfig(tabs: [.cameras, .domains]).availableTabs == [.domains])
+        #expect(CarPlayConfig(tabs: []).availableTabs.isEmpty)
+    }
+
+    @Test func outsideTestFlightThereIsNoCamerasTab() {
+        #expect(CarPlayTab.cameras.isAvailable)
+        Current.isTestFlight = false
+
+        #expect(!CarPlayTab.cameras.isAvailable)
+        #expect(!CarPlayTab.allCases.contains(.cameras))
+    }
+
     @Test(arguments: [
         (CarPlayTab.home, "dashboard:|home"),
         (.dashboard(CarPlayDashboardTab(serverId: "server", path: "lovelace")), "dashboard:server|lovelace"),
