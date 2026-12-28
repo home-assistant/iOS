@@ -320,7 +320,7 @@ Please finish the setup by following the [setup instructions]({url}).";
 "component::siren::entity_component::_::state::off" = "Fra";
 "component::siren::entity_component::_::state::on" = "Til";
 "component::siren::title" = "Sirene";
-"component::starlink::entity::binary_sensor::power_save_idle::name" = "Sleep";
+"component::starlink::entity::binary_sensor::power_save_idle::name" = "Dvale";
 "component::sun::entity_component::_::state::above_horizon" = "Over horisonten";
 "component::sun::entity_component::_::state::below_horizon" = "Under horisonten";
 "component::sun::title" = "Sol";
