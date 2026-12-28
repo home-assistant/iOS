@@ -33,6 +33,10 @@
  one {disarmed}\
  other {disarmed}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {on}\
+ other {on}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {unlocked}\
  other {unlocked}\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Mae pob dyfais wedi'i threfnu";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Neilltuo ardal";
 "ui::panel::lovelace::strategy::home::automations" = "Awtomeiddiadau";
+"ui::panel::lovelace::strategy::home::devices" = "Dyfeisiau";
 "ui::panel::lovelace::strategy::home::favorites" = "Favorites";
 "ui::panel::lovelace::strategy::home::others" = "Others";
 "ui::panel::lovelace::strategy::home::scenes" = "Golygfeydd";

@@ -27,6 +27,11 @@ struct WatchHomeView: View {
     /// `showError` gets cleared by later syncs (`clearError()`/`loadCache`), which would otherwise
     /// auto-dismiss the alert and make it flash by.
     @State private var latchedSyncError: String?
+    @ObservedObject private var signInStatus = WatchSignInStatus.shared
+    @State private var signInSheet: WatchSignInSheet.Start?
+    private let signInReminder = SignInReminder(interval: .day)
+    /// Leaves whatever opened the app the time to show what it opened it for.
+    private static let signInPromptDelay: Duration = .seconds(1)
 
     init(viewModel: WatchHomeViewModel = WatchHomeViewModel(), autoLoad: Bool = true) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -99,7 +104,7 @@ struct WatchHomeView: View {
             navigationPath.append(destination)
         })
         .environment(\.watchPresentAssist, WatchPresentAssistAction { presentation in
-            assistPresentation = presentation
+            presentAssist(presentation)
         })
         ._statusBarHidden(isClockHidden)
         .onReceive(NotificationCenter.default.publisher(for: AssistDefaultComplication.launchNotification)) { _ in
@@ -130,7 +135,7 @@ struct WatchHomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: WatchAssistLaunch.launchNotification)) { _ in
             guard let presentation = WatchAssistLaunch.pendingPresentation else { return }
             WatchAssistLaunch.pendingPresentation = nil
-            assistPresentation = presentation
+            presentAssist(presentation)
         }
         .fullScreenCover(item: $assistPresentation, content: { presentation in
             switch presentation {
@@ -152,6 +157,16 @@ struct WatchHomeView: View {
         })
         .sheet(isPresented: $showSettings) {
             WatchSettingsView()
+        }
+        .sheet(item: $signInSheet) { WatchSignInSheet(start: $0) }
+        .onChange(of: signInStatus.states) { _ in
+            viewModel.loadCache()
+        }
+        .task(id: scenePhase) {
+            guard autoLoad, scenePhase == .active else { return }
+            try? await Task.sleep(for: Self.signInPromptDelay)
+            guard !Task.isCancelled else { return }
+            promptToSignInIfDue()
         }
         .onChange(of: showSettings) { isPresented in
             if !isPresented {
@@ -224,7 +239,7 @@ struct WatchHomeView: View {
             }
             if let presentation = WatchAssistLaunch.pendingPresentation {
                 WatchAssistLaunch.pendingPresentation = nil
-                assistPresentation = presentation
+                presentAssist(presentation)
             }
             updateIPhoneReachability(Communicator.shared.currentReachability)
             startReachabilityObservation()
@@ -247,6 +262,27 @@ struct WatchHomeView: View {
                 break
             @unknown default:
                 break
+            }
+        }
+    }
+
+    /// Asks for the watch to be signed in, unless the person is in the middle of something.
+    private func promptToSignInIfDue() {
+        guard !signInStatus.pending.isEmpty, signInReminder.isDue(), signInSheet == nil,
+              assistPresentation == nil, activeSheet == nil, !showSettings, !isEditing, navigationPath.isEmpty,
+              latchedSyncError == nil, viewModel.pendingConflict == nil else { return }
+        signInReminder.markShown()
+        signInSheet = .prompt
+    }
+
+    @ViewBuilder
+    private var signInRow: some View {
+        if !isEditing, !signInStatus.pending.isEmpty {
+            WatchSignInReminderRow(
+                pending: signInStatus.pending.map(\.info.name),
+                isPartlyDone: signInStatus.states.values.contains(.own)
+            ) {
+                signInSheet = .code
             }
         }
     }
@@ -509,6 +545,7 @@ struct WatchHomeView: View {
     private var itemsPage: some View {
         List {
             header
+            signInRow
             listContent
             if !isEditing {
                 if #unavailable(watchOS 10.0) {
@@ -523,11 +560,31 @@ struct WatchHomeView: View {
         }
     }
 
+    @ViewBuilder
     private func homeDashboardPage(serverId: String) -> some View {
+        if let server = signInStatus.ended.first(where: { $0.identifier.rawValue == serverId }) {
+            ScrollView {
+                header
+                WatchSignInEndedView(serverName: server.info.name) { signInSheet = .code }
+                if tabs.first == .homeDashboard(serverId: serverId) {
+                    footer
+                }
+            }
+        } else {
+            signedInDashboardPage(serverId: serverId)
+        }
+    }
+
+    private func signedInDashboardPage(serverId: String) -> some View {
         WatchHomeDashboardPage(
             model: .model(serverId: serverId),
             viewPath: NativeHomePath.overview,
-            header: { header },
+            header: {
+                header
+                if tabs.first == .homeDashboard(serverId: serverId) {
+                    signInRow
+                }
+            },
             footer: {
                 if tabs.first == .homeDashboard(serverId: serverId) {
                     VStack {
@@ -624,9 +681,19 @@ struct WatchHomeView: View {
     private func presentConfiguredAssist() {
         if let serverId = viewModel.watchConfig.assist.serverId,
            let pipelineId = viewModel.watchConfig.assist.pipelineId {
-            assistPresentation = .session(serverId: serverId, pipelineId: pipelineId, prompt: nil)
+            presentAssist(.session(serverId: serverId, pipelineId: pipelineId, prompt: nil))
         } else {
-            assistPresentation = .unconfigured
+            presentAssist(.unconfigured)
+        }
+    }
+
+    /// Assist runs on the iPhone, as it needs a WebSocket. That is no way around a server the watch is not
+    /// signed in to.
+    private func presentAssist(_ presentation: WatchAssistPresentation) {
+        if case let .session(serverId, _, _) = presentation, !signInStatus.isSignedIn(toServerWithID: serverId) {
+            signInSheet = .code
+        } else {
+            assistPresentation = presentation
         }
     }
 

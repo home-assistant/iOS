@@ -103,7 +103,8 @@ enum ComplicationStateFetcher {
         // Resolve the URL and ensure a currently-valid access token (refreshing if needed). Reading
         // `server.info.token` afterwards gives us the matching expiration + long-lived refresh token, so
         // the widget can mint its own fresh access tokens on its budget instead of relying on this snapshot.
-        guard let baseURL = await server.activeURL(), await bearerToken(for: server) != nil else {
+        guard !server.info.token.refreshToken.isEmpty,
+              let baseURL = await server.activeURL(), await bearerToken(for: server) != nil else {
             return nil
         }
         let tokenInfo = server.info.token

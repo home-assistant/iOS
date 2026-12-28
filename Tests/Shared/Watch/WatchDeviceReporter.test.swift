@@ -120,6 +120,36 @@ struct WatchDeviceReporterTests {
         ))
     }
 
+    /// The registration outlives the session, and would go on taking what it is sent.
+    @Test func aServerTheWatchIsSignedOutOfIsToldNothing() async throws {
+        let other = Server.fake()
+        try store.set(registration, for: server.identifier)
+        try store.set(registration, for: other.identifier)
+        server.signOutWatch()
+
+        let reports = await reporter(servers: [server, other], responses: [["success": true]])
+            .report(trigger: .settingsChange)
+
+        #expect(reports.map(\.server) == [other.identifier])
+        #expect(log.sends(to: server.identifier).isEmpty)
+        #expect(!log.sends(to: other.identifier).isEmpty)
+    }
+
+    @Test func signingOutStopsAReportThatIsOnItsWay() async {
+        let reporter = reporter(responses: [["success": true]], registerDelay: 0.2)
+        let run = Task { await reporter.report(trigger: .settingsChange) }
+        while log.registerCount == 0 {
+            await Task.yield()
+        }
+        server.signOutWatch()
+
+        let reports = await run.value
+        #expect(reports == [.init(server: server.identifier, outcome: .skipped(reason: "signed out"))])
+        #expect(log.sends.isEmpty)
+        #expect(settings.lastSensorReportError == nil)
+        #expect(WatchDeviceReporterError.signedOut.localizedDescription == "Signed out")
+    }
+
     @Test func firstRunRegistersTheDeviceAndItsSensorsSwitchedOff() async throws {
         let reporter = reporter(responses: [["success": true]])
 

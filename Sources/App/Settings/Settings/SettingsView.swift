@@ -29,6 +29,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appSettingsPresenter) private var appSettingsPresenter
     @ObservedObject private var nativeHome: NativeHomeState
+    @ObservedObject private var watchSignIn = AppleWatchSignInStore.shared
     /// The page of Home Assistant's that was asked for and has no native version yet.
     @State private var unavailableHomeAssistantPage: String?
     /// The screens pushed over the first one.
@@ -776,22 +777,35 @@ struct SettingsView: View {
     }
 
     private func settingsItemLabel(_ item: SettingsItem, subtitle: String? = nil) -> some View {
-        Label {
-            VStack(alignment: .leading) {
-                HStack(spacing: DesignSystem.Spaces.one) {
-                    Text(item.title)
-                        .fontWeight(
-                            Current.isCatalyst && macSidebarSelection == .item(item) ? .semibold : .regular
-                        )
-                        .lineLimit(Current.isCatalyst ? 1 : nil)
-                    if item == .complications || item == .remindersSync {
-                        LabsLabel()
+        let watchSignInCount = item == .watch ? watchSignIn.pending().count : 0
+        let subtitle = watchSignInCount > 0 ? L10n.Settings.AppleWatch.SignIn.needed : subtitle
+        return Label {
+            HStack {
+                VStack(alignment: .leading) {
+                    HStack(spacing: DesignSystem.Spaces.one) {
+                        Text(item.title)
+                            .fontWeight(
+                                Current.isCatalyst && macSidebarSelection == .item(item) ? .semibold : .regular
+                            )
+                            .lineLimit(Current.isCatalyst ? 1 : nil)
+                        if item == .complications || item == .remindersSync {
+                            LabsLabel()
+                        }
+                    }
+                    if let subtitle {
+                        Text(subtitle)
+                            .haFont(.footnote)
+                            .foregroundColor(.secondary)
                     }
                 }
-                if let subtitle {
-                    Text(subtitle)
-                        .haFont(.footnote)
-                        .foregroundColor(.secondary)
+                if watchSignInCount > 0 {
+                    Spacer()
+                    Text(watchSignInCount.formatted())
+                        .font(.footnote.bold())
+                        .foregroundStyle(.white)
+                        .frame(minWidth: 24, minHeight: 24)
+                        .background(.red, in: Capsule())
+                        .accessibilityHidden(true)
                 }
             }
         } icon: {

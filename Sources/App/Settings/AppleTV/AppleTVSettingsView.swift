@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Where an Apple TV is signed in from: what it is for, and the scanner for the code on its screen.
 struct AppleTVSettingsView: View {
-    /// See ``AppleTVScannerView/prepareCamera``.
+    /// See ``PairingCodeScannerView/prepareCamera``.
     private let prepareCamera: (BarcodeScannerCamera) -> Void
 
     @State private var isScanning = false
@@ -34,8 +34,13 @@ struct AppleTVSettingsView: View {
             offer = scanned
             scanned = nil
         }) {
-            AppleTVScannerView(onScanned: handle, prepareCamera: prepareCamera)
-                .ignoresSafeArea()
+            PairingCodeScannerView(
+                title: L10n.Settings.AppleTv.scan,
+                description: L10n.Settings.AppleTv.scanDescription,
+                onScanned: handle,
+                prepareCamera: prepareCamera
+            )
+            .ignoresSafeArea()
         }
         .sheet(item: $offer) { offer in
             AppleTVSignInView(offer: offer)

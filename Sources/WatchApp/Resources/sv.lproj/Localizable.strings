@@ -237,8 +237,6 @@
 "magic_item.item_type.assist_prompt.title" = "Instruktion till Assist";
 "magic_item.text_color.title" = "Textfärg";
 "magic_item.use_custom_colors.title" = "Använd anpassade färger";
-"native_home.devices" = "Enheter";
-"native_home.status.lights.count_on" = "%li på";
 "network.error.no_active_url.description" = "”%@” har ingen URL som den här enheten kan använda just nu.";
 "no_label" = "Nej";
 "notification_service.failed_to_load" = "Kunde inte hämta bilaga";

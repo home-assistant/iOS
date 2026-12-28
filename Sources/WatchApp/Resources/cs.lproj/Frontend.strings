@@ -33,6 +33,10 @@
  one {odbezpečeno}\
  other {odbezpečených}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {zapnuto}\
+ other {zapnutých}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {odemknuto}\
  other {odemknutých}\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Všechna zařízení jsou uspořádána";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Přiřadit oblast";
 "ui::panel::lovelace::strategy::home::automations" = "Automatizace";
+"ui::panel::lovelace::strategy::home::devices" = "Zařízení";
 "ui::panel::lovelace::strategy::home::favorites" = "Oblíbené";
 "ui::panel::lovelace::strategy::home::others" = "Ostatní";
 "ui::panel::lovelace::strategy::home::scenes" = "Scény";

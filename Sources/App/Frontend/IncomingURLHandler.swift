@@ -59,7 +59,7 @@ class IncomingURLHandler {
     // swiftlint:disable cyclomatic_complexity
     @discardableResult
     func handle(url: URL) -> Bool {
-        let loggedURL = PairingOffer.isOffer(url) ? "the code of an Apple TV" : LogRedaction.redact(url)
+        let loggedURL = Self.isPairingCode(url) ? "the code of a device" : LogRedaction.redact(url)
         Current.Log.verbose("Received URL: \(loggedURL)")
         var serviceData: [String: String] = [:]
         if let queryItems = url.queryItems {
@@ -295,6 +295,10 @@ class IncomingURLHandler {
         // Before anything is logged: the link holds the address of a device at home.
         if let url = userActivity.webpageURL, PairingOffer.isOffer(url) {
             signInAppleTV(link: url)
+            return true
+        }
+        if let url = userActivity.webpageURL, WatchPairingOffer.isOffer(url) {
+            signInAppleWatch(link: url)
             return true
         }
 
@@ -653,25 +657,47 @@ class IncomingURLHandler {
     private func signInAppleTV(link: URL) {
         do {
             let offer = try PairingOffer(link: link.absoluteString)
-            let controller = UIHostingController(rootView: AppleTVSignInView(offer: offer))
-            guard !Current.servers.all.isEmpty else {
-                // An app that is still being set up has no frontend, and an address can be entered.
-                coordinator?.present(controller, animated: true, completion: nil)
-                return
-            }
-            presentOverFrontend { frontend in
-                frontend.presentOverlayController(controller: controller, animated: true)
-            }
+            // An address can be entered in an app that is still being set up.
+            presentSignIn(UIHostingController(rootView: AppleTVSignInView(offer: offer)))
         } catch {
-            let alert = UIAlertController(
-                title: L10n.Settings.AppleTv.Error.title,
-                message: error.localizedDescription,
-                preferredStyle: .alert
-            )
-            alert.addAction(UIAlertAction(title: L10n.okLabel, style: .default))
-            // Not over the frontend: an app that is still being set up has none.
-            coordinator?.present(alert, animated: true, completion: nil)
+            presentSignInError(title: L10n.Settings.AppleTv.Error.title, error: error)
         }
+    }
+
+    /// Signs in the Apple Watch whose QR code was opened with the system's camera.
+    private func signInAppleWatch(link: URL) {
+        do {
+            let offer = try WatchPairingOffer(link: link.absoluteString)
+            if Current.servers.all.isEmpty {
+                MainActor.assumeIsolated { AppleWatchSignInStore.shared.pendingOffer = offer }
+            }
+            presentSignIn(UIHostingController(rootView: AppleWatchSignInView(offer: offer)))
+        } catch {
+            presentSignInError(title: L10n.Settings.AppleWatch.SignIn.Error.title, error: error)
+        }
+    }
+
+    private func presentSignIn(_ controller: UIViewController) {
+        guard !Current.servers.all.isEmpty else {
+            // An app that is still being set up has no frontend.
+            coordinator?.present(controller, animated: true, completion: nil)
+            return
+        }
+        presentOverFrontend { frontend in
+            frontend.presentOverlayController(controller: controller, animated: true)
+        }
+    }
+
+    private func presentSignInError(title: String, error: Error) {
+        let alert = UIAlertController(title: title, message: error.localizedDescription, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: L10n.okLabel, style: .default))
+        // Not over the frontend: an app that is still being set up has none.
+        coordinator?.present(alert, animated: true, completion: nil)
+    }
+
+    /// Whether a link signs in a device at home, which is no one else's to read in a log.
+    private static func isPairingCode(_ url: URL) -> Bool {
+        PairingOffer.isOffer(url) || WatchPairingOffer.isOffer(url)
     }
 
     /// Clears whatever is on screen — SwiftUI sheets included — before handing the frontend to `present`.

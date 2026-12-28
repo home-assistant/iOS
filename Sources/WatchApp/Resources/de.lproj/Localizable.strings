@@ -237,8 +237,6 @@
 "magic_item.item_type.assist_prompt.title" = "Assist-Prompt";
 "magic_item.text_color.title" = "Textfarbe";
 "magic_item.use_custom_colors.title" = "Benutzerdefinierte Farben verwenden";
-"native_home.devices" = "Geräte";
-"native_home.status.lights.count_on" = "%li ein";
 "network.error.no_active_url.description" = "„%@“ verfügt derzeit über keine URL, die dieses Gerät nutzen kann.";
 "no_label" = "Nein";
 "notification_service.failed_to_load" = "Fehler beim Laden des Anhangs";

@@ -33,6 +33,10 @@
  one {desarmado}\
  other {desarmados}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {ligada}\
+ other {ligadas}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {destrancada}\
  other {destrancadas}\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Todos os dispositivos estão organizados";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Atribuir área";
 "ui::panel::lovelace::strategy::home::automations" = "Automações";
+"ui::panel::lovelace::strategy::home::devices" = "Dispositivos";
 "ui::panel::lovelace::strategy::home::favorites" = "Favoritos";
 "ui::panel::lovelace::strategy::home::others" = "Outros";
 "ui::panel::lovelace::strategy::home::scenes" = "Cenas";

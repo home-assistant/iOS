@@ -33,6 +33,10 @@
 one {경계 해제됨}\
 other {경계 해제됨}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count}개 {count, plural,\
+one {켜짐}\
+other {켜짐}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count}개 {count, plural,\
 one {잠금 해제됨}\
 other {잠금 해제됨}\
@@ -86,6 +90,7 @@ other {있음}\
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "모든 기기가 정리되었습니다";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "영역 할당";
 "ui::panel::lovelace::strategy::home::automations" = "자동화";
+"ui::panel::lovelace::strategy::home::devices" = "기기";
 "ui::panel::lovelace::strategy::home::favorites" = "즐겨찾기";
 "ui::panel::lovelace::strategy::home::others" = "기타";
 "ui::panel::lovelace::strategy::home::scenes" = "장면";

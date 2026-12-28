@@ -33,6 +33,10 @@
  one {viritetty pois}\
  other {viritetty pois}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {päällä}\
+ other {päällä}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {avattu}\
  other {avattu}\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Kaikki laitteet on järjestelty";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Määritä huone";
 "ui::panel::lovelace::strategy::home::automations" = "Automaatiot";
+"ui::panel::lovelace::strategy::home::devices" = "Laitteet";
 "ui::panel::lovelace::strategy::home::favorites" = "Suosikit";
 "ui::panel::lovelace::strategy::home::others" = "Muut";
 "ui::panel::lovelace::strategy::home::scenes" = "Tilanteet";
