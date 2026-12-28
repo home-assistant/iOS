@@ -971,6 +971,86 @@ public enum FrontendStrings {
   public static var uiDialogsEntityRegistryEditorDelete: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::delete") }
   /// Show as
   public static var uiDialogsEntityRegistryEditorDeviceClass: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_class") }
+  /// Battery
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorBattery: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::battery") }
+  /// Battery charging
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorBatteryCharging: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::battery_charging") }
+  /// Carbon monoxide
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorCarbonMonoxide: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::carbon_monoxide") }
+  /// Cold
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorCold: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::cold") }
+  /// Connectivity
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorConnectivity: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::connectivity") }
+  /// Door
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorDoor: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::door") }
+  /// Garage door
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorGarageDoor: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::garage_door") }
+  /// Gas
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorGas: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::gas") }
+  /// Glass break
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorGlassBreak: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::glass_break") }
+  /// Heat
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorHeat: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::heat") }
+  /// Light
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorLight: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::light") }
+  /// Lock
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorLock: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::lock") }
+  /// Moisture
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorMoisture: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::moisture") }
+  /// Motion
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorMotion: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::motion") }
+  /// Moving
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorMoving: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::moving") }
+  /// Occupancy
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorOccupancy: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::occupancy") }
+  /// Opening
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorOpening: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::opening") }
+  /// Plug
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorPlug: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::plug") }
+  /// Power
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorPower: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::power") }
+  /// Presence
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorPresence: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::presence") }
+  /// Problem
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorProblem: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::problem") }
+  /// Running
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorRunning: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::running") }
+  /// Safety
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorSafety: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::safety") }
+  /// Smoke
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorSmoke: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::smoke") }
+  /// Sound
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorSound: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::sound") }
+  /// Tamper
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorTamper: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::tamper") }
+  /// Update
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorUpdate: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::update") }
+  /// Vibration
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorVibration: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::vibration") }
+  /// Window
+  public static var uiDialogsEntityRegistryEditorDeviceClassesBinarySensorWindow: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::binary_sensor::window") }
+  /// Awning
+  public static var uiDialogsEntityRegistryEditorDeviceClassesCoverAwning: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::cover::awning") }
+  /// Blind
+  public static var uiDialogsEntityRegistryEditorDeviceClassesCoverBlind: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::cover::blind") }
+  /// Curtain
+  public static var uiDialogsEntityRegistryEditorDeviceClassesCoverCurtain: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::cover::curtain") }
+  /// Damper
+  public static var uiDialogsEntityRegistryEditorDeviceClassesCoverDamper: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::cover::damper") }
+  /// Door
+  public static var uiDialogsEntityRegistryEditorDeviceClassesCoverDoor: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::cover::door") }
+  /// Garage door
+  public static var uiDialogsEntityRegistryEditorDeviceClassesCoverGarage: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::cover::garage") }
+  /// Gate
+  public static var uiDialogsEntityRegistryEditorDeviceClassesCoverGate: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::cover::gate") }
+  /// Shade
+  public static var uiDialogsEntityRegistryEditorDeviceClassesCoverShade: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::cover::shade") }
+  /// Shutter
+  public static var uiDialogsEntityRegistryEditorDeviceClassesCoverShutter: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::cover::shutter") }
+  /// Window
+  public static var uiDialogsEntityRegistryEditorDeviceClassesCoverWindow: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::cover::window") }
+  /// Outlet
+  public static var uiDialogsEntityRegistryEditorDeviceClassesSwitchOutlet: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_classes::switch::outlet") }
   /// The device of this entity is disabled.
   public static var uiDialogsEntityRegistryEditorDeviceDisabled: String { return FrontendStrings.tr("Frontend", "ui::dialogs::entity_registry::editor::device_disabled") }
   /// Enable
@@ -5368,10 +5448,20 @@ public enum FrontendStrings {
   public static var uiPanelConfigInfraredTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::infrared::title") }
   /// Type
   public static var uiPanelConfigInfraredType: String { return FrontendStrings.tr("Frontend", "ui::panel::config::infrared::type") }
+  /// Add a device
+  public static var uiPanelConfigIntegrationsAddADevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::add_a_device") }
   /// Add integration
   public static var uiPanelConfigIntegrationsAddIntegration: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::add_integration") }
   /// Add Matter device
   public static var uiPanelConfigIntegrationsAddMatterDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::add_matter_device") }
+  /// Add Zigbee device
+  public static var uiPanelConfigIntegrationsAddZhaDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::add_zha_device") }
+  /// Add Z-Wave device
+  public static var uiPanelConfigIntegrationsAddZwaveJsDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::add_zwave_js_device") }
+  /// All brands
+  public static var uiPanelConfigIntegrationsAllBrands: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::all_brands") }
+  /// Available integrations
+  public static var uiPanelConfigIntegrationsAvailableIntegrations: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::available_integrations") }
   /// Category
   public static var uiPanelConfigIntegrationsBrowseByCategory: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::browse_by::category") }
   /// Integrations
@@ -5390,12 +5480,16 @@ public enum FrontendStrings {
   public static var uiPanelConfigIntegrationsConfigEntryCopy: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::copy") }
   /// Custom integration
   public static var uiPanelConfigIntegrationsConfigEntryCustomIntegration: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::custom_integration") }
+  /// Custom integration that replaces a Core component
+  public static var uiPanelConfigIntegrationsConfigEntryCustomOverwritesCore: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::custom_overwrites_core") }
   /// Delete
   public static var uiPanelConfigIntegrationsConfigEntryDelete: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::delete") }
   /// Its devices and entities will be permanently deleted.
   public static var uiPanelConfigIntegrationsConfigEntryDeleteConfirmText: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::delete_confirm_text") }
   /// Delete {title}?
   public static var uiPanelConfigIntegrationsConfigEntryDeleteConfirmTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::delete_confirm_title") }
+  /// Requires Internet
+  public static var uiPanelConfigIntegrationsConfigEntryDependsOnCloud: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::depends_on_cloud") }
   /// {count} {count, plural,
   ///   one {device}
   ///   other {devices}
@@ -5477,14 +5571,20 @@ public enum FrontendStrings {
   public static var uiPanelConfigIntegrationsConfigEntryVersion: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::version") }
   /// Connected via
   public static var uiPanelConfigIntegrationsConfigEntryVia: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::via") }
+  /// YAML
+  public static var uiPanelConfigIntegrationsConfigEntryYamlLabel: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::yaml_label") }
   /// Aborted
   public static var uiPanelConfigIntegrationsConfigFlowAborted: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::aborted") }
   /// Close
   public static var uiPanelConfigIntegrationsConfigFlowClose: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::close") }
   /// Created configuration for {name}.
   public static var uiPanelConfigIntegrationsConfigFlowCreatedConfig: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::created_config") }
+  /// Device name
+  public static var uiPanelConfigIntegrationsConfigFlowDeviceName: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::device_name") }
   /// Error
   public static var uiPanelConfigIntegrationsConfigFlowError: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::error") }
+  /// Error updating device: {error}
+  public static var uiPanelConfigIntegrationsConfigFlowErrorSavingDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::error_saving_device") }
   /// Error updating entity: {error}
   public static var uiPanelConfigIntegrationsConfigFlowErrorSavingEntity: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::error_saving_entity") }
   /// This step requires you to visit an external website to be completed.
@@ -5493,6 +5593,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigIntegrationsConfigFlowExternalStepOpenSite: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::external_step::open_site") }
   /// Finish
   public static var uiPanelConfigIntegrationsConfigFlowFinish: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::finish") }
+  /// Couldn't load {integration}
+  public static var uiPanelConfigIntegrationsConfigFlowManifestError: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::manifest_error") }
   /// To add a {brand} device, you first need the {integration} integration and {supported_hardware_link}. Do you want to proceed with the setup of {integration}?
   public static var uiPanelConfigIntegrationsConfigFlowMissingMatter: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::missing_matter") }
   /// To add a {brand} device, you first need {supported_hardware_link} and the {integration} integration set up. If you already have the hardware then you can proceed with the setup of {integration}.
@@ -5501,18 +5603,36 @@ public enum FrontendStrings {
   public static var uiPanelConfigIntegrationsConfigFlowMissingZwaveZigbeeTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::missing_zwave_zigbee_title") }
   /// Next
   public static var uiPanelConfigIntegrationsConfigFlowNext: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::next") }
+  /// This integration does not support configuration via the UI. If you followed this link from the Home Assistant website, make sure you run the latest version of Home Assistant.
+  public static var uiPanelConfigIntegrationsConfigFlowNoConfigFlow: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::no_config_flow") }
   /// Not all required fields are filled in.
   public static var uiPanelConfigIntegrationsConfigFlowNotAllRequiredFields: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::not_all_required_fields") }
+  /// Open documentation
+  public static var uiPanelConfigIntegrationsConfigFlowOpenDocumentation: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::open_documentation") }
   /// Proceed
   public static var uiPanelConfigIntegrationsConfigFlowProceed: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::proceed") }
+  /// Show integration
+  public static var uiPanelConfigIntegrationsConfigFlowShowIntegration: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::show_integration") }
+  /// {integration_name} supports only one configuration. Adding additional ones is not needed.
+  public static var uiPanelConfigIntegrationsConfigFlowSingleConfigEntry: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::single_config_entry") }
+  /// This integration allows only one configuration
+  public static var uiPanelConfigIntegrationsConfigFlowSingleConfigEntryTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::single_config_entry_title") }
   /// Success
   public static var uiPanelConfigIntegrationsConfigFlowSuccess: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::success") }
+  /// Support for {supported_brand} devices is provided by {flow_domain_name}. Do you want to continue?
+  public static var uiPanelConfigIntegrationsConfigFlowSupportedBrandFlow: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::supported_brand_flow") }
   /// supported hardware
   public static var uiPanelConfigIntegrationsConfigFlowSupportedHardware: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::supported_hardware") }
+  /// You can add this integration by adding it to your ''configuration.yaml''. See the documentation for more information.
+  public static var uiPanelConfigIntegrationsConfigFlowYamlOnly: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::yaml_only") }
+  /// This integration cannot be added from the UI
+  public static var uiPanelConfigIntegrationsConfigFlowYamlOnlyTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_flow::yaml_only_title") }
   /// Configure
   public static var uiPanelConfigIntegrationsConfigure: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::configure") }
   /// Configured
   public static var uiPanelConfigIntegrationsConfigured: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::configured") }
+  /// Want to add these discovered devices?
+  public static var uiPanelConfigIntegrationsConfirmAddDiscovered: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::confirm_add_discovered") }
   /// Do you want to set up {integration}?
   public static var uiPanelConfigIntegrationsConfirmNew: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::confirm_new") }
   /// All
@@ -5525,12 +5645,19 @@ public enum FrontendStrings {
   public static var uiPanelConfigIntegrationsDisabled: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::disabled") }
   /// Discovered
   public static var uiPanelConfigIntegrationsDiscovered: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::discovered") }
+  /// {count} {count, plural,
+  ///  one {device}
+  ///  other {devices}
+  /// }
+  public static var uiPanelConfigIntegrationsDiscoveredDevices: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::discovered_devices") }
   /// Ignore
   public static var uiPanelConfigIntegrationsIgnoreIgnore: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::ignore::ignore") }
   /// Ignored
   public static var uiPanelConfigIntegrationsIgnoreIgnored: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::ignore::ignored") }
   /// Show ignored integrations
   public static var uiPanelConfigIntegrationsIgnoreShowIgnored: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::ignore::show_ignored") }
+  /// Integration not found.
+  public static var uiPanelConfigIntegrationsIntegrationNotFound: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::integration_not_found") }
   /// Add device
   public static var uiPanelConfigIntegrationsIntegrationPageAddDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::integration_page::add_device") }
   /// Integration entries
@@ -5541,6 +5668,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigIntegrationsIntegrationPageOpenConfigPanel: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::integration_page::open_config_panel") }
   /// This integration was not set up via the UI; you have either set it up in YAML, or it is a dependency set up by another integration. If you want to configure it, you will need to do so in your configuration.yaml file.
   public static var uiPanelConfigIntegrationsIntegrationPageYamlEntry: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::integration_page::yaml_entry") }
+  /// Set up another instance of {integration}
+  public static var uiPanelConfigIntegrationsNewFlow: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::new_flow") }
   /// Nothing configured yet
   public static var uiPanelConfigIntegrationsNone: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::none") }
   /// No integrations found
@@ -5551,8 +5680,24 @@ public enum FrontendStrings {
   public static var uiPanelConfigIntegrationsRenameInputLabel: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::rename_input_label") }
   /// Search integrations
   public static var uiPanelConfigIntegrationsSearch: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::search") }
+  /// Search all brands and integrations
+  public static var uiPanelConfigIntegrationsSearchAll: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::search_all") }
+  /// No results for “{term}”
+  public static var uiPanelConfigIntegrationsSearchNoResults: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::search_no_results") }
+  /// Brands
+  public static var uiPanelConfigIntegrationsSearchSectionBrand: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::search_section::brand") }
   /// Categories
   public static var uiPanelConfigIntegrationsSearchSectionCategory: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::search_section::category") }
+  /// Helpers
+  public static var uiPanelConfigIntegrationsSearchSectionHelper: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::search_section::helper") }
+  /// Integrations
+  public static var uiPanelConfigIntegrationsSearchSectionIntegration: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::search_section::integration") }
+  /// Show {count} more
+  public static var uiPanelConfigIntegrationsSearchShowMore: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::search_show_more") }
+  /// What type of device is it?
+  public static var uiPanelConfigIntegrationsWhatDeviceType: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::what_device_type") }
+  /// What do you want to add?
+  public static var uiPanelConfigIntegrationsWhatToAdd: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::what_to_add") }
   /// Create label
   public static var uiPanelConfigLabelsAddLabel: String { return FrontendStrings.tr("Frontend", "ui::panel::config::labels::add_label") }
   /// Labels
