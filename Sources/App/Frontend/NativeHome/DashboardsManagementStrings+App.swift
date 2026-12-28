@@ -94,7 +94,7 @@ extension DashboardsManagementStrings {
         strings.takeControlYAMLMode = FrontendStrings.uiPanelLovelaceEditorSaveConfigYamlMode
         strings.takeControlYAMLControl = FrontendStrings.uiPanelLovelaceEditorSaveConfigYamlControl
         strings.takeControlEmpty = FrontendStrings.uiPanelLovelaceEditorSaveConfigEmptyConfig
-        strings.takeControlSave = L10n.NativeHome.Dashboards.Management.takeControlSave
+        strings.takeControlSave = FrontendStrings.uiPanelLovelaceEditorSaveConfigSave
         strings.takeControlFailed = { FrontendStrings.format(
             FrontendStrings.uiPanelConfigAutomationEditorErrorsSaveFailed,
             ["problems": $0]

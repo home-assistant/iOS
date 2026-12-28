@@ -237,8 +237,6 @@
 "magic_item.item_type.assist_prompt.title" = "Assist parancs";
 "magic_item.text_color.title" = "Szöveg színe";
 "magic_item.use_custom_colors.title" = "Egyéni színek használata";
-"native_home.devices" = "Devices";
-"native_home.status.lights.count_on" = "%li on";
 "network.error.no_active_url.description" = "A(z) „%@” szervernek jelenleg nincs olyan URL-címe, amelyet ez az eszköz használni tudna.";
 "no_label" = "Nem";
 "notification_service.failed_to_load" = "Nem sikerült betölteni a mellékletet";

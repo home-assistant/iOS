@@ -33,6 +33,10 @@
  one {αφοπλισμένο}\
  other {αφοπλισμένα}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {ενεργό}\
+ other {ενεργά}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {ξεκλείδωτο}\
  other {ξεκλείδωτα}\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Ολες οι συσκευές είναι οργανωμένες";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Αντιστοίχιση περιοχής";
 "ui::panel::lovelace::strategy::home::automations" = "Αυτοματισμοί";
+"ui::panel::lovelace::strategy::home::devices" = "Συσκευές";
 "ui::panel::lovelace::strategy::home::favorites" = "Αγαπημένα";
 "ui::panel::lovelace::strategy::home::others" = "Αλλα";
 "ui::panel::lovelace::strategy::home::scenes" = "Σκηνές";

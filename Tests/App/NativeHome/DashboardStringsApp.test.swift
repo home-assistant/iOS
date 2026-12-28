@@ -135,7 +135,7 @@ struct DashboardStringsAppTests {
             words.panelTitles["light"] == FrontendStrings.panelLight
         )
         #expect(Set(words.routeTitles.keys) == Set(NavigationConfigRoute.allCases))
-        #expect(words.routeTitles[.devices] == L10n.NativeHome.Config.devicesTitle)
+        #expect(words.routeTitles[.devices] == FrontendStrings.uiPanelConfigDevicesCaption)
         #expect(words.groupTitles[.otherRoutes] == FrontendStrings.uiComponentsNavigationPickerOtherRoutes)
         #expect(words.groupTitles[.views] == FrontendStrings.uiComponentsNavigationPickerViews)
         #expect(words.assist == FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist)

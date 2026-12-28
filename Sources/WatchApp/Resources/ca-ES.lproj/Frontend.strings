@@ -33,6 +33,10 @@
  one {desactivada}\
  other {desactivades}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {encès}\
+ other {encesos}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {desbloquejat}\
  other {desbloquejats}\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Tots els dispositius estan organitzats";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Assigna àrea";
 "ui::panel::lovelace::strategy::home::automations" = "Automatitzacions";
+"ui::panel::lovelace::strategy::home::devices" = "Dispositius";
 "ui::panel::lovelace::strategy::home::favorites" = "Preferits";
 "ui::panel::lovelace::strategy::home::others" = "Altres";
 "ui::panel::lovelace::strategy::home::scenes" = "Escenes";

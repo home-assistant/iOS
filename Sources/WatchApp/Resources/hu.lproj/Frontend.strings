@@ -33,6 +33,10 @@
   one {hatástalanítva}\
   other {hatástalanítva}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+  one {bekapcsolva}\
+  other {bekapcsolva}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
   one {nyitva}\
   other {nyitva}\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Minden eszköz rendezve van";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Terület hozzárendelése";
 "ui::panel::lovelace::strategy::home::automations" = "Automatizmusok";
+"ui::panel::lovelace::strategy::home::devices" = "Eszközök";
 "ui::panel::lovelace::strategy::home::favorites" = "Kedvencek";
 "ui::panel::lovelace::strategy::home::others" = "Egyebek";
 "ui::panel::lovelace::strategy::home::scenes" = "Jelenetek";

@@ -12,7 +12,7 @@ extension AutomationsEditorStrings {
         strings.delete = FrontendStrings.uiCommonDelete
         strings.duplicate = FrontendStrings.uiCommonDuplicate
         strings.rename = FrontendStrings.uiCommonRename
-        strings.add = FrontendStrings.uiPanelConfigApplicationCredentialsEditorAdd
+        strings.add = FrontendStrings.uiCommonAdd
         strings.enable = FrontendStrings.uiPanelConfigAutomationEditorActionsEnable
         strings.disable = FrontendStrings.uiCommonDisable
         strings.ok = FrontendStrings.uiCommonOk

@@ -152,7 +152,7 @@ extension RegistriesStrings {
             case .automation: FrontendStrings.uiPanelConfigDevicesAutomationAutomationsHeading
             case .scene: FrontendStrings.uiPanelConfigDevicesSceneScenesHeading
             case .script: FrontendStrings.uiPanelConfigDevicesScriptScriptsHeading
-            case .helpers: L10n.NativeHome.Registries.CategoryScope.helpers
+            case .helpers: FrontendStrings.uiPanelConfigHelpersCaption
             }
         }
         strings.tagsTitle = FrontendStrings.uiPanelConfigDashboardTagsMain

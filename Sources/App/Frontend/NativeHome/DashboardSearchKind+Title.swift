@@ -8,7 +8,7 @@ extension DashboardSearchKind {
         case .page: FrontendStrings.uiCommonSubpageTabs
         case .setting: FrontendStrings.panelConfig
         case .entity: FrontendStrings.uiPanelConfigDevicesEntitiesEntities
-        case .device: L10n.NativeHome.Search.Section.devices
+        case .device: FrontendStrings.uiComponentsTargetPickerTypeDevices
         case .area: FrontendStrings.uiPanelLovelaceStrategyAreasAreas
         }
     }

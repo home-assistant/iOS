@@ -33,6 +33,10 @@
  one {đã tắt bảo vệ}\
  other {đã tắt bảo vệ}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {đang bật}\
+ other {đang bật}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {đang mở khóa}\
  other {đang mở khóa}\
@@ -86,6 +90,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Tất cả các thiết bị đều được sắp xếp gọn gàng.";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Phân bổ khu vực";
 "ui::panel::lovelace::strategy::home::automations" = "Tự động hóa";
+"ui::panel::lovelace::strategy::home::devices" = "Thiết bị";
 "ui::panel::lovelace::strategy::home::favorites" = "Mục yêu thích";
 "ui::panel::lovelace::strategy::home::others" = "Khác";
 "ui::panel::lovelace::strategy::home::scenes" = "Cảnh";
