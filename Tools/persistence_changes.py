@@ -42,7 +42,7 @@ SCHEMA_DECLARATION = re.compile(
 SCHEMA_CALL = re.compile(r'\.(create|alter|drop|rename)\((table|index|indexOn):|\bDatabaseMigrator\b')
 
 RECORD_DECLARATION = re.compile(r'\b(struct|class|enum|extension)\b.*\b(Fetchable|Persistable)Record\b')
-STORED_PROPERTY = re.compile(r'^\s*(@\w+(\(.*?\))?\s+)*((public|internal|private|fileprivate)(\(set\))?\s+)*(var|let) ')
+STORED_PROPERTY = re.compile(r'^\s*(@\w+(\([^()]*\))?\s+)*((public|internal|private|fileprivate)(\(set\))?\s+)*(var|let) ')
 COMPUTED_PROPERTY = re.compile(r'^[^=]*\{')
 CODING_KEYS = re.compile(r'\benum CodingKeys\b')
 
@@ -245,9 +245,15 @@ def collect(base: str, head: str, repo_root: Path) -> Dict[Section, List[Change]
     return {GRDB: database, USER_DEFAULTS: drop_moved(user_defaults)}
 
 
+def code_fence(text: str, minimum: int) -> str:
+    """Backticks enough to quote text that has some itself, so a pull request cannot write outside of it."""
+    return '`' * max(minimum, 1 + max(map(len, re.findall('`+', text)), default=0))
+
+
 def render_file(path: str, changes: Sequence[Change], files_url: str) -> List[str]:
     """Write one file's changes as a diff, under a link to them in the pull request."""
-    title = f"`{path}`"
+    quote = code_fence(path, 1)
+    title = f"{quote}{path}{quote}"
 
     if files_url:
         first = changes[0]
@@ -259,12 +265,13 @@ def render_file(path: str, changes: Sequence[Change], files_url: str) -> List[st
         for change in changes[:MAX_LINES_PER_FILE]
     ]
     hidden = len(changes) - len(shown)
+    fence = code_fence('\n'.join(shown), 3)
 
     return [
         title,
-        '````diff',
+        f"{fence}diff",
         *shown,
-        '````',
+        fence,
         *([f"…and {hidden} more changed {'line' if hidden == 1 else 'lines'}.", ''] if hidden else []),
     ]
 

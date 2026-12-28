@@ -1,8 +1,8 @@
 name: Persistence changes
 
-# Comments on a pull request that changes the GRDB schema, the records saved in it, or what is
-# stored in UserDefaults, so the update from an older version gets reviewed. Advisory: the job
-# does not fail on what it finds.
+# Looks for changes to the GRDB schema, the records saved in it, or what is stored in UserDefaults,
+# so the update from an older version gets reviewed. Advisory: the job does not fail on what it
+# finds. The `Persistence changes comment` workflow comments on the pull request when this is done.
 on:
   # No `paths` filter, so a pull request that drops these changes gets its comment removed.
   pull_request:
@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
   group: persistence-changes-${{ github.event.pull_request.number }}
@@ -20,6 +19,7 @@ concurrency:
 jobs:
   report:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       # The merge commit, so a branch older than the script has it too.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -27,7 +27,6 @@ jobs:
           fetch-depth: 0  # Fetch all history to diff against the merge base
 
       - name: Look for GRDB and UserDefaults changes
-        id: report
         env:
           FILES_URL: ${{ github.event.pull_request.html_url }}/files
         run: |
@@ -36,29 +35,4 @@ jobs:
             --base "HEAD^1" \
             --head "HEAD^2" \
             --files-url "$FILES_URL" \
-            --comment "$RUNNER_TEMP/persistence-changes.md" \
-            --summary "$GITHUB_STEP_SUMMARY" \
-            --github-output "$GITHUB_OUTPUT"
-
-      # A pull request from a fork gets a read-only token, so it only gets this and the job summary.
-      - name: Warn on the job
-        if: steps.report.outputs.count != '0'
-        run: echo "::warning::This PR changes how the app stores data. See the job summary for what to check."
-
-      - name: Comment on the pull request
-        if: >-
-          steps.report.outputs.count != '0' &&
-          github.event.pull_request.head.repo.full_name == github.repository
-        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe  # v4.0.2
-        with:
-          header: persistence-changes
-          path: ${{ runner.temp }}/persistence-changes.md
-
-      - name: Remove the comment once the changes are gone
-        if: >-
-          steps.report.outputs.count == '0' &&
-          github.event.pull_request.head.repo.full_name == github.repository
-        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe  # v4.0.2
-        with:
-          header: persistence-changes
-          delete: true
+            --summary "$GITHUB_STEP_SUMMARY"

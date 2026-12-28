@@ -135,8 +135,9 @@ python3 Tools/dead_code_report.py build/periphery.json --base origin/main
 ### persistence_changes.py
 
 Tells a pull request that it changes what the app stores on the device, so the update from an older
-version gets reviewed. The `Persistence changes` workflow posts the result as a comment. It never
-fails the job over what it finds.
+version gets reviewed. The `Persistence changes` workflow writes the result to its job summary, and
+`Persistence changes comment` posts it on the pull request, forks included. It never fails the job
+over what it finds.
 
 **Usage:**
 ```bash
