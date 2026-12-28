@@ -152,6 +152,11 @@ public enum FrontendStrings {
   /// }
   public static var uiCardHomeSummaryCountAlarmsDisarmed: String { return FrontendStrings.tr("Frontend", "ui::card::home-summary::count_alarms_disarmed") }
   /// {count} {count, plural,
+  ///  one {on}
+  ///  other {on}
+  /// }
+  public static var uiCardHomeSummaryCountLightsOn: String { return FrontendStrings.tr("Frontend", "ui::card::home-summary::count_lights_on") }
+  /// {count} {count, plural,
   ///  one {unlocked}
   ///  other {unlocked}
   /// }
@@ -386,6 +391,8 @@ public enum FrontendStrings {
   public static var uiCardFeaturesAreaControlsSwitchOff: String { return FrontendStrings.tr("Frontend", "ui::card_features::area_controls::switch::off") }
   /// Turn on area switches
   public static var uiCardFeaturesAreaControlsSwitchOn: String { return FrontendStrings.tr("Frontend", "ui::card_features::area_controls::switch::on") }
+  /// Add
+  public static var uiCommonAdd: String { return FrontendStrings.tr("Frontend", "ui::common::add") }
   /// and
   public static var uiCommonAnd: String { return FrontendStrings.tr("Frontend", "ui::common::and") }
   /// Apply
@@ -838,6 +845,8 @@ public enum FrontendStrings {
   public static var uiComponentsTargetPickerTypeAreas: String { return FrontendStrings.tr("Frontend", "ui::components::target-picker::type::areas") }
   /// Device
   public static var uiComponentsTargetPickerTypeDevice: String { return FrontendStrings.tr("Frontend", "ui::components::target-picker::type::device") }
+  /// Devices
+  public static var uiComponentsTargetPickerTypeDevices: String { return FrontendStrings.tr("Frontend", "ui::components::target-picker::type::devices") }
   /// Entities
   public static var uiComponentsTargetPickerTypeEntities: String { return FrontendStrings.tr("Frontend", "ui::components::target-picker::type::entities") }
   /// Entity
@@ -2554,6 +2563,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigAutomationEditorMigrate: String { return FrontendStrings.tr("Frontend", "ui::panel::config::automation::editor::migrate") }
   /// Cannot save automation without a name
   public static var uiPanelConfigAutomationEditorMissingName: String { return FrontendStrings.tr("Frontend", "ui::panel::config::automation::editor::missing_name") }
+  /// Mode
+  public static var uiPanelConfigAutomationEditorModesLabel: String { return FrontendStrings.tr("Frontend", "ui::panel::config::automation::editor::modes::label") }
   /// Parallel
   public static var uiPanelConfigAutomationEditorModesParallel: String { return FrontendStrings.tr("Frontend", "ui::panel::config::automation::editor::modes::parallel") }
   /// Start a new, independent run in parallel with previous runs.
@@ -4360,6 +4371,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigDevicesAutomationRelatedHeading: String { return FrontendStrings.tr("Frontend", "ui::panel::config::devices::automation::related_heading") }
   /// No triggers
   public static var uiPanelConfigDevicesAutomationTriggersNoTriggers: String { return FrontendStrings.tr("Frontend", "ui::panel::config::devices::automation::triggers::no_triggers") }
+  /// Devices
+  public static var uiPanelConfigDevicesCaption: String { return FrontendStrings.tr("Frontend", "ui::panel::config::devices::caption") }
   /// Child devices
   public static var uiPanelConfigDevicesChildDevicesHeading: String { return FrontendStrings.tr("Frontend", "ui::panel::config::devices::child_devices::heading") }
   /// Are you sure you want to remove this device?
@@ -5247,6 +5260,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigHardwareSystemHardwareSubsystem: String { return FrontendStrings.tr("Frontend", "ui::panel::config::hardware::system_hardware::subsystem") }
   /// System hardware
   public static var uiPanelConfigHardwareSystemHardwareTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::hardware::system_hardware::title") }
+  /// Helpers
+  public static var uiPanelConfigHelpersCaption: String { return FrontendStrings.tr("Frontend", "ui::panel::config::helpers::caption") }
   /// Inputs
   public static var uiPanelConfigHelpersDialogCategoriesInput: String { return FrontendStrings.tr("Frontend", "ui::panel::config::helpers::dialog::categories::input") }
   /// Time
@@ -5359,6 +5374,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigIntegrationsAddMatterDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::add_matter_device") }
   /// Category
   public static var uiPanelConfigIntegrationsBrowseByCategory: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::browse_by::category") }
+  /// Integrations
+  public static var uiPanelConfigIntegrationsCaption: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::caption") }
   /// If you delete them, you will need to enter credentials when setting up the integration again. If you keep them, they will be used automatically when setting up the integration again or may be accessed from the Application credentials menu.
   public static var uiPanelConfigIntegrationsConfigEntryApplicationCredentialsDeleteDetail: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::application_credentials::delete_detail") }
   /// Deleting application credentials failed
@@ -6900,6 +6917,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigScenePickerDeleteConfirmTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::scene::picker::delete_confirm_title") }
   /// Delete scene
   public static var uiPanelConfigScenePickerDeleteScene: String { return FrontendStrings.tr("Frontend", "ui::panel::config::scene::picker::delete_scene") }
+  /// Duplicate
+  public static var uiPanelConfigScenePickerDuplicate: String { return FrontendStrings.tr("Frontend", "ui::panel::config::scene::picker::duplicate") }
   /// Duplicate scene
   public static var uiPanelConfigScenePickerDuplicateScene: String { return FrontendStrings.tr("Frontend", "ui::panel::config::scene::picker::duplicate_scene") }
   /// Create your first scene
@@ -9450,7 +9469,7 @@ public enum FrontendStrings {
   public static var uiPanelHomeEditorSuggestedEntities: String { return FrontendStrings.tr("Frontend", "ui::panel::home::editor::suggested_entities") }
   /// Show entities you use often alongside your favorites.
   public static var uiPanelHomeEditorSuggestedEntitiesDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::home::editor::suggested_entities_description") }
-  /// Your favorites already fill the section. Remove a favorite to make room for suggestions.
+  /// Your favorites already fill the section. Remove one or more of them to make room for suggestions.
   public static var uiPanelHomeEditorSuggestedEntitiesDisabledDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::home::editor::suggested_entities_disabled_description") }
   /// Summaries
   public static var uiPanelHomeEditorSummaries: String { return FrontendStrings.tr("Frontend", "ui::panel::home::editor::summaries") }
@@ -9862,6 +9881,8 @@ public enum FrontendStrings {
   public static var uiPanelLovelaceEditorSaveConfigPara: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::editor::save_config::para") }
   /// Are you sure you want to take control of your user interface?
   public static var uiPanelLovelaceEditorSaveConfigParaSure: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::editor::save_config::para_sure") }
+  /// Take control
+  public static var uiPanelLovelaceEditorSaveConfigSave: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::editor::save_config::save") }
   /// To take control in YAML mode, create a YAML file with the name you specified in your config for this dashboard, or the default 'ui-lovelace.yaml'.
   public static var uiPanelLovelaceEditorSaveConfigYamlControl: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::editor::save_config::yaml_control") }
   /// You are using YAML mode for this dashboard, which means you cannot change your dashboard config from the UI. If you want to manage this dashboard from the UI, remove 'mode: yaml' from your dashboard configuration in 'configuration.yaml.'.
@@ -9988,6 +10009,8 @@ public enum FrontendStrings {
   public static var uiPanelLovelaceStrategyHomeOtherDevicesAssignArea: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::strategy::home-other-devices::assign_area") }
   /// Automations
   public static var uiPanelLovelaceStrategyHomeAutomations: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::strategy::home::automations") }
+  /// Devices
+  public static var uiPanelLovelaceStrategyHomeDevices: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::strategy::home::devices") }
   /// Favorites
   public static var uiPanelLovelaceStrategyHomeFavorites: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::strategy::home::favorites") }
   /// Others
@@ -10112,6 +10135,8 @@ public enum FrontendStrings {
   public static var uiPanelProfileDateFormatFormatsSystem: String { return FrontendStrings.tr("Frontend", "ui::panel::profile::date_format::formats::system") }
   /// Year-Month-Day
   public static var uiPanelProfileDateFormatFormatsYMD: String { return FrontendStrings.tr("Frontend", "ui::panel::profile::date_format::formats::YMD") }
+  /// Date format
+  public static var uiPanelProfileDateFormatHeader: String { return FrontendStrings.tr("Frontend", "ui::panel::profile::date_format::header") }
   /// Name
   public static var uiPanelProfileEditProfileName: String { return FrontendStrings.tr("Frontend", "ui::panel::profile::edit_profile::name") }
   /// Name is required
@@ -10260,6 +10285,8 @@ public enum FrontendStrings {
   public static var uiPanelProfileThemesDarkModeLight: String { return FrontendStrings.tr("Frontend", "ui::panel::profile::themes::dark_mode::light") }
   /// No themes available.
   public static var uiPanelProfileThemesErrorNoTheme: String { return FrontendStrings.tr("Frontend", "ui::panel::profile::themes::error_no_theme") }
+  /// Theme
+  public static var uiPanelProfileThemesHeader: String { return FrontendStrings.tr("Frontend", "ui::panel::profile::themes::header") }
   /// Learn about themes
   public static var uiPanelProfileThemesLinkPromo: String { return FrontendStrings.tr("Frontend", "ui::panel::profile::themes::link_promo") }
   /// "{theme}" only has a dark mode.
@@ -10278,6 +10305,8 @@ public enum FrontendStrings {
   public static var uiPanelProfileThemesUseDefault: String { return FrontendStrings.tr("Frontend", "ui::panel::profile::themes::use_default") }
   /// Choose how times are formatted.
   public static var uiPanelProfileTimeFormatDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::profile::time_format::description") }
+  /// Time format
+  public static var uiPanelProfileTimeFormatHeader: String { return FrontendStrings.tr("Frontend", "ui::panel::profile::time_format::header") }
   /// Choose the time zone to use for displaying times.
   public static var uiPanelProfileTimeZoneDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::profile::time_zone::description") }
   /// Use your local time zone ({timezone})

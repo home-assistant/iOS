@@ -73,6 +73,10 @@
  one {個已解除佈防}\
  other {個已解除佈防}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {盞為開啟}\
+ other {盞為開啟}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {道為解鎖}\
  other {道為解鎖}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "開啟分區燈光";
 "ui::card_features::area_controls::switch::off" = "關閉分區開關";
 "ui::card_features::area_controls::switch::on" = "開啟分區開關";
+"ui::common::add" = "增加";
 "ui::common::and" = "及";
 "ui::common::apply" = "套用";
 "ui::common::back" = "上一步";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "分區";
 "ui::components::target-picker::type::areas" = "分區";
 "ui::components::target-picker::type::device" = "裝置";
+"ui::components::target-picker::type::devices" = "裝置";
 "ui::components::target-picker::type::entities" = "實體";
 "ui::components::target-picker::type::entity" = "實體";
 "ui::components::target-picker::type::floor" = "樓層";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "佇列長度";
 "ui::panel::config::automation::editor::migrate" = "遷移";
 "ui::panel::config::automation::editor::missing_name" = "無法儲存沒有名稱的自動化";
+"ui::panel::config::automation::editor::modes::label" = "模式";
 "ui::panel::config::automation::editor::modes::parallel" = "平行";
 "ui::panel::config::automation::editor::modes::parallel_description" = "與先前的執行並行開始新的獨立執行。";
 "ui::panel::config::automation::editor::modes::queued" = "已佇列";
@@ -2244,6 +2251,7 @@
 "ui::panel::config::devices::automation::no_automations" = "沒有自動化";
 "ui::panel::config::devices::automation::related_heading" = "相關";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "無觸發";
+"ui::panel::config::devices::caption" = "裝置";
 "ui::panel::config::devices::child_devices::heading" = "子裝置";
 "ui::panel::config::devices::confirm_delete" = "確定要刪除這個裝置？";
 "ui::panel::config::devices::confirm_delete_integration" = "確定要由 {integration} 移除此裝置？";
@@ -2692,6 +2700,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "搜尋硬體";
 "ui::panel::config::hardware::system_hardware::subsystem" = "子系統";
 "ui::panel::config::hardware::system_hardware::title" = "系統硬體";
+"ui::panel::config::helpers::caption" = "輔助項目";
 "ui::panel::config::helpers::dialog::categories::input" = "輸入";
 "ui::panel::config::helpers::dialog::categories::time" = "時間";
 "ui::panel::config::helpers::dialog::create" = "新增";
@@ -2751,6 +2760,7 @@
 "ui::panel::config::integrations::add_integration" = "增加整合";
 "ui::panel::config::integrations::add_matter_device" = "增加 Matter 裝置";
 "ui::panel::config::integrations::browse_by::category" = "類別";
+"ui::panel::config::integrations::caption" = "整合";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "假如進行刪除、當再次設定整合時需要輸入憑證。假如選擇保留，當再次設定整合時、將自動使用、或者從應用憑證選單中取得。";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "刪除應用憑證失敗";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "是否要刪除此整合的應用憑證？";
@@ -3284,7 +3294,7 @@
 "ui::panel::config::mqtt::subscribe_to" = "訂閱主題";
 "ui::panel::config::mqtt::title" = "MQTT";
 "ui::panel::config::mqtt::topic" = "主題";
-"ui::panel::config::mqtt::visualization::artifact_device_trigger" = "裝置觸發器";
+"ui::panel::config::mqtt::visualization::artifact_device_trigger" = "裝置觸發條件";
 "ui::panel::config::mqtt::visualization::artifact_tag" = "標籤";
 "ui::panel::config::mqtt::visualization::broker" = "Broker";
 "ui::panel::config::mqtt::visualization::child_device" = "子裝置";
@@ -3547,6 +3557,7 @@
 "ui::panel::config::scene::picker::add_scene" = "新增場景";
 "ui::panel::config::scene::picker::delete_confirm_title" = "刪除場景？";
 "ui::panel::config::scene::picker::delete_scene" = "刪除場景";
+"ui::panel::config::scene::picker::duplicate" = "再製";
 "ui::panel::config::scene::picker::duplicate_scene" = "再製場景";
 "ui::panel::config::scene::picker::empty_header" = "建立第一個場景";
 "ui::panel::config::scene::picker::empty_text" = "場景獲取實體狀態、因此可以於稍後重新體驗相同的場景。例如：''觀看電視'' 場景，將客廳的燈光調暗、設定暖白色調並打開電視。";
@@ -5062,6 +5073,7 @@
 "ui::panel::lovelace::editor::save_config::header" = "自行編輯主面板";
 "ui::panel::lovelace::editor::save_config::para" = "主面板目前正由 Home Assistant 維護、於新實體或主面板 元件可使用時自動進行更新。假如選擇自行編輯，系統將不再為您自動更新主面板，亦可隨時於設定中新增主面板。";
 "ui::panel::lovelace::editor::save_config::para_sure" = "確定要自行編輯使用者介面？";
+"ui::panel::lovelace::editor::save_config::save" = "自行編輯";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "欲使用 YAML 進行設定，新增一個與此儀表板相同名稱的 YAML 檔案，或預設儀表板檔名為「ui-lovelace.yaml」。";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "正使用 YAML 模式、表示您無法藉由 UI 變更儀表板設定。假如您想由 UI 中進行變更、請於「configuration.yaml」檔案中移除 'mode: yaml' 參數。";
 "ui::panel::lovelace::editor::section::add_badge" = "增加實體章";
@@ -5125,6 +5137,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "所有裝置皆已指派";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "指派分區";
 "ui::panel::lovelace::strategy::home::automations" = "自動化";
+"ui::panel::lovelace::strategy::home::devices" = "裝置";
 "ui::panel::lovelace::strategy::home::favorites" = "最愛";
 "ui::panel::lovelace::strategy::home::others" = "其他";
 "ui::panel::lovelace::strategy::home::scenes" = "場景";
@@ -5187,6 +5200,7 @@
 "ui::panel::profile::date_format::formats::custom" = "自訂";
 "ui::panel::profile::date_format::formats::language" = "自動（跟隨語言設定）";
 "ui::panel::profile::date_format::formats::system" = "使用系統語言格式";
+"ui::panel::profile::date_format::header" = "日期格式";
 "ui::panel::profile::edit_profile::name" = "名稱";
 "ui::panel::profile::edit_profile::name_error_msg" = "必須輸入名稱";
 "ui::panel::profile::edit_profile::name_helper" = "此名稱也會用於與您的使用者連結的人員。";
@@ -5261,6 +5275,7 @@
 "ui::panel::profile::themes::dark_mode::dark" = "深色";
 "ui::panel::profile::themes::dark_mode::light" = "淡色";
 "ui::panel::profile::themes::error_no_theme" = "無主題可使用。";
+"ui::panel::profile::themes::header" = "主題";
 "ui::panel::profile::themes::link_promo" = "關於此主題";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" 僅有深色模式。";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" 僅有淺色模式。";
@@ -5270,6 +5285,7 @@
 "ui::panel::profile::themes::theme_mode" = "主題模式";
 "ui::panel::profile::themes::use_default" = "使用預設主題";
 "ui::panel::profile::time_format::description" = "選擇時間顯示格式。";
+"ui::panel::profile::time_format::header" = "時間格式";
 "ui::panel::profile::time_zone::description" = "選擇顯示時間時區。";
 "ui::panel::profile::time_zone::options::local" = "使用本地時區 ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "使用伺服器時區 ({timezone})";

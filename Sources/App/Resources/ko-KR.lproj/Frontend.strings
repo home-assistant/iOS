@@ -73,6 +73,10 @@
 one {경계 해제됨}\
 other {경계 해제됨}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count}개 {count, plural,\
+one {켜짐}\
+other {켜짐}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count}개 {count, plural,\
 one {잠금 해제됨}\
 other {잠금 해제됨}\
@@ -204,6 +208,7 @@ other {문제}\
 "ui::card_features::area_controls::light::on" = "영역 조명 켜기";
 "ui::card_features::area_controls::switch::off" = "영역 스위치 끄기";
 "ui::card_features::area_controls::switch::on" = "영역 스위치 켜기";
+"ui::common::add" = "추가";
 "ui::common::and" = "그리고";
 "ui::common::apply" = "적용";
 "ui::common::back" = "뒤로 가기";
@@ -430,6 +435,7 @@ other {문제}\
 "ui::components::target-picker::type::area" = "영역";
 "ui::components::target-picker::type::areas" = "영역";
 "ui::components::target-picker::type::device" = "기기";
+"ui::components::target-picker::type::devices" = "기기";
 "ui::components::target-picker::type::entities" = "엔티티";
 "ui::components::target-picker::type::entity" = "엔티티";
 "ui::components::target-picker::type::floor" = "층";
@@ -1309,6 +1315,7 @@ other {조건}\
 "ui::panel::config::automation::editor::max::queued" = "최대 대기열 길이";
 "ui::panel::config::automation::editor::migrate" = "마이그레이션";
 "ui::panel::config::automation::editor::missing_name" = "이름 없이 자동화를 저장할 수 없습니다.";
+"ui::panel::config::automation::editor::modes::label" = "모드";
 "ui::panel::config::automation::editor::modes::parallel" = "병렬";
 "ui::panel::config::automation::editor::modes::parallel_description" = "이전 실행과 동시에 별도의 새 실행을 시작합니다.";
 "ui::panel::config::automation::editor::modes::queued" = "대기열";
@@ -2241,6 +2248,7 @@ other {엔티티}\
 "ui::panel::config::devices::automation::no_automations" = "자동화 없음";
 "ui::panel::config::devices::automation::related_heading" = "관련 항목";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "트리거 없음";
+"ui::panel::config::devices::caption" = "기기";
 "ui::panel::config::devices::child_devices::heading" = "하위 기기";
 "ui::panel::config::devices::confirm_delete" = "이 기기를 삭제하시겠습니까?";
 "ui::panel::config::devices::confirm_delete_integration" = "{integration}에서 이 기기를 제거하시겠습니까?";
@@ -2689,6 +2697,7 @@ other {엔티티}\
 "ui::panel::config::hardware::system_hardware::search" = "하드웨어 검색";
 "ui::panel::config::hardware::system_hardware::subsystem" = "서브시스템";
 "ui::panel::config::hardware::system_hardware::title" = "시스템 하드웨어";
+"ui::panel::config::helpers::caption" = "도우미";
 "ui::panel::config::helpers::dialog::categories::input" = "입력";
 "ui::panel::config::helpers::dialog::categories::time" = "시간";
 "ui::panel::config::helpers::dialog::create" = "생성";
@@ -2748,6 +2757,7 @@ other {기기}\
 "ui::panel::config::integrations::add_integration" = "통합 구성 요소 추가";
 "ui::panel::config::integrations::add_matter_device" = "Matter 기기 추가";
 "ui::panel::config::integrations::browse_by::category" = "카테고리";
+"ui::panel::config::integrations::caption" = "통합 구성 요소";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "삭제하면 통합 구성 요소를 다시 설정할 때 자격 증명을 입력해야 합니다. 유지하면 통합 구성 요소를 다시 설정할 때 자동으로 사용되며 애플리케이션 자격 증명 메뉴에서도 접근할 수 있습니다.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "애플리케이션 자격 증명을 삭제하지 못했습니다.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "이 통합 구성 요소의 애플리케이션 자격 증명도 삭제하시겠습니까?";
@@ -3544,6 +3554,7 @@ other {해결 항목}\
 "ui::panel::config::scene::picker::add_scene" = "장면 생성";
 "ui::panel::config::scene::picker::delete_confirm_title" = "장면을 삭제하시겠습니까?";
 "ui::panel::config::scene::picker::delete_scene" = "장면 삭제";
+"ui::panel::config::scene::picker::duplicate" = "복제";
 "ui::panel::config::scene::picker::duplicate_scene" = "장면 복제";
 "ui::panel::config::scene::picker::empty_header" = "첫 번째 장면 생성";
 "ui::panel::config::scene::picker::empty_text" = "장면은 엔티티 상태를 저장하여 나중에 같은 상태를 다시 적용할 수 있게 합니다. 예를 들어, ''TV 시청'' 장면은 거실 조명을 어둡게 하고 따뜻한 흰색으로 설정한 뒤 TV를 켭니다.";
@@ -5059,6 +5070,7 @@ other {프로비저닝된 기기}\
 "ui::panel::lovelace::editor::save_config::header" = "대시보드 직접 관리";
 "ui::panel::lovelace::editor::save_config::para" = "이 대시보드는 현재 Home Assistant에서 관리합니다. 새 엔티티나 대시보드 구성 요소가 추가되면 자동으로 업데이트됩니다. 직접 관리하도록 전환하면 더 이상 자동으로 업데이트되지 않습니다. 설정에서 언제든 새 대시보드를 만들어 사용해 볼 수 있습니다.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "사용자 인터페이스를 직접 관리하시겠습니까?";
+"ui::panel::lovelace::editor::save_config::save" = "직접 관리";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "YAML 모드에서 직접 관리하려면 대시보드 구성에 지정한 이름이나 기본 이름인 'ui-lovelace.yaml'로 YAML 파일을 만드세요.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "이 대시보드는 YAML 모드를 사용 중이므로 UI에서 구성을 변경할 수 없습니다. 대시보드를 UI에서 변경하려면 'configuration.yaml'에서 'mode: yaml'을 제거하세요.";
 "ui::panel::lovelace::editor::section::add_badge" = "배지 추가";
@@ -5122,6 +5134,7 @@ other {프로비저닝된 기기}\
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "모든 기기가 정리되었습니다";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "영역 할당";
 "ui::panel::lovelace::strategy::home::automations" = "자동화";
+"ui::panel::lovelace::strategy::home::devices" = "기기";
 "ui::panel::lovelace::strategy::home::favorites" = "즐겨찾기";
 "ui::panel::lovelace::strategy::home::others" = "기타";
 "ui::panel::lovelace::strategy::home::scenes" = "장면";
@@ -5184,6 +5197,7 @@ other {프로비저닝된 기기}\
 "ui::panel::profile::date_format::formats::custom" = "사용자 지정";
 "ui::panel::profile::date_format::formats::language" = "자동(언어 설정 사용)";
 "ui::panel::profile::date_format::formats::system" = "시스템 로케일 사용";
+"ui::panel::profile::date_format::header" = "날짜 형식";
 "ui::panel::profile::edit_profile::name" = "이름";
 "ui::panel::profile::edit_profile::name_error_msg" = "이름을 입력하세요";
 "ui::panel::profile::edit_profile::name_helper" = "이 이름은 사용자 계정에 연결된 사람의 이름으로도 사용됩니다.";
@@ -5258,6 +5272,7 @@ other {프로비저닝된 기기}\
 "ui::panel::profile::themes::dark_mode::dark" = "어둡게";
 "ui::panel::profile::themes::dark_mode::light" = "밝게";
 "ui::panel::profile::themes::error_no_theme" = "사용할 수 있는 테마가 없습니다.";
+"ui::panel::profile::themes::header" = "테마";
 "ui::panel::profile::themes::link_promo" = "테마에 대해 더 알아보세요";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" 테마에는 어두운 모드만 있습니다.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" 테마에는 밝은 모드만 있습니다.";
@@ -5267,6 +5282,7 @@ other {프로비저닝된 기기}\
 "ui::panel::profile::themes::theme_mode" = "테마 모드";
 "ui::panel::profile::themes::use_default" = "기본 테마 사용";
 "ui::panel::profile::time_format::description" = "시간 형식을 선택하세요.";
+"ui::panel::profile::time_format::header" = "시간 형식";
 "ui::panel::profile::time_zone::description" = "시간을 표시하는 데 사용할 시간대를 선택하세요.";
 "ui::panel::profile::time_zone::options::local" = "현지 시간대({timezone}) 사용";
 "ui::panel::profile::time_zone::options::server" = "서버 시간대({timezone}) 사용";

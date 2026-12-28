@@ -73,6 +73,10 @@
  one {valveta}\
  other {valveta}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {põleb}\
+ other {põlevad}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {lukustamata}\
  other {lukustamata}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Ala tulede sisselülitamine";
 "ui::card_features::area_controls::switch::off" = "Ala lülitite väljalülitamine";
 "ui::card_features::area_controls::switch::on" = "Ala lülitite sisselülitamine";
+"ui::common::add" = "Lisa";
 "ui::common::and" = "ja";
 "ui::common::apply" = "Rakenda";
 "ui::common::back" = "Tagasi";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Ala";
 "ui::components::target-picker::type::areas" = "Alad";
 "ui::components::target-picker::type::device" = "Seade";
+"ui::components::target-picker::type::devices" = "Seadmed";
 "ui::components::target-picker::type::entities" = "Olemid";
 "ui::components::target-picker::type::entity" = "Olem";
 "ui::components::target-picker::type::floor" = "Korrus";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Järjekorra pikkus";
 "ui::panel::config::automation::editor::migrate" = "Siirda";
 "ui::panel::config::automation::editor::missing_name" = "Automatiseeringut ei saa salvestada ilma nimeta";
+"ui::panel::config::automation::editor::modes::label" = "Režiim";
 "ui::panel::config::automation::editor::modes::parallel" = "Paralleelselt";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Alusta uut sõltumatut tegumit paralleelselt eelmiste tegumitega.";
 "ui::panel::config::automation::editor::modes::queued" = "Ootel";
@@ -2244,6 +2251,7 @@
 "ui::panel::config::devices::automation::no_automations" = "Automatiseeringuid pole";
 "ui::panel::config::devices::automation::related_heading" = "Seotud";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Päästikud puuduvad";
+"ui::panel::config::devices::caption" = "Seadmed";
 "ui::panel::config::devices::child_devices::heading" = "Alamseadmed";
 "ui::panel::config::devices::confirm_delete" = "Oled kindel, et soovid selle seadme kustutada?";
 "ui::panel::config::devices::confirm_delete_integration" = "Kas oled kindel, et soovid selle seadme sidumisest {integration} eemaldada?";
@@ -2692,6 +2700,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Otsi riistvara";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Alamsüsteem";
 "ui::panel::config::hardware::system_hardware::title" = "Süsteemi riistvara";
+"ui::panel::config::helpers::caption" = "Abimehed";
 "ui::panel::config::helpers::dialog::categories::input" = "Inputs";
 "ui::panel::config::helpers::dialog::categories::time" = "Time";
 "ui::panel::config::helpers::dialog::create" = "Loo";
@@ -2751,6 +2760,7 @@
 "ui::panel::config::integrations::add_integration" = "Lisa sidumine";
 "ui::panel::config::integrations::add_matter_device" = "Lisa Matter seade";
 "ui::panel::config::integrations::browse_by::category" = "Kategooria";
+"ui::panel::config::integrations::caption" = "Sidumised";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Kui need kustutad, pead sidumise uuesti seadistamisel sisestama mandaadid. Kui jätad need alles, kasutatakse neid integratsiooni uuesti seadistamisel automaatselt või neile pääseb juurde menüüst Rakenduse mandaadid.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Rakenduse volituste eemaldamine nurjus";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Kas soovid selle sidumise puhul ka rakenduse volitused eemaldada?";
@@ -3547,6 +3557,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Loo stseen";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Kas kustutada stseen?";
 "ui::panel::config::scene::picker::delete_scene" = "Kustuta stseen";
+"ui::panel::config::scene::picker::duplicate" = "Paljunda";
 "ui::panel::config::scene::picker::duplicate_scene" = "Paljunda stseen";
 "ui::panel::config::scene::picker::empty_header" = "Loo oma esimene stseen";
 "ui::panel::config::scene::picker::empty_text" = "Stseenid salvestavad olemite olekud, nii et saad sama stseeni hiljem uuesti läbi mängida. Näiteks stseen ''Televisiooni vaatamine'', mis hämardab elutoa valgustuse, seab sooja valge värvi ja lülitab sisse televiisori.";
@@ -5062,6 +5073,7 @@ Näpunäide: telli konkreetsem sündmuse tüüp või kasuta filtrit tulemuste ki
 "ui::panel::lovelace::editor::save_config::header" = "Võta Lovelace kasutajaliides oma kontrolli alla";
 "ui::panel::lovelace::editor::save_config::para" = "Vaikimisi hoolitseb kasutajaliidese eest Home Assistant, värskendades seda kui on saadaval uued olemid või vaate komponendid. Kui võtad kontrolli üle, ei tee me Sinu jaoks enam automaatselt muudatusi. Saad alati luua uue vaate, et sellega eksperimenteerida.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Oled kindel, et soovid kasutajaliidese oma kontrolli alla võtta?";
+"ui::panel::lovelace::editor::save_config::save" = "Võta kontroll";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "YAML-režiimis redigeerimiseks looge YAML-fail nimega mille määrasite selle vaate konfiguratsioonis või vaikimisi 'ui-lovelace.yaml'.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Kasutate selle vaate jaoks YAML- režiimi, mis tähendab, et kasutajaliidesest ei saa lovelace seadistust muuta. Kui soovitte hallata seda vaadet  kasutajaliidese kaudu, eemaldage oma Lovelace'i konfiguratsioonist \"configuration.yaml\" rida \"mode: yaml\".";
 "ui::panel::lovelace::editor::section::add_badge" = "Lisa märk";
@@ -5125,6 +5137,7 @@ Näpunäide: telli konkreetsem sündmuse tüüp või kasuta filtrit tulemuste ki
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Kõik seadmed on korrastatud";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Määra ala";
 "ui::panel::lovelace::strategy::home::automations" = "Automatiseeringud";
+"ui::panel::lovelace::strategy::home::devices" = "Seadmed";
 "ui::panel::lovelace::strategy::home::favorites" = "Lemmikud";
 "ui::panel::lovelace::strategy::home::others" = "Muud";
 "ui::panel::lovelace::strategy::home::scenes" = "Stseenid";
@@ -5187,6 +5200,7 @@ Näpunäide: telli konkreetsem sündmuse tüüp või kasuta filtrit tulemuste ki
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "Automaatne (kasuta keelesätet)";
 "ui::panel::profile::date_format::formats::system" = "Kasuta süsteemi poolt määratut";
+"ui::panel::profile::date_format::header" = "Kuupäeva vorming";
 "ui::panel::profile::edit_profile::name" = "Nimi";
 "ui::panel::profile::edit_profile::name_error_msg" = "Nimi on kohustuslik";
 "ui::panel::profile::edit_profile::name_helper" = "Seda nime kasutatakse ka kasutajaga lingitud isiku jaoks.";
@@ -5261,6 +5275,7 @@ Näpunäide: telli konkreetsem sündmuse tüüp või kasuta filtrit tulemuste ki
 "ui::panel::profile::themes::dark_mode::dark" = "Tume";
 "ui::panel::profile::themes::dark_mode::light" = "Hele";
 "ui::panel::profile::themes::error_no_theme" = "Teemasid pole saadaval.";
+"ui::panel::profile::themes::header" = "Teema";
 "ui::panel::profile::themes::link_promo" = "Lisateave teemade kohta";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" only has a dark mode.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" only has a light mode.";
@@ -5270,6 +5285,7 @@ Näpunäide: telli konkreetsem sündmuse tüüp või kasuta filtrit tulemuste ki
 "ui::panel::profile::themes::theme_mode" = "Teemade režiim";
 "ui::panel::profile::themes::use_default" = "Kasuta vaiketeemat";
 "ui::panel::profile::time_format::description" = "Vali kuidas ajad vormindatakse.";
+"ui::panel::profile::time_format::header" = "Ajavorming";
 "ui::panel::profile::time_zone::description" = "Vali aegade kuvamiseks kasutatav ajavöönd.";
 "ui::panel::profile::time_zone::options::local" = "Kasuta kohalikku ajavööndit ( {timezone} )";
 "ui::panel::profile::time_zone::options::server" = "Kasuta serveri ajavööndit ( {timezone} )";

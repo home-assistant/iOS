@@ -73,6 +73,10 @@
  one {uitgeschakeld}\
  other {uitgeschakeld}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {aan}\
+ other {aan}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {ontgrendeld}\
  other {ontgrendeld}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Schakel de lichten in de ruimte in";
 "ui::card_features::area_controls::switch::off" = "Schakel de schakelaars in ruimte uit";
 "ui::card_features::area_controls::switch::on" = "Schakel de schakelaars in ruimte in";
+"ui::common::add" = "Toevoegen";
 "ui::common::and" = "en";
 "ui::common::apply" = "Toepassen";
 "ui::common::back" = "Terug";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Ruimte";
 "ui::components::target-picker::type::areas" = "Ruimtes";
 "ui::components::target-picker::type::device" = "Apparaat";
+"ui::components::target-picker::type::devices" = "Apparaten";
 "ui::components::target-picker::type::entities" = "Entiteiten";
 "ui::components::target-picker::type::entity" = "Entiteit";
 "ui::components::target-picker::type::floor" = "Verdieping";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Lengte van de wachtrij";
 "ui::panel::config::automation::editor::migrate" = "Migreren";
 "ui::panel::config::automation::editor::missing_name" = "Kan automatisering zonder naam niet opslaan";
+"ui::panel::config::automation::editor::modes::label" = "Modus";
 "ui::panel::config::automation::editor::modes::parallel" = "Parallel";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Start een nieuwe, onafhankelijke uitvoering parallel aan eerdere uitvoeringen.";
 "ui::panel::config::automation::editor::modes::queued" = "In de wachtrij geplaatst";
@@ -2244,6 +2251,7 @@
 "ui::panel::config::devices::automation::no_automations" = "Geen automatiseringen";
 "ui::panel::config::devices::automation::related_heading" = "Gerelateerd";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Geen triggers";
+"ui::panel::config::devices::caption" = "Apparaten";
 "ui::panel::config::devices::child_devices::heading" = "Onderliggende apparaten";
 "ui::panel::config::devices::confirm_delete" = "Weet je zeker dat je dit apparaat wilt verwijderen?";
 "ui::panel::config::devices::confirm_delete_integration" = "Weet je zeker dat je dit apparaat wil verwijderen uit {integration}?";
@@ -2692,6 +2700,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Doorzoek hardware";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Subsysteem";
 "ui::panel::config::hardware::system_hardware::title" = "Systeemhardware";
+"ui::panel::config::helpers::caption" = "Helpers";
 "ui::panel::config::helpers::dialog::categories::input" = "Invoer";
 "ui::panel::config::helpers::dialog::categories::time" = "Tijd";
 "ui::panel::config::helpers::dialog::create" = "Aanmaken";
@@ -2751,6 +2760,7 @@
 "ui::panel::config::integrations::add_integration" = "Integratie toevoegen";
 "ui::panel::config::integrations::add_matter_device" = "Matter-apparaat toevoegen";
 "ui::panel::config::integrations::browse_by::category" = "Categorie";
+"ui::panel::config::integrations::caption" = "Integraties";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Als je deze verwijdert, moet je aanmeldingsgegevens invoeren wanneer je de integratie opnieuw instelt. Als je ze bewaart, worden ze automatisch gebruikt bij het opnieuw instellen van de integratie of kunnen ze worden geopend vanuit het menu toepassingsreferenties.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Het verwijderen van toepassingsreferenties is mislukt";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Wil je ook toepassingsreferenties voor deze integratie verwijderen?";
@@ -3547,6 +3557,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Maak scène aan";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Scène verwijderen?";
 "ui::panel::config::scene::picker::delete_scene" = "Verwijder scène";
+"ui::panel::config::scene::picker::duplicate" = "Dupliceer";
 "ui::panel::config::scene::picker::duplicate_scene" = "Dupliceer scène";
 "ui::panel::config::scene::picker::empty_header" = "Maak je eerste scène";
 "ui::panel::config::scene::picker::empty_text" = "Scènes onthouden de status van entiteiten, zodat je dezelfde situatie later opnieuw kunt oproepen. Bijvoorbeeld een scène ‘Tv kijken’ die de woonkamerverlichting dimt, op warm wit zet en de tv aanzet.";
@@ -5062,6 +5073,7 @@ Tip: abonneer je op een specifieker gebeurtenistype, of gebruik het filter om de
 "ui::panel::lovelace::editor::save_config::header" = "Neem de controle over je dashboard";
 "ui::panel::lovelace::editor::save_config::para" = "Dit dashboard wordt momenteel onderhouden door Home Assistant. Het wordt automatisch bijgewerkt wanneer nieuwe entiteiten of dashboardonderdelen beschikbaar worden. Als je de controle overneemt, wordt dit dashboard niet langer automatisch bijgewerkt. Je kunt altijd een nieuw dashboard maken in de instellingen om mee te spelen.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Weet je zeker dat je de controle over je gebruikersinterface wilt overnemen?";
+"ui::panel::lovelace::editor::save_config::save" = "Controle overnemen";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Om de controle over te nemen in de YAML-modus, maak je een YAML-bestand met de naam die je hebt opgegeven in de configuratie voor dit dashboard, of de standaard 'ui-lovelace.yaml'.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Je gebruikt de YAML-modus voor dit dashboard, wat betekent dat je je dashboardconfiguratie niet vanuit de gebruikersinterface kunt wijzigen. Als je dit dashboard vanuit de gebruikersinterface wilt beheren, verwijder dan 'mode: yaml' uit je dashboardconfiguratie in 'configuration.yaml'.";
 "ui::panel::lovelace::editor::section::add_badge" = "Badge toevoegen";
@@ -5125,6 +5137,7 @@ Tip: abonneer je op een specifieker gebeurtenistype, of gebruik het filter om de
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Alle apparaten zijn onderverdeeld";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Ruimte toewijzen";
 "ui::panel::lovelace::strategy::home::automations" = "Automatiseringen";
+"ui::panel::lovelace::strategy::home::devices" = "Apparaten";
 "ui::panel::lovelace::strategy::home::favorites" = "Favorieten";
 "ui::panel::lovelace::strategy::home::others" = "Andere";
 "ui::panel::lovelace::strategy::home::scenes" = "Scènes";
@@ -5187,6 +5200,7 @@ Tip: abonneer je op een specifieker gebeurtenistype, of gebruik het filter om de
 "ui::panel::profile::date_format::formats::custom" = "Aangepast";
 "ui::panel::profile::date_format::formats::language" = "Automatisch (gebruik taalinstelling)";
 "ui::panel::profile::date_format::formats::system" = "Gebruik landinstellingen van het systeem";
+"ui::panel::profile::date_format::header" = "Datumnotatie";
 "ui::panel::profile::edit_profile::name" = "Naam";
 "ui::panel::profile::edit_profile::name_error_msg" = "Naam is vereist";
 "ui::panel::profile::edit_profile::name_helper" = "Deze naam wordt ook gebruikt voor de persoon die aan je gebruikersaccount is gekoppeld.";
@@ -5261,6 +5275,7 @@ Tip: abonneer je op een specifieker gebeurtenistype, of gebruik het filter om de
 "ui::panel::profile::themes::dark_mode::dark" = "Donker";
 "ui::panel::profile::themes::dark_mode::light" = "Licht";
 "ui::panel::profile::themes::error_no_theme" = "Geen thema’s beschikbaar.";
+"ui::panel::profile::themes::header" = "Thema";
 "ui::panel::profile::themes::link_promo" = "Meer info over thema’s";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "‘{theme}’ heeft alleen een donkere modus.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "‘{theme}’ heeft alleen een lichte modus.";
@@ -5270,6 +5285,7 @@ Tip: abonneer je op een specifieker gebeurtenistype, of gebruik het filter om de
 "ui::panel::profile::themes::theme_mode" = "Themamodus";
 "ui::panel::profile::themes::use_default" = "Gebruik standaardthema";
 "ui::panel::profile::time_format::description" = "Kies hoe tijden worden weergegeven.";
+"ui::panel::profile::time_format::header" = "Tijdnotatie";
 "ui::panel::profile::time_zone::description" = "Kies de tijdzone die je wilt gebruiken om tijden weer te geven.";
 "ui::panel::profile::time_zone::options::local" = "Gebruik je lokale tijdzone ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Gebruik tijdzone van de server ({timezone})";

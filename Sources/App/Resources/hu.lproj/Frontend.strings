@@ -73,6 +73,10 @@
   one {hatástalanítva}\
   other {hatástalanítva}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+  one {bekapcsolva}\
+  other {bekapcsolva}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
   one {nyitva}\
   other {nyitva}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "A terület lámpáinak felkapcsolása";
 "ui::card_features::area_controls::switch::off" = "A terület kapcsolóinak kikapcsolása";
 "ui::card_features::area_controls::switch::on" = "A terület kapcsolóinak bekapcsolása";
+"ui::common::add" = "Hozzáadás";
 "ui::common::and" = "és";
 "ui::common::apply" = "Alkalmaz";
 "ui::common::back" = "Vissza";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Terület";
 "ui::components::target-picker::type::areas" = "Területek";
 "ui::components::target-picker::type::device" = "EszközEntitások";
+"ui::components::target-picker::type::devices" = "Eszközök";
 "ui::components::target-picker::type::entities" = "Entitások";
 "ui::components::target-picker::type::entity" = "Entitás";
 "ui::components::target-picker::type::floor" = "Emelet";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Várólista hossza";
 "ui::panel::config::automation::editor::migrate" = "Migrálás";
 "ui::panel::config::automation::editor::missing_name" = "Elnevezés nélkül nem menthető az automatizmus";
+"ui::panel::config::automation::editor::modes::label" = "Mód";
 "ui::panel::config::automation::editor::modes::parallel" = "Párhuzamos";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Indítson el egy új, független futtatást a korábbi futtatásokkal párhuzamosan.";
 "ui::panel::config::automation::editor::modes::queued" = "Várólistás";
@@ -2241,6 +2248,7 @@ other {entitás}  \
 "ui::panel::config::devices::automation::no_automations" = "Nincsenek automatizmusok";
 "ui::panel::config::devices::automation::related_heading" = "Kapcsolódó";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Nincsenek eseményindítók";
+"ui::panel::config::devices::caption" = "Eszközök";
 "ui::panel::config::devices::child_devices::heading" = "Alárendelt eszközök";
 "ui::panel::config::devices::confirm_delete" = "Biztosan eltávolítja ezt az eszközt?";
 "ui::panel::config::devices::confirm_delete_integration" = "Biztos benne, hogy ezt az eszközt eltávolítja innen: {integration}?";
@@ -2689,6 +2697,7 @@ other {entitás}  \
 "ui::panel::config::hardware::system_hardware::search" = "Hardver keresése";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Alrendszer";
 "ui::panel::config::hardware::system_hardware::title" = "Rendszer hardver";
+"ui::panel::config::helpers::caption" = "Segéd entitások";
 "ui::panel::config::helpers::dialog::categories::input" = "Bemenetek";
 "ui::panel::config::helpers::dialog::categories::time" = "Idő";
 "ui::panel::config::helpers::dialog::create" = "Létrehozás";
@@ -2748,6 +2757,7 @@ other {entitás}  \
 "ui::panel::config::integrations::add_integration" = "Integráció hozzáadása";
 "ui::panel::config::integrations::add_matter_device" = "Matter eszköz hozzáadása";
 "ui::panel::config::integrations::browse_by::category" = "Kategória";
+"ui::panel::config::integrations::caption" = "Integrációk";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Ha törli ezeket, az integráció újratelepítésekor újra meg kell adnia a hitelesítő adatokat. Ha megtartja őket, a rendszer automatikusan felhasználja őket a következő beállításkor vagy elérhetők lesznek az Alkalmazás hitelesítő adatai menüből.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Az alkalmazás hitelesítőadataok törlése sikertelen";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Szeretné törölni az integrációhoz tartozó alkalmazás hitelesítő adatatait is?";
@@ -3544,6 +3554,7 @@ other {entitás}  \
 "ui::panel::config::scene::picker::add_scene" = "Jelenet létrehozása";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Jelenet törlése?";
 "ui::panel::config::scene::picker::delete_scene" = "Jelenet törlése";
+"ui::panel::config::scene::picker::duplicate" = "Duplikálás";
 "ui::panel::config::scene::picker::duplicate_scene" = "Jelenet duplikálása";
 "ui::panel::config::scene::picker::empty_header" = "Készítse el az első jelenetét";
 "ui::panel::config::scene::picker::empty_text" = "A jelenetek rögzítik az entitások állapotait, így később újra átélheti ugyanazt a jelenetet. Például egy ''TV-nézés'' jelenet, amely lecsökkenti a nappali fényerejét, beállít egy meleg fehér színt és bekapcsolja a TV-t.";
@@ -5060,6 +5071,7 @@ other {entitás}  \
 "ui::panel::lovelace::editor::save_config::header" = "Vegye át az irányítást az irányítópult felett";
 "ui::panel::lovelace::editor::save_config::para" = "Ezt az irányítópultot jelenleg a Home Assistant kezeli. Automatikusan frissül, amikor új entitások vagy irányítópult-összetevők válnak elérhetővé. Ha átveszi az irányítást, ez az irányítópult nem frissül többé automatikusan. Bármikor létrehozhat új irányítópultot a beállításokban kísérletezés céljából.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Biztosan át akarja venni az irányítást a felhasználói felület felett?";
+"ui::panel::lovelace::editor::save_config::save" = "Irányítás átvétele";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Ahhoz, hogy átvehesse az irányítást YAML módban, hozzon létre egy YAML fájlt az irányítópult konfigurációjában megadott vagy az alapértelmezett 'ui-lovelace.yaml' névvel.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "YAML módot használ ehhez az irányítópulthoz, ezért nem módosíthatja a konfigurációját innen. Ha mégis innen szeretné kezelni az irányítópultot, akkor távolítsa el a 'mode: yaml' bejegyzést a 'configuration.yaml' fájlban.";
 "ui::panel::lovelace::editor::section::add_badge" = "Jelvény hozzáadása";
@@ -5123,6 +5135,7 @@ other {entitás}  \
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Minden eszköz rendezve van";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Terület hozzárendelése";
 "ui::panel::lovelace::strategy::home::automations" = "Automatizmusok";
+"ui::panel::lovelace::strategy::home::devices" = "Eszközök";
 "ui::panel::lovelace::strategy::home::favorites" = "Kedvencek";
 "ui::panel::lovelace::strategy::home::others" = "Egyebek";
 "ui::panel::lovelace::strategy::home::scenes" = "Jelenetek";
@@ -5185,6 +5198,7 @@ other {entitás}  \
 "ui::panel::profile::date_format::formats::custom" = "Egyéni";
 "ui::panel::profile::date_format::formats::language" = "Automatikus (nyelvi beállítás)";
 "ui::panel::profile::date_format::formats::system" = "Rendszer területi beállításai";
+"ui::panel::profile::date_format::header" = "Dátum formátum";
 "ui::panel::profile::edit_profile::name" = "Név";
 "ui::panel::profile::edit_profile::name_error_msg" = "A név megadása kötelező";
 "ui::panel::profile::edit_profile::name_helper" = "Ez a név a felhasználójához kapcsolt személynél is használatos.";
@@ -5259,6 +5273,7 @@ other {entitás}  \
 "ui::panel::profile::themes::dark_mode::dark" = "Sötét";
 "ui::panel::profile::themes::dark_mode::light" = "Világos";
 "ui::panel::profile::themes::error_no_theme" = "Nincsenek elérhető témák.";
+"ui::panel::profile::themes::header" = "Téma";
 "ui::panel::profile::themes::link_promo" = "Tudjon meg többet a témákról";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "A(z) \"{theme}\" téma csak sötét módot tartalmaz.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "A(z) \"{theme}\" téma csak világos módot tartalmaz.";
@@ -5268,6 +5283,7 @@ other {entitás}  \
 "ui::panel::profile::themes::theme_mode" = "Téma mód";
 "ui::panel::profile::themes::use_default" = "Alapértelmezett téma használata";
 "ui::panel::profile::time_format::description" = "Válassza ki, hogy az időpontok hogyan legyenek formázva.";
+"ui::panel::profile::time_format::header" = "Időformátum";
 "ui::panel::profile::time_zone::description" = "Válassza ki az időzónát, amelyet az időpontok megjelenítéséhez használni kíván.";
 "ui::panel::profile::time_zone::options::local" = "Helyi időzóna használata ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Szerver időzónájának használata ({timezone})";

@@ -73,6 +73,10 @@
  one { silahsızlandırıldı }\
  other { silahsızlandırıldı }\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one { üzerinde }\
+ other { üzerinde }\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one { kilidi açıldı }\
  other { kilidi açıldı }\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Alan ışıklarını açın";
 "ui::card_features::area_controls::switch::off" = "Alan anahtarlarını kapatın";
 "ui::card_features::area_controls::switch::on" = "Alan anahtarlarını açın";
+"ui::common::add" = "Ekle";
 "ui::common::and" = "ve";
 "ui::common::apply" = "Uygula";
 "ui::common::back" = "Geri";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Alan";
 "ui::components::target-picker::type::areas" = "Alanlar";
 "ui::components::target-picker::type::device" = "Cihaz";
+"ui::components::target-picker::type::devices" = "Cihazlar";
 "ui::components::target-picker::type::entities" = "Varlıklar";
 "ui::components::target-picker::type::entity" = "Varlık";
 "ui::components::target-picker::type::floor" = "Kat";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Kuyruk uzunluğu";
 "ui::panel::config::automation::editor::migrate" = "Geçiş";
 "ui::panel::config::automation::editor::missing_name" = "Bir ad olmadan otomasyon kaydedilemez";
+"ui::panel::config::automation::editor::modes::label" = "Mod";
 "ui::panel::config::automation::editor::modes::parallel" = "Paralel";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Önceki çalıştırmalara paralel olarak yeni, bağımsız bir çalıştırma başlatın.";
 "ui::panel::config::automation::editor::modes::queued" = "Sırada";
@@ -2244,6 +2251,7 @@ other {{count} kez kullanıldı}\
 "ui::panel::config::devices::automation::no_automations" = "Otomasyon yok";
 "ui::panel::config::devices::automation::related_heading" = "İlgili";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Tetikleyici yok";
+"ui::panel::config::devices::caption" = "Cihazlar";
 "ui::panel::config::devices::child_devices::heading" = "Çocuk cihazlar";
 "ui::panel::config::devices::confirm_delete" = "Bu cihazı kaldırmak istediğinizden emin misiniz?";
 "ui::panel::config::devices::confirm_delete_integration" = "Bu cihazı {integration}'dan kaldırmak istediğinizden emin misiniz?";
@@ -2692,6 +2700,7 @@ other {varlıkta}\
 "ui::panel::config::hardware::system_hardware::search" = "Donanım ara";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Alt sistem";
 "ui::panel::config::hardware::system_hardware::title" = "Sistem donanımı";
+"ui::panel::config::helpers::caption" = "Yardımcılar";
 "ui::panel::config::helpers::dialog::categories::input" = "Girişler";
 "ui::panel::config::helpers::dialog::categories::time" = "Zaman";
 "ui::panel::config::helpers::dialog::create" = "Oluştur";
@@ -2751,6 +2760,7 @@ other {varlıkta}\
 "ui::panel::config::integrations::add_integration" = "Entegrasyon ekle";
 "ui::panel::config::integrations::add_matter_device" = "Matter cihazı ekle";
 "ui::panel::config::integrations::browse_by::category" = "Kategori";
+"ui::panel::config::integrations::caption" = "Entegrasyonlar";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Bunları silerseniz, entegrasyonu tekrar kurarken kimlik bilgilerinizi girmeniz gerekecektir. Bunları saklarsanız, entegrasyonu tekrar kurarken otomatik olarak kullanılacak veya Uygulama kimlik bilgileri menüsünden erişilebilir olacaktır.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Uygulama kimlik bilgilerinin silinmesi başarısız oldu";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Bu entegrasyon için uygulama kimlik bilgilerini de silmek ister misiniz?";
@@ -3547,6 +3557,7 @@ other {Birimler {ids}}\
 "ui::panel::config::scene::picker::add_scene" = "Sahne oluştur";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Sahne silinsin mi?";
 "ui::panel::config::scene::picker::delete_scene" = "Sahneyi sil";
+"ui::panel::config::scene::picker::duplicate" = "Yinele";
 "ui::panel::config::scene::picker::duplicate_scene" = "Sahneyi yinele";
 "ui::panel::config::scene::picker::empty_header" = "İlk sahnenizi yaratın";
 "ui::panel::config::scene::picker::empty_text" = "Sahneler varlıkların durumlarını yakalar, böylece aynı sahneyi daha sonra yeniden deneyimleyebilirsiniz. Örneğin, oturma odasının ışıklarını kısan, sıcak beyaz bir renk ayarlayan ve TV'yi açan bir ''TV izleme'' sahnesi.";
@@ -5062,6 +5073,7 @@ other {# cihaz ilgi bekliyor}\
 "ui::panel::lovelace::editor::save_config::header" = "Kontrol panelinizin kontrolünü elinize alın";
 "ui::panel::lovelace::editor::save_config::para" = "Bu pano şu anda Home Assistant tarafından yönetiliyor. Yeni varlıklar veya pano bileşenleri kullanıma sunulduğunda otomatik olarak güncellenir. Kontrolü ele geçirirseniz, bu pano artık otomatik olarak güncellenmeyecektir. Ayarlarda istediğiniz zaman yeni bir pano oluşturabilir ve üzerinde değişiklik yapabilirsiniz.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Kullanıcı arayüzünüzü kontrol altına almak istediğinize emin misiniz?";
+"ui::panel::lovelace::editor::save_config::save" = "Kontrol altına al";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "YAML modunda kontrolü ele almak için, bu gösterge panosu için yapılandırmanızda belirttiğiniz adla veya varsayılan 'ui-lovelace.yaml' ile bir YAML dosyası oluşturun.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Bu gösterge panosu için YAML modunu kullanıyorsunuz; bu, gösterge panosu yapılandırmanızı kullanıcı arayüzünden değiştiremeyeceğiniz anlamına gelir. Bu panoyu kullanıcı arayüzünden yönetmek istiyorsanız, \"configuration.yaml.\" içindeki pano yapılandırmanızdan \"mode: yaml\" öğesini kaldırın.";
 "ui::panel::lovelace::editor::section::add_badge" = "Rozet ekle";
@@ -5125,6 +5137,7 @@ other {# cihaz ilgi bekliyor}\
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Tüm cihazlar düzenlenmiştir";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Alan ata";
 "ui::panel::lovelace::strategy::home::automations" = "Otomasyonlar";
+"ui::panel::lovelace::strategy::home::devices" = "Cihazlar";
 "ui::panel::lovelace::strategy::home::favorites" = "Sık kullanılanlar";
 "ui::panel::lovelace::strategy::home::others" = "Diğerleri";
 "ui::panel::lovelace::strategy::home::scenes" = "Sahneler";
@@ -5187,6 +5200,7 @@ other {# cihaz ilgi bekliyor}\
 "ui::panel::profile::date_format::formats::custom" = "Kişiselleştirilmiş";
 "ui::panel::profile::date_format::formats::language" = "Otomatik (dil ayarını kullan)";
 "ui::panel::profile::date_format::formats::system" = "Sistem yerel ayarını kullan";
+"ui::panel::profile::date_format::header" = "Tarih Biçimi";
 "ui::panel::profile::edit_profile::name" = "İsim";
 "ui::panel::profile::edit_profile::name_error_msg" = "İsim zorunludur";
 "ui::panel::profile::edit_profile::name_helper" = "Bu isim, kullanıcı hesabınızla bağlantılı kişi için de kullanılır.";
@@ -5261,6 +5275,7 @@ other {# cihaz ilgi bekliyor}\
 "ui::panel::profile::themes::dark_mode::dark" = "Karanlık";
 "ui::panel::profile::themes::dark_mode::light" = "Işık";
 "ui::panel::profile::themes::error_no_theme" = "Kullanılabilir tema yok.";
+"ui::panel::profile::themes::header" = "Tema";
 "ui::panel::profile::themes::link_promo" = "Temalar hakkında bilgi edinin";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" uygulamasında yalnızca karanlık mod mevcuttur.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" uygulamasında yalnızca açık mod mevcuttur.";
@@ -5270,6 +5285,7 @@ other {# cihaz ilgi bekliyor}\
 "ui::panel::profile::themes::theme_mode" = "Tema modu";
 "ui::panel::profile::themes::use_default" = "Varsayılan temayı kullan";
 "ui::panel::profile::time_format::description" = "Saatlerin nasıl biçimlendirileceğini seçin.";
+"ui::panel::profile::time_format::header" = "Saat biçimi";
 "ui::panel::profile::time_zone::description" = "Saatleri görüntülemek için kullanılacak saat dilimini seçin.";
 "ui::panel::profile::time_zone::options::local" = "Yerel saat diliminizi kullanın ( {timezone} )";
 "ui::panel::profile::time_zone::options::server" = "Sunucu saat dilimini kullan ( {timezone} )";

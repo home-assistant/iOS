@@ -73,6 +73,10 @@
  one {നിരായുധീകരിച്ചു}\
  other {നിരായുധീകരിച്ചു}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one { ഓൺ }\
+ other { ഓൺ }\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one { പൂട്ടുതുറന്നു }\
  other { പൂട്ടുതുറന്നു }\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "ഇടത്തിലെ വിളക്കുകൾ തെളിയിക്കുക";
 "ui::card_features::area_controls::switch::off" = "ഇടത്തിലെ നിലമാറ്റുകരുവികൾ നിർത്തുക";
 "ui::card_features::area_controls::switch::on" = "ഇടത്തിലെ നിലമാറ്റുകരുവികൾ നടത്തിക്കുക";
+"ui::common::add" = "ചേർക്കുക";
 "ui::common::and" = "കൂടാതെ";
 "ui::common::apply" = "ചെലുത്തുക";
 "ui::common::back" = "തിരികെ";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "ഇടം";
 "ui::components::target-picker::type::areas" = "ഇടങ്ങൾ";
 "ui::components::target-picker::type::device" = "ഉപകരണം";
+"ui::components::target-picker::type::devices" = "ഉപകരണങ്ങൾ";
 "ui::components::target-picker::type::entities" = "ഉരുക്കൾ";
 "ui::components::target-picker::type::entity" = "ഉരു";
 "ui::components::target-picker::type::floor" = "Floor";
@@ -1309,6 +1315,7 @@
 "ui::panel::config::automation::editor::max::queued" = "ക്യൂവിന്റെ നീളം";
 "ui::panel::config::automation::editor::migrate" = "മാറ്റിപ്പാർപ്പിക്കുക";
 "ui::panel::config::automation::editor::missing_name" = "പേരില്ലാതെ താനേചെയ്യൽമുറ സംരക്ഷിക്കുവാൻ സാധ്യമല്ല";
+"ui::panel::config::automation::editor::modes::label" = "വിധം";
 "ui::panel::config::automation::editor::modes::parallel" = "സമാന്തരം";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Start a new, independent run in parallel with previous runs.";
 "ui::panel::config::automation::editor::modes::queued" = "വരിയാക്കുക";
@@ -2241,6 +2248,7 @@
 "ui::panel::config::devices::automation::no_automations" = "താനേചെയ്യൽമുറകളൊന്നുമില്ല";
 "ui::panel::config::devices::automation::related_heading" = "Related";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "പ്രേരകങ്ങളൊന്നുമില്ല";
+"ui::panel::config::devices::caption" = "ഉപകരണങ്ങൾ";
 "ui::panel::config::devices::child_devices::heading" = "കീഴുപകരണങ്ങൾ";
 "ui::panel::config::devices::confirm_delete" = "ഈ ഉപകരണം ഇല്ലാതാക്കണമെന്ന് തീർച്ചയാണോ?";
 "ui::panel::config::devices::confirm_delete_integration" = "{integration} നിൽ നിന്ന് ഈ ഉപകരണം നീക്കംചെയ്യണമെന്ന് തീർച്ചയാണോ?";
@@ -2689,6 +2697,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Search hardware";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Subsystem";
 "ui::panel::config::hardware::system_hardware::title" = "സംവിധാനത്തിന്റെ ഘനസംവിധാനം";
+"ui::panel::config::helpers::caption" = "സഹായികൾ";
 "ui::panel::config::helpers::dialog::categories::input" = "Inputs";
 "ui::panel::config::helpers::dialog::categories::time" = "Time";
 "ui::panel::config::helpers::dialog::create" = "ഉണ്ടാക്കുക";
@@ -2748,6 +2757,7 @@
 "ui::panel::config::integrations::add_integration" = "സംയോജനം ചേർക്കുക";
 "ui::panel::config::integrations::add_matter_device" = "മാറ്റർ ഉപകരണം ചേർക്കുക";
 "ui::panel::config::integrations::browse_by::category" = "Category";
+"ui::panel::config::integrations::caption" = "സംയോജനങ്ങൾ";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "നിങ്ങൾ അവ നീക്കം ചെയ്യുകയാണെങ്കിൽ, ഇന്റഗ്രേഷൻ വീണ്ടും സജ്ജീകരിക്കുമ്പോൾ നിങ്ങൾ ക്രെഡൻഷ്യലുകൾ നൽകേണ്ടതുണ്ട്. നിങ്ങൾ അവ സൂക്ഷിക്കുകയാണെങ്കിൽ, ഇന്റഗ്രേഷൻ വീണ്ടും സജ്ജീകരിക്കുമ്പോൾ അവ സ്വയമേവ ഉപയോഗിക്കപ്പെടും അല്ലെങ്കിൽ ആപ്ലിക്കേഷൻ ക്രെഡൻഷ്യൽ മെനുവിൽ നിന്ന് ആക്‌സസ് ചെയ്യനായേക്കാം.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "ആപ്ലിക്കേഷൻ ക്രെഡൻഷ്യൽ നീക്കം ചെയ്യുന്നത് പരാജയപ്പെട്ടു";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "ഈ ഇന്റഗ്രേഷനുള്ള ആപ്ലിക്കേഷൻ ക്രെഡൻഷ്യലുകളും നീക്കംചെയ്യാൻ നിങ്ങൾ ആഗ്രഹിക്കുന്നുണ്ടോ?";
@@ -3544,6 +3554,7 @@
 "ui::panel::config::scene::picker::add_scene" = "രംഗം ചേർക്കുക";
 "ui::panel::config::scene::picker::delete_confirm_title" = "സീൻ ഇല്ലാതാക്കണോ?";
 "ui::panel::config::scene::picker::delete_scene" = "സീൻ ഇല്ലാതാക്കുക";
+"ui::panel::config::scene::picker::duplicate" = "തനിപ്പകർപ്പ് ഉണ്ടാക്കുക";
 "ui::panel::config::scene::picker::duplicate_scene" = "സീൻ പകർത്തുക";
 "ui::panel::config::scene::picker::empty_header" = "നിങ്ങളുടെ ആദ്യ രംഗം ഉണ്ടാക്കുക";
 "ui::panel::config::scene::picker::empty_text" = "രംഗങ്ങൾ ഉരുക്കളുടെ അവസ്ഥകൾ പകർത്തുന്നു, അതിനാൽ നിങ്ങൾക്ക് പിന്നീട് അതേ രംഗം വീണ്ടും അനുഭവിക്കാൻ കഴിയും. ഉദാഹരണത്തിന്, സ്വീകരണമുറിയിലെ ലൈറ്റുകൾ മങ്ങിക്കുകയും, ചുടുവെള്ള നിറം നൽകുകയും, ടിവി ഓണാക്കുകയും ചെയ്യുന്ന ''ടിവി കാണൽ\" രംഗം.";
@@ -4853,7 +4864,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::home::editor::shortcut::path" = "Navigation path";
 "ui::panel::home::editor::suggested_entities" = "നിർദേശിച്ച ഉരുക്കൾ";
 "ui::panel::home::editor::suggested_entities_description" = "Show entities you use often alongside your favorites.";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "Your favorites already fill the section. Remove a favorite to make room for suggestions.";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "Your favorites already fill the section. Remove one or more of them to make room for suggestions.";
 "ui::panel::home::editor::summaries" = "Summaries";
 "ui::panel::home::editor::summaries_description" = "Customize the summaries of your Overview page.";
 "ui::panel::home::editor::title" = "Edit Overview page";
@@ -5059,6 +5070,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::editor::save_config::header" = "നിങ്ങളുടെ ഡാഷ്‌ബോർഡിന്റെ നിയന്ത്രണം ഏറ്റെടുക്കുക";
 "ui::panel::lovelace::editor::save_config::para" = "ഈ ഡാഷ്‌ബോർഡ് നിലവിൽ ഹോം അസിസ്റ്റന്റ് ആണ് പരിപാലിക്കുന്നത്. പുതിയ ഉരുക്കളോ ഡാഷ്‌ബോർഡ് ഘടകങ്ങളോ ലഭ്യമാകുമ്പോൾ ഇത് തനിയെ പുതുക്കപ്പെടും. നിങ്ങൾ നിയന്ത്രണം ഏറ്റെടുക്കുകയാണെങ്കിൽ, ഈ ഡാഷ്‌ബോർഡ് ഇനി തനിയെ പുതുക്കപ്പെടില്ല. നിങ്ങൾക്ക് എപ്പോഴും ക്രമീകരണങ്ങളിൽ പുതിയൊരു ഡാഷ്‌ബോർഡ് ഉണ്ടാക്കി പരീക്ഷിക്കാവുന്നതാണ്.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "നിങ്ങളുടെ യൂസർ ഇന്റർഫേസിന്റെ നിയന്ത്രണം നിങ്ങൾക്ക് ഏറ്റെടുക്കണമെന്ന് തീർച്ചയാണോ?";
+"ui::panel::lovelace::editor::save_config::save" = "നിയന്ത്രണം ഏറ്റെടുക്കുക";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "YAML മോഡിൽ നിയന്ത്രണം ഏറ്റെടുക്കുന്നതിന്, ഈ ഡാഷ്‌ബോർഡിനായുള്ള നിങ്ങളുടെ കോൺഫിഗറേഷനിൽ നിങ്ങൾ വ്യക്തമാക്കിയ പേരോ സ്ഥിരസ്ഥിതി 'ui-lovelace.yaml' എന്നോ ഉള്ള ഒരു YAML ഫയൽ ഉണ്ടാക്കുക.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "ഈ ഡാഷ്‌ബോർഡിനായി നിങ്ങൾ YAML മോഡ് ഉപയോഗിക്കുന്നു, അതിനർത്ഥം നിങ്ങൾക്ക് യുഐയിൽ നിന്ന് ഡാഷ്‌ബോർഡ് കോൺഫിഗറേഷൻ മാറ്റാൻ കഴിയില്ല എന്നാണ്. നിങ്ങൾക്ക് ഈ ഡാഷ്‌ബോർഡ് UI-യിൽ നിന്ന് മാനേജ് ചെയ്യണമെങ്കിൽ, 'configuration.yaml.'-ലെ നിങ്ങളുടെ ഡാഷ്‌ബോർഡ് കോൺഫിഗറേഷനിൽ നിന്ന് 'mode: yaml' നീക്കം ചെയ്യുക.";
 "ui::panel::lovelace::editor::section::add_badge" = "അടയാളക്കുറി ചേർക്കുക";
@@ -5122,6 +5134,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "All devices are organized";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Assign area";
 "ui::panel::lovelace::strategy::home::automations" = "Automations";
+"ui::panel::lovelace::strategy::home::devices" = "Devices";
 "ui::panel::lovelace::strategy::home::favorites" = "ഇഷ്ടപ്പെട്ടവ";
 "ui::panel::lovelace::strategy::home::others" = "മറ്റുള്ളവ";
 "ui::panel::lovelace::strategy::home::scenes" = "Scenes";
@@ -5184,6 +5197,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "താനേയുള്ള (ഭാഷാ ക്രമീകരണം ഉപയോഗിക്കുക)";
 "ui::panel::profile::date_format::formats::system" = "സംവിധാന ലൊക്കേൽ ഉപയോഗിക്കുക";
+"ui::panel::profile::date_format::header" = "തീയതി ഫോർമാറ്റ്";
 "ui::panel::profile::edit_profile::name" = "Name";
 "ui::panel::profile::edit_profile::name_error_msg" = "Name is required";
 "ui::panel::profile::edit_profile::name_helper" = "This name is also used for the person linked to your user.";
@@ -5258,6 +5272,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::themes::dark_mode::dark" = "ഇരുണ്ട";
 "ui::panel::profile::themes::dark_mode::light" = "ഇളം";
 "ui::panel::profile::themes::error_no_theme" = "തീമുകളൊന്നും ലഭ്യമല്ല.";
+"ui::panel::profile::themes::header" = "തീം";
 "ui::panel::profile::themes::link_promo" = "തീമുകളെ കുറിച്ച് അറിയുക";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" only has a dark mode.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" only has a light mode.";
@@ -5267,6 +5282,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::themes::theme_mode" = "Theme mode";
 "ui::panel::profile::themes::use_default" = "സ്ഥിരസ്ഥിതി തീം ഉപയോഗിക്കുക";
 "ui::panel::profile::time_format::description" = "സമയങ്ങൾ എങ്ങനെ ഫോർമാറ്റ് ചെയ്യണമെന്ന് തിരഞ്ഞെടുക്കുക.";
+"ui::panel::profile::time_format::header" = "സമയ ഫോർമാറ്റ്";
 "ui::panel::profile::time_zone::description" = "സമയങ്ങൾ പ്രദർശിപ്പിക്കുന്നതിന് ഉപയോഗിക്കേണ്ട സമയ മേഖല തിരഞ്ഞെടുക്കുക.";
 "ui::panel::profile::time_zone::options::local" = "നിങ്ങളുടെ പ്രാദേശിക സമയ മേഖല ( {timezone} ) ഉപയോഗിക്കുക";
 "ui::panel::profile::time_zone::options::server" = "സെർവർ സമയ മേഖല ഉപയോഗിക്കുക ( {timezone} )";

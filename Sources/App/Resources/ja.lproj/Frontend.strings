@@ -73,6 +73,10 @@
  one {警報解除}\
  other {警報解除}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {オン}\
+ other {オン}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {ロック解除済み}\
  other {ロック解除済み}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "エリアライトをオンにする";
 "ui::card_features::area_controls::switch::off" = "エリアスイッチをオフにする";
 "ui::card_features::area_controls::switch::on" = "エリアスイッチをオンにする";
+"ui::common::add" = "追加";
 "ui::common::and" = "と";
 "ui::common::apply" = "適用";
 "ui::common::back" = "戻る";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "エリア";
 "ui::components::target-picker::type::areas" = "エリア";
 "ui::components::target-picker::type::device" = "デバイス";
+"ui::components::target-picker::type::devices" = "デバイス";
 "ui::components::target-picker::type::entities" = "エンティティ";
 "ui::components::target-picker::type::entity" = "エンティティ";
 "ui::components::target-picker::type::floor" = "フロア";
@@ -1310,6 +1316,7 @@
 "ui::panel::config::automation::editor::max::queued" = "キューの長さ";
 "ui::panel::config::automation::editor::migrate" = "移行";
 "ui::panel::config::automation::editor::missing_name" = "名前なしでオートメーションを保存することはできません";
+"ui::panel::config::automation::editor::modes::label" = "モード";
 "ui::panel::config::automation::editor::modes::parallel" = "並列";
 "ui::panel::config::automation::editor::modes::parallel_description" = "以前の実行と並行して、新しい独立した実行を開始します。";
 "ui::panel::config::automation::editor::modes::queued" = "待機中";
@@ -2239,6 +2246,7 @@
 "ui::panel::config::devices::automation::no_automations" = "オートメーションなし";
 "ui::panel::config::devices::automation::related_heading" = "関連";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "トリガーなし";
+"ui::panel::config::devices::caption" = "デバイス";
 "ui::panel::config::devices::child_devices::heading" = "子デバイス";
 "ui::panel::config::devices::confirm_delete" = "このデバイスを削除してもよろしいですか？";
 "ui::panel::config::devices::confirm_delete_integration" = "このデバイスを{integration}から削除してもよろしいですか?";
@@ -2687,6 +2695,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "ハードウェアの探索";
 "ui::panel::config::hardware::system_hardware::subsystem" = "サブシステム";
 "ui::panel::config::hardware::system_hardware::title" = "システムハードウェア";
+"ui::panel::config::helpers::caption" = "ヘルパー";
 "ui::panel::config::helpers::dialog::categories::input" = "入力";
 "ui::panel::config::helpers::dialog::categories::time" = "時間";
 "ui::panel::config::helpers::dialog::create" = "作成";
@@ -2746,6 +2755,7 @@
 "ui::panel::config::integrations::add_integration" = "統合を追加";
 "ui::panel::config::integrations::add_matter_device" = "Matterデバイスの追加";
 "ui::panel::config::integrations::browse_by::category" = "カテゴリ";
+"ui::panel::config::integrations::caption" = "統合";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "削除した場合、統合を再度設定する際に認証情報を入力する必要があります。保持した場合、統合を再度設定する際に自動的に使用されるか、「アプリケーション認証情報」メニューからアクセスできます。";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "アプリケーション認証情報の削除に失敗しました";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "この統合に関連付けられているアプリケーション認証情報も削除しますか？";
@@ -3540,6 +3550,7 @@
 "ui::panel::config::scene::picker::add_scene" = "シーンの作成";
 "ui::panel::config::scene::picker::delete_confirm_title" = "シーンを削除しますか？";
 "ui::panel::config::scene::picker::delete_scene" = "シーンを削除";
+"ui::panel::config::scene::picker::duplicate" = "複製";
 "ui::panel::config::scene::picker::duplicate_scene" = "シーンを複製";
 "ui::panel::config::scene::picker::empty_header" = "最初のシーンを作成する";
 "ui::panel::config::scene::picker::empty_text" = "シーンはエンティティの状態をキャプチャするため、後で同じシーンを再体験できます。たとえば、\"テレビを見る\" シーンでは、リビング ルームの照明を暗くし、温白色を設定してテレビの電源を入れます。";
@@ -5055,6 +5066,7 @@
 "ui::panel::lovelace::editor::save_config::header" = "ダッシュボードを制御する";
 "ui::panel::lovelace::editor::save_config::para" = "このダッシュボードは現在Home Assistantによって管理されています。新しいエンティティやダッシュボードコンポーネントが利用可能になると自動的に更新されます。管理権限を取得すると、このダッシュボードは自動更新されなくなります。設定から新しいダッシュボードを作成して、いつでも操作をお試しください。";
 "ui::panel::lovelace::editor::save_config::para_sure" = "ユーザー インターフェイスを制御しますか？";
+"ui::panel::lovelace::editor::save_config::save" = "制御する";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "YAMLモードで制御するには、このダッシュボードの設定で指定した名前、またはデフォルトの 'ui-lovelace.yaml' を使用して、YAMLファイルを作成します。";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "このダッシュボードでは YAML モードを使用しているため、UI からダッシュボードの設定を変更することができません。UIからこのダッシュボードを管理したい場合は、'configuration.yaml.'のダッシュボード設定から'mode: yaml'を削除してください。";
 "ui::panel::lovelace::editor::section::add_badge" = "バッジを追加";
@@ -5118,6 +5130,7 @@
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "すべてのデバイスが整理されています";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "エリアの割り当て";
 "ui::panel::lovelace::strategy::home::automations" = "オートメーション";
+"ui::panel::lovelace::strategy::home::devices" = "デバイス";
 "ui::panel::lovelace::strategy::home::favorites" = "お気に入り";
 "ui::panel::lovelace::strategy::home::others" = "その他";
 "ui::panel::lovelace::strategy::home::scenes" = "シーン";
@@ -5180,6 +5193,7 @@
 "ui::panel::profile::date_format::formats::custom" = "カスタム";
 "ui::panel::profile::date_format::formats::language" = "自動 (言語設定を使用)";
 "ui::panel::profile::date_format::formats::system" = "システムロケールを使用する";
+"ui::panel::profile::date_format::header" = "日付の形式";
 "ui::panel::profile::edit_profile::name" = "名前";
 "ui::panel::profile::edit_profile::name_error_msg" = "名前は必須です";
 "ui::panel::profile::edit_profile::name_helper" = "この名前は、あなたのユーザーと関連付けられている人物を指す場合にも使用されます。";
@@ -5254,6 +5268,7 @@
 "ui::panel::profile::themes::dark_mode::dark" = "ダーク";
 "ui::panel::profile::themes::dark_mode::light" = "ライト";
 "ui::panel::profile::themes::error_no_theme" = "利用可能なテーマはありません。";
+"ui::panel::profile::themes::header" = "テーマ";
 "ui::panel::profile::themes::link_promo" = "テーマの情報をもっと見る。";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "「{theme}」はダークモードのみに対応しています。";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "「{theme} 」はライトモードのみに対応しています。";
@@ -5263,6 +5278,7 @@
 "ui::panel::profile::themes::theme_mode" = "テーマモード";
 "ui::panel::profile::themes::use_default" = "デフォルトのテーマを使用する";
 "ui::panel::profile::time_format::description" = "時刻のフォーマットを選択します。";
+"ui::panel::profile::time_format::header" = "時間形式";
 "ui::panel::profile::time_zone::description" = "時間表示のためのタイムゾーン選択してください。";
 "ui::panel::profile::time_zone::options::local" = "あなたのローカルタイムゾーン ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "サーバーのタイムゾーン ({timezone}) を使用";

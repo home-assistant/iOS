@@ -73,6 +73,10 @@
  one {disarmed}\
  other {disarmed}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {on}\
+ other {on}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {unlocked}\
  other {unlocked}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Turn on area lights";
 "ui::card_features::area_controls::switch::off" = "Turn off area switches";
 "ui::card_features::area_controls::switch::on" = "Turn on area switches";
+"ui::common::add" = "Add";
 "ui::common::and" = "and";
 "ui::common::apply" = "Apply";
 "ui::common::back" = "Back";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Area";
 "ui::components::target-picker::type::areas" = "Areas";
 "ui::components::target-picker::type::device" = "Device";
+"ui::components::target-picker::type::devices" = "Devices";
 "ui::components::target-picker::type::entities" = "Entities";
 "ui::components::target-picker::type::entity" = "Entity";
 "ui::components::target-picker::type::floor" = "Floor";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Queue length";
 "ui::panel::config::automation::editor::migrate" = "Migrate";
 "ui::panel::config::automation::editor::missing_name" = "Cannot save automation without a name";
+"ui::panel::config::automation::editor::modes::label" = "Mode";
 "ui::panel::config::automation::editor::modes::parallel" = "Parallel";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Start a new, independent run in parallel with previous runs.";
 "ui::panel::config::automation::editor::modes::queued" = "Queued";
@@ -2244,6 +2251,7 @@
 "ui::panel::config::devices::automation::no_automations" = "No automations";
 "ui::panel::config::devices::automation::related_heading" = "Related";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "No triggers";
+"ui::panel::config::devices::caption" = "Devices";
 "ui::panel::config::devices::child_devices::heading" = "Child devices";
 "ui::panel::config::devices::confirm_delete" = "Are you sure you want to remove this device?";
 "ui::panel::config::devices::confirm_delete_integration" = "Are you sure you want to remove this device from {integration}?";
@@ -2692,6 +2700,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Search hardware";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Subsystem";
 "ui::panel::config::hardware::system_hardware::title" = "System hardware";
+"ui::panel::config::helpers::caption" = "Helpers";
 "ui::panel::config::helpers::dialog::categories::input" = "Inputs";
 "ui::panel::config::helpers::dialog::categories::time" = "Time";
 "ui::panel::config::helpers::dialog::create" = "Create";
@@ -2751,6 +2760,7 @@
 "ui::panel::config::integrations::add_integration" = "Add integration";
 "ui::panel::config::integrations::add_matter_device" = "Add Matter device";
 "ui::panel::config::integrations::browse_by::category" = "Category";
+"ui::panel::config::integrations::caption" = "Integrations";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "If you delete them, you will need to enter credentials when setting up the integration again. If you keep them, they will be used automatically when setting up the integration again or may be accessed from the Application credentials menu.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "Deleting application credentials failed";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Would you like to also delete application credentials for this integration?";
@@ -3547,6 +3557,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Create scene";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Delete scene?";
 "ui::panel::config::scene::picker::delete_scene" = "Delete scene";
+"ui::panel::config::scene::picker::duplicate" = "Duplicate";
 "ui::panel::config::scene::picker::duplicate_scene" = "Duplicate scene";
 "ui::panel::config::scene::picker::empty_header" = "Create your first scene";
 "ui::panel::config::scene::picker::empty_text" = "Scenes capture entities' states, so you can re-experience the same scene later on. For example, a ''Watching TV'' scene that dims the living room lights, sets a warm white color and turns on the TV.";
@@ -4856,7 +4867,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::home::editor::shortcut::path" = "Navigation path";
 "ui::panel::home::editor::suggested_entities" = "Suggested entities";
 "ui::panel::home::editor::suggested_entities_description" = "Show entities you use often alongside your favorites.";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "Your favorites already fill the section. Remove a favorite to make room for suggestions.";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "Your favorites already fill the section. Remove one or more of them to make room for suggestions.";
 "ui::panel::home::editor::summaries" = "Summaries";
 "ui::panel::home::editor::summaries_description" = "Customize the summaries of your Overview page.";
 "ui::panel::home::editor::title" = "Edit Overview page";
@@ -5062,6 +5073,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::editor::save_config::header" = "Take control of your dashboard";
 "ui::panel::lovelace::editor::save_config::para" = "This dashboard is currently being maintained by Home Assistant. It is automatically updated when new entities or dashboard components become available. If you take control, this dashboard will no longer be automatically updated. You can always create a new dashboard in settings to play around with.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Are you sure you want to take control of your user interface?";
+"ui::panel::lovelace::editor::save_config::save" = "Take control";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "To take control in YAML mode, create a YAML file with the name you specified in your config for this dashboard, or the default 'ui-lovelace.yaml'.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "You are using YAML mode for this dashboard, which means you cannot change your dashboard config from the UI. If you want to manage this dashboard from the UI, remove 'mode: yaml' from your dashboard configuration in 'configuration.yaml.'.";
 "ui::panel::lovelace::editor::section::add_badge" = "Add badge";
@@ -5125,6 +5137,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "All devices are organized";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Assign area";
 "ui::panel::lovelace::strategy::home::automations" = "Automations";
+"ui::panel::lovelace::strategy::home::devices" = "Devices";
 "ui::panel::lovelace::strategy::home::favorites" = "Favorites";
 "ui::panel::lovelace::strategy::home::others" = "Others";
 "ui::panel::lovelace::strategy::home::scenes" = "Scenes";
@@ -5187,6 +5200,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "Auto (use language setting)";
 "ui::panel::profile::date_format::formats::system" = "Use system locale";
+"ui::panel::profile::date_format::header" = "Date format";
 "ui::panel::profile::edit_profile::name" = "Name";
 "ui::panel::profile::edit_profile::name_error_msg" = "Name is required";
 "ui::panel::profile::edit_profile::name_helper" = "This name is also used for the person linked to your user.";
@@ -5261,6 +5275,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::themes::dark_mode::dark" = "Dark";
 "ui::panel::profile::themes::dark_mode::light" = "Light";
 "ui::panel::profile::themes::error_no_theme" = "No themes available.";
+"ui::panel::profile::themes::header" = "Theme";
 "ui::panel::profile::themes::link_promo" = "Learn about themes";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" only has a dark mode.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" only has a light mode.";
@@ -5270,6 +5285,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::profile::themes::theme_mode" = "Theme mode";
 "ui::panel::profile::themes::use_default" = "Use default theme";
 "ui::panel::profile::time_format::description" = "Choose how times are formatted.";
+"ui::panel::profile::time_format::header" = "Time format";
 "ui::panel::profile::time_zone::description" = "Choose the time zone to use for displaying times.";
 "ui::panel::profile::time_zone::options::local" = "Use your local time zone ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Use server time zone ({timezone})";

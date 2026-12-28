@@ -73,6 +73,10 @@
  one {desactivada}\
  other {desactivades}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {encès}\
+ other {encesos}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
  one {desbloquejat}\
  other {desbloquejats}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "Encén els llums de l'àrea";
 "ui::card_features::area_controls::switch::off" = "Desactiva els interruptors de l'àrea";
 "ui::card_features::area_controls::switch::on" = "Activa els interruptors de l'àrea";
+"ui::common::add" = "Afegeix";
 "ui::common::and" = "i";
 "ui::common::apply" = "Aplica";
 "ui::common::back" = "Torna";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "Àrea";
 "ui::components::target-picker::type::areas" = "Àrees";
 "ui::components::target-picker::type::device" = "Dispositiu";
+"ui::components::target-picker::type::devices" = "Dispositius";
 "ui::components::target-picker::type::entities" = "Entitats";
 "ui::components::target-picker::type::entity" = "Entitat";
 "ui::components::target-picker::type::floor" = "Planta";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "Longitud de la cua";
 "ui::panel::config::automation::editor::migrate" = "Migra";
 "ui::panel::config::automation::editor::missing_name" = "No es pot desar l'automatització sense nom";
+"ui::panel::config::automation::editor::modes::label" = "Mode";
 "ui::panel::config::automation::editor::modes::parallel" = "Paral·lel";
 "ui::panel::config::automation::editor::modes::parallel_description" = "Inicia una nova execució independent paral·lela a les anteriors.";
 "ui::panel::config::automation::editor::modes::queued" = "Afegeix al final";
@@ -2244,6 +2251,7 @@
 "ui::panel::config::devices::automation::no_automations" = "No hi ha automatitzacions";
 "ui::panel::config::devices::automation::related_heading" = "Relacionat";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "Sense disparadors";
+"ui::panel::config::devices::caption" = "Dispositius";
 "ui::panel::config::devices::child_devices::heading" = "Sub-dispositius";
 "ui::panel::config::devices::confirm_delete" = "Segur que vols eliminar aquest dispositiu?";
 "ui::panel::config::devices::confirm_delete_integration" = "Segur que vols eliminar aquest dispositiu de {integration}?";
@@ -2692,6 +2700,7 @@
 "ui::panel::config::hardware::system_hardware::search" = "Cerca maquinari";
 "ui::panel::config::hardware::system_hardware::subsystem" = "Subsistema";
 "ui::panel::config::hardware::system_hardware::title" = "Maquinari del sistema";
+"ui::panel::config::helpers::caption" = "Ajudants";
 "ui::panel::config::helpers::dialog::categories::input" = "Entrades";
 "ui::panel::config::helpers::dialog::categories::time" = "Temps";
 "ui::panel::config::helpers::dialog::create" = "Crea";
@@ -2751,6 +2760,7 @@
 "ui::panel::config::integrations::add_integration" = "Afegeix integració";
 "ui::panel::config::integrations::add_matter_device" = "Afegeix dispositiu Matter";
 "ui::panel::config::integrations::browse_by::category" = "Categoria";
+"ui::panel::config::integrations::caption" = "Integracions";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "Si les elimines, hauràs d'introduir les credencials quan tornis a configurar la integració. Si les conserves, s'utilitzaran automàticament quan tornis a configurar la integració o s'hi podrà accedir des del menú Credencials d'aplicació.";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "S'ha produït un error en eliminar les credencials d'aplicació";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "Vols eliminar també les credencials d'aplicació d'aquesta integració?";
@@ -3547,6 +3557,7 @@
 "ui::panel::config::scene::picker::add_scene" = "Crea escena";
 "ui::panel::config::scene::picker::delete_confirm_title" = "Eliminar escena?";
 "ui::panel::config::scene::picker::delete_scene" = "Elimina l'escena";
+"ui::panel::config::scene::picker::duplicate" = "Duplica";
 "ui::panel::config::scene::picker::duplicate_scene" = "Duplica escena";
 "ui::panel::config::scene::picker::empty_header" = "Crea la teva primera escena";
 "ui::panel::config::scene::picker::empty_text" = "Les escenes capturen els estats de les entitats, de manera que pots tornar a experimentar la mateixa escena més endavant. Un exemple d'escena seria ''Mirant la televisió'' que atenua la llum de la sala d'estar, posa un color blanc càlid i encén la televisió.";
@@ -5062,6 +5073,7 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::lovelace::editor::save_config::header" = "Pren el control del panell";
 "ui::panel::lovelace::editor::save_config::para" = "Aquest panell està gestionat per Home Assistant. S'actualitza automàticament quan hi ha noves entitats o nous components de Lovelace disponibles. Si prens el control, aquest panell no s'actualitzarà automàticament. Sempre pots crear un nou panell des de Configuració i fer-hi proves.";
 "ui::panel::lovelace::editor::save_config::para_sure" = "Segur que vols prendre el control de la interfície d'usuari?";
+"ui::panel::lovelace::editor::save_config::save" = "Prendre el control";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "Per configurar el panell en mode YAML, crea un fitxer YAML amb el nom que hagis establert a la configuració del panell, o bé el nom per defecte 'ui-lovelace.yaml'.";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "Estàs utilitzant el mode YAML per aquest panell, per tant no pots editar-lo des de la interfície d'usuari. Si vols poder editar-lo des de la IU, elimina 'mode: yaml' del fitxer 'configuration.yaml'.";
 "ui::panel::lovelace::editor::section::add_badge" = "Afegeix insígnia";
@@ -5125,6 +5137,7 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Tots els dispositius estan organitzats";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Assigna àrea";
 "ui::panel::lovelace::strategy::home::automations" = "Automatitzacions";
+"ui::panel::lovelace::strategy::home::devices" = "Dispositius";
 "ui::panel::lovelace::strategy::home::favorites" = "Preferits";
 "ui::panel::lovelace::strategy::home::others" = "Altres";
 "ui::panel::lovelace::strategy::home::scenes" = "Escenes";
@@ -5187,6 +5200,7 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::profile::date_format::formats::custom" = "Personalitzat";
 "ui::panel::profile::date_format::formats::language" = "Automàtic (utilitza la configuració d'idioma)";
 "ui::panel::profile::date_format::formats::system" = "Utilitza la configuració regional del sistema";
+"ui::panel::profile::date_format::header" = "Format de les dates";
 "ui::panel::profile::edit_profile::name" = "Nom";
 "ui::panel::profile::edit_profile::name_error_msg" = "Nom obligatori";
 "ui::panel::profile::edit_profile::name_helper" = "Aquest nom també s'utilitza per a la persona vinculada al teu usuari.";
@@ -5261,6 +5275,7 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::profile::themes::dark_mode::dark" = "Fosc";
 "ui::panel::profile::themes::dark_mode::light" = "Clar";
 "ui::panel::profile::themes::error_no_theme" = "No hi ha temes disponibles.";
+"ui::panel::profile::themes::header" = "Tema";
 "ui::panel::profile::themes::link_promo" = "Crea temes personalitzats";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" només té mode fosc.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" només té mode clar.";
@@ -5270,6 +5285,7 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::profile::themes::theme_mode" = "Mode del tema";
 "ui::panel::profile::themes::use_default" = "Utilitza el tema predeterminat";
 "ui::panel::profile::time_format::description" = "Tria el format de data i hora.";
+"ui::panel::profile::time_format::header" = "Format de data i hora";
 "ui::panel::profile::time_zone::description" = "Tria la zona horària a utilitzar per mostrar les hores.";
 "ui::panel::profile::time_zone::options::local" = "Utilitza la teva zona horària ({timezone})";
 "ui::panel::profile::time_zone::options::server" = "Utilitza la zona horària del servidor ({timezone})";

@@ -73,6 +73,10 @@
  one {已撤防}\
  other {已撤防}\
 }";
+"ui::card::home-summary::count_lights_on" = "{count} 个{count, plural,\
+ one {打开}\
+ other {打开}\
+}";
 "ui::card::home-summary::count_locks_unlocked" = "{count} 个{count, plural,\
  one {已解锁}\
  other {已解锁}\
@@ -204,6 +208,7 @@
 "ui::card_features::area_controls::light::on" = "打开区域灯光";
 "ui::card_features::area_controls::switch::off" = "关闭区域开关";
 "ui::card_features::area_controls::switch::on" = "打开区域开关";
+"ui::common::add" = "添加";
 "ui::common::and" = "和";
 "ui::common::apply" = "应用";
 "ui::common::back" = "返回";
@@ -430,6 +435,7 @@
 "ui::components::target-picker::type::area" = "区域";
 "ui::components::target-picker::type::areas" = "区域";
 "ui::components::target-picker::type::device" = "设备";
+"ui::components::target-picker::type::devices" = "设备";
 "ui::components::target-picker::type::entities" = "实体";
 "ui::components::target-picker::type::entity" = "实体";
 "ui::components::target-picker::type::floor" = "楼层";
@@ -1312,6 +1318,7 @@
 "ui::panel::config::automation::editor::max::queued" = "队列长度";
 "ui::panel::config::automation::editor::migrate" = "迁移";
 "ui::panel::config::automation::editor::missing_name" = "无法保存没有名称的自动化";
+"ui::panel::config::automation::editor::modes::label" = "模式";
 "ui::panel::config::automation::editor::modes::parallel" = "并行";
 "ui::panel::config::automation::editor::modes::parallel_description" = "另起一次独立的运行，与之前的并行运行。";
 "ui::panel::config::automation::editor::modes::queued" = "排队";
@@ -2244,6 +2251,7 @@ other {}\
 "ui::panel::config::devices::automation::no_automations" = "没有自动化";
 "ui::panel::config::devices::automation::related_heading" = "关联";
 "ui::panel::config::devices::automation::triggers::no_triggers" = "没有触发条件";
+"ui::panel::config::devices::caption" = "设备";
 "ui::panel::config::devices::child_devices::heading" = "子设备";
 "ui::panel::config::devices::confirm_delete" = "您确定要删除此设备吗？";
 "ui::panel::config::devices::confirm_delete_integration" = "您确定要从“{integration}”删除此设备吗？";
@@ -2692,6 +2700,7 @@ other {}\
 "ui::panel::config::hardware::system_hardware::search" = "搜索硬件";
 "ui::panel::config::hardware::system_hardware::subsystem" = "子系统";
 "ui::panel::config::hardware::system_hardware::title" = "系统硬件";
+"ui::panel::config::helpers::caption" = "辅助元素";
 "ui::panel::config::helpers::dialog::categories::input" = "输入";
 "ui::panel::config::helpers::dialog::categories::time" = "时间";
 "ui::panel::config::helpers::dialog::create" = "创建";
@@ -2751,6 +2760,7 @@ other {}\
 "ui::panel::config::integrations::add_integration" = "添加集成";
 "ui::panel::config::integrations::add_matter_device" = "添加 Matter 设备";
 "ui::panel::config::integrations::browse_by::category" = "Category";
+"ui::panel::config::integrations::caption" = "集成";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_detail" = "如果您将凭据删除，再次设置此集成时，就需要重新输入凭据。如果将其保留，再次设置此集成时可以自动使用这些凭据，还可以通过“应用程序凭据”菜单访问它们。";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_error_title" = "删除应用程序凭据失败";
 "ui::panel::config::integrations::config_entry::application_credentials::delete_prompt" = "是否要一并删除此集成的应用程序凭据 ？";
@@ -3547,6 +3557,7 @@ other {}\
 "ui::panel::config::scene::picker::add_scene" = "创建场景";
 "ui::panel::config::scene::picker::delete_confirm_title" = "删除场景？";
 "ui::panel::config::scene::picker::delete_scene" = "删除场景";
+"ui::panel::config::scene::picker::duplicate" = "重制";
 "ui::panel::config::scene::picker::duplicate_scene" = "重制场景";
 "ui::panel::config::scene::picker::empty_header" = "创建您的第一个场景";
 "ui::panel::config::scene::picker::empty_text" = "场景可以记录实体当下的状态，这样您稍后就可以重新体验相同的场景。例如，“看电视”场景会将客厅灯光调暗并设置为暖白色，然后打开电视。";
@@ -5062,6 +5073,7 @@ other {}\
 "ui::panel::lovelace::editor::save_config::header" = "自行编辑仪表盘";
 "ui::panel::lovelace::editor::save_config::para" = "该仪表盘目前由 Home Assistant 维护，当新的实体或仪表盘组件可用时会自动更新。如果您选择自行编辑，将不再自动更新仪表盘。您始终可以在“设置”中新建一个仪表盘用于试验。";
 "ui::panel::lovelace::editor::save_config::para_sure" = "您确定要自行编辑用户界面吗？";
+"ui::panel::lovelace::editor::save_config::save" = "自行编辑";
 "ui::panel::lovelace::editor::save_config::yaml_control" = "要以 YAML 模式下自行编辑，请创建 YAML 文件并命名为在配置中为此仪表盘指定的名称，或使用默认的 'ui-lovelace.yaml'。";
 "ui::panel::lovelace::editor::save_config::yaml_mode" = "此仪表盘正在使用 YAML 模式，因此无法在用户界面中更改其配置。若要从用户界面管理此仪表盘，请在 configuration.yaml 中您的仪表盘配置中去除 mode: yaml 条目。";
 "ui::panel::lovelace::editor::section::add_badge" = "添加徽章";
@@ -5125,6 +5137,7 @@ other {}\
 "ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "所有设备都已整理完毕。";
 "ui::panel::lovelace::strategy::home-other-devices::assign_area" = "分配区域";
 "ui::panel::lovelace::strategy::home::automations" = "自动化";
+"ui::panel::lovelace::strategy::home::devices" = "设备";
 "ui::panel::lovelace::strategy::home::favorites" = "收藏夹";
 "ui::panel::lovelace::strategy::home::others" = "其他";
 "ui::panel::lovelace::strategy::home::scenes" = "场景";
@@ -5187,6 +5200,7 @@ other {}\
 "ui::panel::profile::date_format::formats::custom" = "Custom";
 "ui::panel::profile::date_format::formats::language" = "自动（使用语言设置）";
 "ui::panel::profile::date_format::formats::system" = "使用系统区域设置";
+"ui::panel::profile::date_format::header" = "日期格式";
 "ui::panel::profile::edit_profile::name" = "名称";
 "ui::panel::profile::edit_profile::name_error_msg" = "名称为必填项";
 "ui::panel::profile::edit_profile::name_helper" = "这个名称也用于与您的用户关联的人员。";
@@ -5261,6 +5275,7 @@ other {}\
 "ui::panel::profile::themes::dark_mode::dark" = "深色";
 "ui::panel::profile::themes::dark_mode::light" = "浅色";
 "ui::panel::profile::themes::error_no_theme" = "没有可用的主题。";
+"ui::panel::profile::themes::header" = "主题";
 "ui::panel::profile::themes::link_promo" = "了解主题";
 "ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" only has a dark mode.";
 "ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" only has a light mode.";
@@ -5270,6 +5285,7 @@ other {}\
 "ui::panel::profile::themes::theme_mode" = "主题模式";
 "ui::panel::profile::themes::use_default" = "使用默认主题";
 "ui::panel::profile::time_format::description" = "选择时间的格式。";
+"ui::panel::profile::time_format::header" = "时间格式";
 "ui::panel::profile::time_zone::description" = "选择用于显示时间的时区。";
 "ui::panel::profile::time_zone::options::local" = "使用您当地的时区（{timezone}）";
 "ui::panel::profile::time_zone::options::server" = "使用服务器时区（{timezone}）";
