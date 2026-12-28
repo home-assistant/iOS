@@ -35,6 +35,7 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
             Group {
                 if let view = viewModel.rootView {
                     DashboardViewScreen(view: view)
+                        .environment(\.dashboardEditEntry, viewModel.editEntry(forViewPath: NativeHomePath.overview))
                         .refreshable {
                             await viewModel.reload()
                         }

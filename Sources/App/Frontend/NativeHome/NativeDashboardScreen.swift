@@ -36,6 +36,12 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
             let tabs = dashboard.views.filter { !$0.isSubview }
             let title = view.title ?? dashboard.title ?? viewModel.dashboardTitle(urlPath: urlPath) ?? ""
             DashboardViewScreen(view: view, dashboardBackground: dashboard.background)
+                .environment(\.dashboardEditEntry, viewModel.editEntry(
+                    urlPath: urlPath,
+                    viewId: view.id,
+                    viewPath: viewPath
+                ))
+                .environment(\.dashboardCardMover, viewModel.cardMover(urlPath: urlPath, viewId: view.id))
                 .refreshable {
                     await viewModel.loadDashboard(urlPath: urlPath)
                 }
