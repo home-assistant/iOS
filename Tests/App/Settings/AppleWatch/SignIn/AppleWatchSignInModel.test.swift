@@ -61,6 +61,25 @@ struct AppleWatchSignInModelTests {
         })
     }
 
+    /// Also when the watch is signed in, until it has been signed in again.
+    @Test func aServerCanBeSignedInToAgain() async {
+        let (home, beach) = (makeServer(), makeServer("beach"))
+        store.update(from: [WatchContext.signIn.rawValue: ["home": "own", "beach": "own"]])
+        let model = AppleWatchSignInModel(
+            offer: offer,
+            renewing: home,
+            store: store,
+            waitForLogin: { _ in "code" },
+            send: { _, _ in .signedIn },
+            askWatch: { [WatchContext.signIn.rawValue: ["home": "own", "beach": "own"]] }
+        )
+        await model.checkWatch()
+        #expect(model.state(of: home, lastKnown: .own) == .signedOut)
+        #expect(model.state(of: beach, lastKnown: .own) == .own)
+        await model.signIn(to: home)
+        #expect(model.state(of: home, lastKnown: .own) == .own)
+    }
+
     @Test func oneCodeDoesForEveryServer() async {
         let model = makeModel()
         let servers = [makeServer(), makeServer("beach", address: "http://10.0.0.2:8123")]

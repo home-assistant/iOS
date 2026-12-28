@@ -23,7 +23,7 @@ final class WatchSensorsSettingsViewModel: ObservableObject {
     }
 
     func reload() {
-        let all = Current.servers.all.sorted()
+        let all = Current.servers.shownOnWatch.sorted()
         DispatchQueue.main.async { [weak self] in
             self?.servers = all
         }

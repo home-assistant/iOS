@@ -2,28 +2,37 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-/// How the watch is signed in to a server, at the end of its row.
+/// How the watch is signed in to a server.
 struct AppleWatchSignInStateLabel: View {
     let state: WatchSignInState
+    /// What else there is to say of the server, after how it is signed in to.
+    var detail: String?
 
     var body: some View {
-        Group {
+        HStack(spacing: DesignSystem.Spaces.half) {
             switch state {
             case .own:
-                Label {
-                    Text(L10n.Settings.AppleWatch.SignIn.State.own)
-                } icon: {
-                    Image(systemSymbol: .checkmarkCircleFill)
-                        .foregroundStyle(.green)
-                }
-                .labelStyle(.titleAndIcon)
+                Image(systemSymbol: .checkmarkCircleFill)
+                    .foregroundStyle(.green)
+                    .accessibilityHidden(true)
             case .iPhone:
-                Text(L10n.Settings.AppleWatch.SignIn.State.iphone)
+                EmptyView()
             case .ended, .signedOut, .unknown:
-                Text(L10n.Settings.AppleWatch.SignIn.State.signedOut)
+                Image(systemSymbol: .exclamationmarkTriangleFill)
+                    .foregroundStyle(.orange)
+                    .accessibilityHidden(true)
             }
+            Text([title, detail].compactMap { $0 }.joined(separator: " · "))
+                .foregroundStyle(.secondary)
         }
-        .foregroundStyle(.secondary)
+    }
+
+    private var title: String {
+        switch state {
+        case .own: L10n.Settings.AppleWatch.SignIn.State.own
+        case .iPhone: L10n.Settings.AppleWatch.SignIn.State.iphone
+        case .ended, .signedOut, .unknown: L10n.Settings.AppleWatch.SignIn.State.signedOut
+        }
     }
 }
 

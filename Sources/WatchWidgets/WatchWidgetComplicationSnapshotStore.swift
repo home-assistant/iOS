@@ -8,8 +8,10 @@ enum WatchWidgetComplicationSnapshotStore {
     ) -> WatchWidgetComplicationSnapshot? {
         let snapshots = recommendations()
 
+        // A hidden one is found here, for its place to stay empty, and never stands in for another.
         if let configuredID,
-           let configured = snapshots.first(where: { $0.recommendationID == configuredID }) {
+           let configured = (snapshots + storedComplications())
+           .first(where: { $0.recommendationID == configuredID }) {
             return configured
         }
 
@@ -24,7 +26,7 @@ enum WatchWidgetComplicationSnapshotStore {
     }
 
     static func recommendations() -> [WatchWidgetComplicationSnapshot] {
-        let stored = storedComplications()
+        let stored = storedComplications().filter { $0.isHidden != true }
         return stored.isEmpty ? [.placeholder, .assist] : stored
     }
 

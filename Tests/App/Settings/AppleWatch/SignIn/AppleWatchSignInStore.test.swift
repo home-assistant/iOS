@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 @testable import HomeAssistant
 @testable import Shared
 import SharedTesting
@@ -26,6 +27,18 @@ struct AppleWatchSignInStoreTests {
         store().update(from: context(["home": "own", "beach": "iphone"]))
         let store = store()
         #expect(store.states == ["home": .own, "beach": .iPhone])
+        #expect(store.pending(among: servers).map(\.identifier.rawValue) == ["beach"])
+    }
+
+    /// Nobody is reminded of a server they took off the watch.
+    @Test func aHiddenServerIsNotPending() throws {
+        let database = try DatabaseQueue()
+        try WatchServerSettingsTable().createIfNeeded(database: database)
+        Current.database = { database }
+        let store = store()
+        store.update(from: context(["home": "iphone", "beach": "ended"]))
+        #expect(store.pending(among: servers).count == 2)
+        try WatchServerSettings(serverId: "home", isShown: false).save()
         #expect(store.pending(among: servers).map(\.identifier.rawValue) == ["beach"])
     }
 

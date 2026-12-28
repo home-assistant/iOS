@@ -39,7 +39,11 @@ final class AppleWatchSignInStore: ObservableObject {
     /// The servers the watch is to get a sign-in of its own for, in place of the phone's or of one that ended.
     func pending(among servers: [Server] = Current.servers.all) -> [Server] {
         guard isWatchAppInstalled() else { return [] }
-        return servers.filter { [.iPhone, .ended].contains(state(of: $0)) }
+        let pending = servers.filter { [.iPhone, .ended].contains(state(of: $0)) }
+        guard !pending.isEmpty else { return [] }
+        // Nobody has to be reminded of a server that the watch doesn't show.
+        let hiddenServerIds = WatchServerSettings.hiddenServerIds()
+        return pending.filter { !hiddenServerIds.contains($0.identifier.rawValue) }
     }
 
     // MARK: - What the watch says

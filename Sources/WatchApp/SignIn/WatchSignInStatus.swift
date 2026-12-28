@@ -7,9 +7,20 @@ final class WatchSignInStatus: ObservableObject {
 
     @Published private(set) var servers: [Server] = []
     @Published private(set) var states: [Identifier<Server>: WatchSignInState] = [:]
+    /// Nobody has to be reminded of a server that the watch doesn't show.
+    @Published private var hiddenServerIds: Set<String> = []
+    private var settingsToken: NSObjectProtocol?
 
     init() {
+        self.hiddenServerIds = WatchServerSettings.hiddenServerIds()
         Current.servers.add(observer: self)
+        self.settingsToken = NotificationCenter.default.addObserver(
+            forName: WatchServerSettings.didChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.hiddenServerIds = WatchServerSettings.hiddenServerIds()
+        }
         reload()
     }
 
@@ -24,11 +35,15 @@ final class WatchSignInStatus: ObservableObject {
 
     /// The servers to remind the person of. One they signed out of, or never signed in to, is their choice.
     var pending: [Server] {
-        servers.filter { [.iPhone, .ended].contains(state(of: $0)) }
+        servers.filter { [.iPhone, .ended].contains(state(of: $0)) && !isHidden($0) }
     }
 
     var ended: [Server] {
-        servers.filter { state(of: $0) == .ended }
+        servers.filter { state(of: $0) == .ended && !isHidden($0) }
+    }
+
+    private func isHidden(_ server: Server) -> Bool {
+        hiddenServerIds.contains(server.identifier.rawValue)
     }
 
     func isSignedIn(toServerWithID id: String) -> Bool {

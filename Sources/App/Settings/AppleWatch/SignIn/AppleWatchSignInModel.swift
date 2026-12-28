@@ -40,6 +40,8 @@ final class AppleWatchSignInModel: ObservableObject {
     private var signedIn: Set<Identifier<Server>> = []
     private var signIn: Task<Void, Never>?
 
+    /// The server to sign in to whether or not the watch is already.
+    let renewing: Server?
     private let offer: WatchPairingOffer
     private let store: AppleWatchSignInStore
     private let waitForLogin: Login
@@ -49,6 +51,7 @@ final class AppleWatchSignInModel: ObservableObject {
 
     init(
         offer: WatchPairingOffer,
+        renewing: Server? = nil,
         store: AppleWatchSignInStore? = nil,
         waitForLogin: @escaping Login = { try await $0.resultPromise.asyncValue().code },
         send: @escaping Send = { try await AppleWatchSignInLink.send($1, to: $0) },
@@ -56,6 +59,7 @@ final class AppleWatchSignInModel: ObservableObject {
         pause: @escaping Pause = { try await Task.sleep(for: .seconds(2)) }
     ) {
         self.offer = offer
+        self.renewing = renewing
         self.store = store ?? .shared
         self.waitForLogin = waitForLogin
         self.send = send
@@ -77,6 +81,9 @@ final class AppleWatchSignInModel: ObservableObject {
     func state(of server: Server, lastKnown: WatchSignInState) -> WatchSignInState {
         if signedIn.contains(server.identifier) {
             return .own
+        }
+        if server == renewing, lastKnown == .own {
+            return .signedOut
         }
         return lastKnown == .own && !isVerified ? .unknown : lastKnown
     }

@@ -738,7 +738,7 @@ enum WatchWidgetComplicationSnapshotStore {
     /// Write each server's self-fetch credential to the shared app group for the widget extension.
     private static func writeWidgetCredentials(to defaults: UserDefaults?) async {
         var credentials: [WatchWidgetServerCredential] = []
-        for server in Current.servers.all {
+        for server in Current.servers.shownOnWatch {
             if let credential = await ComplicationStateFetcher.credential(for: server) {
                 credentials.append(credential)
             }
@@ -785,6 +785,26 @@ enum WatchWidgetComplicationSnapshotStore {
         await RefreshCoordinator.shared.run { await performRefresh() }
     }
 
+    /// The complications in the database: the legacy ones as they render, the modern ones to be fetched, and
+    /// what holds the place of those whose server is hidden from the watch.
+    private static func storedComplications() -> (
+        legacy: [WatchWidgetComplicationSnapshot],
+        configs: [WatchComplicationConfig],
+        hidden: [WatchWidgetComplicationSnapshot]
+    ) {
+        let hiddenServerIds = WatchServerSettings.hiddenServerIds()
+        let legacy = (try? WatchComplication.all()) ?? []
+        let configs = (try? WatchComplicationConfig.all()) ?? []
+        let hiddenIds = legacy.filter { hiddenServerIds.contains($0.serverIdentifier ?? "") }.map(\.identifier)
+            + configs.filter { hiddenServerIds.contains($0.serverId) }.map(\.id)
+        return (
+            legacy.filter { !hiddenIds.contains($0.identifier) }
+                .map(WatchWidgetComplicationSnapshot.init(complication:)),
+            configs.filter { !hiddenIds.contains($0.id) },
+            hiddenIds.map(WatchWidgetComplicationSnapshot.hidden(id:))
+        )
+    }
+
     private static func performRefresh() async -> [ComplicationRefreshOutcome] {
         MaterialDesignIcons.register()
         let defaults = UserDefaults(suiteName: AppConstants.AppGroupID)
@@ -796,9 +816,7 @@ enum WatchWidgetComplicationSnapshotStore {
 
         // GRDB is the single source of truth on the watch (populated by the background context and the
         // reload mirror). Legacy complications render synchronously from their server-rendered data.
-        let legacy = ((try? WatchComplication.all()) ?? [])
-            .map(WatchWidgetComplicationSnapshot.init(complication:))
-        let configs = ((try? WatchComplicationConfig.all()) ?? [])
+        let (legacy, configs, hidden) = storedComplications()
 
         // Last-known snapshots, keyed by id, so a failed refresh can keep showing the previous value
         // instead of blanking the complication.
@@ -807,7 +825,7 @@ enum WatchWidgetComplicationSnapshotStore {
         // Write the synchronous set first so the face is never empty. Carry the last-known config
         // snapshots through so their live values aren't dropped while the async refresh runs.
         let cachedConfigSnapshots = configs.compactMap { previous[$0.id] }
-        write(snapshots: [.placeholder, .assist] + legacy + cachedConfigSnapshots, defaults: defaults)
+        write(snapshots: [.placeholder, .assist] + legacy + cachedConfigSnapshots + hidden, defaults: defaults)
 
         guard !configs.isEmpty else { return [] }
         ComplicationRefreshDebugNotifier.notifyStarted(names: configs.map(\.displayName))
@@ -910,7 +928,7 @@ enum WatchWidgetComplicationSnapshotStore {
             // Otherwise the build didn't finish in time and there's nothing cached (a just-added
             // complication) — leave it out this pass; the next refresh retries it.
         }
-        write(snapshots: [.placeholder, .assist] + legacy + configSnapshots, defaults: defaults)
+        write(snapshots: [.placeholder, .assist] + legacy + configSnapshots + hidden, defaults: defaults)
         persistRecords(outcomes, keepingIds: configs.map(\.id), defaults: defaults)
         let liveCount = outcomes.filter { $0.status == .live }.count
         let cachedCount = outcomes.filter { $0.status == .cached }.count
@@ -935,12 +953,10 @@ enum WatchWidgetComplicationSnapshotStore {
     static func refresh(configId: String) async -> ComplicationRefreshOutcome? {
         MaterialDesignIcons.register()
         let defaults = UserDefaults(suiteName: AppConstants.AppGroupID)
-        let configs = (try? WatchComplicationConfig.all()) ?? []
+        let (legacy, configs, hidden) = storedComplications()
         guard let config = configs.first(where: { $0.id == configId }) else { return nil }
         let name = config.displayName
         let previous = readSnapshots(defaults)
-        let legacy = ((try? WatchComplication.all()) ?? [])
-            .map(WatchWidgetComplicationSnapshot.init(complication:))
 
         ComplicationRefreshDebugNotifier.notifyStarted(names: [name])
         let fetchStarted = Date()
@@ -987,7 +1003,7 @@ enum WatchWidgetComplicationSnapshotStore {
         let configSnapshots: [WatchWidgetComplicationSnapshot] = configs.compactMap { other in
             other.id == config.id ? snapshot : previous[other.id]
         }
-        write(snapshots: [.placeholder, .assist] + legacy + configSnapshots, defaults: defaults)
+        write(snapshots: [.placeholder, .assist] + legacy + configSnapshots + hidden, defaults: defaults)
         persistRecords([outcome], keepingIds: configs.map(\.id), defaults: defaults)
         ComplicationRefreshDebugNotifier.notifyFinished([outcome], duration: duration)
         return outcome
@@ -1046,7 +1062,9 @@ enum WatchWidgetComplicationSnapshotStore {
               let snapshots = try? JSONDecoder().decode([WatchWidgetComplicationSnapshot].self, from: data) else {
             return [:]
         }
-        return Dictionary(snapshots.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        // One that was hidden has no value to go on with once it is shown again.
+        let shown = snapshots.filter { $0.isHidden != true }
+        return Dictionary(shown.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     private static func write(snapshots: [WatchWidgetComplicationSnapshot], defaults: UserDefaults?) {

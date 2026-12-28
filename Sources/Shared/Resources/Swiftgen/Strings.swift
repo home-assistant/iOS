@@ -5862,6 +5862,24 @@ public enum L10n {
       }
     }
     public enum AppleWatch {
+      public enum Server {
+        /// Hidden
+        public static var hidden: String { return L10n.tr("Localizable", "settings.apple_watch.server.hidden") }
+        /// Your iPhone scans a code from the watch. To show it, open Settings on your Apple Watch and tap Show Code.
+        public static var scanFooter: String { return L10n.tr("Localizable", "settings.apple_watch.server.scan_footer") }
+        public enum Home {
+          /// Adds a Home tab to the watch app, with summaries and your areas.
+          public static var subtitle: String { return L10n.tr("Localizable", "settings.apple_watch.server.home.subtitle") }
+          /// Show Home dashboard
+          public static var title: String { return L10n.tr("Localizable", "settings.apple_watch.server.home.title") }
+        }
+        public enum Show {
+          /// When off, the watch app does not use this server: no Home, items, Assist, complications or sensors. Nothing is deleted.
+          public static var subtitle: String { return L10n.tr("Localizable", "settings.apple_watch.server.show.subtitle") }
+          /// Show on Apple Watch
+          public static var title: String { return L10n.tr("Localizable", "settings.apple_watch.server.show.title") }
+        }
+      }
       public enum SignIn {
         /// Sign In
         public static var button: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.button") }
@@ -5875,8 +5893,6 @@ public enum L10n {
         public static var scan: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.scan") }
         /// Point the camera at your Apple Watch
         public static var scanDescription: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.scan_description") }
-        /// To show the code, open Settings on your Apple Watch and tap Sign In.
-        public static var scanFooter: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.scan_footer") }
         /// Servers
         public static var servers: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.servers") }
         /// A server you skip is not available on the watch until you sign in to it.
