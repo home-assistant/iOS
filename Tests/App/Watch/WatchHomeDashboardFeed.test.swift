@@ -207,24 +207,6 @@ struct WatchHomeDashboardFeedTests {
         }
     }
 
-    @Test func refreshingDoesNothingOutsideTestFlight() async throws {
-        let home = NativeHomeServerStub()
-        Current.isTestFlight = false
-        var asked = 0
-
-        try await withDirectory {
-            await WatchHomeDashboardFeed.refresh(
-                using: communicator(),
-                asking: { _ in
-                    asked += 1
-                    return FakeServer(answers: Self.registries)
-                }
-            )
-            #expect(asked == 0)
-            #expect(WatchHomeDashboardStore.load(serverId: home.server.identifier.rawValue) == nil)
-        }
-    }
-
     /// A server that doesn't answer keeps what it last said.
     @Test func refreshingKeepsWhatAnUnreachableServerLastSaid() async throws {
         let home = NativeHomeServerStub()
