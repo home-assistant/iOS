@@ -3693,8 +3693,6 @@ public enum L10n {
   }
 
   public enum NativeHome {
-    /// Devices
-    public static var devices: String { return L10n.tr("Localizable", "native_home.devices") }
     public enum Apps {
       /// Failed to load
       public static var failedToLoad: String { return L10n.tr("Localizable", "native_home.apps.failed_to_load") }
@@ -3918,10 +3916,6 @@ public enum L10n {
           public static var other: String { return L10n.tr("Localizable", "native_home.automations.elements.wait_for_triggers.other") }
         }
       }
-      public enum Scenes {
-        /// Duplicate
-        public static var duplicateSuffix: String { return L10n.tr("Localizable", "native_home.automations.scenes.duplicate_suffix") }
-      }
       public enum Traces {
         /// %@ later
         public static func later(_ p1: Any) -> String {
@@ -3986,16 +3980,8 @@ public enum L10n {
       }
     }
     public enum Config {
-      /// Mode
-      public static var automationMode: String { return L10n.tr("Localizable", "native_home.config.automation_mode") }
       /// No categories
       public static var categoriesNone: String { return L10n.tr("Localizable", "native_home.config.categories_none") }
-      /// Devices
-      public static var devicesTitle: String { return L10n.tr("Localizable", "native_home.config.devices_title") }
-      /// Helpers
-      public static var helpersTitle: String { return L10n.tr("Localizable", "native_home.config.helpers_title") }
-      /// Integrations
-      public static var integrationsTitle: String { return L10n.tr("Localizable", "native_home.config.integrations_title") }
       /// The page could not be loaded.
       public static var loadFailed: String { return L10n.tr("Localizable", "native_home.config.load_failed") }
       /// No matching results
@@ -4337,10 +4323,6 @@ public enum L10n {
           public static var volumeFlowRate: String { return L10n.tr("Localizable", "native_home.dashboards.energy.units.volume_flow_rate") }
         }
       }
-      public enum Management {
-        /// Take control
-        public static var takeControlSave: String { return L10n.tr("Localizable", "native_home.dashboards.management.take_control_save") }
-      }
       public enum MyLinks {
         /// This redirect is not supported by your Home Assistant installation. It needs the Home Assistant OS installation method. For more information, see the documentation.
         public static var noSupervisor: String { return L10n.tr("Localizable", "native_home.dashboards.my_links.no_supervisor") }
@@ -4444,10 +4426,6 @@ public enum L10n {
         public static func one(_ p1: Int) -> String {
           return L10n.tr("Localizable", "native_home.history.show_results.one", p1)
         }
-      }
-      public enum Target {
-        /// Devices
-        public static var devices: String { return L10n.tr("Localizable", "native_home.history.target.devices") }
       }
     }
     public enum HomeEditing {
@@ -4559,16 +4537,12 @@ public enum L10n {
       public static var title: String { return L10n.tr("Localizable", "native_home.my_link.title") }
     }
     public enum Profile {
-      /// Date format
-      public static var dateFormat: String { return L10n.tr("Localizable", "native_home.profile.date_format") }
       /// Server settings
       public static var serverSettings: String { return L10n.tr("Localizable", "native_home.profile.server_settings") }
       /// Logging out of this server, or removing it, is done in the app's settings.
       public static var serverSettingsText: String { return L10n.tr("Localizable", "native_home.profile.server_settings_text") }
       /// Open the app's settings?
       public static var serverSettingsTitle: String { return L10n.tr("Localizable", "native_home.profile.server_settings_title") }
-      /// Time format
-      public static var timeFormat: String { return L10n.tr("Localizable", "native_home.profile.time_format") }
       /// 12 hours (AM/PM)
       public static var timeFormat12: String { return L10n.tr("Localizable", "native_home.profile.time_format_12") }
       /// 24 hours
@@ -4587,10 +4561,6 @@ public enum L10n {
       public static var tagCustomIdWarning: String { return L10n.tr("Localizable", "native_home.registries.tag_custom_id_warning") }
       /// A tag can trigger an automation when scanned, you can use NFC tags, QR codes or any other kind of tag. Use our Companion apps to write this tag to a programmable NFC tag or copy and print the QR code below.
       public static var tagUsage: String { return L10n.tr("Localizable", "native_home.registries.tag_usage") }
-      public enum CategoryScope {
-        /// Helpers
-        public static var helpers: String { return L10n.tr("Localizable", "native_home.registries.category_scope.helpers") }
-      }
       public enum ColorName {
         /// Accent
         public static var accent: String { return L10n.tr("Localizable", "native_home.registries.color_name.accent") }
@@ -4625,14 +4595,6 @@ public enum L10n {
     public enum Search {
       /// Search entities, devices, areas and pages
       public static var prompt: String { return L10n.tr("Localizable", "native_home.search.prompt") }
-      public enum Scope {
-        /// Devices
-        public static var devices: String { return L10n.tr("Localizable", "native_home.search.scope.devices") }
-      }
-      public enum Section {
-        /// Devices
-        public static var devices: String { return L10n.tr("Localizable", "native_home.search.section.devices") }
-      }
     }
     public enum Settings {
       public enum HomeAssistant {
@@ -4643,14 +4605,6 @@ public enum L10n {
         public enum Marketplace {
           /// Marketplace
           public static var title: String { return L10n.tr("Localizable", "native_home.settings.page.marketplace.title") }
-        }
-      }
-    }
-    public enum Status {
-      public enum Lights {
-        /// %li on
-        public static func countOn(_ p1: Int) -> String {
-          return L10n.tr("Localizable", "native_home.status.lights.count_on", p1)
         }
       }
     }
