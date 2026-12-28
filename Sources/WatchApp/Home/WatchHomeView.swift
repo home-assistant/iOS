@@ -398,6 +398,10 @@ struct WatchHomeView: View {
         if isEditing || homes.isEmpty {
             return [.items]
         }
+        if #unavailable(watchOS 10.0), homes.count > 1 {
+            // Without vertical tabs the items' page is what leads to all of them.
+            return [.items] + homes
+        }
         return (viewModel.visibleItems.isEmpty ? [] : [.items]) + homes
     }
 
