@@ -165,20 +165,6 @@ struct CarPlayConfigurationViewModelTests {
         }
     }
 
-    /// Whoever leaves TestFlight can have the home dashboard among their tabs.
-    @Test @MainActor func outsideTestFlightAStoredHomeTabIsLeftOut() async throws {
-        Current.isTestFlight = false
-        let database = try CarPlayTestDatabase.make()
-        try seed(database, CarPlayConfig(tabs: [.home, .domains, .settings]))
-
-        try await withDatabase(database) {
-            let viewModel = CarPlayConfigurationViewModel()
-            viewModel.loadConfig()
-            let loaded = await carPlayEventually { viewModel.config.tabs == [.domains, .settings] }
-            #expect(loaded)
-        }
-    }
-
     /// An item handed over from the frontend's "Add to" is appended once loading finishes, and the
     /// change saves itself.
     @Test @MainActor func aPrefilledItemIsAddedToTheDefaultConfigAndSaved() async throws {

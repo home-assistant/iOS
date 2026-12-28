@@ -265,9 +265,6 @@ public struct WatchDatabaseMirror: WatchCodable {
     /// The home dashboards the phone has, or `nil` without any: it may just not have read them yet, which
     /// must not wipe the watch's.
     private static func homeDashboardsSnapshot() -> [String: Data]? {
-        // The watch's home dashboard is limited to TestFlight builds while it matures. Here "none" is meant,
-        // and clears the ones a TestFlight build has sent.
-        guard Current.isTestFlight else { return [:] }
         let homeDashboards = WatchHomeDashboardStore.loadAll()
         return homeDashboards.isEmpty ? nil : homeDashboards
     }

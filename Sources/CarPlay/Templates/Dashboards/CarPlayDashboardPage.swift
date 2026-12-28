@@ -33,7 +33,7 @@ enum CarPlayDashboardPage: Hashable {
             }
         }
         if let viewPath = NativeHomePath.viewPath(forAddress: path) {
-            return CarPlayTab.home.isAvailable ? .home(viewPath: viewPath) : nil
+            return .home(viewPath: viewPath)
         }
         let components = path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
         guard let urlPath = components.first, isDashboard(urlPath) else { return nil }

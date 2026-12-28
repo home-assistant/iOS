@@ -4,10 +4,8 @@ import GRDB
 public struct CarPlayConfig: Codable, FetchableRecord, PersistableRecord, Equatable {
     public static var carPlayConfigId = "carplay-config"
     /// What the car shows until the user configures it. The home dashboard lists the areas, so they
-    /// only have a tab of their own without it.
-    public static var defaultTabs: [CarPlayTab] {
-        CarPlayTab.home.isAvailable ? [.home, .quickAccess, .settings] : [.quickAccess, .areas, .settings]
-    }
+    /// have no tab of their own.
+    public static let defaultTabs: [CarPlayTab] = [.home, .quickAccess, .settings]
 
     public var id = CarPlayConfig.carPlayConfigId
     public var tabs: [CarPlayTab] = CarPlayConfig.defaultTabs
@@ -213,7 +211,7 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
 
     /// Tabs limited to TestFlight builds while they mature, and marked as "Labs" there.
     public var isLabs: Bool {
-        self == .cameras || dashboard?.isHome == true
+        self == .cameras
     }
 
     /// Whether this build shows the tab. A configuration can hold one it doesn't, from a TestFlight build.
