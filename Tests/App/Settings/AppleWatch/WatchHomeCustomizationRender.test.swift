@@ -39,8 +39,8 @@ struct WatchHomeCustomizationRenderTests {
             defer { driver.close() }
             await #expect(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
 
-            // Header, layout, areas, items, assist (and debug sections after).
-            let itemsSection = 3
+            // Header, layout, items, assist (and debug sections after).
+            let itemsSection = 2
             for row in 0 ..< Self.items.count where Self.items[row].type != .complication {
                 await #expect(driver.push(IndexPath(item: row, section: itemsSection)), "item \(row)")
                 await driver.popToRoot()
@@ -58,7 +58,7 @@ struct WatchHomeCustomizationRenderTests {
             defer { driver.close() }
             await #expect(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
 
-            let itemsSection = 3
+            let itemsSection = 2
             for row in [0, 2] {
                 try await #require(driver.push(IndexPath(item: row, section: itemsSection)))
                 await driver.tapBarButton(titled: L10n.MagicItem.edit)
@@ -83,7 +83,7 @@ struct WatchHomeCustomizationRenderTests {
             await #expect(driver.waitUntil { viewModel.showError })
 
             // The reset button is the row right after the assist section.
-            await driver.tapRow(IndexPath(item: 0, section: 5))
+            await driver.tapRow(IndexPath(item: 0, section: 4))
             #expect(viewModel.watchConfig.items.count == Self.items.count)
         }
     }
@@ -226,7 +226,7 @@ struct WatchHomeCustomizationRenderTests {
     private func withLoopbackWorld(_ body: (DatabaseQueue) async throws -> Void) async throws {
         try await LoopbackServers.with { _, _ in
             try await SettingsTestDatabase.with({ db in
-                try WatchConfig(items: Self.items, layout: .list, hideAreas: true).insert(db)
+                try WatchConfig(items: Self.items, layout: .list).insert(db)
                 try WatchComplicationConfig(serverId: "loopback-0", widgetFamily: .rectangular).insert(db)
             }) { database in
                 let previousProvider = Current.magicItemProvider
@@ -384,7 +384,7 @@ struct WatchHomeCustomizationRenderTests {
             defer { driver.close() }
             try await #require(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
 
-            await driver.tapRow(IndexPath(item: 0, section: 5))
+            await driver.tapRow(IndexPath(item: 0, section: 4))
             try await #require(driver.waitUntil { driver.alert != nil })
             await driver.tapAlertButton(L10n.yesLabel)
 
@@ -416,7 +416,7 @@ struct WatchHomeCustomizationRenderTests {
         }
 
         try await SettingsTestDatabase.with({ db in
-            try WatchConfig(items: Self.items, layout: .list, hideAreas: true).insert(db)
+            try WatchConfig(items: Self.items, layout: .list).insert(db)
         }) { _ in
             let viewModel = WatchConfigurationViewModel()
             let driver = await SwiftUIScreenDriver.show(WatchConfigurationView(viewModel: viewModel))
@@ -456,7 +456,7 @@ struct WatchHomeCustomizationRenderTests {
             try table.createIfNeeded(database: database)
         }
         try await database.write { db in
-            try WatchConfig(items: Self.items, layout: .list, hideAreas: true).insert(db)
+            try WatchConfig(items: Self.items, layout: .list).insert(db)
         }
         let servers = FakeServerManager(initial: 1)
         let api = HomeAssistantAPI(server: servers.all[0])

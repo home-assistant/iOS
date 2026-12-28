@@ -84,10 +84,6 @@ struct WatchHomeView: View {
                         WatchClimateControlView(item: item, itemInfo: viewModel.info(for: item))
                     case let .vacuumControls(item):
                         WatchVacuumControlsView(item: item, itemInfo: viewModel.info(for: item))
-                    case let .areasServerPicker(serverIds):
-                        WatchAreasServerPickerView(serverIds: serverIds)
-                    case let .areasList(serverId):
-                        WatchAreasListView(serverId: serverId)
                     case let .areaEntities(areaId, serverId):
                         WatchAreaEntitiesView(areaId: areaId, serverId: serverId)
                     case let .deviceEntities(deviceId, serverId, name):
@@ -449,10 +445,9 @@ struct WatchHomeView: View {
     @ViewBuilder
     private var listContent: some View {
         if viewModel.visibleItems.isEmpty {
-            // The areas rows fill the screen on their own, so the "add items with +" hint only
-            // shows when there is genuinely nothing else. It also stays out of edit mode, where the
-            // header swaps the + for Done and the hint would point at a button that isn't there.
-            if !isEditing, !viewModel.showsAreasContent {
+            // Not in edit mode, where the header swaps the + for Done and the hint would point at a button
+            // that isn't there.
+            if !isEditing {
                 Text(verbatim: L10n.Watch.Labels.noConfigAddPlus)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -493,49 +488,6 @@ struct WatchHomeView: View {
         }
     }
 
-    /// The automatic area rows: each area directly when there are few on a single server, or one
-    /// grouped "Areas" row that drills into the server picker / area list. In the grid layout the
-    /// areas render as icon-only tiles so the home screen stays a single visual style.
-    @ViewBuilder
-    private var areasContent: some View {
-        switch viewModel.areasMode {
-        case .hidden:
-            EmptyView()
-        case let .inline(areas):
-            if viewModel.watchConfig.resolvedLayout == .grid {
-                LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 60), spacing: DesignSystem.Spaces.one)],
-                    spacing: DesignSystem.Spaces.one
-                ) {
-                    ForEach(areas, id: \.id) { area in
-                        WatchAreaRow(area: area, layout: .grid)
-                    }
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            } else {
-                ForEach(areas, id: \.id) { area in
-                    WatchAreaRow(area: area)
-                }
-            }
-        case .grouped:
-            if let destination = viewModel.groupedAreasDestination() {
-                if viewModel.watchConfig.resolvedLayout == .grid {
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 60), spacing: DesignSystem.Spaces.one)],
-                        spacing: DesignSystem.Spaces.one
-                    ) {
-                        WatchAreasGroupRow(destination: destination, layout: .grid)
-                    }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                } else {
-                    WatchAreasGroupRow(destination: destination)
-                }
-            }
-        }
-    }
-
     @ViewBuilder
     private func page(_ tab: WatchHomeTab) -> some View {
         switch tab {
@@ -555,7 +507,6 @@ struct WatchHomeView: View {
                 if #unavailable(watchOS 10.0) {
                     homeDashboardRows(viewModel.homeDashboardServerIds)
                 }
-                areasContent
             }
             if !isEditing, viewModel.showAssist {
                 addRow

@@ -37,8 +37,7 @@ struct AppleWatchServerView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                // The watch's home dashboard is limited to TestFlight builds while it matures.
-                if Current.isTestFlight, settings.settings(for: server).isShown {
+                if settings.settings(for: server).isShown {
                     Toggle(isOn: Binding(
                         get: { settings.settings(for: server).showsHome },
                         set: { settings.setShowsHome($0, for: server) }

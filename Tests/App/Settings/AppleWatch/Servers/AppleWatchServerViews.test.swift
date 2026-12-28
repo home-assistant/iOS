@@ -19,7 +19,6 @@ struct AppleWatchServerViewsTests {
         let database = try DatabaseQueue()
         try WatchServerSettingsTable().createIfNeeded(database: database)
         Current.database = { database }
-        Current.isTestFlight = true
         let defaults = try #require(UserDefaults(suiteName: "AppleWatchServerViewsTests-\(UUID().uuidString)"))
         self.signIn = AppleWatchSignInStore(defaults: defaults, isWatchAppInstalled: { true })
         signIn.update(from: [WatchContext.signIn.rawValue: [
@@ -77,15 +76,6 @@ struct AppleWatchServerViewsTests {
             await screen.waitUntil { screen.rowCount(inSection: 1) == 1 }
             #expect(screen.rowCount(inSection: 1) == 1)
         }
-    }
-
-    @Test func outsideTestFlightThereIsNoHomeToSwitch() async {
-        Current.isTestFlight = false
-        let screen = await SwiftUIScreenDriver.show(
-            AppleWatchServerView(server: servers[0], signIn: signIn, settings: AppleWatchServerSettingsStore())
-        )
-        defer { screen.close() }
-        #expect(screen.rowCount(inSection: 1) == 1)
     }
 
     /// A watch app from before it had a sign-in of its own reads none of this.
