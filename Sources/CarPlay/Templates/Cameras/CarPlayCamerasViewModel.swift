@@ -13,11 +13,16 @@ final class CarPlayCamerasViewModel {
     private var knownCameras: [CarPlayCamera]?
     private var cameras: [CarPlayCamera] = []
     private var playTask: Task<Void, Never>?
+    /// Whether the tab was ever on screen. Until then its cards aren't made: their stills would hold up
+    /// the tab that is.
+    private var isOpened: Bool
 
     init(
         player: CarPlayCameraPlayer = CarPlayCameraPlayer(),
-        stills: CarPlayCameraStillLoader = CarPlayCameraStillLoader()
+        stills: CarPlayCameraStillLoader = CarPlayCameraStillLoader(),
+        isOpened: Bool = true
     ) {
+        self.isOpened = isOpened
         self.player = player
         self.stills = stills
         stills.onChange = { [weak self] in self?.templateProvider?.updateRows(containing: $0) }
@@ -47,6 +52,7 @@ final class CarPlayCamerasViewModel {
             stills.restore(updatedCameras)
         }
         knownCameras = updatedCameras
+        guard isOpened else { return }
         cameras = arranged(updatedCameras, serverId: serverId)
         templateProvider?.show(cameras: cameras)
         stills.refresh(cameras)
@@ -67,9 +73,12 @@ final class CarPlayCamerasViewModel {
         // The list can't be on screen while CarPlay's video player covers it, and a camera still starting
         // would open over whatever the driver went on to.
         stopPlayback()
-        if let knownCameras, let serverId = knownCameras.first?.serverId {
-            let arrangedCameras = arranged(knownCameras, serverId: serverId)
-            if arrangedCameras != cameras {
+        let isOpening = !isOpened
+        isOpened = true
+        if let knownCameras {
+            let arrangedCameras = knownCameras.first.map { arranged(knownCameras, serverId: $0.serverId) } ?? []
+            // Opened for the first time, it also says that there are no cameras.
+            if arrangedCameras != cameras || isOpening {
                 cameras = arrangedCameras
                 templateProvider?.show(cameras: cameras)
             }

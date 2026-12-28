@@ -64,13 +64,14 @@ struct CarPlayCamerasTemplateTests {
         )
     }
 
-    private func makeSut(isVideoSupported: Bool = true) -> CarPlayCamerasTemplate {
+    private func makeSut(isVideoSupported: Bool = true, isOpened: Bool = true) -> CarPlayCamerasTemplate {
         let viewModel = CarPlayCamerasViewModel(
             player: player,
             stills: CarPlayCameraStillLoader(
                 cache: CarPlayCameraStillCache(directory: cacheDirectory),
                 load: { [stills] in try await stills.still(of: $1) }
-            )
+            ),
+            isOpened: isOpened
         )
         let sut = CarPlayCamerasTemplate(viewModel: viewModel, isVideoSupported: { isVideoSupported })
         sut.alertPresenterOverride = presenter
@@ -150,6 +151,88 @@ struct CarPlayCamerasTemplateTests {
         #expect(cards(sut).allSatisfy { $0.playbackConfiguration?.preferredPresentation == .video })
         sut.update()
         sut.templateWillDisappear(template: sut.template)
+    }
+
+    /// CarPlay shows nothing of a list until it has received all of its images.
+    @Test func onlyTheFirstRowStartsWithItsStills() async throws {
+        guard #available(iOS 26.4, *) else { return }
+        defer { finish() }
+        let cache = CarPlayCameraStillCache(directory: cacheDirectory)
+        let entities = (1 ... 8).map { (id: "camera.\($0)", name: "\($0)", state: "idle") }
+        let cameras = entities.map {
+            CarPlayCamera(serverId: server.identifier.rawValue, entityId: $0.id, name: $0.name, isAvailable: true)
+        }
+        cameras.forEach { cache.store(UIImage(size: CGSize(width: 16, height: 9), color: .red), for: $0) }
+        let isCached = await carPlayEventually { cache.stills(for: cameras).count == cameras.count }
+        try #require(isCached)
+        let sut = makeSut()
+        try show(entities, in: sut)
+        let isShown = await carPlayEventually { cards(sut).count == cameras.count }
+        try #require(isShown)
+        let firstRow = rows(sut)[0].elements
+        let secondRow = rows(sut)[1].elements
+
+        // Nothing new was loaded: the second row gets the still it had.
+        let isFilled = await carPlayEventually { rows(sut)[1].elements[0] !== secondRow[0] }
+        #expect(isFilled)
+        #expect(stills.requested.count == 3)
+        #expect(rows(sut)[0].elements[0] === firstRow[0])
+    }
+
+    /// Every still makes CarPlay receive its whole row again.
+    @Test func stillsThatReplaceOthersAreDrawnTogether() async throws {
+        guard #available(iOS 26.4, *) else { return }
+        defer { finish() }
+        let cache = CarPlayCameraStillCache(directory: cacheDirectory)
+        let cameras = ["camera.a", "camera.b"].map {
+            CarPlayCamera(serverId: server.identifier.rawValue, entityId: $0, name: $0, isAvailable: true)
+        }
+        cameras.forEach { cache.store(UIImage(size: CGSize(width: 16, height: 9), color: .red), for: $0) }
+        let isCached = await carPlayEventually { cache.stills(for: cameras).count == 2 }
+        try #require(isCached)
+        let sut = makeSut()
+        try show([("camera.a", "A", "idle"), ("camera.b", "B", "idle")], in: sut)
+        let isShown = await carPlayEventually { cards(sut).count == 2 && stills.requested.count == 2 }
+        try #require(isShown)
+        let before = cards(sut)
+
+        stills.answer("camera.a")
+        try await Task.sleep(for: .seconds(1))
+        #expect(cards(sut)[0] === before[0], "the first of them doesn't redraw the row by itself")
+        stills.answer("camera.b")
+        let isRedrawn = await carPlayEventually { cards(sut)[0] !== before[0] }
+        #expect(isRedrawn)
+        let after = cards(sut)
+        try await Task.sleep(for: .seconds(1))
+        #expect(cards(sut)[0] === after[0])
+    }
+
+    /// Its stills would hold up the tab that is on screen.
+    @Test func aTabNobodyOpenedLoadsNothing() async throws {
+        guard #available(iOS 26.4, *) else { return }
+        defer { finish() }
+        let sut = makeSut(isOpened: false)
+        try show([("camera.a", "A", "idle")], in: sut)
+        await Task.yield()
+        #expect(rows(sut).isEmpty)
+        #expect(stills.requested.isEmpty)
+
+        sut.templateWillAppear(template: sut.template)
+        let isShown = await carPlayEventually { cards(sut).map(\.title) == ["A"] }
+        #expect(isShown)
+        let hasAsked = await carPlayEventually { stills.requested == ["camera.a"] }
+        #expect(hasAsked)
+    }
+
+    @Test func aTabWithoutCamerasSaysSoWhenItIsOpened() throws {
+        guard #available(iOS 26.4, *) else { return }
+        defer { finish() }
+        let sut = makeSut(isOpened: false)
+        try show([("light.kitchen", "Kitchen", "on")], in: sut)
+        #expect(sut.template.emptyViewSubtitleVariants == [L10n.CarPlay.State.Loading.title])
+
+        sut.templateWillAppear(template: sut.template)
+        #expect(sut.template.emptyViewSubtitleVariants == [L10n.CameraList.Empty.message])
     }
 
     @Test func aBrokenDatabaseOnlyCostsTheOrder() async throws {
@@ -330,7 +413,7 @@ struct CarPlayCamerasTemplateTests {
         guard #available(iOS 26.4, *) else { return }
         defer { finish() }
         #expect(!CarPlayVideoSupport().isSupported)
-        let sut = CarPlayCamerasTemplate.build()
+        let sut = CarPlayCamerasTemplate.build(isOpened: true)
         #expect(sut.alertPresenter == nil)
         try show([("camera.a", "A", "unavailable")], in: sut)
         let isShown = await carPlayEventually { cards(sut).count == 1 }

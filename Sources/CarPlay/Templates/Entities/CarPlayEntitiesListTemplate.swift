@@ -12,6 +12,8 @@ final class CarPlayEntitiesListTemplate: CarPlayTemplateProvider {
     var template: CPListTemplate
     weak var interfaceController: CPInterfaceController?
     private let paginatedListTemplate: CarPlayPaginatedListTemplate
+    /// A `CarPlayTileRows`, which needs iOS 26.
+    private var tileRows: AnyObject?
     /// Set only by tests, which cannot construct a `CPInterfaceController`.
     var alertPresenterOverride: CarPlayAlertPresenting?
     var alertPresenter: CarPlayAlertPresenting? {
@@ -121,48 +123,35 @@ final class CarPlayEntitiesListTemplate: CarPlayTemplateProvider {
 
     @available(iOS 26.0, *)
     private func condensedItems(entityProviders: [CarPlayEntityListItem]) -> [any CPListTemplateItem] {
-        stride(from: 0, to: entityProviders.count, by: CarPlayCondensedEntitiesGroup.size).map { startIndex in
-            let rowProviders = Array(entityProviders[startIndex ..< min(
-                startIndex + CarPlayCondensedEntitiesGroup.size,
-                entityProviders.count
-            )])
-            let item = CPListImageRowItem(
-                text: nil,
-                condensedElements: rowProviders.map { $0.condensedElement() },
-                allowsMultipleLines: true
-            )
-            item.listImageRowHandler = { [weak self] _, index, completion in
-                guard rowProviders.indices.contains(index) else {
-                    completion()
-                    return
-                }
-                let selectedProvider = rowProviders[index]
+        let tileRows = tileRows as? CarPlayTileRows ?? CarPlayTileRows()
+        self.tileRows = tileRows
+        return tileRows.show(entityProviders.map { entityProvider in
+            (tile: entityProvider.tile(), select: { [weak self] completion in
                 // A repeat tap while the first call is still in flight would run the action twice.
-                guard !selectedProvider.isOperationInFlight else {
+                guard let self, !entityProvider.isOperationInFlight else {
                     completion()
                     return
                 }
-                self?.viewModel.handleEntityTap(
-                    entity: selectedProvider.entity,
+                viewModel.handleEntityTap(
+                    entity: entityProvider.entity,
                     executionStarted: { [weak self] in
                         self?.setExecutingState(
-                            for: selectedProvider,
+                            for: entityProvider,
                             isExecuting: true,
                             entityProviders: entityProviders
                         )
                     },
                     executionFinished: { [weak self] in
                         self?.setExecutingState(
-                            for: selectedProvider,
+                            for: entityProvider,
                             isExecuting: false,
                             entityProviders: entityProviders
                         )
                     },
                     completion: completion
                 )
-            }
-            return item
-        }
+            })
+        })
     }
 
     private func setExecutingState(
