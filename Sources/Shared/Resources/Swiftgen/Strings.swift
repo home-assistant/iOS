@@ -5636,6 +5636,8 @@ public enum L10n {
       public enum TransferNotice {
         /// Bring your servers and settings into this new app to continue receiving updates. We'll guide you through a few simple steps to bring all your app data across.
         public static var body: String { return L10n.tr("Localizable", "onboarding.welcome.transfer_notice.body") }
+        /// Home Assistant Companion app
+        public static var header: String { return L10n.tr("Localizable", "onboarding.welcome.transfer_notice.header") }
         /// The Home Assistant Companion app is now published by the Open Home Foundation on the App Store.
         public static var movedBody: String { return L10n.tr("Localizable", "onboarding.welcome.transfer_notice.moved_body") }
         /// Start my transfer

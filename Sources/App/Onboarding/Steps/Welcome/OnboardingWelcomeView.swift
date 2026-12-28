@@ -80,12 +80,18 @@ struct OnboardingWelcomeView: View {
                     alignment: .center
                 )
                 .launchSplashLogoAnchor()
-            Text(verbatim: L10n.Onboarding.Welcome.header)
+            Text(verbatim: headerText)
                 .font(DesignSystem.Font.largeTitle.bold())
                 .padding(.horizontal, DesignSystem.Spaces.two)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var headerText: String {
+        transferAction == nil
+            ? L10n.Onboarding.Welcome.header
+            : L10n.Onboarding.Welcome.TransferNotice.header
     }
 
     private var bodyText: String {

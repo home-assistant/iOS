@@ -1696,6 +1696,7 @@ Remote when you're ready.";
 "onboarding.welcome.logo.accessibility_label" = "Home Assistant logo";
 "onboarding.welcome.primary_button" = "Connect to my Home Assistant";
 "onboarding.welcome.primary_button_compact" = "Connect";
+"onboarding.welcome.transfer_notice.header" = "Home Assistant Companion app";
 "onboarding.welcome.transfer_notice.moved_body" = "The Home Assistant Companion app is now published by the Open Home Foundation on the App Store.";
 "onboarding.welcome.transfer_notice.title" = "Transfer your setup";
 "onboarding.welcome.transfer_notice.body" = "Bring your servers and settings into this new app to continue receiving updates. We'll guide you through a few simple steps to bring all your app data across.";
