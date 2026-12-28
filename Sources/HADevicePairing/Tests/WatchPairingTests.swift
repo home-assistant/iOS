@@ -85,27 +85,43 @@ struct WatchPairingTests {
 
     /// The code works once, and an answer that was lost is asked for with the same one.
     @Test(arguments: [PairingReply.signedIn, .refused])
-    func aCodeIsUsedOnce(reply: PairingReply) async {
+    func aCodeIsUsedOnce(reply: PairingReply) async throws {
         let watch = Watch([reply, .serverUnreachable])
         let answers = WatchPairingAnswers()
-        async let first = answers.reply(to: grant("code")) { _ in await watch.signIn() }
-        async let second = answers.reply(to: grant("code")) { _ in await watch.signIn() }
-        let both = await [first, second]
+        async let first = answers.reply(to: grant("code"), isWaiting: true) { _ in await watch.signIn() }
+        async let second = answers.reply(to: grant("code"), isWaiting: true) { _ in await watch.signIn() }
+        let both = try await [first, second]
         #expect(both == [reply, reply])
-        let later = await answers.reply(to: grant("code")) { _ in await watch.signIn() }
+        // The watch closes its screen once it is signed in, and the phone may not know yet.
+        let later = try await answers.reply(to: grant("code"), isWaiting: false) { _ in await watch.signIn() }
         #expect(later == reply)
         let signIns = await watch.signIns
         #expect(signIns == 1)
-        let other = await answers.reply(to: grant("other")) { _ in await watch.signIn() }
+        let other = try await answers.reply(to: grant("other"), isWaiting: true) { _ in await watch.signIn() }
         #expect(other == .serverUnreachable)
     }
 
-    @Test func aServerThatWasNotReachedIsTriedAgain() async {
+    @Test func aServerThatWasNotReachedIsTriedAgain() async throws {
         let watch = Watch([.serverUnreachable, .signedIn])
         let answers = WatchPairingAnswers()
-        let first = await answers.reply(to: grant("code")) { _ in await watch.signIn() }
+        let first = try await answers.reply(to: grant("code"), isWaiting: true) { _ in await watch.signIn() }
         #expect(first == .serverUnreachable)
-        let second = await answers.reply(to: grant("code")) { _ in await watch.signIn() }
+        let second = try await answers.reply(to: grant("code"), isWaiting: true) { _ in await watch.signIn() }
         #expect(second == .signedIn)
+    }
+
+    @Test func aWatchThatIsNotWaitingTakesNothingNew() async throws {
+        let watch = Watch([.signedIn])
+        let answers = WatchPairingAnswers()
+        let receiver = WatchPairingReceiver()
+        await #expect(throws: WatchPairingAnswers.NotWaiting.self) {
+            try await WatchPairingSender(offer: receiver.offer).send(grant("code")) { message in
+                try await receiver.answer(message) { grant in
+                    try await answers.reply(to: grant, isWaiting: false) { _ in await watch.signIn() }
+                }
+            }
+        }
+        let signIns = await watch.signIns
+        #expect(signIns == 0)
     }
 }

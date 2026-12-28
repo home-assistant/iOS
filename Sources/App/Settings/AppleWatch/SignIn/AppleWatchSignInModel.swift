@@ -83,7 +83,11 @@ final class AppleWatchSignInModel: ObservableObject {
 
     /// Signs in until it is done or ``stop()`` is called.
     func start(_ server: Server, with authorization: AppleWatchAuthorization? = nil) {
-        signIn = Task { await signIn(to: server, with: authorization) }
+        guard signIn == nil else { return }
+        signIn = Task {
+            await signIn(to: server, with: authorization)
+            signIn = nil
+        }
     }
 
     func stop() {

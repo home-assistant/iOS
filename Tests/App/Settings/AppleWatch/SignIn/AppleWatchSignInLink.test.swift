@@ -102,6 +102,12 @@ struct AppleWatchSignInLinkTests {
         #expect(reply == .signedIn)
     }
 
+    /// An older watch would use the authorization code twice.
+    @Test(arguments: [(nil, 45), (6, 45), (7, 15), (8, 15)] as [(Int?, TimeInterval)])
+    func onlyAWatchThatRepeatsItsAnswerIsSoonAskedAgain(version: Int?, timeout: TimeInterval) {
+        #expect(AppleWatchSignInLink.timeout(forWatchAt: version) == timeout)
+    }
+
     @Test func bringsTheAnswerBack() async throws {
         let data = try await exchange(WatchSignInPayload.sealed(Data("back".utf8)).content)
         #expect(data == Data("back".utf8))

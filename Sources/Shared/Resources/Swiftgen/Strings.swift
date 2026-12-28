@@ -5952,6 +5952,8 @@ public enum L10n {
         public enum Error {
           /// This is not a code from Home Assistant on an Apple Watch.
           public static var invalidCode: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.invalid_code") }
+          /// The watch did not answer. Raise your wrist, open Home Assistant on the watch and try again.
+          public static var noAnswer: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.no_answer") }
           /// This code is from a watch paired with another iPhone, or no longer on its screen. Scan the code your watch shows now.
           public static var otherWatch: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.other_watch") }
           /// Home Assistant did not accept the sign-in. Try again.
@@ -5962,7 +5964,7 @@ public enum L10n {
           }
           /// The Apple Watch was not signed in
           public static var title: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.title") }
-          /// The watch did not answer. Raise your wrist, open Home Assistant on the watch and try again.
+          /// The watch did not answer. Keep it nearby, with the code on its screen.
           public static var unreachable: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.unreachable") }
           /// Update Home Assistant on this iPhone and on the Apple Watch, then try again.
           public static var updateRequired: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.update_required") }

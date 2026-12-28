@@ -5,10 +5,13 @@ import Shared
 
 /// Takes a sign-in to the paired watch, over the link the two devices have, and brings the answer back.
 enum AppleWatchSignInLink {
-    /// The watch signs in to the server before it answers. One that takes longer is asked again, and answers
-    /// that with the same sign-in.
-    private static let timeout: TimeInterval = 15
     private static let statesTimeout: TimeInterval = 5
+
+    /// The watch signs in to the server before it answers. One that takes longer than this is asked again, and
+    /// answers that with the same sign-in. An older watch would sign in twice, so it is given more time.
+    static func timeout(forWatchAt version: Int?) -> TimeInterval {
+        (version ?? 0) >= WatchProtocolVersion.repeatedSignInAnswer ? 15 : 45
+    }
 
     /// Signs in the watch that showed the offer.
     static func send(
@@ -27,7 +30,7 @@ enum AppleWatchSignInLink {
         let answer = await ask(
             .watchSignIn,
             content: WatchSignInPayload.sealed(message).content,
-            timeout: timeout,
+            timeout: timeout(forWatchAt: communicator.counterpartProtocolVersion),
             over: communicator
         )
         guard let answer else {

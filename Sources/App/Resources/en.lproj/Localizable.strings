@@ -1789,11 +1789,12 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "settings.apple_watch.sign_in.complete.title" = "Your Apple Watch is signed in";
 "settings.apple_watch.sign_in.description" = "You will log in to Home Assistant once more, for the watch. You can sign it out at any time from your profile in Home Assistant.";
 "settings.apple_watch.sign_in.error.invalid_code" = "This is not a code from Home Assistant on an Apple Watch.";
+"settings.apple_watch.sign_in.error.no_answer" = "The watch did not answer. Raise your wrist, open Home Assistant on the watch and try again.";
 "settings.apple_watch.sign_in.error.other_watch" = "This code is from a watch paired with another iPhone, or no longer on its screen. Scan the code your watch shows now.";
 "settings.apple_watch.sign_in.error.refused" = "Home Assistant did not accept the sign-in. Try again.";
 "settings.apple_watch.sign_in.error.server_unreachable" = "The Apple Watch could not reach %@.";
 "settings.apple_watch.sign_in.error.title" = "The Apple Watch was not signed in";
-"settings.apple_watch.sign_in.error.unreachable" = "The watch did not answer. Raise your wrist, open Home Assistant on the watch and try again.";
+"settings.apple_watch.sign_in.error.unreachable" = "The watch did not answer. Keep it nearby, with the code on its screen.";
 "settings.apple_watch.sign_in.error.update_required" = "Update Home Assistant on this iPhone and on the Apple Watch, then try again.";
 "settings.apple_watch.sign_in.later" = "Later";
 "settings.apple_watch.sign_in.needed" = "Sign-in needed";

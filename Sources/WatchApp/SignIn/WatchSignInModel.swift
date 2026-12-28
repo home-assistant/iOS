@@ -30,7 +30,7 @@ final class WatchSignInModel: ObservableObject {
         let date = Current.date()
     }
 
-    /// The codes that still count, the newest last. The one before it is kept for an iPhone that scanned it
+    /// The codes that still count, the newest last. The ones before it are kept for an iPhone that scanned one
     /// and is at the login page, also when the screen was closed and opened again since.
     private var codes: [Code] = []
     private let answers = WatchPairingAnswers()
@@ -49,7 +49,6 @@ final class WatchSignInModel: ObservableObject {
         guard renewal == nil else { return }
         generation += 1
         state = .code(nil)
-        codes.removeAll { Current.date().timeIntervalSince($0.date) > Self.codeLifetime }
         // Keeps the screen on, and the app reachable, while the person is busy with the iPhone.
         WatchExtendedRuntimeSessionManager.shared.begin(.signIn)
         // New servers and client certificates, to have them when the sign-in comes.
@@ -75,7 +74,8 @@ final class WatchSignInModel: ObservableObject {
     }
 
     private func renewCode() {
-        codes = codes.suffix(1) + [Code()]
+        codes.removeAll { Current.date().timeIntervalSince($0.date) >= 2 * Self.codeLifetime }
+        codes.append(Code())
         if case .code = state {
             showCode()
         }
@@ -102,23 +102,31 @@ final class WatchSignInModel: ObservableObject {
         guard case let .sealed(message) = payload else {
             return .failure(.unknown)
         }
-        guard renewal != nil else {
-            return .failure(.notWaiting)
-        }
         for code in codes.reversed() {
             do {
-                return try await .sealed(code.receiver.answer(message) { [weak self, answers] grant in
-                    await answers.reply(to: grant) { [weak self] grant in
-                        await self?.signIn(with: grant) ?? .serverUnreachable
-                    }
+                return try await .sealed(code.receiver.answer(message) { [weak self] grant in
+                    try await self?.reply(to: grant) ?? .serverUnreachable
                 })
+            } catch is WatchPairingAnswers.NotWaiting {
+                return .failure(.notWaiting)
             } catch PairingError.unsupportedVersion {
                 return .failure(.unsupportedVersion)
             } catch {
-                // Not made for this code. It may be for the other.
+                // Not made for this code. It may be for another.
             }
         }
-        return .failure(.otherCode)
+        return .failure(renewal == nil ? .notWaiting : .otherCode)
+    }
+
+    private func reply(to grant: WatchPairingGrant) async throws -> PairingReply {
+        let reply = try await answers.reply(to: grant, isWaiting: renewal != nil) { [weak self] grant in
+            await self?.signIn(with: grant) ?? .serverUnreachable
+        }
+        // The screen was opened again while it signed in, and still asks for what is done.
+        if reply == .signedIn, renewal != nil, case .code = state {
+            state = .servers
+        }
+        return reply
     }
 
     private func signIn(with grant: WatchPairingGrant) async -> PairingReply {

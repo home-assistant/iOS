@@ -183,6 +183,41 @@ struct AppleWatchSignInModelTests {
         #expect(sent.grants.map(\.authorizationCode) == ["code"])
     }
 
+    private func wait(until condition: () -> Bool) async throws {
+        for _ in 0 ..< 500 where !condition() {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(condition())
+    }
+
+    /// A second tap that comes before the button is disabled.
+    @Test func closingStopsTheFirstOfTwoTaps() async throws {
+        var logins = 0
+        let model = AppleWatchSignInModel(offer: offer, store: store, waitForLogin: { _ in
+            logins += 1
+            return "code"
+        }, send: { _, _ in
+            throw AppleWatchSignInError.unreachable
+        }, pause: {
+            try await Task.sleep(for: .milliseconds(10))
+        })
+        let server = makeServer()
+        model.start(server)
+        model.start(server)
+        try await wait(until: { model.isSending })
+        model.stop()
+        try await wait(until: { model.current == nil })
+        #expect(logins == 1)
+        #expect(model.failure == nil)
+
+        // The next one is taken again.
+        model.start(server)
+        try await wait(until: { model.isSending })
+        #expect(logins == 2)
+        model.stop()
+        try await wait(until: { model.current == nil })
+    }
+
     @Test func aSignInThatIsClosedIsNotTriedAgain() async {
         let model = makeModel(reply: Self.away)
         let signIn = Task { await model.signIn(to: makeServer()) }
