@@ -4,8 +4,10 @@ import GRDB
 public struct CarPlayConfig: Codable, FetchableRecord, PersistableRecord, Equatable {
     public static var carPlayConfigId = "carplay-config"
     /// What the car shows until the user configures it. The home dashboard lists the areas, so they
-    /// have no tab of their own.
-    public static let defaultTabs: [CarPlayTab] = [.home, .quickAccess, .settings]
+    /// only have a tab of their own without it.
+    public static var defaultTabs: [CarPlayTab] {
+        CarPlayTab.home.isAvailable ? [.home, .quickAccess, .settings] : [.quickAccess, .areas, .settings]
+    }
 
     public var id = CarPlayConfig.carPlayConfigId
     public var tabs: [CarPlayTab] = CarPlayConfig.defaultTabs
@@ -127,7 +129,9 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
 
     /// The fixed, built-in tabs. Folder tabs are user-created and are enumerated from the
     /// configuration's Quick Access folders instead, and dashboards from what each server has.
-    public static var allCases: [CarPlayTab] { [.home, .quickAccess, .areas, .domains, .cameras, .settings] }
+    public static var allCases: [CarPlayTab] {
+        [.home, .quickAccess, .areas, .domains, .cameras, .settings].filter(\.isAvailable)
+    }
 
     public init?(rawValue: String) {
         switch rawValue {
@@ -199,6 +203,16 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
     public var dashboard: CarPlayDashboardTab? {
         guard case let .dashboard(dashboard) = self else { return nil }
         return dashboard
+    }
+
+    /// Tabs limited to TestFlight builds while they mature, and marked as "Labs" there.
+    public var isLabs: Bool {
+        self == .cameras || dashboard?.isHome == true
+    }
+
+    /// Whether this build shows the tab. A configuration can hold one it doesn't, from a TestFlight build.
+    public var isAvailable: Bool {
+        !isLabs || Current.isTestFlight
     }
 
     public var name: String {

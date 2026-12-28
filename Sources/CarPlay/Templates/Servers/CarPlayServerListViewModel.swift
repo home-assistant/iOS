@@ -178,7 +178,7 @@ final class CarPlayServerListViewModel {
     }
 
     private func tabsWithMandatorySettings(_ tabs: [CarPlayTab]) -> [CarPlayTab] {
-        tabs.filter { $0 != .settings } + [.settings]
+        tabs.filter { $0 != .settings && $0.isAvailable } + [.settings]
     }
 
     var showAddEditButtons: Bool {

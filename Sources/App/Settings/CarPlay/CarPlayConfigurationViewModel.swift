@@ -80,9 +80,11 @@ final class CarPlayConfigurationViewModel: ObservableObject {
     }
 
     /// CarPlay folders can't contain other folders; strip any stray nested folders coming from
-    /// older/corrupt data so the configuration UI and the in-car rendering agree.
+    /// older/corrupt data so the configuration UI and the in-car rendering agree. The same goes for
+    /// tabs this build doesn't show.
     private func sanitized(_ config: CarPlayConfig) -> CarPlayConfig {
         var config = config
+        config.tabs = config.tabs.filter(\.isAvailable)
         config.quickAccessItems = config.quickAccessItems.map(Self.strippingNestedFolders)
         config.tabFolders = config.tabFolders?.map(Self.strippingNestedFolders)
         return config

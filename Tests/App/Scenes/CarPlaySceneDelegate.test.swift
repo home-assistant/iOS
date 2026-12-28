@@ -33,6 +33,7 @@ final class CarPlaySceneDelegateTests: XCTestCase {
     private var previousDatabase: (() -> DatabaseQueue)!
     private var previousMagicItemProvider: (() -> MagicItemProviderProtocol)!
     private var previousPreferredServer: Any?
+    private var previousIsTestFlight: Bool!
     private var database: DatabaseQueue!
     private var servers: FakeServerManager!
     private var server: Server!
@@ -43,6 +44,7 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         try super.setUpWithError()
         previousServers = Current.servers
         previousDatabase = Current.database
+        previousIsTestFlight = Current.isTestFlight
         previousMagicItemProvider = Current.magicItemProvider
         previousPreferredServer = prefs.object(forKey: CarPlayPreferredServer.preferenceKey)
         prefs.removeObject(forKey: CarPlayPreferredServer.preferenceKey)
@@ -70,12 +72,14 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         Current.cachedApis = [:]
         Current.servers = previousServers
         Current.database = previousDatabase
+        Current.isTestFlight = previousIsTestFlight
         Current.magicItemProvider = previousMagicItemProvider
         prefs.set(previousPreferredServer, forKey: CarPlayPreferredServer.preferenceKey)
         previousServers = nil
         previousDatabase = nil
         previousMagicItemProvider = nil
         previousPreferredServer = nil
+        previousIsTestFlight = nil
         database = nil
         servers = nil
         server = nil
@@ -125,6 +129,24 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayQuickAccessTemplate })
         XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayServersListTemplate })
         XCTAssertFalse(entitySubscriptions().isEmpty, "the selected server's states are subscribed to")
+    }
+
+    /// Outside TestFlight the areas have the place of the home dashboard, also when a TestFlight build left
+    /// it in the configuration.
+    func testOutsideTestFlightTheHomeDashboardIsNotShown() throws {
+        Current.isTestFlight = false
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+
+        spinUntil { self.sut.allTemplates.count == 3 }
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayQuickAccessTemplate })
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayAreasZonesTemplate })
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayServersListTemplate })
+
+        try save(CarPlayConfig(tabs: [.home, .domains, .settings]))
+        spinUntil { self.sut.allTemplates.contains { $0 is CarPlayDomainsListTemplate } }
+        XCTAssertEqual(sut.allTemplates.count, 2)
+        XCTAssertFalse(sut.allTemplates.contains { $0 is CarPlayDashboardTemplate })
     }
 
     func testFailedRootReplacementRetriesTheSameConfiguration() throws {
@@ -246,6 +268,18 @@ final class CarPlaySceneDelegateTests: XCTestCase {
 
         try database.write { db in _ = try CarPlayConfig.deleteAll(db) }
         spinUntil { !self.sut.allTemplates.contains { $0 is CarPlayCamerasTemplate } }
+    }
+
+    /// A TestFlight build can have left the tab in the configuration.
+    func testOutsideTestFlightTheCamerasTabIsNotShown() throws {
+        Current.isTestFlight = false
+        try save(CarPlayConfig(tabs: [.cameras, .domains, .settings]))
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+
+        spinUntil { self.sut.allTemplates.contains { $0 is CarPlayDomainsListTemplate } }
+        XCTAssertEqual(sut.allTemplates.count, 2)
+        XCTAssertFalse(sut.allTemplates.contains { $0 is CarPlayCamerasTemplate })
     }
 
     /// A dashboard tab is of the server it names or of the selected one, which it follows, and goes with

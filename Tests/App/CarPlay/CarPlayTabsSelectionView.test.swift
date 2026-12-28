@@ -1,11 +1,15 @@
 @testable import HomeAssistant
 @testable import Shared
+import SharedTesting
 import SwiftUI
 import Testing
 import UIKit
 
 /// Renders the CarPlay tab picker with built-in, Quick Access folder and tab-only folder tabs, and
 /// re-renders it as tabs are turned on and off.
+///
+/// `.sharedState`: which tabs there are depends on `Current.isTestFlight`.
+@Suite(.sharedState)
 @MainActor
 struct CarPlayTabsSelectionViewTests {
     private func viewModel() -> CarPlayConfigurationViewModel {
@@ -44,6 +48,32 @@ struct CarPlayTabsSelectionViewTests {
         defer { host.close() }
 
         #expect(Set(viewModel.config.tabs) == Set(CarPlayTab.allCases))
+    }
+
+    @Test func labsTabsAreMarked() {
+        assertLightDarkSnapshots(
+            of: NavigationStack { CarPlayTabsSelectionView(viewModel: CarPlayConfigurationViewModel()) },
+            drawHierarchyInKeyWindow: true,
+            layout: .fixed(width: 390, height: 600)
+        )
+    }
+
+    /// The tabs limited to TestFlight are marked, both as active tabs and as ones to add.
+    @Test func onlyTheLabsTabsHaveTheBadge() async {
+        let viewModel = CarPlayConfigurationViewModel()
+        let driver = await SwiftUIScreenDriver.show(CarPlayTabsSelectionView(viewModel: viewModel))
+        defer { driver.close() }
+        let badge = FrontendStrings.uiPanelConfigLabsCaption
+        let labsTabs = CarPlayTab.allCases.filter(\.isLabs)
+        #expect(labsTabs == [.home, .cameras])
+
+        for isActive in [true, false] {
+            labsTabs.forEach { viewModel.updateTab($0, active: isActive) }
+            await driver.settle()
+            let labels = await driver.accessibilityLabels().filter { $0.contains(badge) }
+            let marked = CarPlayTab.allCases.filter { tab in labels.contains { $0.hasPrefix(tab.name) } }
+            #expect(marked == labsTabs)
+        }
     }
 
     // MARK: - Driving the screen

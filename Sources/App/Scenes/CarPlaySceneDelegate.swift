@@ -99,35 +99,7 @@ class CarPlaySceneDelegate: UIResponder {
             folderTabTemplates = [:]
             dashboardTemplates = [:]
 
-            visibleTemplates = config.tabs.compactMap {
-                switch $0 {
-                case .quickAccess:
-                    buildQuickAccessTab()
-                    return quickAccessListTemplate
-                case .areas:
-                    areasZonesListTemplate = CarPlayAreasZonesTemplate.build()
-                    return areasZonesListTemplate
-                case .domains:
-                    domainsListTemplate = CarPlayDomainsListTemplate.build()
-                    return domainsListTemplate
-                case .cameras:
-                    camerasTemplate = CarPlayCamerasTemplate.build()
-                    return camerasTemplate
-                case .settings:
-                    buildServerTab()
-                    return serversListTemplate
-                case let .folder(folderId):
-                    guard let folder = config.folder(withId: folderId) else {
-                        Current.Log.error("CarPlay folder tab references missing folder \(folderId); skipping tab")
-                        return nil
-                    }
-                    let provider = CarPlayQuickAccessTemplate.buildFolderTab(folder: folder)
-                    folderTabTemplates[folderId] = provider
-                    return provider
-                case let .dashboard(dashboard):
-                    return buildDashboardTab(dashboard)
-                }
-            }
+            visibleTemplates = config.tabs.filter(\.isAvailable).compactMap { buildTab($0, config: config) }
         } else {
             subscribeToQuickAccessEntitiesChanges(configEntities: [])
             // Clear the cache so a config appearing later always rebuilds instead of matching a stale tab
@@ -139,14 +111,8 @@ class CarPlaySceneDelegate: UIResponder {
             areasZonesListTemplate = nil
             camerasTemplate?.stopPlayback()
             camerasTemplate = nil
-            buildQuickAccessTab()
-            buildServerTab()
             // The same tabs the settings on the phone show before anything is configured.
-            visibleTemplates = [
-                CarPlayTab.home.dashboard.flatMap(buildDashboardTab),
-                quickAccessListTemplate,
-                serversListTemplate,
-            ].compactMap { $0 }
+            visibleTemplates = CarPlayConfig.defaultTabs.compactMap { buildTab($0, config: nil) }
         }
         stopUnusedDashboardSessions()
 
@@ -217,6 +183,36 @@ class CarPlaySceneDelegate: UIResponder {
                 folder?.displayText ?? "",
                 folder?.customization?.icon ?? "",
             ].joined(separator: "|")
+        }
+    }
+
+    private func buildTab(_ tab: CarPlayTab, config: CarPlayConfig?) -> (any CarPlayTemplateProvider)? {
+        switch tab {
+        case .quickAccess:
+            buildQuickAccessTab()
+            return quickAccessListTemplate
+        case .areas:
+            areasZonesListTemplate = CarPlayAreasZonesTemplate.build()
+            return areasZonesListTemplate
+        case .domains:
+            domainsListTemplate = CarPlayDomainsListTemplate.build()
+            return domainsListTemplate
+        case .cameras:
+            camerasTemplate = CarPlayCamerasTemplate.build()
+            return camerasTemplate
+        case .settings:
+            buildServerTab()
+            return serversListTemplate
+        case let .folder(folderId):
+            guard let folder = config?.folder(withId: folderId) else {
+                Current.Log.error("CarPlay folder tab references missing folder \(folderId); skipping tab")
+                return nil
+            }
+            let provider = CarPlayQuickAccessTemplate.buildFolderTab(folder: folder)
+            folderTabTemplates[folderId] = provider
+            return provider
+        case let .dashboard(dashboard):
+            return buildDashboardTab(dashboard)
         }
     }
 

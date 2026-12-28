@@ -24,6 +24,8 @@ enum WatchHomeDashboardFeed {
         },
         send: () -> Void = { WatchMirrorPushCoordinator.schedule(reason: .databaseUpdated) }
     ) async {
+        // The watch's home dashboard is limited to TestFlight builds while it matures.
+        guard Current.isTestFlight else { return }
         // The cached state: the live one waits on the session's queue, and this is the main thread.
         guard case .paired(.installed) = communicator.lastKnownWatchState else { return }
         guard !isRefreshing else {
