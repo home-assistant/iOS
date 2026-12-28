@@ -45,14 +45,11 @@ extension NativeHomeViewModel {
             viewIndex: index,
             drawn: stored,
             queue: cardMoves
-        ) { [weak self] isMoved in
-            guard let self else {
-                return
-            }
+        ) { isMoved in
             if !isMoved {
-                context.feedback(.failure)
+                self.context.feedback(.failure)
             }
-            await rereadDashboard(urlPath: urlPath)
+            await self.rereadDashboard(urlPath: urlPath)
         }
     }
 }
