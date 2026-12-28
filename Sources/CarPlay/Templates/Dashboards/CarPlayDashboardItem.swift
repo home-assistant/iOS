@@ -54,6 +54,18 @@ struct CarPlayDashboardItem: Equatable {
         return camera
     }
 
+    var tile: CarPlayTile {
+        CarPlayTile(
+            icon: icon,
+            iconColor: color,
+            // Only what can be selected has its icon in a circle, as on the phone.
+            hasBackground: selection != .none,
+            title: title,
+            subtitle: subtitle,
+            accessorySymbolName: opensScreen ? "chevron.forward" : nil
+        )
+    }
+
     func replacingSubtitle(_ subtitle: String) -> CarPlayDashboardItem {
         CarPlayDashboardItem(
             id: id,

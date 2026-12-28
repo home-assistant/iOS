@@ -111,17 +111,6 @@ final class CarPlayDashboardRow {
                 isVideoSupported: cameras.isVideoSupported
             )
         }
-        // Only what can be selected has its icon in a circle, as on the phone.
-        let isSelectable = item.selection != .none
-        return CPListImageRowItemCondensedElement(
-            image: item.icon.carPlayIcon(color: item.color).carPlayCondensedElementImage(
-                iconColor: item.color,
-                hasBackground: isSelectable
-            ),
-            imageShape: isSelectable ? .circular : .roundedRectangle,
-            title: item.title,
-            subtitle: item.subtitle,
-            accessorySymbolName: item.opensScreen ? "chevron.forward" : nil
-        )
+        return item.tile.makeElement()
     }
 }

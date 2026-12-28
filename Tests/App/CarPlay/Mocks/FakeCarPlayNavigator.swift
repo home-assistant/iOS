@@ -6,7 +6,13 @@ import CarPlay
 final class FakeCarPlayNavigator: CarPlayNavigationPresenting {
     var presentedTemplate: CPTemplate?
     /// The stack as CarPlay would hold it: root first, grown by pushes and shrunk by pops.
-    private(set) var templates: [CPTemplate] = []
+    var templates: [CPTemplate] {
+        templatesReadCount += 1
+        return stack
+    }
+
+    private(set) var templatesReadCount = 0
+    private var stack: [CPTemplate] = []
     /// Every push ever made, in order, whether or not it has since been popped.
     private(set) var pushedTemplates: [CPTemplate] = []
     private(set) var presentedTemplates: [CPTemplate] = []
@@ -28,7 +34,7 @@ final class FakeCarPlayNavigator: CarPlayNavigationPresenting {
         let pushError = pushError
         let finish = { [weak self] in
             if pushError == nil {
-                self?.templates.append(templateToPush)
+                self?.stack.append(templateToPush)
             }
             completion?(pushError == nil, pushError)
         }
@@ -47,8 +53,8 @@ final class FakeCarPlayNavigator: CarPlayNavigationPresenting {
 
     func popTemplate(animated: Bool, completion: ((Bool, Error?) -> Void)?) {
         popCount += 1
-        if !templates.isEmpty {
-            templates.removeLast()
+        if !stack.isEmpty {
+            stack.removeLast()
         }
         completion?(true, nil)
     }
@@ -56,7 +62,7 @@ final class FakeCarPlayNavigator: CarPlayNavigationPresenting {
     func popToRootTemplate(animated: Bool, completion: ((Bool, Error?) -> Void)?) {
         popToRootCount += 1
         if popToRootError == nil {
-            templates = Array(templates.prefix(1))
+            stack = Array(stack.prefix(1))
         }
         completion?(popToRootError == nil, popToRootError)
     }

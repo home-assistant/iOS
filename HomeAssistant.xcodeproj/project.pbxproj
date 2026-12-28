@@ -81,6 +81,7 @@
 		421125C72F51DE9200971BAD /* StatePrecision.test.swift in Sources */ = {isa = PBXBuildFile; fileRef = 421125C62F51DE9200971BAD /* StatePrecision.test.swift */; };
 		42145A622DAFD49A00891E04 /* HAEntity+CarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD3BC66629BA003B00B19FBE /* HAEntity+CarPlay.swift */; };
 		42145A642DAFD4CC00891E04 /* MaterialDesignIcons+CarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42F1DA732B4FF9F8002729BC /* MaterialDesignIcons+CarPlay.swift */; };
+		42C0DE512F0A11AA00D15B01 /* CarPlayDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C0DE512F0A11AA00D15B02 /* CarPlayDisplay.swift */; };
 		42145A662F7F4CC000891E04 /* EntityColorAttributesParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42145A652F7F4CC000891E04 /* EntityColorAttributesParser.swift */; };
 		42164BB9301320720077A903 /* ComplicationFormula.test.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42164BB8301320720077A903 /* ComplicationFormula.test.swift */; };
 		4237E6392E5333370023B673 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 4237E6382E5333370023B673 /* ZIPFoundation */; };
@@ -764,6 +765,7 @@
 		42F1C0223140B00011AACC01 /* ConnectivityWrapper.test.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityWrapper.test.swift; sourceTree = "<group>"; };
 		42F1C0DE302E000000A1B2C1 /* FlightDetector.test.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightDetector.test.swift; sourceTree = "<group>"; };
 		42F1DA732B4FF9F8002729BC /* MaterialDesignIcons+CarPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaterialDesignIcons+CarPlay.swift"; sourceTree = "<group>"; };
+		42C0DE512F0A11AA00D15B02 /* CarPlayDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayDisplay.swift; sourceTree = "<group>"; };
 		42FF5E962E22E5C100BDF5EF /* TodoListItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoListItem.swift; sourceTree = "<group>"; };
 		4697F4BE2D8A3F7500C5C467 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Platforms/iPhoneOS.platform/Developer/Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
 		46C62B882D8A3687002C0001 /* SharedTesting.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = SharedTesting.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -3640,6 +3642,7 @@
 				FD3BC66629BA003B00B19FBE /* HAEntity+CarPlay.swift */,
 				428EDB672DAFD9B900A271A1 /* HAEntity+DeviceClass.swift */,
 				42F1DA732B4FF9F8002729BC /* MaterialDesignIcons+CarPlay.swift */,
+				42C0DE512F0A11AA00D15B02 /* CarPlayDisplay.swift */,
 				4206DE582E25045400142E85 /* WebsiteDataStoreHandler.swift */,
 				42EDBE5A3002FC020051FC9B /* ExternalMessageModels */,
 				42EDBE463002FC020051FC9B /* Toast */,
@@ -5303,6 +5306,7 @@
 				424D2D102C89DACE00C610F1 /* HAAppEntity.swift in Sources */,
 				42145A662F7F4CC000891E04 /* EntityColorAttributesParser.swift in Sources */,
 				42145A642DAFD4CC00891E04 /* MaterialDesignIcons+CarPlay.swift in Sources */,
+				42C0DE512F0A11AA00D15B01 /* CarPlayDisplay.swift in Sources */,
 				4245DC042EBA7919005E0E04 /* AreasService.swift in Sources */,
 				4278CB892D01F81B00CFAAC9 /* AppGesture.swift in Sources */,
 				4206DE5A2E25055E00142E85 /* WebsiteDataStoreHandler.swift in Sources */,

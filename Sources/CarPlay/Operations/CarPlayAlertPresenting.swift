@@ -48,16 +48,22 @@ extension CarPlayNavigationPresenting {
             completion?(false, nil)
             return false
         }
-        let templates = templates
-        guard templates.count < Self.maximumTemplateDepth else {
-            Current.Log.error("CarPlay refused to push \(type(of: templateToPush)): \(templates.count) already stacked")
-            completion?(false, nil)
-            return false
-        }
-        guard !templates.contains(where: { $0 === templateToPush }) else {
-            Current.Log.error("CarPlay refused to push \(type(of: templateToPush)): already on the stack")
-            completion?(false, nil)
-            return false
+        // The stack is only read when it can matter: CarPlay answers once it has received every image sent
+        // to it, and the tap that opens the screen would wait for that.
+        if pendingPushes.maximumDepth >= Self.maximumTemplateDepth || pendingPushes.wasPushed(templateToPush) {
+            let templates = templates
+            pendingPushes.maximumDepth = templates.count
+            guard templates.count < Self.maximumTemplateDepth else {
+                Current.Log
+                    .error("CarPlay refused to push \(type(of: templateToPush)): \(templates.count) already stacked")
+                completion?(false, nil)
+                return false
+            }
+            guard !templates.contains(where: { $0 === templateToPush }) else {
+                Current.Log.error("CarPlay refused to push \(type(of: templateToPush)): already on the stack")
+                completion?(false, nil)
+                return false
+            }
         }
         pendingPushes.add(templateToPush)
         pushTemplate(templateToPush, animated: animated) { success, error in

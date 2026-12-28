@@ -7,18 +7,28 @@ final class CarPlayEntityListItem: CarPlayListItemProvider {
     static let executingSubtitle = L10n.CarPlay.QuickAccess.Execute.inProgress
     private static let minimumExecutingDuration: TimeInterval = 1.5
 
-    private struct DisplayContent {
-        let text: String
-        let detailText: String?
-        let image: UIImage
-        let iconColor: UIColor?
+    struct DisplayContent {
+        let title: String
+        let subtitle: String?
+        let icon: MaterialDesignIcons
+        /// Resolved, so that it can be compared: the entities' own colors are dynamic.
+        let iconColor: UIColor
     }
 
     var serverId: String
     var entity: HAEntity
     let magicItem: MagicItem?
     let magicItemInfo: MagicItem.Info?
-    var template: CPListItem
+    /// Made when it is first asked for: tiles are drawn from the content instead.
+    private lazy var line: CarPlayListLine = {
+        let line = CarPlayListLine()
+        line.show(lineContent())
+        isLineMade = true
+        return line
+    }()
+
+    private var isLineMade = false
+    var template: CPListItem { line.item }
     weak var interfaceController: CPInterfaceController?
     var area: String?
     var onDeferredPresentationUpdate: (() -> Void)?
@@ -51,13 +61,11 @@ final class CarPlayEntityListItem: CarPlayListItemProvider {
         magicItemInfo: MagicItem.Info? = nil,
         area: String? = nil
     ) {
-        self.template = CPListItem(text: nil, detailText: nil)
         self.entity = entity
         self.serverId = serverId
         self.magicItem = magicItem
         self.magicItemInfo = magicItemInfo
         self.area = area
-        update(serverId: serverId, entity: entity)
     }
 
     func update(serverId: String, entity: HAEntity) {
@@ -119,41 +127,33 @@ final class CarPlayEntityListItem: CarPlayListItemProvider {
     }
 
     private func refreshTemplate() {
-        let content = displayContent()
-        template.setText(content.text)
-        template.setDetailText(content.detailText)
-        template.setImage(content.image)
-        template.accessoryType = entityHasControlScreen ? .disclosureIndicator : .none
+        guard isLineMade else { return }
+        line.show(lineContent())
     }
 
-    @available(iOS 26.0, *)
-    func condensedElement(accessorySymbolName: String? = nil) -> CPListImageRowItemCondensedElement {
-        let content = displayContent()
-        return CPListImageRowItemCondensedElement(
-            image: content.image.carPlayCondensedElementImage(iconColor: content.iconColor),
-            imageShape: .circular,
-            title: content.text,
-            subtitle: content.detailText,
-            accessorySymbolName: accessorySymbolName ?? (entityHasControlScreen ? "chevron.forward" : nil)
+    private func lineContent() -> CarPlayListLine.Content {
+        let content = currentDisplayContent()
+        return CarPlayListLine.Content(
+            title: content.title,
+            subtitle: content.subtitle,
+            icon: content.icon,
+            iconColor: content.iconColor,
+            accessoryType: entityHasControlScreen ? .disclosureIndicator : .none
         )
     }
 
-    func currentDisplayContent() -> (
-        image: UIImage,
-        title: String,
-        subtitle: String?,
-        iconColor: UIColor?
-    ) {
-        let content = displayContent()
-        return (
-            image: content.image,
-            title: content.text,
-            subtitle: content.detailText,
-            iconColor: content.iconColor
+    func tile() -> CarPlayTile {
+        let content = currentDisplayContent()
+        return CarPlayTile(
+            icon: content.icon,
+            iconColor: content.iconColor,
+            title: content.title,
+            subtitle: content.subtitle,
+            accessorySymbolName: entityHasControlScreen ? "chevron.forward" : nil
         )
     }
 
-    private func displayContent() -> DisplayContent {
+    func currentDisplayContent() -> DisplayContent {
         var displayText = entity.attributes.friendlyName ?? entity.entityId
         let componentIcons = Current.entityComponentIcons().iconsMap(for: serverId)
 
@@ -170,7 +170,6 @@ final class CarPlayEntityListItem: CarPlayListItemProvider {
                 icon = magicItem.icon(info: magicItemInfo)
             }
         }
-        let image = icon.carPlayIcon(color: iconColor)
 
         var detailText: String?
         if entityHasIrrelevantState {
@@ -190,10 +189,10 @@ final class CarPlayEntityListItem: CarPlayListItemProvider {
         }
 
         return DisplayContent(
-            text: displayText,
-            detailText: detailText,
-            image: image,
-            iconColor: iconColor
+            title: displayText,
+            subtitle: detailText,
+            icon: icon,
+            iconColor: (iconColor ?? .haPrimary).resolvedColor(with: .current)
         )
     }
 
