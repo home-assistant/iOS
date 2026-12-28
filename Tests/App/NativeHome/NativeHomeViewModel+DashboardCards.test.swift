@@ -102,21 +102,29 @@ struct NativeHomeViewModelDashboardCardsTests {
         #expect(fixture.stored.entities(ofView: 1) == moved)
     }
 
-    @Test func aMoveTheServerRefusesIsFeltAndNothingMoves() async throws {
+    @Test func aMoveTheServerRefusesIsFeltAndTheDashboardIsReadAgain() async throws {
         let fixture = await makeFixture()
+        let stored = fixture.stored
         var isFelt = false
         fixture.viewModel.context.feedback = { feedback in
-            isFelt = isFelt || feedback == .failure
+            guard feedback == .failure else { return }
+            isFelt = true
+            // Changed elsewhere in the meantime, so only a dashboard that is read again shows it.
+            stored.configuration = [
+                "views": [
+                    ["path": "first", "cards": [Stored.tile("light.x")]],
+                    ["path": "second", "cards": [Stored.tile("light.c"), Stored.tile("light.d")]],
+                ],
+            ]
         }
-        fixture.stored.refusesSaves = true
+        stored.refusesSaves = true
         let mover = try #require(fixture.viewModel.cardMover(urlPath: "rooms", viewId: "second"))
 
         dragFirstCard(ofView: 1, onto: 2, with: mover)
 
         try await wait(until: { isFelt }, "The refused move is felt")
+        try await wait(until: { fixture.drawn("second") == ["light.c", "light.d"] }, "The dashboard is read again")
         #expect(fixture.stub.sent("lovelace/config/save").count == 1)
-        #expect(fixture.stored.entities(ofView: 1) == ["light.a", "light.b", "light.c"])
-        #expect(fixture.drawn("second") == ["light.a", "light.b", "light.c"])
     }
 
     @Test func aCardOfTheOverviewIsMovedToo() async throws {
