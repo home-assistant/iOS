@@ -39,10 +39,14 @@ COMMENT = re.compile(r'^\s*(//|/\*|\*)')
 SCHEMA_DECLARATION = re.compile(
     r'\bDatabaseTableProtocol\b|\benum (GRDBDatabaseTable|DatabaseTables)\b|\bextension DatabaseQueue\b'
 )
-SCHEMA_CALL = re.compile(r'\.(create|alter|drop|rename)\((table|index|indexOn):|\bDatabaseMigrator\b')
+SCHEMA_CHANGE = re.compile(
+    r'\.(create|alter|drop|rename)\((table|index|indexOn):|\bDatabaseMigrator\b|\b(let|var) databaseTableName\b'
+)
 
 RECORD_DECLARATION = re.compile(r'\b(struct|class|enum|extension)\b.*\b(Fetchable|Persistable)Record\b')
-STORED_PROPERTY = re.compile(r'^\s*(@\w+(\([^()]*\))?\s+)*((public|internal|private|fileprivate)(\(set\))?\s+)*(var|let) ')
+STORED_PROPERTY = re.compile(
+    r'^\s*(@\w+(\([^()]*\))?\s+)*((public|internal|private|fileprivate)(\(set\))?\s+)*(var|let) '
+)
 COMPUTED_PROPERTY = re.compile(r'^[^=]*\{')
 CODING_KEYS = re.compile(r'\benum CodingKeys\b')
 
@@ -58,7 +62,9 @@ DEFAULTS_ACCESS = re.compile(
 DEFAULTS_KEYS = re.compile(r'\benum \w*UserDefaults?Keys?\b')
 NESTED_KEYS = re.compile(r'\benum Keys?\b')
 KEY_DECLARATION = re.compile(r'^\s*(case|(\w+ )*static (let|var|func)) ')
-KEY_CONSTANT = re.compile(r'\b(let|var) (?!\w*([kK]eychain|[uU]serInfo))(\w*Key|key)(s|Prefix)?\b[^="]*[={]\s*(return )?"')
+KEY_NAME = r'(?!\w*([kK]eychain|[uU]serInfo))(\w*Key|key)(s|Prefix)?\b'
+KEY_CONSTANT = re.compile(r'\b(let|var) ' + KEY_NAME + r'[^="]*[={]\s*(return )?"')
+KEY_HELPER = re.compile(r'\b(func|var) ' + KEY_NAME + r'.*\{$')
 
 COMMENT_HEADER = '### ⚠️ This pull request changes how the app stores data'
 
@@ -163,7 +169,7 @@ def enclosing_lines(lines: Sequence[str], number: int) -> List[str]:
 
 
 def changes_database(text: str, enclosing: Sequence[str]) -> bool:
-    if SCHEMA_CALL.search(text) or any(SCHEMA_DECLARATION.search(line) for line in [text, *enclosing]):
+    if SCHEMA_CHANGE.search(text) or any(SCHEMA_DECLARATION.search(line) for line in [text, *enclosing]):
         return True
 
     # A record's stored properties are its columns, or the JSON saved in one.
@@ -173,38 +179,57 @@ def changes_database(text: str, enclosing: Sequence[str]) -> bool:
     return len(enclosing) > 1 and bool(CODING_KEYS.search(enclosing[0]) and RECORD_DECLARATION.search(enclosing[1]))
 
 
+def statement(text: str, enclosing: Sequence[str]) -> str:
+    """The line after the start of the call it continues, when that is wrapped over several lines."""
+    joined = text.strip()
+
+    for line in enclosing:
+        if not joined.startswith('.') and not line.endswith('('):
+            break
+        joined = line.strip() + joined
+
+    return joined
+
+
 def changes_user_defaults(text: str, enclosing: Sequence[str], file_uses_defaults: bool) -> bool:
-    if DEFAULTS_ACCESS.search(text):
+    if DEFAULTS_ACCESS.search(statement(text, enclosing)):
         return True
 
-    if enclosing:
-        parent = enclosing[0]
-        # An argument of a call that is wrapped over several lines.
-        if parent.rstrip().endswith('(') and DEFAULTS_ACCESS.search(parent):
-            return True
-        if KEY_DECLARATION.match(text) and (
-            DEFAULTS_KEYS.search(parent) or (file_uses_defaults and NESTED_KEYS.search(parent))
-        ):
-            return True
+    if enclosing and KEY_DECLARATION.match(text) and (
+        DEFAULTS_KEYS.search(enclosing[0]) or (file_uses_defaults and NESTED_KEYS.search(enclosing[0]))
+    ):
+        return True
 
-    return file_uses_defaults and bool(KEY_CONSTANT.search(text))
+    if not file_uses_defaults:
+        return False
+
+    # A helper that builds a key is named after it, or is in the enum of the keys.
+    in_key_helper = any(
+        KEY_HELPER.search(line) or DEFAULTS_KEYS.search(line) or NESTED_KEYS.search(line) for line in enclosing[:3]
+    )
+    return bool(KEY_CONSTANT.search(text)) or ('"' in text and in_key_helper)
 
 
 def uses_defaults(lines: Sequence[str]) -> bool:
     return any('UserDefaults' in line or DEFAULTS_ACCESS.search(line) for line in lines)
 
 
-def drop_moved(changes: Sequence[Change]) -> List[Change]:
-    """Leave out lines that were removed in one place and added unchanged in another."""
-    added = Counter(change.text.strip() for change in changes if change.added)
-    removed = Counter(change.text.strip() for change in changes if not change.added)
+def drop_moved(changes: Sequence[Tuple[str, Change]]) -> List[Change]:
+    """
+    Leave out lines that were removed in one place and added in another with the same text.
+
+    Each change comes with the scope that has to be the same too. Only the indentation may
+    differ: a space inside a line can be part of a key.
+    """
+    keys = [(scope, change.text.strip()) for scope, change in changes]
+    added = Counter(key for key, (_, change) in zip(keys, changes) if change.added)
+    removed = Counter(key for key, (_, change) in zip(keys, changes) if not change.added)
     moved = {True: added & removed, False: added & removed}
     kept = []
 
-    for change in changes:
-        text = change.text.strip()
-        if moved[change.added][text] > 0:
-            moved[change.added][text] -= 1
+    for key, (_, change) in zip(keys, changes):
+        if moved[change.added][key] > 0:
+            moved[change.added][key] -= 1
         else:
             kept.append(change)
 
@@ -215,12 +240,12 @@ def collect(base: str, head: str, repo_root: Path) -> Dict[Section, List[Change]
     """Find the changes to stored data between the commit `head` branched from and `head`."""
     merge_base = git(repo_root, 'merge-base', base, head).strip()
     diff = git(
-        repo_root, 'diff', '--unified=0', '--ignore-all-space', '--find-renames', '--no-color', '--no-ext-diff',
-        merge_base, head, '--', 'Sources/*.swift',
+        repo_root, 'diff', '--unified=0', '--find-renames', '--no-color', '--no-ext-diff', merge_base, head,
+        '--', 'Sources/*.swift',
     )
     files: Dict[Tuple[str, str], Tuple[List[str], bool]] = {}
-    database: List[Change] = []
-    user_defaults: List[Change] = []
+    database: List[Tuple[str, Change]] = []
+    user_defaults: List[Tuple[str, Change]] = []
 
     for change in parse_diff(diff):
         path, text = change.path, change.text
@@ -238,11 +263,12 @@ def collect(base: str, head: str, repo_root: Path) -> Dict[Section, List[Change]
         enclosing = enclosing_lines(lines, change.line)
 
         if changes_database(text, enclosing):
-            database.append(change)
+            # Two tables can have a column of the same name, so a line only counts as moved within one.
+            database.append((enclosing[0].strip() if enclosing else '', change))
         elif changes_user_defaults(text, enclosing, file_uses_defaults):
-            user_defaults.append(change)
+            user_defaults.append(('', change))
 
-    return {GRDB: database, USER_DEFAULTS: drop_moved(user_defaults)}
+    return {GRDB: drop_moved(database), USER_DEFAULTS: drop_moved(user_defaults)}
 
 
 def code_fence(text: str, minimum: int) -> str:
