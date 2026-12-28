@@ -51,6 +51,46 @@ struct WatchRelayRequestHandlerTests {
 
     // MARK: - Refusals
 
+    /// The address is a stand-in for one of the phone's own, and leads to someone else's device elsewhere.
+    @Test func aTokenIsNotSentWithoutAnAddressOfThePhones() async {
+        let request = WatchHTTPRequestPayload(
+            serverId: "123",
+            url: url("http://homeassistant.invalid:8123/auth/token"),
+            method: "POST",
+            headers: [:],
+            body: nil,
+            timeout: 10,
+            requiresPhoneAddress: true
+        )
+        let refused = await WatchRelayRequestHandler.response(
+            to: request.content,
+            servers: [server()],
+            resolveActiveURL: { _ in nil },
+            perform: { _, _, _ in
+                Issue.record("The token was sent")
+                return (Data(), http(200))
+            }
+        )
+        guard case .failure(.noActiveURL, _) = refused else {
+            Issue.record("Expected a refusal, got \(refused)")
+            return
+        }
+        #expect(!WatchHTTPResponsePayload.Failure.noActiveURL.didReachNetwork)
+        let sent = await WatchRelayRequestHandler.response(
+            to: request.content,
+            servers: [server()],
+            resolveActiveURL: { _ in url("https://ha.example.com") },
+            perform: { request, _, _ in
+                #expect(request.url == url("https://ha.example.com/auth/token"))
+                return (Data(), http(200))
+            }
+        )
+        guard case .response(200, _, _) = sent else {
+            Issue.record("Expected an answer, got \(sent)")
+            return
+        }
+    }
+
     @Test func refusesAMessageItCannotDecode() async {
         let response = await WatchRelayRequestHandler.response(
             to: ["nonsense": true],

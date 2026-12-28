@@ -55,6 +55,10 @@ struct WatchCommunicatorSetupTests {
 
     @Test func registeredHandlersReactToWatchEvents() async throws {
         let previousServers = Current.servers
+        let previousSignIn = AppleWatchSignInStore.shared
+        let defaults = try #require(UserDefaults(suiteName: "WatchCommunicatorSetup-\(UUID().uuidString)"))
+        AppleWatchSignInStore.shared = AppleWatchSignInStore(defaults: defaults)
+        defer { AppleWatchSignInStore.shared = previousSignIn }
         let previousDatabase = Current.database
         let previousProvider = Current.magicItemProvider
         let database = try DatabaseQueue()
@@ -101,6 +105,10 @@ struct WatchCommunicatorSetupTests {
         watchState.fire(.notPaired)
         reachability.fire(.notReachable)
         #expect(outgoing.contextSyncs == 2)
+
+        // The watch says how it is signed in.
+        context.fire(.init(content: [WatchContext.signIn.rawValue: ["home": WatchSignInState.own.rawValue]]))
+        #expect(AppleWatchSignInStore.shared.states == ["home": .own])
 
         // Guaranteed watch config requests are answered whether or not a config is stored; unknown
         // identifiers are ignored.

@@ -5907,6 +5907,82 @@ public enum L10n {
         public static var updateRequired: String { return L10n.tr("Localizable", "settings.apple_tv.error.update_required") }
       }
     }
+    public enum AppleWatch {
+      public enum SignIn {
+        /// Sign In
+        public static var button: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.button") }
+        /// You will log in to Home Assistant once more, for the watch. You can sign it out at any time from your profile in Home Assistant.
+        public static var description: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.description") }
+        /// Later
+        public static var later: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.later") }
+        /// Sign-in needed
+        public static var needed: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.needed") }
+        /// Scan Code
+        public static var scan: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.scan") }
+        /// Point the camera at your Apple Watch
+        public static var scanDescription: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.scan_description") }
+        /// To show the code, open Settings on your Apple Watch and tap Sign In.
+        public static var scanFooter: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.scan_footer") }
+        /// Servers
+        public static var servers: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.servers") }
+        /// A server you skip is not available on the watch until you sign in to it.
+        public static var skipNew: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.skip_new") }
+        /// A server you skip keeps using your iPhone’s sign-in for now. You will be reminded.
+        public static var skipSharing: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.skip_sharing") }
+        /// Sign in on your Apple Watch
+        public static var title: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.title") }
+        public enum Announcement {
+          /// Until now it used your iPhone’s. Your items and complications stay as they are.
+          public static var message: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.announcement.message") }
+          /// Log in to Home Assistant, for the watch.
+          public static var stepLogin: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.announcement.step_login") }
+          /// Open Home Assistant on your Apple Watch.
+          public static var stepOpen: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.announcement.step_open") }
+          /// Scan the code it shows.
+          public static var stepScan: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.announcement.step_scan") }
+          /// Your Apple Watch needs its own sign-in
+          public static var title: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.announcement.title") }
+        }
+        public enum Complete {
+          /// It has its own sign-in, separate from your iPhone’s.
+          public static var message: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.complete.message") }
+          /// Your Apple Watch is signed in
+          public static var title: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.complete.title") }
+        }
+        public enum Error {
+          /// This is not a code from Home Assistant on an Apple Watch.
+          public static var invalidCode: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.invalid_code") }
+          /// This code is from a watch paired with another iPhone, or no longer on its screen. Scan the code your watch shows now.
+          public static var otherWatch: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.other_watch") }
+          /// Home Assistant did not accept the sign-in. Try again.
+          public static var refused: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.refused") }
+          /// The Apple Watch could not reach %@.
+          public static func serverUnreachable(_ p1: Any) -> String {
+            return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.server_unreachable", String(describing: p1))
+          }
+          /// The Apple Watch was not signed in
+          public static var title: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.title") }
+          /// The watch did not answer. Keep it nearby, with the code on its screen.
+          public static var unreachable: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.unreachable") }
+          /// Update Home Assistant on this iPhone and on the Apple Watch, then try again.
+          public static var updateRequired: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.update_required") }
+        }
+        public enum NoServer {
+          /// Add Server
+          public static var add: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.no_server.add") }
+          /// Add your Home Assistant server to this iPhone first. Then you can sign in on the watch.
+          public static var message: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.no_server.message") }
+        }
+        public enum State {
+          /// iPhone’s sign-in
+          public static var iphone: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.state.iphone") }
+          /// Signed in
+          public static var own: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.state.own") }
+          /// Not signed in
+          public static var signedOut: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.state.signed_out") }
+        }
+      }
+    }
     public enum ConnectionSection {
       /// Add Server
       public static var addServer: String { return L10n.tr("Localizable", "settings.connection_section.add_server") }
@@ -10261,6 +10337,82 @@ public enum L10n {
         public static var footer: String { return L10n.tr("Localizable", "watch.settings.url_override.footer") }
         /// Always use
         public static var title: String { return L10n.tr("Localizable", "watch.settings.url_override.title") }
+      }
+    }
+    public enum SignIn {
+      /// Not Now
+      public static var notNow: String { return L10n.tr("Localizable", "watch.sign_in.not_now") }
+      /// Show Code
+      public static var showCode: String { return L10n.tr("Localizable", "watch.sign_in.show_code") }
+      /// Sign In
+      public static var signIn: String { return L10n.tr("Localizable", "watch.sign_in.sign_in") }
+      /// Signing in to %@…
+      public static func signingIn(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "watch.sign_in.signing_in", String(describing: p1))
+      }
+      public enum Code {
+        /// QR code to sign in with
+        public static var label: String { return L10n.tr("Localizable", "watch.sign_in.code.label") }
+        /// Scan with your iPhone
+        public static var scan: String { return L10n.tr("Localizable", "watch.sign_in.code.scan") }
+        /// Point your iPhone’s Camera at the code. It opens Home Assistant.
+        public static var steps: String { return L10n.tr("Localizable", "watch.sign_in.code.steps") }
+      }
+      public enum Ended {
+        /// Sign in again to use it on this watch.
+        public static var message: String { return L10n.tr("Localizable", "watch.sign_in.ended.message") }
+        /// Signed out of %@
+        public static func title(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "watch.sign_in.ended.title", String(describing: p1))
+        }
+      }
+      public enum Failed {
+        /// Home Assistant did not accept the sign-in.
+        public static var refused: String { return L10n.tr("Localizable", "watch.sign_in.failed.refused") }
+        /// Not signed in
+        public static var title: String { return L10n.tr("Localizable", "watch.sign_in.failed.title") }
+        /// This watch could not reach %@.
+        public static func unreachable(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "watch.sign_in.failed.unreachable", String(describing: p1))
+        }
+      }
+      public enum Prompt {
+        /// It still uses your iPhone’s sign-in. Your items and complications stay.
+        public static var message: String { return L10n.tr("Localizable", "watch.sign_in.prompt.message") }
+        /// Sign in on this watch
+        public static var title: String { return L10n.tr("Localizable", "watch.sign_in.prompt.title") }
+      }
+      public enum Row {
+        /// Get this watch its own sign-in
+        public static var message: String { return L10n.tr("Localizable", "watch.sign_in.row.message") }
+        /// Still to do: %@
+        public static func remaining(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "watch.sign_in.row.remaining", String(describing: p1))
+        }
+      }
+      public enum SignOut {
+        /// Sign out of %@ on this watch?
+        public static func confirmation(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "watch.sign_in.sign_out.confirmation", String(describing: p1))
+        }
+        /// Your iPhone stays signed in.
+        public static var footer: String { return L10n.tr("Localizable", "watch.sign_in.sign_out.footer") }
+        /// Sign Out
+        public static var title: String { return L10n.tr("Localizable", "watch.sign_in.sign_out.title") }
+      }
+      public enum State {
+        /// Continue on iPhone
+        public static var continueOnIphone: String { return L10n.tr("Localizable", "watch.sign_in.state.continue_on_iphone") }
+        /// iPhone’s sign-in
+        public static var iphone: String { return L10n.tr("Localizable", "watch.sign_in.state.iphone") }
+        /// Signed in
+        public static var own: String { return L10n.tr("Localizable", "watch.sign_in.state.own") }
+        /// Not signed in
+        public static var signedOut: String { return L10n.tr("Localizable", "watch.sign_in.state.signed_out") }
+      }
+      public enum Welcome {
+        /// Sign in with your iPhone to get started.
+        public static var message: String { return L10n.tr("Localizable", "watch.sign_in.welcome.message") }
       }
     }
     public enum Sync {

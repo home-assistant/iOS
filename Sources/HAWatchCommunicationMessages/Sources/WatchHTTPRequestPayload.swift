@@ -20,6 +20,9 @@ public struct WatchHTTPRequestPayload {
     /// would have applied. Kept separate from the reply timeout so a caller with a tight budget
     /// (complication refresh, entity polling) keeps it across the relay.
     public let timeout: TimeInterval
+    /// Whether the phone may only send this to an address it would use itself right now. The watch asks for
+    /// that when it had none it may use, and `url` is but a stand-in for the phone's.
+    public let requiresPhoneAddress: Bool
 
     public init(
         serverId: String,
@@ -27,7 +30,8 @@ public struct WatchHTTPRequestPayload {
         method: String,
         headers: [String: String],
         body: Data?,
-        timeout: TimeInterval
+        timeout: TimeInterval,
+        requiresPhoneAddress: Bool = false
     ) {
         self.serverId = serverId
         self.url = url
@@ -35,6 +39,7 @@ public struct WatchHTTPRequestPayload {
         self.headers = headers
         self.body = body
         self.timeout = timeout
+        self.requiresPhoneAddress = requiresPhoneAddress
     }
 
     public init?(content: [String: Any]) {
@@ -51,6 +56,7 @@ public struct WatchHTTPRequestPayload {
         self.headers = content["headers"] as? [String: String] ?? [:]
         self.body = content["body"] as? Data
         self.timeout = timeout
+        self.requiresPhoneAddress = content["requiresPhoneAddress"] as? Bool ?? false
     }
 
     /// Whether repeating this request is harmless. Decides whether the watch may perform it itself
@@ -69,6 +75,7 @@ public struct WatchHTTPRequestPayload {
             "method": method,
             "headers": headers,
             "timeout": timeout,
+            "requiresPhoneAddress": requiresPhoneAddress,
         ]
         if let body {
             content["body"] = body

@@ -2,6 +2,7 @@ import CallbackURLKit
 import CoreLocation
 import CoreSpotlight
 import GRDB
+import HADevicePairing
 import HAKit
 import HAKit_Mocks
 @testable import HomeAssistant
@@ -267,6 +268,35 @@ struct IncomingURLHandlerRoutingTests {
             #expect(harness.handler.handle(url: link))
             #expect(harness.coordinator.showSettingsCalled)
             #expect(!harness.coordinator.presentedViewControllers.contains { $0 is UIAlertController })
+        }
+    }
+
+    // MARK: - Apple Watch
+
+    private static let appleWatchPage = "https://www.home-assistant.io/get-mobile-app#pair-watch"
+
+    @Test func theCodeOfAWatchIsKeptUntilThereIsAServer() async throws {
+        try await withHarness { harness in
+            Current.servers = FakeServerManager(initial: 0)
+            defer { AppleWatchSignInStore.shared.pendingOffer = nil }
+            let offer = WatchPairingReceiver().offer
+            let handled = try harness.handler.handle(url: #require(offer.url))
+            #expect(handled)
+            #expect(harness.alerts.isEmpty)
+            #expect(harness.coordinator.presentedViewControllers.last is UIHostingController<AppleWatchSignInView>)
+            #expect(AppleWatchSignInStore.shared.pendingOffer == offer)
+            #expect(!LaunchMessagesState.messagesToShow().map(\.id).contains("watchSignIn"))
+
+            Current.servers = FakeServerManager(initial: 1)
+            #expect(LaunchMessagesState.messagesToShow().map(\.id).contains("watchSignIn"))
+        }
+    }
+
+    @Test func aBrokenCodeOfAWatchIsSaid() async throws {
+        try await withHarness { harness in
+            let handled = try harness.handler.handle(url: #require(URL(string: Self.appleWatchPage + "?v=1")))
+            #expect(handled)
+            #expect(harness.alerts.first?.title == L10n.Settings.AppleWatch.SignIn.Error.title)
         }
     }
 

@@ -304,6 +304,7 @@
 		7E0A00000000000000000042 /* LiveKitWebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 7E0A00000000000000000041 /* LiveKitWebRTC */; };
 		7E0A0000000000000000000F /* HADevicePairing in Frameworks */ = {isa = PBXBuildFile; productRef = 7E0A0000000000000000000E /* HADevicePairing */; };
 		7E0A00000000000000000011 /* HAKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7E0A00000000000000000010 /* HAKit */; };
+		7E0A000000000000000000F3 /* HADevicePairing in Frameworks */ = {isa = PBXBuildFile; productRef = 7E0A000000000000000000F2 /* HADevicePairing */; };
 		7E0A00000000000000000013 /* HADevicePairing in Frameworks */ = {isa = PBXBuildFile; productRef = 7E0A00000000000000000012 /* HADevicePairing */; };
 		7E0A0000000000000000001B /* Shared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000003 /* Shared.framework */; };
 		7E0A0000000000000000001C /* Shared.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000003 /* Shared.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -1602,7 +1603,6 @@
 				AppLabs/NativeHomeWarningPoint.swift,
 				AppLabs/NativeHomeWarningView.swift,
 				AppleTV/AppleTVAddressCheck.swift,
-				AppleTV/AppleTVScannerView.swift,
 				AppleTV/AppleTVSettingsView.swift,
 				AppleTV/AppleTVSignInError.swift,
 				AppleTV/AppleTVSignInModel.swift,
@@ -1635,6 +1635,16 @@
 				AppleWatch/HomeCustomization/WatchAddItemMenu.swift,
 				AppleWatch/HomeCustomization/WatchConfigurationView.swift,
 				AppleWatch/HomeCustomization/WatchConfigurationViewModel.swift,
+				AppleWatch/SignIn/AppleWatchSignInAnnouncementView.swift,
+				AppleWatch/SignIn/AppleWatchSignInError.swift,
+				AppleWatch/SignIn/AppleWatchSignInFlowModifier.swift,
+				AppleWatch/SignIn/AppleWatchSignInLink.swift,
+				AppleWatch/SignIn/AppleWatchSignInModel.swift,
+				AppleWatch/SignIn/AppleWatchSignInSection.swift,
+				AppleWatch/SignIn/AppleWatchSignInStateLabel.swift,
+				AppleWatch/SignIn/AppleWatchSignInStore.swift,
+				AppleWatch/SignIn/AppleWatchSignInView.swift,
+				"AppleWatch/SignIn/WatchPairingOffer+Link.swift",
 				Calendars/CalendarDebugView.swift,
 				Calendars/CalendarDebugViewModel.swift,
 				Calendars/CalendarEventDeleteScopeAppEnum.swift,
@@ -1864,7 +1874,6 @@
 				AppLabs/NativeHomeWarningPoint.swift,
 				AppLabs/NativeHomeWarningView.swift,
 				AppleTV/AppleTVAddressCheck.swift,
-				AppleTV/AppleTVScannerView.swift,
 				AppleTV/AppleTVSettingsView.swift,
 				AppleTV/AppleTVSignInError.swift,
 				AppleTV/AppleTVSignInModel.swift,
@@ -1897,6 +1906,16 @@
 				AppleWatch/HomeCustomization/WatchAddItemMenu.swift,
 				AppleWatch/HomeCustomization/WatchConfigurationView.swift,
 				AppleWatch/HomeCustomization/WatchConfigurationViewModel.swift,
+				AppleWatch/SignIn/AppleWatchSignInAnnouncementView.swift,
+				AppleWatch/SignIn/AppleWatchSignInError.swift,
+				AppleWatch/SignIn/AppleWatchSignInFlowModifier.swift,
+				AppleWatch/SignIn/AppleWatchSignInLink.swift,
+				AppleWatch/SignIn/AppleWatchSignInModel.swift,
+				AppleWatch/SignIn/AppleWatchSignInSection.swift,
+				AppleWatch/SignIn/AppleWatchSignInStateLabel.swift,
+				AppleWatch/SignIn/AppleWatchSignInStore.swift,
+				AppleWatch/SignIn/AppleWatchSignInView.swift,
+				"AppleWatch/SignIn/WatchPairingOffer+Link.swift",
 				Calendars/CalendarDebugView.swift,
 				Calendars/CalendarDebugViewModel.swift,
 				Calendars/CalendarEventDeleteScopeAppEnum.swift,
@@ -3181,6 +3200,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7E0A000000000000000000F3 /* HADevicePairing in Frameworks */,
 				9D29A20E07C24BE4ACFD33A2 /* SFSafeSymbols in Frameworks */,
 				42886D542FFE88AB004EB33B /* PromiseKitDynamic in Frameworks */,
 				4273F7E02E258827000629F7 /* SharedPush in Frameworks */,
@@ -4290,6 +4310,9 @@
 				42EDE685300315A50051FC9B /* Assist */,
 			);
 			name = WatchApp;
+			packageProductDependencies = (
+				7E0A000000000000000000F2 /* HADevicePairing */,
+			);
 			productName = WatchApp;
 			productReference = B6CC5D822159D10D00833E5D /* HomeAssistant-WatchApp.app */;
 			productType = "com.apple.product-type.application";
@@ -7777,6 +7800,11 @@
 			productName = HAKit;
 		};
 		7E0A00000000000000000012 /* HADevicePairing */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7E0A00000000000000000008 /* XCLocalSwiftPackageReference "Sources/HADevicePairing" */;
+			productName = HADevicePairing;
+		};
+		7E0A000000000000000000F2 /* HADevicePairing */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 7E0A00000000000000000008 /* XCLocalSwiftPackageReference "Sources/HADevicePairing" */;
 			productName = HADevicePairing;

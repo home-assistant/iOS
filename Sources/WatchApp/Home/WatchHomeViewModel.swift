@@ -684,11 +684,17 @@ final class WatchHomeViewModel: ObservableObject {
         showError = false
     }
 
+    /// The servers there is anything to show of: not one the watch is still to be signed in to. One whose
+    /// session ended stays, to say so where it was.
+    private static var signedInServerIds: [String] {
+        Current.servers.all.filter { $0.info.watchSignIn != .signedOut }.map(\.identifier.rawValue)
+    }
+
     /// Reads which servers there is a home dashboard for.
     @MainActor
     func loadHomeDashboards() {
         let homeDashboards = WatchHomeDashboardStore.serverIds
-        let serverIds = Current.servers.all.map(\.identifier.rawValue).filter(homeDashboards.contains)
+        let serverIds = Self.signedInServerIds.filter(homeDashboards.contains)
         guard homeDashboardServerIds != serverIds else { return }
         homeDashboardServerIds = serverIds
     }
@@ -788,10 +794,12 @@ final class WatchHomeViewModel: ObservableObject {
     /// loaded, filtered to what the home screen can actually render. Runs off-main and publishes
     /// the result back on the main queue.
     private func updateAreasMode(config: WatchConfig, entitiesPerServer: [String: [HAAppEntity]]) {
+        let signedInServerIds = Set(Self.signedInServerIds)
         Self.areasModeQueue.async { [weak self] in
             let allowedDomains = Set(Domain.watchAddable.map(\.rawValue))
             let watchEntityIdsByServer = entitiesPerServer.reduce(into: [String: Set<String>]()) { result, pair in
                 let (serverId, entities) = pair
+                guard signedInServerIds.contains(serverId) else { return }
                 let excluded = HAAppEntity.watchExcludedEntityIds(serverId: serverId)
                 let watchEntities = entities.filter {
                     $0.isWatchCompatible(allowedDomains: allowedDomains, excludedEntityIds: excluded)

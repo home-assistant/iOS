@@ -19,6 +19,9 @@ public actor WatchDeviceReporter {
         public var settings: WatchSensorSettings
         public var registrations: WatchDeviceRegistrationStore
         public var servers: () -> [Server]
+        /// Whether the watch has a session with the server. One it was signed out of is told nothing, though
+        /// the registration would still take it.
+        public var isSignedIn: (Server) -> Bool
         /// Whether the server currently resolves to a URL the watch can reach.
         public var hasActiveURL: (Server) -> Bool
         public var currentSensors: () -> [WebhookSensor]
@@ -57,7 +60,8 @@ public actor WatchDeviceReporter {
             refreshZones: @escaping (Server, TimeInterval) async -> Bool = { _, _ in true },
             zonesContaining: @escaping (CLLocation, Server) -> [AppZone] = { _, _ in [] },
             isLocationClearPending: @escaping (Server) -> Bool = { _ in false },
-            locationCleared: @escaping (Server) -> Void = { _ in }
+            locationCleared: @escaping (Server) -> Void = { _ in },
+            isSignedIn: @escaping (Server) -> Bool = { $0.info.hasWatchSession }
         ) {
             self.settings = settings
             self.registrations = registrations
@@ -74,6 +78,7 @@ public actor WatchDeviceReporter {
             self.zonesContaining = zonesContaining
             self.isLocationClearPending = isLocationClearPending
             self.locationCleared = locationCleared
+            self.isSignedIn = isSignedIn
         }
     }
 
@@ -182,7 +187,7 @@ public actor WatchDeviceReporter {
     private func run(trigger: Trigger) async -> [Report] {
         Current.Log.info("reporting watch sensors (\(trigger.rawValue))")
 
-        let servers = dependencies.servers()
+        let servers = dependencies.servers().filter(dependencies.isSignedIn)
 
         // One fix serves every server, and is only taken when one the watch can reach receives it.
         let sharesLocation = servers.contains { server in
@@ -239,6 +244,8 @@ public actor WatchDeviceReporter {
                 location: location,
                 allowingReregistration: true
             )
+        } catch WatchDeviceReporterError.signedOut {
+            return .skipped(reason: "signed out")
         } catch {
             Current.Log.error("watch sensor report to \(server.info.name) failed: \(error)")
             return .failed("\(server.info.name): \(error.localizedDescription)")
@@ -465,6 +472,10 @@ public actor WatchDeviceReporter {
     /// Sends through the stored registration, reading it fresh so a re-registration earlier in the
     /// run is what gets used. An empty body means Home Assistant no longer knows the webhook.
     private func send(type: String, data: Any, server: Server, timeout: TimeInterval) async throws -> Any {
+        // A run takes a while, and the person may have signed out since it started.
+        guard dependencies.isSignedIn(server) else {
+            throw WatchDeviceReporterError.signedOut
+        }
         guard let registration = dependencies.registrations.registration(for: server.identifier) else {
             throw WatchWebhookClient.WebhookError.registrationGone
         }
