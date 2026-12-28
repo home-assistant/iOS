@@ -30,6 +30,20 @@ struct RegistrationOwnershipTests {
         }
     }
 
+    /// Runs something once, right after the registration records were read.
+    private final class InterruptedDefaults: UserDefaults, @unchecked Sendable {
+        var afterReadingRecords: (() -> Void)?
+
+        override func data(forKey defaultName: String) -> Data? {
+            let data = super.data(forKey: defaultName)
+            if defaultName == SettingsStore.registrationRecordsKey, let interruption = afterReadingRecords {
+                afterReadingRecords = nil
+                interruption()
+            }
+            return data
+        }
+    }
+
     private final class RegisteringAPI: HomeAssistantAPI {
         var registerResult: Promise<Void> = .value(())
         var connectResult: Promise<Void> = .value(())
@@ -537,6 +551,75 @@ struct RegistrationOwnershipTests {
                 ownerVendorID: Self.otherDevice
             ))
             #expect(RegistrationOwnership().isRegisteredByAnotherDevice(server))
+        }
+    }
+
+    @Test func correctingTheIdentifierKeepsTheOwnerChosenMeanwhile() async throws {
+        try await withDevice { servers in
+            let suite = "registration-ownership-\(UUID().uuidString)"
+            let prefs = try #require(InterruptedDefaults(suiteName: suite))
+            let previousSettings = Current.settingsStore
+            defer {
+                Current.settingsStore = previousSettings
+                prefs.removePersistentDomain(forName: suite)
+            }
+            let settings = SettingsStore(prefs: prefs)
+            Current.settingsStore = settings
+            prefs.set(true, forKey: RegistrationOwnership.earlierRegistrationsAdoptedKey)
+            let server = addServer(to: servers, ownedBy: Self.otherDevice) { $0.hassDeviceId = "old-phone" }
+            let devices = try [Self.device(named: "Phone", id: "old-phone", registeredAs: "id-on-the-server")]
+                .map { try DeviceRegistryEntry(data: HAData(value: $0)) }
+            prefs.afterReadingRecords = {
+                settings.updateRegistrationRecord(for: server.identifier) { record in
+                    record.current?.ownerVendorID = Self.thisDevice
+                }
+            }
+
+            RegistrationOwnership.correctDeviceID(for: server, from: devices)
+
+            #expect(prefs.afterReadingRecords == nil)
+            #expect(settings.currentRegistrationIdentity(for: server) == RegistrationIdentity(
+                deviceID: "id-on-the-server",
+                ownerVendorID: Self.thisDevice
+            ))
+        }
+    }
+
+    @Test(arguments: [nil, "old-phone"])
+    func aRegistrationMadeMeanwhileIsNotCorrected(hassDeviceID: String?) async throws {
+        try await withDevice { _ in
+            let settings = Current.settingsStore
+            let made = RegistrationIdentity(deviceID: "just-registered", ownerVendorID: Self.thisDevice)
+            let identifier = Identifier<Server>(rawValue: UUID().uuidString)
+            var info = ServerInfo.fake()
+            info.hassDeviceId = "old-phone"
+            var isRegistered = false
+            let server = Server(identifier: identifier, getter: {
+                defer {
+                    if !isRegistered {
+                        isRegistered = true
+                        info.hassDeviceId = hassDeviceID
+                        info.setSetting(value: made.deviceID, for: .registeredDeviceID)
+                        settings.setRegistrationRecord(RegistrationRecord(current: made), for: identifier)
+                    }
+                }
+                return info
+            }, setter: {
+                info = $0
+                return true
+            })
+            settings.setRegistrationRecord(
+                RegistrationRecord(current: .init(deviceID: "stored", ownerVendorID: Self.otherDevice)),
+                for: identifier
+            )
+            let devices = try [Self.device(named: "Phone", id: "old-phone", registeredAs: "id-on-the-server")]
+                .map { try DeviceRegistryEntry(data: HAData(value: $0)) }
+
+            RegistrationOwnership.correctDeviceID(for: server, from: devices)
+
+            #expect(isRegistered)
+            #expect(settings.registrationRecord(for: identifier) == RegistrationRecord(current: made))
+            #expect(info.setting(for: .registeredDeviceID) == made.deviceID)
         }
     }
 

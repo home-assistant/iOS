@@ -254,21 +254,28 @@ public struct RegistrationOwnership {
     /// A registration from before identifiers were kept got the one the app had stored by then, which is not
     /// necessarily the one it was made with. The server's device registry has the latter.
     static func correctDeviceID(for server: Server, from devices: [DeviceRegistryEntry]) {
-        guard let deviceID = registeredDeviceID(for: server, among: devices) else { return }
         adoptEarlierRegistrations()
 
         let settings = Current.settingsStore
-        var identity = settings.currentRegistrationIdentity(for: server)
-        guard identity.deviceID != deviceID else { return }
+        let stored = settings.currentRegistrationIdentity(for: server).deviceID
+        guard let known = registeredDeviceID(for: server.info, among: devices), known != stored else { return }
 
-        Current.Log.info("\(server.identifier) has this device as \(deviceID), not \(identity.deviceID)")
-        identity.deviceID = deviceID
-        settings.updateRegistrationRecord(for: server.identifier) { $0.current = identity }
-        server.update { $0.setSetting(value: deviceID, for: .registeredDeviceID) }
+        // The user may settle the registration, or a new one may finish, while the devices are looked through.
+        server.update { info in
+            guard registeredDeviceID(for: info, among: devices) == known else { return }
+            settings.updateRegistrationRecord(for: server.identifier) { record in
+                var identity = settings.currentRegistrationIdentity(for: server)
+                guard identity.deviceID == stored else { return }
+                Current.Log.info("\(server.identifier) has this device as \(known), not \(stored)")
+                identity.deviceID = known
+                record.current = identity
+                info.setSetting(value: known, for: .registeredDeviceID)
+            }
+        }
     }
 
-    static func registeredDeviceID(for server: Server, among devices: [DeviceRegistryEntry]) -> String? {
-        guard let hassDeviceID = server.info.hassDeviceId,
+    static func registeredDeviceID(for info: ServerInfo, among devices: [DeviceRegistryEntry]) -> String? {
+        guard let hassDeviceID = info.hassDeviceId,
               let device = devices.first(where: { $0.id == hassDeviceID }) else { return nil }
         let registrations = mobileAppIdentifiers(of: device)
         return registrations.count == 1 ? registrations.first : nil
