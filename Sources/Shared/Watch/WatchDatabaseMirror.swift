@@ -262,6 +262,16 @@ public struct WatchDatabaseMirror: WatchCodable {
         }
     }
 
+    /// The home dashboards the phone has, or `nil` without any: it may just not have read them yet, which
+    /// must not wipe the watch's.
+    private static func homeDashboardsSnapshot() -> [String: Data]? {
+        // The watch's home dashboard is limited to TestFlight builds while it matures. Here "none" is meant,
+        // and clears the ones a TestFlight build has sent.
+        guard Current.isTestFlight else { return [:] }
+        let homeDashboards = WatchHomeDashboardStore.loadAll()
+        return homeDashboards.isEmpty ? nil : homeDashboards
+    }
+
     /// Read the current reference tables from the local GRDB (called on the phone). Pass the mirror
     /// version the receiving watch advertised; the default serves the legacy slice (see the type doc).
     public static func snapshot(version: Int = legacyVersion) throws -> WatchDatabaseMirror {
@@ -293,8 +303,8 @@ public struct WatchDatabaseMirror: WatchCodable {
         let snoozeActions = snoozeActionsSnapshot()
         // Resolved outside the GRDB read: servers live in their own store, not the database.
         let servers = Current.servers.restorableState()
-        // Only for a watch that knows what to do with them, and never as an authoritative "none".
-        let homeDashboards = version >= fullReferenceVersion ? WatchHomeDashboardStore.loadAll() : [:]
+        // Only for a watch that knows what to do with them.
+        let homeDashboards = version >= fullReferenceVersion ? homeDashboardsSnapshot() : nil
 
         return try Current.database().read { db in
             let entities: [HAAppEntity]
@@ -340,7 +350,7 @@ public struct WatchDatabaseMirror: WatchCodable {
                 registryEntities: registry,
                 notificationSnoozeActions: snoozeActions,
                 servers: servers,
-                homeDashboards: homeDashboards.isEmpty ? nil : homeDashboards
+                homeDashboards: homeDashboards
             )
         }
     }

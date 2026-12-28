@@ -125,6 +125,15 @@ final class HomeAssistantAPIRegisterTests: XCTestCase {
         XCTAssertEqual(server.info.setting(for: .registeredDeviceID), "new-device-id")
     }
 
+    func testANewRegistrationForgetsTheDeviceOfTheOneBefore() async throws {
+        _ = stubRegistration()
+        let server = Server.fake { $0.hassDeviceId = "old-phone" }
+
+        try await HomeAssistantAPI(server: server).register().asyncValue()
+
+        XCTAssertNil(server.info.hassDeviceId)
+    }
+
     func testRegisteringAgainLeavesAnAttemptAnotherDeviceStarted() async throws {
         let registeredDeviceID = stubRegistration()
         let server = Server.fake()

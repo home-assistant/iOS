@@ -52,7 +52,7 @@ final class CarPlayServerListViewModel {
 
     var tabs: [CarPlayTab] {
         do {
-            return try tabsWithMandatorySettings(CarPlayConfig.config()?.tabs ?? CarPlayConfig().tabs)
+            return try tabsWithMandatorySettings(CarPlayConfig.config()?.availableTabs ?? CarPlayConfig().tabs)
         } catch {
             Current.Log.error("Failed to fetch CarPlay tabs: \(error.localizedDescription)")
             return tabsWithMandatorySettings(CarPlayConfig().tabs)
