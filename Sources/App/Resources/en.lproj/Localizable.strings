@@ -1793,7 +1793,7 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "settings.apple_watch.sign_in.error.refused" = "Home Assistant did not accept the sign-in. Try again.";
 "settings.apple_watch.sign_in.error.server_unreachable" = "The Apple Watch could not reach %@.";
 "settings.apple_watch.sign_in.error.title" = "The Apple Watch was not signed in";
-"settings.apple_watch.sign_in.error.unreachable" = "The watch did not answer. Keep it nearby, with the code on its screen.";
+"settings.apple_watch.sign_in.error.unreachable" = "The watch did not answer. Raise your wrist, open Home Assistant on the watch and try again.";
 "settings.apple_watch.sign_in.error.update_required" = "Update Home Assistant on this iPhone and on the Apple Watch, then try again.";
 "settings.apple_watch.sign_in.later" = "Later";
 "settings.apple_watch.sign_in.needed" = "Sign-in needed";
@@ -1802,6 +1802,8 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "settings.apple_watch.sign_in.scan" = "Scan Code";
 "settings.apple_watch.sign_in.scan_description" = "Point the camera at your Apple Watch";
 "settings.apple_watch.sign_in.scan_footer" = "To show the code, open Settings on your Apple Watch and tap Sign In.";
+"settings.apple_watch.sign_in.sending.message" = "Raise your wrist and keep Home Assistant open on the watch until it is signed in.";
+"settings.apple_watch.sign_in.sending.title" = "Keep your Apple Watch awake";
 "settings.apple_watch.sign_in.servers" = "Servers";
 "settings.apple_watch.sign_in.skip_new" = "A server you skip is not available on the watch until you sign in to it.";
 "settings.apple_watch.sign_in.skip_sharing" = "A server you skip keeps using your iPhone’s sign-in for now. You will be reminded.";

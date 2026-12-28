@@ -51,6 +51,34 @@ struct AppleWatchSignInViewsTests {
         assertLightDarkSnapshots(of: view, drawHierarchyInKeyWindow: true)
     }
 
+    @Test func waitingForTheWatch() async throws {
+        let store = try store(["Home": "signed_out", "Beach House": "signed_out"])
+        let states = ["Home": "signed_out", "Beach House": "signed_out"]
+        let model = AppleWatchSignInModel(
+            offer: WatchPairingReceiver().offer,
+            store: store,
+            waitForLogin: { _ in "code" },
+            send: { _, _ in
+                try await Task.sleep(for: .seconds(600))
+                return .signedIn
+            },
+            askWatch: { [WatchContext.signIn.rawValue: states] }
+        )
+        await model.checkWatch()
+        let server = Server.fake(identifier: "Home") {
+            $0.connection.set(address: URL(string: "https://example.com"), for: .external)
+        }
+        let signIn = Task { await model.signIn(to: server) }
+        defer { signIn.cancel() }
+        while !model.isSending {
+            await Task.yield()
+        }
+        assertLightDarkSnapshots(
+            of: AppleWatchSignInView(model: model, servers: servers, store: store),
+            drawHierarchyInKeyWindow: true
+        )
+    }
+
     @Test func withoutAServer() async throws {
         let view = try await signIn([:], servers: [])
         assertLightDarkSnapshots(of: view, drawHierarchyInKeyWindow: true)

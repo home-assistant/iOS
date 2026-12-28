@@ -5962,7 +5962,7 @@ public enum L10n {
           }
           /// The Apple Watch was not signed in
           public static var title: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.title") }
-          /// The watch did not answer. Keep it nearby, with the code on its screen.
+          /// The watch did not answer. Raise your wrist, open Home Assistant on the watch and try again.
           public static var unreachable: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.unreachable") }
           /// Update Home Assistant on this iPhone and on the Apple Watch, then try again.
           public static var updateRequired: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.update_required") }
@@ -5972,6 +5972,12 @@ public enum L10n {
           public static var add: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.no_server.add") }
           /// Add your Home Assistant server to this iPhone first. Then you can sign in on the watch.
           public static var message: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.no_server.message") }
+        }
+        public enum Sending {
+          /// Raise your wrist and keep Home Assistant open on the watch until it is signed in.
+          public static var message: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.sending.message") }
+          /// Keep your Apple Watch awake
+          public static var title: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.sending.title") }
         }
         public enum State {
           /// iPhone’s sign-in

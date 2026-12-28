@@ -19,15 +19,21 @@ final class WatchSignInModel: ObservableObject {
     static let shared = WatchSignInModel()
 
     /// A code that was photographed is of no use for longer than this, and twice this at most.
-    private static let codeLifetime: Duration = .seconds(10 * 60)
+    private static let codeLifetime: TimeInterval = 10 * 60
     /// How long a server the iPhone knows and the watch does not yet is waited for.
     private static let serverTimeout: TimeInterval = 10
 
     @Published private(set) var state: State = .code(nil)
 
+    private struct Code {
+        let receiver = WatchPairingReceiver()
+        let date = Current.date()
+    }
+
     /// The codes that still count, the newest last. The one before it is kept for an iPhone that scanned it
-    /// and is at the login page.
-    private var receivers: [WatchPairingReceiver] = []
+    /// and is at the login page, also when the screen was closed and opened again since.
+    private var codes: [Code] = []
+    private let answers = WatchPairingAnswers()
     private var renewal: Task<Void, Never>?
     /// Counts the times the screen was opened, so that a sign-in that ends after it was closed changes nothing
     /// on the next one.
@@ -43,6 +49,7 @@ final class WatchSignInModel: ObservableObject {
         guard renewal == nil else { return }
         generation += 1
         state = .code(nil)
+        codes.removeAll { Current.date().timeIntervalSince($0.date) > Self.codeLifetime }
         // Keeps the screen on, and the app reachable, while the person is busy with the iPhone.
         WatchExtendedRuntimeSessionManager.shared.begin(.signIn)
         // New servers and client certificates, to have them when the sign-in comes.
@@ -50,7 +57,7 @@ final class WatchSignInModel: ObservableObject {
         renewal = Task { [weak self] in
             while !Task.isCancelled {
                 self?.renewCode()
-                try? await Task.sleep(for: Self.codeLifetime)
+                try? await Task.sleep(for: .seconds(Self.codeLifetime))
             }
         }
     }
@@ -59,17 +66,16 @@ final class WatchSignInModel: ObservableObject {
         guard let renewal else { return }
         renewal.cancel()
         self.renewal = nil
-        receivers = []
         state = .code(nil)
         WatchExtendedRuntimeSessionManager.shared.end(.signIn)
     }
 
     func showCode() {
-        state = .code(receivers.last.flatMap(Self.matrix(of:)))
+        state = .code((codes.last?.receiver).flatMap(Self.matrix(of:)))
     }
 
     private func renewCode() {
-        receivers = receivers.suffix(1) + [WatchPairingReceiver()]
+        codes = codes.suffix(1) + [Code()]
         if case .code = state {
             showCode()
         }
@@ -96,13 +102,15 @@ final class WatchSignInModel: ObservableObject {
         guard case let .sealed(message) = payload else {
             return .failure(.unknown)
         }
-        guard !receivers.isEmpty else {
+        guard renewal != nil else {
             return .failure(.notWaiting)
         }
-        for receiver in receivers.reversed() {
+        for code in codes.reversed() {
             do {
-                return try await .sealed(receiver.answer(message) { [weak self] grant in
-                    await self?.signIn(with: grant) ?? .serverUnreachable
+                return try await .sealed(code.receiver.answer(message) { [weak self, answers] grant in
+                    await answers.reply(to: grant) { [weak self] grant in
+                        await self?.signIn(with: grant) ?? .serverUnreachable
+                    }
                 })
             } catch PairingError.unsupportedVersion {
                 return .failure(.unsupportedVersion)

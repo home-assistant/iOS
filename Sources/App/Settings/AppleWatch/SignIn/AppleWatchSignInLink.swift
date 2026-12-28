@@ -5,8 +5,9 @@ import Shared
 
 /// Takes a sign-in to the paired watch, over the link the two devices have, and brings the answer back.
 enum AppleWatchSignInLink {
-    /// The watch signs in to the server before it answers.
-    private static let timeout: TimeInterval = 45
+    /// The watch signs in to the server before it answers. One that takes longer is asked again, and answers
+    /// that with the same sign-in.
+    private static let timeout: TimeInterval = 15
     private static let statesTimeout: TimeInterval = 5
 
     /// Signs in the watch that showed the offer.

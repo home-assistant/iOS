@@ -64,4 +64,48 @@ struct WatchPairingTests {
         #expect(WatchPairingOffer.isOffer(link))
         #expect(throws: error) { try WatchPairingOffer(url: link) }
     }
+
+    private actor Watch {
+        private var replies: [PairingReply]
+        private(set) var signIns = 0
+
+        init(_ replies: [PairingReply]) {
+            self.replies = replies
+        }
+
+        func signIn() -> PairingReply {
+            signIns += 1
+            return replies.removeFirst()
+        }
+    }
+
+    private func grant(_ code: String) -> WatchPairingGrant {
+        WatchPairingGrant(serverID: "home", serverName: "Home", authorizationCode: code)
+    }
+
+    /// The code works once, and an answer that was lost is asked for with the same one.
+    @Test(arguments: [PairingReply.signedIn, .refused])
+    func aCodeIsUsedOnce(reply: PairingReply) async {
+        let watch = Watch([reply, .serverUnreachable])
+        let answers = WatchPairingAnswers()
+        async let first = answers.reply(to: grant("code")) { _ in await watch.signIn() }
+        async let second = answers.reply(to: grant("code")) { _ in await watch.signIn() }
+        let both = await [first, second]
+        #expect(both == [reply, reply])
+        let later = await answers.reply(to: grant("code")) { _ in await watch.signIn() }
+        #expect(later == reply)
+        let signIns = await watch.signIns
+        #expect(signIns == 1)
+        let other = await answers.reply(to: grant("other")) { _ in await watch.signIn() }
+        #expect(other == .serverUnreachable)
+    }
+
+    @Test func aServerThatWasNotReachedIsTriedAgain() async {
+        let watch = Watch([.serverUnreachable, .signedIn])
+        let answers = WatchPairingAnswers()
+        let first = await answers.reply(to: grant("code")) { _ in await watch.signIn() }
+        #expect(first == .serverUnreachable)
+        let second = await answers.reply(to: grant("code")) { _ in await watch.signIn() }
+        #expect(second == .signedIn)
+    }
 }
