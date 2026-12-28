@@ -7,14 +7,24 @@ import Shared
 /// or hide one that has just arrived until it is reopened.
 final class WatchSensorsSettingsViewModel: ObservableObject {
     @Published private(set) var servers: [Server] = []
+    private var settingsToken: NSObjectProtocol?
 
     init() {
         Current.servers.add(observer: self)
+        // The servers themselves don't change when one is hidden or shown.
+        self.settingsToken = NotificationCenter.default.addObserver(
+            forName: WatchServerSettings.didChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.reload()
+        }
         reload()
     }
 
     deinit {
         Current.servers.remove(observer: self)
+        settingsToken.map(NotificationCenter.default.removeObserver)
     }
 
     /// Whether the watch still has the server, for a screen opened on it before a sync took it away.

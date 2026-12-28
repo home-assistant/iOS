@@ -425,7 +425,7 @@ struct WatchWidgetComplicationSnapshot: Codable, Equatable {
 
     /// Holds the place of a complication whose server is hidden from the watch. Without it the face would take
     /// the complication for a deleted one, and show another in its place.
-    static func hidden(id: String) -> WatchWidgetComplicationSnapshot {
+    static func hidden(id: String, name: String) -> WatchWidgetComplicationSnapshot {
         var snapshot = WatchWidgetComplicationSnapshot(
             id: id,
             family: "",
@@ -434,7 +434,8 @@ struct WatchWidgetComplicationSnapshot: Codable, Equatable {
             inlineText: "",
             fraction: nil,
             tint: nil,
-            iconData: nil
+            iconData: nil,
+            menuName: name
         )
         snapshot.isHidden = true
         return snapshot

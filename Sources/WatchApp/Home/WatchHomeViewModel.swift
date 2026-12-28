@@ -68,6 +68,7 @@ final class WatchHomeViewModel: ObservableObject {
     private var isHoldingRuntimeSession = false
     private var didBecomeActiveObserver: NSObjectProtocol?
     private var needsCacheLoadOnActive = false
+    private var needsServerSettingsLoadOnActive = false
 
     /// Minimum time each `loadingStatus` value stays on screen, so rapid chunk progress doesn't blink
     /// through numbers too fast to read.
@@ -113,9 +114,13 @@ final class WatchHomeViewModel: ObservableObject {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                guard let self, self.needsCacheLoadOnActive else { return }
-                self.needsCacheLoadOnActive = false
-                self.loadCache()
+                guard let self else { return }
+                if self.needsCacheLoadOnActive {
+                    self.needsCacheLoadOnActive = false
+                    self.loadCache()
+                } else if self.needsServerSettingsLoadOnActive {
+                    self.loadServerSettings()
+                }
             }
         }
     }
@@ -696,6 +701,22 @@ final class WatchHomeViewModel: ObservableObject {
             .filter { !hiddenServerIds.contains($0) }
     }
 
+    /// Follows the servers being hidden or shown, and leaves the configuration alone: it may be in the middle
+    /// of being edited.
+    @MainActor
+    func loadServerSettings() {
+        // For the same reason as in `loadCache(isRetry:)`.
+        guard WKApplication.shared().applicationState != .background else {
+            needsServerSettingsLoadOnActive = true
+            return
+        }
+        needsServerSettingsLoadOnActive = false
+        loadHiddenServers()
+        loadHomeDashboards()
+        updateShowAssist()
+        refreshServerURLAttention()
+    }
+
     /// Reads which servers are hidden. The rows are drawn again when that changed.
     @MainActor
     private func loadHiddenServers() {
@@ -878,14 +899,13 @@ final class WatchHomeViewModel: ObservableObject {
             configVersion = UUID()
         }
 
-        if config.assist.showAssist,
-           let serverId = config.assist.serverId,
-           !hiddenServerIds.contains(serverId),
-           config.assist.pipelineId != nil {
-            showAssist = true
-        } else {
-            showAssist = false
-        }
+        updateShowAssist()
+    }
+
+    private func updateShowAssist() {
+        let assist = watchConfig.assist
+        showAssist = assist.showAssist && assist.pipelineId != nil
+            && assist.serverId.map { !hiddenServerIds.contains($0) } == true
     }
 
     /// Whether a freshly loaded config renders anything different from what's on screen.

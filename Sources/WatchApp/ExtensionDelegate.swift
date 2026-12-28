@@ -225,7 +225,7 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
                 deadline.resume()
 
                 firstly {
-                    when(fulfilled: Current.apis.map { $0.updateComplications(passively: true) })
+                    when(fulfilled: Self.shownServerAPIs.map { $0.updateComplications(passively: true) })
                 }.then { _ -> Promise<Void> in
                     // Refresh the modern watch-rendered complications by fetching their live values
                     // directly over REST, and report the watch's own sensors to Home Assistant. Neither
@@ -606,6 +606,12 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
         }
     }
 
+    /// Nothing is asked of a server that is hidden from the watch.
+    private static var shownServerAPIs: [HomeAssistantAPI] {
+        let hiddenServerIds = WatchServerSettings.hiddenServerIds()
+        return Current.apis.filter { !hiddenServerIds.contains($0.server.identifier.rawValue) }
+    }
+
     private var isUpdatingComplications = false
     private func updateComplications() {
         // avoid double-updating due to e.g. complication info update request
@@ -614,7 +620,7 @@ class ExtensionDelegate: NSObject, WKApplicationDelegate {
         isUpdatingComplications = true
 
         firstly {
-            when(fulfilled: Current.apis.map { $0.updateComplications(passively: true) })
+            when(fulfilled: Self.shownServerAPIs.map { $0.updateComplications(passively: true) })
         }.ensure { [self] in
             isUpdatingComplications = false
         }.ensure { [self] in
@@ -782,7 +788,16 @@ enum WatchWidgetComplicationSnapshotStore {
     /// Coalesced: concurrent callers join the run already in flight (see `RefreshCoordinator`).
     @discardableResult
     static func refresh() async -> [ComplicationRefreshOutcome] {
-        await RefreshCoordinator.shared.run { await performRefresh() }
+        await RefreshCoordinator.shared.run {
+            while true {
+                let hiddenServerIds = WatchServerSettings.hiddenServerIds()
+                let outcomes = await performRefresh()
+                // Whoever changed them meanwhile joined this run, which went by the ones before.
+                if hiddenServerIds == WatchServerSettings.hiddenServerIds() {
+                    return outcomes
+                }
+            }
+        }
     }
 
     /// The complications in the database: the legacy ones as they render, the modern ones to be fetched, and
@@ -795,13 +810,15 @@ enum WatchWidgetComplicationSnapshotStore {
         let hiddenServerIds = WatchServerSettings.hiddenServerIds()
         let legacy = (try? WatchComplication.all()) ?? []
         let configs = (try? WatchComplicationConfig.all()) ?? []
-        let hiddenIds = legacy.filter { hiddenServerIds.contains($0.serverIdentifier ?? "") }.map(\.identifier)
-            + configs.filter { hiddenServerIds.contains($0.serverId) }.map(\.id)
+        func isHidden(_ complication: WatchComplication) -> Bool {
+            hiddenServerIds.contains(complication.serverIdentifier ?? "")
+        }
         return (
-            legacy.filter { !hiddenIds.contains($0.identifier) }
-                .map(WatchWidgetComplicationSnapshot.init(complication:)),
-            configs.filter { !hiddenIds.contains($0.id) },
-            hiddenIds.map(WatchWidgetComplicationSnapshot.hidden(id:))
+            legacy.filter { !isHidden($0) }.map(WatchWidgetComplicationSnapshot.init(complication:)),
+            configs.filter { !hiddenServerIds.contains($0.serverId) },
+            legacy.filter(isHidden).map { .hidden(id: $0.identifier, name: $0.displayName) }
+                + configs.filter { hiddenServerIds.contains($0.serverId) }
+                .map { .hidden(id: $0.id, name: $0.displayName) }
         )
     }
 
@@ -953,6 +970,7 @@ enum WatchWidgetComplicationSnapshotStore {
     static func refresh(configId: String) async -> ComplicationRefreshOutcome? {
         MaterialDesignIcons.register()
         let defaults = UserDefaults(suiteName: AppConstants.AppGroupID)
+        let hiddenServerIds = WatchServerSettings.hiddenServerIds()
         let (legacy, configs, hidden) = storedComplications()
         guard let config = configs.first(where: { $0.id == configId }) else { return nil }
         let name = config.displayName
@@ -1005,6 +1023,9 @@ enum WatchWidgetComplicationSnapshotStore {
         }
         write(snapshots: [.placeholder, .assist] + legacy + configSnapshots + hidden, defaults: defaults)
         persistRecords([outcome], keepingIds: configs.map(\.id), defaults: defaults)
+        if hiddenServerIds != WatchServerSettings.hiddenServerIds() {
+            await refresh()
+        }
         ComplicationRefreshDebugNotifier.notifyFinished([outcome], duration: duration)
         return outcome
     }
@@ -1120,7 +1141,9 @@ enum WatchWidgetComplicationSnapshotStore {
         defaults: UserDefaults
     ) {
         // Name included, not just the id: renaming a complication changes what the picker lists.
-        let identity = snapshots.map { "\($0.id)=\($0.menuName ?? "")" }.sorted().joined(separator: "|")
+        // The picker leaves out the hidden ones.
+        let identity = snapshots.filter { $0.isHidden != true }
+            .map { "\($0.id)=\($0.menuName ?? "")" }.sorted().joined(separator: "|")
         guard defaults.string(forKey: recommendationsIdentityKey) != identity else { return }
         WidgetCenter.shared.invalidateConfigurationRecommendations()
         defaults.set(identity, forKey: recommendationsIdentityKey)
