@@ -23,7 +23,7 @@ enum AppleWatchSignInError: LocalizedError, Equatable {
         case .invalidCode: return Strings.invalidCode
         case .otherWatch: return Strings.otherWatch
         case .updateRequired: return Strings.updateRequired
-        case .unreachable: return Strings.unreachable
+        case .unreachable: return Strings.noAnswer
         case let .serverUnreachable(serverName): return Strings.serverUnreachable(serverName)
         case .refused: return Strings.refused
         }

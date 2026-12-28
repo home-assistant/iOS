@@ -19,15 +19,21 @@ final class WatchSignInModel: ObservableObject {
     static let shared = WatchSignInModel()
 
     /// A code that was photographed is of no use for longer than this, and twice this at most.
-    private static let codeLifetime: Duration = .seconds(10 * 60)
+    private static let codeLifetime: TimeInterval = 10 * 60
     /// How long a server the iPhone knows and the watch does not yet is waited for.
     private static let serverTimeout: TimeInterval = 10
 
     @Published private(set) var state: State = .code(nil)
 
-    /// The codes that still count, the newest last. The one before it is kept for an iPhone that scanned it
-    /// and is at the login page.
-    private var receivers: [WatchPairingReceiver] = []
+    private struct Code {
+        let receiver = WatchPairingReceiver()
+        let date = Current.date()
+    }
+
+    /// The codes that still count, the newest last. The ones before it are kept for an iPhone that scanned one
+    /// and is at the login page, also when the screen was closed and opened again since.
+    private var codes: [Code] = []
+    private let answers = WatchPairingAnswers()
     private var renewal: Task<Void, Never>?
     /// Counts the times the screen was opened, so that a sign-in that ends after it was closed changes nothing
     /// on the next one.
@@ -50,7 +56,7 @@ final class WatchSignInModel: ObservableObject {
         renewal = Task { [weak self] in
             while !Task.isCancelled {
                 self?.renewCode()
-                try? await Task.sleep(for: Self.codeLifetime)
+                try? await Task.sleep(for: .seconds(Self.codeLifetime))
             }
         }
     }
@@ -59,17 +65,17 @@ final class WatchSignInModel: ObservableObject {
         guard let renewal else { return }
         renewal.cancel()
         self.renewal = nil
-        receivers = []
         state = .code(nil)
         WatchExtendedRuntimeSessionManager.shared.end(.signIn)
     }
 
     func showCode() {
-        state = .code(receivers.last.flatMap(Self.matrix(of:)))
+        state = .code((codes.last?.receiver).flatMap(Self.matrix(of:)))
     }
 
     private func renewCode() {
-        receivers = receivers.suffix(1) + [WatchPairingReceiver()]
+        codes.removeAll { Current.date().timeIntervalSince($0.date) >= 2 * Self.codeLifetime }
+        codes.append(Code())
         if case .code = state {
             showCode()
         }
@@ -96,21 +102,31 @@ final class WatchSignInModel: ObservableObject {
         guard case let .sealed(message) = payload else {
             return .failure(.unknown)
         }
-        guard !receivers.isEmpty else {
-            return .failure(.notWaiting)
-        }
-        for receiver in receivers.reversed() {
+        for code in codes.reversed() {
             do {
-                return try await .sealed(receiver.answer(message) { [weak self] grant in
-                    await self?.signIn(with: grant) ?? .serverUnreachable
+                return try await .sealed(code.receiver.answer(message) { [weak self] grant in
+                    try await self?.reply(to: grant) ?? .serverUnreachable
                 })
+            } catch is WatchPairingAnswers.NotWaiting {
+                return .failure(.notWaiting)
             } catch PairingError.unsupportedVersion {
                 return .failure(.unsupportedVersion)
             } catch {
-                // Not made for this code. It may be for the other.
+                // Not made for this code. It may be for another.
             }
         }
-        return .failure(.otherCode)
+        return .failure(renewal == nil ? .notWaiting : .otherCode)
+    }
+
+    private func reply(to grant: WatchPairingGrant) async throws -> PairingReply {
+        let reply = try await answers.reply(to: grant, isWaiting: renewal != nil) { [weak self] grant in
+            await self?.signIn(with: grant) ?? .serverUnreachable
+        }
+        // The screen was opened again while it signed in, and still asks for what is done.
+        if reply == .signedIn, renewal != nil, case .code = state {
+            state = .servers
+        }
+        return reply
     }
 
     private func signIn(with grant: WatchPairingGrant) async -> PairingReply {

@@ -169,7 +169,11 @@ final class AppleWatchSignInScreensTests {
         await signIn.value
         #expect(waiting.failure == nil)
 
-        let sending = AppleWatchSignInModel(offer: offer, store: store, waitForLogin: { _ in "code" })
+        let start = Date()
+        Current.date = { start }
+        let sending = AppleWatchSignInModel(offer: offer, store: store, waitForLogin: { _ in "code" }, pause: {
+            Current.date = { start.addingTimeInterval(60) }
+        })
         await sending.signIn(to: server)
         #expect(sending.failure?.error == .unreachable)
     }
@@ -205,6 +209,35 @@ final class AppleWatchSignInScreensTests {
         sending.open()
         let isComplete = await waitForLabel(Strings.Complete.title, on: screen)
         #expect(isComplete)
+    }
+
+    /// A wrist that is down is asked for, and the person need not wait for it.
+    @Test func theWaitForTheWatchCanBeClosed() async throws {
+        let pausing = Gate()
+        var isCancelled = false
+        let model = AppleWatchSignInModel(offer: offer, store: store, waitForLogin: { _ in "code" }, send: { _, _ in
+            throw AppleWatchSignInError.unreachable
+        }, pause: {
+            await pausing.wait()
+            isCancelled = Task.isCancelled
+            try Task.checkCancellation()
+        })
+        let screen = await SwiftUIScreenDriver.show(
+            AppleWatchSignInView(model: model, servers: [server], store: store),
+            inNavigationStack: false
+        )
+        defer { screen.close() }
+
+        let isTapped = await screen.tapButton(titled: "\(Strings.button), \(server.info.name)")
+        #expect(isTapped)
+        let isAsked = await waitForLabel(Strings.Sending.title, on: screen)
+        #expect(isAsked)
+        await screen.waitUntil { pausing.isWaiting }
+        await screen.tapBarButton()
+        pausing.open()
+        await screen.waitUntil { model.current == nil }
+        #expect(isCancelled)
+        #expect(model.failure == nil)
     }
 
     @Test func theLoginPageComesUp() async throws {

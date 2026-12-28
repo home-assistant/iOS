@@ -37,7 +37,7 @@ struct AppleWatchSignInView: View {
                         MaterialDesignIconsImage(icon: isComplete ? .checkCircleIcon : .watchVariantIcon, size: 64)
                             .foregroundStyle(isComplete ? Color.green : .haPrimary)
                             .accessibilityHidden(true)
-                        Text(isComplete ? Strings.Complete.title : Strings.title)
+                        Text(title)
                             .font(.title2.bold())
                         Text(message)
                             .font(.subheadline)
@@ -59,7 +59,7 @@ struct AppleWatchSignInView: View {
                                     AppleWatchSignInStateLabel(state: .own)
                                 } else {
                                     Button(Strings.button) {
-                                        Task { await model.signIn(to: server) }
+                                        model.start(server)
                                     }
                                     .buttonStyle(.bordered)
                                     .buttonBorderShape(.capsule)
@@ -71,9 +71,9 @@ struct AppleWatchSignInView: View {
                                 Strings.Error.title,
                                 isPresented: isFailurePresented(for: server),
                                 presenting: model.failure
-                            ) { _ in
+                            ) { failure in
                                 Button(L10n.Watch.Sync.retry) {
-                                    Task { await model.signIn(to: server) }
+                                    model.start(server, with: failure.authorization)
                                 }
                                 Button(L10n.cancelLabel, role: .cancel) {}
                             } message: { failure in
@@ -103,8 +103,11 @@ struct AppleWatchSignInView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    CloseButton { dismiss() }
-                        .disabled(model.current != nil)
+                    CloseButton {
+                        model.stop()
+                        dismiss()
+                    }
+                    .disabled(model.current != nil && !model.isSending)
                 }
             }
         }
@@ -129,9 +132,19 @@ struct AppleWatchSignInView: View {
         servers.contains { store.state(of: $0) == .iPhone }
     }
 
+    private var title: String {
+        if model.isSending {
+            return Strings.Sending.title
+        }
+        return isComplete ? Strings.Complete.title : Strings.title
+    }
+
     private var message: String {
         if servers.isEmpty {
             return Strings.NoServer.message
+        }
+        if model.isSending {
+            return Strings.Sending.message
         }
         return isComplete ? Strings.Complete.message : Strings.description
     }
