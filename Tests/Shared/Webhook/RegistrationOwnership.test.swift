@@ -62,6 +62,21 @@ struct RegistrationOwnershipTests {
         }
     }
 
+    /// The server no longer knows the webhook, as after a restore from a backup, which carries none.
+    private final class MissingIntegrationAPI: HomeAssistantAPI {
+        private(set) var registeredDeviceIDs = [String]()
+
+        override func updateRegistration() -> Promise<MobileAppRegistrationResponse> {
+            Promise(error: WebhookError.unacceptableStatusCode(404))
+        }
+
+        override func register(deviceName: String? = nil) -> Promise<Void> {
+            registeredDeviceIDs.append(Current.settingsStore.registrationIdentity(for: server).deviceID)
+            // Ends the connect here.
+            return Promise(error: RegisterFailure())
+        }
+    }
+
     private func keep(_ servers: [Server]) {
         RegistrationOwnership(catchUp: { _ in }).keepRegistrations(of: servers)
     }
@@ -215,9 +230,13 @@ struct RegistrationOwnershipTests {
         return !connection.pendingRequests.isEmpty
     }
 
-    private static func device(named name: String, registeredAs deviceID: String? = nil) -> [String: Any] {
+    private static func device(
+        named name: String,
+        id: String = UUID().uuidString,
+        registeredAs deviceID: String? = nil
+    ) -> [String: Any] {
         [
-            "id": UUID().uuidString,
+            "id": id,
             "name": name,
             "identifiers": deviceID.map { [["mobile_app", $0]] } ?? [["hue", UUID().uuidString]],
         ]
@@ -438,6 +457,106 @@ struct RegistrationOwnershipTests {
 
             #expect(api.connectReasons == [.warm])
             #expect(api.updatedRegistrations == 0)
+        }
+    }
+
+    /// https://github.com/home-assistant/iOS/issues/6527
+    @Test func replacingTheOldDeviceRegistersWithTheIdentifierTheServerHas() async {
+        await withDevice { servers in
+            let server = addServer(to: servers, ownedBy: Self.otherDevice) { $0.hassDeviceId = "old-phone" }
+            let api = MissingIntegrationAPI(server: server)
+            answerDevices(on: api, with: [
+                Self.device(named: "Tablet", registeredAs: "tablet-id"),
+                Self.device(named: "Phone", id: "old-phone", registeredAs: "id-on-the-server"),
+            ])
+
+            keep([server])
+            Current.isAppExtension = false
+            await withAPI(api) {
+                await #expect(throws: RegisterFailure.self) { try await api.Connect(reason: .warm).asyncValue() }
+            }
+
+            #expect(api.registeredDeviceIDs == ["id-on-the-server"])
+            #expect(Current.settingsStore.currentRegistrationIdentity(for: server) == RegistrationIdentity(
+                deviceID: "id-on-the-server",
+                ownerVendorID: Self.thisDevice
+            ))
+            #expect(server.info.setting(for: .registeredDeviceID) == "id-on-the-server")
+        }
+    }
+
+    @Test func aMissingRegistrationIsMadeAgainWhenTheServersDevicesCantBeListed() async {
+        await withDevice { servers in
+            let server = addServer(to: servers, ownedBy: Self.thisDevice) { $0.hassDeviceId = "old-phone" }
+            let deviceID = Current.settingsStore.integrationDeviceID
+            let api = MissingIntegrationAPI(server: server)
+            let connection = HAMockConnection()
+            api.connection = connection
+            let failure = Task {
+                guard await waitForRequest(on: connection) else { return }
+                connection.pendingRequests[0].completion(.failure(.internal(debugDescription: "unreachable")))
+            }
+
+            Current.isAppExtension = false
+            await withAPI(api) {
+                await #expect(throws: RegisterFailure.self) { try await api.Connect(reason: .warm).asyncValue() }
+            }
+
+            await failure.value
+            #expect(api.registeredDeviceIDs == [deviceID])
+        }
+    }
+
+    @Test func aServerWaitingForASignInIsNotAskedForItsDevices() async {
+        await withDevice { servers in
+            let server = addServer(to: servers, ownedBy: Self.thisDevice) { info in
+                info.hassDeviceId = "old-phone"
+                info = info.mirroredForPersistence
+            }
+            let api = MissingIntegrationAPI(server: server)
+            let connection = HAMockConnection()
+            api.connection = connection
+
+            await RegistrationOwnership.correctDeviceID(for: server, on: api)
+
+            #expect(server.info.requiresReauthenticationAfterMirrorRestore)
+            #expect(connection.pendingRequests.isEmpty)
+        }
+    }
+
+    @Test func correctingTheIdentifierLeavesItsOwnerAlone() async throws {
+        try await withDevice { servers in
+            let server = addServer(to: servers, ownedBy: Self.otherDevice) { $0.hassDeviceId = "old-phone" }
+            let devices = try [Self.device(named: "Phone", id: "old-phone", registeredAs: "id-on-the-server")]
+                .map { try DeviceRegistryEntry(data: HAData(value: $0)) }
+
+            RegistrationOwnership.correctDeviceID(for: server, from: devices)
+
+            #expect(Current.settingsStore.currentRegistrationIdentity(for: server) == RegistrationIdentity(
+                deviceID: "id-on-the-server",
+                ownerVendorID: Self.otherDevice
+            ))
+            #expect(RegistrationOwnership().isRegisteredByAnotherDevice(server))
+        }
+    }
+
+    @Test func anIdentifierTheServerDoesNotTellIsKept() async throws {
+        try await withDevice { servers in
+            let unknown = addServer(to: servers, ownedBy: Self.thisDevice) { $0.hassDeviceId = nil }
+            let deleted = addServer(to: servers, ownedBy: Self.thisDevice) { $0.hassDeviceId = "deleted" }
+            let unrelated = addServer(to: servers, ownedBy: Self.thisDevice) { $0.hassDeviceId = "bridge" }
+            let ambiguous = addServer(to: servers, ownedBy: Self.thisDevice) { $0.hassDeviceId = "merged" }
+            let deviceID = Current.settingsStore.integrationDeviceID
+            let devices = try [
+                Self.device(named: "Phone", id: "old-phone", registeredAs: "id-on-the-server"),
+                Self.device(named: "Bridge", id: "bridge"),
+                ["id": "merged", "identifiers": [["mobile_app", "one"], ["mobile_app", "two"]]] as [String: Any],
+            ].map { try DeviceRegistryEntry(data: HAData(value: $0)) }
+
+            for server in [unknown, deleted, unrelated, ambiguous] {
+                RegistrationOwnership.correctDeviceID(for: server, from: devices)
+                #expect(Current.settingsStore.currentRegistrationIdentity(for: server).deviceID == deviceID)
+            }
         }
     }
 
