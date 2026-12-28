@@ -124,8 +124,9 @@ final class NativeHomeViewModel: ObservableObject {
     private var responses: [String: HADashboardValue] = [:]
     /// The configuration of each of the user's dashboards read so far, as it came.
     private(set) var dashboardValues: [String: HADashboardValue] = [:]
-    /// The cards being dragged to other places, one after the other.
-    let cardMoves = DashboardCardMoveQueue()
+    /// The cards being dragged to other places, one after the other. One for every window: each has a
+    /// native home of its own, and may show the same dashboard.
+    static let cardMoves = DashboardCardMoveQueue()
     /// What generates the dashboards from the server's answers.
     let generator = DashboardGenerator(strings: .app)
     /// The dashboards being read, which a second caller waits for rather than reading again.

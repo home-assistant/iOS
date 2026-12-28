@@ -41,14 +41,14 @@ extension NativeHomeViewModel {
         }
         return DashboardCardMover(
             host: self,
-            urlPath: urlPath,
+            server: server.identifier.rawValue,
+            urlPath: DashboardEditorAddress.urlPath(of: urlPath),
             viewIndex: index,
             drawn: stored,
-            queue: cardMoves
-        ) { isMoved in
-            if !isMoved {
-                self.context.feedback(.failure)
-            }
+            queue: Self.cardMoves
+        ) {
+            // A card that moved is drawn in its new place as it is saved.
+            self.context.feedback(.failure)
             await self.rereadDashboard(urlPath: urlPath)
         }
     }

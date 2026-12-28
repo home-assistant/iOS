@@ -45,8 +45,8 @@ struct NativeHomeViewModelDashboardCardsTests {
         let stored: Stored
 
         /// The entities of the cards of a view as it is drawn, in their order.
-        func drawn(_ viewPath: String) -> [String?] {
-            let cards = viewModel.userView(urlPath: "rooms", viewPath: viewPath)?.cards ?? []
+        func drawn(_ viewPath: String, of urlPath: String = "rooms") -> [String?] {
+            let cards = viewModel.userView(urlPath: urlPath, viewPath: viewPath)?.cards ?? []
             return cards.map { $0.raw["entity"]?.stringValue }
         }
     }
@@ -55,6 +55,10 @@ struct NativeHomeViewModelDashboardCardsTests {
         let home = NativeHomeStubServer.homeReply(isAdmin: isAdmin)
         let stored = Stored()
         let stub = NativeHomeStubServer.install(reply: { request in
+            // The server has no dashboard by that name: the overview is the one with no address.
+            guard request.data["url_path"] as? String != "lovelace" else {
+                return nil
+            }
             switch request.type.command {
             case "lovelace/config":
                 return HAData(value: stored.configuration)
@@ -115,11 +119,41 @@ struct NativeHomeViewModelDashboardCardsTests {
         #expect(fixture.drawn("second") == ["light.a", "light.b", "light.c"])
     }
 
-    @Test func aCardMovedWhileAnotherIsBeingSavedDoesNotUndoIt() async throws {
+    @Test func aCardOfTheOverviewIsMovedToo() async throws {
         let fixture = await makeFixture()
+        await fixture.viewModel.loadDashboard(urlPath: "lovelace")
+        let mover = try #require(fixture.viewModel.cardMover(urlPath: "lovelace", viewId: "second"))
+        let moved = ["light.b", "light.c", "light.a"]
+
+        dragFirstCard(ofView: 1, onto: 2, with: mover)
+
+        try await wait(until: { fixture.drawn("second", of: "lovelace") == moved }, "The overview is drawn as saved")
+        #expect(fixture.stored.entities(ofView: 1) == moved)
+    }
+
+    @Test func aCardOfAnotherServersDashboardIsNotTaken() async throws {
+        let homeModel = await makeFixture().viewModel
+        let cabinModel = await makeFixture().viewModel
+        let home = try #require(homeModel.cardMover(urlPath: "rooms", viewId: "second"))
+        let cabin = try #require(cabinModel.cardMover(urlPath: "rooms", viewId: "second"))
+        let payload = home.payload(for: ["views", 1, "cards", 0])
+
+        #expect(!cabin.drop([payload], on: ["views", 1, "cards", 2]))
+    }
+
+    /// The two cards are dragged in one window, or each in a window of its own.
+    @Test(arguments: [1, 2])
+    func aCardMovedWhileAnotherIsBeingSavedDoesNotUndoIt(windows: Int) async throws {
+        let fixture = await makeFixture()
+        var other = fixture
+        if windows == 2 {
+            other = await Fixture(viewModel: fixture.stub.loadedViewModel(), stub: fixture.stub, stored: fixture.stored)
+            await other.viewModel.loadDashboard(urlPath: "rooms")
+        }
         let second = try #require(fixture.viewModel.cardMover(urlPath: "rooms", viewId: "second"))
-        let first = try #require(fixture.viewModel.cardMover(urlPath: "rooms", viewId: "first"))
+        let first = try #require(other.viewModel.cardMover(urlPath: "rooms", viewId: "first"))
         fixture.stub.connection.hold("lovelace/config/save")
+        defer { fixture.stub.connection.release() }
 
         dragFirstCard(ofView: 1, onto: 2, with: second)
         dragFirstCard(ofView: 0, onto: 1, with: first)
@@ -130,7 +164,7 @@ struct NativeHomeViewModelDashboardCardsTests {
         #expect(fixture.stub.sent("lovelace/config/save").count == 1)
         fixture.stub.connection.release()
 
-        try await wait(until: { fixture.drawn("first") == ["light.y", "light.x"] }, "The other move is drawn")
+        try await wait(until: { other.drawn("first") == ["light.y", "light.x"] }, "The other move is drawn")
         #expect(fixture.stored.entities(ofView: 0) == ["light.y", "light.x"])
         #expect(fixture.stored.entities(ofView: 1) == ["light.b", "light.c", "light.a"])
         #expect(fixture.drawn("second") == ["light.b", "light.c", "light.a"])
