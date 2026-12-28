@@ -238,6 +238,63 @@ public struct RegistrationOwnership {
         }
     }
 
+    /// Before registering again, takes the identifier the server has this registration under, so that Home Assistant
+    /// replaces it. When the server can't tell, the stored identifier is what's left to go by.
+    static func correctDeviceID(for server: Server, on api: HomeAssistantAPI) async {
+        guard server.info.hassDeviceId != nil, !server.info.requiresReauthenticationAfterMirrorRestore else { return }
+
+        do {
+            let devices = try await registeredDevices(on: api)
+            correctDeviceID(for: server, from: devices)
+        } catch {
+            Current.Log.error("could not check the identifier \(server.identifier) has: \(error)")
+        }
+    }
+
+    /// A registration from before identifiers were kept got the one the app had stored by then, which is not
+    /// necessarily the one it was made with. The server's device registry has the latter.
+    static func correctDeviceID(for server: Server, from devices: [DeviceRegistryEntry]) {
+        adoptEarlierRegistrations()
+
+        let settings = Current.settingsStore
+        let stored = settings.currentRegistrationIdentity(for: server).deviceID
+        guard let known = registeredDeviceID(for: server.info, among: devices), known != stored else { return }
+
+        // The user may settle the registration, or a new one may finish, while the devices are looked through.
+        server.update { info in
+            guard registeredDeviceID(for: info, among: devices) == known else { return }
+            settings.updateRegistrationRecord(for: server.identifier) { record in
+                var identity = settings.currentRegistrationIdentity(for: server)
+                guard identity.deviceID == stored else { return }
+                Current.Log.info("\(server.identifier) has this device as \(known), not \(stored)")
+                identity.deviceID = known
+                record.current = identity
+                info.setSetting(value: known, for: .registeredDeviceID)
+            }
+        }
+    }
+
+    static func registeredDeviceID(for info: ServerInfo, among devices: [DeviceRegistryEntry]) -> String? {
+        guard let hassDeviceID = info.hassDeviceId,
+              let device = devices.first(where: { $0.id == hassDeviceID }) else { return nil }
+        let registrations = mobileAppIdentifiers(of: device)
+        return registrations.count == 1 ? registrations.first : nil
+    }
+
+    private static func mobileAppIdentifiers(of device: DeviceRegistryEntry) -> [String] {
+        (device.identifiers ?? []).filter { $0.count == 2 && $0.first == "mobile_app" }.map { $0[1] }
+    }
+
+    private static func registeredDevices(on api: HomeAssistantAPI) async throws -> [DeviceRegistryEntry] {
+        let request = api.connection.send(HATypedRequest<[DeviceRegistryEntry]>.configDeviceRegistryList())
+        do {
+            return try await request.promise.asyncValue(timeout: deviceListTimeout)
+        } catch {
+            request.cancel()
+            throw error
+        }
+    }
+
     public static func catchUpWithServer(_ server: Server) {
         Current.api(for: server)?.Connect(reason: .warm).cauterize()
     }
@@ -248,8 +305,8 @@ public struct RegistrationOwnership {
         replacing deviceID: String
     ) -> String {
         let taken = Set(devices.compactMap { device -> String? in
-            let registrations = (device.identifiers ?? []).filter { $0.count == 2 && $0.first == "mobile_app" }
-            guard !registrations.isEmpty, !registrations.contains(["mobile_app", deviceID]) else { return nil }
+            let registrations = mobileAppIdentifiers(of: device)
+            guard !registrations.isEmpty, !registrations.contains(deviceID) else { return nil }
             return device.name.map(notificationName)
         })
 
@@ -283,15 +340,7 @@ public struct RegistrationOwnership {
 
     @MainActor
     private static func unusedDeviceName(for server: Server, on api: HomeAssistantAPI) async throws -> String {
-        let request = api.connection.send(HATypedRequest<[DeviceRegistryEntry]>.configDeviceRegistryList())
-        let devices: [DeviceRegistryEntry]
-        do {
-            devices = try await request.promise.asyncValue(timeout: deviceListTimeout)
-        } catch {
-            request.cancel()
-            throw error
-        }
-
+        let devices = try await registeredDevices(on: api)
         return unusedDeviceName(
             server.info.mobileAppDeviceName,
             among: devices,
