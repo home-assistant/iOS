@@ -7,6 +7,7 @@ BUNDLE_ID_PREFIX = io.home-assistant.app
 APP_BUNDLE_ID_BASE = $(BUNDLE_ID_PREFIX)
 APP_GROUP_ID_BASE = group.io.home-assistant.app
 APP_DISPLAY_NAME_BASE = Home Assistant OHF
+APP_ICON_NAME_BASE = AppIcon
 MIGRATION_URL_HANDLER_BASE = homeassistant-ohf
 BACKGROUND_TASK_ID_PREFIX = io.home-assistant
 CRASH_REPORTING_BUNDLE_ID_PREFIX = io.home-assistant.

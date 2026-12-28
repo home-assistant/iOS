@@ -7,6 +7,8 @@ BUNDLE_ID_PREFIX = io.robbie
 APP_BUNDLE_ID_BASE = $(BUNDLE_ID_PREFIX).HomeAssistant
 APP_GROUP_ID_BASE = group.io.robbie.homeassistant
 APP_DISPLAY_NAME_BASE = Home Assistant NC
+APP_ICON_NAME_BASE = AppIcon
+APP_ICON_NAME_BASE[config=Release] = AppIcon.legacy
 MIGRATION_URL_HANDLER_BASE = homeassistant-nc
 BACKGROUND_TASK_ID_PREFIX = io.robbie.homeassistant
 CRASH_REPORTING_BUNDLE_ID_PREFIX = io.robbie.
