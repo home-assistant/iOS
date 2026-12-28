@@ -20,7 +20,7 @@ struct NativeHomeViewModelDashboardCardsTests {
     private final class Stored {
         nonisolated(unsafe) var configuration: [String: Any] = [
             "views": [
-                ["path": "first", "cards": [Stored.tile("light.other")]],
+                ["path": "first", "cards": [Stored.tile("light.x"), Stored.tile("light.y")]],
                 ["path": "second", "cards": [Stored.tile("light.a"), Stored.tile("light.b"), Stored.tile("light.c")]],
             ],
         ]
@@ -30,18 +30,25 @@ struct NativeHomeViewModelDashboardCardsTests {
             ["type": "tile", "entity": entityId]
         }
 
-        /// The entities of the second view's cards, in their order.
-        var entities: [String] {
+        /// The entities of a view's cards, in their order.
+        func entities(ofView index: Int) -> [String] {
             let views = configuration["views"] as? [[String: Any]]
-            let cards = views?.last?["cards"] as? [[String: Any]]
+            let cards = views?[index]["cards"] as? [[String: Any]]
             return (cards ?? []).compactMap { $0["entity"] as? String }
         }
     }
 
+    @MainActor
     private struct Fixture {
         let viewModel: NativeHomeViewModel
         let stub: NativeHomeStubServer
         let stored: Stored
+
+        /// The entities of the cards of a view as it is drawn, in their order.
+        func drawn(_ viewPath: String) -> [String?] {
+            let cards = viewModel.userView(urlPath: "rooms", viewPath: viewPath)?.cards ?? []
+            return cards.map { $0.raw["entity"]?.stringValue }
+        }
     }
 
     private func makeFixture(isAdmin: Bool = true) async -> Fixture {
@@ -66,27 +73,29 @@ struct NativeHomeViewModelDashboardCardsTests {
         return Fixture(viewModel: viewModel, stub: stub, stored: stored)
     }
 
-    /// Drags the second view's first card onto its last, and waits for the dashboard to be read again.
-    private func dragFirstCardToTheEnd(_ mover: DashboardCardMover, in fixture: Fixture) async throws {
-        let read = fixture.stub.sent("lovelace/config").count
-        let payload = mover.payload(for: ["views", 1, "cards", 0])
-        #expect(mover.drop([payload], on: ["views", 1, "cards", 2]))
-        // Once by the move, which looks at what is stored now, and once to draw it.
-        for _ in 0 ..< 500 where fixture.stub.sent("lovelace/config").count < read + 2 {
+    /// Drags the first card of a view onto another of its cards.
+    private func dragFirstCard(ofView index: Int, onto card: Int, with mover: DashboardCardMover) {
+        let payload = mover.payload(for: ["views", .index(index), "cards", 0])
+        #expect(mover.drop([payload], on: ["views", .index(index), "cards", .index(card)]))
+    }
+
+    /// Waits until something is so, and fails the test when it is not in time.
+    private func wait(until isSo: () -> Bool, _ what: Comment) async throws {
+        for _ in 0 ..< 1000 where !isSo() {
             try await Task.sleep(for: .milliseconds(10))
         }
-        await fixture.viewModel.loadDashboard(urlPath: "rooms")
+        try #require(isSo(), what)
     }
 
     @Test func aDraggedCardTakesThePlaceItIsDroppedOn() async throws {
         let fixture = await makeFixture()
         let mover = try #require(fixture.viewModel.cardMover(urlPath: "rooms", viewId: "second"))
+        let moved = ["light.b", "light.c", "light.a"]
 
-        try await dragFirstCardToTheEnd(mover, in: fixture)
+        dragFirstCard(ofView: 1, onto: 2, with: mover)
 
-        #expect(fixture.stored.entities == ["light.b", "light.c", "light.a"])
-        let drawn = fixture.viewModel.userView(urlPath: "rooms", viewPath: "second")?.cards ?? []
-        #expect(drawn.map { $0.raw["entity"]?.stringValue } == ["light.b", "light.c", "light.a"])
+        try await wait(until: { fixture.drawn("second") == moved }, "The dashboard is drawn as it was saved")
+        #expect(fixture.stored.entities(ofView: 1) == moved)
     }
 
     @Test func aMoveTheServerRefusesIsFeltAndNothingMoves() async throws {
@@ -98,10 +107,33 @@ struct NativeHomeViewModelDashboardCardsTests {
         fixture.stored.refusesSaves = true
         let mover = try #require(fixture.viewModel.cardMover(urlPath: "rooms", viewId: "second"))
 
-        try await dragFirstCardToTheEnd(mover, in: fixture)
+        dragFirstCard(ofView: 1, onto: 2, with: mover)
 
-        #expect(isFelt)
-        #expect(fixture.stored.entities == ["light.a", "light.b", "light.c"])
+        try await wait(until: { isFelt }, "The refused move is felt")
+        #expect(fixture.stub.sent("lovelace/config/save").count == 1)
+        #expect(fixture.stored.entities(ofView: 1) == ["light.a", "light.b", "light.c"])
+        #expect(fixture.drawn("second") == ["light.a", "light.b", "light.c"])
+    }
+
+    @Test func aCardMovedWhileAnotherIsBeingSavedDoesNotUndoIt() async throws {
+        let fixture = await makeFixture()
+        let second = try #require(fixture.viewModel.cardMover(urlPath: "rooms", viewId: "second"))
+        let first = try #require(fixture.viewModel.cardMover(urlPath: "rooms", viewId: "first"))
+        fixture.stub.connection.hold("lovelace/config/save")
+
+        dragFirstCard(ofView: 1, onto: 2, with: second)
+        dragFirstCard(ofView: 0, onto: 1, with: first)
+
+        try await wait(until: { !fixture.stub.sent("lovelace/config/save").isEmpty }, "The first move is saved")
+        // Long enough for the other move to be sent too, if it did not wait.
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(fixture.stub.sent("lovelace/config/save").count == 1)
+        fixture.stub.connection.release()
+
+        try await wait(until: { fixture.drawn("first") == ["light.y", "light.x"] }, "The other move is drawn")
+        #expect(fixture.stored.entities(ofView: 0) == ["light.y", "light.x"])
+        #expect(fixture.stored.entities(ofView: 1) == ["light.b", "light.c", "light.a"])
+        #expect(fixture.drawn("second") == ["light.b", "light.c", "light.a"])
     }
 
     @Test func onlyWhoMayEditADashboardMovesItsCards() async {

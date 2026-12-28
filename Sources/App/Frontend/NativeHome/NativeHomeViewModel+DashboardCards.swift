@@ -43,7 +43,8 @@ extension NativeHomeViewModel {
             host: self,
             urlPath: urlPath,
             viewIndex: index,
-            drawn: stored
+            drawn: stored,
+            queue: cardMoves
         ) { [weak self] isMoved in
             guard let self else {
                 return
@@ -51,9 +52,7 @@ extension NativeHomeViewModel {
             if !isMoved {
                 context.feedback(.failure)
             }
-            Task {
-                await self.rereadDashboard(urlPath: urlPath)
-            }
+            await rereadDashboard(urlPath: urlPath)
         }
     }
 }
