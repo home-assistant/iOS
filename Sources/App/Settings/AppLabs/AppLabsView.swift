@@ -5,12 +5,16 @@ import SwiftUI
 struct AppLabsView: View {
     @ObservedObject private var appLabs = Current.appLabs
     @StateObject private var viewModel = AppLabsViewModel()
-    private let features: [AppLabsFeature]
+    private let injectedFeatures: [AppLabsFeature]?
+
+    private var features: [AppLabsFeature] {
+        injectedFeatures ?? AppLabsFeature.availableFeatures(in: appLabs.enabledFeatureIds)
+    }
 
     /// Injectable so previews and tests can render the list for a device with no experimental
     /// features on offer, or with all of them, regardless of the device running them.
-    init(features: [AppLabsFeature] = AppLabsFeature.availableFeatures) {
-        self.features = features
+    init(features: [AppLabsFeature]? = nil) {
+        self.injectedFeatures = features
     }
 
     var body: some View {
@@ -83,7 +87,7 @@ struct AppLabsView: View {
 extension AppLabsView: SettingsScreenSearchable {
     static var settingsSearchEntries: [SettingsSearchEntry] {
         // Only what this device offers: a feature it does not have is not something to find.
-        AppLabsFeature.availableFeatures.map { SettingsSearchEntry($0.title) }
+        AppLabsFeature.availableFeatures(in: Current.appLabs.enabledFeatureIds).map { SettingsSearchEntry($0.title) }
     }
 }
 

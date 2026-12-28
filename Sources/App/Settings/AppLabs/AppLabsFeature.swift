@@ -5,6 +5,9 @@ enum AppLabsFeature: String, CaseIterable, Identifiable {
     case iosNativeTabBar
     case nativeHome
 
+    /// Kept beside the features' own switches: whether Native UI is offered at all.
+    static let nativeHomeVisibilityId = "nativeHomeVisible"
+
     var id: String { rawValue }
 
     // App Labs is limited to TestFlight builds while its features mature.
@@ -42,6 +45,14 @@ enum AppLabsFeature: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Whether the feature is offered to the user. Native UI is hidden unless it was made visible.
+    func isVisible(in enabledFeatureIds: Set<String>) -> Bool {
+        switch self {
+        case .iosNativeTabBar: return true
+        case .nativeHome: return enabledFeatureIds.contains(Self.nativeHomeVisibilityId)
+        }
+    }
+
     var isEnabled: Bool {
         get {
             isEnabled(in: Current.appLabs.enabledFeatureIds)
@@ -52,9 +63,9 @@ enum AppLabsFeature: String, CaseIterable, Identifiable {
     }
 
     /// Resolves against an explicit set of enabled ids, for publishers that emit before the store's
-    /// property is updated.
+    /// property is updated. A feature that is not visible is off, whatever was stored for it.
     func isEnabled(in enabledFeatureIds: Set<String>) -> Bool {
-        guard Self.isLabsAvailable, isAvailableOnThisDevice else { return false }
+        guard Self.isLabsAvailable, isAvailableOnThisDevice, isVisible(in: enabledFeatureIds) else { return false }
         return enabledFeatureIds.contains(rawValue)
     }
 
@@ -77,7 +88,14 @@ enum AppLabsFeature: String, CaseIterable, Identifiable {
         isNativeTabBarActive(in: Current.appLabs.enabledFeatureIds)
     }
 
-    static var availableFeatures: [AppLabsFeature] {
-        allCases.filter(\.isAvailableOnThisDevice)
+    /// Shows Native UI in App Labs, or hides it. Either way it starts switched off.
+    static func toggleNativeHomeVisibility() {
+        let isVisible = nativeHome.isVisible(in: Current.appLabs.enabledFeatureIds)
+        nativeHome.isEnabled = false
+        Current.appLabs.setEnabled(!isVisible, featureId: nativeHomeVisibilityId)
+    }
+
+    static func availableFeatures(in enabledFeatureIds: Set<String>) -> [AppLabsFeature] {
+        allCases.filter { $0.isAvailableOnThisDevice && $0.isVisible(in: enabledFeatureIds) }
     }
 }
