@@ -1356,7 +1356,7 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "app_migration.follow_up.shortcuts.title") }
       }
       public enum WatchApp {
-        /// Install it on your watch and add complications to your watch faces again. What they show comes with you.
+        /// Install it on your watch, sign in there and add complications to your watch faces again. What they show comes with you.
         public static var reinstallExplanation: String { return L10n.tr("Localizable", "app_migration.follow_up.watch_app.reinstall_explanation") }
         /// Apple Watch app
         public static var title: String { return L10n.tr("Localizable", "app_migration.follow_up.watch_app.title") }

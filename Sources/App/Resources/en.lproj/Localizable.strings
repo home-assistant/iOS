@@ -370,7 +370,7 @@
 "app_migration.follow_up.permissions.title" = "Permissions";
 "app_migration.follow_up.shortcuts.explanation" = "Recreate Shortcuts that used your existing app.";
 "app_migration.follow_up.shortcuts.title" = "Siri and Shortcuts";
-"app_migration.follow_up.watch_app.reinstall_explanation" = "Install it on your watch and add complications to your watch faces again. What they show comes with you.";
+"app_migration.follow_up.watch_app.reinstall_explanation" = "Install it on your watch, sign in there and add complications to your watch faces again. What they show comes with you.";
 "app_migration.follow_up.watch_app.title" = "Apple Watch app";
 "app_migration.import.cancel_button" = "Cancel";
 "app_migration.import.failed.manual_button" = "Set up manually";
