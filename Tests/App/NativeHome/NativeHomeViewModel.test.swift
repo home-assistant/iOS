@@ -440,8 +440,13 @@ struct NativeHomeViewModelTests {
 
     @Test func whatIsReadIsSavedWhileTheNativeHomeIsOn() async throws {
         let wasEnabled = NativeHomeState.shared.isEnabled
-        // The flag is kept in the tests' database, so a run that leaves it on breaks the next one.
-        defer { Current.appLabs.setEnabled(wasEnabled, featureId: AppLabsFeature.nativeHome.rawValue) }
+        let wasVisible = Current.appLabs.isEnabled(featureId: AppLabsFeature.nativeHomeVisibilityId)
+        // The flags are kept in the tests' database, so a run that leaves them on breaks the next one.
+        defer {
+            Current.appLabs.setEnabled(wasEnabled, featureId: AppLabsFeature.nativeHome.rawValue)
+            Current.appLabs.setEnabled(wasVisible, featureId: AppLabsFeature.nativeHomeVisibilityId)
+        }
+        Current.appLabs.setEnabled(true, featureId: AppLabsFeature.nativeHomeVisibilityId)
         Current.appLabs.setEnabled(true, featureId: AppLabsFeature.nativeHome.rawValue)
         let enabled = await waitUntil { NativeHomeState.shared.isEnabled }
         try #require(enabled)

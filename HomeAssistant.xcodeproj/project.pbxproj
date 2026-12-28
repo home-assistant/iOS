@@ -7232,7 +7232,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
 			requirement = {
 				kind = revision;
-				revision = 4303bc6008eb3e1ad44033e438d8f431e2dcf346;
+				revision = 964cccda4b80363adfc3c8f5626330162ed03ddd;
 			};
 		};
 		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */ = {
@@ -7271,8 +7271,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/improv-wifi/sdk-iOS.git";
 			requirement = {
-				branch = main;
-				kind = branch;
+				kind = exactVersion;
+				version = 0.0.7;
 			};
 		};
 		42A1F09E2E000000000000A0 /* XCRemoteSwiftPackageReference "Alamofire" */ = {

@@ -46,6 +46,23 @@ struct AppLabsViewTests {
         render(AppLabsView(features: AppLabsFeature.allCases))
     }
 
+    /// Native UI has no switch, and is not found by the search, until it is made visible.
+    @Test(.enabled(if: AppLabsFeature.nativeHome.isAvailableOnThisDevice))
+    @MainActor func nativeHomeIsListedOnlyWhileVisible() async throws {
+        let database = try SettingsTestDatabase.make()
+        Current.database = { database }
+        let title = AppLabsFeature.nativeHome.title
+
+        let driver = await SwiftUIScreenDriver.show(AppLabsView())
+        defer { driver.close() }
+        #expect(driver.views(of: UISwitch.self).count == 1)
+        #expect(!AppLabsView.settingsSearchEntries.contains { $0.title == title })
+
+        AppLabsFeature.toggleNativeHomeVisibility()
+        await #expect(driver.waitUntil { driver.views(of: UISwitch.self).count == 2 })
+        #expect(AppLabsView.settingsSearchEntries.contains { $0.title == title })
+    }
+
     /// Flipping a feature's switch stores its new state in the database.
     @Test @MainActor func flippingAFeatureStoresIt() async throws {
         let database = try SettingsTestDatabase.make()
