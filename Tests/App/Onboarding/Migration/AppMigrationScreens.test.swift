@@ -117,6 +117,10 @@ struct AppMigrationScreensTests {
         assertLightDarkSnapshots(of: exportView(.idle), named: "old-01-request")
     }
 
+    @MainActor @Test func exportStartedHere() {
+        assertLightDarkSnapshots(of: exportView(.idle, startedHere: true), named: "old-01a-started-here")
+    }
+
     @MainActor @Test func exportProgress() {
         assertLightDarkSnapshots(of: exportView(.preparing), named: "old-02-progress")
     }
@@ -228,10 +232,14 @@ struct AppMigrationScreensTests {
         )
     }
 
-    private func exportView(_ state: AppMigrationExportState) -> AppMigrationExportView {
+    private func exportView(
+        _ state: AppMigrationExportState,
+        startedHere: Bool = false
+    ) -> AppMigrationExportView {
         AppMigrationExportView(
             state: state,
             summary: .preview,
+            startedHere: startedHere,
             transferAction: {},
             openNewAppAction: {},
             transferAgainAction: {},

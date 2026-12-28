@@ -6,6 +6,7 @@ import SwiftUI
 struct AppMigrationExportView: View {
     let state: AppMigrationExportState
     let summary: AppMigrationSummary
+    var startedHere = false
     let transferAction: () -> Void
     let openNewAppAction: () -> Void
     let transferAgainAction: () -> Void
@@ -19,7 +20,7 @@ struct AppMigrationExportView: View {
             AppMigrationProgressView(script: .export)
         case .idle:
             AppMigrationOverviewView(
-                subtitle: L10n.AppMigration.Export.body,
+                subtitle: startedHere ? nil : L10n.AppMigration.Export.body,
                 serversCaption: summary.serversDescription,
                 actions: .transfer(state: .idle, transfer: transferAction, later: cancelAction)
             )
@@ -108,6 +109,18 @@ struct AppMigrationExportView: View {
     AppMigrationExportView(
         state: .idle,
         summary: .preview,
+        transferAction: {},
+        openNewAppAction: {},
+        transferAgainAction: {},
+        cancelAction: {}
+    )
+}
+
+#Preview("Ready, started here") {
+    AppMigrationExportView(
+        state: .idle,
+        summary: .preview,
+        startedHere: true,
         transferAction: {},
         openNewAppAction: {},
         transferAgainAction: {},

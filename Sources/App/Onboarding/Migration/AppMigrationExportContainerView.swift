@@ -9,6 +9,7 @@ struct AppMigrationExportContainerView: View {
         AppMigrationExportView(
             state: coordinator.exportState,
             summary: coordinator.exportSummary,
+            startedHere: coordinator.exportStartedHere,
             transferAction: coordinator.transfer,
             openNewAppAction: coordinator.openNewApp,
             transferAgainAction: coordinator.transferAgain,

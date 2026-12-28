@@ -29,7 +29,7 @@ final class AppMigrationCoordinator: ObservableObject {
     /// The previous app confirmed it wiped itself after this app asked it to.
     @Published private(set) var previousAppErased = false
     @Published private(set) var exportRequest: AppMigrationSession?
-    private var exportStartedHere = false
+    private(set) var exportStartedHere = false
     @Published private(set) var exportState: AppMigrationExportState = .idle {
         didSet { updateScreenLock() }
     }

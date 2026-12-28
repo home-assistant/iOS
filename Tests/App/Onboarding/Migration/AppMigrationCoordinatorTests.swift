@@ -213,7 +213,9 @@ struct AppMigrationCoordinatorTests {
         )
         #expect(previousApp.beginTransferFromThisApp())
         #expect(dismissals == 1)
+        #expect(previousApp.exportStartedHere)
         previousApp.declineExport()
+        #expect(!previousApp.exportStartedHere)
     }
 
     @Test func anIdentityThatCannotBeExportedFailsTheTransfer() async {
@@ -257,6 +259,7 @@ struct AppMigrationCoordinatorTests {
 
         #expect(previousApp.handle(url: AppMigrationLink.request(session).url(to: .previousApp)))
         #expect(previousApp.exportRequest == session)
+        #expect(!previousApp.exportStartedHere)
         #expect(previousApp.handoffPhase == .requested(session, startedHere: false))
         #expect(AppMigrationHandoffStore.isActive)
         #expect(HomeAssistantAPI.connectionsSuspended)
@@ -307,6 +310,7 @@ struct AppMigrationCoordinatorTests {
         AppMigrationHandoffStore.save(.requested(session, startedHere: true))
         let requested = Self.make(role: .previousApp, opener: Opener(), releasedPush: { released += 1 })
         #expect(requested.exportRequest == session)
+        #expect(requested.exportStartedHere)
         #expect(requested.keepsScreenOn)
 
         AppMigrationHandoffStore.save(.handedOff(sessionID: session.id))
