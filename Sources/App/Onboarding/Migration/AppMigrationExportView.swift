@@ -35,6 +35,14 @@ struct AppMigrationExportView: View {
                 },
                 title: L10n.AppMigration.Export.Failed.title,
                 primaryDescription: message,
+                content: {
+                    Link(
+                        L10n.AppMigration.Export.Failed.docsLink,
+                        destination: AppConstants.WebURLs.appTransferTroubleshooting
+                    )
+                    .font(DesignSystem.Font.body.bold())
+                    .tint(.haPrimary)
+                },
                 primaryActionTitle: L10n.AppMigration.Export.Failed.retryButton,
                 primaryAction: {
                     AppMigrationHaptics.tap()
@@ -71,6 +79,7 @@ struct AppMigrationExportView: View {
             primaryDescription: state == .erased
                 ? L10n.AppMigration.Export.Erased.body
                 : L10n.AppMigration.Export.HandedOff.verifyBody,
+            secondaryDescription: state == .erased ? L10n.AppMigration.Export.Erased.setupMoved : nil,
             primaryActionTitle: state == .erased
                 ? L10n.AppMigration.Export.Erased.openButton
                 : L10n.AppMigration.Export.HandedOff.openButton,
@@ -141,7 +150,7 @@ struct AppMigrationExportView: View {
 
 #Preview("Failed") {
     AppMigrationExportView(
-        state: .failed(message: "The new app is not installed on this device."),
+        state: .failed(message: L10n.AppMigration.Error.newAppUnavailable),
         summary: .preview,
         transferAction: {},
         openNewAppAction: {},

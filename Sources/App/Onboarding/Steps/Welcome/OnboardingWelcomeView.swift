@@ -88,16 +88,26 @@ struct OnboardingWelcomeView: View {
         }
     }
 
+    private var bodyText: String {
+        transferAction == nil
+            ? L10n.Onboarding.Welcome.Updated.body
+            : L10n.Onboarding.Welcome.TransferNotice.movedBody
+    }
+
     private var textBlock: some View {
         VStack(alignment: .center, spacing: DesignSystem.Spaces.two) {
-            Text(verbatim: L10n.Onboarding.Welcome.Updated.body)
+            Text(verbatim: bodyText)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             if let transferAction {
-                HAAlertView(alertType: .warning, narrow: true) {
-                    Text(verbatim: L10n.Onboarding.Welcome.TransferNotice.movedBody)
+                HAAlertView(
+                    title: L10n.Onboarding.Welcome.TransferNotice.title,
+                    alertType: .warning,
+                    narrow: true
+                ) {
+                    Text(verbatim: L10n.Onboarding.Welcome.TransferNotice.body)
                 } action: {
-                    Button(L10n.Onboarding.Welcome.TransferNotice.link, action: transferAction)
+                    Button(L10n.Onboarding.Welcome.TransferNotice.startButton, action: transferAction)
                         .font(DesignSystem.Font.body.bold())
                         .tint(Color.haPrimary)
                         .accessibilityIdentifier(AccessibilityIdentifier.onboardingWelcomeTransfer.rawValue)

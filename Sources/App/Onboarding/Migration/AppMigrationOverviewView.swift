@@ -2,7 +2,7 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-/// What comes along in the transfer (green) and what the user sets up again afterwards (gray). The
+/// What comes along in the transfer (green) and what the user sets up again afterwards (orange). The
 /// same screen on both sides: the new app starts the transfer from it, the previous app confirms it.
 struct AppMigrationOverviewView: View {
     enum Actions {
@@ -30,10 +30,17 @@ struct AppMigrationOverviewView: View {
         self.actions = actions
     }
 
+    private var title: String {
+        switch actions {
+        case .startTransfer: L10n.AppMigration.Overview.newAppTitle
+        case .transfer: L10n.AppMigration.Overview.title
+        }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.oneAndHalf) {
-                Text(L10n.AppMigration.Overview.title)
+                Text(title)
                     .font(DesignSystem.Font.title.bold())
                     .frame(maxWidth: .infinity, alignment: .center)
                     .multilineTextAlignment(.center)
@@ -66,14 +73,18 @@ struct AppMigrationOverviewView: View {
                     }
                 }
 
-                HASectionPill(L10n.AppMigration.Overview.Section.followUp, icon: .arrowUturnBackwardCircleFill)
-                    .padding(.top, DesignSystem.Spaces.half)
+                HASectionPill(
+                    L10n.AppMigration.Overview.Section.followUp,
+                    icon: .arrowUturnBackwardCircleFill,
+                    tint: .haWarningColor
+                )
+                .padding(.top, DesignSystem.Spaces.half)
                 CardView(cornerRadius: DesignSystem.CornerRadius.two) {
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                         ForEach(AppMigrationFollowUpItem.beforeTransfer) { item in
                             AppMigrationItemRow(
                                 icon: item.icon,
-                                tint: .secondary,
+                                tint: .haWarningColor,
                                 title: item.title,
                                 caption: item.explanation
                             )

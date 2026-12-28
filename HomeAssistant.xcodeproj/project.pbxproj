@@ -1540,6 +1540,7 @@
 				Container/OnboardingNavigationView.swift,
 				Container/OnboardingNavigationViewModel.swift,
 				Migration/AppMigrationAnnouncement.swift,
+				Migration/AppMigrationAnnouncementItem.swift,
 				Migration/AppMigrationAnnouncementView.swift,
 				Migration/AppMigrationCompleteView.swift,
 				Migration/AppMigrationCoordinator.swift,
@@ -1559,7 +1560,6 @@
 				Migration/AppMigrationImporter.swift,
 				Migration/AppMigrationImportState.swift,
 				Migration/AppMigrationImportView.swift,
-				Migration/AppMigrationIntroView.swift,
 				Migration/AppMigrationItemRow.swift,
 				Migration/AppMigrationKeychainStore.swift,
 				Migration/AppMigrationLink.swift,
@@ -6379,7 +6379,7 @@
 		B657A9111CA646EB00121384 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon${BUNDLE_ID_SUFFIX}";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "$(APP_ICON_NAME_BASE)$(BUNDLE_ID_SUFFIX)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = accentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				ASSETCATALOG_OTHER_FLAGS = "$(inherited) --enable-icon-stack-fallback-generation=disabled";
@@ -6416,7 +6416,7 @@
 		B657A9121CA646EB00121384 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon${BUNDLE_ID_SUFFIX}";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "$(APP_ICON_NAME_BASE)$(BUNDLE_ID_SUFFIX)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = accentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				ASSETCATALOG_OTHER_FLAGS = "$(inherited) --enable-icon-stack-fallback-generation=disabled";

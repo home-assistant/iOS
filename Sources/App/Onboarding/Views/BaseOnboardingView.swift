@@ -25,7 +25,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
 
     private let illustration: () -> Illustration
     private let title: String
-    private let primaryDescription: String
+    private let primaryDescription: String?
     private let secondaryDescription: String?
 
     // Optional injected content placed below the secondary description
@@ -51,7 +51,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
     public init(
         @ViewBuilder illustration: @escaping () -> Illustration,
         title: String,
-        primaryDescription: String,
+        primaryDescription: String? = nil,
         secondaryDescription: String? = nil,
         @ViewBuilder content: @escaping () -> Content,
         primaryActionTitle: String,
@@ -83,7 +83,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
     public init(
         @ViewBuilder illustration: @escaping () -> Illustration,
         title: String,
-        primaryDescription: String,
+        primaryDescription: String? = nil,
         secondaryDescription: String? = nil,
         primaryActionTitle: String,
         primaryAction: @escaping () -> Void,
@@ -135,10 +135,12 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
                     .padding(.horizontal, DesignSystem.Spaces.two)
 
                 VStack(spacing: DesignSystem.Spaces.two) {
-                    Text(primaryDescription)
-                        .font(DesignSystem.Font.body)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
+                    if let primaryDescription {
+                        Text(primaryDescription)
+                            .font(DesignSystem.Font.body)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
 
                     if let secondaryDescription {
                         Text(secondaryDescription)

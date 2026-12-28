@@ -50,7 +50,23 @@ struct AppMigrationAnnouncementView: View {
                     .padding(.top, DesignSystem.Spaces.two)
             },
             title: L10n.AppMigration.Announcement.title,
-            primaryDescription: L10n.AppMigration.Announcement.body,
+            content: {
+                VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+                    HASectionPill(L10n.AppMigration.Announcement.Section.whatThisMeans)
+                    CardView(cornerRadius: DesignSystem.CornerRadius.two) {
+                        VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+                            ForEach(AppMigrationAnnouncementItem.allCases) { item in
+                                AppMigrationItemRow(
+                                    icon: item.icon,
+                                    tint: .haPrimary,
+                                    title: item.title,
+                                    caption: item.explanation
+                                )
+                            }
+                        }
+                    }
+                }
+            },
             primaryActionTitle: L10n.AppMigration.Announcement.transferButton,
             primaryAction: startTransfer,
             primaryActionIdentifier: AccessibilityIdentifier.migrationAnnouncementTransfer.rawValue,

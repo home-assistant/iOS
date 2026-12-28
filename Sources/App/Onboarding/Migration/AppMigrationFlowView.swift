@@ -1,11 +1,10 @@
 import Shared
 import SwiftUI
 
-/// The new app's transfer step inside onboarding: intro, overview, then whatever the coordinator is
+/// The new app's transfer step inside onboarding: the overview, then whatever the coordinator is
 /// doing until the setup has been applied.
 struct AppMigrationFlowView: View {
     @ObservedObject var coordinator: AppMigrationCoordinator = .shared
-    @State private var showsOverview = false
     @State var permissionsToAllow: [SensorPermission]?
     let skipAction: () -> Void
     let finishAction: () -> Void
@@ -73,19 +72,11 @@ struct AppMigrationFlowView: View {
                 }
             )
             .navigationBarBackButtonHidden(true)
-        } else if showsOverview {
+        } else {
             AppMigrationOverviewView {
                 AppMigrationHaptics.tap()
                 coordinator.startImport()
             }
-        } else {
-            AppMigrationIntroView(
-                continueAction: {
-                    AppMigrationHaptics.tap()
-                    showsOverview = true
-                },
-                skipAction: skipAction
-            )
         }
     }
 }

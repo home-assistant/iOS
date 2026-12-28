@@ -46,14 +46,6 @@ struct AppMigrationCompleteView: View {
             primaryDescription: summary.completionBody,
             secondaryDescription: summary.serverCount == 0 ? nil : summary.serversDescription,
             content: {
-                if previousAppErased {
-                    HAAlertView(title: L10n.AppMigration.Complete.Erased.title, alertType: .success) {
-                        Text(L10n.AppMigration.Complete.Erased.body)
-                    } action: {
-                        EmptyView()
-                    }
-                    .padding(.top, DesignSystem.Spaces.two)
-                }
                 if showsNextSteps {
                     nextSteps
                 }

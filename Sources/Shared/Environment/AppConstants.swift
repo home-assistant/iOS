@@ -15,6 +15,10 @@ public enum AppConstants {
         public static var companionAppDocs = URL(string: "https://companion.home-assistant.io")!
         public static var companionAppDocsTroubleshooting =
             URL(string: "https://companion.home-assistant.io/docs/troubleshooting/errors")!
+        public static var appTransferTroubleshooting =
+            URL(
+                string: "https://companion.home-assistant.io/docs/troubleshooting/ios-developer-account-migration#the-new-app-could-not-receive-the-transfer"
+            )!
         public static var beta = URL(string: "https://companion.home-assistant.io/app/ios/beta")!
         public static var betaMac = URL(string: "https://companion.home-assistant.io/app/ios/beta_mac")!
         public static var review = URL(string: "https://companion.home-assistant.io/app/ios/review")!

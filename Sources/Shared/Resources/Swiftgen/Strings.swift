@@ -1225,23 +1225,45 @@ public enum L10n {
 
   public enum AppMigration {
     public enum Announcement {
-      /// Home Assistant is moving to the Open Home Foundation app on the App Store. Transfer your servers and settings to it in a few seconds. Everything stays on this device.
-      public static var body: String { return L10n.tr("Localizable", "app_migration.announcement.body") }
       /// Not now
       public static var laterButton: String { return L10n.tr("Localizable", "app_migration.announcement.later_button") }
-      /// Home Assistant has moved
+      /// The Home Assistant Companion app has moved
       public static var title: String { return L10n.tr("Localizable", "app_migration.announcement.title") }
       /// Transfer
       public static var transferButton: String { return L10n.tr("Localizable", "app_migration.announcement.transfer_button") }
+      public enum Item {
+        public enum EasyTransfer {
+          /// We'll guide you through transferring your servers and settings in a few simple steps. During the process, your data stays on your device.
+          public static var explanation: String { return L10n.tr("Localizable", "app_migration.announcement.item.easy_transfer.explanation") }
+          /// Easy transfer
+          public static var title: String { return L10n.tr("Localizable", "app_migration.announcement.item.easy_transfer.title") }
+        }
+        public enum NewApp {
+          /// The Home Assistant Companion app is now published by the Open Home Foundation on the App Store.
+          public static var explanation: String { return L10n.tr("Localizable", "app_migration.announcement.item.new_app.explanation") }
+          /// A new app, the same Home Assistant
+          public static var title: String { return L10n.tr("Localizable", "app_migration.announcement.item.new_app.title") }
+        }
+        public enum Setup {
+          /// Servers, sign-ins, settings, and your Watch, CarPlay, and widget setup come with you.
+          public static var explanation: String { return L10n.tr("Localizable", "app_migration.announcement.item.setup.explanation") }
+          /// Your setup moves with you
+          public static var title: String { return L10n.tr("Localizable", "app_migration.announcement.item.setup.title") }
+        }
+      }
+      public enum Section {
+        /// What this means
+        public static var whatThisMeans: String { return L10n.tr("Localizable", "app_migration.announcement.section.what_this_means") }
+      }
     }
     public enum Complete {
-      /// Your setup is now in this app and you are signed in.
+      /// Your setup has been successfully transferred to this app, and you are signed in.
       public static var body: String { return L10n.tr("Localizable", "app_migration.complete.body") }
-      /// Your settings are now in this app. Your existing app had no servers to sign in to.
+      /// Your settings have been successfully transferred to this app. Your old app had no servers to sign in to.
       public static var bodyNoServers: String { return L10n.tr("Localizable", "app_migration.complete.body_no_servers") }
       /// Continue
       public static var continueButton: String { return L10n.tr("Localizable", "app_migration.complete.continue_button") }
-      /// Erase existing app
+      /// Erase old app
       public static var eraseButton: String { return L10n.tr("Localizable", "app_migration.complete.erase_button") }
       /// Keep it for now
       public static var keepPreviousAppButton: String { return L10n.tr("Localizable", "app_migration.complete.keep_previous_app_button") }
@@ -1253,78 +1275,68 @@ public enum L10n {
       }
       /// Transfer complete
       public static var title: String { return L10n.tr("Localizable", "app_migration.complete.title") }
-      public enum Erased {
-        /// It holds nothing any more. Delete it from your Home Screen when you like.
-        public static var body: String { return L10n.tr("Localizable", "app_migration.complete.erased.body") }
-        /// Existing app erased
-        public static var title: String { return L10n.tr("Localizable", "app_migration.complete.erased.title") }
-      }
       public enum Section {
         /// Next steps
         public static var nextSteps: String { return L10n.tr("Localizable", "app_migration.complete.section.next_steps") }
       }
     }
     public enum Error {
-      /// Your existing app cancelled the transfer.
+      /// Your old app cancelled the transfer.
       public static var declined: String { return L10n.tr("Localizable", "app_migration.error.declined") }
       /// The transfer could not be read. Try again.
       public static var invalidPayload: String { return L10n.tr("Localizable", "app_migration.error.invalid_payload") }
-      /// The Open Home Foundation app could not be opened.
+      /// Your data has not been transferred to the new app. Please try again.
       public static var newAppUnavailable: String { return L10n.tr("Localizable", "app_migration.error.new_app_unavailable") }
-      /// Nothing was received from your existing app.
-      public static var noPayload: String { return L10n.tr("Localizable", "app_migration.error.no_payload") }
-      /// Nothing was received from your existing app. If iOS asked to allow a paste, choose Allow Paste and try again.
+      /// Nothing was received from your old app. If iOS asked to allow a paste, choose Allow Paste and try again.
       public static var noPayloadAllowPaste: String { return L10n.tr("Localizable", "app_migration.error.no_payload_allow_paste") }
-      /// Your existing app has already been erased, so there is nothing left to transfer. Set this app up from scratch.
+      /// Your old app has already been erased, so there is nothing left to transfer. Set this app up from scratch.
       public static var previousAppErased: String { return L10n.tr("Localizable", "app_migration.error.previous_app_erased") }
-      /// Your existing Home Assistant app could not be opened.
+      /// Your old Home Assistant app could not be opened.
       public static var previousAppUnavailable: String { return L10n.tr("Localizable", "app_migration.error.previous_app_unavailable") }
-      /// Update your existing Home Assistant app before transferring.
+      /// Update your old Home Assistant app before transferring.
       public static var unsupportedVersion: String { return L10n.tr("Localizable", "app_migration.error.unsupported_version") }
       /// The transfer did not match the request from this app.
       public static var wrongSession: String { return L10n.tr("Localizable", "app_migration.error.wrong_session") }
     }
     public enum Export {
-      /// The Open Home Foundation app is asking to receive your setup. Nothing leaves this device.
+      /// The new app is asking to receive your setup. Nothing leaves this device.
       public static var body: String { return L10n.tr("Localizable", "app_migration.export.body") }
       /// Do it later
       public static var laterButton: String { return L10n.tr("Localizable", "app_migration.export.later_button") }
-      /// Transfer to the Open Home Foundation app
-      public static var title: String { return L10n.tr("Localizable", "app_migration.export.title") }
       /// Transfer
       public static var transferButton: String { return L10n.tr("Localizable", "app_migration.export.transfer_button") }
       public enum Erased {
-        /// Your setup lives in the Open Home Foundation app now. You can delete this app from your Home Screen.
+        /// You can delete it from your device when you're ready.
         public static var body: String { return L10n.tr("Localizable", "app_migration.export.erased.body") }
         /// Open the new app
         public static var openButton: String { return L10n.tr("Localizable", "app_migration.export.erased.open_button") }
+        /// Your setup lives in the new Home Assistant Companion app now.
+        public static var setupMoved: String { return L10n.tr("Localizable", "app_migration.export.erased.setup_moved") }
         /// This app is now empty
         public static var title: String { return L10n.tr("Localizable", "app_migration.export.erased.title") }
       }
       public enum Failed {
+        /// Get help with the transfer
+        public static var docsLink: String { return L10n.tr("Localizable", "app_migration.export.failed.docs_link") }
         /// Try again
         public static var retryButton: String { return L10n.tr("Localizable", "app_migration.export.failed.retry_button") }
-        /// The Open Home Foundation app could not receive the transfer
+        /// The new app could not receive the transfer
         public static var title: String { return L10n.tr("Localizable", "app_migration.export.failed.title") }
       }
       public enum HandedOff {
-        /// Open the app
+        /// Open the new app
         public static var openButton: String { return L10n.tr("Localizable", "app_migration.export.handed_off.open_button") }
         /// Transfer sent
         public static var title: String { return L10n.tr("Localizable", "app_migration.export.handed_off.title") }
         /// Transfer again
         public static var transferAgainButton: String { return L10n.tr("Localizable", "app_migration.export.handed_off.transfer_again_button") }
-        /// Go to the Open Home Foundation app and check that your servers and settings are there. When everything works, delete this app from your Home Screen.
+        /// Go to the new app and check that your servers and settings are there. When everything works, delete this app from your Home Screen.
         public static var verifyBody: String { return L10n.tr("Localizable", "app_migration.export.handed_off.verify_body") }
-      }
-      public enum Section {
-        /// This transfer includes
-        public static var includes: String { return L10n.tr("Localizable", "app_migration.export.section.includes") }
       }
       public enum TransferAgainConfirmation {
         /// Transfer again
         public static var confirmButton: String { return L10n.tr("Localizable", "app_migration.export.transfer_again_confirmation.confirm_button") }
-        /// Everything already transferred to the Open Home Foundation app is removed there, and this app sends your setup once more.
+        /// Everything already transferred to the new app is removed there, and this app sends your setup once more.
         public static var resetBody: String { return L10n.tr("Localizable", "app_migration.export.transfer_again_confirmation.reset_body") }
         /// Transfer again?
         public static var title: String { return L10n.tr("Localizable", "app_migration.export.transfer_again_confirmation.title") }
@@ -1334,29 +1346,29 @@ public enum L10n {
       public enum DeletePreviousApp {
         /// Remove it once everything works here.
         public static var explanation: String { return L10n.tr("Localizable", "app_migration.follow_up.delete_previous_app.explanation") }
-        /// Delete your existing app
+        /// Delete your old app
         public static var title: String { return L10n.tr("Localizable", "app_migration.follow_up.delete_previous_app.title") }
       }
       public enum HomeScreenWidgets {
-        /// Add them to your Home Screen again. What they show comes with you.
+        /// Add them to your Home Screen again. What they show is the same as before.
         public static var placeExplanation: String { return L10n.tr("Localizable", "app_migration.follow_up.home_screen_widgets.place_explanation") }
         /// Home Screen widgets
         public static var title: String { return L10n.tr("Localizable", "app_migration.follow_up.home_screen_widgets.title") }
       }
       public enum Permissions {
-        /// Location, notifications and camera access.
+        /// Location, notifications, and camera access.
         public static var explanation: String { return L10n.tr("Localizable", "app_migration.follow_up.permissions.explanation") }
         /// Permissions
         public static var title: String { return L10n.tr("Localizable", "app_migration.follow_up.permissions.title") }
       }
       public enum Shortcuts {
-        /// Recreate Shortcuts that used your existing app.
+        /// Recreate Shortcuts that used your old app.
         public static var explanation: String { return L10n.tr("Localizable", "app_migration.follow_up.shortcuts.explanation") }
         /// Siri and Shortcuts
         public static var title: String { return L10n.tr("Localizable", "app_migration.follow_up.shortcuts.title") }
       }
       public enum WatchApp {
-        /// Install it on your watch, sign in there and add complications to your watch faces again. What they show comes with you.
+        /// Install it on your watch, sign in there, and add complications to your watch faces again. What they show is the same as before.
         public static var reinstallExplanation: String { return L10n.tr("Localizable", "app_migration.follow_up.watch_app.reinstall_explanation") }
         /// Apple Watch app
         public static var title: String { return L10n.tr("Localizable", "app_migration.follow_up.watch_app.title") }
@@ -1365,18 +1377,18 @@ public enum L10n {
     public enum GetNewApp {
       /// Back
       public static var backButton: String { return L10n.tr("Localizable", "app_migration.get_new_app.back_button") }
-      /// Install the Open Home Foundation app from the App Store, then come back here. The transfer starts as soon as it is on this device.
+      /// Install the new Home Assistant Companion app from the App Store, then come back here.
       public static var body: String { return L10n.tr("Localizable", "app_migration.get_new_app.body") }
       /// I have installed it
       public static var installedButton: String { return L10n.tr("Localizable", "app_migration.get_new_app.installed_button") }
-      /// Get the app
+      /// Get the new app
       public static var storeButton: String { return L10n.tr("Localizable", "app_migration.get_new_app.store_button") }
-      /// Get the Open Home Foundation app first
+      /// Get the new app first
       public static var title: String { return L10n.tr("Localizable", "app_migration.get_new_app.title") }
       public enum NotFound {
         /// Install it from the App Store and open this screen again.
         public static var body: String { return L10n.tr("Localizable", "app_migration.get_new_app.not_found.body") }
-        /// The Open Home Foundation app is not on this device yet
+        /// The new app is not on this device yet
         public static var title: String { return L10n.tr("Localizable", "app_migration.get_new_app.not_found.title") }
       }
     }
@@ -1391,7 +1403,7 @@ public enum L10n {
         /// The transfer did not complete
         public static var title: String { return L10n.tr("Localizable", "app_migration.import.failed.title") }
         public enum ManualConfirmation {
-          /// Your setup stays in your existing app and is not transferred. Once this app is set up, delete your existing app from your Home Screen.
+          /// Your setup stays in your old app and is not transferred. Once this app is set up, delete your old app from your Home Screen.
           public static var body: String { return L10n.tr("Localizable", "app_migration.import.failed.manual_confirmation.body") }
           /// Set up manually
           public static var confirmButton: String { return L10n.tr("Localizable", "app_migration.import.failed.manual_confirmation.confirm_button") }
@@ -1400,7 +1412,7 @@ public enum L10n {
         }
       }
       public enum OpenCheck {
-        /// This app asked iOS to open your existing Home Assistant app so it can send your setup. If it did not open, ask again.
+        /// This app asked iOS to open your old Home Assistant app so it can send your setup. If it did not open, ask again.
         public static var body: String { return L10n.tr("Localizable", "app_migration.import.open_check.body") }
         /// Open again
         public static var retryButton: String { return L10n.tr("Localizable", "app_migration.import.open_check.retry_button") }
@@ -1408,7 +1420,7 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "app_migration.import.open_check.title") }
       }
       public enum Replace {
-        /// This app is already set up with %@. The transfer your existing app sent replaces everything this app holds now.
+        /// This app is already set up with %@. The transfer your old app sent replaces everything this app holds now.
         public static func body(_ p1: Any) -> String {
           return L10n.tr("Localizable", "app_migration.import.replace.body", String(describing: p1))
         }
@@ -1425,24 +1437,6 @@ public enum L10n {
         /// Replace this app's setup?
         public static var title: String { return L10n.tr("Localizable", "app_migration.import.replace.title") }
       }
-      public enum Waiting {
-        /// Confirm the transfer in your existing Home Assistant app. You will be brought back here automatically.
-        public static var body: String { return L10n.tr("Localizable", "app_migration.import.waiting.body") }
-        /// Open your existing app
-        public static var openButton: String { return L10n.tr("Localizable", "app_migration.import.waiting.open_button") }
-        /// Waiting for your existing app
-        public static var title: String { return L10n.tr("Localizable", "app_migration.import.waiting.title") }
-      }
-    }
-    public enum Intro {
-      /// Home Assistant has moved to the Open Home Foundation. Bring your servers and settings over from your existing app in a few seconds. Everything stays on this device.
-      public static var body: String { return L10n.tr("Localizable", "app_migration.intro.body") }
-      /// Continue
-      public static var continueButton: String { return L10n.tr("Localizable", "app_migration.intro.continue_button") }
-      /// Not now
-      public static var skipButton: String { return L10n.tr("Localizable", "app_migration.intro.skip_button") }
-      /// Transfer your setup
-      public static var title: String { return L10n.tr("Localizable", "app_migration.intro.title") }
     }
     public enum Item {
       public enum AppSettings {
@@ -1452,9 +1446,9 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "app_migration.item.app_settings.title") }
       }
       public enum CompanionChoices {
-        /// Which entities and actions your Watch, CarPlay and widgets show.
+        /// Which entities and actions your Watch, CarPlay, and widgets show.
         public static var explanation: String { return L10n.tr("Localizable", "app_migration.item.companion_choices.explanation") }
-        /// Watch, CarPlay and widget choices
+        /// Watch, CarPlay, and widget choices
         public static var title: String { return L10n.tr("Localizable", "app_migration.item.companion_choices.title") }
       }
       public enum NfcTags {
@@ -1477,18 +1471,20 @@ public enum L10n {
       }
     }
     public enum NoServers {
-      /// The Home Assistant app is now published by the Open Home Foundation. This app no longer connects to a Home Assistant server. Install the Open Home Foundation app from the App Store and set up your home there.
+      /// The Home Assistant Companion app is now published by the Open Home Foundation on the App Store. This app no longer connects to a Home Assistant server. Install the new app from the App Store to begin setting up your smart home.
       public static var movedBody: String { return L10n.tr("Localizable", "app_migration.no_servers.moved_body") }
-      /// Home Assistant has moved to the Open Home Foundation
+      /// The Home Assistant Companion app has a new home
       public static var movedTitle: String { return L10n.tr("Localizable", "app_migration.no_servers.moved_title") }
     }
     public enum Overview {
+      /// Transfer your setup
+      public static var newAppTitle: String { return L10n.tr("Localizable", "app_migration.overview.new_app_title") }
       /// Start transfer
       public static var startButton: String { return L10n.tr("Localizable", "app_migration.overview.start_button") }
       /// What moves over
       public static var title: String { return L10n.tr("Localizable", "app_migration.overview.title") }
       public enum PasteNotice {
-        /// Your setup is handed over through a protected paste. When the Open Home Foundation app opens, iOS asks whether it may paste from your existing app. Choose Allow Paste, otherwise nothing is transferred.
+        /// Your setup is handed over through a protected paste. When the new app opens, iOS asks whether it may paste from your old app. Choose Allow Paste, otherwise nothing is transferred.
         public static var body: String { return L10n.tr("Localizable", "app_migration.overview.paste_notice.body") }
         /// Continue
         public static var continueButton: String { return L10n.tr("Localizable", "app_migration.overview.paste_notice.continue_button") }
@@ -1496,9 +1492,9 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "app_migration.overview.paste_notice.title") }
       }
       public enum Section {
-        /// Set up again manually
+        /// What you'll need to set up again in the new app
         public static var followUp: String { return L10n.tr("Localizable", "app_migration.overview.section.follow_up") }
-        /// Comes with you
+        /// What comes with you
         public static var moves: String { return L10n.tr("Localizable", "app_migration.overview.section.moves") }
       }
     }
@@ -1507,7 +1503,7 @@ public enum L10n {
       public static var allowAllButton: String { return L10n.tr("Localizable", "app_migration.permissions.allow_all_button") }
       /// Allow
       public static var allowButton: String { return L10n.tr("Localizable", "app_migration.permissions.allow_button") }
-      /// iOS treats this as a brand new app, so what you allowed in your existing app has to be allowed here once more.
+      /// Since this is a new app, iOS requires you to choose permissions again.
       public static var body: String { return L10n.tr("Localizable", "app_migration.permissions.body") }
       /// Continue
       public static var continueButton: String { return L10n.tr("Localizable", "app_migration.permissions.continue_button") }
@@ -1515,22 +1511,22 @@ public enum L10n {
       public static var settingsButton: String { return L10n.tr("Localizable", "app_migration.permissions.settings_button") }
       /// Not now
       public static var skipButton: String { return L10n.tr("Localizable", "app_migration.permissions.skip_button") }
-      /// Allow permissions again
+      /// Choose permissions again
       public static var title: String { return L10n.tr("Localizable", "app_migration.permissions.title") }
       public enum Section {
-        /// Allowed in your existing app
+        /// Allowed in your old app
         public static var previousApp: String { return L10n.tr("Localizable", "app_migration.permissions.section.previous_app") }
       }
     }
     public enum Progress {
-      /// This takes a few seconds. Nothing leaves this device.
+      /// This takes a few seconds.
       public static var footnote: String { return L10n.tr("Localizable", "app_migration.progress.footnote") }
       public enum Export {
         /// Copying your settings…
         public static var copying: String { return L10n.tr("Localizable", "app_migration.progress.export.copying") }
-        /// Handing over to the Open Home Foundation app…
+        /// Handing over to the new app…
         public static var handingOver: String { return L10n.tr("Localizable", "app_migration.progress.export.handing_over") }
-        /// Packaging your servers and sign-ins…
+        /// Preparing your servers and sign-ins…
         public static var packaging: String { return L10n.tr("Localizable", "app_migration.progress.export.packaging") }
       }
       public enum Import {
@@ -5633,17 +5629,19 @@ public enum L10n {
       public static var primaryButton: String { return L10n.tr("Localizable", "onboarding.welcome.primary_button") }
       /// Connect
       public static var primaryButtonCompact: String { return L10n.tr("Localizable", "onboarding.welcome.primary_button_compact") }
-      /// Transfer from your existing app
-      public static var transferButton: String { return L10n.tr("Localizable", "onboarding.welcome.transfer_button") }
       public enum Logo {
         /// Home Assistant logo
         public static var accessibilityLabel: String { return L10n.tr("Localizable", "onboarding.welcome.logo.accessibility_label") }
       }
       public enum TransferNotice {
-        /// Transfer your setup
-        public static var link: String { return L10n.tr("Localizable", "onboarding.welcome.transfer_notice.link") }
-        /// Home Assistant has moved to a new App Store listing. Install it to keep getting updates. Your data will come with you.
+        /// Bring your servers and settings into this new app to continue receiving updates. We'll guide you through a few simple steps to bring all your app data across.
+        public static var body: String { return L10n.tr("Localizable", "onboarding.welcome.transfer_notice.body") }
+        /// The Home Assistant Companion app is now published by the Open Home Foundation on the App Store.
         public static var movedBody: String { return L10n.tr("Localizable", "onboarding.welcome.transfer_notice.moved_body") }
+        /// Start my transfer
+        public static var startButton: String { return L10n.tr("Localizable", "onboarding.welcome.transfer_notice.start_button") }
+        /// Transfer your setup
+        public static var title: String { return L10n.tr("Localizable", "onboarding.welcome.transfer_notice.title") }
       }
       public enum Updated {
         /// Access your Home Assistant server on the go. 
@@ -7702,7 +7700,7 @@ public enum L10n {
       public static var title: String { return L10n.tr("Localizable", "settings.test_flight_communication.title") }
     }
     public enum TransferToNewApp {
-      /// Transfer to the Open Home Foundation app
+      /// Transfer to the new app
       public static var title: String { return L10n.tr("Localizable", "settings.transfer_to_new_app.title") }
     }
     public enum VoiceToolsServer {

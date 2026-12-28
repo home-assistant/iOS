@@ -46,7 +46,6 @@ enum AccessibilityIdentifier: String {
     case settingsAddServer = "settings.servers.add"
     case connectionSettingsRegisterAsNewDevice = "connectionSettings.registerAsNewDevice"
     case connectionSettingsReplaceOldDevice = "connectionSettings.replaceOldDevice"
-    case migrationIntroContinue = "migration.intro.continue"
     case migrationOverviewStart = "migration.overview.start"
     case migrationPasteNoticeContinue = "migration.pasteNotice.continue"
     case migrationCompleteKeep = "migration.complete.keep"

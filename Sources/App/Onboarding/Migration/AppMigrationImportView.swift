@@ -126,7 +126,7 @@ struct AppMigrationImportView: View {
 
 #Preview("Failed") {
     AppMigrationImportView(
-        state: .failed(message: "The previous app sent an incomplete transfer."),
+        state: .failed(message: "Your old app sent an incomplete transfer."),
         openPreviousAppAction: {},
         retryAction: {},
         replaceAction: {},

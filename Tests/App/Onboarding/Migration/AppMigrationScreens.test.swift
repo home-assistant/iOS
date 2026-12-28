@@ -9,7 +9,7 @@ import UIKit
 /// Every screen of the transfer, on both sides of the handoff, in every state it can land in.
 @Suite(.sharedState)
 struct AppMigrationScreensTests {
-    private static let failure = "Your existing app sent an incomplete transfer."
+    private static let failure = "Your old app sent an incomplete transfer."
 
     // MARK: - New app
 
@@ -18,10 +18,6 @@ struct AppMigrationScreensTests {
             of: OnboardingWelcomeView(continueAction: {}, transferAction: {}),
             named: "new-01-welcome"
         )
-    }
-
-    @MainActor @Test func intro() {
-        assertLightDarkSnapshots(of: AppMigrationIntroView(continueAction: {}, skipAction: {}), named: "new-02-intro")
     }
 
     @MainActor @Test func overview() {
@@ -135,14 +131,14 @@ struct AppMigrationScreensTests {
 
     @MainActor @Test func exportFailed() {
         assertLightDarkSnapshots(
-            of: exportView(.failed(message: "The Open Home Foundation app is not installed on this device.")),
+            of: exportView(.failed(message: AppMigrationError.newAppUnavailable.localizedDescription)),
             named: "old-04-failed"
         )
     }
 
     // MARK: - Containers
 
-    @MainActor @Test func flowStartsWithTheIntroAndThenAsksThePreviousApp() {
+    @MainActor @Test func flowStartsWithTheOverviewAndThenAsksThePreviousApp() {
         var dependencies = AppMigrationCoordinatorDependencies()
         dependencies.role = .newApp
         dependencies.open = { _ in true }
@@ -154,7 +150,7 @@ struct AppMigrationScreensTests {
         }
         assertLightDarkSnapshots(
             of: AppMigrationFlowView(coordinator: coordinator, skipAction: {}, finishAction: {}),
-            named: "new-00-flow-intro"
+            named: "new-00-flow-overview"
         )
         coordinator.startImport()
         assertLightDarkSnapshots(
