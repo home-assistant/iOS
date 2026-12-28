@@ -2,9 +2,11 @@ import Foundation
 import HAKit
 @testable import HomeAssistant
 import Shared
+import SharedTesting
 import Testing
 import UIKit
 
+@Suite(.isolatedEnvironment)
 @MainActor
 struct CarPlayDashboardContentBuilderTests {
     private func entity(_ id: String, _ state: String, attributes: [String: Any] = [:]) throws -> HAEntity {

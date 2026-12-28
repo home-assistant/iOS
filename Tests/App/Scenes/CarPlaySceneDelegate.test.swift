@@ -282,6 +282,19 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         XCTAssertFalse(sut.allTemplates.contains { $0 is CarPlayCamerasTemplate })
     }
 
+    /// Without the default tabs in their place there would be nothing on screen.
+    func testOutsideTestFlightAConfigurationOfOnlyLabsTabsShowsTheDefaultOnes() throws {
+        Current.isTestFlight = false
+        try save(CarPlayConfig(tabs: [.home, .cameras]))
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+
+        spinUntil { self.sut.allTemplates.count == 3 }
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayQuickAccessTemplate })
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayAreasZonesTemplate })
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayServersListTemplate })
+    }
+
     /// A dashboard tab is of the server it names or of the selected one, which it follows, and goes with
     /// its configuration.
     func testDashboardTabsFollowTheSelectedServer() throws {

@@ -34,6 +34,12 @@ public struct CarPlayConfig: Codable, FetchableRecord, PersistableRecord, Equata
         self.tabFolders = tabFolders
     }
 
+    /// The tabs this build shows, or the default ones when it shows none of those configured.
+    public var availableTabs: [CarPlayTab] {
+        let availableTabs = tabs.filter(\.isAvailable)
+        return availableTabs.isEmpty && !tabs.isEmpty ? Self.defaultTabs : availableTabs
+    }
+
     public var resolvedQuickAccessLayout: CarPlayQuickAccessLayout {
         if let quickAccessLayout {
             return quickAccessLayout

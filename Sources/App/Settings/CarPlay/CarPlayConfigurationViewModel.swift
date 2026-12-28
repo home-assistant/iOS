@@ -84,7 +84,7 @@ final class CarPlayConfigurationViewModel: ObservableObject {
     /// tabs this build doesn't show.
     private func sanitized(_ config: CarPlayConfig) -> CarPlayConfig {
         var config = config
-        config.tabs = config.tabs.filter(\.isAvailable)
+        config.tabs = config.availableTabs
         config.quickAccessItems = config.quickAccessItems.map(Self.strippingNestedFolders)
         config.tabFolders = config.tabFolders?.map(Self.strippingNestedFolders)
         return config

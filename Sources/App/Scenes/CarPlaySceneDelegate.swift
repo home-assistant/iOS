@@ -99,7 +99,7 @@ class CarPlaySceneDelegate: UIResponder {
             folderTabTemplates = [:]
             dashboardTemplates = [:]
 
-            visibleTemplates = config.tabs.filter(\.isAvailable).compactMap { buildTab($0, config: config) }
+            visibleTemplates = config.availableTabs.compactMap { buildTab($0, config: config) }
         } else {
             subscribeToQuickAccessEntitiesChanges(configEntities: [])
             // Clear the cache so a config appearing later always rebuilds instead of matching a stale tab
