@@ -1,5 +1,5 @@
 {
-  "originHash" : "cebcee98a72e2dd26f0b4ba503594f3f4de88fb62cb1974ef9579fb429408587",
+  "originHash" : "d15b2920439db0cceea5877927c35d8ab84c92a642c96f591985dd557df2446d",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -246,8 +246,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/improv-wifi/sdk-iOS.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "937732ba42aeebfaf07434bd4e771fb7796e0489"
+        "revision" : "54778391fcfe7caf2a5d667063238ea4337eddf3",
+        "version" : "0.0.7"
       }
     },
     {

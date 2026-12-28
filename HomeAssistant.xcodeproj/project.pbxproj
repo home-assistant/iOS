@@ -7180,8 +7180,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/improv-wifi/sdk-iOS.git";
 			requirement = {
-				branch = main;
-				kind = branch;
+				kind = exactVersion;
+				version = 0.0.7;
 			};
 		};
 		42A1F09E2E000000000000A0 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
