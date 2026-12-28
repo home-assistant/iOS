@@ -171,17 +171,9 @@ struct CarPlayConfigTests {
     @Test func theDefaultTabsReplaceOnesThatAreAllUnavailable() {
         Current.isTestFlight = false
 
-        #expect(CarPlayConfig(tabs: [.home, .cameras]).availableTabs == [.quickAccess, .areas, .settings])
-        #expect(CarPlayConfig(tabs: [.cameras, .domains]).availableTabs == [.domains])
+        #expect(CarPlayConfig(tabs: [.home]).availableTabs == [.quickAccess, .areas, .settings])
+        #expect(CarPlayConfig(tabs: [.home, .domains]).availableTabs == [.domains])
         #expect(CarPlayConfig(tabs: []).availableTabs.isEmpty)
-    }
-
-    @Test func outsideTestFlightThereIsNoCamerasTab() {
-        #expect(CarPlayTab.cameras.isAvailable)
-        Current.isTestFlight = false
-
-        #expect(!CarPlayTab.cameras.isAvailable)
-        #expect(!CarPlayTab.allCases.contains(.cameras))
     }
 
     @Test(arguments: [
