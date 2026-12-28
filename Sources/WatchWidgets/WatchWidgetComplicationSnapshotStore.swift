@@ -6,14 +6,11 @@ enum WatchWidgetComplicationSnapshotStore {
         for widgetFamily: WidgetFamily,
         configuredID: String? = nil
     ) -> WatchWidgetComplicationSnapshot? {
-        let snapshots = recommendations()
-
-        // A hidden one is found here, for its place to stay empty, and never stands in for another.
-        if let configuredID,
-           let configured = (snapshots + storedComplications())
-           .first(where: { $0.recommendationID == configuredID }) {
+        if let configuredID, let configured = configurable().first(where: { $0.recommendationID == configuredID }) {
             return configured
         }
+
+        let snapshots = recommendations()
 
         let preferredFamilies = WatchComplicationFamily.preferredFamilies(for: widgetFamily)
         for family in preferredFamilies {
@@ -23,6 +20,12 @@ enum WatchWidgetComplicationSnapshotStore {
         }
 
         return snapshots.first
+    }
+
+    /// What a complication on the face can be set to: also the hidden ones, for their place to stay empty
+    /// rather than go to another. They are not offered.
+    static func configurable() -> [WatchWidgetComplicationSnapshot] {
+        recommendations() + storedComplications().filter { $0.isHidden == true }
     }
 
     static func recommendations() -> [WatchWidgetComplicationSnapshot] {

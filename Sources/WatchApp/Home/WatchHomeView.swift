@@ -121,7 +121,12 @@ struct WatchHomeView: View {
             viewModel.loadHomeDashboards()
         }
         .onReceive(NotificationCenter.default.publisher(for: WatchServerSettings.didChangeNotification)) { _ in
-            viewModel.loadCache()
+            // Folders are edited in a screen of their own.
+            if isEditing || !navigationPath.isEmpty {
+                viewModel.loadServerSettings()
+            } else {
+                viewModel.loadCache()
+            }
         }
         // Follows a pushed mirror whose servers are restored too, which may be new to the watch.
         .onReceive(NotificationCenter.default.publisher(for: WatchComplicationConfig.didChangeNotification)) { _ in
