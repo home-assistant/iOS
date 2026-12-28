@@ -11,7 +11,7 @@ struct NativeHomeAdditionSheet: View {
         switch addition {
         case .deviceOrIntegration:
             NavigationStack {
-                DashboardAddIntegrationPage(host: viewModel, onFinish: viewModel.integrationSetupEnded)
+                AddIntegrationPage(host: viewModel, onFinish: viewModel.integrationSetupEnded)
             }
             .modifier(viewModel.surroundings())
         case .area:
