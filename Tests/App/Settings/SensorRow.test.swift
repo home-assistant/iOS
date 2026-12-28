@@ -22,7 +22,7 @@ struct SensorRowTests {
     }
 
     @MainActor
-    @Test func focusNameRowCarriesNoLabsLabel() async {
+    @Test func focusNameRowCarriesNoLabsBadge() async {
         let sensor = WebhookSensor(
             name: "Focus name",
             uniqueID: WebhookSensorId.focusName.rawValue,
@@ -34,9 +34,9 @@ struct SensorRowTests {
         defer { driver.close() }
         let labels = await driver.accessibilityLabels()
         let showsName = labels.contains { $0.contains("Focus name") }
-        let showsLabsLabel = labels.contains { $0.contains("Labs") }
+        let showsLabsBadge = labels.contains { $0.contains("Labs") }
         #expect(showsName)
-        #expect(!showsLabsLabel)
+        #expect(!showsLabsBadge)
     }
 
     /// The badge belongs to the sensor rather than to its state, so it stays on the row whether the
