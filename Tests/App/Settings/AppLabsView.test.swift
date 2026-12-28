@@ -47,8 +47,8 @@ struct AppLabsViewTests {
     }
 
     /// Native UI has no switch, and is not found by the search, until it is made visible.
-    @available(iOS 26, *)
-    @Test @MainActor func nativeHomeIsListedOnlyWhileVisible() async throws {
+    @Test(.enabled(if: AppLabsFeature.nativeHome.isAvailableOnThisDevice))
+    @MainActor func nativeHomeIsListedOnlyWhileVisible() async throws {
         let database = try SettingsTestDatabase.make()
         Current.database = { database }
         let title = AppLabsFeature.nativeHome.title

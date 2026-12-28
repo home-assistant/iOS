@@ -238,12 +238,15 @@ struct NativeTabBarNativeHomeTests {
     private func withNativeHome(_ body: () async throws -> Void) async throws {
         let previousIsTestFlight = Current.isTestFlight
         let wasEnabled = Current.appLabs.isEnabled(featureId: AppLabsFeature.nativeHome.rawValue)
-        // The flag is kept in the tests' database, so a run that leaves it on breaks the next one.
+        let wasVisible = Current.appLabs.isEnabled(featureId: AppLabsFeature.nativeHomeVisibilityId)
+        // The flags are kept in the tests' database, so a run that leaves them on breaks the next one.
         defer {
             Current.appLabs.setEnabled(wasEnabled, featureId: AppLabsFeature.nativeHome.rawValue)
+            Current.appLabs.setEnabled(wasVisible, featureId: AppLabsFeature.nativeHomeVisibilityId)
             Current.isTestFlight = previousIsTestFlight
         }
         Current.isTestFlight = true
+        Current.appLabs.setEnabled(true, featureId: AppLabsFeature.nativeHomeVisibilityId)
         Current.appLabs.setEnabled(true, featureId: AppLabsFeature.nativeHome.rawValue)
         let enabled = await waitUntil { NativeHomeState.shared.isEnabled }
         try #require(enabled)
