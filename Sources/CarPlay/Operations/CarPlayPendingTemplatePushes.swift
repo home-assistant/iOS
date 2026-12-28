@@ -9,9 +9,9 @@ private var pendingTemplatePushesKey: UInt8 = 0
 /// template and CarPlay raised `clientExceededHierarchyDepthLimit` on the second.
 final class CarPlayPendingTemplatePushes {
     private(set) var templates: [CPTemplate] = []
-    /// The most templates there can be on the stack, root included. Pops only take from it, so CarPlay
-    /// needn't be asked for the stack while this leaves room.
-    var maximumDepth = 1
+    /// The most templates there can be on a stack, root included: every push so far may be on the same
+    /// one. Each tab has its own, so what CarPlay tells of one doesn't lower this for the others.
+    private(set) var maximumDepth = 1
     private let pushed = NSHashTable<CPTemplate>.weakObjects()
 
     static func of(_ navigator: AnyObject) -> CarPlayPendingTemplatePushes {

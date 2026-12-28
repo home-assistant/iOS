@@ -224,6 +224,17 @@ struct CarPlayCamerasTemplateTests {
         #expect(hasAsked)
     }
 
+    @Test func aTabWithoutCamerasSaysSoWhenItIsOpened() throws {
+        guard #available(iOS 26.4, *) else { return }
+        defer { finish() }
+        let sut = makeSut(isOpened: false)
+        try show([("light.kitchen", "Kitchen", "on")], in: sut)
+        #expect(sut.template.emptyViewSubtitleVariants == [L10n.CarPlay.State.Loading.title])
+
+        sut.templateWillAppear(template: sut.template)
+        #expect(sut.template.emptyViewSubtitleVariants == [L10n.CameraList.Empty.message])
+    }
+
     @Test func aBrokenDatabaseOnlyCostsTheOrder() async throws {
         guard #available(iOS 26.4, *) else { return }
         defer { finish() }

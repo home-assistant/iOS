@@ -50,4 +50,27 @@ struct CarPlayTileRowsTests {
         #expect(selected == ["d"])
         #expect(completions == 2)
     }
+
+    /// CarPlay replaces a list's rows a moment later, and a tap can still come from the old ones.
+    @available(iOS 26.0, *)
+    @Test func aTapOnARowThatWasReplacedDoesNothing() {
+        let sut = CarPlayTileRows()
+        var selections = 0
+        let show = { (count: Int) in
+            sut.show((0 ..< count).map { _ in
+                (tile: tile("Tile"), select: { completion in
+                    selections += 1
+                    completion()
+                })
+            })
+        }
+        let old = show(CarPlayCondensedEntitiesGroup.size + 1)
+        _ = show(1)
+        var completions = 0
+        for row in old {
+            row.listImageRowHandler?(row, 0) { completions += 1 }
+        }
+        #expect(selections == 0)
+        #expect(completions == 2)
+    }
 }

@@ -42,6 +42,18 @@ final class CarPlayNavigationPresentingDepthLimitTests: XCTestCase {
         XCTAssertEqual(navigator.templatesReadCount, 1)
     }
 
+    /// Each tab has a stack of its own, and only the one on screen is told.
+    func testTheStackOfOneTabSaysNothingAboutAnother() {
+        for index in 0 ..< FakeCarPlayNavigator.maximumTemplateDepth {
+            navigator.pushTemplateWithinDepthLimit(template("\(index)"), animated: false)
+        }
+        let full = navigator.replaceStack(with: [template("other tab")])
+        XCTAssertTrue(navigator.pushTemplateWithinDepthLimit(template("other page"), animated: false))
+        navigator.replaceStack(with: full)
+
+        XCTAssertFalse(navigator.pushTemplateWithinDepthLimit(template("one too many"), animated: false))
+    }
+
     func testRefusesTheTemplateThatWouldExceedTheLimit() {
         for index in 0 ..< FakeCarPlayNavigator.maximumTemplateDepth {
             navigator.pushTemplateWithinDepthLimit(template("\(index)"), animated: false)

@@ -73,10 +73,12 @@ final class CarPlayCamerasViewModel {
         // The list can't be on screen while CarPlay's video player covers it, and a camera still starting
         // would open over whatever the driver went on to.
         stopPlayback()
+        let isOpening = !isOpened
         isOpened = true
-        if let knownCameras, let serverId = knownCameras.first?.serverId {
-            let arrangedCameras = arranged(knownCameras, serverId: serverId)
-            if arrangedCameras != cameras {
+        if let knownCameras {
+            let arrangedCameras = knownCameras.first.map { arranged(knownCameras, serverId: $0.serverId) } ?? []
+            // Opened for the first time, it also says that there are no cameras.
+            if arrangedCameras != cameras || isOpening {
                 cameras = arrangedCameras
                 templateProvider?.show(cameras: cameras)
             }

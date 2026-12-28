@@ -52,7 +52,6 @@ extension CarPlayNavigationPresenting {
         // to it, and the tap that opens the screen would wait for that.
         if pendingPushes.maximumDepth >= Self.maximumTemplateDepth || pendingPushes.wasPushed(templateToPush) {
             let templates = templates
-            pendingPushes.maximumDepth = templates.count
             guard templates.count < Self.maximumTemplateDepth else {
                 Current.Log
                     .error("CarPlay refused to push \(type(of: templateToPush)): \(templates.count) already stacked")

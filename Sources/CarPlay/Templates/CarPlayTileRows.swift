@@ -47,16 +47,19 @@ final class CarPlayTileRows {
                 condensedElements: Array(elements[range(ofRow: start / size)]),
                 allowsMultipleLines: true
             )
-            row.listImageRowHandler = { [weak self] _, index, completion in
-                self?.select(at: index, inRow: start / size, completion: completion) ?? completion()
+            row.listImageRowHandler = { [weak self] row, index, completion in
+                self?.select(at: index, in: row, completion: completion) ?? completion()
             }
             return row
         }
     }
 
     /// Looked up when it is selected: what a tile does can change with its state.
-    private func select(at index: Int, inRow row: Int, completion: @escaping () -> Void) {
-        let range = range(ofRow: row)
+    ///
+    /// CarPlay can still show rows that were replaced, whose tiles are not these.
+    private func select(at index: Int, in row: CPListImageRowItem, completion: @escaping () -> Void) {
+        guard let rowIndex = rows.firstIndex(where: { $0 === row }) else { return completion() }
+        let range = range(ofRow: rowIndex)
         guard range.indices.contains(range.lowerBound + index) else { return completion() }
         selections[range.lowerBound + index](completion)
     }

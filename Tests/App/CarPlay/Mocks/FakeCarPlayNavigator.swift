@@ -45,6 +45,16 @@ final class FakeCarPlayNavigator: CarPlayNavigationPresenting {
         }
     }
 
+    /// Goes to another tab, whose stack this is.
+    ///
+    /// - Returns: the stack of the tab it leaves.
+    @discardableResult
+    func replaceStack(with templates: [CPTemplate]) -> [CPTemplate] {
+        let previous = stack
+        stack = templates
+        return previous
+    }
+
     func finishPendingPushes() {
         let completions = pendingPushCompletions
         pendingPushCompletions.removeAll()
