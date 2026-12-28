@@ -131,6 +131,24 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         XCTAssertFalse(entitySubscriptions().isEmpty, "the selected server's states are subscribed to")
     }
 
+    /// Outside TestFlight the areas have the place of the home dashboard, also when a TestFlight build left
+    /// it in the configuration.
+    func testOutsideTestFlightTheHomeDashboardIsNotShown() throws {
+        Current.isTestFlight = false
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+
+        spinUntil { self.sut.allTemplates.count == 3 }
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayQuickAccessTemplate })
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayAreasZonesTemplate })
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayServersListTemplate })
+
+        try save(CarPlayConfig(tabs: [.home, .domains, .settings]))
+        spinUntil { self.sut.allTemplates.contains { $0 is CarPlayDomainsListTemplate } }
+        XCTAssertEqual(sut.allTemplates.count, 2)
+        XCTAssertFalse(sut.allTemplates.contains { $0 is CarPlayDashboardTemplate })
+    }
+
     func testFailedRootReplacementRetriesTheSameConfiguration() throws {
         let config = CarPlayConfig(tabs: [.quickAccess, .settings], quickAccessItems: [])
         try save(config)
@@ -267,13 +285,13 @@ final class CarPlaySceneDelegateTests: XCTestCase {
     /// Without the default tabs in their place there would be nothing on screen.
     func testOutsideTestFlightAConfigurationOfOnlyLabsTabsShowsTheDefaultOnes() throws {
         Current.isTestFlight = false
-        try save(CarPlayConfig(tabs: [.cameras]))
+        try save(CarPlayConfig(tabs: [.home, .cameras]))
         sut = CarPlaySceneDelegate()
         sut.setup()
 
         spinUntil { self.sut.allTemplates.count == 3 }
         XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayQuickAccessTemplate })
-        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayDashboardTemplate })
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayAreasZonesTemplate })
         XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayServersListTemplate })
     }
 

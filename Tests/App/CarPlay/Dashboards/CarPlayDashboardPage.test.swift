@@ -1,7 +1,9 @@
 @testable import HomeAssistant
-import Shared
+@testable import Shared
+import SharedTesting
 import Testing
 
+@Suite(.isolatedEnvironment)
 struct CarPlayDashboardPageTests {
     private func destination(_ path: String, from page: CarPlayDashboardPage) -> CarPlayDashboardPage? {
         page.destination(navigationPath: path) { $0 == "dashboard-car" }
@@ -27,6 +29,18 @@ struct CarPlayDashboardPageTests {
         let page = CarPlayDashboardPage.dashboard(urlPath: "lovelace", viewPath: nil)
         #expect(destination("/light?historyBack=1", from: page) == .home(viewPath: "light"))
         #expect(destination("/home/areas-kitchen", from: page) == .home(viewPath: "areas-kitchen"))
+        #expect(
+            destination("/dashboard-car/garage", from: page)
+                == .dashboard(urlPath: "dashboard-car", viewPath: "garage")
+        )
+    }
+
+    @Test func outsideTestFlightNoAddressLeadsToTheHomeDashboard() {
+        Current.isTestFlight = false
+        let page = CarPlayDashboardPage.dashboard(urlPath: "lovelace", viewPath: nil)
+
+        #expect(destination("/home", from: page) == nil)
+        #expect(destination("/home/areas-kitchen", from: page) == nil)
         #expect(
             destination("/dashboard-car/garage", from: page)
                 == .dashboard(urlPath: "dashboard-car", viewPath: "garage")
