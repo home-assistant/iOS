@@ -81,7 +81,7 @@
 "ui::panel::lovelace::strategy::areas::areas" = "Områden";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Andra enheter";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Den här platsen kommer snart att fyllas med de entiteter du använder oftast, baserat på din aktivitet.";
-"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Integrationen användningsförutsägelse är inte inläst.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Integrationen Usage Prediction är inte inläst.";
 "ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Lägg till ny enhet";
 "ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Tilldela befintlig enhet";
 "ui::panel::lovelace::strategy::home-area::no_devices_content" = "Lägg till dina smarta lampor, strömbrytare eller sensorer i det här området för att komma igång.";
