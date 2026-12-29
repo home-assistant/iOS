@@ -1,0 +1,102 @@
+name: Persistence changes comment
+
+# Comments on a pull request that changes what the app stores on the device.
+#
+# The `Persistence changes` run cannot do this: a pull request from a fork runs with a read-only
+# token. A `workflow_run` workflow runs with this repository's own token, whatever the pull
+# request's origin, and only ever the copy of this file on the default branch. It takes nothing
+# from the other run: it diffs the pull request again with the default branch's script, and never
+# checks out or runs the pull request's code.
+on:
+  workflow_run:
+    workflows: [Persistence changes]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: >-
+    persistence-changes-comment-${{ github.event.workflow_run.head_repository.full_name
+    }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+jobs:
+  find:
+    # A cancelled run was superseded by a newer push, whose own run leads here instead.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    outputs:
+      pulls: ${{ steps.find.outputs.pulls }}
+    steps:
+      # The event names no pull request for a fork. The same branch can be open against more than
+      # one base, and only counts while it is still at the commit the run looked at.
+      - name: Find the pull requests
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          pulls=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" -f per_page=100 \
+            --jq '[.[]
+              | select(.head.sha == env.HEAD_SHA and .head.repo.full_name == env.HEAD_REPO)
+              | {number, base: .base.ref, files_url: (.html_url + "/files")}]')
+          echo "$pulls"
+          echo "pulls=$pulls" >> "$GITHUB_OUTPUT"
+
+  comment:
+    needs: find
+    if: needs.find.outputs.pulls != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        pull: ${{ fromJSON(needs.find.outputs.pulls) }}
+    steps:
+      # The default branch, never the pull request's own files.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # Fetch all history to diff against the merge base
+          persist-credentials: false
+
+      - name: Look for GRDB and UserDefaults changes
+        id: report
+        env:
+          BASE_REF: ${{ matrix.pull.base }}
+          FILES_URL: ${{ matrix.pull.files_url }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          NUMBER: ${{ matrix.pull.number }}
+        run: |
+          git fetch origin \
+            "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF" \
+            "+refs/pull/$NUMBER/head:refs/remotes/pull/$NUMBER"
+          python3 Tools/persistence_changes.py \
+            --base "origin/$BASE_REF" \
+            --head "$HEAD_SHA" \
+            --files-url "$FILES_URL" \
+            --comment "$RUNNER_TEMP/persistence-changes.md" \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Comment on the pull request
+        if: steps.report.outputs.count != '0'
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe  # v4.0.2
+        with:
+          header: persistence-changes
+          number: ${{ matrix.pull.number }}
+          path: ${{ runner.temp }}/persistence-changes.md
+
+      - name: Remove the comment once the changes are gone
+        if: steps.report.outputs.count == '0'
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe  # v4.0.2
+        with:
+          header: persistence-changes
+          number: ${{ matrix.pull.number }}
+          delete: true

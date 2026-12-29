@@ -777,7 +777,7 @@ struct SettingsView: View {
                             )
                             .lineLimit(Current.isCatalyst ? 1 : nil)
                         if item == .complications || item == .remindersSync {
-                            LabsLabel()
+                            LabsBadge()
                         }
                     }
                     if let subtitle {

@@ -29,12 +29,8 @@ extension DashboardFlowStrings {
         strings.requiredFieldsMissing = FrontendStrings.uiPanelConfigIntegrationsConfigFlowNotAllRequiredFields
         strings.previewUnavailable = L10n.NativeHome.Flow.previewUnavailable
         strings.addIntegration = FrontendStrings.uiPanelConfigIntegrationsAddIntegration
-        strings.searchIntegrations = L10n.NativeHome.Flow.searchIntegrations
-        strings.yamlOnly = { L10n.NativeHome.Flow.yamlOnly($0) }
-        strings.supportedBy = { L10n.NativeHome.Flow.supportedBy($0, $1) }
         strings.createHelper = FrontendStrings.uiPanelConfigHelpersPickerCreateHelper
         strings.configure = FrontendStrings.uiPanelConfigIntegrationsConfigure
-        strings.custom = FrontendStrings.uiPanelConfigIntegrationsConfigEntryCustomIntegration
         strings.noResults = FrontendStrings.uiPanelConfigIntegrationsNoneFound
         return strings
     }
