@@ -21,7 +21,13 @@ struct DashboardStringsAppTests {
             strings.distributionDeviceClassMismatch("power") == FrontendStrings
                 .format(FrontendStrings.uiPanelLovelaceCardsDistributionDeviceClassMismatch, ["classes": "power"])
         )
-        #expect(strings.todoList.deleteConfirmText(2) == "2 items will be permanently removed from the to-do list.")
+        for count in [1, 2] {
+            #expect(
+                strings.todoList.deleteConfirmText(count) == FrontendStrings
+                    .format(FrontendStrings.uiPanelLovelaceCardsTodoListDeleteConfirmText, ["number": count])
+            )
+        }
+        #expect(strings.todoList.deleteConfirmText(1) != strings.todoList.deleteConfirmText(2))
         #expect(
             strings.timerList.pausedName("Tea") == FrontendStrings
                 .format(FrontendStrings.uiComponentsTimerListPausedName, ["name": "Tea"])

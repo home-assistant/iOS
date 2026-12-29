@@ -101,9 +101,11 @@ extension DashboardCloudStrings {
         strings.registerWaiting = FrontendStrings.uiPanelConfigCloudRegisterWaitingForConfirmation
         strings.registerChecking = FrontendStrings.uiPanelConfigCloudRegisterCheckingConfirmation
         strings.registerAutoLoginFailed = FrontendStrings.uiPanelConfigCloudRegisterAutoLoginFailed
-        strings.registerNothingArrived = FrontendStrings.uiPanelConfigCloudRegisterNothingArrived
-            // The link is a button of its own after the text.
-            .components(separatedBy: "{resend_link}")[0].trimmingCharacters(in: .whitespaces)
+        // The whole sentence, as a language can go on after the link, which is also a button under it.
+        strings.registerNothingArrived = FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCloudRegisterNothingArrived,
+            ["resend_link": FrontendStrings.uiPanelConfigCloudRegisterResendLink]
+        )
         strings.registerResend = FrontendStrings.uiPanelConfigCloudRegisterResendLink
         strings.registerClickedConfirm = FrontendStrings.uiPanelConfigCloudRegisterClickedConfirm
         strings.registerVerificationSent = FrontendStrings.uiPanelConfigCloudRegisterVerificationEmailSent
