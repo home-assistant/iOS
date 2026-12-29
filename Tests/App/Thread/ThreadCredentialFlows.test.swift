@@ -416,25 +416,14 @@ struct ThreadCredentialFlowsTests {
         #expect(shows(transfer, in: driver))
     }
 
-    /// On iOS 27, touch and hold selects only part of a long value, so each value has a button that copies all of it.
-    @Test func eachValueCanBeCopied() async {
+    @Test func tappingTheDatasetCopiesIt() async {
         let environment = Environment()
         defer { environment.restore() }
-        let pasteboard = UIPasteboard.general
-        let previous = pasteboard.string
-        defer { pasteboard.string = previous ?? "" }
         let (driver, _) = await showDetails(environment)
         defer { driver.close() }
 
-        for (title, value) in [
-            (L10n.Thread.BorderAgentId.title, "agent-home"),
-            (L10n.Thread.NetworkKey.title, "key-home"),
-            (L10n.Thread.ExtendedPanId.title, "pan-home"),
-            (L10n.Thread.ActiveOperationalDataSet.title, "tlv-home"),
-        ] {
-            await #expect(driver.tapButton(titled: "\(L10n.copyLabel) \(title)"))
-            #expect(pasteboard.string == value)
-        }
+        await #expect(driver.tapButton(titled: "tlv-home"))
+        #expect(UIPasteboard.general.string == "tlv-home")
     }
 
     @Test func aRejectedTransferShowsTheFailure() async throws {

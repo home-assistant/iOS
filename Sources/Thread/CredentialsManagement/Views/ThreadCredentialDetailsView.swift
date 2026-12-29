@@ -89,24 +89,17 @@ struct ThreadCredentialDetailsView: View {
 
     @ViewBuilder
     private func infoRow(header: String, value: String) -> some View {
-        HStack(spacing: DesignSystem.Spaces.one) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(header)
-                    .font(.footnote)
-                    .foregroundColor(.gray)
-                Text(value)
-                    .textSelection(.enabled)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: .zero)
-            // On iOS 27, touch and hold selects only part of a long value, so Copy there cuts the dataset short.
-            Button {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(header)
+                .font(.footnote)
+                .foregroundColor(.gray)
+            // Not selectable: on iOS 27, touch and hold selects only part of a long value.
+            Button(value) {
                 UIPasteboard.general.string = value
-            } label: {
-                Image(systemSymbol: .docOnDoc)
+                feedbackGenerator.notificationOccurred(.success)
             }
-            .buttonStyle(.borderless)
-            .accessibilityLabel("\(L10n.copyLabel) \(header)")
+            .buttonStyle(.plain)
+            .lineLimit(1)
         }
     }
 }
