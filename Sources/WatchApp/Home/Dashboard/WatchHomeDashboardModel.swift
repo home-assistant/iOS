@@ -100,9 +100,7 @@ final class WatchHomeDashboardModel: ObservableObject {
         guard load == latestLoad, let answers else { return }
         self.contents = contents
         icons.map = WatchHomeDashboardIcons.icons(in: answers.responses)
-        data.applyServer(answers.responses)
-        data.applyRegistries(answers.responses)
-        data.hideHomeEntityTiles()
+        data.applyWatchHome(answers.responses)
         regenerate()
     }
 

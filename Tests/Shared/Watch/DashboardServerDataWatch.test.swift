@@ -5,6 +5,7 @@ import Testing
 
 struct DashboardServerDataWatchTests {
     private static let responses: [String: HADashboardValue] = [
+        DashboardServerData.Key.config: ["components": ["usage_prediction"], "state": "RUNNING"],
         DashboardServerData.Key.areas: [["area_id": "kitchen", "name": "Kitchen"]],
         DashboardServerData.Key.panels: ["light": ["component_name": "light", "url_path": "light"]],
         DashboardServerData.Key.prediction: ["entities": ["light.suggested"]],
@@ -19,15 +20,16 @@ struct DashboardServerDataWatchTests {
     ]
 
     @Test func overviewHasNoEntityTilesAboveTheSummaries() throws {
-        var data = DashboardServerData()
-        data.applyServer([DashboardServerData.Key.config: ["components": ["usage_prediction"], "state": "RUNNING"]])
-        data.applyRegistries(Self.responses)
-        let before = try overviewCards(from: data)
+        var phoneData = DashboardServerData()
+        phoneData.applyServer(Self.responses)
+        phoneData.applyRegistries(Self.responses)
+        let before = try overviewCards(from: phoneData)
         #expect(before.contains { $0["entity"] == "light.favorite" })
         #expect(before.contains { $0["entity"] == "light.suggested" })
 
-        data.hideHomeEntityTiles()
-        let after = try overviewCards(from: data)
+        var watchData = DashboardServerData()
+        watchData.applyWatchHome(Self.responses)
+        let after = try overviewCards(from: watchData)
         #expect(!after.contains { $0["entity"] == "light.favorite" })
         #expect(!after.contains { $0["entity"] == "light.suggested" })
         #expect(after.contains { $0["summary"] == "light" })
@@ -53,14 +55,13 @@ struct DashboardServerDataWatchTests {
 
     @Test func suggestedEntitiesAreHiddenWithoutAnySettings() {
         var data = DashboardServerData()
-        data.hideHomeEntityTiles()
+        data.applyWatchHome([:])
         #expect(data.strategyOptions["hide_suggested_entities"] == true)
     }
 
     @Test func otherSettingsStay() {
         var data = DashboardServerData()
-        data.applyRegistries(Self.responses)
-        data.hideHomeEntityTiles()
+        data.applyWatchHome(Self.responses)
         #expect(data.systemData(.home) == [
             "hide_welcome_message": true,
             "hide_suggested_entities": true,
