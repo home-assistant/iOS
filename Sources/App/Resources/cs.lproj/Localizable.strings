@@ -1295,9 +1295,6 @@ Add your text here, template variables are supported ✨";
 "native_home.flow.failed" = "Něco se pokazilo. Zkuste to znovu.";
 "native_home.flow.in_progress" = "Probíhá";
 "native_home.flow.preview_unavailable" = "Náhled tohoto kroku zatím nemá nativní verzi.";
-"native_home.flow.search_integrations" = "Vyhledat název značky";
-"native_home.flow.supported_by" = "%1$@ je podporován %2$@. Pro přidání proveďte nastavení %2$@.";
-"native_home.flow.yaml_only" = "%@ nelze nastavit v uživatelském rozhraní. Nastavuje se v souboru configuration.yaml.";
 "native_home.form.field_unavailable" = "\"%@\" zatím nemá verzi v původním jazyce.";
 "native_home.form.invalid_json" = "Toto není platný JSON.";
 "native_home.history.failed" = "Historii se nepodařilo načíst.";
@@ -1779,7 +1776,6 @@ Home Assistant je open source, chrání soukromí a běží lokálně u vás dom
 "settings.apple_watch.sign_in.error.refused" = "Home Assistant did not accept the sign-in. Try again.";
 "settings.apple_watch.sign_in.error.server_unreachable" = "The Apple Watch could not reach %@.";
 "settings.apple_watch.sign_in.error.title" = "The Apple Watch was not signed in";
-"settings.apple_watch.sign_in.error.unreachable" = "The watch did not answer. Keep it nearby, with the code on its screen.";
 "settings.apple_watch.sign_in.error.update_required" = "Update Home Assistant on this iPhone and on the Apple Watch, then try again.";
 "settings.apple_watch.sign_in.later" = "Later";
 "settings.apple_watch.sign_in.needed" = "Sign-in needed";

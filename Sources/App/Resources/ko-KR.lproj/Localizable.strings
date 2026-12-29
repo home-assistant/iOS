@@ -1295,9 +1295,6 @@ Add your text here, template variables are supported ✨";
 "native_home.flow.failed" = "문제가 발생했습니다. 다시 시도하세요.";
 "native_home.flow.in_progress" = "진행 중";
 "native_home.flow.preview_unavailable" = "아직 앱에서 이 단계의 미리 보기를 직접 표시할 수 없습니다.";
-"native_home.flow.search_integrations" = "브랜드 이름으로 검색";
-"native_home.flow.supported_by" = "%1$@ 항목은 %2$@에서 지원합니다. 이 항목을 추가하려면 %2$@ 설정을 완료하세요.";
-"native_home.flow.yaml_only" = "%@ 설정은 UI에서 할 수 없습니다. configuration.yaml 파일에서 설정하세요.";
 "native_home.form.field_unavailable" = "아직 앱에서 “%@” 항목을 직접 표시할 수 없습니다.";
 "native_home.form.invalid_json" = "유효한 JSON이 아닙니다.";
 "native_home.history.failed" = "기록을 읽지 못했습니다.";
@@ -1779,7 +1776,6 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings.apple_watch.sign_in.error.refused" = "Home Assistant did not accept the sign-in. Try again.";
 "settings.apple_watch.sign_in.error.server_unreachable" = "The Apple Watch could not reach %@.";
 "settings.apple_watch.sign_in.error.title" = "The Apple Watch was not signed in";
-"settings.apple_watch.sign_in.error.unreachable" = "The watch did not answer. Keep it nearby, with the code on its screen.";
 "settings.apple_watch.sign_in.error.update_required" = "Update Home Assistant on this iPhone and on the Apple Watch, then try again.";
 "settings.apple_watch.sign_in.later" = "Later";
 "settings.apple_watch.sign_in.needed" = "Sign-in needed";

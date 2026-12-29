@@ -4399,16 +4399,6 @@ public enum L10n {
       public static var inProgress: String { return L10n.tr("Localizable", "native_home.flow.in_progress") }
       /// This step's preview has no native version yet.
       public static var previewUnavailable: String { return L10n.tr("Localizable", "native_home.flow.preview_unavailable") }
-      /// Search for a brand name
-      public static var searchIntegrations: String { return L10n.tr("Localizable", "native_home.flow.search_integrations") }
-      /// %1$@ is supported by %2$@. Set up %2$@ to add it.
-      public static func supportedBy(_ p1: Any, _ p2: Any) -> String {
-        return L10n.tr("Localizable", "native_home.flow.supported_by", String(describing: p1), String(describing: p2))
-      }
-      /// %@ cannot be set up from the UI. It is set up in your configuration.yaml file.
-      public static func yamlOnly(_ p1: Any) -> String {
-        return L10n.tr("Localizable", "native_home.flow.yaml_only", String(describing: p1))
-      }
     }
     public enum Form {
       /// “%@” has no native version yet.
@@ -5934,8 +5924,6 @@ public enum L10n {
           }
           /// The Apple Watch was not signed in
           public static var title: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.title") }
-          /// The watch did not answer. Keep it nearby, with the code on its screen.
-          public static var unreachable: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.unreachable") }
           /// Update Home Assistant on this iPhone and on the Apple Watch, then try again.
           public static var updateRequired: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.update_required") }
         }

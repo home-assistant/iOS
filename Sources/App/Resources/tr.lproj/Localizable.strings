@@ -1295,9 +1295,6 @@ Add your text here, template variables are supported ✨";
 "native_home.flow.failed" = "Bir hata oluştu. Lütfen tekrar deneyin.";
 "native_home.flow.in_progress" = "Devam ediyor";
 "native_home.flow.preview_unavailable" = "Bu adımın önizlemesinin henüz yerel bir sürümü bulunmamaktadır.";
-"native_home.flow.search_integrations" = "Bir marka adı arayın";
-"native_home.flow.supported_by" = "%1$@, %2$@ tarafından desteklenmektedir. Eklemek için %2$@ öğesini kurun.";
-"native_home.flow.yaml_only" = "%@ kullanıcı arayüzünden kurulamaz. configuration.yaml dosyanızda ayarlanır.";
 "native_home.form.field_unavailable" = "“%@” henüz yerel sürüme sahip değil.";
 "native_home.form.invalid_json" = "Bu, geçerli bir JSON değil.";
 "native_home.history.failed" = "Tarih okunamadı.";
@@ -1779,7 +1776,6 @@ Ev Asistanı açık kaynaklıdır, gizliliği savunur ve evinizde yerel olarak �
 "settings.apple_watch.sign_in.error.refused" = "Home Assistant did not accept the sign-in. Try again.";
 "settings.apple_watch.sign_in.error.server_unreachable" = "The Apple Watch could not reach %@.";
 "settings.apple_watch.sign_in.error.title" = "The Apple Watch was not signed in";
-"settings.apple_watch.sign_in.error.unreachable" = "The watch did not answer. Keep it nearby, with the code on its screen.";
 "settings.apple_watch.sign_in.error.update_required" = "Update Home Assistant on this iPhone and on the Apple Watch, then try again.";
 "settings.apple_watch.sign_in.later" = "Later";
 "settings.apple_watch.sign_in.needed" = "Sign-in needed";
