@@ -30,10 +30,6 @@ public extension WatchServerSettings {
         Set(all().filter { !$0.isShown || !$0.showsHome }.map(\.serverId))
     }
 
-    static func settings(forServerId serverId: String) -> WatchServerSettings {
-        all().first { $0.serverId == serverId } ?? WatchServerSettings(serverId: serverId)
-    }
-
     func save() throws {
         try Current.database().write { db in
             try insert(db, onConflict: .replace)

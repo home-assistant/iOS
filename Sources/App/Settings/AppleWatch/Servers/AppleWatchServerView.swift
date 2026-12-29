@@ -4,8 +4,10 @@ import SwiftUI
 /// One of the iPhone's servers on the Apple Watch: how the watch is signed in to it, and what it shows of it.
 struct AppleWatchServerView: View {
     let server: Server
-    @ObservedObject var signIn: AppleWatchSignInStore = .shared
+    @ObservedObject var signIn: AppleWatchSignInStore
     @ObservedObject var settings: AppleWatchServerSettingsStore
+    /// See ``PairingCodeScannerView/prepareCamera``.
+    var prepareCamera: ((BarcodeScannerCamera) -> Void)?
     @State private var isScanning = false
 
     var body: some View {
@@ -21,7 +23,7 @@ struct AppleWatchServerView: View {
                 ) {
                     isScanning = true
                 }
-                .appleWatchSignInFlow(isScanning: $isScanning, server: server)
+                .appleWatchSignInFlow(isScanning: $isScanning, server: server, prepareCamera: prepareCamera)
             } footer: {
                 Text(L10n.Settings.AppleWatch.Server.scanFooter)
             }
@@ -37,8 +39,7 @@ struct AppleWatchServerView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                // The watch's home dashboard is limited to TestFlight builds while it matures.
-                if Current.isTestFlight, settings.settings(for: server).isShown {
+                if settings.settings(for: server).isShown {
                     Toggle(isOn: Binding(
                         get: { settings.settings(for: server).showsHome },
                         set: { settings.setShowsHome($0, for: server) }
@@ -60,6 +61,10 @@ struct AppleWatchServerView: View {
 
 #Preview {
     NavigationStack {
-        AppleWatchServerView(server: ServerFixture.standard, settings: AppleWatchServerSettingsStore())
+        AppleWatchServerView(
+            server: ServerFixture.standard,
+            signIn: .shared,
+            settings: AppleWatchServerSettingsStore()
+        )
     }
 }

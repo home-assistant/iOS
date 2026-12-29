@@ -9256,12 +9256,6 @@ public enum L10n {
         /// Apple Watch
         public static var title: String { return L10n.tr("Localizable", "watch.configuration.header.title") }
       }
-      public enum HideAreas {
-        /// Areas let you browse and control compatible entities on your Apple Watch without adding them as items.
-        public static var footer: String { return L10n.tr("Localizable", "watch.configuration.hide_areas.footer") }
-        /// Hide areas in home
-        public static var title: String { return L10n.tr("Localizable", "watch.configuration.hide_areas.title") }
-      }
       public enum Items {
         /// Items
         public static var title: String { return L10n.tr("Localizable", "watch.configuration.items.title") }

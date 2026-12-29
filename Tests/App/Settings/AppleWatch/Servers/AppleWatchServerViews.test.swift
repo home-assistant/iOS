@@ -19,7 +19,6 @@ struct AppleWatchServerViewsTests {
         let database = try DatabaseQueue()
         try WatchServerSettingsTable().createIfNeeded(database: database)
         Current.database = { database }
-        Current.isTestFlight = true
         let defaults = try #require(UserDefaults(suiteName: "AppleWatchServerViewsTests-\(UUID().uuidString)"))
         self.signIn = AppleWatchSignInStore(defaults: defaults, isWatchAppInstalled: { true })
         signIn.update(from: [WatchContext.signIn.rawValue: [
@@ -61,6 +60,24 @@ struct AppleWatchServerViewsTests {
         assertLightDarkSnapshots(of: page(3), drawHierarchyInKeyWindow: true)
     }
 
+    /// Signing in begins with the code the watch shows.
+    @Test(arguments: [0, 3])
+    func theButtonOpensTheScanner(index: Int) async {
+        let screen = await SwiftUIScreenDriver.show(AppleWatchServerView(
+            server: servers[index],
+            signIn: signIn,
+            settings: AppleWatchServerSettingsStore(),
+            // The question for the camera would stay over the app, and over the tests after this one.
+            prepareCamera: { $0.authorizationStatus = { .denied } }
+        ))
+        defer { screen.close() }
+        #expect(screen.presented == nil)
+        await screen.tapRow(IndexPath(item: 1, section: 0))
+        await screen.waitUntil { screen.presented != nil }
+        #expect(screen.presented != nil)
+        screen.presented?.dismiss(animated: false)
+    }
+
     /// The switches as a person uses them: the second goes away with the first.
     @Test func theSwitchesChangeTheSettings() async throws {
         let home = servers[0]
@@ -77,15 +94,6 @@ struct AppleWatchServerViewsTests {
             await screen.waitUntil { screen.rowCount(inSection: 1) == 1 }
             #expect(screen.rowCount(inSection: 1) == 1)
         }
-    }
-
-    @Test func outsideTestFlightThereIsNoHomeToSwitch() async {
-        Current.isTestFlight = false
-        let screen = await SwiftUIScreenDriver.show(
-            AppleWatchServerView(server: servers[0], signIn: signIn, settings: AppleWatchServerSettingsStore())
-        )
-        defer { screen.close() }
-        #expect(screen.rowCount(inSection: 1) == 1)
     }
 
     /// A watch app from before it had a sign-in of its own reads none of this.

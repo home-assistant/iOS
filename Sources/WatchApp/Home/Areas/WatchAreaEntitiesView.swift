@@ -2,7 +2,7 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-/// The watch-compatible entities of one area, pushed by `WatchAreaRow` through the home screen's
+/// The watch-compatible entities of one area, pushed by `WatchAreaItemRow` through the home screen's
 /// `NavigationStack`. Rows are the same `WatchMagicViewRow` the home screen uses, so entities can
 /// be controlled exactly as if they were configured items. Entities of a device that contributes
 /// more than one row get their own section, titled with — and drilling into — that device. The
