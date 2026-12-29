@@ -98,7 +98,7 @@ struct MatterDashboardPage<Host: DashboardIntegrationsHost>: View {
                 )
                 link(
                     MatterRoute.visualization.address,
-                    FrontendStrings.uiPanelConfigBluetoothShowMap,
+                    FrontendStrings.uiPanelConfigMatterPanelShowMap,
                     icon: .vectorPolylineIcon
                 )
             }

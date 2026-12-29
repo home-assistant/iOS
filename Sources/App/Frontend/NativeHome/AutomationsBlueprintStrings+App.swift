@@ -22,7 +22,10 @@ extension AutomationsBlueprintStrings {
             FrontendStrings.format(FrontendStrings.uiPanelConfigBlueprintOverviewUsedCount, ["count": count])
         }
         strings.inUseTitle = FrontendStrings.uiPanelConfigBlueprintOverviewBlueprintInUseTitle
-        strings.inUseText = { Words.inUseText($0) }
+        strings.inUseText = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBlueprintOverviewBlueprintInUseText,
+            ["type": $0, "list": ""]
+        ).trimmingCharacters(in: .whitespaces) }
         strings.inUseViewAutomations = FrontendStrings.uiPanelConfigBlueprintOverviewBlueprintInUseViewAutomation
         strings.inUseViewScripts = FrontendStrings.uiPanelConfigBlueprintOverviewBlueprintInUseViewScript
         strings.confirmDeleteTitle = FrontendStrings.uiPanelConfigBlueprintOverviewConfirmDeleteTitle
