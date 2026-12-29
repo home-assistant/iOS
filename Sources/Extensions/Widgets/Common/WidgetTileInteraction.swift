@@ -23,7 +23,7 @@ struct WidgetTileInteraction {
             } else if isSplit(model) {
                 // Already interactive: `regions` wrapped each half on the way in.
                 return tile
-            } else if case .opensApp = model.interactionType {
+            } else if case .unlinked = model.interactionType {
                 return tile
             } else if case .widgetURL = model.interactionType {
                 if model.requiresConfirmation, !model.interactionType.opensEntityInApp {
@@ -202,7 +202,7 @@ struct WidgetTileInteraction {
         isConfirmationDone: Bool = true
     ) -> (any AppIntent)? {
         switch interactionType {
-        case .widgetURL, .opensApp:
+        case .widgetURL, .unlinked:
             return nil
         case let .appIntent(widgetIntentType):
             // When confirmation is required and this method wasn't called from confirmation button

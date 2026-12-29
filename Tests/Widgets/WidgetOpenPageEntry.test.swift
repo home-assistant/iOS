@@ -26,7 +26,7 @@ struct WidgetOpenPageEntryTests {
             isPreview: true
         )
 
-        #expect(entry.tiles.map(\.interactionType) == [.opensApp])
+        #expect(entry.tiles.map(\.interactionType) == [.unlinked])
     }
 
     /// The configured page keeps its link, to its own server even when that isn't the first one.
@@ -46,7 +46,7 @@ struct WidgetOpenPageEntryTests {
             id: "page",
             title: "Page",
             subtitle: nil,
-            interactionType: .opensApp,
+            interactionType: .unlinked,
             icon: .cogOutlineIcon
         )
         let content = WidgetTileInteraction(type: .button, family: family).content(

@@ -20,7 +20,7 @@ struct WidgetOpenPageEntry: TimelineEntry {
                 id: page.id,
                 title: page.panel.title,
                 subtitle: showSubtitle ? server(for: page)?.info.name : nil,
-                interactionType: isPreview ? .opensApp : .widgetURL(widgetURL(for: page)),
+                interactionType: isPreview ? .unlinked : .widgetURL(widgetURL(for: page)),
                 icon: MaterialDesignIcons(
                     serversideValueNamed: page.panel.icon ?? "",
                     fallback: .cogOutlineIcon
