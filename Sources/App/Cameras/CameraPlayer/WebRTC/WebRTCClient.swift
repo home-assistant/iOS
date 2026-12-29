@@ -522,6 +522,8 @@ final class WebRTCClient: NSObject, WebRTCStreamClient {
             let audioTransceiverInit = RTCRtpTransceiverInit()
             audioTransceiverInit.direction = .recvOnly
             peerConnection.addTransceiver(of: .audio, init: audioTransceiverInit)
+        case .videoOnly:
+            break
         case .microphone:
             addMicrophoneTransceiver()
             return

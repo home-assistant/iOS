@@ -54,6 +54,7 @@ struct KioskSettingsEntryCustomizationView: View {
             }
         }
         .navigationTitle(L10n.Kiosk.Customize.title)
+        .kioskLockOverlay(viewModel: viewModel)
     }
 }
 

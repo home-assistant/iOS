@@ -5,7 +5,7 @@ extension ServerInfo {
         var value = ServerInfo(
             name: "Fake Server",
             connection: .init(
-                externalURL: URL(string: "http://homeassistant.local:8123")!,
+                externalURL: URL(string: "http://homeassistant.invalid:8123")!,
                 internalURL: nil,
                 cloudhookURL: nil,
                 remoteUIURL: nil,

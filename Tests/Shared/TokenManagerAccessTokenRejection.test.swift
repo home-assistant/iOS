@@ -94,7 +94,7 @@ class TokenManagerAccessTokenRejectionTests: XCTestCase {
     /// signed by a session built before it must still carry the new token — otherwise the rejected one
     /// keeps going out until the app is relaunched.
     func testInterceptorSignsRequestsWithTheTokenStoredAfterReauthentication() throws {
-        let url = try XCTUnwrap(URL(string: "http://homeassistant.local:8123/api/"))
+        let url = try XCTUnwrap(URL(string: "http://homeassistant.invalid:8123/api/"))
         let server = Server.fake()
         let tokenManager = TokenManager(server: server)
         let interceptor = tokenManager.authenticationInterceptor

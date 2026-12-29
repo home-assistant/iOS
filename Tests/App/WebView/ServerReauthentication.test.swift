@@ -82,7 +82,7 @@ struct ServerReauthenticationTests {
         }
 
         #expect(presented.count == 2)
-        #expect(presented.first??.authDetails.url.host == "homeassistant.local")
+        #expect(presented.first??.authDetails.url.host == "homeassistant.invalid")
         #expect(presented.last! == nil)
         #expect(server.info.token.accessToken == "new-access")
         #expect(server.info.token.refreshToken == "new-refresh")

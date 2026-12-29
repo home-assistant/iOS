@@ -52,6 +52,7 @@ struct SystemAppIntent: AppIntent, DashboardServerAppIntent {
         .executeScript,
         .statisticIds,
         .validateStatistics,
+        .integrationSetupInfo,
         .fireEvent,
         .debugConversation,
         .updateCoreConfiguration,

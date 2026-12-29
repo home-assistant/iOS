@@ -7,7 +7,7 @@ import SwiftUI
 /// The count is the native home's own, the one the screen it opens lists.
 struct NativeHomeNotificationsButton: View {
     private enum Constants {
-        static let iconSize = CGSize(width: 24, height: 24)
+        static let iconSize: CGFloat = 24
         /// `--text-accent-color`, what the frontend writes in over its accent colour.
         static let textAccentColorName = "--text-accent-color"
     }
@@ -19,9 +19,12 @@ struct NativeHomeNotificationsButton: View {
     var body: some View {
         let count = viewModel.notifications.count
         if #available(iOS 26.0, *) {
-            // The bar badges its own items, at the side of the screen as well as across the top.
+            // The bar badges its own items, at the side of the screen as well as across the top. The
+            // count is handed over already written: a number left for the bar to format is written
+            // through an attributed string, whose first use took the main thread for tens of
+            // milliseconds right as the home came on screen.
             button(count: count)
-                .badge(count)
+                .badge(count > 0 ? Text(verbatim: count.formatted()) : nil)
         } else {
             button(count: count)
         }
@@ -33,16 +36,14 @@ struct NativeHomeNotificationsButton: View {
         } label: {
             if #available(iOS 26.0, *) {
                 Label {
-                    Text(L10n.NativeHome.Notifications.title)
+                    Text(FrontendStrings.uiNotificationDrawerTitle)
                 } icon: {
-                    Image(uiImage: MaterialDesignIcons.bellIcon.image(ofSize: Constants.iconSize, color: .label))
-                        .renderingMode(.template)
+                    MaterialDesignIconsImage.templateImage(icon: .bellIcon, size: Constants.iconSize)
                 }
             } else {
                 // Before iOS 26 a bar's item has no badge: the count is laid over the bell, and the
                 // bell is the image itself, as the bar draws a label's icon without what is over it.
-                Image(uiImage: MaterialDesignIcons.bellIcon.image(ofSize: Constants.iconSize, color: .label))
-                    .renderingMode(.template)
+                MaterialDesignIconsImage.templateImage(icon: .bellIcon, size: Constants.iconSize)
                     .overlay(alignment: .topTrailing) {
                         legacyBadge(count: count)
                     }
@@ -50,7 +51,7 @@ struct NativeHomeNotificationsButton: View {
         }
         // The bell is the colour of the bar's other glyphs.
         .tint(.primary)
-        .accessibilityLabel(L10n.NativeHome.Notifications.title)
+        .accessibilityLabel(FrontendStrings.uiNotificationDrawerTitle)
         .accessibilityValue(NativeTabBarNotificationsBadge.text(for: count))
     }
 

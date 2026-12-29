@@ -15,7 +15,7 @@ struct WebViewControllerRestorationTests {
         let servers = FakeServerManager.loopback(2)
         Current.servers = servers
         let saved = servers.all[1]
-        let lastURL = try #require(URL(string: "http://homeassistant.local:8123/lovelace/2"))
+        let lastURL = try #require(URL(string: "http://homeassistant.invalid:8123/lovelace/2"))
         let activity = NSUserActivity(activityType: "test")
         activity.userInfo = [
             RestorableStateKey.server.rawValue: saved.identifier.rawValue,

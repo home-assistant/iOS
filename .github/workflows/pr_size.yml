@@ -1,0 +1,65 @@
+name: PR size
+# yamllint disable-line rule:truthy
+on:
+  # Not `pull_request_target`: GitHub does not start this repository's runs of it.
+  pull_request:
+    # `edited` covers a changed base branch, which changes the size too.
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: pr-size-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  MAX_LINES: 6000
+
+jobs:
+  pr_size:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Count changed lines of code
+        id: size
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files?per_page=100
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+          ADDITIONS: ${{ github.event.pull_request.additions }}
+          DELETIONS: ${{ github.event.pull_request.deletions }}
+        run: |
+          # Translations come from Lokalise, and the accessors and Package.resolved are generated.
+          GENERATED='\.lproj/.+\.strings$|/Swiftgen/[A-Za-z]+\.swift$|/Assets/Assets\.swift$|(^|/)Package\.resolved$'
+          if [ "$CHANGED_FILES" -gt 3000 ]; then
+            # GitHub lists no more files than that, so everything counts.
+            LINES=$((ADDITIONS + DELETIONS))
+          else
+            LINES=$(gh api --paginate "$FILES" --jq '.[] | [.additions + .deletions, .filename] | @tsv' |
+              GENERATED="$GENERATED" awk -F '\t' '
+                $2 !~ ENVIRON["GENERATED"] { total += $1 }
+                END { print total + 0 }
+              ')
+          fi
+          echo "$LINES changed lines of code"
+          echo "lines=$LINES" >> "$GITHUB_OUTPUT"
+          echo "too_large=$([ "$LINES" -gt "$MAX_LINES" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if [ "$LINES" -gt "$MAX_LINES" ]; then
+            echo "::warning::This PR changes $LINES lines of code, more than the $MAX_LINES that can be reviewed well."
+          fi
+      # The token cannot comment on a PR from a fork, which only gets the warning above.
+      - name: Comment on or clear the warning
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe  # v4.0.2
+        with:
+          header: pr-size
+          number: ${{ github.event.pull_request.number }}
+          delete: ${{ steps.size.outputs.too_large == 'false' }}
+          message: |
+            ⚠️ **This PR is very large**
+
+            It changes **${{ steps.size.outputs.lines }}** lines of code, more than the ${{ env.MAX_LINES }} that can be
+            reviewed well. Please consider splitting it into smaller PRs.
+
+            Translations and generated files are not counted.

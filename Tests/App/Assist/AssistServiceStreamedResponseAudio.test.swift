@@ -14,7 +14,7 @@ final class AssistServiceStreamedResponseAudioTests: XCTestCase {
     private var delegate: SpyAssistServiceDelegate!
     private var sut: AssistService!
 
-    private let streamURL = URL(string: "http://homeassistant.local:8123/api/tts_proxy/stream.mp3")!
+    private let streamURL = URL(string: "http://homeassistant.invalid:8123/api/tts_proxy/stream.mp3")!
 
     override func setUp() {
         super.setUp()

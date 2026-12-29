@@ -9,6 +9,8 @@ import UIKit
 /// `WebFrontendView`) and routes server/onboarding changes through `OnboardingStateObservable` via hooks.
 final class AppContainerCoordinator: AppCoordinator {
     weak var frontend: (any WebFrontend)?
+    /// Per-window camera presenter on macOS so overlays in separate windows stay isolated across rebuilds.
+    lazy var windowCameraOverlayPresenter = CameraOverlayPresenter()
 
     /// One coordinator per frontend scene, so this is where a scene learns which server it is showing.
     private let themeModeApplier: FrontendThemeModeApplier
@@ -37,6 +39,9 @@ final class AppContainerCoordinator: AppCoordinator {
     /// (same or different servers) don't overwrite each other and leave callers hanging.
     private var pendingOpens: [Identifier<Server>: [(any WebFrontend) -> Void]] = [:]
 
+    /// The page this window was asked for with, when that arrived before the hooks were set.
+    private var pendingPage: NewWindowPage?
+
     /// Sets the hooks above. Built in the view they would capture it, and with it the `@State` holding this.
     @MainActor
     func bind(state: OnboardingStateObservable, viewModel: ContainerViewModel, appSettings: AppSettingsPresenter) {
@@ -44,11 +49,18 @@ final class AppContainerCoordinator: AppCoordinator {
         appSettings.appCoordinator = self
         onOpenServer = { [weak state] in state?.showWebView(for: $0) }
         onSetup = { [weak state] in state?.reevaluate() }
+        state.onApplyKioskDashboard = { [weak self] in
+            (self?.frontend as? WebViewController)?.applyKioskDashboard()
+        }
         onShowSettings = { [weak appSettings] in appSettings?.presentSettings() }
         onShowAssistSettings = { [weak viewModel] in viewModel?.presentAssistSettings() }
         onShowDownloadManager = { [weak viewModel] in viewModel?.presentDownloadManager($0) }
         onShowOnboardingPermissions = { [weak viewModel] in
             viewModel?.presentOnboardingPermissions(server: $0, steps: $1)
+        }
+        if let page = pendingPage {
+            pendingPage = nil
+            open(page)
         }
     }
 
@@ -58,6 +70,9 @@ final class AppContainerCoordinator: AppCoordinator {
         self.frontend = frontend
         // The coordinator is not isolated, but every presentation duty it has already runs on the main queue.
         MainActor.assumeIsolated {
+            if Current.isCatalyst, let controller = frontend as? WebViewController {
+                controller.windowCameraOverlayPresenter = windowCameraOverlayPresenter
+            }
             themeModeApplier.frontend(for: frontend.server.identifier, showingIn: { [weak self] in
                 self?.window?.windowScene
             })
@@ -128,6 +143,34 @@ final class AppContainerCoordinator: AppCoordinator {
         pendingOpens[server.identifier, default: []].append(seal)
         onOpenServer?(server)
         return promise
+    }
+
+    /// Opens the page this window was asked for with, when its activity names one.
+    @MainActor
+    func openPage(of activity: NSUserActivity) {
+        guard let page = NewWindowPage(activity: activity) else { return }
+        // The activity can arrive before the view appears, when there is nothing to switch servers with.
+        guard onOpenServer != nil else {
+            pendingPage = page
+            return
+        }
+        open(page)
+    }
+
+    /// Goes to the page without clearing the screen as a link does: this window was just opened, with
+    /// nothing presented yet, and clearing would close what is presented in the other windows.
+    @MainActor
+    private func open(_ page: NewWindowPage) {
+        guard let server = Current.servers.all.first(where: { $0.identifier.rawValue == page.serverId }) else {
+            return
+        }
+        // The page is what the user asked for, so switching home by location must not replace it.
+        LocationBasedServerSwitcher.shared.deepLinkWillOpen()
+        let destination = AppConstants.normalizedNavigationDestination(page.path)
+        Task { @MainActor [weak self] in
+            guard let self, let url = await server.webviewURL(from: destination) else { return }
+            open(server: server).done { $0.open(inline: url, avoidUnnecessaryReload: true) }
+        }
     }
 
     func activate(server: Server) {

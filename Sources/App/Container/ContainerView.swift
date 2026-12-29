@@ -8,6 +8,9 @@ struct ContainerView: View {
     @StateObject private var viewModel = ContainerViewModel()
     /// This scene's Settings presenter, owned by `ConditionalContainerView`.
     @ObservedObject var appSettings: AppSettingsPresenter
+    /// Reports this window's camera overlay source so `KioskView` can scope screensaver suppression to
+    /// its own window on multi-window platforms.
+    var onCameraOverlaySourceChange: ((ObjectIdentifier) -> Void)?
     @State private var coordinator = AppContainerCoordinator()
 
     var body: some View {
@@ -32,6 +35,7 @@ struct ContainerView: View {
         .onChange(of: state.screen) { screen in
             fadeOutLaunchSplashIfNeeded(for: screen)
         }
+        .onContinueUserActivity(SceneActivity.webView.activityIdentifier, perform: coordinator.openPage)
         // `fullScreenCover` is deliberately left alone: it carries the forced onboarding-permissions
         // decision, which a deep link must not be able to skip.
         .dismissesOnAppNavigation { viewModel.presentedSheet = nil }
@@ -96,6 +100,7 @@ struct ContainerView: View {
 
     private func bindCoordinator() {
         coordinator.bind(state: state, viewModel: viewModel, appSettings: appSettings)
+        onCameraOverlaySourceChange?(ObjectIdentifier(coordinator.windowCameraOverlayPresenter))
         Current.sceneManager.registerAppCoordinator(coordinator)
     }
 

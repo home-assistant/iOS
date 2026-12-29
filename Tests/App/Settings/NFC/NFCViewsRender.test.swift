@@ -43,6 +43,9 @@ struct NFCViewsRenderTests {
             await driver.tapRow(IndexPath(item: 1, section: 1))
             let reached2 = await driver.waitUntil { driver.alert != nil }
             #expect(reached2)
+            // The question points at "Write tag", not at the whole list.
+            let anchor = try #require(driver.alertAnchor)
+            #expect(anchor.height < 100, "points at \(anchor)")
             await driver.tapAlertButton(L10n.Nfc.Write.IdentifierChoice.random)
             let reached3 = await driver.waitUntil { driver.depth == 2 }
             #expect(reached3)

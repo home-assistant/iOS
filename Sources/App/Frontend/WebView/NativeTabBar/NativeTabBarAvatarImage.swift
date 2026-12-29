@@ -1,19 +1,28 @@
 import Shared
 import UIKit
 
-/// The profile picture, or the user's initial on the brand colour, as a round bar button image.
+/// The profile picture, or the user's initial on a colour of the bar's, as a round bar button image.
 enum NativeTabBarAvatarImage {
     /// The size of the avatar wherever it sits in a bar.
     static let barButtonSize: CGFloat = 40
 
-    static func circular(_ picture: UIImage?, initial: String, size: CGFloat) -> UIImage {
+    /// - Parameters:
+    ///   - tint: what the initial is drawn on.
+    ///   - initialColor: the colour of the initial, which has to be read on the tint.
+    static func circular(
+        _ picture: UIImage?,
+        initial: String,
+        size: CGFloat,
+        tint: UIColor = .haPrimary,
+        initialColor: UIColor = .white
+    ) -> UIImage {
         let bounds = CGRect(origin: .zero, size: CGSize(width: size, height: size))
         let image = UIGraphicsImageRenderer(bounds: bounds).image { context in
             UIBezierPath(ovalIn: bounds).addClip()
             if let picture {
                 picture.draw(in: aspectFillRect(for: picture.size, in: bounds))
             } else {
-                UIColor.haPrimary.setFill()
+                tint.setFill()
                 context.fill(bounds)
                 let text = NSAttributedString(
                     string: initial.prefix(1).uppercased(),
@@ -22,7 +31,7 @@ enum NativeTabBarAvatarImage {
                             ofSize: UIFont.preferredFont(forTextStyle: .caption2).pointSize,
                             weight: .bold
                         ),
-                        .foregroundColor: UIColor.white,
+                        .foregroundColor: initialColor,
                     ]
                 )
                 let textSize = text.size()

@@ -15,6 +15,8 @@ struct WatchServerDetailView: View {
     @State private var showRemoveFromWatchConfirmation = false
     /// `nil` = automatic; otherwise the URL the Watch is forced to use for this server.
     @State private var urlOverride: ConnectionInfo.URLType?
+    @ObservedObject private var signInStatus = WatchSignInStatus.shared
+    @State private var showSignOutConfirmation = false
 
     init(server: Server) {
         self.server = server
@@ -28,6 +30,7 @@ struct WatchServerDetailView: View {
             urlOverrideSection
             statusSection
             clientCertificateSection
+            signOutSection
         }
         .navigationTitle(Text(verbatim: server.info.name))
         .id(certRefreshToken)
@@ -43,6 +46,36 @@ struct WatchServerDetailView: View {
             }
         } message: {
             Text(verbatim: L10n.Watch.Settings.ClientCertificate.importInstructions)
+        }
+    }
+
+    /// Only for a session of the watch's own: the iPhone's is not the watch's to end.
+    @ViewBuilder
+    private var signOutSection: some View {
+        if signInStatus.state(of: server) == .own {
+            Section {
+                Button(role: .destructive) {
+                    showSignOutConfirmation = true
+                } label: {
+                    Text(verbatim: L10n.Watch.SignIn.SignOut.title)
+                }
+                .confirmationDialog(
+                    L10n.Watch.SignIn.SignOut.confirmation(server.info.name),
+                    isPresented: $showSignOutConfirmation,
+                    titleVisibility: .visible
+                ) {
+                    Button(L10n.Watch.SignIn.SignOut.title, role: .destructive) {
+                        Task {
+                            await WatchServerSignIn().signOut(of: server)
+                            // Takes the session back from the complications too.
+                            WatchWidgetComplicationSnapshotStore.update()
+                        }
+                    }
+                    Button(L10n.cancelLabel, role: .cancel) {}
+                }
+            } footer: {
+                Text(verbatim: L10n.Watch.SignIn.SignOut.footer)
+            }
         }
     }
 

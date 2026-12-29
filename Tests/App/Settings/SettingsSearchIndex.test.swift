@@ -33,6 +33,17 @@ struct SettingsSearchIndexTests {
         #expect(!SettingsItem.location.matches(searchQuery: "watch face"))
     }
 
+    /// The complications have no row of their own: the watch's page, which holds them, is what a
+    /// search for them has to find.
+    @Test("Searching for complications finds the Apple Watch")
+    func complicationsAreFoundUnderTheAppleWatch() {
+        let title = L10n.Settings.DetailsSection.WatchRowComplications.title
+        #expect(SettingsItem.watch.contentMatchesSubtitle(searchQuery: title)?.contains(title) == true)
+        #expect(SettingsItem.watch.matches(searchQuery: "watch face"))
+        // The native home's search only looks at the keywords.
+        #expect(SettingsItem.watch.searchKeywords.contains(title))
+    }
+
     /// The name of the protocol Home Assistant speaks to the voice tools server must surface its
     /// row, and so must the screens nested inside it.
     @Test("The voice tools server is found by its protocol and its nested screens")

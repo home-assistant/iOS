@@ -16,11 +16,12 @@ struct WatchAssistPipelineOption: Identifiable, Hashable {
     var isPreferred: Bool { pipelineId.isEmpty }
 
     /// Every mirrored server's pipelines, each group preceded by its "Preferred" entry. Servers
-    /// without any cached pipeline are omitted.
+    /// without any cached pipeline are omitted, and so are the hidden ones.
     static func all() -> [WatchAssistPipelineOption] {
         let configs = ((try? AssistPipelines.config()) ?? nil) ?? []
+        let hiddenServerIds = WatchServerSettings.hiddenServerIds()
         return configs.flatMap { config -> [WatchAssistPipelineOption] in
-            guard !config.pipelines.isEmpty else { return [] }
+            guard !config.pipelines.isEmpty, !hiddenServerIds.contains(config.serverId) else { return [] }
             let serverName = Current.servers.server(forServerIdentifier: config.serverId)?.info.name ?? config.serverId
             let preferred = WatchAssistPipelineOption(
                 serverId: config.serverId,

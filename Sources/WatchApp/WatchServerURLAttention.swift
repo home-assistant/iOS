@@ -8,7 +8,7 @@ import Shared
 enum WatchServerURLAttention {
     static func serverIdsNeedingAttention() async -> Set<String> {
         var needingAttention = Set<String>()
-        for server in Current.servers.all where await server.activeURL() == nil {
+        for server in Current.servers.shownOnWatch where await server.activeURL() == nil {
             needingAttention.insert(server.identifier.rawValue)
         }
         return needingAttention

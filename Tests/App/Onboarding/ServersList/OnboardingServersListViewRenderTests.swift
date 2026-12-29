@@ -167,7 +167,7 @@ struct OnboardingServersListViewRenderTests {
 
     @Test func aSingleDiscoveredServerDoesNotInterruptAnInvitation() async throws {
         let (driver, drivenViewModel) = await drive(
-            prefillURL: URL(string: "http://homeassistant.local:8123"),
+            prefillURL: URL(string: "http://homeassistant.invalid:8123"),
             style: .initial
         )
         defer { driver.close() }
@@ -192,7 +192,7 @@ struct OnboardingServersListViewRenderTests {
     @Test(arguments: [OnboardingStyle.initial, .secondary])
     func rendersAnInvitation(style: OnboardingStyle) async throws {
         let rendered = await render(
-            prefillURL: URL(string: "http://homeassistant.local:8123"),
+            prefillURL: URL(string: "http://homeassistant.invalid:8123"),
             style: style
         )
         defer { rendered.tearDown() }

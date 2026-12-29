@@ -21,7 +21,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
     case siri
     case watch
     case carPlay
-    case complications
+    case appleTV
     case help
     case permissions
     case privacy
@@ -48,9 +48,9 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .widgets: return L10n.Settings.Widgets.title
         case .appIconShortcuts: return L10n.Settings.AppIconShortcuts.title
         case .siri: return L10n.Settings.Siri.title
-        case .watch: return L10n.Settings.DetailsSection.WatchRowConfiguration.title
-        case .carPlay: return "CarPlay"
-        case .complications: return L10n.Settings.DetailsSection.WatchRowComplications.title
+        case .watch: return L10n.Settings.DetailsSection.AppleWatchRow.title
+        case .carPlay: return L10n.Settings.DetailsSection.CarPlayRow.title
+        case .appleTV: return L10n.Settings.AppleTv.title
         case .help: return L10n.helpLabel
         case .permissions: return L10n.SettingsSensors.Permissions.header
         case .privacy: return L10n.SettingsDetails.Privacy.title
@@ -97,7 +97,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .siri: return .microphoneMessageIcon
         case .watch: return .watchVariantIcon
         case .carPlay: return .carBackIcon
-        case .complications: return .chartDonutIcon
+        case .appleTV: return .televisionIcon
         case .help: return .helpCircleOutlineIcon
         case .permissions: return .shieldKeyOutlineIcon
         case .privacy: return .lockOutlineIcon
@@ -178,8 +178,8 @@ enum SettingsItem: String, Hashable, CaseIterable {
             WatchConfigurationView()
         case .carPlay:
             CarPlayConfigurationView()
-        case .complications:
-            SettingsComplicationsView()
+        case .appleTV:
+            AppleTVSettingsView()
         case .help:
             EmptyView()
         case .permissions:
@@ -200,15 +200,13 @@ enum SettingsItem: String, Hashable, CaseIterable {
     var isVisible: Bool {
         // Filter based on platform
         #if targetEnvironment(macCatalyst)
-        // Kiosk mode is unsupported on macOS.
         let hiddenItems: [SettingsItem] = [
             .servers,
             .gestures,
-            .kiosk,
             .watch,
             .carPlay,
             .appIconShortcuts,
-            .complications,
+            .appleTV,
             .nfc,
             .help,
             .whatsNew,
@@ -227,10 +225,13 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .macToolbar:
             // Managing toolbar entities only makes sense on macOS, where the toolbar exists.
             return Current.isCatalyst
-        case .watch, .complications:
+        case .watch:
             return Self.isWatchAvailable
         case .carPlay:
             return UIDevice.current.userInterfaceIdiom == .phone
+        case .appleTV:
+            // The Apple TV app is only on TestFlight while it matures.
+            return Current.isTestFlight
         case .appLabs:
             // App Labs is limited to TestFlight builds while its features mature.
             return AppLabsFeature.isLabsAvailable
@@ -266,9 +267,15 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .widgets: return L10n.Settings.SearchKeywords.widgets
         case .appIconShortcuts: return L10n.Settings.SearchKeywords.appIconShortcuts
         case .siri: return L10n.Settings.SearchKeywords.siri
-        case .watch: return L10n.Settings.SearchKeywords.watch
+        case .watch:
+            // The complications are a page inside the watch's, so what finds them leads there.
+            return [
+                L10n.Settings.SearchKeywords.watch,
+                L10n.Settings.DetailsSection.WatchRowComplications.title,
+                L10n.Settings.SearchKeywords.complications,
+            ].joined(separator: ",")
         case .carPlay: return L10n.Settings.SearchKeywords.carPlay
-        case .complications: return L10n.Settings.SearchKeywords.complications
+        case .appleTV: return L10n.Settings.SearchKeywords.appleTv
         case .help: return L10n.Settings.SearchKeywords.help
         case .permissions: return L10n.Settings.SearchKeywords.permissions
         case .privacy: return L10n.Settings.SearchKeywords.privacy
@@ -309,7 +316,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .siri: return SiriSettingsView.settingsSearchEntries
         case .watch: return WatchConfigurationView.settingsSearchEntries
         case .carPlay: return CarPlayConfigurationView.settingsSearchEntries
-        case .complications: return ComplicationsRootView.settingsSearchEntries
+        case .appleTV: return AppleTVSettingsView.settingsSearchEntries
         case .permissions: return SensorPermissionsView.settingsSearchEntries
         case .privacy: return PrivacyView.settingsSearchEntries
         case .debugging: return DebugView.settingsSearchEntries
@@ -378,12 +385,5 @@ enum SettingsItem: String, Hashable, CaseIterable {
 struct SettingsNotificationsView: View {
     var body: some View {
         NotificationSettingsView()
-    }
-}
-
-struct SettingsComplicationsView: View {
-    var body: some View {
-        ComplicationsRootView()
-            .navigationTitle(L10n.Settings.DetailsSection.WatchRowComplications.title)
     }
 }

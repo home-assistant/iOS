@@ -73,6 +73,11 @@ final class OnboardingAuthLoginViewModel: HALoginViewModel {
     ) -> (URLSession.AuthChallengeDisposition, URLCredential?) {
         // Handle client certificate challenge (mTLS)
         if challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodClientCertificate {
+            let space = challenge.protectionSpace
+            if let urls = authDetails.clientCertificateURLs,
+               !URL.hostAndPortIdentities(of: urls).contains("\(space.host.lowercased()):\(space.port)") {
+                return (.performDefaultHandling, nil)
+            }
             return clientCertificateAnswer(for: authDetails)
         }
 
@@ -84,6 +89,9 @@ final class OnboardingAuthLoginViewModel: HALoginViewModel {
         for authDetails: OnboardingAuthDetails
     ) -> (URLSession.AuthChallengeDisposition, URLCredential?) {
         guard let clientCertificate = authDetails.clientCertificate else {
+            if authDetails.continuesWithoutClientCertificate {
+                return (.performDefaultHandling, nil)
+            }
             Current.Log.error("Client certificate required but none configured")
             return (.cancelAuthenticationChallenge, nil)
         }

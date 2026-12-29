@@ -14,7 +14,7 @@
 // parser knows nothing of) and `HADashboardUIKit` (the SwiftUI renderer, a local package that knows
 // nothing of the app) are only used by the app's native dashboards, so they are linked into
 // `Shared-iOS` alone as well. The renderer is linked here, beside the packages it is built on, so
-// that there is one copy of each in the app.
+// that there is one copy of each in the app. The watch has a renderer of its own, `HADashboardWatchKit`.
 @_exported import HAAuthKit
 @_exported import HAIconicKit
 @_exported import HAModels
@@ -28,4 +28,6 @@
 @_exported import HADashboardUIKit
 @_exported import HADesignSystemGallery
 @_exported import HAUtilities
+#elseif os(watchOS)
+@_exported import HADashboardWatchKit
 #endif

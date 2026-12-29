@@ -36,6 +36,14 @@ struct NativeTabBarMorePageCover: ViewModifier {
                         }
                     }
             }
+            // A link takes down everything presented before it is followed: the page goes with
+            // the rest, back to the list, so that where the link leads is not shown under it and
+            // the router knows no page is on screen.
+            .dismissesOnAppNavigation {
+                if isNativeHome, viewModel.isShowingMorePage {
+                    viewModel.closeMorePage()
+                }
+            }
     }
 }
 

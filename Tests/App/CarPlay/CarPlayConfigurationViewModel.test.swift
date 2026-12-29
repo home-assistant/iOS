@@ -165,6 +165,20 @@ struct CarPlayConfigurationViewModelTests {
         }
     }
 
+    /// Whoever leaves TestFlight can have the home dashboard among their tabs.
+    @Test @MainActor func outsideTestFlightAStoredHomeTabIsLeftOut() async throws {
+        Current.isTestFlight = false
+        let database = try CarPlayTestDatabase.make()
+        try seed(database, CarPlayConfig(tabs: [.home, .domains, .settings]))
+
+        try await withDatabase(database) {
+            let viewModel = CarPlayConfigurationViewModel()
+            viewModel.loadConfig()
+            let loaded = await carPlayEventually { viewModel.config.tabs == [.domains, .settings] }
+            #expect(loaded)
+        }
+    }
+
     /// An item handed over from the frontend's "Add to" is appended once loading finishes, and the
     /// change saves itself.
     @Test @MainActor func aPrefilledItemIsAddedToTheDefaultConfigAndSaved() async throws {
@@ -240,10 +254,10 @@ struct CarPlayConfigurationViewModelTests {
         #expect(viewModel.config.tabs.filter { $0 == .domains }.count == 1)
 
         viewModel.moveTab(from: IndexSet(integer: 0), to: viewModel.config.tabs.count)
-        #expect(viewModel.config.tabs.last == .quickAccess)
+        #expect(viewModel.config.tabs.last == .home)
 
-        viewModel.updateTab(.areas, active: false)
-        #expect(!viewModel.config.tabs.contains(.areas))
+        viewModel.updateTab(.quickAccess, active: false)
+        #expect(!viewModel.config.tabs.contains(.quickAccess))
         #expect(viewModel.config.tabFolders?.count == 1, "a folder with a tab stays")
 
         let folderIndex = viewModel.config.tabs.firstIndex { $0.folderId != nil }

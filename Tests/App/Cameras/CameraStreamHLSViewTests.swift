@@ -5,14 +5,14 @@ import XCTest
 /// for a server installed on a subpath.
 final class CameraStreamHLSViewTests: XCTestCase {
     func testTheServerAbsolutePlaylistPathIsJoinedWithoutADoubleSlash() throws {
-        let baseURL = try XCTUnwrap(URL(string: "https://homeassistant.local:8123"))
+        let baseURL = try XCTUnwrap(URL(string: "https://homeassistant.invalid:8123"))
 
         let url = CameraStreamHLSView.playlistURL(
             baseURL: baseURL,
             hlsPath: "/api/hls/token/master_playlist.m3u8"
         )
 
-        XCTAssertEqual(url.absoluteString, "https://homeassistant.local:8123/api/hls/token/master_playlist.m3u8")
+        XCTAssertEqual(url.absoluteString, "https://homeassistant.invalid:8123/api/hls/token/master_playlist.m3u8")
     }
 
     /// A server reached through a subpath keeps it: dropping the base path would point the player
@@ -29,10 +29,10 @@ final class CameraStreamHLSViewTests: XCTestCase {
     }
 
     func testARelativePlaylistPathIsAppendedAsIs() throws {
-        let baseURL = try XCTUnwrap(URL(string: "https://homeassistant.local:8123"))
+        let baseURL = try XCTUnwrap(URL(string: "https://homeassistant.invalid:8123"))
 
         let url = CameraStreamHLSView.playlistURL(baseURL: baseURL, hlsPath: "api/hls/token/index.m3u8")
 
-        XCTAssertEqual(url.absoluteString, "https://homeassistant.local:8123/api/hls/token/index.m3u8")
+        XCTAssertEqual(url.absoluteString, "https://homeassistant.invalid:8123/api/hls/token/index.m3u8")
     }
 }

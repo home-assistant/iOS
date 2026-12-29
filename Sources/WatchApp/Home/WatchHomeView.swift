@@ -13,6 +13,10 @@ struct WatchHomeView: View {
     @State private var assistPresentation: WatchAssistPresentation?
     @State private var showSettings = false
     @State private var isEditing = false
+    /// The vertical tab on screen, `nil` for the first. Kept here so that a config change, which gives the
+    /// tabs a new identity, leaves the user on theirs.
+    // periphery:ignore - only used through its binding
+    @State private var selectedTab: WatchHomeTab?
     /// The stack's path. Rows push by appending through the `watchNavigate` environment action —
     /// see `WatchNavigateAction` for why links aren't used.
     @State private var navigationPath: [WatchHomeNavigation] = []
@@ -23,6 +27,11 @@ struct WatchHomeView: View {
     /// `showError` gets cleared by later syncs (`clearError()`/`loadCache`), which would otherwise
     /// auto-dismiss the alert and make it flash by.
     @State private var latchedSyncError: String?
+    @ObservedObject private var signInStatus = WatchSignInStatus.shared
+    @State private var signInSheet: WatchSignInSheet.Start?
+    private let signInReminder = SignInReminder(interval: .day)
+    /// Leaves whatever opened the app the time to show what it opened it for.
+    private static let signInPromptDelay: Duration = .seconds(1)
 
     init(viewModel: WatchHomeViewModel = WatchHomeViewModel(), autoLoad: Bool = true) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -53,10 +62,10 @@ struct WatchHomeView: View {
     var body: some View {
         // Standard path-driven navigation: every pushable screen (folders, a light's controls) is
         // registered once here at the root, and rows push by appending to the path through the
-        // `watchNavigate` environment action. The home and folder screens hide the navigation bar
-        // themselves, so visually nothing changes at the root; the entity screens keep the system
-        // bar, and ask for it explicitly with `watchNativeNavigationBar()` — before watchOS 26 they
-        // would otherwise inherit the bar this root hides and be left with no back button at all.
+        // `watchNavigate` environment action. The folder screens, and the home before watchOS 10, hide
+        // the navigation bar themselves; the entity screens keep the system bar, and ask for it
+        // explicitly with `watchNativeNavigationBar()` — before watchOS 26 they would otherwise inherit
+        // a hidden bar and be left with no back button at all.
         NavigationStack(path: $navigationPath) {
             content
                 .navigationDestination(for: WatchHomeNavigation.self) { destination in
@@ -75,14 +84,15 @@ struct WatchHomeView: View {
                         WatchClimateControlView(item: item, itemInfo: viewModel.info(for: item))
                     case let .vacuumControls(item):
                         WatchVacuumControlsView(item: item, itemInfo: viewModel.info(for: item))
-                    case let .areasServerPicker(serverIds):
-                        WatchAreasServerPickerView(serverIds: serverIds)
-                    case let .areasList(serverId):
-                        WatchAreasListView(serverId: serverId)
                     case let .areaEntities(areaId, serverId):
                         WatchAreaEntitiesView(areaId: areaId, serverId: serverId)
                     case let .deviceEntities(deviceId, serverId, name):
                         WatchDeviceEntitiesView(deviceId: deviceId, serverId: serverId, name: name)
+                    case let .homeDashboard(serverId, viewPath):
+                        let model = WatchHomeDashboardModel.model(serverId: serverId)
+                        WatchHomeDashboardPage(model: model, viewPath: viewPath)
+                            .navigationTitle(model.title(ofPage: viewPath))
+                            .watchNativeNavigationBar()
                     }
                 }
         }
@@ -90,9 +100,9 @@ struct WatchHomeView: View {
             navigationPath.append(destination)
         })
         .environment(\.watchPresentAssist, WatchPresentAssistAction { presentation in
-            assistPresentation = presentation
+            presentAssist(presentation)
         })
-        ._statusBarHidden(true)
+        ._statusBarHidden(isClockHidden)
         .onReceive(NotificationCenter.default.publisher(for: AssistDefaultComplication.launchNotification)) { _ in
             presentConfiguredAssist()
         }
@@ -107,6 +117,16 @@ struct WatchHomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: .watchConfigDidChange)) { _ in
             viewModel.loadCache()
         }
+        .onReceive(NotificationCenter.default.publisher(for: WatchHomeDashboardStore.didChangeNotification)) { _ in
+            viewModel.loadHomeDashboards()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: WatchServerSettings.didChangeNotification)) { _ in
+            viewModel.loadServerSettings()
+        }
+        // Follows a pushed mirror whose servers are restored too, which may be new to the watch.
+        .onReceive(NotificationCenter.default.publisher(for: WatchComplicationConfig.didChangeNotification)) { _ in
+            viewModel.loadHomeDashboards()
+        }
         .onReceive(NotificationCenter.default.publisher(for: WatchSettingsLaunch.launchNotification)) { _ in
             WatchSettingsLaunch.pendingLaunch = false
             showSettings = true
@@ -114,7 +134,7 @@ struct WatchHomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: WatchAssistLaunch.launchNotification)) { _ in
             guard let presentation = WatchAssistLaunch.pendingPresentation else { return }
             WatchAssistLaunch.pendingPresentation = nil
-            assistPresentation = presentation
+            presentAssist(presentation)
         }
         .fullScreenCover(item: $assistPresentation, content: { presentation in
             switch presentation {
@@ -136,6 +156,16 @@ struct WatchHomeView: View {
         })
         .sheet(isPresented: $showSettings) {
             WatchSettingsView()
+        }
+        .sheet(item: $signInSheet) { WatchSignInSheet(start: $0) }
+        .onChange(of: signInStatus.states) { _ in
+            viewModel.loadCache()
+        }
+        .task(id: scenePhase) {
+            guard autoLoad, scenePhase == .active else { return }
+            try? await Task.sleep(for: Self.signInPromptDelay)
+            guard !Task.isCancelled else { return }
+            promptToSignInIfDue()
         }
         .onChange(of: showSettings) { isPresented in
             if !isPresented {
@@ -208,7 +238,7 @@ struct WatchHomeView: View {
             }
             if let presentation = WatchAssistLaunch.pendingPresentation {
                 WatchAssistLaunch.pendingPresentation = nil
-                assistPresentation = presentation
+                presentAssist(presentation)
             }
             updateIPhoneReachability(Communicator.shared.currentReachability)
             startReachabilityObservation()
@@ -231,6 +261,27 @@ struct WatchHomeView: View {
                 break
             @unknown default:
                 break
+            }
+        }
+    }
+
+    /// Asks for the watch to be signed in, unless the person is in the middle of something.
+    private func promptToSignInIfDue() {
+        guard !signInStatus.pending.isEmpty, signInReminder.isDue(), signInSheet == nil,
+              assistPresentation == nil, activeSheet == nil, !showSettings, !isEditing, navigationPath.isEmpty,
+              latchedSyncError == nil, viewModel.pendingConflict == nil else { return }
+        signInReminder.markShown()
+        signInSheet = .prompt
+    }
+
+    @ViewBuilder
+    private var signInRow: some View {
+        if !isEditing, !signInStatus.pending.isEmpty {
+            WatchSignInReminderRow(
+                pending: signInStatus.pending.map(\.info.name),
+                isPartlyDone: signInStatus.states.values.contains(.own)
+            ) {
+                signInSheet = .code
             }
         }
     }
@@ -265,43 +316,112 @@ struct WatchHomeView: View {
         }
     }
 
+    /// The screens that draw a header of their own have their buttons where the clock goes.
+    private var isClockHidden: Bool {
+        if #available(watchOS 10.0, *) {
+            return navigationPath.last?.hasCustomHeader == true
+        }
+        return true
+    }
+
+    /// The buttons at the top before watchOS 10, which has them in the navigation bar (see
+    /// `pageWithNavigationBar(_:)`).
     @ViewBuilder
-    private var content: some View {
-        List {
+    private var header: some View {
+        if #unavailable(watchOS 10.0) {
             WatchHomeHeaderView(
                 viewModel: viewModel,
                 isEditing: $isEditing,
-                iPhoneNotReachable: $iPhoneNotReachable,
+                iPhoneNotReachable: iPhoneNotReachable,
                 onAssist: { presentConfiguredAssist() },
                 onAdd: { activeSheet = .add }
             )
-            listContent
-            if !isEditing {
-                areasContent
+        }
+    }
+
+    /// A tab with what it has in the navigation bar: the buttons belong to the screen the app opens on, and
+    /// the others have their title.
+    @available(watchOS 10.0, *)
+    @ViewBuilder
+    private func pageWithNavigationBar(_ tab: WatchHomeTab) -> some View {
+        if tab == tabs.first {
+            page(tab)
+                .toolbar {
+                    WatchHomeToolbar(
+                        viewModel: viewModel,
+                        isEditing: isEditing,
+                        onDone: { finishEditing() },
+                        onAssist: { presentConfiguredAssist() },
+                        onAdd: { activeSheet = .add }
+                    )
+                }
+                .navigationTitle {
+                    WatchHomeNavigationTitle(viewModel: viewModel, iPhoneNotReachable: iPhoneNotReachable)
+                }
+        } else {
+            page(tab)
+                .navigationTitle(Text(verbatim: title(of: tab)))
+        }
+    }
+
+    private func title(of tab: WatchHomeTab) -> String {
+        switch tab {
+        case .items: return ""
+        case let .homeDashboard(serverId): return serverName(serverId) ?? L10n.Watch.Home.Dashboard.title
+        }
+    }
+
+    private var footer: some View {
+        WatchHomeFooterView(
+            viewModel: viewModel,
+            isEditing: isEditing,
+            onEdit: { enterEditMode() },
+            onDone: { finishEditing() },
+            onSettings: { showSettings = true }
+        )
+    }
+
+    /// The user's own items first, when there are any, then the home dashboard of each server, one under the
+    /// other: without items the home dashboard is the home screen.
+    private var tabs: [WatchHomeTab] {
+        let homes = viewModel.homeDashboardServerIds.map(WatchHomeTab.homeDashboard)
+        // Turning the crown to reorder items mustn't leave them.
+        if isEditing || homes.isEmpty {
+            return [.items]
+        }
+        if #unavailable(watchOS 10.0), homes.count > 1 {
+            // Without vertical tabs the items' page is what leads to all of them.
+            return [.items] + homes
+        }
+        return (viewModel.visibleItems.isEmpty ? [] : [.items]) + homes
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        Group {
+            let tabs = tabs
+            if #available(watchOS 10.0, *) {
+                if tabs.count == 1 {
+                    pageWithNavigationBar(tabs[0])
+                } else {
+                    TabView(selection: $selectedTab) {
+                        ForEach(tabs, id: \.self) { tab in
+                            pageWithNavigationBar(tab)
+                                .tag(Optional(tab))
+                        }
+                    }
+                    .tabViewStyle(.verticalPage)
+                }
+            } else {
+                // No vertical tabs: the others are rows of the first.
+                page(tabs[0])
+                    // Has the header take the place of the navigation bar.
+                    .ignoresSafeArea([.all], edges: .top)
+                    .navigationTitle("")
+                    .toolbar(.hidden, for: .navigationBar)
             }
-            if !isEditing, viewModel.showAssist {
-                addRow
-            }
-            WatchHomeFooterView(
-                viewModel: viewModel,
-                isEditing: isEditing,
-                onEdit: { enterEditMode() },
-                onDone: { finishEditing() },
-                onSettings: { showSettings = true }
-            )
         }
         .id(viewModel.configVersion)
-        // Removing the safe area so our fake navigation bar buttons (header) can be place correctly
-        .ignoresSafeArea([.all], edges: .top)
-        .navigationTitle("")
-        .navigationBarBackButtonHidden(true)
-        .modify { view in
-            if #available(watchOS 11.0, *) {
-                view.toolbarVisibility(.hidden, for: .navigationBar)
-            } else {
-                view.toolbar(.hidden, for: .navigationBar)
-            }
-        }
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
             case .add:
@@ -328,11 +448,10 @@ struct WatchHomeView: View {
 
     @ViewBuilder
     private var listContent: some View {
-        if viewModel.watchConfig.items.isEmpty {
-            // The areas rows fill the screen on their own, so the "add items with +" hint only
-            // shows when there is genuinely nothing else. It also stays out of edit mode, where the
-            // header swaps the + for Done and the hint would point at a button that isn't there.
-            if !isEditing, !viewModel.showsAreasContent {
+        if viewModel.visibleItems.isEmpty {
+            // Not in edit mode, where the header swaps the + for Done and the hint would point at a button
+            // that isn't there.
+            if !isEditing {
                 Text(verbatim: L10n.Watch.Labels.noConfigAddPlus)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -353,7 +472,8 @@ struct WatchHomeView: View {
             columns: [GridItem(.adaptive(minimum: 60), spacing: DesignSystem.Spaces.one)],
             spacing: DesignSystem.Spaces.one
         ) {
-            ForEach(viewModel.watchConfig.items.filter { $0.type != .complication }.keyedItems, id: \.key) { _, item in
+            ForEach(viewModel.visibleItems.filter { $0.item.type != .complication }) { entry in
+                let item = entry.item
                 if item.type == .folder {
                     WatchFolderRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
                 } else if item.type == .area {
@@ -367,51 +487,88 @@ struct WatchHomeView: View {
         }
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets())
-        ForEach(viewModel.watchConfig.items.filter { $0.type == .complication }.keyedItems, id: \.key) { _, item in
-            WatchComplicationRow(item: item, itemInfo: viewModel.info(for: item))
+        ForEach(viewModel.visibleItems.filter { $0.item.type == .complication }) { entry in
+            WatchComplicationRow(item: entry.item, itemInfo: viewModel.info(for: entry.item))
         }
     }
 
-    /// The automatic area rows: each area directly when there are few on a single server, or one
-    /// grouped "Areas" row that drills into the server picker / area list. In the grid layout the
-    /// areas render as icon-only tiles so the home screen stays a single visual style.
     @ViewBuilder
-    private var areasContent: some View {
-        switch viewModel.areasMode {
-        case .hidden:
-            EmptyView()
-        case let .inline(areas):
-            if viewModel.watchConfig.resolvedLayout == .grid {
-                LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 60), spacing: DesignSystem.Spaces.one)],
-                    spacing: DesignSystem.Spaces.one
-                ) {
-                    ForEach(areas, id: \.id) { area in
-                        WatchAreaRow(area: area, layout: .grid)
-                    }
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            } else {
-                ForEach(areas, id: \.id) { area in
-                    WatchAreaRow(area: area)
+    private func page(_ tab: WatchHomeTab) -> some View {
+        switch tab {
+        case .items:
+            itemsPage
+        case let .homeDashboard(serverId):
+            homeDashboardPage(serverId: serverId)
+        }
+    }
+
+    private var itemsPage: some View {
+        List {
+            header
+            signInRow
+            listContent
+            if !isEditing {
+                if #unavailable(watchOS 10.0) {
+                    homeDashboardRows(viewModel.homeDashboardServerIds)
                 }
             }
-        case .grouped:
-            if let destination = viewModel.groupedAreasDestination() {
-                if viewModel.watchConfig.resolvedLayout == .grid {
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 60), spacing: DesignSystem.Spaces.one)],
-                        spacing: DesignSystem.Spaces.one
-                    ) {
-                        WatchAreasGroupRow(destination: destination, layout: .grid)
-                    }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                } else {
-                    WatchAreasGroupRow(destination: destination)
+            if !isEditing, viewModel.showAssist {
+                addRow
+            }
+            footer
+        }
+    }
+
+    @ViewBuilder
+    private func homeDashboardPage(serverId: String) -> some View {
+        if let server = signInStatus.ended.first(where: { $0.identifier.rawValue == serverId }) {
+            ScrollView {
+                header
+                WatchSignInEndedView(serverName: server.info.name) { signInSheet = .code }
+                if tabs.first == .homeDashboard(serverId: serverId) {
+                    footer
                 }
             }
+        } else {
+            signedInDashboardPage(serverId: serverId)
+        }
+    }
+
+    private func signedInDashboardPage(serverId: String) -> some View {
+        WatchHomeDashboardPage(
+            model: .model(serverId: serverId),
+            viewPath: NativeHomePath.overview,
+            header: {
+                header
+                if tabs.first == .homeDashboard(serverId: serverId) {
+                    signInRow
+                }
+            },
+            footer: {
+                if tabs.first == .homeDashboard(serverId: serverId) {
+                    VStack {
+                        if #unavailable(watchOS 10.0) {
+                            homeDashboardRows(Array(viewModel.homeDashboardServerIds.dropFirst()))
+                        }
+                        if viewModel.showAssist {
+                            addRow
+                        }
+                        footer
+                    }
+                }
+            }
+        )
+    }
+
+    /// The server's name, when there is more than one to tell apart.
+    private func serverName(_ serverId: String) -> String? {
+        guard Current.servers.all.count > 1 else { return nil }
+        return Current.servers.all.first { $0.identifier.rawValue == serverId }?.info.name
+    }
+
+    private func homeDashboardRows(_ serverIds: [String]) -> some View {
+        ForEach(serverIds, id: \.self) { serverId in
+            WatchHomeDashboardRow(serverId: serverId, subtitle: serverName(serverId))
         }
     }
 
@@ -420,10 +577,10 @@ struct WatchHomeView: View {
             activeSheet = .add
         } label: {
             Label(L10n.Watch.Config.Add.title, systemSymbol: .plus)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, minHeight: 52)
                 .contentShape(Rectangle())
         }
-        .watchItemRowStyle()
+        .watchHomeItemRowStyle(tint: nil)
     }
 
     @ViewBuilder
@@ -431,28 +588,29 @@ struct WatchHomeView: View {
         // No long-press-to-edit here: a gesture on the row swallows the tap of the `Button` it is built
         // from on watchOS before 26, which left every item unresponsive. Edit mode is entered from the
         // footer's edit button instead.
-        ForEach(Array(viewModel.watchConfig.items.enumerated()), id: \.offset) { index, item in
-            rowContent(for: item, at: index)
+        ForEach(Array(viewModel.visibleItems.enumerated()), id: \.offset) { position, entry in
+            rowContent(for: entry, at: position)
         }
         .onMove(perform: isEditing ? moveItems : nil)
         .onDelete(perform: isEditing ? deleteItems : nil)
     }
 
     @ViewBuilder
-    private func rowContent(for item: MagicItem, at index: Int) -> some View {
+    private func rowContent(for entry: VisibleMagicItem, at position: Int) -> some View {
+        let item = entry.item
         if isEditing {
             VStack(spacing: DesignSystem.Spaces.half) {
                 Button {
-                    activeSheet = .edit(.init(id: item.serverUniqueId, item: item, index: index))
+                    activeSheet = .edit(.init(id: item.serverUniqueId, item: item, index: entry.index))
                 } label: {
                     WatchConfigItemRow(item: item, itemInfo: viewModel.info(for: item))
                 }
                 .buttonStyle(.plain)
                 WatchReorderControls(
-                    upDisabled: index == 0,
-                    downDisabled: index == viewModel.watchConfig.items.count - 1,
-                    onUp: { viewModel.moveItemUp(at: index) },
-                    onDown: { viewModel.moveItemDown(at: index) }
+                    upDisabled: position == 0,
+                    downDisabled: position == viewModel.visibleItems.count - 1,
+                    onUp: { viewModel.moveItemUp(at: position) },
+                    onDown: { viewModel.moveItemDown(at: position) }
                 )
             }
             .watchConfigRowBackground()
@@ -482,10 +640,21 @@ struct WatchHomeView: View {
     /// complication and the `homeassistant://assist` deep link all land here.
     private func presentConfiguredAssist() {
         if let serverId = viewModel.watchConfig.assist.serverId,
+           !viewModel.hiddenServerIds.contains(serverId),
            let pipelineId = viewModel.watchConfig.assist.pipelineId {
-            assistPresentation = .session(serverId: serverId, pipelineId: pipelineId, prompt: nil)
+            presentAssist(.session(serverId: serverId, pipelineId: pipelineId, prompt: nil))
         } else {
-            assistPresentation = .unconfigured
+            presentAssist(.unconfigured)
+        }
+    }
+
+    /// Assist runs on the iPhone, as it needs a WebSocket. That is no way around a server the watch is not
+    /// signed in to.
+    private func presentAssist(_ presentation: WatchAssistPresentation) {
+        if case let .session(serverId, _, _) = presentation, !signInStatus.isSignedIn(toServerWithID: serverId) {
+            signInSheet = .code
+        } else {
+            assistPresentation = presentation
         }
     }
 

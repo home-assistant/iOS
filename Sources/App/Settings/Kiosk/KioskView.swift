@@ -3,39 +3,44 @@ import SwiftUI
 import UIKit
 
 struct KioskView: View {
-    @StateObject private var screensaver = KioskScreensaverController()
+    @StateObject private var screensaver = KioskScreensaverController(
+        observeAggregateCameraOverlayWhenUnscoped: !Current.isCatalyst
+    )
     @StateObject private var kiosk = Current.kiosk
     /// This scene's Settings presenter, passed through to the container it wraps.
     let appSettings: AppSettingsPresenter
     @Binding var showSettings: Bool
 
     var body: some View {
-        ContainerView(appSettings: appSettings)
-            .background(KioskActivityDetector { screensaver.recordActivity() })
-            .overlay(alignment: .bottomLeading) {
-                if Current.isDebug {
-                    debugWatermark
-                }
+        ContainerView(
+            appSettings: appSettings,
+            onCameraOverlaySourceChange: Current.isCatalyst ? { screensaver.setCameraOverlaySource($0) } : nil
+        )
+        .background(KioskActivityDetector { screensaver.recordActivity() })
+        .overlay(alignment: .bottomLeading) {
+            if Current.isDebug {
+                debugWatermark
             }
-            .overlay {
-                ZStack(alignment: settingsEntryAlignment) {
-                    Color.clear
-                        .allowsHitTesting(false)
-                    settingsEntryButton
-                        .padding(DesignSystem.Spaces.two)
-                }
-                // The entry sits in the display's own corner, past any camera or vertical bar inset.
-                .ignoresSafeArea()
+        }
+        .overlay {
+            ZStack(alignment: settingsEntryAlignment) {
+                Color.clear
+                    .allowsHitTesting(false)
+                settingsEntryButton
+                    .padding(DesignSystem.Spaces.two)
             }
-            .overlay {
-                if screensaver.isActive {
-                    KioskScreensaverView(settings: screensaver.screensaver) {
-                        screensaver.wake()
-                    }
-                    .transition(.opacity)
+            // The entry sits in the display's own corner, past any camera or vertical bar inset.
+            .ignoresSafeArea()
+        }
+        .overlay {
+            if screensaver.isActive {
+                KioskScreensaverView(settings: screensaver.screensaver) {
+                    screensaver.wake()
                 }
+                .transition(.opacity)
             }
-            .animation(.easeInOut(duration: 0.4), value: screensaver.isActive)
+        }
+        .animation(.easeInOut(duration: 0.4), value: screensaver.isActive)
     }
 
     private var settingsEntryAlignment: Alignment {
@@ -47,9 +52,20 @@ struct KioskView: View {
         }
     }
 
+    static func shouldOpenSettingsInSeparateWindow(
+        isCatalyst: Bool = Current.isCatalyst,
+        supportsMultipleScenes: Bool = Current.sceneManager.supportsMultipleScenes
+    ) -> Bool {
+        isCatalyst && supportsMultipleScenes
+    }
+
     private var settingsEntryButton: some View {
         Button {
-            showSettings = true
+            if Self.shouldOpenSettingsInSeparateWindow() {
+                Current.sceneManager.activateAnyScene(for: .kioskSettings)
+            } else {
+                showSettings = true
+            }
         } label: {
             KioskSettingsEntryIcon(
                 backgroundColor: Color(

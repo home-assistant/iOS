@@ -6,6 +6,7 @@ final class WatchExtendedRuntimeSessionManager: NSObject {
     enum Reason: String {
         case assist
         case databaseSync
+        case signIn
     }
 
     static let shared = WatchExtendedRuntimeSessionManager()

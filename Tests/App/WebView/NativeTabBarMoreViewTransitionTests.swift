@@ -30,6 +30,8 @@ struct NativeTabBarMoreViewTransitionTests {
         let viewModel = NativeTabBarViewModel.preview(
             suiteName: "NativeTabBarMoreViewTransitionTests.\(usesVerticalBar)"
         )
+        // The rows have their menu too, which only a device with several windows shows.
+        viewModel.supportsMultipleWindows = { true }
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
         defer { window.isHidden = true }

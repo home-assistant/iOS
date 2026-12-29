@@ -49,6 +49,7 @@ public extension HomeAssistantAPI {
         content[WatchContext.activeFamilies.rawValue] = activeFamilies
         content[WatchContext.watchModel.rawValue] = Current.device.systemModel()
         content[WatchContext.watchVersion.rawValue] = Current.device.systemVersion()
+        content[WatchContext.signIn.rawValue] = Current.servers.all.watchSignInStates
         // Battery isn't relayed any more: the watch reports it to Home Assistant itself, as a
         // device of its own (see `WatchDeviceReporter`).
 

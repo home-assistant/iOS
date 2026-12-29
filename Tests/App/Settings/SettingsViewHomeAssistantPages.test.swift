@@ -21,7 +21,7 @@ struct SettingsViewHomeAssistantPagesTests {
 
         let labels = await driver.accessibilityLabels()
         #expect(labels.contains { $0.contains(ConfigDashboardPage.areas.title) })
-        #expect(labels.contains { $0.contains(L10n.NativeHome.Settings.Companion.title) })
+        #expect(labels.contains { $0.contains(FrontendStrings.uiPanelConfigDashboardCompanionMain) })
         #expect(viewModel.router.isCoveredBySettings)
 
         // A page the app draws is pushed.
@@ -33,7 +33,7 @@ struct SettingsViewHomeAssistantPagesTests {
 
         // The app's own settings are behind their row.
         let companion = try await #require(driver.accessibilityLabels().first {
-            $0.contains(L10n.NativeHome.Settings.Companion.title)
+            $0.contains(FrontendStrings.uiPanelConfigDashboardCompanionMain)
         })
         await #expect(driver.tapButton(titled: companion))
         let pushedTheApps = await driver.waitUntil { driver.depth > root }
@@ -41,16 +41,65 @@ struct SettingsViewHomeAssistantPagesTests {
         withExtendedLifetime(coordinator) {}
     }
 
+    /// A screen opened from the app's own settings lands on top of them, and going back returns to them.
+    @Test func aScreenOfTheAppsSettingsIsPushedOverThem() async throws {
+        let (driver, _, coordinator) = await show()
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+        let companionTitle = FrontendStrings.uiPanelConfigDashboardCompanionMain
+        let root = driver.depth
+        let companion = try await #require(driver.accessibilityLabels().first { $0.contains(companionTitle) })
+        await #expect(driver.tapButton(titled: companion))
+        let pushedTheApps = await driver.waitUntil {
+            driver.depth == root + 1 && driver.topTitle == companionTitle
+        }
+        #expect(pushedTheApps)
+
+        await #expect(driver.tapButton(titled: SettingsItem.location.title))
+
+        let pushedTheScreen = await driver.waitUntil {
+            driver.depth == root + 2 && driver.topTitle == L10n.SettingsDetails.Location.title
+        }
+        #expect(pushedTheScreen, "On top: \(driver.topTitle ?? "-")")
+
+        await driver.pop()
+        let backToTheApps = await driver.waitUntil { driver.topTitle == companionTitle }
+        #expect(backToTheApps, "On top: \(driver.topTitle ?? "-")")
+    }
+
+    /// Behind their row, the app's own settings still present and search.
+    @Test func theAppsSettingsPresentAndSearchBehindTheirRow() async throws {
+        let (driver, _, coordinator) = await show(height: 6000)
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+        let companionTitle = FrontendStrings.uiPanelConfigDashboardCompanionMain
+        let aboutTitle = L10n.Settings.NavigationBar.AboutButton.title
+        let companion = try await #require(driver.accessibilityLabels().first { $0.contains(companionTitle) })
+        await #expect(driver.tapButton(titled: companion))
+        let pushedTheApps = await driver.waitUntil { driver.topTitle == companionTitle }
+        #expect(pushedTheApps)
+
+        await #expect(driver.tapButton(titled: aboutTitle))
+        let presentedAbout = await driver.waitUntil { driver.presented != nil }
+        #expect(presentedAbout)
+        await driver.dismissPresented()
+
+        let allRows = driver.rows.count
+        await driver.search(SettingsItem.location.title)
+        let filtered = await driver.waitUntil { driver.rows.count < allRows }
+        #expect(filtered, "Rows: \(driver.rows.count) of \(allRows)")
+    }
+
     @Test func aPageTheAppDoesNotDrawIsSaid() async throws {
         let (driver, _, coordinator) = await show()
         defer { withExtendedLifetime(coordinator) {} }
         defer { driver.close() }
 
-        await #expect(driver.tapButton(titled: ConfigDashboardPage.cloud.title))
+        await #expect(driver.tapButton(titled: ConfigDashboardPage.marketplace.title))
 
         let said = await driver.waitUntil { driver.alert != nil }
         #expect(said)
-        #expect(driver.alert?.message == L10n.NativeHome.Unsupported.feature(ConfigDashboardPage.cloud.title))
+        #expect(driver.alert?.message == L10n.NativeHome.Unsupported.feature(ConfigDashboardPage.marketplace.title))
         await driver.tapAlertButton(L10n.okLabel)
     }
 
@@ -66,6 +115,131 @@ struct SettingsViewHomeAssistantPagesTests {
         #expect(labels.contains { $0.contains(ConfigDashboardPage.areas.title) })
     }
 
+    /// The blueprints are a tab of the automations' in the frontend, with no entry in its
+    /// settings: the app lists their page after the automations', and a search finds it by name.
+    @Test func theBlueprintsAreListedAndPushedAndFoundByTheirName() async throws {
+        let (driver, _, coordinator) = await show()
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+        let title = FrontendStrings.uiPanelConfigBlueprintCaption
+
+        let labels = await driver.accessibilityLabels()
+        let automations = try #require(labels.firstIndex { $0.contains(ConfigDashboardPage.automations.title) })
+        let blueprints = try #require(labels.firstIndex { $0 == title })
+        #expect(blueprints > automations)
+
+        let root = driver.depth
+        await #expect(driver.tapButton(titled: title))
+        let pushed = await driver.waitUntil { driver.depth > root }
+        #expect(pushed)
+        await driver.popToRoot()
+
+        await driver.search(title)
+        let found = await driver.accessibilityLabels()
+        #expect(found.contains { $0 == title })
+    }
+
+    /// Searched for by something else, the automations' page comes without the blueprints' row.
+    @Test func theBlueprintsRowIsShownInASearchForItsNameOnly() {
+        #expect(SettingsView.blueprintsMatch(searchQuery: nil))
+        #expect(SettingsView.blueprintsMatch(searchQuery: "blueprint"))
+        #expect(SettingsView.blueprintsMatch(searchQuery: FrontendStrings.uiPanelConfigBlueprintCaption))
+        #expect(!SettingsView.blueprintsMatch(searchQuery: ConfigDashboardPage.automations.title))
+        #expect(!SettingsView.blueprintsMatch(searchQuery: "zones"))
+    }
+
+    /// A language can name the blueprints in the list by a word the automations' own row lacks.
+    @Test func theBlueprintsAreFoundWhenTheAutomationsAreNot() {
+        let groups: [[ConfigDashboardPage]] = [[.automations, .areas], [.people]]
+        let pages = { SettingsView.homeAssistantPages(groups, matching: $0, blueprintsTitle: "Projetos") }
+
+        #expect(!SettingsView.isShown(.automations, searchQuery: "projeto"))
+        #expect(pages("projeto") == [[.automations]])
+        #expect(pages(ConfigDashboardPage.people.title) == [[.people]])
+        #expect(pages("no such page").isEmpty)
+        #expect(pages(nil) == groups)
+        #expect(SettingsView.homeAssistantPagesMatch(
+            groups,
+            searchQuery: FrontendStrings.uiPanelConfigBlueprintCaption
+        ))
+        #expect(!SettingsView.homeAssistantPagesMatch(groups, searchQuery: "no such page"))
+    }
+
+    /// The settings are a sheet themselves on a wide screen: an automation opened from them is
+    /// still edited over the whole screen.
+    @Test func anAutomationsEditorCoversTheSettings() async throws {
+        let (driver, viewModel, coordinator) = await show()
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+
+        viewModel.router.openPage("/config/automation/edit/new")
+        let covered = await driver.waitUntil { driver.isCovered }
+        #expect(covered)
+        await driver.settle()
+        #expect(viewModel.router.isCoveredBySettings)
+        #expect(viewModel.router.editor != nil)
+
+        viewModel.router.editor = nil
+        let closed = await driver.waitUntil { driver.presented == nil }
+        #expect(closed)
+        #expect(viewModel.router.isCoveredBySettings)
+    }
+
+    /// On a wide screen the settings are a sheet: the editor covers it, and leaves it up when it closes.
+    @Test func anAutomationsEditorCoversTheSettingsSheetAndReturnsToIt() async throws {
+        let (driver, viewModel, coordinator) = await show(inSheet: true)
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+        let settingsAreUp = await driver.waitUntil {
+            driver.presented != nil && viewModel.router.isCoveredBySettings
+        }
+        #expect(settingsAreUp)
+        let sheet = try #require(driver.presented)
+        #expect(!driver.isCovered)
+
+        viewModel.router.openPage("/config/automation/edit/new")
+        let covered = await driver.waitUntil { driver.isCovered }
+        #expect(covered)
+        #expect(sheet.presentingViewController != nil)
+
+        viewModel.router.editor = nil
+        let returned = await driver.waitUntil { driver.presented === sheet }
+        #expect(returned)
+        #expect(viewModel.router.isCoveredBySettings)
+    }
+
+    /// The plus of the automations' page asks what to start from, and opens the editor over the
+    /// settings instead of pushing it onto them.
+    @Test func anAutomationCreatedInTheSettingsIsEditedOverThem() async throws {
+        let (driver, viewModel, coordinator) = await show()
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+        let root = driver.depth
+        await #expect(driver.tapButton(titled: ConfigDashboardPage.automations.title))
+        let pushed = await driver.waitUntil { driver.depth > root }
+        #expect(pushed)
+        let depth = driver.depth
+        _ = await driver.accessibilityLabels()
+
+        await driver.tapBarButton(titled: FrontendStrings.uiPanelConfigAutomationPickerAddAutomation)
+        let asked = await driver.waitUntil { driver.presented != nil }
+        #expect(asked)
+        let sheet = try #require(driver.presented?.view)
+        let empty = try await #require(driver.accessibilityLabels().first {
+            $0.contains(FrontendStrings.uiPanelConfigAutomationDialogNewCreateEmpty)
+        })
+        await #expect(driver.tapButton(titled: empty, in: sheet))
+
+        let covered = await driver.waitUntil { driver.isCovered }
+        #expect(covered)
+        #expect(viewModel.router.editor?.route.hasSuffix("/config/automation/edit/new") == true)
+
+        viewModel.router.editor = nil
+        let closed = await driver.waitUntil { driver.presented == nil }
+        #expect(closed)
+        #expect(driver.depth == depth)
+    }
+
     @Test func theSettingsStandTheNativeHomeDownWhileTheyAreUp() async throws {
         let (driver, viewModel, coordinator) = await show()
         defer { withExtendedLifetime(coordinator) {} }
@@ -79,22 +253,37 @@ struct SettingsViewHomeAssistantPagesTests {
     }
 
     /// The settings over a native home whose server has answered, as an administrator.
-    private func show() async -> (SwiftUIScreenDriver, NativeHomeViewModel, MockAppCoordinator) {
+    ///
+    /// - Parameter inSheet: whether they are a sheet over another screen, as on a wide one.
+    private func show(
+        height: CGFloat = 1400,
+        inSheet: Bool = false
+    ) async -> (SwiftUIScreenDriver, NativeHomeViewModel, MockAppCoordinator) {
         let viewModel = await NativeHomeStubServer.install(
-            reply: NativeHomeStubServer.homeReply(components: ["conversation", "energy", "cloud", "zone"])
+            reply: NativeHomeStubServer.homeReply(components: [
+                "conversation",
+                "energy",
+                "cloud",
+                "marketplace",
+                "zone",
+            ])
         ).loadedViewModel()
         let coordinator = MockAppCoordinator()
         coordinator.frontend = NativeHomeFrontend(viewModel: viewModel, showRoot: {})
         let presenter = AppSettingsPresenter()
         presenter.appCoordinator = coordinator
+        let settings = SettingsView(
+            recentAlerts: RecentServerAlertsObserver(fetch: { [] }),
+            nativeHome: NativeHomeState(isEnabled: true)
+        )
+        .environment(\.appSettingsPresenter, presenter)
+        .injectingViewControllerProvider()
+        let screen = inSheet
+            ? AnyView(Color.clear.sheet(isPresented: .constant(true)) { settings })
+            : AnyView(settings)
         let driver = await SwiftUIScreenDriver.show(
-            SettingsView(
-                recentAlerts: RecentServerAlertsObserver(fetch: { [] }),
-                nativeHome: NativeHomeState(isEnabled: true)
-            )
-            .environment(\.appSettingsPresenter, presenter)
-            .injectingViewControllerProvider(),
-            size: CGSize(width: 390, height: 1400),
+            screen,
+            size: CGSize(width: 390, height: height),
             inNavigationStack: false
         )
         return (driver, viewModel, coordinator)

@@ -15,11 +15,17 @@ struct WatchWidgetsEntryView: View {
             .widgetURL(entry.complication?.widgetURL)
     }
 
+    private var isHidden: Bool {
+        entry.complication?.isHidden == true
+    }
+
     /// Only the round families get the standard accessory backdrop; in the rectangular and inline
     /// containers it renders as a circle floating behind the content.
     @ViewBuilder
     private var background: some View {
         switch entry.family {
+        case _ where isHidden:
+            EmptyView()
         case .accessoryCircular, .accessoryCorner:
             AccessoryWidgetBackground()
         default:
@@ -30,6 +36,8 @@ struct WatchWidgetsEntryView: View {
     @ViewBuilder
     private var content: some View {
         switch entry.family {
+        case _ where isHidden:
+            Color.clear
         case .accessoryInline:
             InlineComplicationView(complication: entry.complication, family: entry.family)
         case .accessoryCorner:

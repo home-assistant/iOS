@@ -39,7 +39,7 @@ struct WatchHomeCustomizationRenderTests {
             defer { driver.close() }
             await #expect(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
 
-            // Header, layout, areas, items, assist (and debug sections after).
+            // Header, complications, layout, items, assist (and debug sections after).
             let itemsSection = 3
             for row in 0 ..< Self.items.count where Self.items[row].type != .complication {
                 await #expect(driver.push(IndexPath(item: row, section: itemsSection)), "item \(row)")
@@ -47,6 +47,19 @@ struct WatchHomeCustomizationRenderTests {
             }
             await driver.toggleSwitches()
             #expect(viewModel.save())
+        }
+    }
+
+    /// The complications are a page inside the watch's: their row is right below the header.
+    @Test func opensTheComplications() async throws {
+        try await withWorld { _ in
+            let driver = await SwiftUIScreenDriver
+                .show(WatchConfigurationView(viewModel: WatchConfigurationViewModel()))
+            defer { driver.close() }
+
+            try await #require(driver.push(IndexPath(item: 0, section: 1)))
+            let labels = await driver.accessibilityLabels()
+            #expect(labels.contains { $0.contains(L10n.Watch.Complications.Root.reload) }, "\(labels)")
         }
     }
 
@@ -226,7 +239,7 @@ struct WatchHomeCustomizationRenderTests {
     private func withLoopbackWorld(_ body: (DatabaseQueue) async throws -> Void) async throws {
         try await LoopbackServers.with { _, _ in
             try await SettingsTestDatabase.with({ db in
-                try WatchConfig(items: Self.items, layout: .list, hideAreas: true).insert(db)
+                try WatchConfig(items: Self.items, layout: .list).insert(db)
                 try WatchComplicationConfig(serverId: "loopback-0", widgetFamily: .rectangular).insert(db)
             }) { database in
                 let previousProvider = Current.magicItemProvider
@@ -416,7 +429,7 @@ struct WatchHomeCustomizationRenderTests {
         }
 
         try await SettingsTestDatabase.with({ db in
-            try WatchConfig(items: Self.items, layout: .list, hideAreas: true).insert(db)
+            try WatchConfig(items: Self.items, layout: .list).insert(db)
         }) { _ in
             let viewModel = WatchConfigurationViewModel()
             let driver = await SwiftUIScreenDriver.show(WatchConfigurationView(viewModel: viewModel))
@@ -456,7 +469,7 @@ struct WatchHomeCustomizationRenderTests {
             try table.createIfNeeded(database: database)
         }
         try await database.write { db in
-            try WatchConfig(items: Self.items, layout: .list, hideAreas: true).insert(db)
+            try WatchConfig(items: Self.items, layout: .list).insert(db)
         }
         let servers = FakeServerManager(initial: 1)
         let api = HomeAssistantAPI(server: servers.all[0])

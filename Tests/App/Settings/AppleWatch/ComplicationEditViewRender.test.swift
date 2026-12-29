@@ -267,6 +267,9 @@ struct ComplicationEditViewRenderTests {
             try await showing(ComplicationEditView(config: config, isNew: false, onSaved: nil)) { driver in
                 await driver.tapRow(IndexPath(item: 0, section: driver.sectionCount - 1))
                 try await #require(driver.waitUntil { driver.alert != nil })
+                // The question points at the button, not at the whole form.
+                let anchor = try #require(driver.alertAnchor)
+                #expect(anchor.height < 100, "points at \(anchor)")
                 await driver.tapAlertButton(L10n.Watch.Configurator.Delete.button)
             }
             let stored = try await database.read { db in try WatchComplication.fetchCount(db) }

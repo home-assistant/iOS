@@ -12,25 +12,9 @@ struct MacSidebarAvatarView: View {
     @State private var profilePicture: UIImage?
 
     var body: some View {
-        Group {
-            if let profilePicture {
-                Image(uiImage: profilePicture)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                Circle()
-                    .fill(accentColor)
-                    .overlay(
-                        Text(title.prefix(1).uppercased())
-                            .font(.caption2.bold())
-                            .foregroundStyle(.white)
-                    )
-            }
-        }
-        .frame(width: size, height: size)
-        .clipShape(Circle())
-        .onAppear { loadProfilePicture() }
-        .onChange(of: user?.id) { _ in loadProfilePicture() }
+        MacSidebarAvatarContent(picture: profilePicture, title: title, size: size, accentColor: accentColor)
+            .onAppear { loadProfilePicture() }
+            .onChange(of: user?.id) { _ in loadProfilePicture() }
     }
 
     private func loadProfilePicture() {

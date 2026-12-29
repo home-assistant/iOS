@@ -195,9 +195,150 @@ struct LogRedactionTests {
         #expect(LogRedaction.redactCredentials(#"{"password": "secret"}"#) == #"{"password": "<redacted>"}"#)
     }
 
+    /// Adding an application's credentials sends its client secret, which never reaches a log.
+    @Test func clientSecretsAreAlwaysRedacted() {
+        let line = #"Sending: {"client_id":"abc","client_secret":"s3cr\"et","domain":"nest","id":7,"type":"#
+            + #""application_credentials\/create"}"#
+
+        #expect(
+            LogRedaction.redactCredentials(line) ==
+                #"Sending: {"client_id":"abc","client_secret":"<redacted>","domain":"nest","id":7,"type":"#
+                + #""application_credentials\/create"}"#
+        )
+        let created = #"Sending: {"id":9,"password":"hunter2","type":"config\/auth_provider\/homeassistant\/create"}"#
+        #expect(!LogRedaction.redactCredentials(created).contains("hunter2"))
+        let network = #"{"wifi":{"auth":"wpa-psk","psk":"hunter2","ssid":"Home"}}"#
+        #expect(
+            LogRedaction.redactCredentials(network)
+                == #"{"wifi":{"auth":"wpa-psk","psk":"<redacted>","ssid":"Home"}}"#
+        )
+    }
+
+    /// The PIN Google Assistant asks for before it opens a door goes out with Cloud's preferences.
+    @Test func thePINOfSecureDevicesIsAlwaysRedacted() {
+        let line = #"Sending: {"google_secure_devices_pin":"4821","id":7,"type":"cloud\/update_prefs"}"#
+        #expect(
+            LogRedaction.redactCredentials(line)
+                == #"Sending: {"google_secure_devices_pin":"<redacted>","id":7,"type":"cloud\/update_prefs"}"#
+        )
+        let removed = #"Sending: {"google_secure_devices_pin":null,"id":8,"type":"cloud\/update_prefs"}"#
+        #expect(LogRedaction.redactCredentials(removed) == removed)
+    }
+
+    /// A backup's download carries the key that decrypts it in its path, which never reaches a
+    /// log: neither when the path is sent to be signed nor when it comes back signed.
+    @Test func aPasswordInAPathsQueryIsAlwaysRedacted() {
+        let sent = #"Sending: {"id":7,"path":"\/api\/backup\/download\/abc?agent_id=backup.local&password=KEY-12&34","#
+            + #""type":"auth\/sign_path"}"#
+        #expect(
+            LogRedaction.redactCredentials(sent) ==
+                #"Sending: {"id":7,"path":"\/api\/backup\/download\/abc?agent_id=backup.local&password=<redacted>","#
+                + #""type":"auth\/sign_path"}"#
+        )
+        let signed =
+            #"Received: {"path":"/api/backup/download/abc?agent_id=backup.local&password=KEY-1234&authSig=ey.J"}"#
+        #expect(
+            LogRedaction.redactCredentials(signed) ==
+                #"Received: {"path":"/api/backup/download/abc?agent_id=backup.local&password=<redacted>"}"#
+        )
+        // The key can hold what the signature starts with.
+        let odd = #"Sending: {"path":"\/api\/backup\/download\/abc?password=KEY&authSig=12","type":"auth\/sign_path"}"#
+        #expect(
+            LogRedaction.redactCredentials(odd) ==
+                #"Sending: {"path":"\/api\/backup\/download\/abc?password=<redacted>","type":"auth\/sign_path"}"#
+        )
+        #expect(!LogRedaction.redactCredentials("GET /x?password=KEY-1234").contains("KEY-1234"))
+        #expect(LogRedaction.redactCredentials("GET /x?password=KEY-1234") == "GET /x?password=<redacted>")
+    }
+
     @Test func linesWithoutPasswordsAreLeftAlone() {
         let line = #"Sending: {"id":3,"type":"get_states"}"#
 
         #expect(LogRedaction.redactCredentials(line) == line)
+    }
+
+    /// Of a command that carries a password or a secret, the WebSocket's log keeps only the name.
+    @Test(arguments: DashboardServerCommand.unloggedCommands)
+    func ofACommandWithASecretOnlyTheNameIsLogged(command: DashboardServerCommand) {
+        let type = command.rawValue.replacingOccurrences(of: "/", with: #"\/"#)
+        let line = #"Sending: {"id":9,"type":""# + type + #"","value":"hunter2"}"#
+
+        #expect(LogRedaction.redactWebSocket(line) == "Sending: 9 \(command.rawValue) <redacted>")
+    }
+
+    /// So it does of a subscription that carries a key or a code.
+    @Test(arguments: DashboardServerSubscription.unloggedSubscriptions)
+    func ofASubscriptionWithASecretOnlyTheNameIsLogged(subscription: DashboardServerSubscription) {
+        let type = subscription.rawValue.replacingOccurrences(of: "/", with: #"\/"#)
+        let line = #"Sending: {"id":9,"qr_code_string":"hunter2","type":""# + type + #""}"#
+
+        #expect(LogRedaction.redactWebSocket(line) == "Sending: 9 \(subscription.rawValue) <redacted>")
+    }
+
+    /// An action is logged without the code it gives a lock or an alarm, and without the credential
+    /// it adds to a lock.
+    @Test func anActionIsLoggedWithoutItsCode() {
+        let unlock = #"Sending: {"domain":"lock","id":6,"service":"unlock","service_data":{"code":"12\"34"},"#
+            + #""type":"call_service"}"#
+        #expect(
+            LogRedaction.redactWebSocket(unlock) ==
+                #"Sending: {"domain":"lock","id":6,"service":"unlock","service_data":{"code":"<redacted>"},"#
+                + #""type":"call_service"}"#
+        )
+        let credential = #"Sending: {"id":6,"service_data":{"credential_data":"1234","credential_type":"pin"},"#
+            + #""type":"call_service"}"#
+        #expect(
+            LogRedaction.redactWebSocket(credential) ==
+                #"Sending: {"id":6,"service_data":{"credential_data":"<redacted>","credential_type":"pin"},"#
+                + #""type":"call_service"}"#
+        )
+    }
+
+    /// The Supervisor's settings hold passwords under names of their own: what is asked of it is
+    /// logged, what it is given is not.
+    @Test func ofARequestToTheSupervisorOnlyTheEndpointIsLogged() {
+        let line = #"Sending: {"data":{"options":{"pin":"hunter2"}},"endpoint":"\/addons\/core_ssh\/options","id":5,"#
+            + #""method":"post","type":"supervisor\/api"}"#
+
+        #expect(LogRedaction.redactWebSocket(line) == "Sending: 5 supervisor/api /addons/core_ssh/options <redacted>")
+    }
+
+    @Test func aMessageThatOnlyNamesSuchACommandIsLogged() {
+        let line = #"Sending: {"data":{"type":"config\/auth_provider\/homeassistant\/create"},"id":4,"password":"#
+            + #""hunter2","type":"fire_event"}"#
+
+        #expect(
+            LogRedaction.redactWebSocket(line)
+                == #"Sending: {"data":{"type":"config\/auth_provider\/homeassistant\/create"},"id":4,"password":"#
+                + #""<redacted>","type":"fire_event"}"#
+        )
+    }
+
+    @Test func aMessageThatCannotBeReadIsNotLogged() {
+        let line = #"Sending: {"type":"application_credentials\/create","secret":"hunter2"#
+
+        #expect(LogRedaction.redactWebSocket(line) == "Sending: <redacted>")
+    }
+
+    /// The server quotes the value it refused, which the WebSocket logs twice.
+    @Test func aRefusedValueIsNotLogged() {
+        let line = #"Received: result failure 12: external(HAKit.HAError.ExternalError(code: "invalid_format", "#
+            + #"message: "expected str @ data[\'password\']. Got \'hunter2 \"x\"\'")) via {"id":12,"error":"#
+            + #"{"code":"invalid_format","message":"expected str @ data['password']. Got 'hunter2 \"x\"'"}}"#
+
+        #expect(
+            LogRedaction.redactWebSocket(line)
+                == #"Received: result failure 12: external(HAKit.HAError.ExternalError(code: "invalid_format", "#
+                + #"message: "expected str @ data[\'password\']. Got <redacted>")) via {"id":12,"error":"#
+                + #"{"code":"invalid_format","message":"expected str @ data['password']. Got <redacted>"}}"#
+        )
+    }
+
+    @Test(arguments: [
+        #"Sending: {"id":3,"type":"get_states"}"#, "Received: result success 3", "Received: event: for 3",
+        #"Sending: {"id":3,"text":"Got it","type":"fire_event"}"#,
+    ])
+    func theWebSocketsOtherLinesAreLeftAlone(line: String) {
+        #expect(LogRedaction.redactWebSocket(line) == line)
     }
 }

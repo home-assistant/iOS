@@ -11,7 +11,7 @@ require 'tmpdir'
 LOCAL_DISTRIBUTION_KEYCHAIN = 'HomeAssistant-Local-Distribution'.freeze
 
 LOCAL_DISTRIBUTION_SIGNING = {
-  'Apple Distribution' => { platforms: %w[ios mac], secret: 'DISTRIBUTION' },
+  'Apple Distribution' => { platforms: %w[ios mac tvos], secret: 'DISTRIBUTION' },
   'Developer ID Application' => { platforms: %w[mac], secret: 'MAC_DEVELOPER_ID' },
   '3rd Party Mac Developer Installer' => { platforms: %w[mac], secret: 'MAC_DEVELOPER_INSTALLER' }
 }.freeze
@@ -19,17 +19,23 @@ LOCAL_DISTRIBUTION_SIGNING = {
 LOCAL_DISTRIBUTION_PLATFORMS = {
   'both' => %w[ios mac],
   'ios' => %w[ios],
-  'mac' => %w[mac]
+  'mac' => %w[mac],
+  'tvos' => %w[tvos]
 }.freeze
+
+LOCAL_DISTRIBUTION_PLATFORMS_QUESTION =
+  'Which apps should be distributed? Type ios, mac, tvos or both (ios and mac) [both]:'.freeze
 
 LOCAL_DISTRIBUTION_ARTIFACTS = {
   'ios' => 'build/ios',
-  'mac' => 'build/macos'
+  'mac' => 'build/macos',
+  'tvos' => 'build/tvos'
 }.freeze
 
 LOCAL_DISTRIBUTION_PROFILES = {
   'ios' => %w[iOS_App_Store__],
-  'mac' => %w[Mac_App_Store__ Mac_Dev_ID__]
+  'mac' => %w[Mac_App_Store__ Mac_Dev_ID__],
+  'tvos' => %w[tvOS_App_Store__]
 }.freeze
 
 desc 'Distribute from this Mac, asking for what the Distribute workflow reads from GitHub secrets'
@@ -89,12 +95,12 @@ end
 def local_distribution_platforms(requested)
   if requested
     return LOCAL_DISTRIBUTION_PLATFORMS.fetch(requested.to_s) do
-      UI.user_error!("Unknown platform '#{requested}', use ios, mac or both.")
+      UI.user_error!("Unknown platform '#{requested}', use ios, mac, tvos or both (ios and mac).")
     end
   end
 
   loop do
-    answer = local_distribution_prompt { UI.input('Which apps should be distributed? Type ios, mac or both [both]:') }
+    answer = local_distribution_prompt { UI.input(LOCAL_DISTRIBUTION_PLATFORMS_QUESTION) }
     answer = answer.downcase.empty? ? 'both' : answer.downcase
     return LOCAL_DISTRIBUTION_PLATFORMS[answer] if LOCAL_DISTRIBUTION_PLATFORMS.key?(answer)
   end

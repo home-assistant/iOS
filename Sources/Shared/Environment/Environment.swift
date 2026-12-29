@@ -123,7 +123,7 @@ public class AppEnvironment {
         }
 
         HAGlobal.log = { level, log in
-            let string = "WebSocket: \(LogRedaction.redactCredentials(log).replacingOccurrences(of: "\n", with: " "))"
+            let string = "WebSocket: \(LogRedaction.redactWebSocket(log).replacingOccurrences(of: "\n", with: " "))"
 
             switch level {
             case .info: Current.Log.info(string)
@@ -187,6 +187,9 @@ public class AppEnvironment {
             ))
             Current.modelManager.unsubscribe()
             Current.api(for: server)?.connection.disconnect()
+            #if os(watchOS)
+            server.endWatchSession()
+            #endif
             Current.onboardingObservation.needed(.unauthenticated(server.identifier.rawValue, statusCode))
         }
 
@@ -267,6 +270,13 @@ public class AppEnvironment {
             $0.sceneActivate = L10n.Component.Scene.activate
             $0.vacuumCleaning = L10n.Component.Vacuum.cleaning
             $0.vacuumByArea = L10n.Component.Vacuum.byArea
+            $0.showPassword = L10n.Component.Form.showPassword
+            $0.hidePassword = L10n.Component.Form.hidePassword
+            $0.add = L10n.Component.Form.add
+            $0.search = L10n.Component.Form.search
+            $0.noMatchingItems = L10n.Component.Form.noMatchingItems
+            // A format the component fills in with what was typed.
+            $0.useCustomValue = L10n.Component.Form.useCustomValue("%@")
         }
         HADesignSystemEnvironment.current.reportIssueURL = AppConstants.WebURLs.issues
         #if os(iOS)
@@ -281,6 +291,10 @@ public class AppEnvironment {
             case .failure: Current.impactFeedback.notificationOccurred(.error)
             case .warning: Current.impactFeedback.notificationOccurred(.warning)
             }
+        }
+        // Readied when a touch goes down, so that the haptic is felt as the tap ends.
+        HADesignSystemEnvironment.current.prepareHaptics = {
+            Current.impactFeedback.prepare()
         }
         #endif
 
