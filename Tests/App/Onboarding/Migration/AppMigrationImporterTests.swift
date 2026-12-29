@@ -2,8 +2,10 @@ import Foundation
 import GRDB
 @testable import HomeAssistant
 @testable import Shared
+import SharedTesting
 import Testing
 
+@Suite(.sharedState)
 struct AppMigrationImporterTests {
     @Test func aDatabaseFromAnOlderVersionGetsWhatItLacks() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("older-\(UUID().uuidString).sqlite")
