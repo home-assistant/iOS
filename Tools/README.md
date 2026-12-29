@@ -132,6 +132,33 @@ python3 Tools/dead_code_report.py build/periphery.json --base origin/main
 - `0`: Report written, whatever it found
 - `1`: `git diff` against the base failed
 
+### persistence_changes.py
+
+Tells a pull request that it changes what the app stores on the device, so the update from an older
+version gets reviewed. The `Persistence changes` workflow writes the result to its job summary, and
+`Persistence changes comment` posts it on the pull request, forks included. It never fails the job
+over what it finds.
+
+**Usage:**
+```bash
+python3 Tools/persistence_changes.py --base origin/main
+```
+
+**What it does:**
+1. Takes the lines the branch adds or removes under `Sources` from
+   `git diff --unified=0 <merge base> <head>`
+2. Keeps the ones that touch the GRDB schema, the stored properties of a GRDB record, or a
+   UserDefaults key, read or write
+3. Prints them with what to check, and optionally writes that to `--comment`, appends it to
+   `--summary` and records `count=<n>` in `--github-output`
+
+It does not follow types: a change to a `Codable` type that is saved inside a JSON column or as
+UserDefaults data, such as `MagicItem`, is not reported.
+
+**Exit codes:**
+- `0`: Report written, whatever it found
+- `1`: A git command failed
+
 ### source_timestamps.py
 
 Keeps a restored DerivedData cache incremental in CI. Xcode rebuilds a file whose modification
