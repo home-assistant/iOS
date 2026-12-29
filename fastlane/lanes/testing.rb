@@ -212,7 +212,7 @@ lane :test_tvos do
   # TVs an image ships changes, and nothing in these tests depends on the model, so any other will do.
   tv_model = 'Apple TV 4K (4th generation)'
   newest_tv = available_simulators('tvOS').max_by do |runtime, device|
-    [runtime.scan(/\d+/).map(&:to_i), device['name'] == tv_model ? 1 : 0]
+    [device['name'] == tv_model ? 1 : 0, runtime.scan(/\d+/).map(&:to_i)]
   end
   UI.user_error!('There is no Apple TV simulator') unless newest_tv
   with_simulator_runtime_retry('tvOS') do
