@@ -6,7 +6,6 @@ import SwiftUI
 /// title of its block, and what it offers to do with it, then a Matter lock's recent events. A
 /// dialog opens as a sheet; what takes the device away asks first, as the frontend asks.
 struct IntegrationDeviceSections<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var strings
     @Environment(\.dashboardPanelNow) private var now
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
@@ -17,7 +16,7 @@ struct IntegrationDeviceSections<Host: DashboardIntegrationsHost>: View {
     }
 
     var body: some View {
-        let blocks = model.blocks(strings: strings, lastSeen: lastSeen)
+        let blocks = model.blocks(lastSeen: lastSeen)
         ForEach(blocks) { block in
             if !block.alerts.isEmpty {
                 Section {
@@ -38,7 +37,7 @@ struct IntegrationDeviceSections<Host: DashboardIntegrationsHost>: View {
                     IntegrationElementRow(
                         action: action,
                         onUnavailable: { model.host.presentUnavailable(action.title) },
-                        perform: { model.perform(action, strings: strings) { dismiss() } }
+                        perform: { model.perform(action) { dismiss() } }
                     )
                     .modifier(IntegrationDevicePresentations(model: model, isPresenter: action.id == model.presenter))
                 }

@@ -21,7 +21,6 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
         var id: String { rawValue }
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.locale) private var locale
     @Environment(\.openURL) private var openURL
@@ -66,7 +65,7 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
                         addRouter = .config(handler: "otbr")
                     }
                 } label: {
-                    Label(integrationsStrings.menu, systemSymbol: .ellipsisCircle)
+                    Label(FrontendStrings.uiCommonMenu, systemSymbol: .ellipsisCircle)
                 }
             }
         }
@@ -281,7 +280,7 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
                 } label: {
                     Image(systemSymbol: .ellipsis)
                         .frame(width: 32, height: 32)
-                        .accessibilityLabel(integrationsStrings.menu)
+                        .accessibilityLabel(FrontendStrings.uiCommonMenu)
                 }
             }
         }
@@ -321,7 +320,7 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
                 ["name": network.name]
             ),
             text: FrontendStrings.uiPanelConfigThreadConfirmDeleteDatasetText,
-            confirm: integrationsStrings.delete
+            confirm: FrontendStrings.uiCommonDelete
         ) {
             await configure(.deleteDataset(datasetId: dataset.datasetId))
         }

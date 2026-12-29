@@ -9,7 +9,6 @@ import SwiftUI
 /// or migrate to another adapter through the integration's options flow. The bar's button adds
 /// devices.
 struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     @State private var entry: DashboardSystemLoadState<ConfigEntry?> = .loading
@@ -253,7 +252,7 @@ struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
             devices = ZHADevice.list(from: value)
             loadError = nil
         case let .failure(failure):
-            loadError = failure.message ?? integrationsStrings.failedToLoad
+            loadError = failure.message ?? L10n.NativeHome.Integrations.Common.failedToLoad
         }
         if case let .success(value) = await host.integrations(.zha(.groups)) {
             groupCount = value.arrayValue?.count

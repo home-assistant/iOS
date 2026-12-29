@@ -1,11 +1,11 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The options of a Z-Wave network (`zwave_js-options-page`): rebuild the network's routes, and
 /// remove a device from it, each opening its dialog as a sheet. Rebuilding waits for the client to
 /// be connected; removing for the controller to be free to exclude.
 struct ZWaveJSOptionsPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let entryId: String
     @State private var state = DashboardSystemLoadState<ZWaveJSNetwork>.loading
@@ -15,10 +15,6 @@ struct ZWaveJSOptionsPage<Host: DashboardIntegrationsHost>: View {
     init(host: Host, entryId: String) {
         self.host = host
         self.entryId = entryId
-    }
-
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
     }
 
     var body: some View {
@@ -32,17 +28,17 @@ struct ZWaveJSOptionsPage<Host: DashboardIntegrationsHost>: View {
                 IntegrationPageScroll {
                     HAGroupedList {
                         ZWaveJSActionRow(
-                            headline: strings.commonRebuildNetworkRoutes,
-                            supportingText: strings.dashboardRebuildRoutesDescription,
-                            action: strings.dashboardRebuildRoutesAction,
+                            headline: FrontendStrings.uiPanelConfigZwaveJsCommonRebuildNetworkRoutes,
+                            supportingText: FrontendStrings.uiPanelConfigZwaveJsDashboardRebuildRoutesDescription,
+                            action: FrontendStrings.uiPanelConfigZwaveJsDashboardRebuildRoutesAction,
                             isDisabled: network.client.state == .disconnected
                         ) {
                             isRebuilding = true
                         }
                         ZWaveJSActionRow(
-                            headline: strings.commonRemoveNode,
-                            supportingText: strings.dashboardRemoveNodeDescription,
-                            action: strings.dashboardRemoveNodeAction,
+                            headline: FrontendStrings.uiPanelConfigZwaveJsCommonRemoveNode,
+                            supportingText: FrontendStrings.uiPanelConfigZwaveJsDashboardRemoveNodeDescription,
+                            action: FrontendStrings.uiPanelConfigZwaveJsDashboardRemoveNodeAction,
                             isDisabled: !network.allowsInclusion
                         ) {
                             isRemoving = true
@@ -51,7 +47,7 @@ struct ZWaveJSOptionsPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(strings.dashboardOptionsTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsDashboardOptionsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isRebuilding) {
             NavigationStack {

@@ -8,7 +8,6 @@ import SwiftUI
 /// for it, when it was heard and its RSSI. The system's search filters by what the table's
 /// columns say, and the menu sorts and groups by them; a row opens the advertisement's data.
 struct BluetoothAdvertisementMonitorPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var allStrings
     @Environment(\.dashboardPanelNow) private var now
     @Environment(\.locale) private var locale
     @ObservedObject private var host: Host
@@ -99,7 +98,7 @@ struct BluetoothAdvertisementMonitorPage<Host: DashboardIntegrationsHost>: View 
             }
             .padding(DesignSystem.Spaces.two)
         }
-        .searchable(text: $search, prompt: allStrings.search)
+        .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
         .navigationTitle(FrontendStrings.uiPanelConfigBluetoothNavigationAdvertisements)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

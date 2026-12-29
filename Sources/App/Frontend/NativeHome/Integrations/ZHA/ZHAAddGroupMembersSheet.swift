@@ -6,7 +6,6 @@ import SwiftUI
 /// with a navigation stack of its own: the endpoints that can be in a group and are not in this
 /// one yet, which can be searched and ticked, and the button that adds them.
 struct ZHAAddGroupMembersSheet<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
@@ -46,7 +45,7 @@ struct ZHAAddGroupMembersSheet<Host: DashboardIntegrationsHost>: View {
                         selection: $selection
                     )
                 }
-                .searchable(text: $search, prompt: integrationsStrings.search)
+                .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
             }
         }
         .navigationTitle(FrontendStrings.uiPanelConfigZhaGroupsAddMembers)

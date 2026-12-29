@@ -8,7 +8,6 @@ import SwiftUI
 /// has for it. The system's search filters by what the table's columns say, and opens on a
 /// scanner's address when the page was reached from that scanner.
 struct BluetoothConnectionMonitorPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var allStrings
     @ObservedObject private var host: Host
     @StateObject private var model = BluetoothPanelModel()
     @State private var search: String
@@ -75,7 +74,7 @@ struct BluetoothConnectionMonitorPage<Host: DashboardIntegrationsHost>: View {
             }
             .padding(DesignSystem.Spaces.two)
         }
-        .searchable(text: $search, prompt: allStrings.search)
+        .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
         .navigationTitle(FrontendStrings.uiPanelConfigBluetoothNavigationConnections)
         .navigationBarTitleDisplayMode(.inline)
         .task {

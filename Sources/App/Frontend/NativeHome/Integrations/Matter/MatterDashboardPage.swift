@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The Matter panel's first page (`matter-config-dashboard`), under the system's bar: whether the
@@ -6,7 +7,6 @@ import SwiftUI
 /// not answer), "My network" with its devices and entities and the way to its map, the options,
 /// and the Thread panel where Thread is loaded. The bar's button adds a device.
 struct MatterDashboardPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     @State private var entry: DashboardSystemLoadState<ConfigEntry?> = .loading
     @State private var registryDevices: [ConfigDevice] = []
@@ -15,10 +15,6 @@ struct MatterDashboardPage<Host: DashboardIntegrationsHost>: View {
 
     init(host: Host) {
         self.host = host
-    }
-
-    private var strings: DashboardMatterStrings {
-        integrationsStrings.matter
     }
 
     var body: some View {
@@ -32,7 +28,10 @@ struct MatterDashboardPage<Host: DashboardIntegrationsHost>: View {
                 if let entry {
                     content(entry)
                 } else {
-                    HAEmptyStateView(icon: .alertCircleOutlineIcon, description: integrationsStrings.failedToLoad) {}
+                    HAEmptyStateView(
+                        icon: .alertCircleOutlineIcon,
+                        description: L10n.NativeHome.Integrations.Common.failedToLoad
+                    ) {}
                 }
             }
         }
@@ -43,7 +42,7 @@ struct MatterDashboardPage<Host: DashboardIntegrationsHost>: View {
                 Button {
                     isAdding = true
                 } label: {
-                    Label(strings.panelAddDevice, systemSymbol: .plus)
+                    Label(FrontendStrings.uiPanelConfigMatterPanelAddDevice, systemSymbol: .plus)
                 }
             }
         }
@@ -67,38 +66,54 @@ struct MatterDashboardPage<Host: DashboardIntegrationsHost>: View {
             HAGroupedList {
                 MatterNetworkStatusRow(
                     isOnline: isOnline,
-                    status: isOnline ? strings.panelStatusOnline : strings.panelStatusOffline,
+                    status: isOnline ? FrontendStrings.uiPanelConfigMatterPanelStatusOnline : FrontendStrings
+                        .uiPanelConfigMatterPanelStatusOffline,
                     detail: [
-                        strings.panelDevices(deviceIds.count),
-                        offline.flatMap { $0 > 0 ? "(\(strings.panelDevicesOffline($0)))" : nil },
+                        FrontendStrings.format(
+                            FrontendStrings.uiPanelConfigMatterPanelDevices,
+                            ["count": deviceIds.count]
+                        ),
+                        offline
+                            .flatMap {
+                                $0 > 0 ?
+                                    "(\(FrontendStrings.format(FrontendStrings.uiPanelConfigMatterPanelDevicesOffline, ["count": $0])))" :
+                                    nil
+                            },
                     ].compactMap { $0 }.joined(separator: " ")
                 )
             }
-            HAGroupedList(header: strings.panelMyNetworkTitle) {
+            HAGroupedList(header: FrontendStrings.uiPanelConfigMatterPanelMyNetworkTitle) {
                 link(
                     "/config/devices/dashboard?historyBack=1&config_entry=\(entry.entryId)&status=disabled",
-                    strings.panelDeviceCount(deviceIds.count),
+                    FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigMatterPanelDeviceCount,
+                        ["count": deviceIds.count]
+                    ),
                     icon: .devicesIcon
                 )
                 link(
                     "/config/entities?historyBack=1&config_entry=\(entry.entryId)",
-                    strings.panelEntityCount(entityCount),
+                    FrontendStrings.format(FrontendStrings.uiPanelConfigMatterPanelEntityCount, ["count": entityCount]),
                     icon: .shapeIcon
                 )
-                link(MatterRoute.visualization.address, strings.panelShowMap, icon: .vectorPolylineIcon)
+                link(
+                    MatterRoute.visualization.address,
+                    FrontendStrings.uiPanelConfigBluetoothShowMap,
+                    icon: .vectorPolylineIcon
+                )
             }
             HAGroupedList {
                 link(
                     MatterRoute.options.address,
-                    strings.panelOptionsTitle,
-                    strings.panelOptionsDescription,
+                    FrontendStrings.uiPanelConfigMatterPanelOptionsTitle,
+                    FrontendStrings.uiPanelConfigMatterPanelOptionsDescription,
                     icon: .tuneIcon
                 )
                 if host.context.hass.components.contains("thread") {
                     link(
                         "/config/thread",
-                        strings.panelThreadPanel,
-                        strings.panelThreadPanelDescription,
+                        FrontendStrings.uiPanelConfigMatterPanelThreadPanel,
+                        FrontendStrings.uiPanelConfigMatterPanelThreadPanelDescription,
                         icon: .accessPointNetworkIcon
                     )
                 }

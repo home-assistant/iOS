@@ -112,22 +112,6 @@ struct NativeSettingsPageViewIntegrationsTests {
         #expect(destinations == ["/config/connectivity": false, "/config/zha/dashboard": false])
     }
 
-    /// The pages say their words in the app's language where the app draws them.
-    @Test func thePagesWordsAreTheApps() async {
-        let viewModel = await NativeHomeStubServer.install().loadedViewModel()
-        var words: DashboardIntegrationsStrings?
-        let driver = await SwiftUIScreenDriver.show(
-            WordsProbe { words = $0 }.modifier(NativeHomeSurroundings(viewModel: viewModel)),
-            size: CGSize(width: 390, height: 600),
-            inNavigationStack: false
-        )
-        defer { driver.close() }
-        _ = await driver.waitUntil { words != nil }
-
-        #expect(words === NativeHomeWords.current.integrations)
-        #expect(words?.connectivityTitle == FrontendStrings.uiPanelConfigDashboardConnectivityMain)
-    }
-
     private static let probedPaths = [
         "/config/connectivity", "/config/zha/dashboard", "/config/zha/device/00:11/clusters",
         "/config/zwave_js/dashboard?config_entry=01jentry", "/config/zwave_js/node_config/dev1?config_entry=01jentry",
@@ -135,17 +119,6 @@ struct NativeSettingsPageViewIntegrationsTests {
         "/config/radio-frequency", "/config/modbus", "/config/devices/device/abc123",
         "/config/entities?historyBack=1&config_entry=01jentry", "/config/lorawan", "/config/serial",
     ]
-
-    /// Reads the panels' words from where a page would.
-    private struct WordsProbe: View {
-        @Environment(\.dashboardIntegrationsStrings) private var strings
-        let found: (DashboardIntegrationsStrings) -> Void
-
-        var body: some View {
-            Text(strings.connectivityTitle)
-                .onAppear { found(strings) }
-        }
-    }
 
     /// Asks where a settings row would lead for each path, as a page's row does.
     private struct DestinationProbe: View {

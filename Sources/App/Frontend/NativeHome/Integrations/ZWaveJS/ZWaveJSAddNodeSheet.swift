@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that adds a Z-Wave device (`dialog-zwave_js-add-node` with its steps in
@@ -23,7 +24,6 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
         var dsk: String?
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
@@ -59,10 +59,6 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
         self.inclusionOngoing = inclusionOngoing
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     var body: some View {
         IntegrationPageScroll {
             content
@@ -77,14 +73,14 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
                 .disabled(action.isDisabled)
             }
         }
-        .navigationTitle(strings.addNodeTitle(for: flow.stage))
+        .navigationTitle(ZWaveJSWords.addNodeTitle(for: flow.stage))
         .navigationBarTitleDisplayMode(.inline)
         // Between the steps the page has its own way back.
         .navigationBarBackButtonHidden(isPushed && goesBack)
         .toolbar {
             if goesBack {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(integrationsStrings.back) {
+                    Button(FrontendStrings.uiCommonBack) {
                         back()
                     }
                 }
@@ -122,52 +118,57 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
         case .selectMethod, .selectOtherMethod, .qrScan:
             HAGroupedList {
                 HAListItemButton(
-                    headline: strings.addNodeSelectMethodQrCodeWebcam,
-                    supportingText: strings.addNodeSelectMethodQrCodeWebcamDescription,
+                    headline: FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectMethodQrCodeWebcam,
+                    supportingText: FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectMethodQrCodeWebcamDescription,
                     icon: .qrcodeScanIcon
                 ) {
                     // The camera is the app's: no native version here yet.
-                    host.presentUnavailable(strings.addNodeSelectMethodQrCodeWebcam)
+                    host.presentUnavailable(FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectMethodQrCodeWebcam)
                 }
                 HAListItemButton(
-                    headline: strings.addNodeSelectMethodQrCodeManual,
-                    supportingText: strings.addNodeSelectMethodQrCodeManualDescription,
+                    headline: FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectMethodQrCodeManual,
+                    supportingText: FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectMethodQrCodeManualDescription,
                     icon: .keyboardIcon
                 ) {
                     code = ""
                     flow.go(to: .qrCodeInput)
                 }
                 HAListItemButton(
-                    headline: strings.addNodeSelectMethodSearchDevice,
-                    supportingText: strings.addNodeSelectMethodSearchDeviceDescription,
+                    headline: FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectMethodSearchDevice,
+                    supportingText: FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectMethodSearchDeviceDescription,
                     icon: .magnifyIcon
                 ) {
                     startInclusion()
                 }
             }
         case .qrCodeInput:
-            Text(strings.addNodeQrManualText)
-            HAInput(label: strings.addNodeQrManualPlaceholder, text: $code, isRequired: true, keepsCase: true)
+            Text(FrontendStrings.uiPanelConfigZwaveJsAddNodeQrManualText)
+            HAInput(
+                label: FrontendStrings.uiPanelConfigZwaveJsAddNodeQrManualPlaceholder,
+                text: $code,
+                isRequired: true,
+                keepsCase: true
+            )
         case .searchDevices, .searchSmartStartDevice, .searchS2Device:
             searching
         case .chooseSecurityStrategy:
             HARadioGroup(
-                label: strings.addNodeSelectStrategyTitle,
+                label: FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectStrategyTitle,
                 options: [
                     strategyOption(
                         .default,
-                        strings.addNodeSelectStrategyDefaultLabel,
-                        strings.addNodeSelectStrategyDefaultDescription
+                        FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectStrategyDefaultLabel,
+                        FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectStrategyDefaultDescription
                     ),
                     strategyOption(
                         .securityS0,
-                        strings.addNodeSelectStrategyS0Label,
-                        strings.addNodeSelectStrategyS0Description
+                        FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectStrategyS0Label,
+                        FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectStrategyS0Description
                     ),
                     strategyOption(
                         .insecure,
-                        strings.addNodeSelectStrategyInsecureLabel,
-                        strings.addNodeSelectStrategyInsecureDescription
+                        FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectStrategyInsecureLabel,
+                        FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectStrategyInsecureDescription
                     ),
                 ],
                 selection: Binding(get: { flow.inclusionStrategy?.rawValue }, set: {
@@ -180,8 +181,13 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
             if let error = flow.error {
                 HAAlertView(error, alertType: .error)
             }
-            Text(strings.addNodeValidateDskPinText)
-            HAInput(label: strings.addNodeValidateDskPinPlaceholder, text: $pin, isRequired: true, type: .number)
+            Text(FrontendStrings.uiPanelConfigZwaveJsAddNodeValidateDskPinText)
+            HAInput(
+                label: FrontendStrings.uiPanelConfigZwaveJsAddNodeValidateDskPinPlaceholder,
+                text: $pin,
+                isRequired: true,
+                type: .number
+            )
             if let dsk = flow.dsk {
                 HACodeText(dsk)
             }
@@ -195,9 +201,12 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
         case .addedInsecure:
             HAAlertView(
                 [
-                    flow.lowSecurityReason.flatMap(strings.lowSecurityReason),
-                    strings.addNodeAddedInsecureAddedInsecurelyText(flow.deviceName),
-                    strings.addNodeAddedInsecureTryAgainText,
+                    flow.lowSecurityReason.flatMap(ZWaveJSWords.lowSecurityReason),
+                    FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigZwaveJsAddNodeAddedInsecureAddedInsecurelyText,
+                        ["deviceName": flow.deviceName]
+                    ),
+                    FrontendStrings.uiPanelConfigZwaveJsAddNodeAddedInsecureTryAgainText,
                 ].compactMap { $0 }.joined(separator: "\n\n"),
                 alertType: .warning
             )
@@ -206,10 +215,10 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
                 HAAlertView(error, alertType: .error)
             }
             HACheckboxList(
-                label: strings.addNodeGrantSecurityClassesDescription,
+                label: FrontendStrings.uiPanelConfigZwaveJsAddNodeGrantSecurityClassesDescription,
                 options: flow.requestedSecurityClasses.map { HAChoiceOption(
                     id: $0.rawValue,
-                    label: strings.securityClass($0)
+                    label: ZWaveJSWords.securityClass($0)
                 ) },
                 selection: Binding(
                     get: { flow.selectedSecurityClasses.map(\.rawValue) },
@@ -218,18 +227,18 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
             )
         case .failed, .timedOut:
             HAAlertView(
-                flow.error ?? strings.addNodeCheckLogs,
-                title: strings.addNodeInclusionFailed,
+                flow.error ?? FrontendStrings.uiPanelConfigZwaveJsAddNodeCheckLogs,
+                title: FrontendStrings.uiPanelConfigZwaveJsAddNodeInclusionFailed,
                 alertType: .error
             )
             if let deviceId = flow.deviceId {
-                Button(strings.addNodeAddedInsecureViewDevice) {
+                Button(FrontendStrings.uiPanelConfigZwaveJsAddNodeAddedInsecureViewDevice) {
                     pushed = "/config/devices/device/\(deviceId)"
                 }
                 .buttonStyle(.haCompact(appearance: .plain))
             }
         case .loading:
-            HAProgressBar(label: strings.addNodeTitle)
+            HAProgressBar(label: FrontendStrings.uiPanelConfigZwaveJsAddNodeTitle)
         }
     }
 
@@ -242,60 +251,68 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
     }
 
     private var loadingText: String {
-        flow.stage == .renameDevice ? strings.addNodeSavingDevice : strings.addNodeGettingDeviceInformation
+        flow.stage == .renameDevice ? FrontendStrings.uiPanelConfigZwaveJsAddNodeSavingDevice : FrontendStrings
+            .uiPanelConfigZwaveJsAddNodeGettingDeviceInformation
     }
 
     @ViewBuilder
     private var searching: some View {
-        HAProgressBar(label: strings.addNodeSearchingDevices)
+        HAProgressBar(label: FrontendStrings.uiPanelConfigZwaveJsAddNodeSearchingDevices)
         if flow.stage == .searchSmartStartDevice {
             HAAlertView(
-                strings.addNodeSpecificDeviceTurnOnDeviceDescription,
-                title: strings.addNodeSpecificDeviceTurnOnDevice,
+                FrontendStrings.uiPanelConfigZwaveJsAddNodeSpecificDeviceTurnOnDeviceDescription,
+                title: FrontendStrings.uiPanelConfigZwaveJsAddNodeSpecificDeviceTurnOnDevice,
                 alertType: .info
             )
-            Text(strings.addNodeSpecificDeviceCloseDescription)
-            Button(strings.addNodeSpecificDeviceAddAnotherZWaveDevice) {
+            Text(FrontendStrings.uiPanelConfigZwaveJsAddNodeSpecificDeviceCloseDescription)
+            Button(FrontendStrings.uiPanelConfigZwaveJsAddNodeSpecificDeviceAddAnotherZWaveDevice) {
                 flow.showFirstStep()
             }
             .buttonStyle(.haCompact(appearance: .plain))
         } else {
-            Text(strings.addNodeFollowDeviceInstructions)
+            Text(FrontendStrings.uiPanelConfigZwaveJsAddNodeFollowDeviceInstructions)
         }
         if flow.stage == .searchDevices {
-            Button(strings.addNodeSecurityOptions) {
+            Button(FrontendStrings.uiPanelConfigZwaveJsAddNodeSecurityOptions) {
                 stopInclusion()
                 flow.go(to: .chooseSecurityStrategy)
             }
             .buttonStyle(.haCompact(appearance: .plain))
             if let strategy = flow.inclusionStrategy {
-                Text(strings.addNodeSelectStrategyInclusionStrategy(strings.strategyName(strategy)))
-                    .haFont(.system(size: 14))
-                    .foregroundStyle(.secondary)
+                Text(FrontendStrings.format(
+                    FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectStrategyInclusionStrategy,
+                    ["strategy": ZWaveJSWords.strategyName(strategy)]
+                ))
+                .haFont(.system(size: 14))
+                .foregroundStyle(.secondary)
             }
         }
     }
 
     @ViewBuilder
     private var configureDevice: some View {
-        HAInput(label: strings.addNodeConfigureDeviceDeviceName, text: $name, isRequired: true)
+        HAInput(
+            label: FrontendStrings.uiPanelConfigZwaveJsAddNodeConfigureDeviceDeviceName,
+            text: $name,
+            isRequired: true
+        )
         HASelect(
-            label: strings.addNodeConfigureDeviceDeviceArea,
+            label: FrontendStrings.uiPanelConfigZwaveJsAddNodeConfigureDeviceDeviceArea,
             options: [HASelectOption(id: "", title: "—")]
                 + host.context.hass.areas.map { HASelectOption(id: $0.areaId, title: $0.name) },
             selection: $areaId
         )
         if offersLongRange {
             HARadioGroup(
-                label: strings.addNodeConfigureDeviceChooseNetworkType,
+                label: FrontendStrings.uiPanelConfigZwaveJsAddNodeConfigureDeviceChooseNetworkType,
                 options: [
                     HAChoiceOption(
                         id: true,
-                        label: "Long Range\n\(strings.addNodeConfigureDeviceLongRangeDescription)"
+                        label: "Long Range\n\(FrontendStrings.uiPanelConfigZwaveJsAddNodeConfigureDeviceLongRangeDescription)"
                     ),
                     HAChoiceOption(
                         id: false,
-                        label: "\(strings.addNodeConfigureDeviceMeshLabel)\n\(strings.addNodeConfigureDeviceMeshDescription)"
+                        label: "\(FrontendStrings.uiPanelConfigZwaveJsAddNodeConfigureDeviceMeshLabel)\n\(FrontendStrings.uiPanelConfigZwaveJsAddNodeConfigureDeviceMeshDescription)"
                     ),
                 ],
                 selection: Binding(get: { longRange }, set: { longRange = $0 ?? true })
@@ -322,33 +339,37 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
     private var primaryAction: PrimaryAction? {
         switch flow.stage {
         case .qrCodeInput:
-            PrimaryAction(title: integrationsStrings.next, isDisabled: code.isEmpty) {
+            PrimaryAction(title: FrontendStrings.uiCommonNext, isDisabled: code.isEmpty) {
                 Task { await submitCode() }
             }
         case .chooseSecurityStrategy:
-            PrimaryAction(title: strings.addNodeSelectMethodSearchDevice, isDisabled: flow.inclusionStrategy == nil) {
+            PrimaryAction(
+                title: FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectMethodSearchDevice,
+                isDisabled: flow.inclusionStrategy == nil
+            ) {
                 startInclusion()
             }
         case .configureDevice:
             PrimaryAction(
-                title: flow.deviceId != nil ? integrationsStrings.save : strings.addNodeConfigureDeviceAddDevice,
+                title: flow.deviceId != nil ? FrontendStrings.uiCommonSave : FrontendStrings
+                    .uiPanelConfigZwaveJsAddNodeConfigureDeviceAddDevice,
                 isDisabled: name.isEmpty
             ) {
                 Task { await saveDevice() }
             }
         case .validateDSKEnterPIN:
             PrimaryAction(
-                title: strings.addNodeConfigureDeviceAddDevice,
+                title: FrontendStrings.uiPanelConfigZwaveJsAddNodeConfigureDeviceAddDevice,
                 isDisabled: !ZWaveJSAddNodeFlow.isCompletePIN(pin)
             ) {
                 Task { await submitPIN() }
             }
         case .addedInsecure:
-            PrimaryAction(title: strings.addNodeAddedInsecureViewDevice) {
+            PrimaryAction(title: FrontendStrings.uiPanelConfigZwaveJsAddNodeAddedInsecureViewDevice) {
                 viewDevice()
             }
         case .grantSecurityClasses:
-            PrimaryAction(title: integrationsStrings.submit) {
+            PrimaryAction(title: FrontendStrings.uiCommonSubmit) {
                 Task { await grant() }
             }
         default:
@@ -453,7 +474,10 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
             stopInclusion()
         case .timedOut:
             stopInclusion()
-            flow.fail(strings.addNodeTimeoutError(String(ZWaveJSAddNodeFlow.timeoutMinutes)))
+            flow.fail(FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZwaveJsAddNodeTimeoutError,
+                ["minutes": String(ZWaveJSAddNodeFlow.timeoutMinutes)]
+            ))
         case .closed:
             // The server closed or refused the subscription without saying how it ended.
             if flow.stage == .loading || flow.stage == .searchDevices || flow.stage == .searchS2Device {
@@ -474,7 +498,7 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
     /// either provisioned (version 1) or included with S2 (version 0).
     private func submitCode() async {
         guard ZWaveJSAddNodeFlow.isValidQRCode(code) else {
-            flow.fail(strings.addNodeQrInvalidCode(code))
+            flow.fail(FrontendStrings.format(FrontendStrings.uiPanelConfigZwaveJsAddNodeQrInvalidCode, ["code": code]))
             return
         }
         if case let .success(value) = await host.integrations(.zwaveJS(.tryParseDSKFromQRCode(
@@ -514,7 +538,10 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
             flow.inclusionStrategy = .securityS2
             startInclusion(provisioningInfo: info)
         default:
-            flow.fail(strings.addNodeQrUnsupportedCode(code))
+            flow.fail(FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZwaveJsAddNodeQrUnsupportedCode,
+                ["code": code]
+            ))
         }
     }
 
@@ -571,7 +598,7 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
                 areaId: areaId.isEmpty ? nil : areaId
             )
             if case .failure = await host.integrations(.common(request)) {
-                flow.fail(strings.addNodeConfigureDeviceSaveDeviceFailed)
+                flow.fail(FrontendStrings.uiPanelConfigZwaveJsAddNodeConfigureDeviceSaveDeviceFailed)
                 return
             }
         }

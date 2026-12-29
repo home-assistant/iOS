@@ -9,7 +9,6 @@ import SwiftUI
 /// the registry knows leads to its page, as a click on its node does. The system's search filters
 /// by name, address, manufacturer and model, as the graph's does.
 struct BluetoothVisualizationPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var allStrings
     @ObservedObject private var host: Host
     @StateObject private var model = BluetoothPanelModel()
     @State private var search = ""
@@ -91,7 +90,7 @@ struct BluetoothVisualizationPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .searchable(text: $search, prompt: allStrings.search)
+        .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
         .navigationTitle(FrontendStrings.uiPanelConfigBluetoothNavigationVisualization)
         .navigationBarTitleDisplayMode(.inline)
         .task {

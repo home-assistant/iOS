@@ -21,7 +21,6 @@ struct NativeHomeWordsTests {
         #expect(first.dashboards === second.dashboards)
         #expect(first.automations === second.automations)
         #expect(first.voice === second.voice)
-        #expect(first.integrations === second.integrations)
         #expect(first.apps === second.apps)
         #expect(first.homeEditing === second.homeEditing)
         #expect(!first.showsTranslationKeys)

@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that shares a Matter device with another controller
@@ -15,7 +16,6 @@ struct MatterOpenCommissioningWindowSheet<Host: DashboardIntegrationsHost>: View
         case failed
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let deviceId: String
     @State private var status = Status.idle
@@ -26,15 +26,11 @@ struct MatterOpenCommissioningWindowSheet<Host: DashboardIntegrationsHost>: View
         self.deviceId = deviceId
     }
 
-    private var strings: DashboardMatterStrings {
-        integrationsStrings.matter
-    }
-
     var body: some View {
         IntegrationPageScroll {
             if let parameters {
-                HAAlertView(strings.openCommissioningWindowSuccess, alertType: .success)
-                Text(strings.openCommissioningWindowScanCode)
+                HAAlertView(FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowSuccess, alertType: .success)
+                Text(FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowScanCode)
                 HAQRCode(data: parameters.setupQRCode)
                     .frame(maxWidth: .infinity)
                 Text(parameters.formattedManualCode)
@@ -44,32 +40,38 @@ struct MatterOpenCommissioningWindowSheet<Host: DashboardIntegrationsHost>: View
             } else {
                 switch status {
                 case .idle:
-                    Text(strings.openCommissioningWindowDescription(strings.openCommissioningWindowStartCommissioning))
-                    Text(strings.openCommissioningWindowPreventMisuseDescription)
+                    Text(FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowDescription,
+                        [
+                            "startCommissioning": FrontendStrings
+                                .uiPanelConfigMatterOpenCommissioningWindowStartCommissioning,
+                        ]
+                    ))
+                    Text(FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowPreventMisuseDescription)
                         .italic()
                 case .started:
-                    HAProgressBar(label: strings.openCommissioningWindowInProgress)
-                    Text(strings.openCommissioningWindowInProgress)
+                    HAProgressBar(label: FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowInProgress)
+                    Text(FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowInProgress)
                         .bold()
                 case .failed:
-                    HAAlertView(strings.openCommissioningWindowFailed, alertType: .error)
+                    HAAlertView(FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowFailed, alertType: .error)
                 }
             }
         }
         .dashboardBottomButtons {
             if let parameters {
-                bar(strings.openCommissioningWindowCopyCode) {
+                bar(FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowCopyCode) {
                     UIPasteboard.general.string = parameters.setupManualCode
                 }
             } else if status == .idle {
-                bar(strings.openCommissioningWindowStartCommissioning) {
+                bar(FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowStartCommissioning) {
                     Task {
                         await open()
                     }
                 }
             }
         }
-        .navigationTitle(strings.openCommissioningWindowTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigMatterOpenCommissioningWindowTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

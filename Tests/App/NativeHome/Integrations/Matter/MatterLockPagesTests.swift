@@ -91,20 +91,22 @@ struct MatterLockPagesTests {
     }
 
     @Test func theWordsOfAUsersAccessAndOfTheFormsErrorsAreTheFrontends() {
-        let strings = DashboardMatterStrings()
-        #expect(strings.lockUserType(.unrestrictedUser) == "Unrestricted")
-        #expect(strings.lockUserType(.remoteOnlyUser) == "Remote-only")
-        #expect(strings.lockUserType(.unknown) == "unknown")
-        #expect(MatterLockUserType.allCases.filter { $0 != .unknown }.allSatisfy { !strings.lockUserType($0).isEmpty })
-        #expect(strings.lockSimpleUserType(.unrestrictedUser).label == "Full access")
-        #expect(strings.lockSimpleUserType(.disposableUser).description == "Code works once, then is deleted")
-        #expect(strings.lockSimpleUserType(.forcedUser).description == nil)
-        #expect(strings.lockFormError(.nameRequired) == "Please enter a name for this user.")
-        #expect(strings.lockFormError(.pinRequired) == "Please enter a PIN code.")
-        #expect(strings.lockFormError(.pinLength(minimum: 4, maximum: 8)) == "PIN code must be 4-8 digits.")
-        #expect(strings.lockFormError(.pinDigitsOnly) == "PIN code must contain only numbers.")
+        #expect(MatterWords.lockUserType(.unrestrictedUser) == "Unrestricted")
+        #expect(MatterWords.lockUserType(.remoteOnlyUser) == "Remote-only")
+        #expect(MatterWords.lockUserType(.unknown) == "unknown")
         #expect(
-            MatterLockEventType.allCases.filter { $0 != .unknown }.map(strings.lockEvent)
+            MatterLockUserType.allCases.filter { $0 != .unknown }
+                .allSatisfy { !MatterWords.lockUserType($0).isEmpty }
+        )
+        #expect(MatterWords.lockSimpleUserType(.unrestrictedUser).label == "Full access")
+        #expect(MatterWords.lockSimpleUserType(.disposableUser).description == "Code works once, then is deleted")
+        #expect(MatterWords.lockSimpleUserType(.forcedUser).description == nil)
+        #expect(MatterWords.lockFormError(.nameRequired) == "Please enter a name for this user.")
+        #expect(MatterWords.lockFormError(.pinRequired) == "Please enter a PIN code.")
+        #expect(MatterWords.lockFormError(.pinLength(minimum: 4, maximum: 8)) == "PIN code must be 4-8 digits.")
+        #expect(MatterWords.lockFormError(.pinDigitsOnly) == "PIN code must contain only numbers.")
+        #expect(
+            MatterLockEventType.allCases.filter { $0 != .unknown }.map(MatterWords.lockEvent)
                 == ["Locked", "Unlocked", "Lock jammed", "Lock failure", "Invalid PIN"]
         )
     }

@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that adds a user to a Matter lock or edits one (`dialog-matter-lock-user-edit`),
@@ -10,7 +11,6 @@ struct MatterLockUserEditPage<Host: DashboardIntegrationsHost>: View {
     /// The longest name a lock keeps.
     private static var nameLimit: Int { 10 }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
     private let entityId: String
@@ -31,10 +31,6 @@ struct MatterLockUserEditPage<Host: DashboardIntegrationsHost>: View {
         self.onSaved = onSaved
         _name = State(initialValue: user?.userName ?? "")
         _type = State(initialValue: (user?.userType ?? .unrestrictedUser).rawValue)
-    }
-
-    private var strings: DashboardMatterStrings {
-        integrationsStrings.matter
     }
 
     private var isNew: Bool {
@@ -58,7 +54,7 @@ struct MatterLockUserEditPage<Host: DashboardIntegrationsHost>: View {
             if let error {
                 HAAlertView(error, alertType: .error)
             }
-            HAInput(label: strings.lockUsersName, text: $name, keepsCase: true)
+            HAInput(label: FrontendStrings.uiPanelConfigMatterLockUsersName, text: $name, keepsCase: true)
                 .onChange(of: name) { value in
                     if value.count > Self.nameLimit {
                         name = String(value.prefix(Self.nameLimit))
@@ -66,9 +62,12 @@ struct MatterLockUserEditPage<Host: DashboardIntegrationsHost>: View {
                 }
             if isNew, lock.supportsPin {
                 HAInput(
-                    label: strings.lockCredentialsData,
+                    label: FrontendStrings.uiPanelConfigMatterLockCredentialsData,
                     text: $pin,
-                    placeholder: strings.lockErrorsPinPlaceholder(String(lock.pinMinimum), String(lock.pinMaximum)),
+                    placeholder: FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigMatterLockErrorsPinPlaceholder,
+                        ["min": String(lock.pinMinimum), "max": String(lock.pinMaximum)]
+                    ),
                     isRequired: true,
                     type: .password
                 )
@@ -81,26 +80,32 @@ struct MatterLockUserEditPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
             if isNew, !lock.supportsPin {
-                HAAlertView(strings.lockErrorsNoCredentialTypesSupported, alertType: .warning)
+                HAAlertView(
+                    FrontendStrings.uiPanelConfigMatterLockErrorsNoCredentialTypesSupported,
+                    alertType: .warning
+                )
             }
-            Text(strings.lockUsersType)
+            Text(FrontendStrings.uiPanelConfigMatterLockUsersType)
                 .haFont(.system(size: 14, weight: .medium))
             HASelectBox(
                 options: MatterLockUserType.simple.map {
                     HASelectBoxOption(
                         id: $0.rawValue,
-                        label: strings.lockSimpleUserType($0).label,
-                        description: strings.lockSimpleUserType($0).description
+                        label: MatterWords.lockSimpleUserType($0).label,
+                        description: MatterWords.lockSimpleUserType($0).description
                     )
                 },
                 selection: $type
             )
         }
-        .navigationTitle(isNew ? strings.lockUsersAdd : strings.lockUsersEdit)
+        .navigationTitle(
+            isNew ? FrontendStrings.uiPanelConfigMatterLockUsersAdd : FrontendStrings
+                .uiPanelConfigMatterLockUsersEdit
+        )
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(isNew ? strings.lockUsersAdd : integrationsStrings.save) {
+                Button(isNew ? FrontendStrings.uiPanelConfigMatterLockUsersAdd : FrontendStrings.uiCommonSave) {
                     Task {
                         await save()
                     }
@@ -113,7 +118,7 @@ struct MatterLockUserEditPage<Host: DashboardIntegrationsHost>: View {
     private func save() async {
         error = nil
         if let problem = MatterLockUserFormError.check(name: name, pin: pin, isNew: isNew, lock: lock) {
-            error = strings.lockFormError(problem)
+            error = MatterWords.lockFormError(problem)
             return
         }
         isSaving = true
@@ -127,7 +132,7 @@ struct MatterLockUserEditPage<Host: DashboardIntegrationsHost>: View {
             type: userType
         )
         if let failure {
-            error = failure.message ?? strings.lockErrorsSaveFailed
+            error = failure.message ?? FrontendStrings.uiPanelConfigMatterLockErrorsSaveFailed
             return
         }
         onSaved()

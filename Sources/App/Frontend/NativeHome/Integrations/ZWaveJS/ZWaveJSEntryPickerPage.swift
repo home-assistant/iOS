@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The page that chooses among the Z-Wave networks (`zwave_js-config-entry-picker`): the
@@ -6,16 +7,11 @@ import SwiftUI
 /// frontend goes straight to its dashboard, and so does this page: it draws that dashboard in its
 /// own place.
 struct ZWaveJSEntryPickerPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<[ConfigEntry]>.loading
 
     init(host: Host) {
         self.host = host
-    }
-
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
     }
 
     var body: some View {
@@ -35,9 +31,9 @@ struct ZWaveJSEntryPickerPage<Host: DashboardIntegrationsHost>: View {
                 ZWaveJSDashboardPage(host: host, entryId: entry.entryId)
             } else {
                 IntegrationPageScroll {
-                    HAGroupedList(header: strings.pickerTitle) {
+                    HAGroupedList(header: FrontendStrings.uiPanelConfigZwaveJsPickerTitle) {
                         if entries.isEmpty {
-                            HAGroupedListNote(strings.pickerNoEntries)
+                            HAGroupedListNote(FrontendStrings.uiPanelConfigZwaveJsPickerNoEntries)
                         }
                         ForEach(entries) { entry in
                             IntegrationLinkRow(

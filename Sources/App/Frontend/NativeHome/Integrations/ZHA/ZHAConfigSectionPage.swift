@@ -7,7 +7,6 @@ import SwiftUI
 /// server's translations (`component.zha.config_panel.<section>.<field>`), and the button that
 /// saves the whole configuration.
 struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let sectionId: String
     @State private var state = DashboardSystemLoadState<ZHAConfiguration>.loading
@@ -52,7 +51,7 @@ struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
                         .frame(maxWidth: .infinity)
                     }
                 } else {
-                    HAEmptyStateView(icon: .tuneIcon, description: integrationsStrings.failedToLoad) {}
+                    HAEmptyStateView(icon: .tuneIcon, description: L10n.NativeHome.Integrations.Common.failedToLoad) {}
                 }
             }
         }

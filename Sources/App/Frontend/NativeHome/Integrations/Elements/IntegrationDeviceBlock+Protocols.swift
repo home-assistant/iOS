@@ -83,34 +83,44 @@ extension IntegrationDeviceBlock {
     static func zwaveJS(
         _ state: IntegrationZWaveJSDeviceState,
         deviceId: String,
-        hasLock: Bool,
-        strings: DashboardZWaveJSStrings,
-        shared: DashboardIntegrationsStrings
+        hasLock: Bool
     ) -> IntegrationDeviceBlock {
         var rows: [IntegrationDeviceInfoRow] = []
         if let node = state.node {
             if state.hasMultipleEntries {
-                rows.append(IntegrationDeviceInfoRow(label: strings.commonSource, value: state.entryTitle))
+                rows.append(IntegrationDeviceInfoRow(
+                    label: FrontendStrings.uiPanelConfigZwaveJsCommonSource,
+                    value: state.entryTitle
+                ))
             }
-            rows.append(IntegrationDeviceInfoRow(label: strings.deviceInfoNodeId, value: String(node.nodeId)))
+            rows.append(IntegrationDeviceInfoRow(
+                label: FrontendStrings.uiPanelConfigZwaveJsDeviceInfoNodeId,
+                value: String(node.nodeId)
+            ))
             if !node.isControllerNode {
                 let security: String = if let highest = node.highestSecurityClass, highest != .unknown {
-                    strings.securityClass(highest)
+                    ZWaveJSWords.securityClass(highest)
                 } else if node.isSecure == false {
-                    strings.securityClassesNoneTitle
+                    FrontendStrings.uiPanelConfigZwaveJsSecurityClassesNoneTitle
                 } else {
-                    strings.deviceInfoUnknown
+                    FrontendStrings.uiPanelConfigZwaveJsDeviceInfoUnknown
                 }
                 rows += [
                     IntegrationDeviceInfoRow(
-                        label: strings.deviceInfoNodeReady,
-                        value: node.isReady ? shared.yes : shared.no
+                        label: FrontendStrings.uiPanelConfigZwaveJsDeviceInfoNodeReady,
+                        value: node.isReady ? FrontendStrings.uiCommonYes : FrontendStrings.uiCommonNo
                     ),
-                    IntegrationDeviceInfoRow(label: strings.deviceInfoHighestSecurity, value: security),
                     IntegrationDeviceInfoRow(
-                        label: strings.deviceInfoZwavePlus,
+                        label: FrontendStrings.uiPanelConfigZwaveJsDeviceInfoHighestSecurity,
+                        value: security
+                    ),
+                    IntegrationDeviceInfoRow(
+                        label: FrontendStrings.uiPanelConfigZwaveJsDeviceInfoZwavePlus,
                         value: node.zwavePlusVersion.flatMap { $0 == 0 ? nil : $0 }
-                            .map { strings.deviceInfoZwavePlusVersion(String($0)) } ?? shared.no
+                            .map { FrontendStrings.format(
+                                FrontendStrings.uiPanelConfigZwaveJsDeviceInfoZwavePlusVersion,
+                                ["version": String($0)]
+                            ) } ?? FrontendStrings.uiCommonNo
                     ),
                 ]
             }
@@ -138,7 +148,7 @@ extension IntegrationDeviceBlock {
             return kind.map {
                 IntegrationDeviceBlockAction(
                     id: "zwave_js.\(action.rawValue)",
-                    title: strings.deviceAction(action, shared: shared),
+                    title: ZWaveJSWords.deviceAction(action),
                     symbol: action.symbol,
                     isWarning: action.isWarning,
                     kind: $0
@@ -146,11 +156,14 @@ extension IntegrationDeviceBlock {
             }
         }
         let alerts = ZWaveJSDeviceAlerts
-            .alerts(from: state.alerts, customConfiguration: strings.deviceInfoCustomDeviceConfig)
+            .alerts(
+                from: state.alerts,
+                customConfiguration: FrontendStrings.uiPanelConfigZwaveJsDeviceInfoCustomDeviceConfig
+            )
             .map(IntegrationDeviceAlert.init(comment:))
         return IntegrationDeviceBlock(
             id: .zwaveJS,
-            title: strings.deviceInfoZwaveInfo,
+            title: FrontendStrings.uiPanelConfigZwaveJsDeviceInfoZwaveInfo,
             alerts: alerts,
             rows: rows,
             actions: actions
@@ -167,30 +180,38 @@ extension IntegrationDeviceBlock {
         _ diagnostics: MatterNodeDiagnostics?,
         isBridged: Bool,
         isThreadLoaded: Bool,
-        lockEntityId: String?,
-        strings: DashboardMatterStrings
+        lockEntityId: String?
     ) -> IntegrationDeviceBlock {
         var rows: [IntegrationDeviceInfoRow] = []
         if let diagnostics, !isBridged {
             rows += [
-                IntegrationDeviceInfoRow(label: strings.deviceInfoNodeId, value: diagnostics.nodeIdText),
                 IntegrationDeviceInfoRow(
-                    label: strings.deviceInfoNetworkType,
-                    value: strings.networkType(diagnostics.networkType)
+                    label: FrontendStrings.uiPanelConfigMatterDeviceInfoNodeId,
+                    value: diagnostics.nodeIdText
                 ),
                 IntegrationDeviceInfoRow(
-                    label: strings.deviceInfoNodeType,
-                    value: strings.nodeType(diagnostics.nodeType)
+                    label: FrontendStrings.uiPanelConfigMatterDeviceInfoNetworkType,
+                    value: MatterWords.networkType(diagnostics.networkType)
+                ),
+                IntegrationDeviceInfoRow(
+                    label: FrontendStrings.uiPanelConfigMatterDeviceInfoNodeType,
+                    value: MatterWords.nodeType(diagnostics.nodeType)
                 ),
             ]
             if let name = diagnostics.networkName {
-                rows.append(IntegrationDeviceInfoRow(label: strings.deviceInfoNetworkName, value: name))
+                rows.append(IntegrationDeviceInfoRow(
+                    label: FrontendStrings.uiPanelConfigMatterDeviceInfoNetworkName,
+                    value: name
+                ))
             }
             if let address = diagnostics.macAddress {
-                rows.append(IntegrationDeviceInfoRow(label: strings.deviceInfoMacAddress, value: address))
+                rows.append(IntegrationDeviceInfoRow(
+                    label: FrontendStrings.uiPanelConfigMatterDeviceInfoMacAddress,
+                    value: address
+                ))
             }
             rows.append(IntegrationDeviceInfoRow(
-                label: strings.deviceInfoIpAdresses,
+                label: FrontendStrings.uiPanelConfigMatterDeviceInfoIpAdresses,
                 value: diagnostics.ipAddresses.joined(separator: "\n")
             ))
         }
@@ -213,13 +234,18 @@ extension IntegrationDeviceBlock {
                 return kind.map {
                     IntegrationDeviceBlockAction(
                         id: "matter.\(action.rawValue)",
-                        title: strings.deviceAction(action),
+                        title: MatterWords.deviceAction(action),
                         symbol: action.symbol,
                         kind: $0
                     )
                 }
             }
-        return IntegrationDeviceBlock(id: .matter, title: strings.deviceInfoMatterInfo, rows: rows, actions: actions)
+        return IntegrationDeviceBlock(
+            id: .matter,
+            title: FrontendStrings.uiPanelConfigMatterDeviceInfoMatterInfo,
+            rows: rows,
+            actions: actions
+        )
     }
 
     // MARK: MQTT (`mqtt/device-actions.ts`)
