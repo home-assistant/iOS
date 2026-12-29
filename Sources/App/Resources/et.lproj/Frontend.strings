@@ -249,6 +249,7 @@
 "ui::common::reset" = "Lähtesta";
 "ui::common::retry" = "Proovi uuesti";
 "ui::common::save" = "Salvesta";
+"ui::common::search" = "Otsing";
 "ui::common::stay" = "Jää";
 "ui::common::submit" = "Esita";
 "ui::common::subpage_tabs" = "Pages";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Keel";
 "ui::components::logbook::automation_triggered" = "Käivitatud";
 "ui::components::logbook::cause::by" = "{name} järgi";
+"ui::components::logbook::cause::by_automation" = "Automatiseerimise abil: {name}";
+"ui::components::logbook::cause::by_script" = "Skripti järgi: {name}";
+"ui::components::logbook::cause::by_state_change" = "Oleku muutumise järgi: {name}";
 "ui::components::logbook::cause::scheduled" = "Ajastatud";
 "ui::components::logbook::cause::via" = "{name} kaudu";
 "ui::components::logbook::entries_not_found" = "Tegevusi ei leitud.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Süsteemi valikud {integration} jaoks";
 "ui::dialogs::date-picker::title" = "Vali kuupäev";
 "ui::dialogs::date-picker::today" = "Täna";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type} on keelatud põhjusel {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "seade";
+"ui::dialogs::device-registry-detail::type::service" = "teenus";
 "ui::dialogs::enter_code::title" = "Sisesta kood";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Seotud tsoon";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Kalendri värv";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Muud kontrollerid";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Lisa Matter seade";
 "ui::dialogs::matter-add-device::existing::question" = "Millise kontrolleriga on see ühendatud?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Otsi kontrolleri rakendusest jagamisrežiimi ja aktiveeri see. Saad koodi, sisesta see allpool.";
 "ui::dialogs::matter-add-device::generic::header" = "Sisesta seadistuskood";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Puuduta valikut {link_apps_services} ja vali loendist {home_assistant} .";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Sisesta teiselt kontrollerilt saadud kood.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Kopeeri sidumiskood";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Lingi rakendused ja teenused";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Lingitud Matteri rakendused ja teenused";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Sidumiskood";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Leia oma seade Google Home rakendusest. Seadme seadete avamiseks puuduta hammasrattaikooni, seejärel seadme teavet.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Puuduta valikut {linked_matter_apps_services} .";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Puuduta {link_apps_services} ja vali {use_pairing_code} nimekirjast";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Kasuta sidumiskoodi";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Jah. See on juba kasutusel.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Minu seade on täiesti uus või lähtestati tehaseseadetele.";
 "ui::dialogs::matter-add-device::main::header" = "Lisa Matter seade";
 "ui::dialogs::matter-add-device::main::question" = "Kas seade on juba mõnele teisele Matteri kontrollerile lisatud?";
+"ui::dialogs::matter-add-device::new::appstore" = "Lae alla App Store'ist";
 "ui::dialogs::matter-add-device::new::download_app" = "Kui sul seda veel pole, installi see Google Play poest või App Store'ist. Kui sa juba iOS-i rakendust kasutad, veendu, et sinu iPhone'is või iPadis töötab iOS 16 või uuem versioon.";
+"ui::dialogs::matter-add-device::new::header" = "Lisa Matter seade";
 "ui::dialogs::matter-add-device::new::note" = "Matteri seadmete lisamiseks pead oma mobiiltelefonis kasutama rakendust Home Assistant Companion.";
+"ui::dialogs::matter-add-device::new::playstore" = "Hangi see Google Playst";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Loo uue toiminguna";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Loo uue tingimusena";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Loo uue päästikuna";
@@ -1330,6 +1345,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Enne";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Eelnev ajanihe (valikuline)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Kas mall tagastab tõese väärtuse";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Kui selle käivitab";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Vallandas";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Kasutajaliides ei toeta tingimust: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Vaatad automatiseeringu konfiguratsiooni eelvaadet, kas soovid juhtimise enda kätte võtta?";
@@ -1563,6 +1579,10 @@
 "ui::panel::config::backup::agents::location_settings" = "Asukoha seaded";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Lisasalvestusruum";
 "ui::panel::config::backup::agents::retention_all" = "Säilita kõik varukoopiad";
+"ui::panel::config::backup::agents::retention_backups" = "Säilita {count} {count, plural,\
+ one { varukoopia }\
+ other { varukoopiat }\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Säilitamine peatatud";
 "ui::panel::config::backup::agents::unavailable_agents" = "Puuduvad asukohad";
 "ui::panel::config::backup::app_update_backups::header" = "Rakenduse värskenduste varukoopiad";
@@ -1622,6 +1642,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Selle varukoopia puhul ei toetata dekrüpteerimist. Allalaaditud varukoopia jääb krüpteerituks ja seda ei saa avada. Selle taastamiseks on vaja krüpteerimisvõtit.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Dekrüpteerimist ei toetata";
 "ui::panel::config::backup::dialogs::download::description" = "See varukoopia on krüptitud praegusest erineva krüpteerimisvõtmega. Sisesta selle varukoopia krüpteerimisvõti.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Saad endiselt {download_it_encrypted}. Selle taastamiseks vajad krüpteerimisvõtit.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "Lae varukoopia alla krüpteeritult";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Krüptimisvõti";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Varukoopia kontrollimisel ilmnes viga, proovi uuesti. Veateade: {error}";
@@ -1858,6 +1879,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "View blueprint content";
 "ui::panel::config::blueprint::caption" = "Kavandid";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Laadi kavand";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Enne selle kustutamist eemald kõik allpool olevad {type} , mis seda kavandit kasutavad. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "See kavand on kasutusel ja seda ei saa kustutada";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Kuva automatiseeringud";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Kuva skriptid";
@@ -1965,12 +1987,15 @@
 "ui::panel::config::category::editor::name" = "Nimi";
 "ui::panel::config::category::editor::unknown_error" = "Kategooria salvestamisel ilmnes tundmatu viga";
 "ui::panel::config::cloud::account::access_ends" = "Juurdepääs lõpeb {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "keela";
+"ui::panel::config::cloud::account::alexa::enable" = "luba";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Aktiveerige Home Assistanti oskused  Alexa jaoks";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Kas uued olemid, mis on toetatud ja mis ei ole turvaseadmed, tuleks automaatselt Alexa'le kättesaadavaks teha?";
 "ui::panel::config::cloud::account::alexa::info" = "Google Assistanti integreerimisel läbi Home Assistant Cloudi  saab juhtida kõiki oma Home Assistanti seadmeid mis tahes Alexa toega seadme kaudu.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Kui lubate olekute avaldamise, saadab Home Assistant Amazon'ile kõik avaldatud olemite olekumuutused. See võimaldab Teil alati näha Alexa rakenduses uusimaid olekuid.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Enne Alexa kasutamist pead Alexa rakenduses aktiveerima Home Assistanti sidumise.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Jätka Alexa seadistamist";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Aruande olekut ei saa {enable_disable} .";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Seadista";
@@ -2106,6 +2131,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "Tekstist kõneks teisendamise funktsiooni saab kasutada automatiseeringutes ja skriptides, kasutades toimingut „tts.cloud_say”.";
 "ui::panel::config::cloud::account::tts::title" = "Tekst kõneks";
 "ui::panel::config::cloud::account::tts::try" = "Proovi";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Näidet ei õnnestunud laadida. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Luba välisel teenusel saata andmeid Home Assistantisse, et käivitada automaatprotsess. Iga teenus saab oma salajase URL-i, ilma avatud portideta.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Käsitle veebikonksu URL-e nagu paroole ja väldi nende ühendamist riskantsete toimingutega, näiteks ukse avamisega.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Mida saab veebikonksudega teha";
@@ -2177,6 +2203,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Unustasid salasõna?";
 "ui::panel::config::cloud::login::hero_lead" = "Lihtne, turvaline ja privaatne viis Home Assistantist rohkem kasu saada ning lihtsaim viis selle arenduse rahastamiseks.";
 "ui::panel::config::cloud::login::hero_title" = "Tööriistad kodu jaoks, tugi „Open Home” projektile";
+"ui::panel::config::cloud::login::partner_note" = "Seda teenust haldab meie partner {nabu_casa_link}– ettevõte, mille asutasid Home Assistant’i loojad.";
 "ui::panel::config::cloud::login::password" = "Salasõna";
 "ui::panel::config::cloud::login::password_error_msg" = "Salasõnad on vähemalt 8 tähemärki";
 "ui::panel::config::cloud::login::sign_in" = "Logi sisse";
@@ -2193,6 +2220,7 @@
 "ui::panel::config::cloud::register::email_address" = "E-posti aadress";
 "ui::panel::config::cloud::register::headline" = "Alusta tasuta prooviperioodi";
 "ui::panel::config::cloud::register::information" = "Looge konto, et alustada oma tasuta ühekuulist prooviversiooni Home Assistant pilvega. Makseteave pole vajalik.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Kas midagi ei jõudnud kohale? Kontrolli oma rämpsposti kausta või vaata aadressilt {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "saada kinnitusmeil uuesti";
 "ui::panel::config::cloud::register::sign_in_instead" = "Logi hoopis sisse";
 "ui::panel::config::cloud::register::start_trial" = "Alusta proovimist";
@@ -2656,6 +2684,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Tarbimine võrgust";
 "ui::panel::config::energy::suggestions::slots::solar" = "Päikeseenergia tootmine";
 "ui::panel::config::energy::suggestions::sub" = "Vali, kuhu iga arvesti kuulub, ja lisa see või jäta see välja.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# arvesti ei ole veel sinu energiajuhtpaneelil}\
+  other {# arvestit ei ole veel sinu energiajuhtpaneelil}\
+}";
 "ui::panel::config::energy::tabs::electricity" = "Elekter";
 "ui::panel::config::energy::tabs::gas" = "Pellet või gaas";
 "ui::panel::config::energy::tabs::heat" = "Heat";
@@ -3231,6 +3263,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "WiFi sätete määramine";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Määra";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Matteri seadmete WiFi-mandaatide määramine";
+"ui::panel::config::matter::panel::show_map" = "Näita kaarti";
 "ui::panel::config::matter::panel::status_offline" = "Võrguühenduseta";
 "ui::panel::config::matter::panel::status_online" = "Ühendatud";
 "ui::panel::config::matter::panel::thread_panel" = "Thread seaded";
@@ -3254,6 +3287,7 @@
 "ui::panel::config::matter::visualization::area" = "Ala";
 "ui::panel::config::matter::visualization::border_router" = "Rajaruuter";
 "ui::panel::config::matter::visualization::bridged" = "Sillatud";
+"ui::panel::config::matter::visualization::bridged_by" = "Ühendatud läbi";
 "ui::panel::config::matter::visualization::bridged_device" = "Sillatud seade";
 "ui::panel::config::matter::visualization::bridged_devices" = "Sildatud seadmed";
 "ui::panel::config::matter::visualization::empty" = "Võrgu topoloogia andmed pole veel saadaval.";
@@ -3723,12 +3757,14 @@
 "ui::panel::config::tag::add_tag" = "Lisa märgis";
 "ui::panel::config::tag::confirm_delete" = "Märgend '' {tag} '' kustutatakse jäädavalt.";
 "ui::panel::config::tag::confirm_delete_title" = "Kas kustutada märgis?";
+"ui::panel::config::tag::detail::companion_apps" = "Mobiilirakendused";
 "ui::panel::config::tag::detail::description" = "Kirjeldus";
 "ui::panel::config::tag::detail::name" = "Nimi";
 "ui::panel::config::tag::detail::new_tag" = "Uus märgis";
 "ui::panel::config::tag::detail::tag_details" = "Märgise üksikasjad";
 "ui::panel::config::tag::detail::tag_id" = "Märgise ID";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Tühjaks jätmise korral luuakse automaatselt";
+"ui::panel::config::tag::detail::usage" = "Märgis võib skännimisel käivitada automatiseeringu. Võite kasutada NFC-märgiseid, QR-koode või muud tüüpi märgiseid. Kasutage meie äppi {companion_link}, et kirjutada see märgis programmeeritavale NFC-märgisele või kopeerida ja trükkida allpool olev QR-kood.";
 "ui::panel::config::tag::detail::use_custom_id" = "Kasuta kohandatud märgise ID-d";
 "ui::panel::config::tag::never_scanned" = "Märgiseid pole skännitud";
 "ui::panel::config::tag::no_tags" = "Märgiseid pole";
@@ -4383,7 +4419,7 @@ Näpunäide: telli konkreetsem sündmuse tüüp või kasuta filtrit tulemuste ki
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} strong";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} weak";
-"ui::panel::config::zha::network_health::snapshot" = "Snapshot of your Zigbee network. Signal strength changes often, so a single weak value is not a problem.";
+"ui::panel::config::zha::network_health::snapshot" = "This is a snapshot of your Zigbee network. Signal strength changes often, so a device that is weak now can be fine later. Only look into it if it stays weak.";
 "ui::panel::config::zha::network_health::title" = "Network health";
 "ui::panel::config::zha::network_health::updated" = "Updated {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "via {router}";
@@ -4979,6 +5015,7 @@ Näpunäide: telli konkreetsem sündmuse tüüp või kasuta filtrit tulemuste ki
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Mittefossiilne";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Päikeseenergia";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Tarbevesi";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Total {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Tootmine {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Akud kokku";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Hind";
@@ -5029,6 +5066,10 @@ Näpunäide: telli konkreetsem sündmuse tüüp või kasuta filtrit tulemuste ki
 "ui::panel::lovelace::cards::todo-list::add_item" = "Lisa kirje";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Lõpetatud";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Kustuta lõpetatud kirjed";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {kirje}\
+  other {kirjet}\
+} kustutatakse lõplikult ülesannete loendist.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Kas kustutada lõpetatud kirjed?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Kustuta kirje";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Ümberjärjestamise režiimist väljumine";
@@ -5246,8 +5287,13 @@ Näpunäide: telli konkreetsem sündmuse tüüp või kasuta filtrit tulemuste ki
 "ui::panel::marketplace::column::installed_version" = "Paigaldatud versioon";
 "ui::panel::marketplace::common::type::theme" = "Teema";
 "ui::panel::my::component_not_loaded" = "Home Assistant ei toeta seda ümbersuunamist. Selle ümbersuunamise kasutamiseks on vaja sidumist {integration}.";
+"ui::panel::my::documentation" = "dokumentatsioon";
+"ui::panel::my::download_app" = "Rakenduse allalaadimiseks klõpsa siin";
 "ui::panel::my::error" = "Ilmnes tundmatu viga";
 "ui::panel::my::faq_link" = "Home Assistanti My sidumise KKK";
+"ui::panel::my::no_supervisor" = "Home Assistanti paigaldus ei toeta seda ümbersuunamist. See vajab Home Assistant OS-i paigaldusmeetodit. Lisateabe saamiseks vaata {docs_link}.";
+"ui::panel::my::not_app" = "See ümbersuunamine töötab ainult mobiilseadmest kuhu on paigaldatud rakendus Home Assistant Companion {link} .";
+"ui::panel::my::not_supported" = "Home Assistant ei toeta seda ümbersuunamist. Kontrolli kas {link} on toetatud ümbersuunamiseks ja nende kasutusele võetud HA versiooni.";
 "ui::panel::my::url_error" = "Esitatud URL on kehtetu.";
 "ui::panel::page-onboarding::welcome::appstore" = "Lae alla App Store'ist";
 "ui::panel::page-onboarding::welcome::playstore" = "Hangi see Google Playst";

@@ -249,6 +249,7 @@
 "ui::common::reset" = "Setel Ulang";
 "ui::common::retry" = "Coba Lagi";
 "ui::common::save" = "Simpan";
+"ui::common::search" = "Cari";
 "ui::common::stay" = "Tetap di sini";
 "ui::common::submit" = "Kirimkan";
 "ui::common::subpage_tabs" = "Halaman";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Bahasa";
 "ui::components::logbook::automation_triggered" = "Terpicu";
 "ui::components::logbook::cause::by" = "Berdasarkan {name}";
+"ui::components::logbook::cause::by_automation" = "Berdasarkan otomasi: {name}";
+"ui::components::logbook::cause::by_script" = "Berdasarkan skrip: {name}";
+"ui::components::logbook::cause::by_state_change" = "Berdasarkan perubahan status: {name}";
 "ui::components::logbook::cause::scheduled" = "Dijadwalkan";
 "ui::components::logbook::cause::via" = "Melalui {name}";
 "ui::components::logbook::entries_not_found" = "Tidak ada akitivitas yang ditemukan.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Opsi sistem untuk {integration}";
 "ui::dialogs::date-picker::title" = "Pilih tanggal";
 "ui::dialogs::date-picker::today" = "Hari Ini";
+"ui::dialogs::device-registry-detail::enabled_cause" = "Jenis {type} dinonaktifkan oleh {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "perangkat";
+"ui::dialogs::device-registry-detail::type::service" = "layanan";
 "ui::dialogs::enter_code::title" = "Masukkan kode";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Zona terkait";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Warna kalender";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Pengontrol lainnya";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Tambahkan perangkat Matter";
 "ui::dialogs::matter-add-device::existing::question" = "Pengontrol mana yang terhubung?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Cari mode berbagi di aplikasi pengontrol Anda, lalu aktifkan. Anda akan mendapatkan kode penyiapan, masukkan kode tersebut di bawah ini.";
 "ui::dialogs::matter-add-device::generic::header" = "Salin kode penyiapan";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Ketuk {link_apps_services} dan pilih {home_assistant} dari daftar.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Tempelkan kode yang baru saja Anda terima dari pengontrol lain.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Salin kode pemasangan";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Tautkan aplikasi dan layanan";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Aplikasi dan layanan terkait Matter";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Kode pasangan";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Temukan perangkat Anda di aplikasi Google Home. Ketuk ikon roda gigi untuk membuka pengaturan perangkat, lalu ketuk Informasi perangkat.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Ketuk {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Ketuk {link_apps_services} dan pilih {use_pairing_code} dari daftar";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Gunakan Kode Pemasangan";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Ya, sudah digunakan.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Perangkat saya baru atau telah disetel ulang ke setelan pabrik.";
 "ui::dialogs::matter-add-device::main::header" = "Tambahkan perangkat Matter";
 "ui::dialogs::matter-add-device::main::question" = "Apakah perangkat Anda sudah ditambahkan ke pengontrol Materi lain?";
+"ui::dialogs::matter-add-device::new::appstore" = "Unduh di App Store";
 "ui::dialogs::matter-add-device::new::download_app" = "Instal aplikasi ini dari Google Play Store atau App Store jika Anda belum memilikinya. Jika sudah menggunakan aplikasi iOS, pastikan iPhone atau iPad Anda menjalankan iOS 16 atau yang lebih baru.";
+"ui::dialogs::matter-add-device::new::header" = "Tambahkan perangkat Matter";
 "ui::dialogs::matter-add-device::new::note" = "Anda perlu menggunakan aplikasi Home Assistant Companion di ponsel Anda untuk menambahkan perangkat Matter.";
+"ui::dialogs::matter-add-device::new::playstore" = "Dapatkan di Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Buat sebagai aksi baru";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Buat sebagai kondisi baru";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Buat sebagai pemicu baru";
@@ -1328,6 +1343,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Sebelum";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Offset sebelum (opsional)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Apakah templat menghasilkan nilai yang sama dengan true";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Jika dipicu oleh";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Dipicu oleh";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Tidak ada editor visual untuk kondisi: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Anda sedang melihat pratinjau konfigurasi otomasi. Apakah Anda ingin mengambil kendali?";
@@ -1561,6 +1577,10 @@
 "ui::panel::config::backup::agents::location_settings" = "Pengaturan lokasi";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Penyimpanan tambahan";
 "ui::panel::config::backup::agents::retention_all" = "Simpan semua cadangan";
+"ui::panel::config::backup::agents::retention_backups" = "Simpan {count} {count, plural,\
+ one {cadangan}\
+ other {cadangan}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Retention paused";
 "ui::panel::config::backup::agents::unavailable_agents" = "Lokasi tidak tersedia";
 "ui::panel::config::backup::app_update_backups::header" = "Pencadangan pembaruan aplikasi";
@@ -1620,6 +1640,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Dekripsi tidak didukung untuk cadangan ini. Cadangan yang diunduh akan tetap terenkripsi dan tidak dapat dibuka. Untuk memulihkannya, Anda memerlukan kunci enkripsi yang sesuai.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Dekripsi tidak didukung";
 "ui::panel::config::backup::dialogs::download::description" = "Cadangan ini dienkripsi dengan kunci enkripsi yang berbeda dari yang sekarang, masukkan kunci enkripsi cadangan ini.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Anda masih bisa {download_it_encrypted}. Untuk memulihkannya, Anda memerlukan kunci enkripsi yang tepat.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "mengunduh cadangan terenkripsi";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Kunci enkripsi";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Terjadi kesalahan saat memeriksa cadangan, silakan coba lagi. Pesan kesalahan: {error}";
@@ -1856,6 +1877,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "View blueprint content";
 "ui::panel::config::blueprint::caption" = "Blueprint";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Impor blueprint";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Hapus semua {type} di bawah yang menggunakan blueprint ini sebelum menghapusnya. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Blueprint ini sedang digunakan dan tidak dapat dihapus";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Lihat otomasi";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Lihat skrip";
@@ -1963,12 +1985,15 @@
 "ui::panel::config::category::editor::name" = "Nama";
 "ui::panel::config::category::editor::unknown_error" = "Terjadi kesalahan yang tidak diketahui saat menyimpan kategori";
 "ui::panel::config::cloud::account::access_ends" = "Akses berakhir pada {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "menonaktifkan";
+"ui::panel::config::cloud::account::alexa::enable" = "mengaktifkan";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Aktifkan keterampilan Home Assistant untuk Alexa";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Apakah entitas baru akan dipaparkan ke Alexa secara otomatis? Pemaparan perangkat yang didukung tidak akan digolongkan sebagai perangkat keamanan.";
 "ui::panel::config::cloud::account::alexa::info" = "Dengan integrasi Alexa untuk Home Assistant Link, Anda dapat mengendalikan semua perangkat Home Assistant Anda melalui perangkat apa pun yang mendukung Alexa.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Jika Anda mengaktifkan pelaporan status, Home Assistant akan mengirim semua perubahan status entitas yang terpapar ke Amazon. Ini memungkinkan Anda untuk selalu melihat status terbaru di aplikasi Alexa dan menggunakan perubahan status untuk membuat rutinitas.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Sebelum dapat menggunakan Alexa, Anda harus mengaktifkan keterampilan Home Assistant untuk Alexa di aplikasi Alexa.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Lanjutkan menyiapkan Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Tidak dapat {enable_disable} status laporan.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Konfigurasikan";
@@ -2104,6 +2129,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "Anda dapat menggunakan fitur teks-ke-ucapan dalam otomatisasi dan skrip dengan menggunakan aksi \"tts.cloud_say\".";
 "ui::panel::config::cloud::account::tts::title" = "Teks-ke-ucapan";
 "ui::panel::config::cloud::account::tts::try" = "Coba";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Contoh tidak dapat dimuat. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Izinkan layanan eksternal mengirim data ke Home Assistant untuk memicu otomasi. Masing-masing mendapatkan URL rahasia sendiri, tanpa port terbuka.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Perlakukan URL webhook layaknya kata sandi, dan hindari menghubungkannya dengan hal-hal yang berisiko, seperti membuka kunci pintu.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Apa saja yang bisa Anda lakukan dengan webhook";
@@ -2175,6 +2201,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Lupa kata sandi?";
 "ui::panel::config::cloud::login::hero_lead" = "Cara yang mudah, aman, dan terjamin privasinya untuk memaksimalkan manfaat Home Assistant, serta cara paling sederhana untuk mendukung pengembangan platform ini.";
 "ui::panel::config::cloud::login::hero_title" = "Perlengkapan untuk rumah Anda, dukungan untuk Open Home";
+"ui::panel::config::cloud::login::partner_note" = "Layanan ini dikelola oleh mitra kami, {nabu_casa_link}, sebuah perusahaan yang didirikan oleh para pendiri Home Assistant.";
 "ui::panel::config::cloud::login::password" = "Kata sandi";
 "ui::panel::config::cloud::login::password_error_msg" = "Panjang minimal kata sandi adalah 8 karakter";
 "ui::panel::config::cloud::login::sign_in" = "Masuk";
@@ -2191,6 +2218,7 @@
 "ui::panel::config::cloud::register::email_address" = "Alamat email";
 "ui::panel::config::cloud::register::headline" = "Mulai uji coba gratis";
 "ui::panel::config::cloud::register::information" = "Buat akun untuk memulai masa uji coba gratis selama satu bulan dengan Home Assistant Link. Tidak perlu memasukkan informasi pembayaran.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Belum menerima apa pun? Periksa folder spam Anda, atau {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "kirim ulang email konfirmasi";
 "ui::panel::config::cloud::register::sign_in_instead" = "Masuk";
 "ui::panel::config::cloud::register::start_trial" = "Mulai uji coba";
@@ -2654,6 +2682,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Konsumsi jaringan";
 "ui::panel::config::energy::suggestions::slots::solar" = "Solar production";
 "ui::panel::config::energy::suggestions::sub" = "Choose where each meter belongs and add it, or dismiss it.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# meter}\
+  other {# meter}\
+} belum ada di dasbor energi Anda";
 "ui::panel::config::energy::tabs::electricity" = "Listrik";
 "ui::panel::config::energy::tabs::gas" = "Gas";
 "ui::panel::config::energy::tabs::heat" = "Heat";
@@ -3229,6 +3261,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Atur kredensial Wi-Fi";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Setel";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Setel kredensial Wi-Fi untuk perangkat Matter.";
+"ui::panel::config::matter::panel::show_map" = "Tampilkan peta";
 "ui::panel::config::matter::panel::status_offline" = "Offline";
 "ui::panel::config::matter::panel::status_online" = "Online";
 "ui::panel::config::matter::panel::thread_panel" = "Pengaturan Thread";
@@ -3252,6 +3285,7 @@
 "ui::panel::config::matter::visualization::area" = "Area";
 "ui::panel::config::matter::visualization::border_router" = "Router perbatasan";
 "ui::panel::config::matter::visualization::bridged" = "Dijembatani";
+"ui::panel::config::matter::visualization::bridged_by" = "Terhubung via";
 "ui::panel::config::matter::visualization::bridged_device" = "Perangkat yang dijembatani";
 "ui::panel::config::matter::visualization::bridged_devices" = "Perangkat yang dijembatani";
 "ui::panel::config::matter::visualization::empty" = "Belum ada data topologi jaringan yang tersedia.";
@@ -3721,12 +3755,14 @@
 "ui::panel::config::tag::add_tag" = "Tambahkan tag";
 "ui::panel::config::tag::confirm_delete" = "Tag {tag} akan dihapus secara permanen";
 "ui::panel::config::tag::confirm_delete_title" = "Hapus tag?";
+"ui::panel::config::tag::detail::companion_apps" = "Aplikasi Companion";
 "ui::panel::config::tag::detail::description" = "Deskripsi";
 "ui::panel::config::tag::detail::name" = "Nama";
 "ui::panel::config::tag::detail::new_tag" = "Tag baru";
 "ui::panel::config::tag::detail::tag_details" = "Detail tag";
 "ui::panel::config::tag::detail::tag_id" = "ID Tag";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Dibuat otomatis saat dibiarkan kosong";
+"ui::panel::config::tag::detail::usage" = "Tag dapat memicu otomasi saat dipindai, Anda dapat menggunakan tag NFC, kode QR, atau jenis tag lainnya. Gunakan {companion_link} untuk menulis tag ini ke tag NFC yang dapat diprogram atau salin dan cetak kode QR di bawah ini.";
 "ui::panel::config::tag::detail::use_custom_id" = "Gunakan ID tag khusus";
 "ui::panel::config::tag::never_scanned" = "Tidak pernah dipindai";
 "ui::panel::config::tag::no_tags" = "Tidak ada tag";
@@ -4379,7 +4415,7 @@
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} strong";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} weak";
-"ui::panel::config::zha::network_health::snapshot" = "Snapshot of your Zigbee network. Signal strength changes often, so a single weak value is not a problem.";
+"ui::panel::config::zha::network_health::snapshot" = "This is a snapshot of your Zigbee network. Signal strength changes often, so a device that is weak now can be fine later. Only look into it if it stays weak.";
 "ui::panel::config::zha::network_health::title" = "Network health";
 "ui::panel::config::zha::network_health::updated" = "Updated {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "via {router}";
@@ -4975,6 +5011,7 @@
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Karbon rendah";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Surya";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Air";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Total {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Produksi {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Total baterai";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Biaya";
@@ -5025,6 +5062,10 @@
 "ui::panel::lovelace::cards::todo-list::add_item" = "Tambah item";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Selesai.";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Hapus item yang dicentang";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {item}\
+  other {item}\
+} akan dihapus secara permanen dari daftar tugas.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Hapus item yang dicentang?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Hapus item";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Keluar dari mode susun ulang";
@@ -5242,8 +5283,13 @@
 "ui::panel::marketplace::column::installed_version" = "Versi terinstal";
 "ui::panel::marketplace::common::type::theme" = "Tema";
 "ui::panel::my::component_not_loaded" = "Pengarahan ulang ini tidak didukung oleh instans Home Assistant Anda. Anda memerlukan integrasi {integration} untuk menggunakan pengarahan ulang ini.";
+"ui::panel::my::documentation" = "dokumentasi";
+"ui::panel::my::download_app" = "Klik di sini untuk mengunduh aplikasi";
 "ui::panel::my::error" = "Terjadi kesalahan yang tidak diketahui";
 "ui::panel::my::faq_link" = "FAQ Home Assistant Saya";
+"ui::panel::my::no_supervisor" = "Pengarahan ulang ini tidak didukung oleh instalasi Home Assistant Anda. Pengarahan ulang ini memerlukan metode instalasi Home Assistant OS atau Home Assistant Supervised. Untuk informasi selengkapnya, lihat {docs_link}.";
+"ui::panel::my::not_app" = "Pengalihan ini hanya bisa berfungsi dari perangkat seluler yang menginstal aplikasi Home Assistant Companion. {link}.";
+"ui::panel::my::not_supported" = "Pengarahan ulang ini tidak didukung oleh instans Home Assistant Anda. Periksa {link} tentang pengarahan ulang yang didukung dan versi mana mulai diperkenalkan.";
 "ui::panel::my::url_error" = "URL yang diberikan tidak valid.";
 "ui::panel::page-onboarding::welcome::appstore" = "Unduh di App Store";
 "ui::panel::page-onboarding::welcome::playstore" = "Dapatkan di Google Play";

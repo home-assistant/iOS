@@ -249,6 +249,7 @@
 "ui::common::reset" = "Ripristina";
 "ui::common::retry" = "Riprova";
 "ui::common::save" = "Salva";
+"ui::common::search" = "Ricerca";
 "ui::common::stay" = "Rimani";
 "ui::common::submit" = "Invia";
 "ui::common::subpage_tabs" = "Pagine";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Lingua";
 "ui::components::logbook::automation_triggered" = "Attivato";
 "ui::components::logbook::cause::by" = "Da {name}";
+"ui::components::logbook::cause::by_automation" = "Dall'automazione: {name}";
+"ui::components::logbook::cause::by_script" = "Dallo script: {name}";
+"ui::components::logbook::cause::by_state_change" = "Dal cambiamento di stato: {name}";
 "ui::components::logbook::cause::scheduled" = "Pianificata";
 "ui::components::logbook::cause::via" = "Via {name}";
 "ui::components::logbook::entries_not_found" = "Nessuna attività trovata.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Opzioni di sistema per {integration}";
 "ui::dialogs::date-picker::title" = "Seleziona data";
 "ui::dialogs::date-picker::today" = "Oggi";
+"ui::dialogs::device-registry-detail::enabled_cause" = "Il {type} è disabilitato per {cause}.";
+"ui::dialogs::device-registry-detail::type::device" = "dispositivo";
+"ui::dialogs::device-registry-detail::type::service" = "servizio";
 "ui::dialogs::enter_code::title" = "Inserisci il codice";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Zona associata";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Colore del calendario";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Altri controller";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Aggiungi dispositivo Matter";
 "ui::dialogs::matter-add-device::existing::question" = "A quale controller è collegato?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Cerca la modalità di condivisione nell'app del tuo controller e attivala. Riceverai un codice di configurazione, inseriscilo qui sotto.";
 "ui::dialogs::matter-add-device::generic::header" = "Inserisci il codice di configurazione";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Tocca {link_apps_services} e scegli {home_assistant} dall'elenco.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Incolla il codice che hai appena ricevuto dall'altro controller.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Copia il codice di associazione";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Connetti app e servizi";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "App e servizi Matter collegati";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Codice di associazione";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Apri l'app Google Home e individua il tuo dispositivo. Premi sull'icona dell'ingranaggio per accedere alle impostazioni del dispositivo.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Tocca {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Tocca {link_apps_services} e seleziona {use_pairing_code} dall'elenco";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Usa il codice di associazione";
 "ui::dialogs::matter-add-device::main::answer_existing" = "SÌ. E' già in uso.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Il mio dispositivo è nuovo o ripristinato alle impostazioni di fabbrica.";
 "ui::dialogs::matter-add-device::main::header" = "Aggiungi dispositivo Matter";
 "ui::dialogs::matter-add-device::main::question" = "Il tuo dispositivo è già aggiunto a un altro controller Matter?";
+"ui::dialogs::matter-add-device::new::appstore" = "Scarica dalla Raccolta delle app";
 "ui::dialogs::matter-add-device::new::download_app" = "Se non l'hai ancora, scaricala dal Google Play Store o dall'App Store. Se utilizzi già l'app per iOS, assicurati che il tuo iPhone o iPad abbia iOS 16 o una versione più recente.";
+"ui::dialogs::matter-add-device::new::header" = "Aggiungi dispositivo Matter";
 "ui::dialogs::matter-add-device::new::note" = "È necessario utilizzare l'app Home Assistant Companion sul tuo telefono cellulare per aggiungere dispositivi Matter.";
+"ui::dialogs::matter-add-device::new::playstore" = "Scarica da Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Crea come nuova azione";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Crea come nuova condizione";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Crea come nuovo attivatore";
@@ -1329,6 +1344,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Prima";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Scostamento per prima (opzionale)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Se il modello restituisce un valore uguale a vero";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Se attivato da";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Attivato da";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Nessun supporto dell'interfaccia utente per la condizione: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Stai visualizzando un'anteprima della configurazione dell'automazione. Vuoi assumerne il controllo?";
@@ -1563,6 +1579,10 @@ Questa azione non è reversibile.";
 "ui::panel::config::backup::agents::location_settings" = "Impostazioni di posizione";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Spazio di archiviazione aggiuntivo";
 "ui::panel::config::backup::agents::retention_all" = "Mantieni tutti i backup";
+"ui::panel::config::backup::agents::retention_backups" = "Mantieni {count} {count, plural,\
+ one {backup}\
+ other {backup}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Retention paused";
 "ui::panel::config::backup::agents::unavailable_agents" = "Posizioni non disponibili";
 "ui::panel::config::backup::app_update_backups::header" = "Backup degli aggiornamenti dell'app";
@@ -1622,6 +1642,7 @@ Questa azione non è reversibile.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "La decodifica non è supportata per questo backup. Il backup scaricato rimarrà crittografato e non potrà essere aperto. Per ripristinarlo, è necessaria la chiave di crittografia.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Decodifica non supportata";
 "ui::panel::config::backup::dialogs::download::description" = "Questo backup è stato criptato con una chiave di criptazione diversa da quella attuale, inserisci la chiave di questo backup.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Puoi ancora {download_it_encrypted}. Per ripristinarlo, avrai bisogno della chiave di crittografia.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "scarica il backup crittografato";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Chiave di crittografia";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Si è verificato un errore durante il controllo del backup, riprova. Messaggio di errore: {error}";
@@ -1858,6 +1879,7 @@ Questa azione non è reversibile.";
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "View blueprint content";
 "ui::panel::config::blueprint::caption" = "Progetti";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Importa progetto";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Rimuovi tutti {type} sottostanti che utilizzano questo progetto prima di eliminarlo. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Impossibile eliminare questo progetto perché è attualmente in uso";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Mostra le automazioni";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Mostra gli script";
@@ -1965,12 +1987,15 @@ Questa azione non è reversibile.";
 "ui::panel::config::category::editor::name" = "Nome";
 "ui::panel::config::category::editor::unknown_error" = "Si è verificato un errore sconosciuto durante il salvataggio della categoria";
 "ui::panel::config::cloud::account::access_ends" = "Fine dell'accesso {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "disabilita";
+"ui::panel::config::cloud::account::alexa::enable" = "abilita";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Abilita la skill Home Assistant per Alexa";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Le nuove entità dovrebbero essere esposte automaticamente ad Alexa? Espone i dispositivi supportati che non sono classificati come dispositivi di sicurezza.";
 "ui::panel::config::cloud::account::alexa::info" = "Con l'integrazione Alexa per Home Assistant Link sarete in grado di controllare tutti i vostri dispositivi Home Assistant tramite qualsiasi dispositivo abilitato Alexa.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Se si abilita la segnalazione dello stato, Home Assistant invierà ad Amazon tutte le modifiche di stato delle entità esposte. Questo permette di vedere sempre gli ultimi stati nell'app Alexa e di utilizzare i cambiamenti di stato per creare routine.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Prima di poter utilizzare Alexa, devi attivare la skill di Home Assistant per Alexa nell'applicazione Alexa.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Continua a configurare Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Impossibile {enable_disable} lo stato di segnalazione.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Configura";
@@ -2106,6 +2131,7 @@ Questa azione non è reversibile.";
 "ui::panel::config::cloud::account::tts::tip" = "Puoi utilizzare la sintesi vocale nelle automazioni e negli script usando l'azione \"tts.cloud_say\".";
 "ui::panel::config::cloud::account::tts::title" = "Sintesi vocale";
 "ui::panel::config::cloud::account::tts::try" = "Prova";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Impossibile caricare l'esempio. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Consenti a un servizio esterno di inviare dati a Home Assistant per attivare un'automazione. Ognuno ottiene il proprio URL segreto, senza porte aperte.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Tratta gli URL dei webhook come password ed evita di collegarli a operazioni rischiose come l'apertura di una porta.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Cosa puoi fare con i webhook";
@@ -2177,6 +2203,7 @@ Questa azione non è reversibile.";
 "ui::panel::config::cloud::login::forgot_password" = "Password dimenticata?";
 "ui::panel::config::cloud::login::hero_lead" = "Il modo facile, sicuro e privato per ottenere di più da Home Assistant, e il modo più semplice per finanziarne lo sviluppo.";
 "ui::panel::config::cloud::login::hero_title" = "Strumenti per la tua casa, supporto per la Open Home";
+"ui::panel::config::cloud::login::partner_note" = "Questo servizio è gestito dal nostro partner {nabu_casa_link}, un’azienda fondata dai creatori di Home Assistant.";
 "ui::panel::config::cloud::login::password" = "Password";
 "ui::panel::config::cloud::login::password_error_msg" = "Le password sono di almeno 8 caratteri";
 "ui::panel::config::cloud::login::sign_in" = "Accedi";
@@ -2193,6 +2220,7 @@ Questa azione non è reversibile.";
 "ui::panel::config::cloud::register::email_address" = "Indirizzo email";
 "ui::panel::config::cloud::register::headline" = "Inizia la prova gratuita";
 "ui::panel::config::cloud::register::information" = "Registrati per attivare la prova gratuita di un mese con Home Assistant Link. Non è richiesta alcuna informazione di pagamento.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Non è arrivato nulla? Controlla la cartella della posta indesiderata, oppure {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "invia nuovamente l'email di conferma";
 "ui::panel::config::cloud::register::sign_in_instead" = "Effettua l'accesso invece";
 "ui::panel::config::cloud::register::start_trial" = "Inizia la prova";
@@ -2656,6 +2684,10 @@ Questa azione non è reversibile.";
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Consumo di rete";
 "ui::panel::config::energy::suggestions::slots::solar" = "Produzione solare";
 "ui::panel::config::energy::suggestions::sub" = "Scegli la posizione di ciascun contatore e aggiungilo oppure ignoralo.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# contatore non è ancora presente}\
+  other {# contatori non sono ancora presenti}\
+} nella tua plancia energetica";
 "ui::panel::config::energy::tabs::electricity" = "Elettricità";
 "ui::panel::config::energy::tabs::gas" = "Gas";
 "ui::panel::config::energy::tabs::heat" = "Heat";
@@ -3231,6 +3263,7 @@ other {dispositivi}\
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Imposta le credenziali Wi-Fi";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Imposta";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Imposta le credenziali Wi‑Fi per i dispositivi Matter";
+"ui::panel::config::matter::panel::show_map" = "Mostra mappa";
 "ui::panel::config::matter::panel::status_offline" = "Non in linea";
 "ui::panel::config::matter::panel::status_online" = "In linea";
 "ui::panel::config::matter::panel::thread_panel" = "Impostazioni Thread";
@@ -3254,6 +3287,7 @@ other {dispositivi}\
 "ui::panel::config::matter::visualization::area" = "Area";
 "ui::panel::config::matter::visualization::border_router" = "Router di frontiera";
 "ui::panel::config::matter::visualization::bridged" = "Collegato in ponte";
+"ui::panel::config::matter::visualization::bridged_by" = "Connesso tramite";
 "ui::panel::config::matter::visualization::bridged_device" = "Dispositivo collegato in ponte";
 "ui::panel::config::matter::visualization::bridged_devices" = "Dispositivi collegati in ponte";
 "ui::panel::config::matter::visualization::empty" = "Al momento non sono disponibili dati sulla topologia di rete.";
@@ -3723,12 +3757,14 @@ other {dispositivi}\
 "ui::panel::config::tag::add_tag" = "Aggiungi etichetta";
 "ui::panel::config::tag::confirm_delete" = "L'etichetta ''{tag}'' verrà eliminata definitivamente.";
 "ui::panel::config::tag::confirm_delete_title" = "Eliminare etichetta?";
+"ui::panel::config::tag::detail::companion_apps" = "App complementari";
 "ui::panel::config::tag::detail::description" = "Descrizione";
 "ui::panel::config::tag::detail::name" = "Nome";
 "ui::panel::config::tag::detail::new_tag" = "Nuova etichetta";
 "ui::panel::config::tag::detail::tag_details" = "Dettagli del tag";
 "ui::panel::config::tag::detail::tag_id" = "ID etichetta";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Generato automaticamente se lasciato vuoto";
+"ui::panel::config::tag::detail::usage" = "Una etichetta può attivare un'automazione quando viene scansionata, puoi usare una etichetta NFC, codici QR o qualsiasi altro tipo di etichette. Usa il nostro {companion_link} per scrivere questa etichetta su di una di tipo NFC programmabile o copiare e stampare il codice QR qui sotto.";
 "ui::panel::config::tag::detail::use_custom_id" = "Usa un ID personalizzato";
 "ui::panel::config::tag::never_scanned" = "Mai scansionata";
 "ui::panel::config::tag::no_tags" = "Nessuna etichetta";
@@ -4979,6 +5015,7 @@ other {dispositivi}\
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Basse emissioni";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Solare";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Acqua";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Total {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Produzione {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Batteria totale";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Costo";
@@ -5029,6 +5066,10 @@ other {dispositivi}\
 "ui::panel::lovelace::cards::todo-list::add_item" = "Aggiungi elemento";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Completato";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Cancella gli elementi selezionati";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {oggetto}\
+  other {oggetti}\
+} sarà eliminato definitivamente dall'elenco delle cose da fare.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Rimuovere gli elementi completati?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Elimina elemento";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Esci dalla modalità riordino";
@@ -5246,8 +5287,13 @@ other {dispositivi}\
 "ui::panel::marketplace::column::installed_version" = "Versione installata";
 "ui::panel::marketplace::common::type::theme" = "Tema";
 "ui::panel::my::component_not_loaded" = "Questo reindirizzamento non è supportato dalla tua istanza di Home Assistant. È necessaria l'integrazione {integration} per utilizzare questo reindirizzamento.";
+"ui::panel::my::documentation" = "documentazione";
+"ui::panel::my::download_app" = "Fai clic qui per scaricare l'app";
 "ui::panel::my::error" = "Si è verificato un errore sconosciuto";
 "ui::panel::my::faq_link" = "Domande frequenti su My Home Assistant";
+"ui::panel::my::no_supervisor" = "Questo reindirizzamento non è supportato dalla tua installazione di Home Assistant. Richiede il metodo di installazione di Home Assistant OS. Per ulteriori informazioni, consulta {docs_link}.";
+"ui::panel::my::not_app" = "Questo reindirizzamento funziona solo da un dispositivo mobile su cui è installata l'app Home Assistant Companion. {link}.";
+"ui::panel::my::not_supported" = "Questo reindirizzamento non è supportato dall'istanza di Home Assistant. Controlla il {link} per i reindirizzamenti supportati e la versione in cui sono stati introdotti.";
 "ui::panel::my::url_error" = "L'URL fornito non è valido.";
 "ui::panel::page-onboarding::welcome::appstore" = "Scarica dalla Raccolta delle app";
 "ui::panel::page-onboarding::welcome::playstore" = "Scarica da Google Play";

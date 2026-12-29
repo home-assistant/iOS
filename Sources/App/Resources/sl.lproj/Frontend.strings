@@ -257,6 +257,7 @@
 "ui::common::reset" = "Ponastavi";
 "ui::common::retry" = "Retry";
 "ui::common::save" = "Shrani";
+"ui::common::search" = "Iskanje";
 "ui::common::stay" = "Ostani";
 "ui::common::submit" = "Potrdi";
 "ui::common::subpage_tabs" = "Pages";
@@ -356,6 +357,9 @@
 "ui::components::language-picker::language" = "Jezik";
 "ui::components::logbook::automation_triggered" = "Sprožen";
 "ui::components::logbook::cause::by" = "Od {name}";
+"ui::components::logbook::cause::by_automation" = "Po avtomatizaciji: {name}";
+"ui::components::logbook::cause::by_script" = "Po skriptu: {name}";
+"ui::components::logbook::cause::by_state_change" = "Po spremembi stanja: {name}";
 "ui::components::logbook::cause::scheduled" = "Načrtovano";
 "ui::components::logbook::cause::via" = "Po {name}";
 "ui::components::logbook::entries_not_found" = "Ni bilo najdenih dejavnosti.";
@@ -480,6 +484,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Sistemske možnosti za {integration}";
 "ui::dialogs::date-picker::title" = "Select date";
 "ui::dialogs::date-picker::today" = "Danes";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type} je onemogočen zaradi {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "naprava";
+"ui::dialogs::device-registry-detail::type::service" = "storitev";
 "ui::dialogs::enter_code::title" = "Vnesite kodo";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Associated zone";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Calendar color";
@@ -679,6 +686,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Drugi krmilniki";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Dodaj napravo Matter";
 "ui::dialogs::matter-add-device::existing::question" = "Na kateri krmilnik je povezana?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Poiščite način skupne rabe v aplikaciji vašega krmilnika in ga aktivirajte. Prejeli boste nastavitveno kodo. Vnesite jo spodaj.";
 "ui::dialogs::matter-add-device::generic::header" = "Vnesite namestitveno kodo";
@@ -693,7 +701,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Tapnite {link_apps_services} in na seznamu izberite {home_assistant}.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Prilepite kodo, ki ste jo pravkar prejeli od drugega krmilnika.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Kopiraj kodo za seznanjanje";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Poveži aplikacije in storitve";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Povezane aplikacije in storitve Matter";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Koda za seznanjanje";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Poiščite svojo napravo v aplikaciji Google Home. Dotaknite se ikone zobnika, da odprete nastavitve naprave, nato pa tapnite Informacije o napravi.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Tapnite {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Tap {link_apps_services} and choose {use_pairing_code} form the list";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Uporabi kodo za seznanjanje";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Da, je že v uporabi.";
@@ -702,8 +714,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Moja naprava je popolnoma nova ali tovarniško ponastavljena.";
 "ui::dialogs::matter-add-device::main::header" = "Dodaj napravo Matter";
 "ui::dialogs::matter-add-device::main::question" = "Je vaša naprava že dodana drugemu krmilniku Matter?";
+"ui::dialogs::matter-add-device::new::appstore" = "Prenesi iz trgovine App Store";
 "ui::dialogs::matter-add-device::new::download_app" = "Namestite jo iz trgovine Google Play ali App Store, če je nimate.";
+"ui::dialogs::matter-add-device::new::header" = "Dodaj napravo Matter";
 "ui::dialogs::matter-add-device::new::note" = "Za dodajanje naprav Matter morate na svojem mobilnem telefonu uporabiti aplikacijo Home Assistant.";
+"ui::dialogs::matter-add-device::new::playstore" = "Prenesite iz Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Create as a new action";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Create as a new condition";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Create as a new trigger";
@@ -1343,6 +1358,7 @@ few {akcije}\
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Pred:";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Pred odmikom (neobvezno)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Če predloga upodobi vrednost, ki je enaka 'res'";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Če se sproži zaradi";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Sproženo od";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Pogoj: {condition} ne podpira vizualnega urejevalnika";
 "ui::panel::config::automation::editor::confirm_take_control" = "Ogledujete si predogled konfiguracije avtomatizacije, ali želite prevzeti nadzor?";
@@ -1577,6 +1593,11 @@ few {akcije}\
 "ui::panel::config::backup::agents::location_settings" = "Nastavitve lokacije";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Omrežna shramba";
 "ui::panel::config::backup::agents::retention_all" = "Obdrži vse varnostne kopije";
+"ui::panel::config::backup::agents::retention_backups" = "Obdrži {count} {count, plural,\
+ one {varnostno kopijo}\
+ two {varnostni kopiji}\
+ other {varnostne kopije}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Hramba začasno ustavljena";
 "ui::panel::config::backup::agents::unavailable_agents" = "Nerazpoložljive lokacije";
 "ui::panel::config::backup::app_update_backups::header" = "Varnostne kopije posodobitev aplikacij";
@@ -1636,6 +1657,7 @@ few {akcije}\
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Za to varnostno kopijo dešifriranje ni podprto. Prenesena varnostna kopija bo ostala šifrirana in je ne bo mogoče odpreti. Za njeno obnovitev potrebujete šifrirni ključ.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Dešifriranje ni podprto";
 "ui::panel::config::backup::dialogs::download::description" = "Ta varnostna kopija je šifrirana z drugačnim šifrirnim ključem od trenutnega. Vnesite šifrirni ključ te varnostne kopije.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Še vedno lahko {download_it_encrypted}. Za obnovitev boste potrebovali šifrirni ključ.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "prenesete šifrirano varnostno kopijo";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Šifrirni ključ";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Med preverjanjem varnostne kopije je prišlo do napake, poskusite znova. Sporočilo o napaki: {error}";
@@ -1881,6 +1903,7 @@ few {akcije}\
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "View blueprint content";
 "ui::panel::config::blueprint::caption" = "Načrti";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Uvozi načrt";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Odstranite vse pod {type}, ki uporabljajo ta načrt, preden ga izbrišete. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Ta načrt je v uporabi in ga ni mogoče izbrisati";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "View automations";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "View scripts";
@@ -1988,12 +2011,15 @@ few {akcije}\
 "ui::panel::config::category::editor::name" = "Naziv";
 "ui::panel::config::category::editor::unknown_error" = "Pri shranjevanju kategorije je prišlo do neznane napake";
 "ui::panel::config::cloud::account::access_ends" = "Access ends {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "onemogočiti";
+"ui::panel::config::cloud::account::alexa::enable" = "omogočiti";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Omogoči Home Assistant spretnost za Alexo";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Ali naj bodo nove entitete samodejno izpostavljene Alexi? Izpostavi podprte naprave, ki niso razvrščene kot varnostne naprave.";
 "ui::panel::config::cloud::account::alexa::info" = "Z integracijo Alexa za Home Assistant Link boste lahko vse svoje naprave Home Assistant upravljali prek katere koli naprave, ki podpira Alexo.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Če omogočite poročanje o stanju, bo Home Assistant Amazonu poslal vse spremembe stanja izpostavljenih entitet. To vam omogoča, da vedno vidite najnovejša stanja v aplikaciji Alexa.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Pred uporabo Alexe morate v aplikaciji Alexa aktivirati spretnost Home Assistant.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Alexa ni nastavljena";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Stanja poročila ni mogoče {enable_disable}.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Configure";
@@ -2131,6 +2157,7 @@ few {akcije}\
 "ui::panel::config::cloud::account::tts::tip" = "You can use text-to-speech in automations and scripts by using the \"tts.cloud_say\" action.";
 "ui::panel::config::cloud::account::tts::title" = "Pretvorba besedila v govor";
 "ui::panel::config::cloud::account::tts::try" = "Poskusi";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Unable to load example. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Let an outside service send data into Home Assistant to trigger an automation. Each gets its own secret URL, with no open ports.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Treat webhook URLs like passwords, and avoid wiring them to anything risky like unlocking a door.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "What you can do with webhooks";
@@ -2202,6 +2229,7 @@ few {akcije}\
 "ui::panel::config::cloud::login::forgot_password" = "Pozabljeno geslo";
 "ui::panel::config::cloud::login::hero_lead" = "The easy, secure, and private way to get more out of Home Assistant, and the simplest way to fund its development.";
 "ui::panel::config::cloud::login::hero_title" = "Tools for your home, support for the Open Home";
+"ui::panel::config::cloud::login::partner_note" = "This service is run by our partner {nabu_casa_link}, a company founded by the founders of Home Assistant.";
 "ui::panel::config::cloud::login::password" = "Geslo";
 "ui::panel::config::cloud::login::password_error_msg" = "Gesla morajo biti dolga vsaj 8 znakov";
 "ui::panel::config::cloud::login::sign_in" = "Vpišite se";
@@ -2218,6 +2246,7 @@ few {akcije}\
 "ui::panel::config::cloud::register::email_address" = "E-poštni naslov";
 "ui::panel::config::cloud::register::headline" = "Začnite brezplačno preskusno različico";
 "ui::panel::config::cloud::register::information" = "Ustvarite račun in začnite enomesečno brezplačno poskusno obdobje storitve Home Assistant Link. Podatki o plačilu niso potrebni.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Nothing arrived? Check your spam folder, or {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "resend the confirmation email";
 "ui::panel::config::cloud::register::sign_in_instead" = "Sign in instead";
 "ui::panel::config::cloud::register::start_trial" = "Začnite preizkus";
@@ -2683,6 +2712,10 @@ few {akcije}\
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Grid consumption";
 "ui::panel::config::energy::suggestions::slots::solar" = "Solar production";
 "ui::panel::config::energy::suggestions::sub" = "Choose where each meter belongs and add it, or dismiss it.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# meter isn't}\
+  other {# meters aren't}\
+} in your energy dashboard yet";
 "ui::panel::config::energy::tabs::electricity" = "Električna energija";
 "ui::panel::config::energy::tabs::gas" = "Plin";
 "ui::panel::config::energy::tabs::heat" = "Toplota";
@@ -3272,6 +3305,7 @@ few {akcije}\
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Nastavi Wi-Fi prijavne podatke";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Nastavi";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Nastavi Wi-Fi prijavne podatke za Matter naprave";
+"ui::panel::config::matter::panel::show_map" = "Show map";
 "ui::panel::config::matter::panel::status_offline" = "Offline";
 "ui::panel::config::matter::panel::status_online" = "Online";
 "ui::panel::config::matter::panel::thread_panel" = "Thread settings";
@@ -3295,6 +3329,7 @@ few {akcije}\
 "ui::panel::config::matter::visualization::area" = "Area";
 "ui::panel::config::matter::visualization::border_router" = "Mejni usmerjevalnik";
 "ui::panel::config::matter::visualization::bridged" = "Bridged";
+"ui::panel::config::matter::visualization::bridged_by" = "Povezan prek";
 "ui::panel::config::matter::visualization::bridged_device" = "Bridged device";
 "ui::panel::config::matter::visualization::bridged_devices" = "Bridged devices";
 "ui::panel::config::matter::visualization::empty" = "Podatki o topologiji omrežja še niso na voljo.";
@@ -3769,12 +3804,14 @@ few {akcije}\
 "ui::panel::config::tag::add_tag" = "Dodaj značko";
 "ui::panel::config::tag::confirm_delete" = "Značka ''{tag}'' bo trajno izbrisana.";
 "ui::panel::config::tag::confirm_delete_title" = "Delete tag?";
+"ui::panel::config::tag::detail::companion_apps" = "Spremljevalne aplikacije";
 "ui::panel::config::tag::detail::description" = "Opis";
 "ui::panel::config::tag::detail::name" = "Naziv";
 "ui::panel::config::tag::detail::new_tag" = "Nova značka";
 "ui::panel::config::tag::detail::tag_details" = "Tag details";
 "ui::panel::config::tag::detail::tag_id" = "ID značke";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Samodejno ustvarjeno, če ostane prazno";
+"ui::panel::config::tag::detail::usage" = "Značka lahko sproži avtomatizacijo, ko je prebrana. Uporabite lahko značke NFC, QR kode ali katero koli drugo vrsto. Uporabite našo {companion_link} da to značko zapišete v programabilno oznako NFC ali spodaj ustvarite kodo QR.";
 "ui::panel::config::tag::detail::use_custom_id" = "Use a custom tag ID";
 "ui::panel::config::tag::never_scanned" = "Nikoli pregledano";
 "ui::panel::config::tag::no_tags" = "Brez značk";
@@ -5037,6 +5074,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Nizkoogljično";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Sončna";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Voda";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Total {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Proizvodnja {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Skupna vrednost baterije";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Stroški";
@@ -5093,6 +5131,12 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::todo-list::add_item" = "Dodaj element";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Zaključen";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Odstrani zaključene elemente";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {vnos bo trajno odstranjen iz seznama opravil}\
+  two {vnosa bosta trajno odstranjena iz seznama opravil}\
+  few {vnosi bodo trajno odstranjeni iz seznama opravil}\
+  other {vnosov bo trajno odstranjenih iz seznama opravil}\
+}";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Odstranim zaključene elemente?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Izbriši element";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Zapustite način preurejanja";
@@ -5310,8 +5354,13 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::marketplace::column::installed_version" = "Nameščena različica";
 "ui::panel::marketplace::common::type::theme" = "Tema";
 "ui::panel::my::component_not_loaded" = "Vaša instanca Home Assistant ne podpira te preusmeritve. Za uporabo te preusmeritve potrebujete integracijo {integration}";
+"ui::panel::my::documentation" = "dokumentacija";
+"ui::panel::my::download_app" = "Kliknite tukaj za prenos aplikacije";
 "ui::panel::my::error" = "Prišlo je do neznane napake";
 "ui::panel::my::faq_link" = "Pogosta vprašanja o Home Assistant";
+"ui::panel::my::no_supervisor" = "Vaša namestitev Home Assistant ne podpira te preusmeritve. Potrebuje bodisi operacijski sistem Home Assistant bodisi način namestitve Home Assistant Supervised. Za več informacij glejte {docs_link} .";
+"ui::panel::my::not_app" = "Ta preusmeritev deluje samo z mobilne naprave, na kateri je nameščena aplikacija Home Assistant. {link}.";
+"ui::panel::my::not_supported" = "Vaš Home Assistant ne podpira izbrane preusmeritve. Preverite {link} za podprte preusmeritve in različico, kjer so bile predstavljene.";
 "ui::panel::my::url_error" = "Podani URL je neveljaven.";
 "ui::panel::page-onboarding::welcome::appstore" = "Prenesi iz trgovine App Store";
 "ui::panel::page-onboarding::welcome::playstore" = "Prenesite iz Google Play";

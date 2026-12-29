@@ -1790,6 +1790,7 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "settings.apple_watch.sign_in.no_server.message" = "Add your Home Assistant server to this iPhone first. Then you can sign in on the watch.";
 "settings.apple_watch.sign_in.scan" = "Scan Code";
 "settings.apple_watch.sign_in.scan_description" = "Point the camera at your Apple Watch";
+"settings.apple_watch.sign_in.scan_footer" = "To show the code, open Settings on your Apple Watch and tap Sign In.";
 "settings.apple_watch.sign_in.sending.message" = "Raise your wrist and keep Home Assistant open on the watch until it is signed in.";
 "settings.apple_watch.sign_in.sending.title" = "Keep your Apple Watch awake";
 "settings.apple_watch.sign_in.servers" = "Servers";
@@ -2903,6 +2904,8 @@ The server only answers while the app is open, and stops when you leave it.";
 "watch.configuration.folder_name.title" = "Folder Name";
 "watch.configuration.header.subtitle" = "Customize the items, folders and layout shown on your Apple Watch.";
 "watch.configuration.header.title" = "Apple Watch";
+"watch.configuration.hide_areas.footer" = "Areas let you browse and control compatible entities on your Apple Watch without adding them as items.";
+"watch.configuration.hide_areas.title" = "Hide areas in home";
 "watch.configuration.items.title" = "Items";
 "watch.configuration.layout.footer" = "Grid layout only displays icons.";
 "watch.configuration.layout.title" = "Layout";

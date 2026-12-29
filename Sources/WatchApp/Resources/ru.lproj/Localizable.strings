@@ -360,10 +360,10 @@
 "watch.home.areas.section.controls.title" = "Управление";
 "watch.home.areas.section.sensors.title" = "Датчики";
 "watch.home.areas.title" = "Пространства";
-"watch.home.dashboard.action_failed" = "The action could not be performed";
-"watch.home.dashboard.empty" = "Nothing here can be shown on your watch";
+"watch.home.dashboard.action_failed" = "Действие не может быть выполнено";
+"watch.home.dashboard.empty" = "Здесь ничего нельзя показать на ваших часах";
 "watch.home.dashboard.title" = "Home";
-"watch.home.dashboard.unavailable" = "This is not available on your watch";
+"watch.home.dashboard.unavailable" = "Это недоступно на ваших часах";
 "watch.home.device.empty" = "Для этого устройства нет совместимых объектов.";
 "watch.home.device.part_of" = "Часть %@";
 "watch.home.run.confirmation.title" = "Вы уверены, что хотите запустить \"%@\"?";

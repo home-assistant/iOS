@@ -257,6 +257,7 @@
 "ui::common::reset" = "Скинути";
 "ui::common::retry" = "Повторити";
 "ui::common::save" = "Зберегти";
+"ui::common::search" = "Пошук";
 "ui::common::stay" = "Залишитись";
 "ui::common::submit" = "Надіслати";
 "ui::common::subpage_tabs" = "Сторінки";
@@ -356,6 +357,9 @@
 "ui::components::language-picker::language" = "Мова";
 "ui::components::logbook::automation_triggered" = "Спрацьовано";
 "ui::components::logbook::cause::by" = "Від {name}";
+"ui::components::logbook::cause::by_automation" = "За допомогою автоматизації: {name}";
+"ui::components::logbook::cause::by_script" = "За сценарієм: {name}";
+"ui::components::logbook::cause::by_state_change" = "За зміною стану: {name}";
 "ui::components::logbook::cause::scheduled" = "Заплановано";
 "ui::components::logbook::cause::via" = "Через {name}";
 "ui::components::logbook::entries_not_found" = "Не знайдено жодної активності.";
@@ -480,6 +484,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Параметри системи для {integration}";
 "ui::dialogs::date-picker::title" = "Встановити дату";
 "ui::dialogs::date-picker::today" = "Сьогодні";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type} було вимкнено через причину: {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "пристрій";
+"ui::dialogs::device-registry-detail::type::service" = "служба";
 "ui::dialogs::enter_code::title" = "Введіть код";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Пов'язана зона";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Колір календаря";
@@ -687,6 +694,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Інші контролери";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Додати пристрій Matter";
 "ui::dialogs::matter-add-device::existing::question" = "До якого контролера він підключений?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Знайдіть режим спільного доступу в додатку вашого контролера та активуйте його. Ви отримаєте код встановлення, введіть його нижче.";
 "ui::dialogs::matter-add-device::generic::header" = "Ввести код встановлення";
@@ -701,7 +709,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Натисніть {link_apps_services} і виберіть {home_assistant} зі списку.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Вставте код, який ви щойно отримали від іншого контролера.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Копіювати код сполучення";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Прив'язати додатки та сервіси";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Прив'язані застосунки та сервіси Matter";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Код сполучення";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Знайдіть свій пристрій у додатку Google Home. Торкніться значка шестерні, щоб відкрити налаштування пристрою, а потім натисніть на Відомості про пристрій.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Натисніть {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Торкніться {link_apps_services} і виберіть {use_pairing_code} зі списку";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Використати код сполучення";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Так. Він уже використовується.";
@@ -710,8 +722,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Мій пристрій новий або скинутий до заводських налаштувань.";
 "ui::dialogs::matter-add-device::main::header" = "Додати пристрій Matter";
 "ui::dialogs::matter-add-device::main::question" = "Ваш пристрій вже додано до іншого контролера Matter?";
+"ui::dialogs::matter-add-device::new::appstore" = "Завантажити в App Store";
 "ui::dialogs::matter-add-device::new::download_app" = "Встановіть його з Google Play Store або App Store, якщо у вас його ще немає. Якщо ви вже використовуєте додаток для iOS, переконайтеся, що на вашому iPhone або iPad встановлено iOS 16 або новішу версію.";
+"ui::dialogs::matter-add-device::new::header" = "Додати пристрій Matter";
 "ui::dialogs::matter-add-device::new::note" = "Вам потрібно використовувати програму Home Assistant Companion на своєму мобільному телефоні, щоб додати пристрої Matter.";
+"ui::dialogs::matter-add-device::new::playstore" = "Завантажити в Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Створити як нову дію";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Створити як нову умову";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Створити як новий тригер";
@@ -1356,6 +1371,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "До:";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Зміщення до (необов'язково)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Якщо шаблон повертає значення рівне true";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Якщо спрацьовує";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Викликано";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Немає підтримки візуального редактора для умови: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Ви переглядаєте попередній перегляд конфігурації автоматизації, хочете взяти її під контроль?";
@@ -1591,6 +1607,12 @@
 "ui::panel::config::backup::agents::location_settings" = "Налаштування місцезнаходження";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Додаткове сховище";
 "ui::panel::config::backup::agents::retention_all" = "Зберігати всі резервні копії";
+"ui::panel::config::backup::agents::retention_backups" = "Зберігати {count} {count, plural,\
+ one {резервну копію}\
+ few {резервні копії}\
+ many {резервних копій}\
+ other {резервних копій}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Збереження призупинено";
 "ui::panel::config::backup::agents::unavailable_agents" = "Недоступні місця";
 "ui::panel::config::backup::app_update_backups::header" = "Резервні копії оновлень програм";
@@ -1650,6 +1672,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Розшифрування цієї резервної копії не підтримується. Завантажена резервна копія залишиться зашифрованою і не зможе бути відкрита. Щоб відновити її, вам знадобиться ключ шифрування.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Розшифрування не підтримується";
 "ui::panel::config::backup::dialogs::download::description" = "Ця резервна копія зашифрована за допомогою ключа шифрування, відмінного від поточного, будь ласка, введіть ключ шифрування цієї резервної копії.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Ви все ще можете {download_it_encrypted}. Щоб відновити її, вам знадобиться ключ шифрування.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "завантажити резервну копію в зашифрованому вигляді";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Ключ шифрування";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Під час перевірки резервної копії сталася помилка, будь ласка, спробуйте ще раз. Повідомлення про помилку: {error}";
@@ -1898,6 +1921,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "Переглянути вміст креслення";
 "ui::panel::config::blueprint::caption" = "Проекти";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Імпортувати проект";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Будь ласка, видаліть нижче усі {type}, які використовують цей проект, перш ніж видаляти його. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Цей шаблон використовується і не може бути видалений";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Переглянути автоматизації";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Переглянути скрипти";
@@ -2011,12 +2035,15 @@
 "ui::panel::config::category::editor::name" = "Назва";
 "ui::panel::config::category::editor::unknown_error" = "Під час збереження категорії сталася невідома помилка";
 "ui::panel::config::cloud::account::access_ends" = "Доступ закінчується {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "вимкнути";
+"ui::panel::config::cloud::account::alexa::enable" = "увімкнути";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Активувати навик Home Assistant для Alexa";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Чи повинні нові сутності автоматично бути доступними для Alexa? Надає доступ до підтримуваних пристроїв, які не належать до пристроїв безпеки.";
 "ui::panel::config::cloud::account::alexa::info" = "Завдяки інтеграції Alexa для Home Assistant Link ви зможете керувати всіма своїми пристроями Home Assistant через будь-який пристрій з підтримкою Alexa.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Якщо Ви включите цей параметр, Home Assistant буде відправляти всі зміни станів сутностей, доступних Amazon. Це дозволить Вам завжди бачити актуальні стани в додатках Amazon.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Перш ніж ви зможете використовувати Alexa, вам треба активувати здатність Home Assistant у додатку Alexa.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Продовжте налаштування Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Неможливо {enable_disable} оновлення змін станів.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Налаштувати";
@@ -2154,6 +2181,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "Ви можете використовувати перетворення тексту в мовлення в автоматизаціях та скриптах за допомогою дії \"tts.cloud_say\".";
 "ui::panel::config::cloud::account::tts::title" = "Текст у мовлення";
 "ui::panel::config::cloud::account::tts::try" = "Спробувати";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Не вдалося завантажити приклад. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Дозвольте зовнішньому сервісу надсилати дані в Home Assistant для запуску автоматизації. Кожен сервіс отримує власну секретну URL-адресу без відкритих портів.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Ставтеся до URL-адрес вебхуків як до паролів і уникайте пов’язування їх із чимось ризикованим, наприклад, відмиканням дверей.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Що можна робити за допомогою вебхуків";
@@ -2225,6 +2253,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Забули пароль?";
 "ui::panel::config::cloud::login::hero_lead" = "Простий, безпечний та конфіденційний спосіб отримати максимум від Home Assistant, а також найпростіший спосіб фінансувати його розробку.";
 "ui::panel::config::cloud::login::hero_title" = "Інструменти для вашого дому, підтримка ініціативи Open Home";
+"ui::panel::config::cloud::login::partner_note" = "Цю послугу надає наш партнер {nabu_casa_link}, компанія, заснована засновниками Home Assistant.";
 "ui::panel::config::cloud::login::password" = "Пароль";
 "ui::panel::config::cloud::login::password_error_msg" = "Пароль повинен містити не менше 8 символів.";
 "ui::panel::config::cloud::login::sign_in" = "Увійти";
@@ -2241,6 +2270,7 @@
 "ui::panel::config::cloud::register::email_address" = "Електронна пошта";
 "ui::panel::config::cloud::register::headline" = "Почати безкоштовний пробний період";
 "ui::panel::config::cloud::register::information" = "Створіть обліковий запис, щоб розпочати безкоштовний одномісячний пробний період із Home Assistant Link. Платіжна інформація не потрібна.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Нічого не надійшло? Перевірте папку зі спамом або {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "повторно надіслати електронний лист із підтвердженням";
 "ui::panel::config::cloud::register::sign_in_instead" = "Увійти замість цього";
 "ui::panel::config::cloud::register::start_trial" = "Почати пробну версію";
@@ -2708,6 +2738,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Споживання електроенергії";
 "ui::panel::config::energy::suggestions::slots::solar" = "Сонячне виробництво";
 "ui::panel::config::energy::suggestions::sub" = "Виберіть, до якого місця належить кожен лічильник, і додайте його або відхиліть.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# лічильник ще не відображається на панелі управління енергоспоживанням (}\
+  other {# ), лічильники ще не відображаються на панелі управління енергоспоживанням (}\
+} )";
 "ui::panel::config::energy::tabs::electricity" = "Електрика";
 "ui::panel::config::energy::tabs::gas" = "Газ";
 "ui::panel::config::energy::tabs::heat" = "Обігрів";
@@ -3295,6 +3329,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Встановіть облікові дані Wi-Fi";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Встановити";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Налаштування облікових даних Wi-Fi для пристроїв Matter";
+"ui::panel::config::matter::panel::show_map" = "Показати карту";
 "ui::panel::config::matter::panel::status_offline" = "Офлайн";
 "ui::panel::config::matter::panel::status_online" = "Онлайн";
 "ui::panel::config::matter::panel::thread_panel" = "Налаштування Thread";
@@ -3318,6 +3353,7 @@
 "ui::panel::config::matter::visualization::area" = "Приміщення";
 "ui::panel::config::matter::visualization::border_router" = "Прикордонний маршрутизатор";
 "ui::panel::config::matter::visualization::bridged" = "З'єднаний мостом";
+"ui::panel::config::matter::visualization::bridged_by" = "Підключено через";
 "ui::panel::config::matter::visualization::bridged_device" = "Мостовий пристрій";
 "ui::panel::config::matter::visualization::bridged_devices" = "Мостові пристрої";
 "ui::panel::config::matter::visualization::empty" = "Дані про топологію мережі поки що недоступні.";
@@ -3793,12 +3829,14 @@
 "ui::panel::config::tag::add_tag" = "Додати мітку";
 "ui::panel::config::tag::confirm_delete" = "Мітку ''{tag}'' буде остаточно видалено.";
 "ui::panel::config::tag::confirm_delete_title" = "Видалити мітку?";
+"ui::panel::config::tag::detail::companion_apps" = "Мобільні застосунки";
 "ui::panel::config::tag::detail::description" = "Опис";
 "ui::panel::config::tag::detail::name" = "Назва";
 "ui::panel::config::tag::detail::new_tag" = "Новий тег";
 "ui::panel::config::tag::detail::tag_details" = "Деталі тегу";
 "ui::panel::config::tag::detail::tag_id" = "ID мітки";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Якщо не вказано, створюється автоматично";
+"ui::panel::config::tag::detail::usage" = "Мітка може викликати автоматизацію при скануванні, ви можете використовувати NFC-мітки, QR-коди або будь-який інший типи міток. Скористайтеся нашим {companion_link} щоб записати цю мітку до програмованої NFC-мітки або скопіюйте та роздрукуйте QR-код нижче.";
 "ui::panel::config::tag::detail::use_custom_id" = "Використовуйте власний ідентифікатор тегу";
 "ui::panel::config::tag::never_scanned" = "Сканування ще не виконувалось";
 "ui::panel::config::tag::no_tags" = "Немає міток";
@@ -5080,6 +5118,7 @@
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Низьковуглецевий";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Сонячна";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Вода";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Total {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Виробництво {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Загальний заряд батареї";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Вартість";
@@ -5130,6 +5169,12 @@
 "ui::panel::lovelace::cards::todo-list::add_item" = "Додати елемент";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Завершено";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Видалити завершені елементи";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {елемент}\
+  few {елементи}\
+  many {елементів}\
+  other {елементів}\
+} буде назавжди видалено зі списку справ.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Видалити завершені елементи?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Видалити елемент";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Вийти з режиму перевпорядкування";
@@ -5347,8 +5392,13 @@
 "ui::panel::marketplace::column::installed_version" = "Встановлена версія";
 "ui::panel::marketplace::common::type::theme" = "Тема";
 "ui::panel::my::component_not_loaded" = "Це переспрямування не підтримується вашим екземпляром Home Assistant. Щоб використовувати це переспрямування, потрібна інтеграція {integration}";
+"ui::panel::my::documentation" = "документація";
+"ui::panel::my::download_app" = "Натисніть тут, щоб завантажити додаток";
 "ui::panel::my::error" = "Сталася невідома помилка";
 "ui::panel::my::faq_link" = "Мій Home Assistant FAQ";
+"ui::panel::my::no_supervisor" = "Це перенаправлення не підтримується вашою інсталяцією Home Assistant. Для нього потрібен метод інсталяції Home Assistant OS. Для отримання додаткової інформації див. {docs_link}.";
+"ui::panel::my::not_app" = "Це перенаправлення працює лише з мобільного пристрою, на якому встановлено програму Home Assistant Companion. {link}.";
+"ui::panel::my::not_supported" = "Це переспрямування не підтримується вашим екземпляром Home Assistant. Перевірте {link} щоб переглянути підтримувані переспрямування та їх версію.";
 "ui::panel::my::url_error" = "Надана URL-адреса недійсна.";
 "ui::panel::page-onboarding::welcome::appstore" = "Завантажити в App Store";
 "ui::panel::page-onboarding::welcome::playstore" = "Завантажити в Google Play";
