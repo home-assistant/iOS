@@ -12,6 +12,15 @@ public enum WatchEntityStateFetcher {
         try HAEntity(data: HAData(value: JSONSerialization.jsonObject(with: data)))
     }
 
+    /// Decodes a `GET /api/states` response body, leaving out the states that can't be read. Throws when
+    /// it isn't a list of them, which is not the same as an empty one.
+    public static func entities(from data: Data) throws -> [HAEntity] {
+        guard let states = try JSONSerialization.jsonObject(with: data) as? [Any] else {
+            throw CocoaError(.coderReadCorrupt)
+        }
+        return states.compactMap { try? HAEntity(data: HAData(value: $0)) }
+    }
+
     #if os(watchOS)
     /// Calls `completion` on the main queue, with `nil` on any failure — polling keeps showing the
     /// last known state rather than surfacing transient fetch errors.
@@ -20,8 +29,26 @@ public enum WatchEntityStateFetcher {
         server: Server,
         completion: @escaping (HAEntity?) -> Void
     ) {
-        let finish: (HAEntity?) -> Void = { entity in
-            DispatchQueue.main.async { completion(entity) }
+        // Bounded below the poll interval so overlapping requests don't pile up.
+        fetch(path: ["api", "states", entityId], timeout: 4, server: server) { data in
+            completion(data.flatMap { try? entity(from: $0) })
+        }
+    }
+
+    /// Fetches the states of every entity, as the server sent them, for a screen that shows many.
+    /// Calls `completion` on the main queue, with `nil` on any failure.
+    public static func fetchStates(server: Server, completion: @escaping (Data?) -> Void) {
+        fetch(path: ["api", "states"], timeout: 12, server: server, completion: completion)
+    }
+
+    private static func fetch(
+        path: [String],
+        timeout: TimeInterval,
+        server: Server,
+        completion: @escaping (Data?) -> Void
+    ) {
+        let finish: (Data?) -> Void = { data in
+            DispatchQueue.main.async { completion(data) }
         }
         // Synchronous URL evaluation on purpose — see `MagicItem.executeViaREST`.
         guard let baseURL = server.activeURLUsingLastKnownNetworkState() else {
@@ -30,13 +57,8 @@ public enum WatchEntityStateFetcher {
         }
         let tokenManager = Current.api(for: server)?.tokenManager ?? TokenManager(server: server)
         tokenManager.bearerToken.done { token, _ in
-            let url = baseURL
-                .appendingPathComponent("api")
-                .appendingPathComponent("states")
-                .appendingPathComponent(entityId)
-            var request = URLRequest(url: url)
-            // Bounded below the poll interval so overlapping requests don't pile up.
-            request.timeoutInterval = 4
+            var request = URLRequest(url: path.reduce(baseURL) { $0.appendingPathComponent($1) })
+            request.timeoutInterval = timeout
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             request.setValue(HomeAssistantAPI.userAgent, forHTTPHeaderField: "User-Agent")
             Task {
@@ -51,7 +73,7 @@ public enum WatchEntityStateFetcher {
                         finish(nil)
                         return
                     }
-                    finish(try? Self.entity(from: data))
+                    finish(data)
                 } catch {
                     finish(nil)
                 }

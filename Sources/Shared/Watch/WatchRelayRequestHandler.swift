@@ -49,6 +49,11 @@ public enum WatchRelayRequestHandler {
             return .failure(.malformedRequest, reason: "The URL is not configured for this server")
         }
 
+        if payload.requiresPhoneAddress, await resolveActiveURL(server) == nil {
+            Current.Log.error("Watch relayed a token request for a server the iPhone may not reach right now")
+            return .failure(.noActiveURL, reason: "The iPhone has no address for this server right now")
+        }
+
         let url = await resolvedURL(for: payload, server: server, resolveActiveURL: resolveActiveURL)
 
         do {

@@ -82,6 +82,17 @@ struct NativeTabBarSnapshotTests {
         )
     }
 
+    @Test func customizeViewWhileEditing() {
+        let viewModel = NativeTabBarViewModel.preview(
+            hiddenPanelPaths: ["logbook"],
+            suiteName: "NativeTabBarSnapshotTests.customizeEditing"
+        )
+        assertLightDarkSnapshots(
+            of: NavigationStack { NativeTabBarCustomizeView(viewModel: viewModel, editMode: .active) },
+            drawHierarchyInKeyWindow: true
+        )
+    }
+
     @available(iOS 26, *)
     @Test func tabBarWithMoreShowingTheFrontend() throws {
         let viewModel = NativeTabBarViewModel.preview(suiteName: "NativeTabBarSnapshotTests.tabBarMoreFrontend")

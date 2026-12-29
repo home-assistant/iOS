@@ -3,6 +3,7 @@ import UIKit
 enum SceneActivity: CaseIterable {
     case webView
     case settings
+    case kioskSettings
     case about
     case carPlay
     case assist
@@ -34,6 +35,7 @@ enum SceneActivity: CaseIterable {
     var activityIdentifier: String {
         switch self {
         case .settings: return "ha.settings"
+        case .kioskSettings: return "ha.kioskSettings"
         case .webView: return "ha.webview"
         case .about: return "ha.about"
         case .carPlay: return "ha.carPlay"
@@ -46,6 +48,7 @@ enum SceneActivity: CaseIterable {
         switch self {
         case .webView: return "WebView"
         case .settings: return "Settings"
+        case .kioskSettings: return "KioskSettings"
         case .about: return "About"
         case .carPlay: return "CarPlay"
         case .assist: return "Assist"
@@ -55,7 +58,7 @@ enum SceneActivity: CaseIterable {
 
     var configuration: UISceneConfiguration {
         switch self {
-        case .webView, .settings, .about, .assist, .onboarding:
+        case .webView, .settings, .kioskSettings, .about, .assist, .onboarding:
             let configuration = UISceneConfiguration(name: configurationName, sessionRole: .windowApplication)
             configuration.delegateClass = sceneDelegateClass
             return configuration
@@ -68,7 +71,7 @@ enum SceneActivity: CaseIterable {
     var defaultMacWindowSize: CGSize? {
         switch self {
         case .assist: return .init(width: 400, height: 600)
-        case .webView, .settings, .about, .carPlay, .onboarding: return nil
+        case .webView, .settings, .kioskSettings, .about, .carPlay, .onboarding: return nil
         }
     }
 
@@ -78,7 +81,7 @@ enum SceneActivity: CaseIterable {
     private var sceneDelegateClass: AnyClass? {
         switch self {
         case .assist: return AssistWindowSceneDelegate.self
-        case .webView, .settings, .about, .carPlay, .onboarding: return nil
+        case .webView, .settings, .kioskSettings, .about, .carPlay, .onboarding: return nil
         }
     }
 }

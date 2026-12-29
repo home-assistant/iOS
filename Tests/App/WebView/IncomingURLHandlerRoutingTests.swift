@@ -2,6 +2,7 @@ import CallbackURLKit
 import CoreLocation
 import CoreSpotlight
 import GRDB
+import HADevicePairing
 import HAKit
 import HAKit_Mocks
 @testable import HomeAssistant
@@ -40,6 +41,8 @@ struct IncomingURLHandlerRoutingTests {
             server: Server,
             request: WebhookRequest
         ) -> Promise<Void> {
+            // The app under the tests updates its sensors when it likes, which no link asked for.
+            guard request.type != "update_sensor_states" else { return .value(()) }
             sentTypes.append(request.type)
             if let sendError {
                 return .init(error: sendError)
@@ -268,6 +271,79 @@ struct IncomingURLHandlerRoutingTests {
         }
     }
 
+    // MARK: - Apple Watch
+
+    private static let appleWatchPage = "https://www.home-assistant.io/get-mobile-app#pair-watch"
+
+    @Test func theCodeOfAWatchIsKeptUntilThereIsAServer() async throws {
+        try await withHarness { harness in
+            Current.servers = FakeServerManager(initial: 0)
+            defer { AppleWatchSignInStore.shared.pendingOffer = nil }
+            let offer = WatchPairingReceiver().offer
+            let handled = try harness.handler.handle(url: #require(offer.url))
+            #expect(handled)
+            #expect(harness.alerts.isEmpty)
+            #expect(harness.coordinator.presentedViewControllers.last is UIHostingController<AppleWatchSignInView>)
+            #expect(AppleWatchSignInStore.shared.pendingOffer == offer)
+            #expect(!LaunchMessagesState.messagesToShow().map(\.id).contains("watchSignIn"))
+
+            Current.servers = FakeServerManager(initial: 1)
+            #expect(LaunchMessagesState.messagesToShow().map(\.id).contains("watchSignIn"))
+        }
+    }
+
+    @Test func aBrokenCodeOfAWatchIsSaid() async throws {
+        try await withHarness { harness in
+            let handled = try harness.handler.handle(url: #require(URL(string: Self.appleWatchPage + "?v=1")))
+            #expect(handled)
+            #expect(harness.alerts.first?.title == L10n.Settings.AppleWatch.SignIn.Error.title)
+        }
+    }
+
+    // MARK: - Apple TV
+
+    private static let appleTVPage = "https://www.home-assistant.io/get-mobile-app#pair-device"
+    private static let appleTVCode = appleTVPage + "?v=1&h=192.168.1.20&p=5000"
+        + "&k=AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE&s=AgICAgICAgICAgICAgICAg&n=Bedroom"
+
+    @Test func theCodeOfAnAppleTVIsNotTurnedDown() async throws {
+        try await withHarness { harness in
+            let handled = try harness.handler.handle(url: #require(URL(string: Self.appleTVCode)))
+            #expect(handled)
+            #expect(harness.alerts.isEmpty)
+        }
+    }
+
+    /// There is no frontend to wait for while the app is being set up.
+    @Test func theCodeOfAnAppleTVIsTakenWithoutAServer() async throws {
+        try await withHarness { harness in
+            Current.servers = FakeServerManager(initial: 0)
+            let handled = try harness.handler.handle(url: #require(URL(string: Self.appleTVCode)))
+            #expect(handled)
+            #expect(harness.alerts.isEmpty)
+            let presented = harness.coordinator.presentedViewControllers.last
+            #expect(presented is UIHostingController<AppleTVSignInView>)
+        }
+    }
+
+    @Test func aBrokenCodeOfAnAppleTVIsSaid() async throws {
+        try await withHarness { harness in
+            let handled = try harness.handler.handle(url: #require(URL(string: Self.appleTVPage + "?v=1")))
+            #expect(handled)
+            #expect(harness.alerts.first?.message == AppleTVSignInError.invalidCode.errorDescription)
+        }
+    }
+
+    /// The camera hands the link over as a user activity, the app's scanner as text.
+    @Test func theCodeOfAnAppleTVIsReadFromTheCameraToo() async throws {
+        try await withHarness { harness in
+            let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+            activity.webpageURL = URL(string: Self.appleTVPage + "?v=9")
+            #expect(harness.handler.handle(userActivity: activity))
+            #expect(harness.alerts.first?.message == AppleTVSignInError.updateRequired.errorDescription)
+        }
+    }
+
     @Test func anUnknownHostShowsAnError() async throws {
         try await withHarness { harness in
             let expectation2 = try harness.handler.handle(url: url("not_a_route"))
@@ -478,7 +554,7 @@ struct IncomingURLHandlerRoutingTests {
 
     @Test func anInvitationWithAFragmentIsAccepted() async throws {
         try await withHarness { harness in
-            let link = try url("invite#url=http%3A%2F%2Fhomeassistant.local%3A8123")
+            let link = try url("invite#url=http%3A%2F%2Fhomeassistant.invalid%3A8123")
             #expect(harness.handler.handle(url: link))
         }
     }
@@ -688,6 +764,24 @@ struct IncomingURLHandlerRoutingTests {
             harness.tags.result = try .open(url("settings"))
             #expect(harness.handler.handle(userActivity: NSUserActivity(activityType: "tag")))
             #expect(harness.coordinator.showSettingsCalled)
+        }
+    }
+
+    /// The handler is made for one link and let go of: it still opens Safari once there is a frontend.
+    @Test func aMyLinkOpensTheWebsiteWhenTheFrontendTurnsOutToBeTheWebOne() async throws {
+        try await withHarness { harness in
+            let url = try #require(URL(string: "https://my.home-assistant.io/redirect/config_energy/"))
+            do {
+                let handler = IncomingURLHandler(coordinator: harness.coordinator)
+                handler.isNativeHomeEnabled = { true }
+                #expect(handler.handle(url: url))
+            }
+            #expect(harness.coordinator.presentedViewControllers.isEmpty)
+
+            let opened = await waitUntil {
+                harness.coordinator.presentedViewControllers.contains { $0 is SFSafariViewController }
+            }
+            #expect(opened)
         }
     }
 

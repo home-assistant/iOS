@@ -107,7 +107,7 @@ struct CarPlayAddItemFlowTests {
     @Test func startingOnAFullTemplateStackFinishesAtOnce() throws {
         try withHarness { harness in
             for index in 0 ..< FakeCarPlayNavigator.maximumTemplateDepth {
-                harness.navigator.pushTemplate(
+                harness.navigator.pushTemplateWithinDepthLimit(
                     CPListTemplate(title: "\(index)", sections: []),
                     animated: false,
                     completion: nil

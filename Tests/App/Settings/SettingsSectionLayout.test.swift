@@ -39,6 +39,11 @@ struct SettingsSectionLayoutTests {
         }
     }
 
+    @Test("The Apple ecosystem lists the watch, CarPlay, the Apple TV and Siri")
+    func appleEcosystemListsItsDevicesAndSiri() {
+        #expect(SettingsSection.appleEcosystem.allItems == [.watch, .carPlay, .appleTV, .siri])
+    }
+
     /// The device lends Home Assistant its speech recognition and synthesis, so the row sits with
     /// the other things shared from this device rather than in App Labs.
     @Test("The voice tools server is shared from this device")

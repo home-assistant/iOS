@@ -10,6 +10,10 @@ struct WidgetEnergyAppIntentTimelineProvider: AppIntentTimelineProvider {
 
     static let expiration: Measurement<UnitDuration> = .init(value: 15, unit: .minutes)
 
+    /// How long a request may take. HAKit never gives up on one, and a reload that never ends keeps
+    /// the widget on its placeholders.
+    @TaskLocal static var requestTimeout: TimeInterval = 10
+
     func placeholder(in context: some WidgetTimelineContext) -> WidgetEnergyEntry {
         // The headline figures are the sample day's own totals, so the gallery card doesn't quote
         // numbers the chart beneath it contradicts.
@@ -436,16 +440,7 @@ struct WidgetEnergyAppIntentTimelineProvider: AppIntentTimelineProvider {
     /// Reads an entity's state as watts, normalising kW/MW to W.
     private func powerState(entityId: String, server: Server) async -> Double? {
         guard let connection = Current.api(for: server)?.connection else { return nil }
-        let result = await withCheckedContinuation { (continuation: CheckedContinuation<
-            Result<HAData, HAError>,
-            Never
-        >) in
-            connection.send(.init(type: .rest(.get, "states/\(entityId)"), shouldRetry: true)) { result in
-                continuation.resume(returning: result)
-            }
-        }
-        guard let data = try? result.get(),
-              case let .dictionary(dictionary) = data,
+        guard case let .dictionary(dictionary) = await get("states/\(entityId)", on: connection),
               let stateString = dictionary["state"] as? String,
               let value = Double(stateString) else {
             return nil
@@ -470,15 +465,8 @@ struct WidgetEnergyAppIntentTimelineProvider: AppIntentTimelineProvider {
     }
 
     private func fetchConfig(on connection: HAConnection) async -> ServerConfig? {
-        let result = await withCheckedContinuation { (continuation: CheckedContinuation<
-            Result<HAData, HAError>,
-            Never
-        >) in
-            connection.send(.init(type: .rest(.get, "config"), shouldRetry: true)) { result in
-                continuation.resume(returning: result)
-            }
-        }
-        guard let data = try? result.get(), case let .dictionary(dictionary) = data else { return nil }
+        guard let data = await get("config", on: connection),
+              case let .dictionary(dictionary) = data else { return nil }
         // The same test the frontend makes in `getEnergyGasUnit`: a length unit of km means metric.
         let length = (dictionary["unit_system"] as? [String: Any])?["length"] as? String
         return ServerConfig(
@@ -487,17 +475,29 @@ struct WidgetEnergyAppIntentTimelineProvider: AppIntentTimelineProvider {
         )
     }
 
+    // MARK: - Requests
+
+    private func get(_ path: String, on connection: HAConnection) async -> HAData? {
+        await response(to: .init(type: .rest(.get, path), shouldRetry: true), on: connection)
+    }
+
     private func send<T>(_ request: HATypedRequest<T>, on connection: HAConnection) async -> T? {
-        await withCheckedContinuation { (continuation: CheckedContinuation<T?, Never>) in
-            connection.send(request) { result in
-                switch result {
-                case let .success(value):
-                    continuation.resume(returning: value)
-                case let .failure(error):
-                    Current.Log.error("Energy widget request failed: \(error)")
-                    continuation.resume(returning: nil)
-                }
-            }
+        guard let data = await response(to: request.request, on: connection) else { return nil }
+        do {
+            return try T(data: data)
+        } catch {
+            Current.Log.error("Energy widget could not read \(request.request.type.command): \(error)")
+            return nil
+        }
+    }
+
+    /// Every request of the widget goes through here, so none of them can wait without an end.
+    private func response(to request: HARequest, on connection: HAConnection) async -> HAData? {
+        do {
+            return try await connection.send(request, timeout: Self.requestTimeout)
+        } catch {
+            Current.Log.error("Energy widget request \(request.type.command) failed: \(error)")
+            return nil
         }
     }
 }

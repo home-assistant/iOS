@@ -306,6 +306,14 @@ struct DashboardServerClientTests {
         let update = try #require(stub.sentData(.updateEntityRegistryEntry))
         #expect(update["entity_id"] as? String == "light.a")
         #expect(update["name"] as? String == "Desk")
+        await #expect(client.saveEntitySettings(
+            of: "light.a",
+            changes: ["options_domain": "light", "options": ["favorite_colors": [["color_temp_kelvin": 2700]]]]
+        ) == nil)
+        let favorites = try #require(stub.sentData(.updateEntityRegistryEntry))
+        #expect(favorites["options_domain"] as? String == "light")
+        let options = try #require(favorites["options"] as? [String: [[String: Int]]])
+        #expect(options == ["favorite_colors": [["color_temp_kelvin": 2700]]])
         await #expect(client.removeEntity("light.a") == nil)
         try #expect(#require(stub.sentData(.removeEntityRegistryEntry))["entity_id"] as? String == "light.a")
         await #expect(client.ignoreRepairsIssue(domain: "hue", issueId: "old", ignore: true) == nil)

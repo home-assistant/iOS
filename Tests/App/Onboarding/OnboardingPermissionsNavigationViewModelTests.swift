@@ -291,7 +291,7 @@ struct OnboardingPermissionsNavigationViewModelTests {
         let server = makeServer(
             identifier: identifier,
             externalURL: nil,
-            internalURL: URL(string: "http://homeassistant.local:8123")
+            internalURL: URL(string: "http://homeassistant.invalid:8123")
         )
         server.update { info in
             info.connection.connectionAccessSecurityLevel = securityLevel
@@ -386,7 +386,7 @@ struct OnboardingPermissionsNavigationViewModelTests {
         let server = Self.makeServer(
             identifier: "late-save",
             externalURL: nil,
-            internalURL: URL(string: "http://homeassistant.local:8123")
+            internalURL: URL(string: "http://homeassistant.invalid:8123")
         )
         let viewModel = OnboardingPermissionsNavigationViewModel(
             onboardingServer: server,

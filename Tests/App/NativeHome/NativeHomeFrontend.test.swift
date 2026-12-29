@@ -18,7 +18,7 @@ struct NativeHomeFrontendTests {
             await viewModel.start()
 
             try frontend.open(
-                inline: #require(URL(string: "http://homeassistant.local:8123/hacs?tab=1")),
+                inline: #require(URL(string: "http://homeassistant.invalid:8123/hacs?tab=1")),
                 avoidUnnecessaryReload: false
             )
             let said = await waitUntil { viewModel.router.unsupportedAction != nil }
@@ -26,7 +26,7 @@ struct NativeHomeFrontendTests {
             #expect(viewModel.router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/hacs"))
             viewModel.router.unsupportedAction = nil
 
-            try frontend.openPanel(#require(URL(string: "http://homeassistant.local:8123/hacs/repository/1")))
+            try frontend.openPanel(#require(URL(string: "http://homeassistant.invalid:8123/hacs/repository/1")))
             let saidAgain = await waitUntil { viewModel.router.unsupportedAction != nil }
             #expect(saidAgain)
         }
@@ -35,7 +35,7 @@ struct NativeHomeFrontendTests {
     @Test func aLinkToAFileOrTheAPIOpensOutsideTheApp() async throws {
         try await withFrontend { _, viewModel, frontend, _ in
             try await RecordingURLOpener.with { opener in
-                let url = try #require(URL(string: "http://homeassistant.local:8123/local/plan.pdf"))
+                let url = try #require(URL(string: "http://homeassistant.invalid:8123/local/plan.pdf"))
                 frontend.open(inline: url, avoidUnnecessaryReload: true)
                 #expect(opener.openedURLs.map(\.url) == [url])
                 #expect(viewModel.router.unsupportedAction == nil)

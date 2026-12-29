@@ -53,7 +53,7 @@ struct NativeHomeWebSourceTests {
         #expect(secure.isSecure)
         #expect(secure.sameSitePolicy == .sameSiteStrict)
 
-        let localURL = try #require(URL(string: "http://homeassistant.local:8123"))
+        let localURL = try #require(URL(string: "http://homeassistant.invalid:8123"))
         let plain = try #require(NativeHomeWebFrameModel.sessionCookie("abc123", for: localURL))
         #expect(!plain.isSecure)
     }

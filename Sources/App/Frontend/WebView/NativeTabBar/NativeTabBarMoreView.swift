@@ -30,13 +30,18 @@ struct NativeTabBarMoreView: View {
                                 item: item,
                                 server: viewModel.sidebar.server,
                                 user: viewModel.sidebar.user,
-                                accentColor: viewModel.accentColor
+                                accentColor: viewModel.pageTint
                             )
                         }
                         .onGeometryChange(for: CGRect.self) { proxy in
                             proxy.frame(in: .global)
                         } action: { frame in
                             rowFrames[item.id] = frame
+                        }
+                        .contextMenu {
+                            if viewModel.canOpenInNewWindow(item) {
+                                NativeTabBarNewWindowButton { viewModel.openInNewWindow(item) }
+                            }
                         }
                         // App Labs: the page a row opens grows out of the row.
                         .modify { view in
@@ -145,12 +150,11 @@ struct NativeTabBarMoreView: View {
     private var profileHeader: some View {
         if let profile = viewModel.profileItem {
             let header = HStack(spacing: DesignSystem.Spaces.one) {
-                MacSidebarAvatarView(
-                    server: viewModel.sidebar.server,
+                NativeTabBarServerAvatarView(
+                    sidebar: viewModel.sidebar,
                     title: profile.title,
-                    user: viewModel.sidebar.user,
                     size: Constants.avatarSize,
-                    accentColor: viewModel.accentColor
+                    accentColor: viewModel.pageTint
                 )
                 Text(viewModel.sidebar.server.info.name)
                     .font(.subheadline.weight(.medium))

@@ -1,0 +1,115 @@
+"panel::apps" = "Aplikace";
+"panel::calendar" = "Kalendář";
+"panel::climate" = "Klima";
+"panel::config" = "Nastavení";
+"panel::demo" = "Demo";
+"panel::developer_tools" = "Nástroje pro vývojáře";
+"panel::energy" = "Energie";
+"panel::history" = "Historie";
+"panel::home" = "Přehled";
+"panel::light" = "Světla";
+"panel::logbook" = "Aktivita";
+"panel::mailbox" = "Schránka";
+"panel::maintenance" = "Údržba";
+"panel::map" = "Mapa";
+"panel::media_browser" = "Média";
+"panel::notfound" = "Stránka nebyla nalezena";
+"panel::profile" = "Profil";
+"panel::security" = "Zabezpečení";
+"panel::shopping_list" = "Nákupní seznam";
+"panel::states" = "Přehled";
+"panel::todo" = "Seznamy úkolů";
+"state::default::unavailable" = "Nedostupné";
+"state::default::unknown" = "Neznámý";
+"ui::card::common::entity_not_found" = "Entita nebyla nenalezena";
+"ui::card::home-summary::all_lights_off" = "Vše vypnuto";
+"ui::card::home-summary::all_maintenance_good" = "Vše v pořádku";
+"ui::card::home-summary::all_secure" = "Vše zabezpečeno";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {aktivní výstraha}\
+ other {aktivních výstrah}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {odbezpečeno}\
+ other {odbezpečených}\
+}";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {zapnuto}\
+ other {zapnutých}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {odemknuto}\
+ other {odemknutých}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {nedostupné zařízení}\
+ other {nedostupných zařízení}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {vybitá baterie}\
+ other {vybitých baterií}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {problém}\
+ other {problémů}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {přehrává}\
+ other {přehrává}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {osoba}\
+ other {osob}\
+} doma";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {varování}\
+ other {varování}\
+}";
+"ui::card::home-summary::no_media_playing" = "Nepřehrává se žádné médium";
+"ui::card::home-summary::nobody_home" = "Nikdo není doma";
+"ui::card::service::run" = "Spustit";
+"ui::card::weather::attributes::humidity" = "Vlhkost vzduchu";
+"ui::card::weather::attributes::temperature" = "Teplota";
+"ui::components::device-picker::unnamed_device" = "Nepojmenované zařízení";
+"ui::components::target-picker::area_not_found" = "Oblast nebyla nalezena";
+"ui::panel::config::areas::picker::other_areas" = "Další oblasti";
+"ui::panel::home::editor::summaries" = "Souhrny";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Opravdu chcete provést akci \"{action}\"?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant narazil na potíže při načítání vašeho nastavení a nyní běží v režimu obnovení. Podívejte se do protokolu chyb a zjistěte, co se pokazilo.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Byl aktivován režim obnovení";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant se spouští. Prosím, čekejte…";
+"ui::panel::lovelace::strategy::areas::areas" = "Oblasti";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Ostatní zařízení";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Toto místo se brzy zaplní entitami, které dle vaší aktivity používáte nejčastěji.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Integrace Predikce využití není načtena.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Přidat nové zařízení";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Přiřadit existující zařízení";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Přidejte do této oblasti chytrá světla, spínače nebo senzory a začněte.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Toto je prázdné plátno";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Nezbývají žádná nepřiřazená zařízení. Všechna zařízení jsou uspořádána do oblastí.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Všechna zařízení jsou uspořádána";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Přiřadit oblast";
+"ui::panel::lovelace::strategy::home::automations" = "Automatizace";
+"ui::panel::lovelace::strategy::home::devices" = "Zařízení";
+"ui::panel::lovelace::strategy::home::favorites" = "Oblíbené";
+"ui::panel::lovelace::strategy::home::others" = "Ostatní";
+"ui::panel::lovelace::strategy::home::scenes" = "Scény";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Výstrahy";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Dnešní energie";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Přehrávače médií";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Přítomnost";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Počasí";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Přidat nové zařízení";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Přidejte světla, spínače, senzory nebo jiná chytrá domácí zařízení a začněte.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Upravit oblasti";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Zatím zde nejsou žádná zařízení";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Vítejte {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Ostatní přehrávače médií";
+"ui::panel::lovelace::strategy::light::lights" = "Světla";
+"ui::panel::lovelace::strategy::light::off" = "Vypnuto";
+"ui::panel::lovelace::strategy::light::on" = "Zapnuto";
+"ui::panel::lovelace::strategy::light::other_lights" = "Ostatní světla";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "Zapnuto, zhasnout všechna světla v oblasti „{area}“";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Vypnuto, zapnout všechna světla v oblasti „{area}“";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Aktivní upozornění";
+"ui::panel::lovelace::strategy::security::activity" = "Aktivita";

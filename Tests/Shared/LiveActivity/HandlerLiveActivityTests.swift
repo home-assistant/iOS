@@ -709,7 +709,7 @@ final class LiveActivityRegistryTokenReachabilityTests: XCTestCase {
     private func serverWithoutResolvableURL() -> Server {
         Server.fake(identifier: "unreachable") { info in
             info.connection.set(address: nil, for: .external)
-            info.connection.set(address: URL(string: "http://homeassistant.local:8123")!, for: .internal)
+            info.connection.set(address: URL(string: "http://homeassistant.invalid:8123")!, for: .internal)
             info.connection.connectionAccessSecurityLevel = .mostSecure
         }
     }
@@ -732,7 +732,7 @@ final class LiveActivityRegistryTokenReachabilityTests: XCTestCase {
     func testServersWithResolvableWebhookURL_keepsServerWithCloudhookOnly() async {
         let server = Server.fake(identifier: "cloudhook") { info in
             info.connection.set(address: nil, for: .external)
-            info.connection.set(address: URL(string: "http://homeassistant.local:8123")!, for: .internal)
+            info.connection.set(address: URL(string: "http://homeassistant.invalid:8123")!, for: .internal)
             info.connection.connectionAccessSecurityLevel = .mostSecure
             info.connection.cloudhookURL = URL(string: "https://hooks.nabu.casa/abc")!
         }

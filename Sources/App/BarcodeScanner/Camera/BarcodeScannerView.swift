@@ -5,6 +5,7 @@ struct BarcodeScannerView: View {
     static let cameraSquareSize: CGFloat = 320
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.layoutDirection) private var layoutDirection
     @StateObject private var viewModel: BarcodeScannerViewModel
     // Use single data model so both camera previews use same camera stream
     let cameraDataModel = BarcodeScannerDataModel()
@@ -21,25 +22,54 @@ struct BarcodeScannerView: View {
         title: String,
         description: String,
         alternativeOptionLabel: String? = nil,
-        incomingMessageId: Int
+        viewModel: @escaping @autoclosure () -> BarcodeScannerViewModel
     ) {
         self.title = title
         self.description = description
         self.alternativeOptionLabel = alternativeOptionLabel
-        self._viewModel = .init(wrappedValue: .init(incomingMessageId: incomingMessageId))
+        self._viewModel = .init(wrappedValue: viewModel())
+    }
+
+    init(
+        title: String,
+        description: String,
+        alternativeOptionLabel: String? = nil,
+        incomingMessageId: Int
+    ) {
+        self.init(
+            title: title,
+            description: description,
+            alternativeOptionLabel: alternativeOptionLabel,
+            viewModel: BarcodeScannerViewModel(incomingMessageId: incomingMessageId)
+        )
     }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            ZStack {
-                cameraBackground
-                cameraSquare
+        // The bar is the system's, which puts it down the side of the screen on an iPhone Duo.
+        NavigationStack {
+            GeometryReader { proxy in
+                topInformation
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .background {
+                        ZStack {
+                            cameraBackground(safeArea: proxy.safeAreaInsets)
+                            cameraSquare(safeArea: proxy.safeAreaInsets)
+                        }
+                        .ignoresSafeArea()
+                    }
             }
-            .ignoresSafeArea()
-            .frame(maxWidth: .infinity)
-            .frame(maxHeight: .infinity)
-
-            topInformation
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    CloseButton {
+                        viewModel.aborted(.canceled)
+                        dismiss()
+                    }
+                    .tint(.white)
+                }
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .onAppear {
             cameraDataModel.delegate = viewModel
@@ -51,14 +81,6 @@ struct BarcodeScannerView: View {
 
     private var topInformation: some View {
         VStack(spacing: 8) {
-            HStack {
-                Spacer()
-                ModalCloseButton(tint: .white) {
-                    viewModel.aborted(.canceled)
-                    dismiss()
-                }
-                .accessibilityHint(.init(L10n.closeLabel))
-            }
             Group {
                 Text(title)
                     .padding(.top)
@@ -83,43 +105,56 @@ struct BarcodeScannerView: View {
         .padding()
     }
 
-    private var cameraBackground: some View {
+    /// The square is in the middle of the screen from top to bottom, and in the middle of what the bars
+    /// leave free from side to side: an iPhone Duo has them on one side only.
+    private func scanArea(in viewSize: CGSize, safeArea: EdgeInsets) -> BarcodeScannerScanArea {
+        let left = layoutDirection == .rightToLeft ? safeArea.trailing : safeArea.leading
+        let side = Self.cameraSquareSize
+        return BarcodeScannerScanArea(viewSize: viewSize, square: CGRect(
+            x: left + (viewSize.width - safeArea.leading - safeArea.trailing - side) / 2,
+            y: (viewSize.height - side) / 2,
+            width: side,
+            height: side
+        ))
+    }
+
+    private func cameraBackground(safeArea: EdgeInsets) -> some View {
         GeometryReader { proxy in
-            BarcodeScannerCameraView(screenSize: proxy.size, model: cameraDataModel)
-                .ignoresSafeArea()
-                .frame(maxWidth: .infinity)
-                .frame(maxHeight: .infinity)
-                .overlay {
-                    Color.black.opacity(0.8)
-                }
+            BarcodeScannerCameraView(
+                scanArea: scanArea(in: proxy.size, safeArea: safeArea),
+                model: cameraDataModel
+            )
+            .ignoresSafeArea()
+            .frame(maxWidth: .infinity)
+            .frame(maxHeight: .infinity)
+            .overlay {
+                Color.black.opacity(0.8)
+            }
         }
     }
 
-    private var cameraSquare: some View {
-        // No size needs to be provided here since it wont forward to rectOfInterest
-        BarcodeScannerCameraView(screenSize: .zero, model: cameraDataModel, shouldStartCamera: false)
+    /// What is on the square, put where the square is.
+    private func onSquare(safeArea: EdgeInsets, @ViewBuilder content: () -> some View) -> some View {
+        content()
+            .frame(width: Self.cameraSquareSize, height: Self.cameraSquareSize)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.leading, safeArea.leading)
+            .padding(.trailing, safeArea.trailing)
+    }
+
+    private func cameraSquare(safeArea: EdgeInsets) -> some View {
+        BarcodeScannerCameraView(model: cameraDataModel, shouldStartCamera: false)
             .ignoresSafeArea()
             .frame(maxWidth: .infinity)
             .frame(maxHeight: .infinity)
             .mask {
-                RoundedRectangle(cornerSize: CGSize(width: 20, height: 20))
-                    .frame(
-                        width: BarcodeScannerView.cameraSquareSize,
-                        height: BarcodeScannerView.cameraSquareSize
-                    )
-            }
-            .overlay {
-                RoundedRectangle(cornerSize: CGSize(width: 20, height: 20))
-                    .stroke(Color.clear, lineWidth: 1)
-                    .frame(
-                        width: BarcodeScannerView.cameraSquareSize,
-                        height: BarcodeScannerView.cameraSquareSize
-                    )
+                onSquare(safeArea: safeArea) {
+                    RoundedRectangle(cornerSize: CGSize(width: 20, height: 20))
+                }
             }
             .shadow(color: .haPrimary.opacity(0.8), radius: 10, x: 0, y: 0)
             .overlay {
-                VStack {
-                    Spacer()
+                onSquare(safeArea: safeArea) {
                     Button(action: {
                         cameraDataModel.toggleFlashlight()
                     }, label: {
@@ -129,12 +164,8 @@ struct BarcodeScannerView: View {
                             .mask(Circle())
                             .padding([.trailing, .bottom], DesignSystem.Spaces.two)
                     })
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 }
-                .frame(
-                    width: BarcodeScannerView.cameraSquareSize,
-                    height: BarcodeScannerView.cameraSquareSize
-                )
             }
     }
 }
@@ -146,6 +177,9 @@ struct BarcodeScannerView: View {
 final class BarcodeScannerHostingController: UIHostingController<BarcodeScannerView> {
     // TODO: Modernization - Consider adopting `prefersInterfaceOrientationLocked` (iOS 26+)
     // as the modern replacement for orientation locking via `supportedInterfaceOrientations`.
+    /// Follows the camera's rotation. A `BarcodeScannerRotationObserver`, which iOS 16 does not have.
+    private var rotationObserver: AnyObject?
+
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
         [.portrait]
     }
@@ -167,7 +201,14 @@ final class BarcodeScannerHostingController: UIHostingController<BarcodeScannerV
 
     private func updateCameraVideoOrientation() {
         guard !Current.isCatalyst else { return }
-        rootView.cameraDataModel.camera.updateVideoOrientation(
+        let camera = rootView.cameraDataModel.camera
+        if #available(iOS 17, *), view.window != nil {
+            let apply = camera.updateVideoRotationAngle
+            let device = camera.captureDevice
+            rotationObserver = BarcodeScannerRotationObserver.following(device, shownIn: view.layer, apply: apply)
+        }
+        guard rotationObserver == nil else { return }
+        camera.updateVideoOrientation(
             for: view.window?.windowScene?.effectiveGeometry.interfaceOrientation ?? .unknown
         )
     }

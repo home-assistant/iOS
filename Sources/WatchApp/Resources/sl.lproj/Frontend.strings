@@ -1,0 +1,123 @@
+"panel::apps" = "Aplikacije";
+"panel::calendar" = "Koledar";
+"panel::climate" = "Klima";
+"panel::config" = "Nastavitve";
+"panel::demo" = "Demo";
+"panel::developer_tools" = "Orodja za razvijalce";
+"panel::energy" = "Energija";
+"panel::history" = "Zgodovina";
+"panel::home" = "Pregled";
+"panel::light" = "Luči";
+"panel::logbook" = "Dejavnost";
+"panel::mailbox" = "Nabiralnik";
+"panel::maintenance" = "Vzdrževanje";
+"panel::map" = "Zemljevid";
+"panel::media_browser" = "Medijske vsebine";
+"panel::notfound" = "Strani ni bilo mogoče najti";
+"panel::profile" = "Profil";
+"panel::security" = "Varnost";
+"panel::shopping_list" = "Nakupovalni seznam";
+"panel::states" = "Pregled";
+"panel::todo" = "Seznami opravil";
+"state::default::unavailable" = "Ni na voljo";
+"state::default::unknown" = "Neznano";
+"ui::card::common::entity_not_found" = "Entiteta ni bila najdena";
+"ui::card::home-summary::all_lights_off" = "Vse izklopljene";
+"ui::card::home-summary::all_maintenance_good" = "All good";
+"ui::card::home-summary::all_secure" = "All secure";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {active alert}\
+ other {active alerts}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {disarmed}\
+ other {disarmed}\
+}";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {on}\
+ other {on}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {odklenjena}\
+ two {odklenjeni}\
+ few {odklenjene}\
+ other {odklenjenih}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {nedosegljiva naprava}\
+ two {nedosegljivi napravi}\
+ few {nedosegljive naprave}\
+ other {nedosegljivih naprav}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {slaba baterija}\
+ two {slabi bateriji}\
+ few {slabe baterije}\
+ other {slabih baterij}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {problem}\
+ other {problems}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {playing}\
+ other {playing}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+  one {oseba}\
+  two {osebi}\
+  few {osebe}\
+  other {ljudi}\
+} doma";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {warning}\
+ other {warnings}\
+}";
+"ui::card::home-summary::no_media_playing" = "Ne predvaja se nič";
+"ui::card::home-summary::nobody_home" = "No one home";
+"ui::card::service::run" = "Poženi";
+"ui::card::weather::attributes::humidity" = "Vlažnost";
+"ui::card::weather::attributes::temperature" = "Temperatura";
+"ui::components::device-picker::unnamed_device" = "Neimenovana naprava";
+"ui::components::target-picker::area_not_found" = "Območje ni bilo najdeno";
+"ui::panel::config::areas::picker::other_areas" = "Ostala območja";
+"ui::panel::home::editor::summaries" = "Povzetki";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Ali ste prepričani, da želite izvesti akcijo \" {action} \"?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant je med nalaganjem vaše konfiguracije naletel na težave in zdaj deluje v načinu za obnovitev. Oglejte si dnevnik napak, da vidite, kaj je šlo narobe.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Način za obnovitev aktiviran";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant se zaganja, prosimo počakajte …";
+"ui::panel::lovelace::strategy::areas::areas" = "Območja";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Ostale naprave";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Ta prostor se bo kmalu napolnil z entitetami, ki jih najpogosteje uporabljate, glede na vašo dejavnost.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Usage Prediction integration is not loaded.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Add new device";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Assign existing device";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Add your smart lights, switches, or sensors to this area to get started.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "This is a blank canvas";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "There are no unassigned devices left. All devices are organized into areas.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "All devices are organized";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Assign area";
+"ui::panel::lovelace::strategy::home::automations" = "Avtomatizacije";
+"ui::panel::lovelace::strategy::home::devices" = "Naprave";
+"ui::panel::lovelace::strategy::home::favorites" = "Priljubljene";
+"ui::panel::lovelace::strategy::home::others" = "Ostali";
+"ui::panel::lovelace::strategy::home::scenes" = "Scene";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Alerts";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Današnja energija";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Medijski predvajalniki";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Presence";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Vreme";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Add new device";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Add lights, switches, sensors, or other smart home devices to get started.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Edit areas";
+"ui::panel::lovelace::strategy::home::welcome_title" = "No devices here yet";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Dobrodošel uporabnik {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Drugi predvajalniki medijev";
+"ui::panel::lovelace::strategy::light::lights" = "Luči";
+"ui::panel::lovelace::strategy::light::off" = "Off";
+"ui::panel::lovelace::strategy::light::on" = "On";
+"ui::panel::lovelace::strategy::light::other_lights" = "Druge luči";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "Vklopljeno, izklopite vse luči v območju {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Izklopljeno, vklopite vse luči v območju {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Active alerts";
+"ui::panel::lovelace::strategy::security::activity" = "Activity";

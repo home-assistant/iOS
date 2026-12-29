@@ -13,15 +13,26 @@ struct DashboardConfigStringsAppTests {
     @Test func everyEntryStateHelperAndGroupHasItsOwnName() {
         let states = ConfigEntryState.allCases.map(strings.entryState)
         #expect(Set(states).count == ConfigEntryState.allCases.count)
-        #expect(strings.entryState(.loaded) == L10n.NativeHome.Config.EntryState.loaded)
+        #expect(strings.entryState(.loaded) == FrontendStrings.uiPanelConfigIntegrationsConfigEntryStateLoaded)
 
         let helpers = HelperDomain.allCases.map(strings.helperType)
         #expect(Set(helpers).count == HelperDomain.allCases.count)
-        #expect(strings.helperType(.counter) == L10n.NativeHome.Config.HelperType.counter)
+        #expect(strings.helperType(.counter) == FrontendStrings.uiPanelConfigHelpersTypesCounter)
 
         let groups = ConfigUserGroup.allCases.map(strings.userGroup)
         #expect(Set(groups).count == ConfigUserGroup.allCases.count)
-        #expect(strings.userGroup(.admin) == L10n.NativeHome.Config.UserGroup.admin)
+        #expect(strings.userGroup(.admin) == FrontendStrings.groupsSystemAdmin)
+    }
+
+    @Test func aListIsSortedAndGroupedByANamedColumn() {
+        #expect(strings.sortBy(strings.columnAvailability) == FrontendStrings.format(
+            FrontendStrings.uiComponentsSubpageDataTableSortBy,
+            ["sortColumn": "Availability"]
+        ))
+        #expect(strings.groupBy(strings.columnVisibility) == FrontendStrings.format(
+            FrontendStrings.uiComponentsSubpageDataTableGroupBy,
+            ["groupColumn": "Visibility"]
+        ))
     }
 
     @Test func aDisabledDeviceOrServiceSaysWhoDisabledIt() {
@@ -30,7 +41,7 @@ struct DashboardConfigStringsAppTests {
             #expect(strings.deviceDisabledBy(true, cause) != strings.deviceDisabledBy(false, cause))
         }
         #expect(strings.deviceDisabledBy(false, .user) == L10n.NativeHome.Config.DeviceDisabledBy.device(
-            L10n.NativeHome.Config.DeviceDisabledBy.Cause.user
+            FrontendStrings.uiPanelConfigDevicesDisabledByUser
         ))
     }
 
@@ -43,5 +54,13 @@ struct DashboardConfigStringsAppTests {
         #expect(Set([one, all, someOfThem]).count == 3)
         #expect(all.contains("2"))
         #expect(several.contains("3"))
+    }
+
+    @Test func anEmptyListOfAutomationsGivesAnExampleWithTheUsersName() {
+        #expect(
+            strings.automationsEmptyExample("Kim") == FrontendStrings
+                .format(FrontendStrings.uiPanelConfigAutomationPickerEmptyText2, ["user": "Kim"])
+        )
+        #expect(strings.automationsEmptyExample("Kim").contains("Kim"))
     }
 }

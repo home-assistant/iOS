@@ -19,7 +19,7 @@ struct WatchHomeFooterView: View {
                     // The header's Done is off screen once the list is scrolled to the bottom, which
                     // is exactly where reordering leaves you — so finishing is reachable from here too.
                     doneFooterButton
-                } else if !viewModel.watchConfig.items.isEmpty {
+                } else if !viewModel.visibleItems.isEmpty {
                     editFooterButton
                 }
                 settingsButton

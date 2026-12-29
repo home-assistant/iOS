@@ -16,6 +16,8 @@ public enum WatchHTTPResponsePayload: Equatable {
         /// No server on the phone matches the request's `serverId` — the watch is configured with a
         /// server the phone has since removed.
         case unknownServer
+        /// The phone has no address it may reach the server at right now, and was not to use another.
+        case noActiveURL
         /// The response was larger than `sendMessage` can carry back (see `WatchMessageSizeLimits`).
         case tooLarge
         /// The phone put the request on the network and it failed there.
@@ -32,7 +34,7 @@ public enum WatchHTTPResponsePayload: Equatable {
             switch self {
             case .transport, .tooLarge:
                 return true
-            case .malformedRequest, .unknownServer:
+            case .malformedRequest, .unknownServer, .noActiveURL:
                 return false
             }
         }

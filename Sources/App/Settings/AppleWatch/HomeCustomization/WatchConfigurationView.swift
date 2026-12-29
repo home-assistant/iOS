@@ -6,6 +6,7 @@ struct WatchConfigurationView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.requestReview) private var requestReview
     @StateObject private var viewModel: WatchConfigurationViewModel
+    @StateObject private var serverSettings = AppleWatchServerSettingsStore()
 
     @State private var isLoaded = false
     @State private var showResetConfirmation = false
@@ -47,8 +48,9 @@ struct WatchConfigurationView: View {
                 viewModel.loadWatchConfig()
                 isLoaded = true
             }
+            AppleWatchServersSection(settings: serverSettings)
+            complicationsSection
             layoutSection
-            areasSection
             itemsSection
             assistSection
             resetView
@@ -56,7 +58,7 @@ struct WatchConfigurationView: View {
                 viewModel.loadWatchConfig()
             }
         }
-        .navigationTitle("Apple Watch")
+        .navigationTitle(L10n.Settings.DetailsSection.AppleWatchRow.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(content: {
             ToolbarItem(placement: .topBarTrailing) {
@@ -125,6 +127,23 @@ struct WatchConfigurationView: View {
         }
     }
 
+    private var complicationsSection: some View {
+        Section {
+            NavigationLink {
+                ComplicationsRootView()
+            } label: {
+                Label {
+                    HStack(spacing: DesignSystem.Spaces.one) {
+                        Text(L10n.Settings.DetailsSection.WatchRowComplications.title)
+                        LabsBadge()
+                    }
+                } icon: {
+                    MaterialDesignIconsImage(icon: .chartDonutIcon, size: SettingsItem.iconSize)
+                }
+            }
+        }
+    }
+
     private var layoutSection: some View {
         Section {
             Picker(L10n.Watch.Configuration.Layout.title, selection: Binding(
@@ -137,19 +156,6 @@ struct WatchConfigurationView: View {
             }
         } footer: {
             Text(verbatim: L10n.Watch.Configuration.Layout.footer)
-        }
-    }
-
-    private var areasSection: some View {
-        Section {
-            Toggle(isOn: Binding(
-                get: { viewModel.watchConfig.resolvedHideAreas },
-                set: { viewModel.watchConfig.hideAreas = $0 }
-            )) {
-                Text(verbatim: L10n.Watch.Configuration.HideAreas.title)
-            }
-        } footer: {
-            Text(verbatim: L10n.Watch.Configuration.HideAreas.footer)
         }
     }
 
@@ -167,7 +173,7 @@ struct WatchConfigurationView: View {
             addItemMenu
         } header: {
             ReorderableSectionHeader(
-                title: L10n.Watch.Configuration.Items.title,
+                title: FrontendStrings.uiPanelLovelaceStrategyHomeFavorites,
                 isEditing: $isEditingItems
             )
         }
@@ -248,7 +254,8 @@ struct WatchConfigurationView: View {
             NavigationLink {
                 FolderDetailView(
                     folderId: item.id,
-                    viewModel: viewModel
+                    viewModel: viewModel,
+                    hiddenServerIds: serverSettings.hiddenServerIds
                 )
             } label: {
                 itemRow(item: item)
@@ -282,7 +289,8 @@ struct WatchConfigurationView: View {
             item: item,
             info: viewModel.magicItemInfo(for: item),
             iconColor: .haPrimary,
-            isReorderIndicatorVisible: isEditingItems
+            isReorderIndicatorVisible: isEditingItems,
+            isHidden: serverSettings.hiddenServerIds.contains(item.serverId)
         )
     }
 }
@@ -299,14 +307,15 @@ struct WatchConfigurationView: View {
 extension WatchConfigurationView: SettingsScreenSearchable {
     static var settingsSearchEntries: [SettingsSearchEntry] {
         [
+            SettingsSearchEntry(L10n.Settings.AppleWatch.Server.Show.title),
+            SettingsSearchEntry(L10n.Settings.DetailsSection.WatchRowComplications.title),
             SettingsSearchEntry(L10n.Watch.Configuration.Layout.title),
-            SettingsSearchEntry(L10n.Watch.Configuration.Items.title),
+            SettingsSearchEntry(FrontendStrings.uiPanelLovelaceStrategyHomeFavorites),
             SettingsSearchEntry(L10n.Watch.Configuration.AddItem.title),
             SettingsSearchEntry(L10n.Watch.Configuration.AddFolder.title),
             SettingsSearchEntry(L10n.Watch.Configuration.ShowAssist.title),
             SettingsSearchEntry(L10n.MagicItem.ItemType.AssistPrompt.title),
-            SettingsSearchEntry(L10n.Watch.Configuration.HideAreas.title),
             SettingsSearchEntry(L10n.Watch.Labels.SelectedPipeline.title),
-        ]
+        ] + ComplicationsRootView.settingsSearchEntries
     }
 }

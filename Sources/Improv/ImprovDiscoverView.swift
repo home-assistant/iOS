@@ -11,6 +11,16 @@ struct ImprovDiscoverView<Manager>: View where Manager: ImprovManagerProtocol {
         case loading(_ message: String)
         case success
         case failure(_ message: String)
+
+        /// Whether the flow has ended, one way or the other, and waits for the user to continue.
+        var isOutcome: Bool {
+            switch self {
+            case .success, .failure:
+                return true
+            case .empty, .list, .loading:
+                return false
+            }
+        }
     }
 
     @StateObject private var improvManager: Manager
@@ -118,6 +128,8 @@ struct ImprovDiscoverView<Manager>: View where Manager: ImprovManagerProtocol {
                     }
                 }
                 .onChange(of: improvManager.connectedDevice) { newValue in
+                    // The device may drop the connection itself once it is done: the outcome stays on screen.
+                    if newValue == nil, state.isOutcome { return }
                     if newValue == nil || selectedPeripheral == nil {
                         state = .list
                     } else if newValue?.identifier == selectedPeripheral?.identifier {

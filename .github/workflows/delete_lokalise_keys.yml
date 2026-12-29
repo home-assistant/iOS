@@ -22,7 +22,11 @@ on:
     inputs:
       keys:
         description: "Key names to delete (comma or newline separated). Must match exactly."
-        required: true
+        required: false
+        type: string
+      keys_artifact:
+        description: "Name of an artifact with the keys in `keys.txt`, instead of `keys`."
+        required: false
         type: string
       dry_run:
         description: "Dry run: only list the keys that would be deleted."
@@ -37,30 +41,48 @@ on:
 permissions:
   contents: read
 
+# One at a time with the strings download, which would upload the keys again while they are deleted.
+# When another workflow calls this one, that one is already in the group.
+concurrency:
+  group: ${{ inputs.keys_artifact && format('lokalise-delete-{0}', github.run_id) || 'lokalise-strings' }}
+  cancel-in-progress: false
+
 jobs:
   delete_keys:
     runs-on: ubuntu-latest
+    outputs:
+      deleting: ${{ steps.delete.outputs.deleting }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973  # v1.349.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b  # v1.353.0
         with:
           ruby-version: .ruby-version
           bundler-cache: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: ${{ inputs.keys_artifact }}
+        with:
+          name: ${{ inputs.keys_artifact }}
+          path: ${{ runner.temp }}/keys
       - name: Delete keys from Lokalise
+        id: delete
         run: bundle exec fastlane delete_lokalise_keys
         env:
           HOMEASSISTANT_LOKALIZE_PROJECT_ID: ${{ secrets.HOMEASSISTANT_LOKALIZE_PROJECT_ID }}
           HOMEASSISTANT_LOKALIZE_TOKEN: ${{ secrets.LOKALISE_TOKEN }}
           LOKALISE_DELETE_KEYS: ${{ inputs.keys }}
+          LOKALISE_DELETE_KEYS_FILE: ${{ inputs.keys_artifact && format('{0}/keys/keys.txt', runner.temp) || '' }}
           LOKALISE_DELETE_DRY_RUN: ${{ inputs.dry_run }}
           LOKALISE_DELETE_CONFIRMATION: ${{ inputs.confirmation }}
 
-  # Only after a real (non-dry-run) deletion succeeds: remove the same keys from
+  # Only after a real (non-dry-run) deletion, also one that failed halfway: the keys that are gone
+  # must not be uploaded again, and the next download brings back the others. Remove the same keys from
   # the local Localizable.strings files, regenerate Strings.swift via SwiftGen,
   # and open a PR. Uses the default GITHUB_TOKEN (same as download_localized_strings).
   open_cleanup_pr:
     needs: delete_keys
-    if: ${{ inputs.dry_run == false }}
+    if: >-
+      ${{ always() && inputs.dry_run == false &&
+      (needs.delete_keys.result == 'success' || needs.delete_keys.outputs.deleting == 'true') }}
     runs-on: xcode-27
     permissions:
       contents: write
@@ -71,10 +93,16 @@ jobs:
           ssh-key: ${{ secrets.HOMEASSISTANT_SSH_DEPLOY_KEY }}
       - name: Install Gems
         run: bundle install --jobs 4 --retry 3
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: ${{ inputs.keys_artifact }}
+        with:
+          name: ${{ inputs.keys_artifact }}
+          path: ${{ runner.temp }}/keys
       - name: Remove keys from Localizable.strings and regenerate
         run: bundle exec fastlane delete_local_strings
         env:
           LOKALISE_DELETE_KEYS: ${{ inputs.keys }}
+          LOKALISE_DELETE_KEYS_FILE: ${{ inputs.keys_artifact && format('{0}/keys/keys.txt', runner.temp) || '' }}
       - name: Commit changes
         run: |
           git config --global user.name 'Home Assistant Bot'
@@ -85,7 +113,7 @@ jobs:
           git checkout -- .
           git clean -xfd
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1  # v8.1.3
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03  # v8.1.4
         with:
           base: main
           branch: create-pull-request/delete_lokalise_keys
@@ -93,5 +121,5 @@ jobs:
           body: |
             Automatically created by @${{ github.actor }} after deleting these keys from Lokalise:
             ```
-            ${{ inputs.keys }}
+            ${{ inputs.keys || 'The unused strings, listed in the log of the run.' }}
             ```

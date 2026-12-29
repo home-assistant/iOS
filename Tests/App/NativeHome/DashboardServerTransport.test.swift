@@ -95,14 +95,34 @@ struct DashboardServerTransportTests {
         ("light.desk", "on", "light", "turn_off"),
         ("light.desk", "off", "light", "turn_on"),
         ("cover.blind", "closed", "cover", "open_cover"),
+        ("automation.arrival", "off", "automation", "turn_on"),
+        ("automation.arrival", "on", "automation", "turn_off"),
+        ("automation.arrival", "", "homeassistant", "toggle"),
+        ("script.leave", "off", "script", "turn_on"),
+        ("script.leave", "on", "script", "turn_off"),
+        ("group.lights", "on", "homeassistant", "turn_off"),
+        ("button.restart", "2026-12-01T10:00:00+00:00", "button", "press"),
         ("scene.movie", "", "scene", "turn_on"),
         ("lock.door", "", "homeassistant", "toggle"),
         ("unknown_domain.thing", "on", "homeassistant", "toggle"),
     ])
-    func aTapDoesWhatTheStateCallsFor(entityId: String, state: String, domain: String, service: String) {
-        let action = ToggleDashboardEntityAppIntent.action(entityId: entityId, state: state)
-        #expect(action.domain == domain)
-        #expect(action.service == service)
+    func aToggleDoesWhatTheStateCallsFor(
+        entityId: String,
+        state: String,
+        domain: String,
+        service: String
+    ) async throws {
+        let (server, connection) = install { _ in .success(.empty) }
+        let intent = ToggleDashboardEntityAppIntent(
+            serverId: server.identifier.rawValue,
+            entityId: entityId,
+            state: state
+        )
+        _ = try await intent.perform()
+        let sent = try #require(connection.sent.first)
+        #expect(sent.data["domain"] as? String == domain)
+        #expect(sent.data["service"] as? String == service)
+        #expect((sent.data["service_data"] as? [String: Any])?["entity_id"] as? String == entityId)
     }
 
     // MARK: - Pictures

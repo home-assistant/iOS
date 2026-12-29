@@ -309,6 +309,91 @@ struct ImprovDiscoverViewTests {
         await #expect(driver.waitUntil { manager.disconnected.map(\.identifier) == [plug.identifier] })
     }
 
+    /// Picks the named device and connects to it, as the user does before sending the credentials.
+    private func connect(
+        to device: CBPeripheral,
+        _ manager: FakeImprovManager,
+        driver: SwiftUIScreenDriver,
+        host: UIViewController
+    ) async throws {
+        manager.foundDevices = ["device": device]
+        try await #require(driver.waitUntil { wifiAlert(host) != nil })
+        try tap(L10n.Improv.Wifi.Alert.connectButton, in: #require(wifiAlert(host)))
+        try await #require(driver.waitUntil { !manager.connected.isEmpty })
+        manager.connectedDevice = device
+        try await #require(shows(L10n.Improv.State.connected, in: driver))
+    }
+
+    /// What the SDK reports when the connection ends, whichever side ended it.
+    private func dropConnection(_ manager: FakeImprovManager) {
+        manager.connectedDevice = nil
+        manager.deviceState = nil
+        manager.errorState = nil
+    }
+
+    @Test func aDeviceThatDisconnectsAfterBeingProvisionedLeavesTheSuccessOnScreen() async throws {
+        let manager = FakeImprovManager()
+        var redirects: [String] = []
+        let (driver, host) = await presentFlow(manager, deviceName: "lamp") { redirects.append($0) }
+        defer {
+            host.dismiss(animated: false)
+            driver.close()
+        }
+        try await connect(to: FakeBluetoothPeripheral.make(name: "lamp"), manager, driver: driver, host: host)
+        manager.lastResult = ["http://127.0.0.1:9/setup?domain=esphome"]
+        manager.deviceState = .provisioned
+        try await #require(shows(L10n.Improv.State.success, in: driver))
+
+        dropConnection(manager)
+        await driver.settle()
+
+        #expect(Self.labels(in: driver.window).contains(L10n.Improv.State.success))
+        await #expect(driver.tapButton(titled: L10n.Improv.Button.continue))
+        #expect(redirects == ["/config/integrations/dashboard/add?domain=esphome"])
+    }
+
+    @Test func aDeviceThatDisconnectsAfterFailingLeavesTheErrorOnScreen() async throws {
+        let manager = FakeImprovManager()
+        let (driver, host) = await presentFlow(manager, deviceName: "lamp")
+        defer {
+            host.dismiss(animated: false)
+            driver.close()
+        }
+        let lamp = FakeBluetoothPeripheral.make(name: "lamp")
+        try await connect(to: lamp, manager, driver: driver, host: host)
+        manager.errorState = .unableToConnect
+        try await #require(shows(L10n.Improv.ErrorState.unableToConnect, in: driver))
+
+        dropConnection(manager)
+        await driver.settle()
+
+        #expect(Self.labels(in: driver.window).contains(L10n.Improv.ErrorState.unableToConnect))
+        // Continuing still goes back to the devices.
+        await #expect(driver.tapButton(titled: L10n.Improv.Button.continue))
+        await #expect(driver.waitUntil {
+            !Self.labels(in: driver.window).contains(L10n.Improv.ErrorState.unableToConnect)
+        })
+        #expect(manager.disconnected.map(\.identifier) == [lamp.identifier])
+    }
+
+    @Test func aDeviceThatDisconnectsHalfwayGoesBackToTheDevices() async throws {
+        let manager = FakeImprovManager()
+        let (driver, host) = await presentFlow(manager, deviceName: "lamp")
+        defer {
+            host.dismiss(animated: false)
+            driver.close()
+        }
+        try await connect(to: FakeBluetoothPeripheral.make(name: "lamp"), manager, driver: driver, host: host)
+        manager.deviceState = .provisioning
+        try await #require(shows(L10n.Improv.ConnectionState.provisioning, in: driver))
+
+        dropConnection(manager)
+
+        await #expect(driver.waitUntil {
+            !Self.labels(in: driver.window).contains(L10n.Improv.ConnectionState.provisioning)
+        })
+    }
+
     @Test func cancellingTheWiFiCredentialsClosesTheFlow() async throws {
         let manager = FakeImprovManager()
         let (driver, host) = await presentFlow(manager, deviceName: "lamp")
