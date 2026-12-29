@@ -23,6 +23,10 @@ final class MatterAddDeviceHost: DashboardIntegrationsHost {
     var setUp: () -> Result<String?, DashboardPanelError> = { .success(nil) }
     /// Keeps the system's set-up up for as long as it takes.
     var whileSettingUp: () async -> Void = {}
+    /// What happens while the Thread networks are listed, and while one is handed over.
+    var whileListingNetworks: () async -> Void = {}
+    var whileHandingOver: () async -> Void = {}
+    private(set) var setUpCount = 0
     var canAddMatterDevices = true
     private(set) var handedOver: [HADashboardValue?] = []
     private(set) var registryRequests: [RegistriesServerRequest] = []
@@ -99,6 +103,7 @@ final class MatterAddDeviceHost: DashboardIntegrationsHost {
         case .matter(.commission):
             return commissionFailure.map(Result.failure) ?? .success(.null)
         case .thread(.listDatasets):
+            await whileListingNetworks()
             return .success(["datasets": .array(datasets)])
         case .thread(.datasetTLV):
             return .success(["tlv": "0e08"])
@@ -109,10 +114,12 @@ final class MatterAddDeviceHost: DashboardIntegrationsHost {
 
     func handOverThreadNetwork(_ network: HADashboardValue?) async -> String? {
         handedOver.append(network)
+        await whileHandingOver()
         return threadRefusal
     }
 
     func addMatterDevice() async -> Result<String?, DashboardPanelError> {
+        setUpCount += 1
         await whileSettingUp()
         return setUp()
     }

@@ -205,6 +205,71 @@ struct MatterAddDeviceModelTests {
         await #expect(waitUntil { model.device?.id == "new" })
     }
 
+    @Test(arguments: [true, false])
+    func aDeviceIsNotAddedWhenItIsNotKnownWhatIsHere(isNew: Bool) async {
+        let host = MatterAddDeviceHost()
+        host.readsDevices = false
+        let (model, watching) = await open(host)
+        defer { watching.forEach { $0.cancel() } }
+        model.go(to: isNew ? .new : .generic)
+        model.code = "1"
+        await isNew ? model.addNew() : model.addWithCode()
+        #expect(host.setUpCount == 0)
+        #expect(host.integrationRequests.isEmpty)
+        #expect(model.error == "Failed to add the device")
+        #expect(model.step == (isNew ? .main : .generic))
+        // The next try reads them again.
+        host.readsDevices = true
+        host.setUp = {
+            add(to: host)
+            return .success(nil)
+        }
+        model.go(to: .new)
+        await model.addNew()
+        #expect(model.step == .deviceAdded)
+    }
+
+    /// Going back is possible until the system's set-up is up.
+    @Test(arguments: [true, false])
+    func aNewDeviceThatIsLeftWhileItIsPreparedIsNotSetUp(whileListing: Bool) async {
+        let host = MatterAddDeviceHost()
+        host.threadRefusal = "No keychain"
+        let (model, watching) = await open(host)
+        defer { watching.forEach { $0.cancel() } }
+        if whileListing {
+            host.whileListingNetworks = { model.goBack() }
+        } else {
+            host.whileHandingOver = { model.goBack() }
+        }
+        model.go(to: .new)
+        await model.addNew()
+        #expect(model.step == .main)
+        #expect(model.threadNetworkError == nil)
+        #expect(host.handedOver.count == (whileListing ? 0 : 1))
+        #expect(host.setUpCount == 0)
+        // It can be started again.
+        host.whileListingNetworks = {}
+        host.whileHandingOver = {}
+        host.threadRefusal = nil
+        model.go(to: .new)
+        await model.addNew()
+        #expect(host.setUpCount == 1)
+    }
+
+    @Test func aDialogThatIsClosedWhileItPreparesSetsNothingUp() async {
+        let host = MatterAddDeviceHost()
+        let (model, watching) = await open(host)
+        defer { watching.forEach { $0.cancel() } }
+        host.whileListingNetworks = { withUnsafeCurrentTask { $0?.cancel() } }
+        model.go(to: .new)
+        await Task { await model.addNew() }.value
+        #expect(host.handedOver.isEmpty)
+        #expect(host.setUpCount == 0)
+        host.whileListingNetworks = {}
+        await model.addNew()
+        #expect(host.setUpCount == 1)
+    }
+
     @Test func aDeviceThatCannotDoItStartsNothing() async {
         let host = MatterAddDeviceHost()
         host.canAddMatterDevices = false

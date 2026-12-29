@@ -34,6 +34,8 @@ final class MatterAddDeviceModel: ObservableObject {
     private var deviceExisted = false
     /// Whether the system's set-up, started from the step for a new device, is still up.
     private var isSettingUp = false
+    /// Counts the times a new device was started or left, so that one that was left goes no further.
+    private var attempt = 0
     private var proposedName: String?
 
     init(host: any DashboardIntegrationsHost) {
@@ -43,6 +45,8 @@ final class MatterAddDeviceModel: ObservableObject {
     // MARK: Steps
 
     func go(to step: MatterAddDeviceStep) {
+        attempt += 1
+        isSettingUp = false
         self.step = step
         code = ""
     }
@@ -60,7 +64,11 @@ final class MatterAddDeviceModel: ObservableObject {
     func addWithCode() async {
         let saved = step
         step = .commissioning
-        await rememberWhatIsHere()
+        guard await rememberWhatIsHere() else {
+            step = saved
+            error = addingFailed
+            return
+        }
         switch await host.integrations(.matter(.commission(code: code, networkOnly: true))) {
         case .success:
             await lookForDevice()
@@ -77,12 +85,42 @@ final class MatterAddDeviceModel: ObservableObject {
             return
         }
         isSettingUp = true
-        await rememberWhatIsHere()
-        if let refused = await host.handOverThreadNetwork(threadNetwork()) {
+        attempt += 1
+        let current = attempt
+        let isKnown = await rememberWhatIsHere()
+        guard goesOn(current) else {
+            return
+        }
+        guard isKnown else {
+            error = addingFailed
+            go(to: .main)
+            return
+        }
+        let network = await threadNetwork()
+        guard goesOn(current) else {
+            return
+        }
+        let refused = await host.handOverThreadNetwork(network)
+        guard goesOn(current) else {
+            return
+        }
+        if let refused {
             threadNetworkError = refused
             return
         }
         await setUpNew()
+    }
+
+    /// Whether what is prepared is still wanted: not when the step or the dialog was left meanwhile.
+    private func goesOn(_ current: Int) -> Bool {
+        guard attempt == current else {
+            return false
+        }
+        if Task.isCancelled {
+            isSettingUp = false
+            return false
+        }
+        return true
     }
 
     /// Goes on after the Thread network was refused, or goes back to the first step.
@@ -91,7 +129,6 @@ final class MatterAddDeviceModel: ObservableObject {
         if goesOn {
             await setUpNew()
         } else {
-            isSettingUp = false
             go(to: .main)
         }
     }
@@ -145,14 +182,19 @@ final class MatterAddDeviceModel: ObservableObject {
 
     /// Keeps what the registries have before a device is added, once. A registry that could not be read
     /// is not one that has nothing: every device in it would be new.
-    private func rememberWhatIsHere() async {
+    ///
+    /// - Returns: Whether it is known what is here. A device added without that could not be told from
+    ///   the ones that were.
+    @discardableResult
+    private func rememberWhatIsHere() async -> Bool {
         guard knownNodes == nil, let entities = await entities(), let devices = await devices(),
               knownNodes == nil else {
-            return
+            return knownNodes != nil
         }
         knownNodes = Set(devices.flatMap(MatterExternalCommissioning.nodeIdentifiers))
         knownDevices = Set(devices.compactMap { $0["id"]?.stringValue })
         knownEntities = Set(entities.map(\.entityId))
+        return true
     }
 
     /// Watches the entity registry for the added device's entities, which come after it.

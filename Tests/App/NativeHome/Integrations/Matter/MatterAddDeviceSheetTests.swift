@@ -2,6 +2,7 @@
 import Foundation
 import HADashboardPanelsKit
 @testable import HomeAssistant
+@testable import Shared
 import SharedTesting
 import SwiftUI
 import Testing
@@ -10,10 +11,13 @@ import Testing
 @Suite(.sharedState)
 @MainActor
 struct MatterAddDeviceSheetTests {
-    private func show(_ host: MatterAddDeviceHost, opens: @escaping (String) -> Void = { _ in }) async
-        -> SwiftUIScreenDriver {
+    private func show(
+        _ host: MatterAddDeviceHost,
+        model: MatterAddDeviceModel? = nil,
+        opens: @escaping (String) -> Void = { _ in }
+    ) async -> SwiftUIScreenDriver {
         let driver = SwiftUIScreenDriver(
-            MatterAddDeviceSheet(host: host)
+            MatterAddDeviceSheet(host: host, model: model ?? MatterAddDeviceModel(host: host))
                 .environmentObject(host.context)
                 .environment(\.dashboardConfigDestination, DashboardConfigDestination { address in
                     AnyView(Text("Page").navigationTitle("Page").onAppear { opens(address) })
@@ -52,7 +56,7 @@ struct MatterAddDeviceSheetTests {
             return .success("Hall sensor")
         }
         var opened: [String] = []
-        let driver = await show(host) { opened.append($0) }
+        let driver = await show(host, opens: { opened.append($0) })
         defer { driver.close() }
 
         await #expect(tap("No. It’s new.", in: driver))
@@ -87,6 +91,78 @@ struct MatterAddDeviceSheetTests {
         await #expect(tap("No. It’s new.", in: driver))
         await #expect(driver.waitUntil { driver.alert?.title?.contains("No keychain") == true })
         #expect(driver.alert?.actions.count == 2)
+        await driver.tapAlertButton(L10n.cancelLabel)
+        await #expect(says("Is your device already added to another Matter controller?", in: driver))
+        #expect(host.setUpCount == 0)
+
+        await #expect(tap("No. It’s new.", in: driver))
+        await #expect(driver.waitUntil { driver.alert?.title?.contains("No keychain") == true })
+        await driver.tapAlertButton(L10n.continueLabel)
+        await #expect(driver.waitUntil { host.setUpCount == 1 })
+    }
+
+    /// Every controller says how to share the device from there, and leads back to the choice.
+    @Test(arguments: [
+        ["Google Home", "I can't find Home Assistant on the list", "Paste the code you just received"],
+        ["Apple Home", "Paste the code you just received"],
+        ["Other controllers", "Search for the sharing mode"],
+    ])
+    func aDeviceOfAnotherControllerIsSharedFromThere(path: [String]) async {
+        let driver = await show(MatterAddDeviceHost())
+        defer { driver.close() }
+        await #expect(tap("Yes. It’s already in use.", in: driver))
+        for button in path.dropLast() {
+            await #expect(tap(button, in: driver))
+        }
+        await #expect(says(path[path.count - 1], in: driver))
+        for _ in path.dropLast() {
+            await #expect(driver.tapBarButton(titled: "Back"))
+            await driver.settle()
+        }
+        await #expect(says("Which controller is it connected to?", in: driver))
+    }
+
+    @Test func aCodeAddsTheDevice() async {
+        let host = MatterAddDeviceHost()
+        let driver = await show(host)
+        defer { driver.close() }
+        await #expect(tap("Yes. It’s already in use.", in: driver))
+        await #expect(tap("Other controllers", in: driver))
+        await #expect(driver.waitUntil { !driver.views(of: UITextField.self).isEmpty })
+        await driver.type("3497-011-2332")
+        await #expect(tap("Add device", in: driver))
+        await #expect(driver.waitUntil {
+            host.integrationRequests == [.matter(.commission(code: "3497-011-2332", networkOnly: true))]
+        })
+    }
+
+    @Test(arguments: ["device", "entity"])
+    func whatCouldNotBeSavedIsSaid(refused: String) async {
+        let host = MatterAddDeviceHost()
+        host.setUp = {
+            host.devices.append(MatterAddDeviceHost.device("new", node: "deviceid_2", name: "Sensor"))
+            host.entities.append(MatterAddDeviceHost.entity("binary_sensor.door", device: "new"))
+            return .success("Hall sensor")
+        }
+        host.entries = ["binary_sensor.door": ["entity_id": "binary_sensor.door", "original_device_class": "door"]]
+        host.refusals = [refused: DashboardPanelError(message: "Not allowed")]
+        let model = MatterAddDeviceModel(host: host)
+        let driver = await show(host, model: model)
+        defer { driver.close() }
+        await #expect(tap("No. It’s new.", in: driver))
+        await #expect(driver.waitUntil { model.mainEntity != nil })
+        model.deviceClass = "window"
+        await #expect(tap("Finish", in: driver))
+        await #expect(driver.waitUntil { model.error != nil || driver.alert != nil })
+        #expect((model.error ?? driver.alert?.message)?.contains("Error updating \(refused): Not allowed") == true)
+    }
+
+    /// The previews' host cannot add a Matter device: nothing of a system set-up is behind it.
+    @Test func thePreviewsHostAddsNone() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        #expect(!host.canAddMatterDevices)
+        await #expect(host.handOverThreadNetwork(nil) == nil)
+        await #expect(host.addMatterDevice() == .failure(DashboardPanelError(message: nil)))
     }
 }
 #endif

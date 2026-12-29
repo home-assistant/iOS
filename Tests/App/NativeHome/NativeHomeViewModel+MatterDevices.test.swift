@@ -46,10 +46,22 @@ struct NativeHomeViewModelMatterDevicesTests {
         "active_operational_dataset": "0e08", "mac_extended_address": "aabb", "extended_pan_id": "2222",
     ]
 
-    /// Runs with a Matter of the test's own, and puts the app's back.
+    /// Runs with a Matter of the test's own, and puts the app's back, with the network in the keychain:
+    /// `.sharedState` puts the settings store back, not what is in it.
     private func withMatter<T>(_ change: (MatterWrapper) -> Void, _ body: () async throws -> T) async rethrows -> T {
         let matter = Current.matter
-        defer { Current.matter = matter }
+        let store = Current.settingsStore
+        let network = (
+            store.matterLastPreferredNetWorkMacExtendedAddress,
+            store.matterLastPreferredNetWorkActiveOperationalDataset,
+            store.matterLastPreferredNetWorkExtendedPANID
+        )
+        defer {
+            Current.matter = matter
+            store.matterLastPreferredNetWorkMacExtendedAddress = network.0
+            store.matterLastPreferredNetWorkActiveOperationalDataset = network.1
+            store.matterLastPreferredNetWorkExtendedPANID = network.2
+        }
         let own = MatterWrapper()
         change(own)
         Current.matter = own
