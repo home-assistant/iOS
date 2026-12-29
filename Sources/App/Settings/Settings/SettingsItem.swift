@@ -235,9 +235,6 @@ enum SettingsItem: String, Hashable, CaseIterable {
             return Self.isWatchAvailable
         case .carPlay:
             return UIDevice.current.userInterfaceIdiom == .phone
-        case .appleTV:
-            // The Apple TV app is only on TestFlight while it matures.
-            return Current.isTestFlight
         case .appLabs:
             // App Labs is limited to TestFlight builds while its features mature.
             return AppLabsFeature.isLabsAvailable

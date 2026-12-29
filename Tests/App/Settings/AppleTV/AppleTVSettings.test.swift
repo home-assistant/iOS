@@ -9,12 +9,11 @@ import Testing
 @Suite(.sharedState)
 @MainActor
 struct AppleTVSettingsTests {
-    /// The Apple TV app is only on TestFlight while it matures.
     @Test(arguments: [true, false])
-    func isListedOnTestFlightOnly(isTestFlight: Bool) {
+    func isListedWithAndWithoutTestFlight(isTestFlight: Bool) {
         Current.isTestFlight = isTestFlight
-        #expect(SettingsItem.appleTV.isVisible == isTestFlight)
-        #expect(SettingsSection.appleTV.items.contains(.appleTV) == isTestFlight)
+        #expect(SettingsItem.appleTV.isVisible)
+        #expect(SettingsSection.appleTV.items.contains(.appleTV))
     }
 
     @Test func isFoundBySearch() {
