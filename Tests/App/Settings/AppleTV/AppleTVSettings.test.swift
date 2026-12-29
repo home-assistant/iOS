@@ -14,7 +14,7 @@ struct AppleTVSettingsTests {
     func isListedOnTestFlightOnly(isTestFlight: Bool) {
         Current.isTestFlight = isTestFlight
         #expect(SettingsItem.appleTV.isVisible == isTestFlight)
-        #expect(SettingsSection.appleTV.items.contains(.appleTV) == isTestFlight)
+        #expect(SettingsSection.appleEcosystem.items.contains(.appleTV) == isTestFlight)
     }
 
     @Test func isFoundBySearch() {

@@ -7025,6 +7025,14 @@ public enum L10n {
       }
     }
     public enum DetailsSection {
+      public enum AppleWatchRow {
+        /// Apple Watch
+        public static var title: String { return L10n.tr("Localizable", "settings.details_section.apple_watch_row.title") }
+      }
+      public enum CarPlayRow {
+        /// CarPlay & HomeView
+        public static var title: String { return L10n.tr("Localizable", "settings.details_section.car_play_row.title") }
+      }
       public enum LocationSettingsRow {
         /// Location
         public static var title: String { return L10n.tr("Localizable", "settings.details_section.location_settings_row.title") }
@@ -7036,10 +7044,6 @@ public enum L10n {
       public enum WatchRowComplications {
         /// Complications
         public static var title: String { return L10n.tr("Localizable", "settings.details_section.watch_row_complications.title") }
-      }
-      public enum WatchRowConfiguration {
-        /// Configuration
-        public static var title: String { return L10n.tr("Localizable", "settings.details_section.watch_row_configuration.title") }
       }
     }
     public enum Developer {
@@ -7233,6 +7237,10 @@ public enum L10n {
       public static var widgets: String { return L10n.tr("Localizable", "settings.search_keywords.widgets") }
     }
     public enum Sections {
+      public enum AppleEcosystem {
+        /// Apple ecosystem
+        public static var header: String { return L10n.tr("Localizable", "settings.sections.apple_ecosystem.header") }
+      }
       public enum CustomizeExperience {
         /// Customize your experience
         public static var header: String { return L10n.tr("Localizable", "settings.sections.customize_experience.header") }
@@ -7240,10 +7248,6 @@ public enum L10n {
       public enum HelpSupport {
         /// Help & support
         public static var header: String { return L10n.tr("Localizable", "settings.sections.help_support.header") }
-      }
-      public enum OtherDevices {
-        /// Apple Watch & CarPlay
-        public static var header: String { return L10n.tr("Localizable", "settings.sections.other_devices.header") }
       }
       public enum PrivacySecurity {
         /// Privacy & security

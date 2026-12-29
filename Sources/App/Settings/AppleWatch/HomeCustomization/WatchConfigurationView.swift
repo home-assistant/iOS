@@ -49,6 +49,7 @@ struct WatchConfigurationView: View {
                 isLoaded = true
             }
             AppleWatchServersSection(settings: serverSettings)
+            complicationsSection
             layoutSection
             itemsSection
             assistSection
@@ -57,7 +58,7 @@ struct WatchConfigurationView: View {
                 viewModel.loadWatchConfig()
             }
         }
-        .navigationTitle("Apple Watch")
+        .navigationTitle(L10n.Settings.DetailsSection.AppleWatchRow.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(content: {
             ToolbarItem(placement: .topBarTrailing) {
@@ -126,6 +127,23 @@ struct WatchConfigurationView: View {
         }
     }
 
+    private var complicationsSection: some View {
+        Section {
+            NavigationLink {
+                ComplicationsRootView()
+            } label: {
+                Label {
+                    HStack(spacing: DesignSystem.Spaces.one) {
+                        Text(L10n.Settings.DetailsSection.WatchRowComplications.title)
+                        LabsBadge()
+                    }
+                } icon: {
+                    MaterialDesignIconsImage(icon: .chartDonutIcon, size: SettingsItem.iconSize)
+                }
+            }
+        }
+    }
+
     private var layoutSection: some View {
         Section {
             Picker(L10n.Watch.Configuration.Layout.title, selection: Binding(
@@ -155,7 +173,7 @@ struct WatchConfigurationView: View {
             addItemMenu
         } header: {
             ReorderableSectionHeader(
-                title: L10n.Watch.Configuration.Items.title,
+                title: FrontendStrings.uiPanelLovelaceStrategyHomeFavorites,
                 isEditing: $isEditingItems
             )
         }
@@ -290,13 +308,14 @@ extension WatchConfigurationView: SettingsScreenSearchable {
     static var settingsSearchEntries: [SettingsSearchEntry] {
         [
             SettingsSearchEntry(L10n.Settings.AppleWatch.Server.Show.title),
+            SettingsSearchEntry(L10n.Settings.DetailsSection.WatchRowComplications.title),
             SettingsSearchEntry(L10n.Watch.Configuration.Layout.title),
-            SettingsSearchEntry(L10n.Watch.Configuration.Items.title),
+            SettingsSearchEntry(FrontendStrings.uiPanelLovelaceStrategyHomeFavorites),
             SettingsSearchEntry(L10n.Watch.Configuration.AddItem.title),
             SettingsSearchEntry(L10n.Watch.Configuration.AddFolder.title),
             SettingsSearchEntry(L10n.Watch.Configuration.ShowAssist.title),
             SettingsSearchEntry(L10n.MagicItem.ItemType.AssistPrompt.title),
             SettingsSearchEntry(L10n.Watch.Labels.SelectedPipeline.title),
-        ]
+        ] + ComplicationsRootView.settingsSearchEntries
     }
 }

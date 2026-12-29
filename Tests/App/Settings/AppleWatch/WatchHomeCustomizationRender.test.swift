@@ -39,14 +39,27 @@ struct WatchHomeCustomizationRenderTests {
             defer { driver.close() }
             await #expect(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
 
-            // Header, layout, items, assist (and debug sections after).
-            let itemsSection = 2
+            // Header, complications, layout, items, assist (and debug sections after).
+            let itemsSection = 3
             for row in 0 ..< Self.items.count where Self.items[row].type != .complication {
                 await #expect(driver.push(IndexPath(item: row, section: itemsSection)), "item \(row)")
                 await driver.popToRoot()
             }
             await driver.toggleSwitches()
             #expect(viewModel.save())
+        }
+    }
+
+    /// The complications are a page inside the watch's: their row is right below the header.
+    @Test func opensTheComplications() async throws {
+        try await withWorld { _ in
+            let driver = await SwiftUIScreenDriver
+                .show(WatchConfigurationView(viewModel: WatchConfigurationViewModel()))
+            defer { driver.close() }
+
+            try await #require(driver.push(IndexPath(item: 0, section: 1)))
+            let labels = await driver.accessibilityLabels()
+            #expect(labels.contains { $0.contains(L10n.Watch.Complications.Root.reload) }, "\(labels)")
         }
     }
 
@@ -58,7 +71,7 @@ struct WatchHomeCustomizationRenderTests {
             defer { driver.close() }
             await #expect(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
 
-            let itemsSection = 2
+            let itemsSection = 3
             for row in [0, 2] {
                 try await #require(driver.push(IndexPath(item: row, section: itemsSection)))
                 await driver.tapBarButton(titled: L10n.MagicItem.edit)
@@ -83,7 +96,7 @@ struct WatchHomeCustomizationRenderTests {
             await #expect(driver.waitUntil { viewModel.showError })
 
             // The reset button is the row right after the assist section.
-            await driver.tapRow(IndexPath(item: 0, section: 4))
+            await driver.tapRow(IndexPath(item: 0, section: 5))
             #expect(viewModel.watchConfig.items.count == Self.items.count)
         }
     }
@@ -384,7 +397,7 @@ struct WatchHomeCustomizationRenderTests {
             defer { driver.close() }
             try await #require(driver.waitUntil { viewModel.watchConfig.items.count == Self.items.count })
 
-            await driver.tapRow(IndexPath(item: 0, section: 4))
+            await driver.tapRow(IndexPath(item: 0, section: 5))
             try await #require(driver.waitUntil { driver.alert != nil })
             await driver.tapAlertButton(L10n.yesLabel)
 
