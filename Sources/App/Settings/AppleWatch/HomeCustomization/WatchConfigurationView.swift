@@ -173,7 +173,7 @@ struct WatchConfigurationView: View {
             addItemMenu
         } header: {
             ReorderableSectionHeader(
-                title: L10n.Watch.Configuration.Items.title,
+                title: FrontendStrings.uiPanelLovelaceStrategyHomeFavorites,
                 isEditing: $isEditingItems
             )
         }
@@ -310,7 +310,7 @@ extension WatchConfigurationView: SettingsScreenSearchable {
             SettingsSearchEntry(L10n.Settings.AppleWatch.Server.Show.title),
             SettingsSearchEntry(L10n.Settings.DetailsSection.WatchRowComplications.title),
             SettingsSearchEntry(L10n.Watch.Configuration.Layout.title),
-            SettingsSearchEntry(L10n.Watch.Configuration.Items.title),
+            SettingsSearchEntry(FrontendStrings.uiPanelLovelaceStrategyHomeFavorites),
             SettingsSearchEntry(L10n.Watch.Configuration.AddItem.title),
             SettingsSearchEntry(L10n.Watch.Configuration.AddFolder.title),
             SettingsSearchEntry(L10n.Watch.Configuration.ShowAssist.title),
