@@ -38,11 +38,11 @@ GEM
     colored2 (3.1.2)
     commander (6.0.0)
       highline (~> 3.1)
-    csv (3.3.8)
+    csv (3.3.9)
     declarative (0.0.20)
     digest-crc (0.7.0)
       rake (>= 12.0.0, < 14.0.0)
-    domain_name (0.7.20261117)
+    domain_name (0.7.20261223)
     dotenv (3.2.0)
     erb (6.1.0)
     excon (1.19.0)
@@ -62,7 +62,7 @@ GEM
     faraday-retry (2.4.0)
       faraday (~> 2.0)
     fastimage (2.4.3)
-    fastlane (2.243.0)
+    fastlane (2.243.1)
       CFPropertyList (>= 2.3, < 5.0.0)
       abbrev (~> 0.1)
       addressable (>= 2.9.0, < 3.0.0)
@@ -165,7 +165,7 @@ GEM
       os (>= 0.9, < 2.0)
       pstore (~> 0.1)
       signet (>= 0.16, < 2.a)
-    highline (3.1.2)
+    highline (3.1.4)
       reline
     http-cookie (1.1.6)
       domain_name (~> 0.5)
@@ -231,7 +231,7 @@ GEM
       trailblazer-option (>= 0.1.1, < 0.2.0)
       uber (< 0.2.0)
     retriable (5.0.2)
-    rexml (3.5.0)
+    rexml (3.5.3)
     rouge (3.28.0)
     rubocop (1.93.0)
       json (>= 2.3)
@@ -303,7 +303,7 @@ PLATFORMS
   x86_64-linux
 
 DEPENDENCIES
-  fastlane (= 2.243.0)
+  fastlane (= 2.243.1)
   fastlane-plugin-appicon
   fastlane-plugin-clean_testflight_testers
   fastlane-plugin-emerge
