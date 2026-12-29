@@ -84,7 +84,10 @@ extension DashboardStrings {
             $0.exitReorderItems = FrontendStrings.uiPanelLovelaceCardsTodoListExitReorderItems
             $0.deleteItem = FrontendStrings.uiPanelLovelaceCardsTodoListDeleteItem
             $0.deleteConfirmTitle = FrontendStrings.uiPanelLovelaceCardsTodoListDeleteConfirmTitle
-            $0.deleteConfirmText = { L10n.NativeHome.Cards.TodoList.deleteConfirmText($0) }
+            $0.deleteConfirmText = { FrontendStrings.format(
+                FrontendStrings.uiPanelLovelaceCardsTodoListDeleteConfirmText,
+                ["number": $0]
+            ) }
             $0.delete = FrontendStrings.uiCommonDelete
         }
         strings.calendarCard = with(CalendarCardStrings()) {
@@ -207,11 +210,16 @@ extension DashboardStrings {
         strings.settingsFailed = L10n.NativeHome.MoreInfo.Settings.failed
         strings.logbookEmpty = FrontendStrings.uiComponentsLogbookEntriesNotFound
         strings.historyEmpty = FrontendStrings.uiComponentsHistoryChartsNoHistoryFound
-        let logbook = L10n.NativeHome.Logbook.self
         strings.logbookByUser = { FrontendStrings.format(FrontendStrings.uiComponentsLogbookCauseBy, ["name": $0]) }
-        strings.logbookByAutomation = logbook.byAutomation
-        strings.logbookByScript = logbook.byScript
-        strings.logbookByStateChange = logbook.byStateChange
+        strings.logbookByAutomation = FrontendStrings.format(
+            FrontendStrings.uiComponentsLogbookCauseByAutomation,
+            ["name": ""]
+        )
+        strings.logbookByScript = FrontendStrings.format(FrontendStrings.uiComponentsLogbookCauseByScript, ["name": ""])
+        strings.logbookByStateChange = FrontendStrings.format(
+            FrontendStrings.uiComponentsLogbookCauseByStateChange,
+            ["name": ""]
+        )
         strings.logbookScheduled = FrontendStrings.uiComponentsLogbookCauseScheduled
         strings.logbookVia = { FrontendStrings.format(FrontendStrings.uiComponentsLogbookCauseVia, ["name": $0]) }
         strings.logbookHomeAssistantStarting = FrontendStrings.uiComponentsLogbookHomeassistantStarting

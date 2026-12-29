@@ -182,7 +182,10 @@ extension SystemPagesBackupStrings {
         ]
         strings.downloadTitle = FrontendStrings.uiPanelConfigBackupDialogsDownloadTitle
         strings.downloadDescription = FrontendStrings.uiPanelConfigBackupDialogsDownloadDescription
-        strings.downloadEncryptedNote = Words.downloadEncryptedNote
+        strings.downloadEncryptedNote = FrontendStrings.format(
+            FrontendStrings.uiPanelConfigBackupDialogsDownloadDownloadBackupEncrypted,
+            ["download_it_encrypted": FrontendStrings.uiPanelConfigBackupDialogsDownloadDownloadItEncrypted]
+        )
         strings.downloadEncrypted = FrontendStrings.uiPanelConfigBackupDialogsDownloadDownloadItEncrypted
         strings.incorrectKey = FrontendStrings.uiPanelConfigBackupDialogsDownloadIncorrectEncryptionKey
         strings.decryptionNotSupported = FrontendStrings.uiPanelConfigBackupDialogsDownloadDecryptionNotSupported
@@ -380,7 +383,7 @@ extension SystemPagesBackupStrings {
             .uiPanelConfigBackupLocationEncryptionWarningEncryptionTurnOffDescription
         strings
             .locationKeepsBackups = {
-                $0 == 1 ? Words.LocationKeepsBackups.one($0) : Words.LocationKeepsBackups.other($0)
+                FrontendStrings.format(FrontendStrings.uiPanelConfigBackupAgentsRetentionBackups, ["count": $0])
             }
         strings.locationKeepsDays = { $0 == 1 ? Words.LocationKeepsDays.one($0) : Words.LocationKeepsDays.other($0) }
         strings.retentionForThisSystem = FrontendStrings.uiPanelConfigBackupLocationRetentionForThisSystem

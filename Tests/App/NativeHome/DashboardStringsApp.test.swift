@@ -21,7 +21,7 @@ struct DashboardStringsAppTests {
             strings.distributionDeviceClassMismatch("power") == FrontendStrings
                 .format(FrontendStrings.uiPanelLovelaceCardsDistributionDeviceClassMismatch, ["classes": "power"])
         )
-        #expect(strings.todoList.deleteConfirmText(2) == L10n.NativeHome.Cards.TodoList.deleteConfirmText(2))
+        #expect(strings.todoList.deleteConfirmText(2) == "2 items will be permanently removed from the to-do list.")
         #expect(
             strings.timerList.pausedName("Tea") == FrontendStrings
                 .format(FrontendStrings.uiComponentsTimerListPausedName, ["name": "Tea"])
