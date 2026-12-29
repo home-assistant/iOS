@@ -76,7 +76,7 @@ struct BluetoothConnectionMonitorPage<Host: DashboardIntegrationsHost>: View {
             .padding(DesignSystem.Spaces.two)
         }
         .searchable(text: $search, prompt: allStrings.search)
-        .navigationTitle(FrontendStrings.uiPanelConfigModbusConnections)
+        .navigationTitle(FrontendStrings.uiPanelConfigBluetoothNavigationConnections)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await model.loadDevices(on: host)

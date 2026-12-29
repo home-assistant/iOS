@@ -113,7 +113,7 @@ struct BluetoothVisualizationPage<Host: DashboardIntegrationsHost>: View {
             "\(FrontendStrings.uiPanelConfigBluetoothRssi): \(advertisement.rssi)",
             "\(FrontendStrings.uiPanelConfigBluetoothSource): \(name(of: advertisement.source))",
             areaName(of: model.devicesByAddress[advertisement.address])
-                .map { "\(FrontendStrings.uiComponentsAreaPickerArea): \($0)" },
+                .map { "\(FrontendStrings.uiPanelConfigBluetoothArea): \($0)" },
         ].compactMap { $0 }.joined(separator: " · ")
     }
 

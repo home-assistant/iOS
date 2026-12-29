@@ -29,7 +29,7 @@ struct BluetoothStatusCard: View {
     private var status: String {
         switch summary.status {
         case .online: FrontendStrings.uiPanelConfigBluetoothStatusOnline
-        case .warning: FrontendStrings.uiPanelConfigInfraredStatusWarning
+        case .warning: FrontendStrings.uiPanelConfigBluetoothStatusWarning
         case .offline: FrontendStrings.uiPanelConfigBluetoothStatusOffline
         }
     }

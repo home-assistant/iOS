@@ -45,7 +45,7 @@ struct BluetoothDashboardPage<Host: DashboardIntegrationsHost>: View {
                     }
                 } label: {
                     Label {
-                        Text(FrontendStrings.uiPanelConfigMqttShowMap)
+                        Text(FrontendStrings.uiPanelConfigBluetoothShowMap)
                     } icon: {
                         MaterialDesignIconsImage(icon: .vectorPolylineIcon, size: 18)
                     }
@@ -69,7 +69,9 @@ struct BluetoothDashboardPage<Host: DashboardIntegrationsHost>: View {
                         ["count": summary.usedSlots]
                     ),
                     icon: .linkVariantIcon,
-                    onUnavailable: { host.presentUnavailable(FrontendStrings.uiPanelConfigModbusConnections) }
+                    onUnavailable: {
+                        host.presentUnavailable(FrontendStrings.uiPanelConfigBluetoothNavigationConnections)
+                    }
                 )
                 IntegrationLinkRow(
                     path: BluetoothRoute.advertisementMonitor(address: nil).address,

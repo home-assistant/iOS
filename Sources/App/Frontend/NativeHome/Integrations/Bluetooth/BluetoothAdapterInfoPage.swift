@@ -119,7 +119,7 @@ struct BluetoothAdapterInfoPage<Host: DashboardIntegrationsHost>: View {
                     optionsFlow = .options(entryId: optionsEntry.entryId, domain: optionsEntry.domain)
                 }
             },
-            onUnavailable: { host.presentUnavailable(FrontendStrings.uiPanelConfigModbusConnections) }
+            onUnavailable: { host.presentUnavailable(FrontendStrings.uiPanelConfigBluetoothNavigationConnections) }
         )
         if let state, state.isMismatch, details != nil {
             mismatchWarning(name: adapter.name, state: state, type: type)
