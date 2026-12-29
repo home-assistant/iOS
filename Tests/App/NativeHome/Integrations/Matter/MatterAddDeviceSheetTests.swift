@@ -101,6 +101,17 @@ struct MatterAddDeviceSheetTests {
         await #expect(driver.waitUntil { host.setUpCount == 1 })
     }
 
+    /// Between the steps the way back is the system's chevron, and not a word.
+    @Test func theWayBackIsAChevron() async throws {
+        let driver = await show(MatterAddDeviceHost())
+        defer { driver.close() }
+        await #expect(tap("Yes. It’s already in use.", in: driver))
+        await #expect(says("Which controller is it connected to?", in: driver))
+        let back = try #require(driver.barButtons.first { ($0.accessibilityLabel ?? $0.title) == "Back" })
+        #expect(back.image != nil)
+        #expect((back.title ?? "").isEmpty)
+    }
+
     /// Every controller says how to share the device from there, and leads back to the choice.
     @Test(arguments: [
         ["Google Home", "I can't find Home Assistant on the list", "Paste the code you just received"],
