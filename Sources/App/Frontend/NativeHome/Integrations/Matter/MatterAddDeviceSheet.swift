@@ -75,8 +75,8 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
         .navigationBarBackButtonHidden(isPushed && model.step.back != nil)
         .toolbar {
             if model.step.back != nil {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(FrontendStrings.uiCommonBack) {
+                ToolbarItem(placement: .topBarLeading) {
+                    NativeBackButton {
                         model.goBack()
                     }
                 }
