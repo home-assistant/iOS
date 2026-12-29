@@ -79,8 +79,14 @@ struct NativeHomeViewModelDashboardCardsTests {
 
     /// Drags the first card of a view onto another of its cards.
     private func dragFirstCard(ofView index: Int, onto card: Int, with mover: DashboardCardMover) {
-        let payload = mover.payload(for: ["views", .index(index), "cards", 0])
-        #expect(mover.drop([payload], on: ["views", .index(index), "cards", .index(card)]))
+        let move = DashboardCardMove(
+            from: ["views", .index(index), "cards", 0],
+            to: ["views", .index(index), "cards", .index(card)]
+        )
+        #expect(mover.canPerform(move))
+        Task {
+            await mover.perform(move)
+        }
     }
 
     /// Waits until something is so, and fails the test when it is not in time.
@@ -137,16 +143,6 @@ struct NativeHomeViewModelDashboardCardsTests {
 
         try await wait(until: { fixture.drawn("second", of: "lovelace") == moved }, "The overview is drawn as saved")
         #expect(fixture.stored.entities(ofView: 1) == moved)
-    }
-
-    @Test func aCardOfAnotherServersDashboardIsNotTaken() async throws {
-        let homeModel = await makeFixture().viewModel
-        let cabinModel = await makeFixture().viewModel
-        let home = try #require(homeModel.cardMover(urlPath: "rooms", viewId: "second"))
-        let cabin = try #require(cabinModel.cardMover(urlPath: "rooms", viewId: "second"))
-        let payload = home.payload(for: ["views", 1, "cards", 0])
-
-        #expect(!cabin.drop([payload], on: ["views", 1, "cards", 2]))
     }
 
     /// The two cards are dragged in one window, or each in a window of its own.
