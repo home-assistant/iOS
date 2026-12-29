@@ -5,6 +5,8 @@ import SwiftUI
 /// Scans the code of an Apple Watch and signs the watch in, from the button this is attached to.
 struct AppleWatchSignInFlowModifier: ViewModifier {
     @Binding var isScanning: Bool
+    /// The server to sign in to, also when the watch is already. `nil` leaves it to the person.
+    let server: Server?
     /// Called when the sign-in was closed, whether or not it was used.
     let onDone: (() -> Void)?
     /// See ``PairingCodeScannerView/prepareCamera``.
@@ -30,7 +32,7 @@ struct AppleWatchSignInFlowModifier: ViewModifier {
                 .ignoresSafeArea()
             }
             .sheet(item: $offer, onDismiss: onDone) { offer in
-                AppleWatchSignInView(offer: offer)
+                AppleWatchSignInView(offer: offer, renewing: server)
             }
             .alert(
                 L10n.Settings.AppleWatch.SignIn.Error.title,
@@ -60,9 +62,15 @@ struct AppleWatchSignInFlowModifier: ViewModifier {
 extension View {
     func appleWatchSignInFlow(
         isScanning: Binding<Bool>,
+        server: Server? = nil,
         prepareCamera: ((BarcodeScannerCamera) -> Void)? = nil,
         onDone: (() -> Void)? = nil
     ) -> some View {
-        modifier(AppleWatchSignInFlowModifier(isScanning: isScanning, onDone: onDone, prepareCamera: prepareCamera))
+        modifier(AppleWatchSignInFlowModifier(
+            isScanning: isScanning,
+            server: server,
+            onDone: onDone,
+            prepareCamera: prepareCamera
+        ))
     }
 }

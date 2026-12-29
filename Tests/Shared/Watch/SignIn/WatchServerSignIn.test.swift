@@ -38,6 +38,22 @@ struct WatchServerSignInTests {
         #expect(server.info.token == token)
     }
 
+    /// Signing in again leaves no session behind that nobody uses. The iPhone's is not the watch's to end.
+    @Test(arguments: [true, false])
+    func signingInAgainEndsTheSessionBefore(hasOwn: Bool) async {
+        let revoked = Revoked()
+        let server = Server.fake()
+        if hasOwn {
+            server.keepWatchSession(token)
+        }
+        let new = TokenInfo(accessToken: "new-access", refreshToken: "new-refresh", expiration: .distantFuture)
+        let outcome = await signIn(revoked: revoked) { _, _ in new }
+            .signIn(to: server, authorizationCode: "code")
+        #expect(outcome == .signedIn)
+        #expect(server.info.token == new)
+        #expect(revoked.tokens == (hasOwn ? ["watch-refresh"] : []))
+    }
+
     @Test func aRefusalLeavesTheIPhonesSession() async {
         let server = Server.fake()
         let before = server.info

@@ -3,6 +3,8 @@ import Foundation
 public enum GRDBDatabaseTable: String {
     case HAAppEntity = "hAAppEntity"
     case watchConfig
+    // What the watch app does with each server; written by the iPhone, mirrored to the watch
+    case watchServerSettings
     case assistPipelines
     case carPlayConfig
     case macToolbarConfig
@@ -76,6 +78,13 @@ public enum DatabaseTables {
         case layout
         case hideAreas
         case lastModified
+    }
+
+    /// What the watch app does with each server.
+    public enum WatchServerSettings: String, CaseIterable {
+        case serverId
+        case isShown
+        case showsHome
     }
 
     // Assist pipelines

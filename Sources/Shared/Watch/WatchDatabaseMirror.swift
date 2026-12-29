@@ -88,6 +88,9 @@ public struct WatchDatabaseMirror: WatchCodable {
     /// What each server's home dashboard is made of, by server (see `WatchHomeDashboardStore`). Same
     /// contract as `servers`.
     public var homeDashboards: [String: Data]?
+    /// What the watch is to do with each server. As with the snooze presets, an empty array is authoritative:
+    /// nothing was changed for any of them.
+    public var serverSettings: [WatchServerSettings]?
 
     public init(
         entities: [HAAppEntity]?,
@@ -100,7 +103,8 @@ public struct WatchDatabaseMirror: WatchCodable {
         registryEntities: [EntityRegistryListForDisplay.Entity] = [],
         notificationSnoozeActions: [NotificationSnoozeAction]? = nil,
         servers: Data? = nil,
-        homeDashboards: [String: Data]? = nil
+        homeDashboards: [String: Data]? = nil,
+        serverSettings: [WatchServerSettings]? = nil
     ) {
         self.entities = entities
         self.areas = areas
@@ -113,11 +117,12 @@ public struct WatchDatabaseMirror: WatchCodable {
         self.notificationSnoozeActions = notificationSnoozeActions
         self.servers = servers
         self.homeDashboards = homeDashboards
+        self.serverSettings = serverSettings
     }
 
     private enum CodingKeys: String, CodingKey {
         case entities, areas, pipelines, registry, devices, complications, complicationConfigs, servers
-        case notificationSnoozeActions, homeDashboards
+        case notificationSnoozeActions, homeDashboards, serverSettings
         case registryEntities = "complicationEntities"
     }
 
@@ -152,6 +157,8 @@ public struct WatchDatabaseMirror: WatchCodable {
         )).flatMap { $0 }
         self.servers = (try? container.decodeIfPresent(Data.self, forKey: .servers)).flatMap { $0 }
         self.homeDashboards = (try? container.decodeIfPresent([String: Data].self, forKey: .homeDashboards))
+            .flatMap { $0 }
+        self.serverSettings = (try? container.decodeIfPresent([WatchServerSettings].self, forKey: .serverSettings))
             .flatMap { $0 }
     }
 
@@ -194,6 +201,7 @@ public struct WatchDatabaseMirror: WatchCodable {
         if notificationSnoozeActions != nil { keys.insert("notificationSnoozeActions") }
         if servers != nil { keys.insert("servers") }
         if homeDashboards != nil { keys.insert(Self.homeDashboardsDigestKey) }
+        if serverSettings != nil { keys.insert(Self.serverSettingsDigestKey) }
         return keys
     }
 
@@ -216,11 +224,15 @@ public struct WatchDatabaseMirror: WatchCodable {
             if try AssistPipelines.fetchCount(db) == 0 { keys.insert("pipelines") }
             if try EntityRegistryListForDisplay.Entity.fetchCount(db) == 0 { keys.insert("registry") }
             if try AppDeviceRegistry.fetchCount(db) == 0 { keys.insert("devices") }
+            // Mostly empty for good, but it costs next to nothing to send. The others are repaired also when
+            // it can't be read.
+            if (try? WatchServerSettings.fetchCount(db)) ?? 0 == 0 { keys.insert(serverSettingsDigestKey) }
             return keys
         }) ?? []
     }
 
     public static let homeDashboardsDigestKey = "homeDashboards"
+    private static let serverSettingsDigestKey = "serverSettings"
 
     /// The digest of the home dashboards the watch has, for it to echo in place of the one it was sent.
     /// Files can't be written along with the rows, so after a failure or two syncs at once what is there may
@@ -269,7 +281,19 @@ public struct WatchDatabaseMirror: WatchCodable {
         // and clears the ones a TestFlight build has sent.
         guard Current.isTestFlight else { return [:] }
         let homeDashboards = WatchHomeDashboardStore.loadAll()
-        return homeDashboards.isEmpty ? nil : homeDashboards
+        guard !homeDashboards.isEmpty else { return nil }
+        // Left out where it is switched off, which takes it off the watch.
+        let serverIdsWithoutHome = WatchServerSettings.serverIdsWithoutHome()
+        return homeDashboards.filter { !serverIdsWithoutHome.contains($0.key) }
+    }
+
+    /// Only a successful read says that nothing was changed: a failed one has the watch keep what it has.
+    private static func serverSettingsSnapshot() -> [WatchServerSettings]? {
+        try? Current.database().read { db in
+            try WatchServerSettings
+                .order(Column(DatabaseTables.WatchServerSettings.serverId.rawValue))
+                .fetchAll(db)
+        }
     }
 
     /// Read the current reference tables from the local GRDB (called on the phone). Pass the mirror
@@ -301,6 +325,7 @@ public struct WatchDatabaseMirror: WatchCodable {
         // stable across snapshots of unchanged data.
         registry.sort { ($0.serverId, $0.entityId) < ($1.serverId, $1.entityId) }
         let snoozeActions = snoozeActionsSnapshot()
+        let serverSettings = serverSettingsSnapshot()
         // Resolved outside the GRDB read: servers live in their own store, not the database.
         let servers = Current.servers.restorableState()
         // Only for a watch that knows what to do with them.
@@ -350,7 +375,8 @@ public struct WatchDatabaseMirror: WatchCodable {
                 registryEntities: registry,
                 notificationSnoozeActions: snoozeActions,
                 servers: servers,
-                homeDashboards: homeDashboards
+                homeDashboards: homeDashboards,
+                serverSettings: serverSettings
             )
         }
     }
@@ -375,9 +401,11 @@ public struct WatchDatabaseMirror: WatchCodable {
     /// `registryEntities` precision slice is upserted (not wiped) so a v1 payload doesn't disturb
     /// registry rows a v2 sync delivered; a carried full `registry` replaces the table outright.
     public func apply() throws {
+        var didChangeServerSettings = false
         let counts = try Current.database().write { db -> [String: Int] in
             try applyReferenceTables(in: db)
             try applySettingsTables(in: db)
+            didChangeServerSettings = try applyServerSettings(in: db)
             try applyComplicationTables(in: db, includeRegistryRows: true)
             // Counting is only for the log line below, so a failing count must never roll the
             // applied rows back.
@@ -385,6 +413,11 @@ public struct WatchDatabaseMirror: WatchCodable {
         }
         applyHomeDashboards()
         logApplyOutcome(counts: counts)
+        if didChangeServerSettings {
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: WatchServerSettings.didChangeNotification, object: nil)
+            }
+        }
     }
 
     /// Kept as files rather than rows. A failure costs the home dashboard alone, not the sync, and only
@@ -475,6 +508,20 @@ public struct WatchDatabaseMirror: WatchCodable {
         }
     }
 
+    /// - Returns: whether they are any different from what there was.
+    private func applyServerSettings(in db: Database) throws -> Bool {
+        guard let serverSettings else { return false }
+        let current = try WatchServerSettings
+            .order(Column(DatabaseTables.WatchServerSettings.serverId.rawValue))
+            .fetchAll(db)
+        guard current != serverSettings else { return false }
+        try WatchServerSettings.deleteAll(db)
+        for settings in serverSettings {
+            try settings.insert(db)
+        }
+        return true
+    }
+
     private func applyComplicationTables(in db: Database, includeRegistryRows: Bool) throws {
         // Only replace the complication tables when this sync actually carried them. A `nil` here is
         // a half/broken/older sync — keep the watch's existing complications instead of wiping them.
@@ -545,6 +592,9 @@ public struct WatchDatabaseMirror: WatchCodable {
         if let homeDashboards {
             digests[Self.homeDashboardsDigestKey] = Self.digest(ofHomeDashboards: homeDashboards)
         }
+        if let serverSettings, let data = try? encoder.encode(serverSettings) {
+            digests[Self.serverSettingsDigestKey] = Self.digest(of: [data])
+        }
         return digests
     }
 
@@ -580,6 +630,7 @@ public struct WatchDatabaseMirror: WatchCodable {
         if matches("notificationSnoozeActions") { copy.notificationSnoozeActions = nil }
         if matches("servers") { copy.servers = nil }
         if matches(Self.homeDashboardsDigestKey) { copy.homeDashboards = nil }
+        if matches(Self.serverSettingsDigestKey) { copy.serverSettings = nil }
         return copy
     }
 }

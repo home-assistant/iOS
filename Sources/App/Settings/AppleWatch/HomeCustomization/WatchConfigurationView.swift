@@ -6,6 +6,7 @@ struct WatchConfigurationView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.requestReview) private var requestReview
     @StateObject private var viewModel: WatchConfigurationViewModel
+    @StateObject private var serverSettings = AppleWatchServerSettingsStore()
 
     @State private var isLoaded = false
     @State private var showResetConfirmation = false
@@ -47,7 +48,7 @@ struct WatchConfigurationView: View {
                 viewModel.loadWatchConfig()
                 isLoaded = true
             }
-            AppleWatchSignInSection()
+            AppleWatchServersSection(settings: serverSettings)
             layoutSection
             areasSection
             itemsSection
@@ -249,7 +250,8 @@ struct WatchConfigurationView: View {
             NavigationLink {
                 FolderDetailView(
                     folderId: item.id,
-                    viewModel: viewModel
+                    viewModel: viewModel,
+                    hiddenServerIds: serverSettings.hiddenServerIds
                 )
             } label: {
                 itemRow(item: item)
@@ -283,7 +285,8 @@ struct WatchConfigurationView: View {
             item: item,
             info: viewModel.magicItemInfo(for: item),
             iconColor: .haPrimary,
-            isReorderIndicatorVisible: isEditingItems
+            isReorderIndicatorVisible: isEditingItems,
+            isHidden: serverSettings.hiddenServerIds.contains(item.serverId)
         )
     }
 }
@@ -300,6 +303,7 @@ struct WatchConfigurationView: View {
 extension WatchConfigurationView: SettingsScreenSearchable {
     static var settingsSearchEntries: [SettingsSearchEntry] {
         [
+            SettingsSearchEntry(L10n.Settings.AppleWatch.Server.Show.title),
             SettingsSearchEntry(L10n.Watch.Configuration.Layout.title),
             SettingsSearchEntry(L10n.Watch.Configuration.Items.title),
             SettingsSearchEntry(L10n.Watch.Configuration.AddItem.title),

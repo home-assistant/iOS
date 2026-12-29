@@ -74,6 +74,8 @@ struct WatchWidgetComplicationSnapshot: Codable, Equatable {
     /// Whether `iconData`'s baked-in color is one the user picked. Optional and last, so older
     /// payloads still decode.
     var iconUsesCustomColor: Bool?
+    /// Whether the complication's server is hidden from the watch, which leaves its place on the face empty.
+    var isHidden: Bool?
 
     init(
         id: String,
@@ -419,6 +421,24 @@ struct WatchWidgetComplicationSnapshot: Codable, Equatable {
             // keeps these tinting with the face, the way they already do.
             menuName: complication.displayName
         )
+    }
+
+    /// Holds the place of a complication whose server is hidden from the watch. Without it the face would take
+    /// the complication for a deleted one, and show another in its place.
+    static func hidden(id: String, name: String) -> WatchWidgetComplicationSnapshot {
+        var snapshot = WatchWidgetComplicationSnapshot(
+            id: id,
+            family: "",
+            title: "",
+            subtitle: "",
+            inlineText: "",
+            fraction: nil,
+            tint: nil,
+            iconData: nil,
+            menuName: name
+        )
+        snapshot.isHidden = true
+        return snapshot
     }
 
     static var placeholder: WatchWidgetComplicationSnapshot {

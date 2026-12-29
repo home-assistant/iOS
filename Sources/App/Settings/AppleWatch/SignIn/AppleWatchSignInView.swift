@@ -14,9 +14,10 @@ struct AppleWatchSignInView: View {
 
     init(
         offer: WatchPairingOffer,
+        renewing server: Server? = nil,
         servers: [Server] = Current.servers.all
     ) {
-        self.init(model: AppleWatchSignInModel(offer: offer), servers: servers, store: .shared)
+        self.init(model: AppleWatchSignInModel(offer: offer, renewing: server), servers: servers, store: .shared)
     }
 
     init(
@@ -83,7 +84,8 @@ struct AppleWatchSignInView: View {
                     } header: {
                         Text(Strings.servers)
                     } footer: {
-                        if !isComplete {
+                        // Who came for one server is not skipping the others.
+                        if !isComplete, model.renewing == nil {
                             Text(isReplacingPhoneSession ? Strings.skipSharing : Strings.skipNew)
                         }
                     }

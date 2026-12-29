@@ -84,18 +84,19 @@ struct AppleWatchSignInViewsTests {
         assertLightDarkSnapshots(of: view, drawHierarchyInKeyWindow: true)
     }
 
-    @Test func settingsSectionOfANewWatch() throws {
-        let store = try store(["Home": "signed_out", "Beach House": "ended"])
-        assertLightDarkSnapshots(
-            of: List { AppleWatchSignInSection(store: store, servers: servers) },
-            drawHierarchyInKeyWindow: true
+    /// The server picked in the settings can be signed in to again. The others are as they are.
+    @Test func signingInAgain() async throws {
+        let states = ["Home": "own", "Beach House": "own"]
+        let store = try store(states)
+        let model = AppleWatchSignInModel(
+            offer: WatchPairingReceiver().offer,
+            renewing: servers[0],
+            store: store,
+            askWatch: { [WatchContext.signIn.rawValue: states] }
         )
-    }
-
-    @Test func settingsSection() throws {
-        let store = try store(["Home": "own", "Beach House": "iphone"])
+        await model.checkWatch()
         assertLightDarkSnapshots(
-            of: List { AppleWatchSignInSection(store: store, servers: servers) },
+            of: AppleWatchSignInView(model: model, servers: servers, store: store),
             drawHierarchyInKeyWindow: true
         )
     }
