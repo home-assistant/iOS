@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that adds a Matter device (`dialog-matter-add-device` with its steps in
@@ -7,25 +8,29 @@ import SwiftUI
 /// Home, another), how to share it from there, and the setup code that controller gives, with
 /// which the device is commissioned on the network; then that it is being added.
 ///
-/// A new device is commissioned by the phone itself (the system's Matter set-up, which the app
-/// starts): that hand-over is the app's, and the step says the page has no native version of it.
-/// So is Google Home's direct link to the app. Once the server has commissioned a device the
-/// frontend waits for it in the registry and offers to name it; here the sheet says it was added
-/// and the device is found on the devices' page.
+/// A new device is added by this device itself, with the system's Matter set-up. Once the registry
+/// has the device, it is named, put in an area and given a type, and its page opens. What each step
+/// does is ``MatterAddDeviceModel``'s.
 struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
     @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
-    @State private var step = MatterAddDeviceStep.main
-    @State private var code = ""
-    @State private var error: String?
+    @StateObject private var model: MatterAddDeviceModel
+    /// The address of the added device's page, once it is saved.
+    @State private var devicePage: String?
     private let isPushed: Bool
 
     /// - Parameter isPushed: Whether the page is pushed on a stack, whose back button then leaves
     ///   it.
     init(host: Host, isPushed: Bool = false) {
+        self.init(host: host, model: MatterAddDeviceModel(host: host), isPushed: isPushed)
+    }
+
+    /// A sheet driven by a model of the caller's, for previews and tests.
+    init(host: Host, model: @autoclosure @escaping () -> MatterAddDeviceModel, isPushed: Bool = false) {
         self.host = host
+        _model = StateObject(wrappedValue: model())
         self.isPushed = isPushed
     }
 
@@ -38,32 +43,45 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
             content
         }
         .dashboardBottomButtons {
-            if step.takesCode {
-                bar(strings.addDeviceAddDevice, isDisabled: code.isEmpty) {
+            if model.step.takesCode {
+                bar(strings.addDeviceAddDevice, isDisabled: model.code.isEmpty) {
                     Task {
-                        await commission()
+                        await model.addWithCode()
                     }
                 }
-            } else if step == .new {
-                bar(strings.addDeviceAddDevice, isDisabled: false) {
-                    host.presentUnavailable(strings.addDeviceMainAnswerNew)
-                }
-            } else if step == .deviceAdded {
-                bar(strings.addDeviceDeviceAddedFinish, isDisabled: false) {
+            } else if model.step == .new, !host.canAddMatterDevices {
+                bar(panelStrings.okLabel, isDisabled: false) {
                     dismiss()
+                }
+            } else if model.step == .deviceAdded {
+                bar(
+                    model.hasChanges ? strings.addDeviceDeviceAddedFinish : strings.addDeviceDeviceAddedSkip,
+                    isDisabled: model.isSaving
+                ) {
+                    Task {
+                        devicePage = await model.finish(
+                            deviceNotSaved: { FrontendStrings.format(
+                                FrontendStrings.uiPanelConfigIntegrationsConfigFlowErrorSavingDevice,
+                                ["error": $0]
+                            ) },
+                            entityNotSaved: { FrontendStrings.format(
+                                FrontendStrings.uiPanelConfigIntegrationsConfigFlowErrorSavingEntity,
+                                ["error": $0]
+                            ) }
+                        )
+                    }
                 }
             }
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         // Between the steps the page has its own way back.
-        .navigationBarBackButtonHidden(isPushed && step.back != nil)
+        .navigationBarBackButtonHidden(isPushed && model.step.back != nil)
         .toolbar {
-            if let back = step.back {
+            if model.step.back != nil {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(integrationsStrings.back) {
-                        code = ""
-                        step = back
+                        model.goBack()
                     }
                 }
             } else if !isPushed {
@@ -72,13 +90,39 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .interactiveDismissDisabled(step == .commissioning)
-        .integrationError($error)
+        .interactiveDismissDisabled(model.step == .commissioning)
+        .integrationError($model.error)
+        .alert(
+            L10n.Thread.SaveCredential.Fail.Alert.title(model.threadNetworkError ?? ""),
+            isPresented: Binding(get: { model.threadNetworkError != nil }, set: { _ in })
+        ) {
+            Button(L10n.continueLabel) {
+                Task { await model.answerThreadNetworkError(goesOn: true) }
+            }
+            Button(L10n.cancelLabel, role: .cancel) {
+                Task { await model.answerThreadNetworkError(goesOn: false) }
+            }
+        } message: {
+            Text(L10n.Thread.SaveCredential.Fail.Alert.message)
+        }
+        .integrationPush($devicePage) { _ in dismiss() }
+        .task {
+            model.addingFailed = strings.addDeviceAddDeviceFailed
+            await model.watchDevices()
+        }
+        .task {
+            await model.watchEntities()
+        }
+        .task(id: model.step) {
+            if model.step == .new {
+                await model.addNew()
+            }
+        }
     }
 
     @ViewBuilder
     private var content: some View {
-        switch step {
+        switch model.step {
         case .main:
             Text(strings.addDeviceMainQuestion)
             HAGroupedList {
@@ -86,28 +130,33 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
                     headline: strings.addDeviceMainAnswerNew,
                     supportingText: strings.addDeviceMainAnswerNewDescription
                 ) {
-                    step = .new
+                    model.go(to: .new)
                 }
                 HAListItemButton(
                     headline: strings.addDeviceMainAnswerExisting,
                     supportingText: strings.addDeviceMainAnswerExistingDescription
                 ) {
-                    step = .existing
+                    model.go(to: .existing)
                 }
             }
         case .new:
-            Text(strings.addDeviceNewNote)
+            if host.canAddMatterDevices {
+                HAProgressBar(label: strings.addDeviceNewHeader)
+            } else {
+                Text(strings.addDeviceNewNote)
+                Text(strings.addDeviceNewDownloadApp)
+            }
         case .existing:
             Text(strings.addDeviceExistingQuestion)
             HAGroupedList {
                 HAListItemButton(headline: strings.addDeviceExistingAnswerGoogleHome) {
-                    step = .googleHome
+                    model.go(to: .googleHome)
                 }
                 HAListItemButton(headline: strings.addDeviceExistingAnswerAppleHome) {
-                    step = .appleHome
+                    model.go(to: .appleHome)
                 }
                 HAListItemButton(headline: strings.addDeviceExistingAnswerGeneric) {
-                    step = .generic
+                    model.go(to: .generic)
                 }
             }
         case .googleHome:
@@ -119,7 +168,7 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
             Text(strings.addDeviceGoogleHomeRedirect)
                 .foregroundStyle(.secondary)
             Button(strings.addDeviceGoogleHomeNoHomeAssistant) {
-                step = .googleHomeFallback
+                model.go(to: .googleHomeFallback)
             }
             .buttonStyle(.haCompact(appearance: .plain))
         case .googleHomeFallback:
@@ -132,7 +181,7 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
                 ),
             ])
             Text(strings.addDeviceGoogleHomeFallbackCodeInstructions)
-            HAInput(label: strings.addDeviceGoogleHomeFallbackPairingCode, text: $code, keepsCase: true)
+            HAInput(label: strings.addDeviceGoogleHomeFallbackPairingCode, text: $model.code, keepsCase: true)
         case .appleHome:
             steps([
                 strings.addDeviceAppleHomeStep1(strings.addDeviceAppleHomeAccessorySettings),
@@ -140,16 +189,16 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
                 strings.addDeviceAppleHomeStep3,
             ])
             Text(strings.addDeviceAppleHomeCodeInstructions)
-            HAInput(label: strings.addDeviceAppleHomeSetupCode, text: $code, keepsCase: true)
+            HAInput(label: strings.addDeviceAppleHomeSetupCode, text: $model.code, keepsCase: true)
         case .generic:
             Text(strings.addDeviceGenericCodeInstructions)
-            HAInput(label: strings.addDeviceGenericSetupCode, text: $code, keepsCase: true)
+            HAInput(label: strings.addDeviceGenericSetupCode, text: $model.code, keepsCase: true)
         case .commissioning:
             HAProgressBar(label: strings.addDeviceCommissioningNote)
             Text(strings.addDeviceCommissioningNote)
                 .frame(maxWidth: .infinity)
         case .deviceAdded:
-            HAAlertView(strings.addDeviceDeviceAddedHeader, alertType: .success)
+            MatterAddedDeviceForm(host: host, model: model)
         }
     }
 
@@ -166,7 +215,7 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
     }
 
     private var title: String {
-        switch step {
+        switch model.step {
         case .main: strings.addDeviceMainHeader
         case .new: strings.addDeviceNewHeader
         case .existing: strings.addDeviceExistingHeader
@@ -186,20 +235,6 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
         }
         .buttonStyle(.primaryButton)
         .disabled(isDisabled)
-    }
-
-    /// As the frontend: the device is commissioned on the network only (it is already on one),
-    /// and a failure goes back to the step with its code.
-    private func commission() async {
-        let saved = step
-        step = .commissioning
-        switch await host.integrations(.matter(.commission(code: code, networkOnly: true))) {
-        case .success:
-            step = .deviceAdded
-        case .failure:
-            step = saved
-            error = strings.addDeviceAddDeviceFailed
-        }
     }
 }
 

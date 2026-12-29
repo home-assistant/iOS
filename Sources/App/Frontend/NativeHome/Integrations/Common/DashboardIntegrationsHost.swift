@@ -16,4 +16,17 @@ protocol DashboardIntegrationsHost: DashboardPanelsHost {
     /// reads stops: the subscription is closed on the server when the stream is let go. A stream
     /// that ends by itself says the server closed it, or refused it.
     func integrationsEvents(_ subscription: IntegrationsServerSubscription) -> AsyncStream<HADashboardValue>
+    /// Asks the registries for a change a panel makes, as the settings' editors do.
+    func registries(_ request: RegistriesServerRequest) async -> Result<HADashboardValue, DashboardPanelError>
+
+    // MARK: Adding a Matter device with this device (`matter/commission` of the external bus)
+
+    /// Whether this device can add a Matter device itself, with the system's own set-up.
+    var canAddMatterDevices: Bool { get }
+    /// Hands the server's Thread network to the system, for it to put a Thread device on; `nil` for a
+    /// server without one. What went wrong, when the system did not take it.
+    func handOverThreadNetwork(_ network: HADashboardValue?) async -> String?
+    /// Shows the system's set-up of a Matter device, and waits until it is over: the name the user gave
+    /// the device there.
+    func addMatterDevice() async -> Result<String?, DashboardPanelError>
 }
