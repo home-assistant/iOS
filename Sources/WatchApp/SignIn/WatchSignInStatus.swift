@@ -24,6 +24,10 @@ final class WatchSignInStatus: ObservableObject {
         reload()
     }
 
+    deinit {
+        settingsToken.map(NotificationCenter.default.removeObserver)
+    }
+
     /// Whether the app is of any use: with no server signed in to it only offers to sign in.
     var isUsable: Bool {
         states.values.contains { [.own, .iPhone].contains($0) }
