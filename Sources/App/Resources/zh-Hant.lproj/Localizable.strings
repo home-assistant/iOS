@@ -1311,16 +1311,6 @@
 "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason7" = "控制器與節點之間的安全密鑰不相符。";
 "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason8" = "即使網路支援 S2，該裝置仍使用較舊的 S0 安全模式而不是 S2 模式添加。";
 "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason9" = "發生未知錯誤。";
-"native_home.integrations.zwave_js.node_status0" = "未知";
-"native_home.integrations.zwave_js.node_status1" = "睡眠";
-"native_home.integrations.zwave_js.node_status2" = "喚醒";
-"native_home.integrations.zwave_js.node_status3" = "失效";
-"native_home.integrations.zwave_js.node_status4" = "線上";
-"native_home.integrations.zwave_js.protocol_data_rate0" = "未指定";
-"native_home.integrations.zwave_js.protocol_data_rate1" = "Z-Wave 9.6 kbps";
-"native_home.integrations.zwave_js.protocol_data_rate2" = "Z-Wave 40 kbps";
-"native_home.integrations.zwave_js.protocol_data_rate3" = "Z-Wave 100 kbps";
-"native_home.integrations.zwave_js.protocol_data_rate4" = "長距離 100 kbps";
 "native_home.logbook.by_automation" = "依自動化：";
 "native_home.logbook.by_script" = "依腳本：";
 "native_home.logbook.by_state_change" = "依狀態變更：";
