@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// A section of the Zigbee integration's configuration other than the options
@@ -16,10 +17,6 @@ struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
     init(host: Host, sectionId: String) {
         self.host = host
         self.sectionId = sectionId
-    }
-
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
     }
 
     private func word(_ key: String) -> String? {
@@ -43,7 +40,10 @@ struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
                         )
                     }
                     .dashboardBottomButtons {
-                        HAProgressButton(strings.configurationPageUpdateButton, state: saveState) {
+                        HAProgressButton(
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageUpdateButton,
+                            state: saveState
+                        ) {
                             Task {
                                 await save(configuration)
                             }

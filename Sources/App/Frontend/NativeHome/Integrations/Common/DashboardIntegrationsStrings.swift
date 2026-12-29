@@ -130,17 +130,10 @@ final class DashboardIntegrationsStrings {
 
     // MARK: The protocols
 
-    var zha = DashboardZHAStrings()
     var zwaveJS = DashboardZWaveJSStrings()
     var matter = DashboardMatterStrings()
-    var thread = DashboardThreadStrings()
-    var bluetooth = DashboardBluetoothStrings()
-    var mqtt = DashboardMQTTStrings()
     var lorawan = DashboardLoRaWANStrings()
-    var infrared = DashboardInfraredStrings()
-    var radioFrequency = DashboardRadioFrequencyStrings()
     var serial = DashboardSerialStrings()
-    var modbus = DashboardModbusStrings()
 
     init() {}
 }

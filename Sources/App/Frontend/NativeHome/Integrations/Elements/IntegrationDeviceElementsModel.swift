@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// Reads what the integrations of a device say of it, as the frontend's device page does when it
@@ -120,13 +121,12 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
         domains.compactMap { domain -> IntegrationDeviceBlock? in
             switch domain {
             case .mqtt:
-                return .mqtt(strings: strings.mqtt)
+                return .mqtt()
             case .zha:
                 return zha.map { device in
                     .zha(
                         device,
-                        lastSeen: device.lastSeen.flatMap { $0.isEmpty ? nil : lastSeen($0) },
-                        strings: strings.zha
+                        lastSeen: device.lastSeen.flatMap { $0.isEmpty ? nil : lastSeen($0) }
                     )
                 }
             case .zwaveJS:
@@ -170,8 +170,8 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
             self.sheet = sheet
         case let .removeZHADevice(ieee):
             confirmation = IntegrationConfirmation(
-                title: strings.zha.deviceInfoConfirmationsRemoveTitle,
-                text: strings.zha.deviceInfoConfirmationsRemoveText,
+                title: FrontendStrings.uiDialogsZhaDeviceInfoConfirmationsRemoveTitle,
+                text: FrontendStrings.uiDialogsZhaDeviceInfoConfirmationsRemoveText,
                 confirm: strings.remove
             ) { [weak self] in
                 guard let self else {

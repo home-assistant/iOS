@@ -126,7 +126,6 @@ struct NativeSettingsPageViewIntegrationsTests {
 
         #expect(words === NativeHomeWords.current.integrations)
         #expect(words?.connectivityTitle == FrontendStrings.uiPanelConfigDashboardConnectivityMain)
-        #expect(words?.zha.commonClusters == FrontendStrings.uiPanelConfigZhaCommonClusters)
     }
 
     private static let probedPaths = [

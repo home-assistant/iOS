@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// A device that is joining the Zigbee network (`zha-device-pairing-status-card`): how far its
@@ -10,23 +11,18 @@ import SwiftUI
 /// (`zha-device-card`); here that is done on the device's own page, which the card leads to.
 struct ZHAPairingStatusCard: View {
     @Environment(\.haRadii) private var radii
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     let device: ZHADevice
     /// What a tap on the row that leads to the device's page does when nothing draws it.
     var onUnavailable: () -> Void = {}
-
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
 
     var body: some View {
         let status = device.pairingStatus ?? .unknown
         let tint = status == .initialized ? Color.haSuccessColor : Color.haPrimary
         VStack(spacing: .zero) {
             VStack(spacing: 2) {
-                Text(strings.pairingTitle(status))
+                Text(ZHAWords.pairingTitle(status))
                     .haFont(.system(size: 20, weight: .medium))
-                Text(strings.pairingStatusText(status))
+                Text(ZHAWords.pairingStatusText(status))
                     .haFont(.system(size: 14))
             }
             .foregroundStyle(.white)
@@ -37,9 +33,12 @@ struct ZHAPairingStatusCard: View {
                 if status == .interviewComplete || status == .configured {
                     Text(device.model ?? "")
                         .haFont(.system(size: 16, weight: .medium))
-                    Text(strings.deviceInfoManuf(device.manufacturer ?? ""))
-                        .haFont(.system(size: 14))
-                        .foregroundStyle(.secondary)
+                    Text(FrontendStrings.format(
+                        FrontendStrings.uiDialogsZhaDeviceInfoManuf,
+                        ["manufacturer": device.manufacturer ?? ""]
+                    ))
+                    .haFont(.system(size: 14))
+                    .foregroundStyle(.secondary)
                 }
                 if status.isIncomplete {
                     Text("IEEE: \(device.ieee)")
@@ -49,7 +48,13 @@ struct ZHAPairingStatusCard: View {
                     Text(device.displayName)
                         .haFont(.system(size: 16, weight: .medium))
                     Text(
-                        [device.model, device.manufacturer.map { strings.deviceInfoManuf($0) }].compactMap { $0 }
+                        [
+                            device.model,
+                            device.manufacturer.map { FrontendStrings.format(
+                                FrontendStrings.uiDialogsZhaDeviceInfoManuf,
+                                ["manufacturer": $0]
+                            ) },
+                        ].compactMap { $0 }
                             .joined(separator: " ")
                     )
                     .foregroundStyle(.secondary)
@@ -67,7 +72,7 @@ struct ZHAPairingStatusCard: View {
             if status == .initialized, let registryId = device.deviceRegistryId {
                 IntegrationLinkRow(
                     path: "/config/devices/device/\(registryId)",
-                    headline: strings.groupsOpenDevice,
+                    headline: FrontendStrings.uiPanelConfigZhaGroupsOpenDevice,
                     icon: .devicesIcon,
                     onUnavailable: onUnavailable
                 )

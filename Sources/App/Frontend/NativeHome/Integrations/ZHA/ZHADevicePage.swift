@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// A Zigbee device's own page (`zha-device-page`): what the device is (`zha-device-summary-card`:
@@ -28,22 +29,21 @@ struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
         _tab = State(initialValue: tab?.rawValue)
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     var body: some View {
         Group {
             switch state {
             case .loading:
                 DashboardSystemLoadingView(failure: nil)
             case .failed:
-                HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.devicePageNotFound) {}
+                HAEmptyStateView(
+                    icon: .alertCircleOutlineIcon,
+                    description: FrontendStrings.uiPanelConfigZhaDevicePageNotFound
+                ) {}
             case let .loaded(device):
                 content(device)
             }
         }
-        .navigationTitle(state.value?.displayName ?? strings.devicePageHeading)
+        .navigationTitle(state.value?.displayName ?? FrontendStrings.uiPanelConfigZhaDevicePageHeading)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let device = state.value, device.canAddDevicesVia || !device.isActiveCoordinator {
@@ -60,7 +60,9 @@ struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
                 .modifier(host.surroundings())
             }
         }
-        .integrationPush($pushed) { _ in host.presentUnavailable(strings.deviceInfoButtonsViewNetwork) }
+        .integrationPush($pushed) { _ in
+            host.presentUnavailable(FrontendStrings.uiDialogsZhaDeviceInfoButtonsViewNetwork)
+        }
         .integrationConfirmation($confirmation)
         .integrationError($error)
         .task(id: ieee) {
@@ -74,7 +76,7 @@ struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
                 Button {
                     pushed = ZHARoute.add(viaIEEE: device.ieee).address
                 } label: {
-                    Label(strings.deviceInfoButtonsAdd, systemSymbol: .plus)
+                    Label(FrontendStrings.uiDialogsZhaDeviceInfoButtonsAdd, systemSymbol: .plus)
                 }
             }
             if !device.isActiveCoordinator {
@@ -82,19 +84,22 @@ struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
                     Button {
                         viewNetwork(device)
                     } label: {
-                        Label(strings.deviceInfoButtonsViewNetwork, systemSymbol: .point3ConnectedTrianglepathDotted)
+                        Label(
+                            FrontendStrings.uiDialogsZhaDeviceInfoButtonsViewNetwork,
+                            systemSymbol: .point3ConnectedTrianglepathDotted
+                        )
                     }
                 }
                 Button(role: .destructive) {
                     confirmation = IntegrationConfirmation(
-                        title: strings.deviceInfoConfirmationsRemoveTitle,
-                        text: strings.deviceInfoConfirmationsRemoveText,
+                        title: FrontendStrings.uiDialogsZhaDeviceInfoConfirmationsRemoveTitle,
+                        text: FrontendStrings.uiDialogsZhaDeviceInfoConfirmationsRemoveText,
                         confirm: integrationsStrings.remove
                     ) {
                         await remove(device)
                     }
                 } label: {
-                    Label(strings.deviceInfoButtonsRemove, systemSymbol: .trash)
+                    Label(FrontendStrings.uiDialogsZhaDeviceInfoButtonsRemove, systemSymbol: .trash)
                 }
             }
         } label: {
@@ -111,27 +116,36 @@ struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
                     .haFont(.system(size: 14))
                     .foregroundStyle(.secondary)
             }
-            HAGroupedList(header: strings.devicePageInformation) {
-                HAListItemValue(label: strings.devicePageIeee, value: device.ieee)
+            HAGroupedList(header: FrontendStrings.uiPanelConfigZhaDevicePageInformation) {
+                HAListItemValue(label: FrontendStrings.uiPanelConfigZhaDevicePageIeee, value: device.ieee)
                 if device.deviceType != .greenPower {
-                    HAListItemValue(label: strings.devicePageNwk, value: device.formattedNWK ?? "")
+                    HAListItemValue(
+                        label: FrontendStrings.uiPanelConfigZhaDevicePageNwk,
+                        value: device.formattedNWK ?? ""
+                    )
                 } else if let sourceId = device.greenPowerSourceId {
-                    HAListItemValue(label: strings.devicePageSrcId, value: sourceId)
+                    HAListItemValue(label: FrontendStrings.uiPanelConfigZhaDevicePageSrcId, value: sourceId)
                 }
-                HAListItemValue(label: strings.visualizationDeviceType, value: strings.deviceType(device.deviceType))
                 HAListItemValue(
-                    label: strings.deviceInfoPowerSource,
-                    value: device.powerSource ?? strings.deviceInfoUnknown
+                    label: FrontendStrings.uiPanelConfigZhaVisualizationDeviceType,
+                    value: ZHAWords.deviceType(device.deviceType)
                 )
-                HAListItemValue(label: strings.deviceInfoLastSeen, value: lastSeen(device))
+                HAListItemValue(
+                    label: FrontendStrings.uiDialogsZhaDeviceInfoPowerSource,
+                    value: device.powerSource ?? FrontendStrings.uiDialogsZhaDeviceInfoUnknown
+                )
+                HAListItemValue(label: FrontendStrings.uiDialogsZhaDeviceInfoLastSeen, value: lastSeen(device))
                 if device.deviceType != .greenPower {
                     if device.isActiveCoordinator {
-                        HAListItemButton(headline: strings.deviceInfoButtonsViewNetwork, icon: .familyTreeIcon) {
+                        HAListItemButton(
+                            headline: FrontendStrings.uiDialogsZhaDeviceInfoButtonsViewNetwork,
+                            icon: .familyTreeIcon
+                        ) {
                             viewNetwork(device)
                         }
                     } else {
                         HAListItemButton(
-                            headline: strings.deviceInfoButtonsReconfigure,
+                            headline: FrontendStrings.uiDialogsZhaDeviceInfoButtonsReconfigure,
                             icon: .cogRefreshIcon,
                             endIcon: nil
                         ) {
@@ -142,7 +156,7 @@ struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
             }
             if tabs.count > 1 {
                 HATabGroup(
-                    tabs: tabs.map { HATabItem(id: $0.rawValue, name: strings.deviceTab($0)) },
+                    tabs: tabs.map { HATabItem(id: $0.rawValue, name: ZHAWords.deviceTab($0)) },
                     selection: Binding(get: { current.rawValue }, set: { tab = $0 })
                 )
             }
@@ -152,7 +166,7 @@ struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
             case .bindings:
                 ZHADeviceBindingsView(host: host, device: device)
             case .signature:
-                Text(strings.devicePageTabDescriptionsSignature)
+                Text(FrontendStrings.uiPanelConfigZhaDevicePageTabDescriptionsSignature)
                     .haFont(.system(size: 14))
                     .foregroundStyle(.secondary)
                 HACodeText(signature(device))
@@ -169,7 +183,7 @@ struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
     /// is no date; "Unknown" when there is none.
     private func lastSeen(_ device: ZHADevice) -> String {
         guard let text = device.lastSeen, !text.isEmpty else {
-            return strings.deviceInfoUnknown
+            return FrontendStrings.uiDialogsZhaDeviceInfoUnknown
         }
         guard let date = BackupsInfo.date(from: text) ?? BackupsInfo.date(from: text + "Z") else {
             return text

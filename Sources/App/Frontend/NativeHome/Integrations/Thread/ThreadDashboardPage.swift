@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The Thread panel (`thread-config-panel`): the preferred network ("My network") and the others,
@@ -41,10 +42,6 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
         self.configEntryId = configEntryId
     }
 
-    private var strings: DashboardThreadStrings {
-        integrationsStrings.thread
-    }
-
     var body: some View {
         Group {
             switch datasets {
@@ -61,11 +58,11 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button(strings.addDatasetFromTlv) {
+                    Button(FrontendStrings.uiPanelConfigThreadAddDatasetFromTlv) {
                         text = ""
                         prompt = .addDataset
                     }
-                    Button(strings.addOpenThreadBorderRouter) {
+                    Button(FrontendStrings.uiPanelConfigThreadAddOpenThreadBorderRouter) {
                         addRouter = .config(handler: "otbr")
                     }
                 } label: {
@@ -73,25 +70,37 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .alert(prompt == .addDataset ? strings.addDataset : strings.changeChannel, isPresented: Binding(
-            get: { prompt != nil },
-            set: {
-                if !$0 {
-                    prompt = nil
+        .alert(
+            prompt == .addDataset ? FrontendStrings.uiPanelConfigThreadAddDataset : FrontendStrings
+                .uiPanelConfigThreadChangeChannel,
+            isPresented: Binding(
+                get: { prompt != nil },
+                set: {
+                    if !$0 {
+                        prompt = nil
+                    }
                 }
-            }
-        ), presenting: prompt) { asked in
-            TextField(asked == .addDataset ? strings.addDatasetLabel : strings.changeChannelLabel, text: $text)
-                .keyboardType(asked == .changeChannel ? .numberPad : .default)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            Button(asked == .addDataset ? strings.addDatasetButton : strings.changeChannel) {
+            ),
+            presenting: prompt
+        ) { asked in
+            TextField(
+                asked == .addDataset ? FrontendStrings.uiPanelConfigThreadAddDatasetLabel : FrontendStrings
+                    .uiPanelConfigThreadChangeChannelLabel,
+                text: $text
+            )
+            .keyboardType(asked == .changeChannel ? .numberPad : .default)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            Button(
+                asked == .addDataset ? FrontendStrings.uiPanelConfigThreadAddDatasetButton : FrontendStrings
+                    .uiPanelConfigThreadChangeChannel
+            ) {
                 submit(asked)
             }
             Button(panelStrings.cancelLabel, role: .cancel) {}
         } message: { asked in
             if asked == .changeChannel {
-                Text(strings.changeChannelText)
+                Text(FrontendStrings.uiPanelConfigThreadChangeChannelText)
             }
         }
         .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: {
@@ -121,33 +130,36 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
 
     private func content(_ networks: (preferred: ThreadNetwork?, others: [ThreadNetwork])) -> some View {
         IntegrationPageScroll {
-            IntegrationSectionHeader(strings.myNetwork)
+            IntegrationSectionHeader(FrontendStrings.uiPanelConfigThreadMyNetwork)
             if let preferred = networks.preferred {
                 network(preferred)
             } else {
                 HAGroupedList {
-                    HAGroupedListNote(strings.noPreferredNetwork)
+                    HAGroupedListNote(FrontendStrings.uiPanelConfigThreadNoPreferredNetwork)
                     if let url = URL(string: "https://www.home-assistant.io/integrations/thread") {
-                        HAListItemButton(headline: strings.moreInfo, endIcon: .openInNewIcon) {
+                        HAListItemButton(
+                            headline: FrontendStrings.uiPanelConfigThreadMoreInfo,
+                            endIcon: .openInNewIcon
+                        ) {
                             openURL(url)
                         }
                     }
                 }
             }
             if !networks.others.isEmpty {
-                IntegrationSectionHeader(strings.otherNetworks)
+                IntegrationSectionHeader(FrontendStrings.uiPanelConfigThreadOtherNetworks)
                 ForEach(networks.others) { other in
                     network(other)
                 }
             }
             HAGroupedList {
                 HAListItemButton(
-                    headline: strings.threadNetworkSendCredentialsHa,
-                    supportingText: strings.threadNetworkSendCredentialsHaDescription,
+                    headline: FrontendStrings.uiPanelConfigThreadThreadNetworkSendCredentialsHa,
+                    supportingText: FrontendStrings.uiPanelConfigThreadThreadNetworkSendCredentialsHaDescription,
                     endIcon: nil
                 ) {
                     // A message to the app, not to the server.
-                    host.presentUnavailable(strings.threadNetworkSendCredentialsHa)
+                    host.presentUnavailable(FrontendStrings.uiPanelConfigThreadThreadNetworkSendCredentialsHa)
                 }
             }
         }
@@ -161,14 +173,21 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
         let otbrOfNetwork = network.dataset.flatMap { OTBRInfo.find(in: otbr, for: $0) }
         HAGroupedList(header: network.name) {
             if network.routers.isEmpty {
-                HAGroupedListNote(otbrOfNetwork != nil ? strings.noRoutersOtbrNetwork : strings.noBorderRouters)
+                HAGroupedListNote(
+                    otbrOfNetwork != nil ? FrontendStrings
+                        .uiPanelConfigThreadNoRoutersOtbrNetwork : FrontendStrings.uiPanelConfigThreadNoBorderRouters
+                )
                 if let otbrOfNetwork {
-                    HAListItemButton(headline: strings.resetBorderRouter, endIcon: nil) {
+                    HAListItemButton(headline: FrontendStrings.uiPanelConfigThreadResetBorderRouter, endIcon: nil) {
                         askReset(otbrOfNetwork)
                     }
                 }
             } else {
-                HAListItemValue(label: strings.borderRouters(network.routers.count), value: "")
+                HAListItemValue(
+                    label: FrontendStrings
+                        .format(FrontendStrings.uiPanelConfigThreadBorderRouters, ["count": network.routers.count]),
+                    value: ""
+                )
             }
             ForEach(network.routers) { router in
                 routerRow(router, in: network)
@@ -176,28 +195,31 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
             if let dataset = network.dataset {
                 IntegrationLinkRow(
                     path: ThreadRoute.networkInfo(datasetId: dataset.datasetId, configEntryId: configEntryId).address,
-                    headline: strings.networkInfoTitle,
-                    supportingText: strings.networkInfoDescription,
+                    headline: FrontendStrings.uiPanelConfigThreadNetworkInfoTitle,
+                    supportingText: FrontendStrings.uiPanelConfigThreadNetworkInfoDescription,
                     icon: .informationOutlineIcon,
-                    onUnavailable: { host.presentUnavailable(strings.networkInfoTitle) }
+                    onUnavailable: { host.presentUnavailable(FrontendStrings.uiPanelConfigThreadNetworkInfoTitle) }
                 )
                 if !dataset.isPreferred {
-                    HAListItemButton(headline: strings.threadNetworkMakePreferred, endIcon: nil) {
+                    HAListItemButton(
+                        headline: FrontendStrings.uiPanelConfigThreadThreadNetworkMakePreferred,
+                        endIcon: nil
+                    ) {
                         perform(.setPreferredDataset(datasetId: dataset.datasetId))
                     }
                 } else {
                     HAListItemButton(
-                        headline: strings.threadNetworkSendCredentialsPhone,
-                        supportingText: strings.threadNetworkSendCredentialsPhoneDescription,
+                        headline: FrontendStrings.uiPanelConfigThreadThreadNetworkSendCredentialsPhone,
+                        supportingText: FrontendStrings.uiPanelConfigThreadThreadNetworkSendCredentialsPhoneDescription,
                         endIcon: nil
                     ) {
                         // A message to the app, not to the server.
-                        host.presentUnavailable(strings.threadNetworkSendCredentialsPhone)
+                        host.presentUnavailable(FrontendStrings.uiPanelConfigThreadThreadNetworkSendCredentialsPhone)
                     }
                 }
                 if network.canDeleteDataset {
                     HAListItemButton(
-                        headline: strings.threadNetworkDeleteCredentials,
+                        headline: FrontendStrings.uiPanelConfigThreadThreadNetworkDeleteCredentials,
                         icon: .deleteIcon,
                         endIcon: nil
                     ) {
@@ -221,15 +243,18 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
                 headline: router.displayName,
                 supportingText: [
                     router.modelName,
-                    own != nil ? strings.managedByHomeAssistant : nil,
-                    isDefault ? strings.defaultRouter : nil,
+                    own != nil ? FrontendStrings.uiPanelConfigThreadManagedByHomeAssistant : nil,
+                    isDefault ? FrontendStrings.uiPanelConfigThreadDefaultRouter : nil,
                 ].compactMap { $0 }.joined(separator: " · ")
             )
             .frame(maxWidth: .infinity, alignment: .leading)
             if canBeDefault || own != nil {
                 Menu {
                     if let dataset = network.dataset {
-                        Button(isDefault ? strings.defaultRouter : strings.setDefaultRouter) {
+                        Button(
+                            isDefault ? FrontendStrings.uiPanelConfigThreadDefaultRouter : FrontendStrings
+                                .uiPanelConfigThreadSetDefaultRouter
+                        ) {
                             perform(.setPreferredBorderAgent(
                                 datasetId: dataset.datasetId,
                                 borderAgentId: router.borderAgentId,
@@ -239,16 +264,16 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
                         .disabled(isDefault)
                     }
                     if let own {
-                        Button(strings.resetBorderRouter, role: .destructive) {
+                        Button(FrontendStrings.uiPanelConfigThreadResetBorderRouter, role: .destructive) {
                             askReset(own)
                         }
-                        Button(strings.changeChannel) {
+                        Button(FrontendStrings.uiPanelConfigThreadChangeChannel) {
                             channelRouter = own
                             text = own.channel.map(String.init) ?? ""
                             prompt = .changeChannel
                         }
                         if network.dataset?.isPreferred != true {
-                            Button(strings.addToMyNetwork) {
+                            Button(FrontendStrings.uiPanelConfigThreadAddToMyNetwork) {
                                 askSetDataset(own)
                             }
                         }
@@ -267,8 +292,8 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
 
     private func askReset(_ router: OTBRInfo) {
         confirmation = IntegrationConfirmation(
-            title: strings.confirmResetBorderRouter,
-            text: strings.confirmResetBorderRouterText,
+            title: FrontendStrings.uiPanelConfigThreadConfirmResetBorderRouter,
+            text: FrontendStrings.uiPanelConfigThreadConfirmResetBorderRouterText,
             confirm: panelStrings.okLabel
         ) {
             await configure(.otbrCreateNetwork(extendedAddress: router.extendedAddress))
@@ -281,8 +306,8 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
             return
         }
         confirmation = IntegrationConfirmation(
-            title: strings.confirmSetDatasetBorderRouter,
-            text: strings.confirmSetDatasetBorderRouterText,
+            title: FrontendStrings.uiPanelConfigThreadConfirmSetDatasetBorderRouter,
+            text: FrontendStrings.uiPanelConfigThreadConfirmSetDatasetBorderRouterText,
             confirm: panelStrings.okLabel
         ) {
             await configure(.otbrSetNetwork(extendedAddress: router.extendedAddress, datasetId: preferred.datasetId))
@@ -291,8 +316,11 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
 
     private func askDelete(_ dataset: ThreadDataset, of network: ThreadNetwork) {
         confirmation = IntegrationConfirmation(
-            title: strings.confirmDeleteDataset(network.name),
-            text: strings.confirmDeleteDatasetText,
+            title: FrontendStrings.format(
+                FrontendStrings.uiPanelConfigThreadConfirmDeleteDataset,
+                ["name": network.name]
+            ),
+            text: FrontendStrings.uiPanelConfigThreadConfirmDeleteDatasetText,
             confirm: integrationsStrings.delete
         ) {
             await configure(.deleteDataset(datasetId: dataset.datasetId))
@@ -312,7 +340,10 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
                 return
             }
             guard let channel = OTBRInfo.channel(from: answer) else {
-                notice = (strings.changeChannelInvalid, strings.changeChannelRange)
+                notice = (
+                    FrontendStrings.uiPanelConfigThreadChangeChannelInvalid,
+                    FrontendStrings.uiPanelConfigThreadChangeChannelRange
+                )
                 return
             }
             Task {
@@ -322,11 +353,14 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
                 ))) {
                 case let .success(value):
                     notice = (
-                        strings.changeChannelInitiatedTitle,
-                        strings.changeChannelInitiatedText(OTBRInfo.channelChangeMinutes(from: value))
+                        FrontendStrings.uiPanelConfigThreadChangeChannelInitiatedTitle,
+                        FrontendStrings.format(
+                            FrontendStrings.uiPanelConfigThreadChangeChannelInitiatedText,
+                            ["delay": OTBRInfo.channelChangeMinutes(from: value)]
+                        )
                     )
                 case let .failure(failure):
-                    notice = (strings.otbrConfigFailed, failure.message ?? "")
+                    notice = (FrontendStrings.uiPanelConfigThreadOtbrConfigFailed, failure.message ?? "")
                 }
                 await load()
             }
@@ -341,7 +375,7 @@ struct ThreadDashboardPage<Host: DashboardIntegrationsHost>: View {
 
     private func configure(_ request: ThreadServerRequest) async {
         if case let .failure(failure) = await host.integrations(.thread(request)) {
-            notice = (strings.otbrConfigFailed, failure.message ?? "")
+            notice = (FrontendStrings.uiPanelConfigThreadOtbrConfigFailed, failure.message ?? "")
         }
         await load()
     }
