@@ -6,7 +6,7 @@ import SwiftUI
 import Testing
 
 /// Every settings row resolves to its screen (rows with no screen of their own resolve to an empty
-/// view), and the two wrapper screens render what they wrap.
+/// view), and the wrapper screen renders what it wraps.
 /// Shared state: swaps `Current.database` and `Current.servers`, which the wrapped screens read.
 @MainActor
 @Suite(.sharedState)
@@ -18,7 +18,7 @@ struct SettingsItemDestinationsTests {
         #expect(!SettingsItem.allCases.isEmpty)
     }
 
-    @Test func wrapperScreensRenderWhatTheyWrap() async throws {
+    @Test func wrapperScreenRendersWhatItWraps() async throws {
         let previousServers = Current.servers
         defer { Current.servers = previousServers }
         Current.servers = FakeServerManager(initial: 1)
@@ -28,10 +28,6 @@ struct SettingsItemDestinationsTests {
             let notifications = await SwiftUIScreenDriver.show(SettingsNotificationsView())
             #expect(notifications.sectionCount > 1)
             notifications.close()
-
-            let complications = await SwiftUIScreenDriver.show(SettingsComplicationsView())
-            #expect(complications.sectionCount > 1)
-            complications.close()
         }
     }
 }

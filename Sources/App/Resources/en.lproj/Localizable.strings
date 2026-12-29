@@ -2160,10 +2160,11 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.debugging.thread.footer" = "Check what Thread credentials are inside Apple Keychain, you can also import in Home Assistant or delete from Keychain.";
 "settings.debugging.title" = "Debugging";
 "settings.debugging.web_view_empty_state_timeout.title" = "Web view empty state timeout";
+"settings.details_section.apple_watch_row.title" = "Apple Watch";
+"settings.details_section.car_play_row.title" = "CarPlay & HomeView";
 "settings.details_section.location_settings_row.title" = "Location";
 "settings.details_section.notification_settings_row.title" = "Notifications";
 "settings.details_section.watch_row_complications.title" = "Complications";
-"settings.details_section.watch_row_configuration.title" = "Configuration";
 "settings.developer.annoying_background_notifications.title" = "Annoying Background Info";
 "settings.developer.camera_notification.notification.body" = "Expand this to show the camera content extension";
 "settings.developer.camera_notification.title" = "Show camera notification content extension";
@@ -2227,9 +2228,9 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.search_keywords.voice_tools_server" = "wyoming, speech, voice, assist, speech to text, text to speech, stt, tts, microphone, dictation";
 "settings.search_keywords.watch" = "apple watch, watchos, configuration";
 "settings.search_keywords.widgets" = "home screen, lock screen, custom widgets";
+"settings.sections.apple_ecosystem.header" = "Apple ecosystem";
 "settings.sections.customize_experience.header" = "Customize your experience";
 "settings.sections.help_support.header" = "Help & support";
-"settings.sections.other_devices.header" = "Apple Watch & CarPlay";
 "settings.sections.privacy_security.header" = "Privacy & security";
 "settings.sections.quick_access.header" = "Quick access";
 "settings.sections.share_from_device.header" = "Share from this device";

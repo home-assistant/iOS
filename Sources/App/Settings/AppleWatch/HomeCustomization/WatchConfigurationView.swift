@@ -49,6 +49,7 @@ struct WatchConfigurationView: View {
                 isLoaded = true
             }
             AppleWatchServersSection(settings: serverSettings)
+            complicationsSection
             layoutSection
             itemsSection
             assistSection
@@ -57,7 +58,7 @@ struct WatchConfigurationView: View {
                 viewModel.loadWatchConfig()
             }
         }
-        .navigationTitle("Apple Watch")
+        .navigationTitle(L10n.Settings.DetailsSection.AppleWatchRow.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(content: {
             ToolbarItem(placement: .topBarTrailing) {
@@ -123,6 +124,23 @@ struct WatchConfigurationView: View {
                 }
             }
             Button(L10n.noLabel, role: .cancel) {}
+        }
+    }
+
+    private var complicationsSection: some View {
+        Section {
+            NavigationLink {
+                ComplicationsRootView()
+            } label: {
+                Label {
+                    HStack(spacing: DesignSystem.Spaces.one) {
+                        Text(L10n.Settings.DetailsSection.WatchRowComplications.title)
+                        LabsBadge()
+                    }
+                } icon: {
+                    MaterialDesignIconsImage(icon: .chartDonutIcon, size: SettingsItem.iconSize)
+                }
+            }
         }
     }
 
@@ -290,6 +308,7 @@ extension WatchConfigurationView: SettingsScreenSearchable {
     static var settingsSearchEntries: [SettingsSearchEntry] {
         [
             SettingsSearchEntry(L10n.Settings.AppleWatch.Server.Show.title),
+            SettingsSearchEntry(L10n.Settings.DetailsSection.WatchRowComplications.title),
             SettingsSearchEntry(L10n.Watch.Configuration.Layout.title),
             SettingsSearchEntry(L10n.Watch.Configuration.Items.title),
             SettingsSearchEntry(L10n.Watch.Configuration.AddItem.title),
@@ -297,6 +316,6 @@ extension WatchConfigurationView: SettingsScreenSearchable {
             SettingsSearchEntry(L10n.Watch.Configuration.ShowAssist.title),
             SettingsSearchEntry(L10n.MagicItem.ItemType.AssistPrompt.title),
             SettingsSearchEntry(L10n.Watch.Labels.SelectedPipeline.title),
-        ]
+        ] + ComplicationsRootView.settingsSearchEntries
     }
 }
