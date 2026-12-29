@@ -21,7 +21,7 @@ struct IntegrationDeviceBlockTests {
         let server = DashboardZHAPreviewServer()
         let answer = try server.answer(.device(ieee: DashboardZHAPreviewFixtures.plugIEEE)).get()
         let device = try #require(ZHADevice(value: answer))
-        let block = IntegrationDeviceBlock.zha(device, lastSeen: "2 minutes ago", strings: strings.zha)
+        let block = IntegrationDeviceBlock.zha(device, lastSeen: "2 minutes ago")
         #expect(block.id == .zha)
         #expect(block.title == "Zigbee info")
         #expect(pairs(block) == [
@@ -43,7 +43,7 @@ struct IntegrationDeviceBlockTests {
 
     @Test func whatAZigbeeDeviceDoesNotReportIsUnknown() {
         let device = ZHADevice(ieee: "00:11", name: "Sensor", nwk: 4, lqi: 0, deviceType: .endDevice)
-        let block = IntegrationDeviceBlock.zha(device, lastSeen: nil, strings: strings.zha)
+        let block = IntegrationDeviceBlock.zha(device, lastSeen: nil)
         #expect(pairs(block) == [
             "NWK: 0x0004", "Device type: End device", "LQI: Unknown", "RSSI: Unknown", "Last seen: Unknown",
             "Power source: Unknown",
@@ -52,9 +52,9 @@ struct IntegrationDeviceBlockTests {
 
     @Test func aGreenPowerDeviceGoesByItsSourceIdOrItsAddress() {
         let addressed = ZHADevice(ieee: "00:22", name: "Switch", deviceType: .greenPower, signature: ["src_id": 0x1234])
-        #expect(pairs(.zha(addressed, lastSeen: nil, strings: strings.zha)).first == "Source ID: 0x00001234")
+        #expect(pairs(.zha(addressed, lastSeen: nil)).first == "Source ID: 0x00001234")
         let plain = ZHADevice(ieee: "00:22", name: "Switch", deviceType: .greenPower)
-        let block = IntegrationDeviceBlock.zha(plain, lastSeen: nil, strings: strings.zha)
+        let block = IntegrationDeviceBlock.zha(plain, lastSeen: nil)
         #expect(pairs(block).first == "IEEE: 00:22")
         #expect(block.actions.map(\.title) == ["Remove"])
     }
@@ -211,7 +211,7 @@ struct IntegrationDeviceBlockTests {
     // MARK: MQTT
 
     @Test func anMQTTDeviceOffersItsDebugInformation() {
-        let block = IntegrationDeviceBlock.mqtt(strings: strings.mqtt)
+        let block = IntegrationDeviceBlock.mqtt()
         #expect(block.title == "MQTT")
         #expect(block.actions.map(\.title) == ["MQTT Info"])
         #expect(block.actions.map(\.kind) == [.sheet(.mqttDebugInfo)])

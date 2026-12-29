@@ -1,10 +1,10 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// A Thread network's information (`thread-network-info-page`): its name, channel, ids, and where
 /// this server runs a border router on it, that router's address and its active dataset.
 struct ThreadNetworkInfoPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let datasetId: String
     @State private var state = DashboardSystemLoadState<ThreadDataset?>.loading
@@ -13,10 +13,6 @@ struct ThreadNetworkInfoPage<Host: DashboardIntegrationsHost>: View {
     init(host: Host, datasetId: String) {
         self.host = host
         self.datasetId = datasetId
-    }
-
-    private var strings: DashboardThreadStrings {
-        integrationsStrings.thread
     }
 
     var body: some View {
@@ -30,29 +26,47 @@ struct ThreadNetworkInfoPage<Host: DashboardIntegrationsHost>: View {
                 if let dataset {
                     IntegrationPageScroll {
                         HAGroupedList {
-                            HAListItemValue(label: strings.networkInfoNetworkName, value: dataset.networkName ?? "")
                             HAListItemValue(
-                                label: strings.networkInfoChannel,
+                                label: FrontendStrings.uiPanelConfigThreadNetworkInfoNetworkName,
+                                value: dataset.networkName ?? ""
+                            )
+                            HAListItemValue(
+                                label: FrontendStrings.uiPanelConfigThreadNetworkInfoChannel,
                                 value: dataset.channel.map(String.init) ?? ""
                             )
-                            HAListItemValue(label: strings.networkInfoPanId, value: dataset.panId ?? "")
-                            HAListItemValue(label: strings.networkInfoExtendedPanId, value: dataset.extendedPanId)
-                            HAListItemValue(label: strings.networkInfoDatasetId, value: dataset.datasetId)
+                            HAListItemValue(
+                                label: FrontendStrings.uiPanelConfigThreadNetworkInfoPanId,
+                                value: dataset.panId ?? ""
+                            )
+                            HAListItemValue(
+                                label: FrontendStrings.uiPanelConfigThreadNetworkInfoExtendedPanId,
+                                value: dataset.extendedPanId
+                            )
+                            HAListItemValue(
+                                label: FrontendStrings.uiPanelConfigThreadNetworkInfoDatasetId,
+                                value: dataset.datasetId
+                            )
                             if let otbr {
-                                HAListItemValue(label: strings.networkInfoOtbrUrl, value: otbr.url ?? "")
+                                HAListItemValue(
+                                    label: FrontendStrings.uiPanelConfigThreadNetworkInfoOtbrUrl,
+                                    value: otbr.url ?? ""
+                                )
                             }
                         }
                         if let tlvs = otbr?.activeDatasetTLVs {
-                            IntegrationSectionHeader(strings.networkInfoActiveDatasetTlvs)
+                            IntegrationSectionHeader(FrontendStrings.uiPanelConfigThreadNetworkInfoActiveDatasetTlvs)
                             HACodeText(tlvs)
                         }
                     }
                 } else {
-                    HAEmptyStateView(icon: .alertCircleOutlineIcon, description: strings.networkInfoNotFound) {}
+                    HAEmptyStateView(
+                        icon: .alertCircleOutlineIcon,
+                        description: FrontendStrings.uiPanelConfigThreadNetworkInfoNotFound
+                    ) {}
                 }
             }
         }
-        .navigationTitle(strings.networkInfoTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigThreadNetworkInfoTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             switch await host.integrations(.thread(.listDatasets)) {

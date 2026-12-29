@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The bindings of a Zigbee device (`zha-device-bindings-pane`): bind it to another device or
@@ -6,7 +7,6 @@ import SwiftUI
 /// unbind them (`zha-group-binding-control`). Each part is shown when there is something to bind
 /// to.
 struct ZHADeviceBindingsView<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     private let device: ZHADevice
@@ -26,20 +26,16 @@ struct ZHADeviceBindingsView<Host: DashboardIntegrationsHost>: View {
         self.device = device
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     var body: some View {
         Group {
             if !isLoaded {
                 ProgressView()
                     .frame(maxWidth: .infinity, minHeight: 120)
             } else if hasFailed {
-                HAAlertView(strings.devicePageBindingsError, alertType: .error)
+                HAAlertView(FrontendStrings.uiPanelConfigZhaDevicePageBindingsError, alertType: .error)
             } else if bindable.isEmpty, groups.isEmpty {
                 HAGroupedList {
-                    HAGroupedListNote(strings.devicePageNoBindings)
+                    HAGroupedListNote(FrontendStrings.uiPanelConfigZhaDevicePageNoBindings)
                 }
             } else {
                 if !bindable.isEmpty {
@@ -58,23 +54,23 @@ struct ZHADeviceBindingsView<Host: DashboardIntegrationsHost>: View {
 
     @ViewBuilder
     private var deviceBinding: some View {
-        IntegrationSectionHeader(strings.deviceBindingHeader)
-        Text(strings.deviceBindingIntroduction)
+        IntegrationSectionHeader(FrontendStrings.uiPanelConfigZhaDeviceBindingHeader)
+        Text(FrontendStrings.uiPanelConfigZhaDeviceBindingIntroduction)
             .haFont(.system(size: 14))
             .foregroundStyle(.secondary)
         HASelect(
-            label: strings.deviceBindingPickerLabel,
+            label: FrontendStrings.uiPanelConfigZhaDeviceBindingPickerLabel,
             options: bindable.map { HASelectOption(id: $0.ieee, title: $0.displayName) },
             selection: $target
         )
         HStack(spacing: DesignSystem.Spaces.one) {
             Spacer(minLength: .zero)
-            Button(strings.deviceBindingUnbind) {
+            Button(FrontendStrings.uiPanelConfigZhaDeviceBindingUnbind) {
                 perform(.unbindDevices(sourceIEEE: device.ieee, targetIEEE: target))
             }
             .buttonStyle(.haCompact(appearance: .plain))
             .disabled(target.isEmpty || isWorking)
-            Button(strings.deviceBindingBind) {
+            Button(FrontendStrings.uiPanelConfigZhaDeviceBindingBind) {
                 perform(.bindDevices(sourceIEEE: device.ieee, targetIEEE: target))
             }
             .buttonStyle(.haCompact())
@@ -86,17 +82,17 @@ struct ZHADeviceBindingsView<Host: DashboardIntegrationsHost>: View {
     private var groupBinding: some View {
         let chosen = clusters.filter { selectedClusters.contains($0.id) }
         let canBind = groupId >= 0 && !chosen.isEmpty && !isWorking
-        IntegrationSectionHeader(strings.groupBindingHeader)
-        Text(strings.groupBindingIntroduction)
+        IntegrationSectionHeader(FrontendStrings.uiPanelConfigZhaGroupBindingHeader)
+        Text(FrontendStrings.uiPanelConfigZhaGroupBindingIntroduction)
             .haFont(.system(size: 14))
             .foregroundStyle(.secondary)
         HASelect(
-            label: strings.groupBindingGroupPickerLabel,
+            label: FrontendStrings.uiPanelConfigZhaGroupBindingGroupPickerLabel,
             options: groups.map { HASelectOption(id: $0.groupId, title: $0.name) },
             selection: $groupId
         )
         HACheckboxList(
-            label: strings.groupBindingClusterSelectionHelp,
+            label: FrontendStrings.uiPanelConfigZhaGroupBindingClusterSelectionHelp,
             options: clusters.map {
                 HAChoiceOption(
                     id: $0.id,
@@ -108,12 +104,12 @@ struct ZHADeviceBindingsView<Host: DashboardIntegrationsHost>: View {
         )
         HStack(spacing: DesignSystem.Spaces.one) {
             Spacer(minLength: .zero)
-            Button(strings.groupBindingUnbindButtonLabel) {
+            Button(FrontendStrings.uiPanelConfigZhaGroupBindingUnbindButtonLabel) {
                 perform(.unbindDeviceFromGroup(ieee: device.ieee, groupId: groupId, clusters: chosen))
             }
             .buttonStyle(.haCompact(appearance: .plain))
             .disabled(!canBind)
-            Button(strings.groupBindingBindButtonLabel) {
+            Button(FrontendStrings.uiPanelConfigZhaGroupBindingBindButtonLabel) {
                 perform(.bindDeviceToGroup(ieee: device.ieee, groupId: groupId, clusters: chosen))
             }
             .buttonStyle(.haCompact())

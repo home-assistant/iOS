@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The network information page of the Zigbee panel (`zha-network-info-page`): the channel with
@@ -6,7 +7,6 @@ import SwiftUI
 /// channel opens the frontend's dialog as a sheet; on an adapter shared with Thread through the
 /// multiprotocol app it says where the channel is changed instead.
 struct ZHANetworkInfoPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<ZHANetworkSettings>.loading
@@ -15,10 +15,6 @@ struct ZHANetworkInfoPage<Host: DashboardIntegrationsHost>: View {
 
     init(host: Host) {
         self.host = host
-    }
-
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
     }
 
     var body: some View {
@@ -32,20 +28,23 @@ struct ZHANetworkInfoPage<Host: DashboardIntegrationsHost>: View {
                 IntegrationPageScroll {
                     HAGroupedList {
                         HAListItemButton(
-                            label: strings.configurationPageChannelLabel,
+                            label: FrontendStrings.uiPanelConfigZhaConfigurationPageChannelLabel,
                             value: settings.channel.map(String.init) ?? "",
                             endIcon: .pencilIcon
                         ) {
                             changeChannel(settings)
                         }
-                        .accessibilityHint(strings.configurationPageChangeChannel)
+                        .accessibilityHint(FrontendStrings.uiPanelConfigZhaConfigurationPageChangeChannel)
                         fact("PAN ID", settings.panId)
                         fact("Extended PAN ID", settings.extendedPanId)
                         fact("Coordinator IEEE", settings.coordinatorIEEE)
-                        fact(strings.configurationPageRadioType, settings.radioType)
-                        fact(strings.configurationPageSerialPort, settings.devicePath)
+                        fact(FrontendStrings.uiPanelConfigZhaConfigurationPageRadioType, settings.radioType)
+                        fact(FrontendStrings.uiPanelConfigZhaConfigurationPageSerialPort, settings.devicePath)
                         if settings.showsBaudrate {
-                            fact(strings.configurationPageBaudrate, settings.baudrate.map(String.init))
+                            fact(
+                                FrontendStrings.uiPanelConfigZhaConfigurationPageBaudrate,
+                                settings.baudrate.map(String.init)
+                            )
                         }
                     }
                 }
@@ -54,7 +53,7 @@ struct ZHANetworkInfoPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(strings.configurationPageNetworkInfoTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZhaConfigurationPageNetworkInfoTitle)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isChangingChannel) {
             NavigationStack {
@@ -87,8 +86,8 @@ struct ZHANetworkInfoPage<Host: DashboardIntegrationsHost>: View {
     private func changeChannel(_ settings: ZHANetworkSettings) {
         if settings.isMultiprotocol {
             notice = ZHANotice(
-                title: strings.configurationPageChannelDialogTitle,
-                text: strings.configurationPageChannelDialogText
+                title: FrontendStrings.uiPanelConfigZhaConfigurationPageChannelDialogTitle,
+                text: FrontendStrings.uiPanelConfigZhaConfigurationPageChannelDialogText
             )
         } else {
             isChangingChannel = true

@@ -1,18 +1,5 @@
 import HADashboardPanelsKit
 
-extension DashboardZHAStrings {
-    /// `ui.dialogs.zha_device_info.buttons.<action>`
-    func deviceAction(_ action: ZHADeviceAction) -> String {
-        switch action {
-        case .reconfigure: deviceInfoButtonsReconfigure
-        case .add: deviceInfoButtonsAdd
-        case .manage: deviceInfoButtonsManage
-        case .viewNetwork: deviceInfoButtonsViewNetwork
-        case .remove: deviceInfoButtonsRemove
-        }
-    }
-}
-
 extension DashboardZWaveJSStrings {
     /// `ui.panel.config.zwave_js.device_info.<action>`, and the few the frontend words otherwise.
     func deviceAction(_ action: ZWaveJSDeviceAction, shared: DashboardIntegrationsStrings) -> String {

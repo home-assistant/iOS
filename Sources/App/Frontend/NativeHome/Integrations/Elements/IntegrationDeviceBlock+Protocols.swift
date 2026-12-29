@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 
 extension IntegrationDeviceBlock {
     /// The frontend writes these in English in every language (`ha-device-info-zha`,
@@ -14,31 +15,43 @@ extension IntegrationDeviceBlock {
 
     /// - Parameter lastSeen: when the device was last heard, as the page writes it; `nil` when it
     ///   is not known.
-    static func zha(_ device: ZHADevice, lastSeen: String?, strings: DashboardZHAStrings) -> IntegrationDeviceBlock {
+    static func zha(_ device: ZHADevice, lastSeen: String?) -> IntegrationDeviceBlock {
         var rows: [IntegrationDeviceInfoRow] = []
         if device.deviceType != .greenPower {
-            rows.append(IntegrationDeviceInfoRow(label: strings.devicePageNwk, value: device.formattedNWK ?? ""))
+            rows.append(IntegrationDeviceInfoRow(
+                label: FrontendStrings.uiPanelConfigZhaDevicePageNwk,
+                value: device.formattedNWK ?? ""
+            ))
         } else if let sourceId = device.greenPowerSourceId {
-            rows.append(IntegrationDeviceInfoRow(label: strings.devicePageSrcId, value: sourceId))
+            rows.append(IntegrationDeviceInfoRow(
+                label: FrontendStrings.uiPanelConfigZhaDevicePageSrcId,
+                value: sourceId
+            ))
         } else {
-            rows.append(IntegrationDeviceInfoRow(label: strings.devicePageIeee, value: device.ieee))
+            rows.append(IntegrationDeviceInfoRow(
+                label: FrontendStrings.uiPanelConfigZhaDevicePageIeee,
+                value: device.ieee
+            ))
         }
-        let unknown = strings.deviceInfoUnknown
+        let unknown = FrontendStrings.uiDialogsZhaDeviceInfoUnknown
         rows += [
             IntegrationDeviceInfoRow(
-                label: strings.visualizationDeviceType,
-                value: strings.deviceType(device.deviceType)
+                label: FrontendStrings.uiPanelConfigZhaVisualizationDeviceType,
+                value: ZHAWords.deviceType(device.deviceType)
             ),
             IntegrationDeviceInfoRow(label: Verbatim.lqi, value: number(device.lqi) ?? unknown),
             IntegrationDeviceInfoRow(label: Verbatim.rssi, value: number(device.rssi) ?? unknown),
-            IntegrationDeviceInfoRow(label: strings.deviceInfoLastSeen, value: lastSeen ?? unknown),
+            IntegrationDeviceInfoRow(label: FrontendStrings.uiDialogsZhaDeviceInfoLastSeen, value: lastSeen ?? unknown),
             IntegrationDeviceInfoRow(
-                label: strings.deviceInfoPowerSource,
+                label: FrontendStrings.uiDialogsZhaDeviceInfoPowerSource,
                 value: device.powerSource.flatMap { $0.isEmpty ? nil : $0 } ?? unknown
             ),
         ]
         if device.quirkApplied {
-            rows.append(IntegrationDeviceInfoRow(label: strings.deviceInfoQuirk, value: device.quirkClass ?? ""))
+            rows.append(IntegrationDeviceInfoRow(
+                label: FrontendStrings.uiDialogsZhaDeviceInfoQuirk,
+                value: device.quirkClass ?? ""
+            ))
         }
         let actions = ZHADeviceAction.actions(for: device).map { action in
             let kind: IntegrationDeviceBlockAction.Kind = switch action {
@@ -48,7 +61,7 @@ extension IntegrationDeviceBlock {
             }
             return IntegrationDeviceBlockAction(
                 id: "zha.\(action.rawValue)",
-                title: strings.deviceAction(action),
+                title: ZHAWords.deviceAction(action),
                 symbol: action.symbol,
                 isWarning: action.isWarning,
                 kind: kind
@@ -211,8 +224,8 @@ extension IntegrationDeviceBlock {
 
     // MARK: MQTT (`mqtt/device-actions.ts`)
 
-    static func mqtt(strings: DashboardMQTTStrings) -> IntegrationDeviceBlock {
-        IntegrationDeviceBlock(id: .mqtt, title: strings.title, actions: [
+    static func mqtt() -> IntegrationDeviceBlock {
+        IntegrationDeviceBlock(id: .mqtt, title: FrontendStrings.uiPanelConfigMqttTitle, actions: [
             IntegrationDeviceBlockAction(
                 id: "mqtt.debug_info",
                 title: Verbatim.mqttInfo,

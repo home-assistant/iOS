@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The Zigbee panel's first page (`zha-config-dashboard`), under the system's bar: whether the
@@ -29,10 +30,6 @@ struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
         self.host = host
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     var body: some View {
         Group {
             switch entry {
@@ -44,22 +41,25 @@ struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
                 if let entry {
                     content(entry)
                 } else {
-                    HAEmptyStateView(icon: .zigbeeIcon, description: strings.devicePageNotFound) {}
+                    HAEmptyStateView(
+                        icon: .zigbeeIcon,
+                        description: FrontendStrings.uiPanelConfigZhaDevicePageNotFound
+                    ) {}
                 }
             }
         }
-        .navigationTitle(strings.networkCaption)
+        .navigationTitle(FrontendStrings.uiPanelConfigZhaNetworkCaption)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     pushed = ZHARoute.add(viaIEEE: nil).address
                 } label: {
-                    Label(strings.addDevice, systemSymbol: .plus)
+                    Label(FrontendStrings.uiPanelConfigZhaAddDevice, systemSymbol: .plus)
                 }
             }
         }
-        .integrationPush($pushed) { _ in host.presentUnavailable(strings.addDevice) }
+        .integrationPush($pushed) { _ in host.presentUnavailable(FrontendStrings.uiPanelConfigZhaAddDevice) }
         .integrationError($error)
         .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: {
             if !$0 {
@@ -85,7 +85,7 @@ struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
         return IntegrationPageScroll {
             if entry.state != .loaded {
                 HAAlertView(
-                    [strings.entryState(entry.state), entry.reason].compactMap { $0 }.joined(separator: ": "),
+                    [ZHAWords.entryState(entry.state), entry.reason].compactMap { $0 }.joined(separator: ": "),
                     alertType: .error
                 )
             } else if let loadError {
@@ -94,54 +94,72 @@ struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
             HAGroupedList {
                 ZHANetworkStatusRow(
                     isOnline: isOnline,
-                    status: isOnline ? strings.configurationPageStatusOnline : strings.configurationPageStatusOffline,
+                    status: isOnline ? FrontendStrings.uiPanelConfigZhaConfigurationPageStatusOnline : FrontendStrings
+                        .uiPanelConfigZhaConfigurationPageStatusOffline,
                     detail: [
-                        strings.configurationPageDevices(deviceCount),
-                        devices != nil && offline > 0 ? "(\(strings.configurationPageDevicesOffline(offline)))" : nil,
+                        FrontendStrings.format(
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageDevices,
+                            ["count": deviceCount]
+                        ),
+                        devices != nil && offline > 0 ?
+                            "(\(FrontendStrings.format(FrontendStrings.uiPanelConfigZhaConfigurationPageDevicesOffline, ["count": offline])))" :
+                            nil,
                     ].compactMap { $0 }.joined(separator: " ")
                 )
             }
-            HAGroupedList(header: strings.configurationPageMyNetworkTitle) {
+            HAGroupedList(header: FrontendStrings.uiPanelConfigZhaConfigurationPageMyNetworkTitle) {
                 link(
                     "/config/devices/dashboard?historyBack=1&config_entry=\(entry.entryId)&status=disabled",
-                    strings.configurationPageDeviceCount(deviceCount),
+                    FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigZhaConfigurationPageDeviceCount,
+                        ["count": deviceCount]
+                    ),
                     icon: .devicesIcon
                 )
                 link(
                     "/config/entities?historyBack=1&config_entry=\(entry.entryId)",
-                    strings.configurationPageEntityCount(entityCount),
+                    FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigZhaConfigurationPageEntityCount,
+                        ["count": entityCount]
+                    ),
                     icon: .shapeIcon
                 )
                 link(
                     ZHARoute.groups.address,
-                    groupCount.map { strings.configurationPageGroupCount($0) } ?? strings.groupsCaption,
+                    groupCount.map { FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigZhaConfigurationPageGroupCount,
+                        ["count": $0]
+                    ) } ?? FrontendStrings.uiPanelConfigZhaGroupsCaption,
                     icon: .folderMultipleOutlineIcon
                 )
                 link(
                     ZHARoute.visualization(deviceId: nil).address,
-                    strings.configurationPageShowMap,
+                    FrontendStrings.uiPanelConfigZhaConfigurationPageShowMap,
                     icon: .vectorPolylineIcon
                 )
             }
             HAGroupedList {
                 link(
                     ZHARoute.options.address,
-                    strings.configurationPageOptionsTitle,
-                    strings.configurationPageOptionsDescription,
+                    FrontendStrings.uiPanelConfigZhaConfigurationPageOptionsTitle,
+                    FrontendStrings.uiPanelConfigZhaConfigurationPageOptionsDescription,
                     icon: .tuneIcon
                 )
                 link(
                     ZHARoute.networkInfo.address,
-                    strings.configurationPageNetworkInfoTitle,
-                    strings.configurationPageNetworkInfoDescription,
+                    FrontendStrings.uiPanelConfigZhaConfigurationPageNetworkInfoTitle,
+                    FrontendStrings.uiPanelConfigZhaConfigurationPageNetworkInfoDescription,
                     icon: .informationOutlineIcon
                 )
                 link(
                     ZHARoute.networkHealth.address,
-                    strings.configurationPageNetworkHealthTitle,
+                    FrontendStrings.uiPanelConfigZhaConfigurationPageNetworkHealthTitle,
                     attention > 0
-                        ? strings.configurationPageNetworkHealthAttention(attention)
-                        : strings.configurationPageNetworkHealthDescription,
+                        ? FrontendStrings.format(
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageNetworkHealthAttention,
+                            ["count": attention]
+                        )
+                        : FrontendStrings.uiPanelConfigZhaConfigurationPageNetworkHealthDescription,
                     icon: .heartPulseIcon
                 )
                 ForEach(configuration?.otherSections ?? [], id: \.self) { section in
@@ -150,11 +168,11 @@ struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
             }
             HAGroupedList {
                 ZHAActionRow(
-                    headline: strings.configurationPageDownloadBackup,
-                    supportingText: strings.configurationPageDownloadBackupDescription
+                    headline: FrontendStrings.uiPanelConfigZhaConfigurationPageDownloadBackup,
+                    supportingText: FrontendStrings.uiPanelConfigZhaConfigurationPageDownloadBackupDescription
                 ) {
                     IntegrationProgressButton(
-                        strings.configurationPageDownloadBackupAction,
+                        FrontendStrings.uiPanelConfigZhaConfigurationPageDownloadBackupAction,
                         icon: .downloadIcon,
                         state: backupState,
                         isPlain: true
@@ -166,10 +184,10 @@ struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
                     .disabled(entry.state != .loaded)
                 }
                 ZHAActionRow(
-                    headline: strings.configurationPageMigrateRadio,
-                    supportingText: strings.configurationPageMigrateRadioDescription
+                    headline: FrontendStrings.uiPanelConfigZhaConfigurationPageMigrateRadio,
+                    supportingText: FrontendStrings.uiPanelConfigZhaConfigurationPageMigrateRadioDescription
                 ) {
-                    Button(strings.configurationPageMigrateRadioAction) {
+                    Button(FrontendStrings.uiPanelConfigZhaConfigurationPageMigrateRadioAction) {
                         migration = .options(entryId: entry.entryId, domain: entry.domain)
                     }
                     .buttonStyle(.haCompact(appearance: .plain))
@@ -255,7 +273,10 @@ struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
         switch await host.integrations(.zha(.createNetworkBackup)) {
         case let .failure(failure):
             backupState = .failure
-            notice = ZHANotice(title: strings.configurationPageBackupFailed, text: failure.message ?? "")
+            notice = ZHANotice(
+                title: FrontendStrings.uiPanelConfigZhaConfigurationPageBackupFailed,
+                text: failure.message ?? ""
+            )
         case let .success(value):
             let backup = ZHANetworkBackupResult(value: value)
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(backup.fileBaseName).json")
@@ -268,8 +289,8 @@ struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
             share = DashboardShareItem(items: [url])
             if !backup.isComplete {
                 notice = ZHANotice(
-                    title: strings.configurationPageBackupIncompleteTitle,
-                    text: strings.configurationPageBackupIncompleteText
+                    title: FrontendStrings.uiPanelConfigZhaConfigurationPageBackupIncompleteTitle,
+                    text: FrontendStrings.uiPanelConfigZhaConfigurationPageBackupIncompleteText
                 )
             }
         }

@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The clusters of a Zigbee device (`zha-manage-clusters`): the cluster to look at, then its
@@ -14,7 +15,6 @@ struct ZHAManageClustersView<Host: DashboardIntegrationsHost>: View {
         case commands
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     private let device: ZHADevice
@@ -36,10 +36,6 @@ struct ZHAManageClustersView<Host: DashboardIntegrationsHost>: View {
         self.device = device
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     private var cluster: ZHACluster? {
         clusters.value?.first { $0.id == selectedCluster }
     }
@@ -51,30 +47,39 @@ struct ZHAManageClustersView<Host: DashboardIntegrationsHost>: View {
                 ProgressView()
                     .frame(maxWidth: .infinity, minHeight: 120)
             case .failed:
-                HAAlertView(strings.clustersLoadFailed, alertType: .error)
+                HAAlertView(FrontendStrings.uiPanelConfigZhaClustersLoadFailed, alertType: .error)
             case let .loaded(list):
                 if list.isEmpty {
                     HAGroupedList {
-                        HAGroupedListNote(strings.clustersNoClusters)
+                        HAGroupedListNote(FrontendStrings.uiPanelConfigZhaClustersNoClusters)
                     }
                 } else {
                     HASelect(
-                        label: strings.clustersHeader,
+                        label: FrontendStrings.uiPanelConfigZhaClustersHeader,
                         options: list.map { HASelectOption(id: $0.id, title: $0.name) },
                         selection: $selectedCluster
                     )
                     if let cluster {
-                        Text(strings.clustersClusterDescription(
-                            String(cluster.endpointId),
-                            ZHACluster.hex(cluster.clusterId),
-                            cluster.type
+                        Text(FrontendStrings.format(
+                            FrontendStrings.uiPanelConfigZhaClustersClusterDescription,
+                            [
+                                "endpoint": String(cluster.endpointId),
+                                "id": ZHACluster.hex(cluster.clusterId),
+                                "type": cluster.type,
+                            ]
                         ))
                         .haFont(.system(size: 14))
                         .foregroundStyle(.secondary)
                         HATabGroup(
                             tabs: [
-                                HATabItem(id: Pane.attributes.rawValue, name: strings.clustersTabsAttributes),
-                                HATabItem(id: Pane.commands.rawValue, name: strings.clustersTabsCommands),
+                                HATabItem(
+                                    id: Pane.attributes.rawValue,
+                                    name: FrontendStrings.uiPanelConfigZhaClustersTabsAttributes
+                                ),
+                                HATabItem(
+                                    id: Pane.commands.rawValue,
+                                    name: FrontendStrings.uiPanelConfigZhaClustersTabsCommands
+                                ),
                             ],
                             selection: $pane
                         )
@@ -98,11 +103,11 @@ struct ZHAManageClustersView<Host: DashboardIntegrationsHost>: View {
 
     @ViewBuilder
     private func attributesPane(_ cluster: ZHACluster) -> some View {
-        Text(strings.clusterAttributesIntroduction)
+        Text(FrontendStrings.uiPanelConfigZhaClusterAttributesIntroduction)
             .haFont(.system(size: 14))
             .foregroundStyle(.secondary)
         HASelect(
-            label: strings.clusterAttributesAttributesOfCluster,
+            label: FrontendStrings.uiPanelConfigZhaClusterAttributesAttributesOfCluster,
             options: attributes.map { HASelectOption(id: $0.id, title: $0.label) },
             selection: Binding(get: { selectedAttribute }, set: {
                 selectedAttribute = $0
@@ -110,17 +115,24 @@ struct ZHAManageClustersView<Host: DashboardIntegrationsHost>: View {
             })
         )
         if attributes.contains(where: { $0.id == selectedAttribute }) {
-            HAInput(label: strings.commonValue, text: $attributeValue, keepsCase: true)
-            HAInput(label: strings.commonManufacturerCodeOverride, text: $manufacturerCode, type: .number)
+            HAInput(label: FrontendStrings.uiPanelConfigZhaCommonValue, text: $attributeValue, keepsCase: true)
+            HAInput(
+                label: FrontendStrings.uiPanelConfigZhaCommonManufacturerCodeOverride,
+                text: $manufacturerCode,
+                type: .number
+            )
             HStack(spacing: DesignSystem.Spaces.one) {
                 Spacer(minLength: .zero)
-                Button(strings.clusterAttributesWriteZigbeeAttribute) {
+                Button(FrontendStrings.uiPanelConfigZhaClusterAttributesWriteZigbeeAttribute) {
                     Task {
                         await write(address(cluster))
                     }
                 }
                 .buttonStyle(.haCompact(appearance: .plain))
-                IntegrationProgressButton(strings.clusterAttributesReadZigbeeAttribute, state: readState) {
+                IntegrationProgressButton(
+                    FrontendStrings.uiPanelConfigZhaClusterAttributesReadZigbeeAttribute,
+                    state: readState
+                ) {
                     Task {
                         await read(address(cluster))
                     }
@@ -131,11 +143,11 @@ struct ZHAManageClustersView<Host: DashboardIntegrationsHost>: View {
 
     @ViewBuilder
     private func commandsPane(_ cluster: ZHACluster) -> some View {
-        Text(strings.clusterCommandsIntroduction)
+        Text(FrontendStrings.uiPanelConfigZhaClusterCommandsIntroduction)
             .haFont(.system(size: 14))
             .foregroundStyle(.secondary)
         HASelect(
-            label: strings.clusterCommandsCommandsOfCluster,
+            label: FrontendStrings.uiPanelConfigZhaClusterCommandsCommandsOfCluster,
             options: commands.map { HASelectOption(id: $0.id, title: $0.label) },
             selection: Binding(get: { selectedCommand }, set: {
                 selectedCommand = $0
@@ -149,7 +161,7 @@ struct ZHAManageClustersView<Host: DashboardIntegrationsHost>: View {
             }
             HStack {
                 Spacer(minLength: .zero)
-                Button(strings.clusterCommandsIssueZigbeeCommand) {
+                Button(FrontendStrings.uiPanelConfigZhaClusterCommandsIssueZigbeeCommand) {
                     Task {
                         await issue(command, on: cluster)
                     }

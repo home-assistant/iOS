@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The Bluetooth dashboard (`bluetooth-config-dashboard`), under the system's bar: whether the
@@ -6,7 +7,6 @@ import SwiftUI
 /// map and a row each for the adapters, the connections and the advertisements, each saying how
 /// many there are. What cannot be read is said in an alert that offers to try again.
 struct BluetoothDashboardPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var allStrings
     @Environment(\.dashboardConfigDestination) private var destination
     @ObservedObject private var host: Host
     @StateObject private var model = BluetoothPanelModel()
@@ -16,10 +16,6 @@ struct BluetoothDashboardPage<Host: DashboardIntegrationsHost>: View {
         self.host = host
     }
 
-    private var strings: DashboardBluetoothStrings {
-        allStrings.bluetooth
-    }
-
     var body: some View {
         let summary = model.summary
         IntegrationPageScroll {
@@ -27,7 +23,7 @@ struct BluetoothDashboardPage<Host: DashboardIntegrationsHost>: View {
                 HAAlertView(alertType: .error) {
                     Text(error)
                 } action: {
-                    Button(strings.retry) {
+                    Button(FrontendStrings.uiCommonRetry) {
                         Task {
                             await loadEntries()
                         }
@@ -38,18 +34,18 @@ struct BluetoothDashboardPage<Host: DashboardIntegrationsHost>: View {
                 BluetoothStatusCard(summary: summary, isLoading: summary.adapterCount == nil)
             }
             HStack {
-                Text(strings.myNetwork)
+                Text(FrontendStrings.uiPanelConfigBluetoothMyNetwork)
                     .haFont(.title2)
                 Spacer(minLength: DesignSystem.Spaces.one)
                 Button {
                     if destination(BluetoothRoute.visualization.address) != nil {
                         isMapPushed = true
                     } else {
-                        host.presentUnavailable(strings.visualization)
+                        host.presentUnavailable(FrontendStrings.uiPanelConfigBluetoothNavigationVisualization)
                     }
                 } label: {
                     Label {
-                        Text(strings.showMap)
+                        Text(FrontendStrings.uiPanelConfigBluetoothShowMap)
                     } icon: {
                         MaterialDesignIconsImage(icon: .vectorPolylineIcon, size: 18)
                     }
@@ -59,28 +55,41 @@ struct BluetoothDashboardPage<Host: DashboardIntegrationsHost>: View {
             HAGroupedList {
                 IntegrationLinkRow(
                     path: BluetoothRoute.adapterInfo.address,
-                    headline: summary.adapterCount.map(strings.adaptersCount) ?? strings.adapterInfoTitle,
+                    headline: summary.adapterCount.map({ FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigBluetoothAdaptersCount,
+                        ["count": $0]
+                    ) }) ?? FrontendStrings.uiPanelConfigBluetoothAdapterInfoTitle,
                     icon: .accessPointIcon,
-                    onUnavailable: { host.presentUnavailable(strings.adapterInfoTitle) }
+                    onUnavailable: { host.presentUnavailable(FrontendStrings.uiPanelConfigBluetoothAdapterInfoTitle) }
                 )
                 IntegrationLinkRow(
                     path: BluetoothRoute.connectionMonitor(source: nil).address,
-                    headline: strings.connectionsCount(summary.usedSlots),
+                    headline: FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigBluetoothConnectionsCount,
+                        ["count": summary.usedSlots]
+                    ),
                     icon: .linkVariantIcon,
-                    onUnavailable: { host.presentUnavailable(strings.connections) }
+                    onUnavailable: {
+                        host.presentUnavailable(FrontendStrings.uiPanelConfigBluetoothNavigationConnections)
+                    }
                 )
                 IntegrationLinkRow(
                     path: BluetoothRoute.advertisementMonitor(address: nil).address,
-                    headline: strings.advertisementsCount(model.advertisements.list.count),
+                    headline: FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigBluetoothAdvertisementsCount,
+                        ["count": model.advertisements.list.count]
+                    ),
                     icon: .broadcastIcon,
-                    onUnavailable: { host.presentUnavailable(strings.advertisements) }
+                    onUnavailable: {
+                        host.presentUnavailable(FrontendStrings.uiPanelConfigBluetoothNavigationAdvertisements)
+                    }
                 )
             }
         }
         .navigationDestination(isPresented: $isMapPushed) {
             destination(BluetoothRoute.visualization.address)
         }
-        .navigationTitle(strings.title)
+        .navigationTitle(FrontendStrings.uiPanelConfigBluetoothTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await loadEntries()
@@ -100,7 +109,7 @@ struct BluetoothDashboardPage<Host: DashboardIntegrationsHost>: View {
     }
 
     private func loadEntries() async {
-        await model.loadEntries(domain: "bluetooth", on: host, unknownError: strings.unknownError)
+        await model.loadEntries(domain: "bluetooth", on: host, unknownError: FrontendStrings.uiCommonUnknownError)
     }
 }
 

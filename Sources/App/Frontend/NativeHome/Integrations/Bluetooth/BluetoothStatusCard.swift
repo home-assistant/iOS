@@ -1,11 +1,11 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The card at the top of the Bluetooth dashboard (`.network-status`): a disc that says how the
 /// network is, the status in words with the connection slots in use under it, and Bluetooth's
 /// mark.
 struct BluetoothStatusCard: View {
-    @Environment(\.dashboardIntegrationsStrings) private var strings
     let summary: BluetoothSummary
     /// While the adapters are not counted yet.
     let isLoading: Bool
@@ -28,9 +28,9 @@ struct BluetoothStatusCard: View {
 
     private var status: String {
         switch summary.status {
-        case .online: strings.bluetooth.statusOnline
-        case .warning: strings.bluetooth.statusWarning
-        case .offline: strings.bluetooth.statusOffline
+        case .online: FrontendStrings.uiPanelConfigBluetoothStatusOnline
+        case .warning: FrontendStrings.uiPanelConfigBluetoothStatusWarning
+        case .offline: FrontendStrings.uiPanelConfigBluetoothStatusOffline
         }
     }
 
@@ -52,9 +52,12 @@ struct BluetoothStatusCard: View {
                         Text(status)
                             .haFont(.system(size: 16))
                     }
-                    Text(strings.bluetooth.connectionsSummary(summary.usedSlots, summary.totalSlots))
-                        .haFont(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                    Text(FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigBluetoothConnectionsSummary,
+                        ["used": summary.usedSlots, "total": summary.totalSlots]
+                    ))
+                    .haFont(.system(size: 12))
+                    .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: .zero)
                 DashboardIntegrationIcon(domain: "bluetooth", size: 40)
