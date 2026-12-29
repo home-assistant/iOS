@@ -10,6 +10,10 @@ struct WidgetEnergyAppIntentTimelineProvider: AppIntentTimelineProvider {
 
     static let expiration: Measurement<UnitDuration> = .init(value: 15, unit: .minutes)
 
+    /// How long a request may take. HAKit never gives up on one, and a reload that never ends keeps
+    /// the widget on its placeholders.
+    @TaskLocal static var requestTimeout: TimeInterval = 10
+
     func placeholder(in context: some WidgetTimelineContext) -> WidgetEnergyEntry {
         // The headline figures are the sample day's own totals, so the gallery card doesn't quote
         // numbers the chart beneath it contradicts.
@@ -488,16 +492,11 @@ struct WidgetEnergyAppIntentTimelineProvider: AppIntentTimelineProvider {
     }
 
     private func send<T>(_ request: HATypedRequest<T>, on connection: HAConnection) async -> T? {
-        await withCheckedContinuation { (continuation: CheckedContinuation<T?, Never>) in
-            connection.send(request) { result in
-                switch result {
-                case let .success(value):
-                    continuation.resume(returning: value)
-                case let .failure(error):
-                    Current.Log.error("Energy widget request failed: \(error)")
-                    continuation.resume(returning: nil)
-                }
-            }
+        do {
+            return try await T(data: connection.send(request.request, timeout: Self.requestTimeout))
+        } catch {
+            Current.Log.error("Energy widget request failed: \(error)")
+            return nil
         }
     }
 }

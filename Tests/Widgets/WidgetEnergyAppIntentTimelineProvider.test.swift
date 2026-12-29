@@ -94,6 +94,21 @@ struct WidgetEnergyAppIntentTimelineProviderTests {
         #expect(timeline.policy == .after(Self.today(hour: 12).addingTimeInterval(15 * 60)))
     }
 
+    /// A server that never answers ends as a load failure too: a reload without an end would leave the
+    /// widget on its placeholders.
+    @available(iOS 17, *)
+    @Test func aServerThatNeverAnswersIsALoadFailure() async {
+        let (server, connection) = install { _ in .failure(widgetStubUnexpected) }
+        connection.hold("energy/get_prefs")
+
+        let timeline = await WidgetEnergyAppIntentTimelineProvider.$requestTimeout.withValue(0.05) {
+            await provider.timeline(for: Self.configuration(server: server), in: WidgetTestTimelineContext())
+        }
+
+        #expect(timeline.entries.first?.loadFailed == true)
+        #expect(connection.sentCommands == ["energy/get_prefs"])
+    }
+
     /// A dashboard with no sources is simply not set up yet, which is not a failure.
     @available(iOS 17, *)
     @Test func aDashboardWithoutSourcesIsNotConfigured() async throws {
