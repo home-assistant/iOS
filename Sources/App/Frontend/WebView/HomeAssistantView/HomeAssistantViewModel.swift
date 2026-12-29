@@ -7,7 +7,8 @@ import UIKit
 @MainActor
 final class HomeAssistantViewModel: ObservableObject {
     private enum Constants {
-        static let minimumLoaderDuration: Duration = {
+        /// How long a load keeps its loader up before an empty state may replace it.
+        static let emptyStateDelay: Duration = {
             if Current.isCatalyst {
                 .seconds(0.8)
             } else {
@@ -52,7 +53,7 @@ final class HomeAssistantViewModel: ObservableObject {
     /// Separate from `isFullScreenLoaderVisible` so `HomeAssistantView` can uncover the frontend without
     /// animating its opacity, which the overlay's own fade already covers for.
     @Published var isWebViewCoveredByStandBy = true
-    @Published var loaderMinimumDurationElapsed = false
+    @Published var emptyStateDelayElapsed = false
     @Published var pullToRefreshProgress: CGFloat = 0
     @Published var isPullToRefreshActive = false
 
@@ -63,14 +64,14 @@ final class HomeAssistantViewModel: ObservableObject {
     /// Overridable so tests can exercise the watchdog without waiting out the real timeout.
     var loaderWatchdogTimeout = Constants.loaderWatchdogTimeout
     /// Overridable for the same reason, the first cycle starts in `init` and takes the real value.
-    var loaderMinimumDuration = Constants.minimumLoaderDuration
+    var emptyStateDelay = Constants.emptyStateDelay
     /// Overridable so tests can see when pull-to-refresh reloads without loading a page or updating sensors.
     var pullToRefreshReload: (WebViewController?) -> Void = { $0?.pullToRefreshActions() }
 
-    // The standby loader remains mounted until both the minimum duration has elapsed and the frontend reconnects.
-    // Empty-state content waits for the same minimum duration so transient reload failures don't flash immediately.
+    // The standby loader comes down as soon as the frontend is ready. Empty-state content waits for a short
+    // delay instead, so transient reload failures don't flash immediately.
     private var loaderCycleID = UUID()
-    private var loaderMinimumDurationTask: Task<Void, Never>?
+    private var emptyStateDelayTask: Task<Void, Never>?
     private var loaderWatchdogTask: Task<Void, Never>?
 
     // The frontend fires `frontend/loaded` exactly once per page load (it swaps out its `update` method after
@@ -130,7 +131,7 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     deinit {
-        loaderMinimumDurationTask?.cancel()
+        emptyStateDelayTask?.cancel()
         loaderWatchdogTask?.cancel()
         // A server switch or a closing window drops this model with its controller still in it. Hosted
         // by a `FrontendView` that controller is retired on dismantle; hosted by the tab bar's slot,
@@ -171,7 +172,7 @@ final class HomeAssistantViewModel: ObservableObject {
     var displayedEmptyState: WebFrontendOverlayState.EmptyStateContent? {
         guard let emptyState = overlayState.emptyState else { return nil }
         guard isFullScreenLoaderMounted else { return emptyState }
-        return loaderMinimumDurationElapsed ? emptyState : nil
+        return emptyStateDelayElapsed ? emptyState : nil
     }
 
     var standByOpacity: Double {
@@ -203,7 +204,7 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     func disappear(reduceMotion: Bool) {
-        loaderMinimumDurationTask?.cancel()
+        emptyStateDelayTask?.cancel()
         loaderWatchdogTask?.cancel()
         fade(to: 0, reduceMotion: reduceMotion)
     }
@@ -459,28 +460,27 @@ final class HomeAssistantViewModel: ObservableObject {
         // A load cycle starts optimistic: show the standby loader, hold empty-state content back, and wait for
         // the frontend connection state to confirm whether we can fade the loader away or should show an error.
         let cycleID = UUID()
-        loaderMinimumDurationTask?.cancel()
+        emptyStateDelayTask?.cancel()
         loaderWatchdogTask?.cancel()
         isFullScreenLoaderMounted = true
         withAnimation(DesignSystem.Animation.default) {
             isFullScreenLoaderVisible = true
             isWebViewCoveredByStandBy = true
         }
-        loaderMinimumDurationElapsed = false
+        emptyStateDelayElapsed = false
         overlayState.connectionState = .unknown
         loaderCycleID = cycleID
         // Weak, like the two tasks below: holding the model would keep it, and the controller it still
         // holds, alive past its owner for as long as the sleep runs, and keep `deinit` from cancelling
         // anything. Nothing touches `self` before the unwrap for the same reason, an implicit use there
         // captures it strongly regardless.
-        let minimumDuration = loaderMinimumDuration
-        loaderMinimumDurationTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: minimumDuration)
+        let delay = emptyStateDelay
+        emptyStateDelayTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: delay)
             guard let self, !Task.isCancelled, loaderCycleID == cycleID else { return }
             withAnimation(DesignSystem.Animation.default) {
-                self.loaderMinimumDurationElapsed = true
+                self.emptyStateDelayElapsed = true
             }
-            updateFullScreenLoaderVisibility()
         }
     }
 
@@ -488,7 +488,7 @@ final class HomeAssistantViewModel: ObservableObject {
         connectionState: FrontEndConnectionState? = nil,
         hasEmptyState: Bool? = nil
     ) {
-        guard isFullScreenLoaderMounted, loaderMinimumDurationElapsed else { return }
+        guard isFullScreenLoaderMounted else { return }
 
         if hasEmptyState ?? (overlayState.emptyState != nil) {
             withAnimation(DesignSystem.Animation.default) {
@@ -568,9 +568,9 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     private func dismissStandByView() {
-        loaderMinimumDurationTask?.cancel()
+        emptyStateDelayTask?.cancel()
         loaderWatchdogTask?.cancel()
-        loaderMinimumDurationElapsed = true
+        emptyStateDelayElapsed = true
         isWebViewCoveredByStandBy = false
         withAnimation(DesignSystem.Animation.default) {
             isFullScreenLoaderVisible = false
