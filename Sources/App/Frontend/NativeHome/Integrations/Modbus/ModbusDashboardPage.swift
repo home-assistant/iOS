@@ -9,7 +9,6 @@ import SwiftUI
 /// the integration's page), and for a serial one the way to the serial ports. The bar's button
 /// reads everything again.
 struct ModbusDashboardPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<[ModbusConnection]>.loading
     @State private var entries: [String: ConfigEntry] = [:]
@@ -52,7 +51,7 @@ struct ModbusDashboardPage<Host: DashboardIntegrationsHost>: View {
                         await load()
                     }
                 } label: {
-                    Label(integrationsStrings.refresh, systemSymbol: .arrowClockwise)
+                    Label(FrontendStrings.uiCommonRefresh, systemSymbol: .arrowClockwise)
                 }
             }
         }

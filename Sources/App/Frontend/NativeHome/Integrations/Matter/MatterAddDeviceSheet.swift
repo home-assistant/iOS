@@ -12,7 +12,6 @@ import SwiftUI
 /// has the device, it is named, put in an area and given a type, and its page opens. What each step
 /// does is ``MatterAddDeviceModel``'s.
 struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
@@ -34,17 +33,13 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
         self.isPushed = isPushed
     }
 
-    private var strings: DashboardMatterStrings {
-        integrationsStrings.matter
-    }
-
     var body: some View {
         IntegrationPageScroll {
             content
         }
         .dashboardBottomButtons {
             if model.step.takesCode {
-                bar(strings.addDeviceAddDevice, isDisabled: model.code.isEmpty) {
+                bar(FrontendStrings.uiDialogsMatterAddDeviceAddDevice, isDisabled: model.code.isEmpty) {
                     Task {
                         await model.addWithCode()
                     }
@@ -55,7 +50,8 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
                 }
             } else if model.step == .deviceAdded {
                 bar(
-                    model.hasChanges ? strings.addDeviceDeviceAddedFinish : strings.addDeviceDeviceAddedSkip,
+                    model.hasChanges ? FrontendStrings.uiDialogsMatterAddDeviceDeviceAddedFinish : FrontendStrings
+                        .uiDialogsMatterAddDeviceDeviceAddedSkip,
                     isDisabled: model.isSaving
                 ) {
                     Task {
@@ -80,7 +76,7 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
         .toolbar {
             if model.step.back != nil {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(integrationsStrings.back) {
+                    Button(FrontendStrings.uiCommonBack) {
                         model.goBack()
                     }
                 }
@@ -107,7 +103,7 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
         }
         .integrationPush($devicePage) { _ in dismiss() }
         .task {
-            model.addingFailed = strings.addDeviceAddDeviceFailed
+            model.addingFailed = FrontendStrings.uiDialogsMatterAddDeviceAddDeviceFailed
             await model.watchDevices()
         }
         .task {
@@ -124,78 +120,113 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
     private var content: some View {
         switch model.step {
         case .main:
-            Text(strings.addDeviceMainQuestion)
+            Text(FrontendStrings.uiDialogsMatterAddDeviceMainQuestion)
             HAGroupedList {
                 HAListItemButton(
-                    headline: strings.addDeviceMainAnswerNew,
-                    supportingText: strings.addDeviceMainAnswerNewDescription
+                    headline: FrontendStrings.uiDialogsMatterAddDeviceMainAnswerNew,
+                    supportingText: FrontendStrings.uiDialogsMatterAddDeviceMainAnswerNewDescription
                 ) {
                     model.go(to: .new)
                 }
                 HAListItemButton(
-                    headline: strings.addDeviceMainAnswerExisting,
-                    supportingText: strings.addDeviceMainAnswerExistingDescription
+                    headline: FrontendStrings.uiDialogsMatterAddDeviceMainAnswerExisting,
+                    supportingText: FrontendStrings.uiDialogsMatterAddDeviceMainAnswerExistingDescription
                 ) {
                     model.go(to: .existing)
                 }
             }
         case .new:
             if host.canAddMatterDevices {
-                HAProgressBar(label: strings.addDeviceNewHeader)
+                HAProgressBar(label: FrontendStrings.uiDialogsMatterAddDeviceMainHeader)
             } else {
-                Text(strings.addDeviceNewNote)
-                Text(strings.addDeviceNewDownloadApp)
+                Text(FrontendStrings.uiDialogsMatterAddDeviceNewNote)
+                Text(FrontendStrings.uiDialogsMatterAddDeviceNewDownloadApp)
             }
         case .existing:
-            Text(strings.addDeviceExistingQuestion)
+            Text(FrontendStrings.uiDialogsMatterAddDeviceExistingQuestion)
             HAGroupedList {
-                HAListItemButton(headline: strings.addDeviceExistingAnswerGoogleHome) {
+                HAListItemButton(headline: FrontendStrings.uiDialogsMatterAddDeviceExistingAnswerGoogleHome) {
                     model.go(to: .googleHome)
                 }
-                HAListItemButton(headline: strings.addDeviceExistingAnswerAppleHome) {
+                HAListItemButton(headline: FrontendStrings.uiDialogsMatterAddDeviceExistingAnswerAppleHome) {
                     model.go(to: .appleHome)
                 }
-                HAListItemButton(headline: strings.addDeviceExistingAnswerGeneric) {
+                HAListItemButton(headline: FrontendStrings.uiDialogsMatterAddDeviceExistingAnswerGeneric) {
                     model.go(to: .generic)
                 }
             }
         case .googleHome:
             steps([
-                strings.addDeviceGoogleHomeStep1,
-                strings.addDeviceGoogleHomeStep2(strings.addDeviceGoogleHomeLinkedMatterAppsServices),
-                strings.addDeviceGoogleHomeStep3(strings.addDeviceGoogleHomeLinkAppsServices, "Home Assistant"),
+                FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeStep1,
+                FrontendStrings.format(
+                    FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeStep2,
+                    [
+                        "linked_matter_apps_services": FrontendStrings
+                            .uiDialogsMatterAddDeviceGoogleHomeLinkedMatterAppsServices,
+                    ]
+                ),
+                FrontendStrings.format(
+                    FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeStep3,
+                    [
+                        "link_apps_services": FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeLinkAppsServices,
+                        "home_assistant": "Home Assistant",
+                    ]
+                ),
             ])
-            Text(strings.addDeviceGoogleHomeRedirect)
+            Text(FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeRedirect)
                 .foregroundStyle(.secondary)
-            Button(strings.addDeviceGoogleHomeNoHomeAssistant) {
+            Button(FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeNoHomeAssistant) {
                 model.go(to: .googleHomeFallback)
             }
             .buttonStyle(.haCompact(appearance: .plain))
         case .googleHomeFallback:
             steps([
-                strings.addDeviceGoogleHomeFallbackStep1,
-                strings.addDeviceGoogleHomeFallbackStep2(strings.addDeviceGoogleHomeFallbackLinkedMatterAppsServices),
-                strings.addDeviceGoogleHomeFallbackStep3(
-                    strings.addDeviceGoogleHomeFallbackLinkAppsServices,
-                    strings.addDeviceGoogleHomeFallbackUsePairingCode
+                FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeStep1,
+                FrontendStrings.format(
+                    FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeStep2,
+                    [
+                        "linked_matter_apps_services": FrontendStrings
+                            .uiDialogsMatterAddDeviceGoogleHomeLinkedMatterAppsServices,
+                    ]
+                ),
+                FrontendStrings.format(
+                    FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeFallbackStep3,
+                    [
+                        "link_apps_services": FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeLinkAppsServices,
+                        "use_pairing_code": FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeFallbackUsePairingCode,
+                    ]
                 ),
             ])
-            Text(strings.addDeviceGoogleHomeFallbackCodeInstructions)
-            HAInput(label: strings.addDeviceGoogleHomeFallbackPairingCode, text: $model.code, keepsCase: true)
+            Text(FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeFallbackCodeInstructions)
+            HAInput(
+                label: FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeFallbackPairingCode,
+                text: $model.code,
+                keepsCase: true
+            )
         case .appleHome:
             steps([
-                strings.addDeviceAppleHomeStep1(strings.addDeviceAppleHomeAccessorySettings),
-                strings.addDeviceAppleHomeStep2(strings.addDeviceAppleHomeTurnOnPairingMode),
-                strings.addDeviceAppleHomeStep3,
+                FrontendStrings.format(
+                    FrontendStrings.uiDialogsMatterAddDeviceAppleHomeStep1,
+                    ["accessory_settings": FrontendStrings.uiDialogsMatterAddDeviceAppleHomeAccessorySettings]
+                ),
+                FrontendStrings.format(
+                    FrontendStrings.uiDialogsMatterAddDeviceAppleHomeStep2,
+                    ["turn_on_pairing_mode": FrontendStrings.uiDialogsMatterAddDeviceAppleHomeTurnOnPairingMode]
+                ),
+                FrontendStrings.uiDialogsMatterAddDeviceAppleHomeStep3,
             ])
-            Text(strings.addDeviceAppleHomeCodeInstructions)
-            HAInput(label: strings.addDeviceAppleHomeSetupCode, text: $model.code, keepsCase: true)
+            Text(FrontendStrings.uiDialogsMatterAddDeviceAppleHomeCodeInstructions)
+            HAInput(
+                label: FrontendStrings.uiDialogsMatterAddDeviceAppleHomeSetupCode,
+                text: $model.code,
+                keepsCase: true
+            )
         case .generic:
-            Text(strings.addDeviceGenericCodeInstructions)
-            HAInput(label: strings.addDeviceGenericSetupCode, text: $model.code, keepsCase: true)
+            Text(FrontendStrings.uiDialogsMatterAddDeviceGenericCodeInstructions)
+            HAInput(label: FrontendStrings.uiDialogsMatterAddDeviceGenericSetupCode, text: $model.code, keepsCase: true)
         case .commissioning:
-            HAProgressBar(label: strings.addDeviceCommissioningNote)
-            Text(strings.addDeviceCommissioningNote)
+            HAProgressBar(label: FrontendStrings.uiDialogsMatterAddDeviceCommissioningNote)
+            Text(FrontendStrings.uiDialogsMatterAddDeviceCommissioningNote)
                 .frame(maxWidth: .infinity)
         case .deviceAdded:
             MatterAddedDeviceForm(host: host, model: model)
@@ -216,15 +247,15 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
 
     private var title: String {
         switch model.step {
-        case .main: strings.addDeviceMainHeader
-        case .new: strings.addDeviceNewHeader
-        case .existing: strings.addDeviceExistingHeader
-        case .googleHome: strings.addDeviceGoogleHomeHeader
-        case .googleHomeFallback: strings.addDeviceGoogleHomeFallbackHeader
-        case .appleHome: strings.addDeviceAppleHomeHeader
-        case .generic: strings.addDeviceGenericHeader
-        case .commissioning: strings.addDeviceCommissioningHeader
-        case .deviceAdded: strings.addDeviceDeviceAddedHeader
+        case .main: FrontendStrings.uiDialogsMatterAddDeviceMainHeader
+        case .new: FrontendStrings.uiDialogsMatterAddDeviceMainHeader
+        case .existing: FrontendStrings.uiDialogsMatterAddDeviceMainHeader
+        case .googleHome: FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeHeader
+        case .googleHomeFallback: FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeFallbackHeader
+        case .appleHome: FrontendStrings.uiDialogsMatterAddDeviceAppleHomeHeader
+        case .generic: FrontendStrings.uiDialogsMatterAddDeviceGenericHeader
+        case .commissioning: FrontendStrings.uiDialogsMatterAddDeviceCommissioningHeader
+        case .deviceAdded: FrontendStrings.uiDialogsMatterAddDeviceDeviceAddedHeader
         }
     }
 

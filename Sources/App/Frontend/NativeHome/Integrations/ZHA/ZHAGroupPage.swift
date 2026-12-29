@@ -9,7 +9,6 @@ import SwiftUI
 /// The frontend deletes a group as soon as its button is pressed. Deleting cannot be taken back,
 /// so here it asks first.
 struct ZHAGroupPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
@@ -49,7 +48,7 @@ struct ZHAGroupPage<Host: DashboardIntegrationsHost>: View {
                         confirmation = IntegrationConfirmation(
                             title: FrontendStrings.uiPanelConfigZhaGroupsDelete,
                             text: state.value?.name,
-                            confirm: integrationsStrings.delete
+                            confirm: FrontendStrings.uiCommonDelete
                         ) {
                             await delete()
                         }
@@ -80,7 +79,7 @@ struct ZHAGroupPage<Host: DashboardIntegrationsHost>: View {
     private func content(_ group: ZHAGroup) -> some View {
         IntegrationPageScroll {
             HAGroupedList(header: FrontendStrings.uiPanelConfigZhaGroupsGroupInfo) {
-                HAListItemValue(label: integrationsStrings.name, value: group.name)
+                HAListItemValue(label: FrontendStrings.uiCommonName, value: group.name)
                 HAListItemValue(label: FrontendStrings.uiPanelConfigZhaGroupsGroupId, value: group.formattedId)
                 HAListItemValue(
                     label: FrontendStrings.uiPanelConfigZhaGroupsMembers,

@@ -19,7 +19,6 @@ final class NativeHomeWords {
     let dashboards: DashboardsStrings
     let automations: AutomationsStrings
     let voice: DashboardVoiceStrings
-    let integrations: DashboardIntegrationsStrings
     let apps: DashboardAppsStrings
     let homeEditing: HomeEditingStrings
     let dashboardEditor: DashboardEditorStrings
@@ -44,7 +43,6 @@ final class NativeHomeWords {
         self.dashboards = .app
         self.automations = .app
         self.voice = .app
-        self.integrations = .app
         self.apps = .app
         self.homeEditing = .app(colorName: registries.colorName)
         self.dashboardEditor = .app

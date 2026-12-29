@@ -6,7 +6,6 @@ import SwiftUI
 /// table: here a list that can be searched, each group with its id and how many devices are in
 /// it, leading to its page. The bar's button creates a group.
 struct ZHAGroupsPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<[ZHAGroup]>.loading
     @State private var search = ""
@@ -42,7 +41,7 @@ struct ZHAGroupsPage<Host: DashboardIntegrationsHost>: View {
                         }
                     }
                 }
-                .searchable(text: $search, prompt: integrationsStrings.search)
+                .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
                 .refreshable {
                     await load()
                 }

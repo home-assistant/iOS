@@ -9,7 +9,6 @@ import SwiftUI
 /// for a router or the coordinator its neighbours. The bar's menu adds devices through this one,
 /// shows it in the network, and removes it from the network after asking, as the frontend asks.
 struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dashboardPanelNow) private var now
     @Environment(\.locale) private var locale
@@ -94,7 +93,7 @@ struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
                     confirmation = IntegrationConfirmation(
                         title: FrontendStrings.uiDialogsZhaDeviceInfoConfirmationsRemoveTitle,
                         text: FrontendStrings.uiDialogsZhaDeviceInfoConfirmationsRemoveText,
-                        confirm: integrationsStrings.remove
+                        confirm: FrontendStrings.uiCommonRemove
                     ) {
                         await remove(device)
                     }
@@ -103,7 +102,7 @@ struct ZHADevicePage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         } label: {
-            Label(integrationsStrings.menu, systemSymbol: .ellipsisCircle)
+            Label(FrontendStrings.uiCommonMenu, systemSymbol: .ellipsisCircle)
         }
     }
 

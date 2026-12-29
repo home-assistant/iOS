@@ -39,7 +39,6 @@ struct NativeHomeSurroundings: ViewModifier {
             .environment(\.dashboardAutomationEditorStyle, configuration.automationEditorStyle.dashboardStyle)
             .environment(\.dashboardAutomationEditor, automationEditor)
             .environment(\.dashboardVoiceStrings, words.voice)
-            .environment(\.dashboardIntegrationsStrings, words.integrations)
             .environment(\.dashboardAppsStrings, words.apps)
             .environment(\.homeEditingStrings, words.homeEditing)
             // What the integrations' panels add to an integration's page and to a device's: the way

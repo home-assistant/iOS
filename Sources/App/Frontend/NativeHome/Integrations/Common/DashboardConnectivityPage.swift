@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The connectivity page of Home Assistant's settings (`ha-config-connectivity`), drawn the way
@@ -6,7 +7,6 @@ import SwiftUI
 /// through `filterNavigationPages`), with what the frontend says under each. Bluetooth is listed
 /// only when it has config entries, which is asked for once.
 struct DashboardConnectivityPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var strings
     @ObservedObject private var host: Host
     @State private var hasBluetoothConfigEntries = false
 
@@ -35,7 +35,7 @@ struct DashboardConnectivityPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(strings.connectivityTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigDashboardConnectivityMain)
         .navigationBarTitleDisplayMode(.large)
         .task {
             guard host.context.hass.components.contains("bluetooth") else {
@@ -49,12 +49,12 @@ struct DashboardConnectivityPage<Host: DashboardIntegrationsHost>: View {
 
     @ViewBuilder
     private func row(_ page: ConnectivityPage) -> some View {
-        let title = strings.pageTitle(page)
+        let title = IntegrationWords.pageTitle(page)
         if page.icon != nil {
             DashboardConfigNavigationRow(
                 path: page.path,
                 title: title,
-                description: strings.pageDescription(page),
+                description: IntegrationWords.pageDescription(page),
                 icon: page.icon,
                 onUnavailable: { host.presentUnavailable(title) }
             )
@@ -67,7 +67,7 @@ struct DashboardConnectivityPage<Host: DashboardIntegrationsHost>: View {
                 DashboardConfigNavigationRow(
                     path: page.path,
                     title: title,
-                    description: strings.pageDescription(page),
+                    description: IntegrationWords.pageDescription(page),
                     onUnavailable: { host.presentUnavailable(title) }
                 )
             }

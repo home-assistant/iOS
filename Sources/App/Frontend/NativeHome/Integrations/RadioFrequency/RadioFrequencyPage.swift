@@ -8,7 +8,6 @@ import SwiftUI
 /// each entity's name, what it does (in the server's own words), the frequencies it supports and
 /// when it was last used.
 struct RadioFrequencyPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelNow) private var now
     @Environment(\.locale) private var locale
     @ObservedObject private var host: Host
@@ -108,7 +107,7 @@ struct RadioFrequencyPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .searchable(text: $search, prompt: integrationsStrings.search)
+        .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
     }
 
     private func name(of device: RadioFrequencyDevice) -> String {

@@ -117,7 +117,7 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
     /// out.
     ///
     /// - Parameter lastSeen: writes when a Zigbee device was last heard.
-    func blocks(strings: DashboardIntegrationsStrings, lastSeen: (String) -> String) -> [IntegrationDeviceBlock] {
+    func blocks(lastSeen: (String) -> String) -> [IntegrationDeviceBlock] {
         domains.compactMap { domain -> IntegrationDeviceBlock? in
             switch domain {
             case .mqtt:
@@ -131,7 +131,7 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
                 }
             case .zwaveJS:
                 return zwaveJS.map {
-                    .zwaveJS($0, deviceId: device.id, hasLock: hasLock, strings: strings.zwaveJS, shared: strings)
+                    .zwaveJS($0, deviceId: device.id, hasLock: hasLock)
                 }
             case .matter:
                 // The ping is offered at once; the rest once the node has answered.
@@ -139,8 +139,7 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
                     matter,
                     isBridged: isBridged,
                     isThreadLoaded: host.context.hass.components.contains("thread"),
-                    lockEntityId: lockEntities?.lock,
-                    strings: strings.matter
+                    lockEntityId: lockEntities?.lock
                 )
             case .unknown:
                 return nil
@@ -156,7 +155,6 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
     /// - Parameter onRemoved: leaves the page of a device that is no longer there.
     func perform(
         _ action: IntegrationDeviceBlockAction,
-        strings: DashboardIntegrationsStrings,
         onRemoved: @escaping @MainActor () -> Void
     ) {
         if case .link = action.kind {
@@ -172,7 +170,7 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
             confirmation = IntegrationConfirmation(
                 title: FrontendStrings.uiDialogsZhaDeviceInfoConfirmationsRemoveTitle,
                 text: FrontendStrings.uiDialogsZhaDeviceInfoConfirmationsRemoveText,
-                confirm: strings.remove
+                confirm: FrontendStrings.uiCommonRemove
             ) { [weak self] in
                 guard let self else {
                     return
@@ -181,14 +179,14 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
                 case .success:
                     onRemoved()
                 case let .failure(failure):
-                    error = failure.message ?? strings.failedToLoad
+                    error = failure.message ?? L10n.NativeHome.Integrations.Common.failedToLoad
                 }
             }
         case let .unprovisionZWaveDevice(entryId, dsk):
             confirmation = IntegrationConfirmation(
-                title: strings.zwaveJS.provisionedConfirmUnprovisionTitle,
-                text: strings.zwaveJS.provisionedConfirmUnprovisionText,
-                confirm: strings.remove
+                title: FrontendStrings.uiPanelConfigZwaveJsProvisionedConfirmUnprovisionTitle,
+                text: FrontendStrings.uiPanelConfigZwaveJsProvisionedConfirmUnprovisionText,
+                confirm: FrontendStrings.uiCommonRemove
             ) { [weak self] in
                 guard let self else {
                     return
@@ -198,7 +196,7 @@ final class IntegrationDeviceElementsModel<Host: DashboardIntegrationsHost>: Obs
                 case .success:
                     await load()
                 case let .failure(failure):
-                    error = failure.message ?? strings.failedToLoad
+                    error = failure.message ?? L10n.NativeHome.Integrations.Common.failedToLoad
                 }
             }
         }

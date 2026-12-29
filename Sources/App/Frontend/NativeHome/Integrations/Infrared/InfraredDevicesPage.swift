@@ -7,7 +7,6 @@ import SwiftUI
 /// emitter and a receiver) and when it was last used, leading to its page where it is a device of
 /// the registry.
 struct InfraredDevicesPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelNow) private var now
     @Environment(\.locale) private var locale
     @ObservedObject private var host: Host
@@ -42,7 +41,7 @@ struct InfraredDevicesPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .searchable(text: $search, prompt: integrationsStrings.search)
+        .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
         .navigationTitle(FrontendStrings.uiPanelConfigInfraredDevicesNavigation)
         .navigationBarTitleDisplayMode(.inline)
     }

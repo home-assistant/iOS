@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that manages the fabrics of a Matter device (`dialog-matter-manage-fabrics`): the
@@ -7,7 +8,6 @@ import SwiftUI
 /// asking in the frontend's words. Removing a fabric cannot be taken back: the device has to be
 /// commissioned again to rejoin that controller.
 struct MatterManageFabricsSheet<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     private let deviceId: String
@@ -20,10 +20,6 @@ struct MatterManageFabricsSheet<Host: DashboardIntegrationsHost>: View {
         self.deviceId = deviceId
     }
 
-    private var strings: DashboardMatterStrings {
-        integrationsStrings.matter
-    }
-
     var body: some View {
         Group {
             switch state {
@@ -33,13 +29,13 @@ struct MatterManageFabricsSheet<Host: DashboardIntegrationsHost>: View {
                 DashboardSystemLoadingView(failure: .some(message))
             case let .loaded(diagnostics):
                 IntegrationPageScroll {
-                    HAGroupedList(header: strings.manageFabricsFabrics) {
+                    HAGroupedList(header: FrontendStrings.uiPanelConfigMatterManageFabricsFabrics) {
                         ForEach(diagnostics.activeFabrics) { fabric in
                             if fabric.fabricIndex != diagnostics.activeFabricIndex {
                                 HAListItemButton(headline: fabric.name, endIcon: .deleteIcon) {
                                     ask(fabric)
                                 }
-                                .accessibilityHint(integrationsStrings.remove)
+                                .accessibilityHint(FrontendStrings.uiCommonRemove)
                             } else {
                                 HAListItemValue(label: fabric.name, value: "")
                             }
@@ -48,7 +44,7 @@ struct MatterManageFabricsSheet<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(strings.manageFabricsTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigMatterManageFabricsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -72,15 +68,24 @@ struct MatterManageFabricsSheet<Host: DashboardIntegrationsHost>: View {
 
     private func ask(_ fabric: MatterFabric) {
         confirmation = IntegrationConfirmation(
-            title: strings.manageFabricsRemoveFabricConfirmHeader(fabric.name),
-            text: strings.manageFabricsRemoveFabricConfirmText(fabric.name),
-            confirm: integrationsStrings.remove
+            title: FrontendStrings.format(
+                FrontendStrings.uiPanelConfigMatterManageFabricsRemoveFabricConfirmHeader,
+                ["fabric": fabric.name]
+            ),
+            text: FrontendStrings.format(
+                FrontendStrings.uiPanelConfigMatterManageFabricsRemoveFabricConfirmText,
+                ["fabric": fabric.name]
+            ),
+            confirm: FrontendStrings.uiCommonRemove
         ) {
             let request = MatterServerRequest.removeFabric(deviceId: deviceId, fabricIndex: fabric.fabricIndex)
             if case .failure = await host.integrations(.matter(request)) {
                 notice = (
-                    strings.manageFabricsRemoveFabricFailedHeader(fabric.name),
-                    strings.manageFabricsRemoveFabricFailedText
+                    FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigMatterManageFabricsRemoveFabricFailedHeader,
+                        ["fabric": fabric.name]
+                    ),
+                    FrontendStrings.uiPanelConfigMatterManageFabricsRemoveFabricFailedText
                 )
             }
             await load()

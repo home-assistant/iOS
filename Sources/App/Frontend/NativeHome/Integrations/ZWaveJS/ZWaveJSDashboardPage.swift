@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// A Z-Wave network's first page (`zwave_js-config-dashboard`), under the system's bar: whether
@@ -12,7 +13,6 @@ import SwiftUI
 /// takes a file to pick, and migrating to another adapter is a reconfigure flow on this entry:
 /// neither has a native version yet, and their rows say so.
 struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     private let entryId: String
@@ -35,10 +35,6 @@ struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
         self.entryId = entryId
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     var body: some View {
         Group {
             switch entry {
@@ -51,7 +47,7 @@ struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
                     HAEmptyStateView(
                         icon: .alertCircleOutlineIcon,
                         heading: entry.title,
-                        description: ZWaveJSEntryError.text(of: entry, strings: strings)
+                        description: ZWaveJSEntryError.text(of: entry)
                     ) {}
                 } else if let network {
                     content(network)
@@ -60,7 +56,7 @@ struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(strings.navigationGeneral)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsNavigationGeneral)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -69,12 +65,12 @@ struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
                         await load()
                     }
                 } label: {
-                    Label(integrationsStrings.refresh, systemSymbol: .arrowClockwise)
+                    Label(FrontendStrings.uiCommonRefresh, systemSymbol: .arrowClockwise)
                 }
                 Button {
                     isAddingNode = true
                 } label: {
-                    Label(strings.commonAddNode, systemSymbol: .plus)
+                    Label(FrontendStrings.uiPanelConfigZwaveJsCommonAddNode, systemSymbol: .plus)
                 }
                 .disabled(network?.allowsInclusion != true)
             }
@@ -95,7 +91,7 @@ struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
             }
             .modifier(host.surroundings())
         }
-        .integrationPush($pushed) { _ in host.presentUnavailable(strings.dashboardShowMap) }
+        .integrationPush($pushed) { _ in host.presentUnavailable(FrontendStrings.uiPanelConfigZwaveJsDashboardShowMap) }
         .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: {
             if !$0 {
                 notice = nil
@@ -136,67 +132,83 @@ struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
                     isOnline: network.isConnected,
                     status: status(network),
                     detail: [
-                        strings.dashboardDevices(network.controller.nodes.count + waiting),
+                        FrontendStrings.format(
+                            FrontendStrings.uiPanelConfigZwaveJsDashboardDevices,
+                            ["count": network.controller.nodes.count + waiting]
+                        ),
                         statusParts(network, waiting: waiting),
                     ].compactMap { $0 }.joined(separator: " ")
                 )
             }
-            HAGroupedList(header: strings.dashboardNetworkCardTitle) {
+            HAGroupedList(header: FrontendStrings.uiPanelConfigZwaveJsDashboardNetworkCardTitle) {
                 link(
                     "/config/devices/dashboard?historyBack=1&config_entry=\(entryId)&status=disabled",
-                    strings.dashboardDeviceCount(deviceIds.count),
+                    FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigZwaveJsDashboardDeviceCount,
+                        ["count": deviceIds.count]
+                    ),
                     icon: .devicesIcon
                 )
                 link(
                     "/config/entities?historyBack=1&config_entry=\(entryId)",
-                    strings.dashboardEntityCount(entityCount),
+                    FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigZwaveJsDashboardEntityCount,
+                        ["count": entityCount]
+                    ),
                     icon: .shapeIcon
                 )
                 if !provisioning.isEmpty {
                     link(
                         ZWaveJSRoute.provisioned(configEntry: entryId).address,
-                        strings.dashboardProvisionedCount(provisioning.count),
+                        FrontendStrings.format(
+                            FrontendStrings.uiPanelConfigZwaveJsDashboardProvisionedCount,
+                            ["count": provisioning.count]
+                        ),
                         icon: .qrcodeIcon
                     )
                 }
                 link(
                     ZWaveJSRoute.visualization(configEntry: entryId).address,
-                    strings.dashboardShowMap,
+                    FrontendStrings.uiPanelConfigZwaveJsDashboardShowMap,
                     icon: .vectorPolylineIcon
                 )
             }
             HAGroupedList {
                 link(
                     ZWaveJSRoute.options(configEntry: entryId).address,
-                    strings.dashboardOptionsTitle,
-                    strings.dashboardOptionsDescription,
+                    FrontendStrings.uiPanelConfigZwaveJsDashboardOptionsTitle,
+                    FrontendStrings.uiPanelConfigZwaveJsDashboardOptionsDescription,
                     icon: .tuneIcon
                 )
                 link(
                     ZWaveJSRoute.statistics(configEntry: entryId).address,
-                    strings.navigationStatistics,
-                    strings.dashboardStatisticsDescription,
+                    FrontendStrings.uiPanelConfigZwaveJsNavigationStatistics,
+                    FrontendStrings.uiPanelConfigZwaveJsDashboardStatisticsDescription,
                     icon: .pollIcon
                 )
                 link(
                     ZWaveJSRoute.logs(configEntry: entryId).address,
-                    strings.navigationLogs,
-                    strings.dashboardLogsDescription,
+                    FrontendStrings.uiPanelConfigZwaveJsNavigationLogs,
+                    FrontendStrings.uiPanelConfigZwaveJsDashboardLogsDescription,
                     icon: .textBoxOutlineIcon
                 )
                 link(
                     "/config/analytics?section=zwave",
-                    strings.dashboardAnalyticsTitle,
+                    FrontendStrings.uiPanelConfigZwaveJsDashboardAnalyticsTitle,
                     [
-                        strings.dashboardAnalyticsDescription,
-                        dataCollection.map { $0 ? strings.dashboardAnalyticsOn : strings.dashboardAnalyticsOff },
+                        FrontendStrings.uiPanelConfigZwaveJsDashboardAnalyticsDescription,
+                        dataCollection
+                            .map {
+                                $0 ? FrontendStrings.uiPanelConfigZwaveJsDashboardAnalyticsOn : FrontendStrings
+                                    .uiPanelConfigZwaveJsDashboardAnalyticsOff
+                            },
                     ].compactMap { $0 }.joined(separator: " · "),
                     icon: .chartBoxIcon
                 )
                 link(
                     ZWaveJSRoute.networkInfo(configEntry: entryId).address,
-                    strings.dashboardNetworkInfoTitle,
-                    strings.dashboardNetworkInfoDescription,
+                    FrontendStrings.uiPanelConfigZwaveJsDashboardNetworkInfoTitle,
+                    FrontendStrings.uiPanelConfigZwaveJsDashboardNetworkInfoDescription,
                     icon: .informationOutlineIcon
                 )
             }
@@ -212,35 +224,35 @@ struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
         if let backupProgress {
             HAProgressBar(
                 value: Double(backupProgress) / 100,
-                label: "\(strings.dashboardNvmBackupCreating) \(backupProgress)%"
+                label: "\(FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupCreating) \(backupProgress)%"
             )
-            Text("\(strings.dashboardNvmBackupCreating) \(backupProgress)%")
+            Text("\(FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupCreating) \(backupProgress)%")
                 .haFont(.system(size: 14))
         } else {
             HAGroupedList {
                 ZWaveJSActionRow(
-                    headline: strings.dashboardNvmBackupDownloadBackup,
-                    supportingText: strings.dashboardNvmBackupDownloadBackupDescription,
-                    action: strings.dashboardNvmBackupDownloadAction
+                    headline: FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupDownloadBackup,
+                    supportingText: FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupDownloadBackupDescription,
+                    action: FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupDownloadAction
                 ) {
                     backupProgress = 0
                     backupRun += 1
                 }
                 ZWaveJSActionRow(
-                    headline: strings.dashboardNvmBackupRestoreBackup,
-                    supportingText: strings.dashboardNvmBackupRestoreBackupDescription,
-                    action: strings.dashboardNvmBackupRestoreAction
+                    headline: FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupRestoreBackup,
+                    supportingText: FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupRestoreBackupDescription,
+                    action: FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupRestoreAction
                 ) {
                     // A file to pick: no native version yet.
-                    host.presentUnavailable(strings.dashboardNvmBackupRestoreBackup)
+                    host.presentUnavailable(FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupRestoreBackup)
                 }
                 ZWaveJSActionRow(
-                    headline: strings.dashboardNvmBackupMigrate,
-                    supportingText: strings.dashboardNvmBackupMigrateDescription,
-                    action: strings.dashboardNvmBackupMigrateAction
+                    headline: FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupMigrate,
+                    supportingText: FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupMigrateDescription,
+                    action: FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupMigrateAction
                 ) {
                     // A reconfigure flow on this entry: no native version yet.
-                    host.presentUnavailable(strings.dashboardNvmBackupMigrate)
+                    host.presentUnavailable(FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupMigrate)
                 }
             }
         }
@@ -260,25 +272,37 @@ struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
     private func status(_ network: ZWaveJSNetwork) -> String {
         let name = entry.value?.title ?? ""
         if hasSeveralNetworks {
-            return network.isConnected ? strings.networkStatusOnlineNamed(name) : strings
-                .networkStatusOfflineNamed(name)
+            return network.isConnected ? FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZwaveJsNetworkStatusOnlineNamed,
+                ["name": name]
+            ) : FrontendStrings.format(FrontendStrings.uiPanelConfigZwaveJsNetworkStatusOfflineNamed, ["name": name])
         }
-        return network.isConnected ? strings.networkStatusOnline : strings.networkStatusOffline
+        return network.isConnected ? FrontendStrings.uiPanelConfigZwaveJsNetworkStatusOnline : FrontendStrings
+            .uiPanelConfigZwaveJsNetworkStatusOffline
     }
 
     /// "(1 offline and 1 not ready and 1 not included)", the parts that count nothing left out.
     private func statusParts(_ network: ZWaveJSNetwork, waiting: Int) -> String? {
         var parts: [String] = []
         if network.offlineCount > 0 {
-            parts.append(strings.dashboardDevicesOffline(network.offlineCount))
+            parts.append(FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZwaveJsDashboardDevicesOffline,
+                ["count": network.offlineCount]
+            ))
         }
         if network.notReadyCount > 0 {
-            parts.append(strings.dashboardNotReady(network.notReadyCount))
+            parts.append(FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZwaveJsDashboardNotReady,
+                ["count": network.notReadyCount]
+            ))
         }
         if waiting > 0 {
-            parts.append(strings.dashboardNotIncluded(waiting))
+            parts.append(FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZwaveJsDashboardNotIncluded,
+                ["count": waiting]
+            ))
         }
-        return parts.isEmpty ? nil : "(\(parts.joined(separator: " \(integrationsStrings.and) ")))"
+        return parts.isEmpty ? nil : "(\(parts.joined(separator: " \(FrontendStrings.uiCommonAnd) ")))"
     }
 
     private func load() async {
@@ -287,7 +311,7 @@ struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
             let entries = ConfigEntry.list(from: value)
             hasSeveralNetworks = entries.filter { !$0.isDisabled && !$0.isIgnored }.count > 1
             guard let found = entries.first(where: { $0.entryId == entryId }) else {
-                entry = .failed(strings.pickerNoEntries)
+                entry = .failed(FrontendStrings.uiPanelConfigZwaveJsPickerNoEntries)
                 return
             }
             entry = .loaded(found)
@@ -341,13 +365,16 @@ struct ZWaveJSDashboardPage<Host: DashboardIntegrationsHost>: View {
                         share = DashboardShareItem(items: [url])
                     }
                 } else {
-                    notice = ZWaveJSNotice(title: strings.dashboardNvmBackupBackupFailed, text: "")
+                    notice = ZWaveJSNotice(
+                        title: FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupBackupFailed,
+                        text: ""
+                    )
                 }
                 break
             }
         }
         if !isFinished, !Task.isCancelled {
-            notice = ZWaveJSNotice(title: strings.dashboardNvmBackupBackupFailed, text: "")
+            notice = ZWaveJSNotice(title: FrontendStrings.uiPanelConfigZwaveJsDashboardNvmBackupBackupFailed, text: "")
         }
         backupProgress = nil
     }

@@ -1,11 +1,11 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The controller's statistics (`zwave_js-controller-statistics`), followed over their
 /// subscription for as long as the page is shown: each figure with what it counts and its number,
 /// `0` until the controller says.
 struct ZWaveJSControllerStatisticsPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.locale) private var locale
     @ObservedObject private var host: Host
     private let entryId: String
@@ -16,17 +16,13 @@ struct ZWaveJSControllerStatisticsPage<Host: DashboardIntegrationsHost>: View {
         self.entryId = entryId
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     var body: some View {
         Group {
             if let statistics {
                 IntegrationPageScroll {
                     HAGroupedList {
                         ForEach(ZWaveJSControllerStatistics.Figure.allCases, id: \.self) { figure in
-                            let words = strings.statistic(figure)
+                            let words = ZWaveJSWords.statistic(figure)
                             HStack(spacing: DesignSystem.Spaces.two) {
                                 HAListItemText(
                                     headline: words.label,
@@ -49,7 +45,7 @@ struct ZWaveJSControllerStatisticsPage<Host: DashboardIntegrationsHost>: View {
                 DashboardSystemLoadingView(failure: nil)
             }
         }
-        .navigationTitle(strings.navigationStatistics)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsNavigationStatistics)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: entryId) {
             for await message in host.integrationsEvents(.zwaveJS(.controllerStatistics(entryId: entryId))) {
