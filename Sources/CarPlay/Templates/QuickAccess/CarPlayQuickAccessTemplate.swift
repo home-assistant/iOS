@@ -1,4 +1,5 @@
 import CarPlay
+import Combine
 import Foundation
 import HAKit
 import PromiseKit
@@ -10,22 +11,15 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
     private struct RowDisplayItem {
         let magicItem: MagicItem
         let info: MagicItem.Info
-        let image: UIImage
-        let iconColor: UIColor?
+        let icon: MaterialDesignIcons
+        /// Resolved, so that it can be compared.
+        let iconColor: UIColor
         let title: String
         let subtitle: String?
         let currentState: String
     }
 
-    private struct CondensedDisplayItem {
-        let image: UIImage
-        let iconColor: UIColor?
-        let title: String
-        let subtitle: String?
-        /// SF Symbol shown as trailing accessory; folders use a chevron to signal navigation.
-        let accessorySymbolName: String?
-        let handler: (@escaping () -> Void) -> Void
-    }
+    private typealias SelectableTile = (tile: CarPlayTile, select: (@escaping () -> Void) -> Void)
 
     private let viewModel: CarPlayQuickAccessViewModel
 
@@ -46,10 +40,20 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         navigatorOverride ?? interfaceController
     }
 
-    private var listItemsByKey: [String: CPListItem] = [:]
+    /// Whether the tab was never opened, or another one is on screen. Nothing is drawn meanwhile: CarPlay
+    /// takes in the images of a hidden list too, and taps on the one on screen wait behind them.
+    private var isHidden: Bool
+    /// Sends when an entity shown here changed.
+    private let stateChanges = PassthroughSubject<Void, Never>()
+    private var stateObservation: AnyCancellable?
+
+    private var linesByKey: [String: CarPlayListLine] = [:]
+    /// The `CarPlayTileRows` of the items and of the add and edit tiles, which need iOS 26.
+    private var itemTileRows: AnyObject?
+    private var actionTileRows: AnyObject?
     /// Row caches for folder content lists pushed from the Quick Access list, keyed by folder id.
-    /// Rows are reused in place — same reasoning as `listItemsByKey`.
-    private var folderListItemsByKey: [String: [String: CPListItem]] = [:]
+    /// Rows are reused in place — same reasoning as `linesByKey`.
+    private var folderLinesByKey: [String: [String: CarPlayListLine]] = [:]
     /// Add/Edit footer rows of pushed folder lists, keyed by folder id. Cached so refreshes keep
     /// the same row instances and skip `updateSections` (which resets rotary focus).
     private var folderFooterRows: [String: [CPListItem]] = [:]
@@ -76,8 +80,15 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
 
     /// `folder` is provided when this template renders a folder promoted to its own tab
     /// (`CarPlayQuickAccessViewModel.Source.folder`); it supplies the tab's title and icon.
-    init(viewModel: CarPlayQuickAccessViewModel, folder: MagicItem? = nil) {
+    /// `isOpened` is whether the tab is on screen from the start.
+    init(
+        viewModel: CarPlayQuickAccessViewModel,
+        folder: MagicItem? = nil,
+        minimumUpdateInterval: TimeInterval = 0.5,
+        isOpened: Bool = true
+    ) {
         self.viewModel = viewModel
+        self.isHidden = !isOpened
 
         let title: String
         let tabImage: UIImage
@@ -95,7 +106,8 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         self.paginatedList = CarPlayPaginatedListTemplate(
             title: title,
             items: [],
-            paginationStyle: .inline
+            paginationStyle: .inline,
+            minimumUpdateInterval: minimumUpdateInterval
         )
 
         guard let template = paginatedList.listTemplate else {
@@ -107,7 +119,22 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         template.tabSystemItem = .more
 
         self.viewModel.templateProvider = self
-        presentEmptyState()
+        observeStateChanges(minimumInterval: minimumUpdateInterval)
+        if isOpened {
+            presentEmptyState()
+        }
+    }
+
+    /// States arrive in bursts, one for each entity a light group has: those are drawn together.
+    private func observeStateChanges(minimumInterval: TimeInterval) {
+        let changes = minimumInterval > 0
+            ? stateChanges
+            .throttle(for: .seconds(minimumInterval), scheduler: DispatchQueue.main, latest: true)
+            .eraseToAnyPublisher()
+            : stateChanges.eraseToAnyPublisher()
+        stateObservation = changes.sink { [weak self] in
+            self?.refreshCurrentPresentation()
+        }
     }
 
     private var isFolderSource: Bool {
@@ -195,7 +222,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
                 return (
                     title: displayItem.title,
                     subtitle: editSubtitle(for: item, entityToAreaMap: entityToAreaMap) ?? displayItem.subtitle,
-                    image: displayItem.image
+                    image: displayItem.icon.carPlayIcon(color: displayItem.iconColor)
                 )
             },
             onFinish: { [weak self] in
@@ -213,7 +240,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             activeAssistSession.templateWillDisappear(template: template)
         }
         if template == self.template {
-            /* no-op */
+            isHidden = true
         }
         controlScreenTemplate?.templateWillDisappear(template: template)
     }
@@ -223,9 +250,13 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             // Returning to this template means any folder list or control screen pushed from it
             // has been popped.
             openFolderTemplates.removeAll()
-            folderListItemsByKey.removeAll()
+            folderLinesByKey.removeAll()
             folderFooterRows.removeAll()
             controlScreenTemplate = nil
+            if isHidden {
+                isHidden = false
+                refreshCurrentPresentation()
+            }
             update()
         }
         controlScreenTemplate?.templateWillAppear(template: template)
@@ -239,7 +270,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         guard hasRelevantEntityChange(serverId: serverId, previous: previousEntities, current: entities) else {
             return
         }
-        refreshCurrentPresentation()
+        stateChanges.send()
     }
 
     private func hasRelevantEntityChange(
@@ -321,10 +352,6 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         currentLayout = layout
         currentShowAddEditButtons = showAddEditButtons
         pruneLastKnownEntities(for: items)
-        guard !items.isEmpty else {
-            presentEmptyState()
-            return
-        }
         refreshCurrentPresentation()
     }
 
@@ -340,9 +367,9 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         }
 
         if #available(iOS 26.0, *), currentLayout == .grid {
-            paginatedList.updateItems(items: rowItems(displayItems: actionDisplayItems(includeEdit: false)))
+            paginatedList.updateItems(items: actionRows(includeEdit: false))
         } else {
-            template.trailingNavigationBarButtons = []
+            paginatedList.prepareForPlaceholder()
             template.updateSections([.init(items: [makeAddItemRow(destination: mainDestination)])])
         }
     }
@@ -352,14 +379,14 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             text: L10n.CarPlay.QuickAccess.Empty.title,
             detailText: L10n.CarPlay.QuickAccess.Empty.body
         )
-        template.trailingNavigationBarButtons = []
+        paginatedList.prepareForPlaceholder()
         template.updateSections([.init(items: [item])])
     }
 
     /// Empty state of a folder tab: offer to add items into the folder from the car, matching the
     /// Quick Access tab's empty state; an info row when the add/edit affordances are hidden.
     private func presentEmptyFolderState() {
-        template.trailingNavigationBarButtons = []
+        paginatedList.prepareForPlaceholder()
         if currentShowAddEditButtons {
             template.updateSections([.init(items: [makeAddItemRow(destination: mainDestination)])])
         } else {
@@ -373,6 +400,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
 
     private func refreshCurrentPresentation() {
         defer { refreshOpenFolderTemplates() }
+        guard !isHidden else { return }
 
         guard !currentItems.isEmpty else {
             presentEmptyState()
@@ -381,8 +409,8 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
 
         if #available(iOS 26.0, *), currentLayout == .grid {
             paginatedList.updateItems(
-                items: rowItems(displayItems: gridItems(items: currentItems)),
-                footerItems: gridActionFooterItems()
+                items: gridRows(items: currentItems),
+                footerItems: currentShowAddEditButtons ? actionRows(includeEdit: true) : []
             )
         } else {
             paginatedList.updateItems(
@@ -392,70 +420,62 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         }
     }
 
-    @available(iOS 26.0, *)
-    private func gridActionFooterItems() -> [any CPListTemplateItem] {
-        guard currentShowAddEditButtons else { return [] }
-        return rowItems(displayItems: actionDisplayItems(includeEdit: true))
-    }
-
     private func listItems(items: [MagicItem]) -> [CPListItem] {
-        var cache = listItemsByKey
+        var cache = linesByKey
         let rows = buildRows(items: items, cache: &cache)
-        listItemsByKey = cache
+        linesByKey = cache
         return rows
     }
 
     /// Builds list rows for the given items, reusing rows from `cache` and updating them in place —
     /// recreating rows resets the focused row on rotary-controlled (non-touch) displays. The cache
     /// is replaced with the rows that are still in use.
-    private func buildRows(items: [MagicItem], cache: inout [String: CPListItem]) -> [CPListItem] {
+    private func buildRows(items: [MagicItem], cache: inout [String: CarPlayListLine]) -> [CPListItem] {
         let entityToAreaMap = entityToAreaMap()
-        var updatedItemsByKey: [String: CPListItem] = [:]
+        var updatedLinesByKey: [String: CarPlayListLine] = [:]
         var rows: [CPListItem] = []
         rows.reserveCapacity(items.count)
 
         for (itemKey, magicItem) in items.keyedItems {
             let key = "\(itemKey)-\(magicItem.type.rawValue)"
-            let item = cache[key] ?? CPListItem(text: nil, detailText: nil)
+            let line = cache[key] ?? CarPlayListLine()
 
             switch magicItem.type {
             case .entity:
-                configureEntityRow(item, for: magicItem, entityToAreaMap: entityToAreaMap)
+                configureEntityRow(line, for: magicItem, entityToAreaMap: entityToAreaMap)
             case .folder:
-                configureFolderRow(item, for: magicItem)
+                configureFolderRow(line, for: magicItem)
             case .assistPipeline, .assistPrompt:
-                configureAssistRow(item, for: magicItem)
+                configureAssistRow(line, for: magicItem)
             default:
-                configureDefaultRow(item, for: magicItem)
+                configureDefaultRow(line, for: magicItem)
             }
 
-            updatedItemsByKey[key] = item
-            rows.append(item)
+            updatedLinesByKey[key] = line
+            rows.append(line.item)
         }
 
-        cache = updatedItemsByKey
+        cache = updatedLinesByKey
         return rows
     }
 
-    private func configureEntityRow(_ item: CPListItem, for magicItem: MagicItem, entityToAreaMap: [String: String]) {
+    private func configureEntityRow(
+        _ line: CarPlayListLine,
+        for magicItem: MagicItem,
+        entityToAreaMap: [String: String]
+    ) {
         let info = info(for: magicItem)
-        // Control-screen domains (climate) navigate to another screen when tapped — signal it with
-        // a chevron, like folders do.
-        item.accessoryType = hasControlScreen(magicItem) ? .disclosureIndicator : .none
-        if let rowDisplayItem = rowDisplayItem(for: magicItem, entityToAreaMap: entityToAreaMap) {
-            item.setText(rowDisplayItem.title)
-            item.setImage(rowDisplayItem.image)
-            if isExecuting(magicItem) {
-                item.setDetailText(CarPlayEntityListItem.executingSubtitle)
-            } else {
-                item.setDetailText(rowDisplayItem.subtitle)
-            }
-        } else {
-            item.setText("")
-            item.setDetailText("")
-            item.setImage(nil)
-        }
-        item.handler = { [weak self] _, completion in
+        let displayItem = rowDisplayItem(for: magicItem, entityToAreaMap: entityToAreaMap)
+        line.show(CarPlayListLine.Content(
+            title: displayItem?.title ?? "",
+            subtitle: displayItem.map(\.subtitle) ?? "",
+            icon: displayItem?.icon,
+            iconColor: displayItem?.iconColor,
+            // Control-screen domains (climate) navigate to another screen when tapped — signal it with
+            // a chevron, like folders do.
+            accessoryType: hasControlScreen(magicItem) ? .disclosureIndicator : .none
+        ))
+        line.item.handler = { [weak self] _, completion in
             guard let self else {
                 completion()
                 return
@@ -473,24 +493,30 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         }
     }
 
-    private func configureFolderRow(_ item: CPListItem, for magicItem: MagicItem) {
+    private func configureFolderRow(_ line: CarPlayListLine, for magicItem: MagicItem) {
         let info = info(for: magicItem)
-        item.setText(magicItem.name(info: info))
-        item.setDetailText(nil)
-        item.setImage(magicItem.icon(info: info).carPlayIcon(color: UIColor(hex: info.customization?.iconColor)))
-        item.accessoryType = .disclosureIndicator
-        item.handler = { [weak self] _, completion in
+        line.show(CarPlayListLine.Content(
+            title: magicItem.name(info: info),
+            subtitle: nil,
+            icon: magicItem.icon(info: info),
+            iconColor: UIColor(hex: info.customization?.iconColor),
+            accessoryType: .disclosureIndicator
+        ))
+        line.item.handler = { [weak self] _, completion in
             self?.presentFolderContents(folder: magicItem)
             completion()
         }
     }
 
-    private func configureAssistRow(_ item: CPListItem, for magicItem: MagicItem) {
+    private func configureAssistRow(_ line: CarPlayListLine, for magicItem: MagicItem) {
         let info = info(for: magicItem)
-        item.setText(assistTitle(for: magicItem, info: info))
-        item.setDetailText(assistSubtitle(for: magicItem, info: info))
-        item.setImage(magicItem.icon(info: info).carPlayIcon(color: iconColor(for: info)))
-        item.handler = { [weak self] _, completion in
+        line.show(CarPlayListLine.Content(
+            title: assistTitle(for: magicItem, info: info),
+            subtitle: assistSubtitle(for: magicItem, info: info),
+            icon: magicItem.icon(info: info),
+            iconColor: iconColor(for: info)
+        ))
+        line.item.handler = { [weak self] _, completion in
             guard let self else {
                 completion()
                 return
@@ -500,12 +526,15 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         }
     }
 
-    private func configureDefaultRow(_ item: CPListItem, for magicItem: MagicItem) {
+    private func configureDefaultRow(_ line: CarPlayListLine, for magicItem: MagicItem) {
         let info = info(for: magicItem)
-        item.setText(magicItem.name(info: info))
-        item.setDetailText(renderedSubtitle(for: magicItem, defaultSubtitle: subtitle(for: magicItem)))
-        item.setImage(magicItem.icon(info: info).carPlayIcon(color: iconColor(for: info)))
-        item.handler = { [weak self] _, completion in
+        line.show(CarPlayListLine.Content(
+            title: magicItem.name(info: info),
+            subtitle: renderedSubtitle(for: magicItem, defaultSubtitle: subtitle(for: magicItem)),
+            icon: magicItem.icon(info: info),
+            iconColor: iconColor(for: info)
+        ))
+        line.item.handler = { [weak self] _, completion in
             guard let self else {
                 completion()
                 return
@@ -527,6 +556,8 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         let listTemplate = CPListTemplate(title: folder.name(info: folderInfo), sections: [])
         updateFolderContents(folder: folder, in: listTemplate)
         if navigator?.pushTemplateWithinDepthLimit(listTemplate, animated: true, completion: nil) != false {
+            // Not every display says when the list closed the last time.
+            openFolderTemplates.removeAll { $0.folderId == folder.id }
             openFolderTemplates.append((folderId: folder.id, template: listTemplate))
         }
     }
@@ -537,7 +568,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         // Folders can't nest in CarPlay; drop any stray nested folders defensively.
         let items = (folder.items ?? []).filter { $0.type != .folder }
         guard !items.isEmpty else {
-            folderListItemsByKey[folder.id] = nil
+            folderLinesByKey[folder.id] = nil
             if let addRow = footerRows.first {
                 applyFolderSections(rows: [addRow], to: template)
             } else {
@@ -549,9 +580,9 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             return
         }
 
-        var cache = folderListItemsByKey[folder.id] ?? [:]
+        var cache = folderLinesByKey[folder.id] ?? [:]
         let rows = buildRows(items: items, cache: &cache)
-        folderListItemsByKey[folder.id] = cache
+        folderLinesByKey[folder.id] = cache
 
         let maxItems = max(1, Int(CPListTemplate.maximumItemCount) - footerRows.count)
         if rows.count > maxItems {
@@ -613,20 +644,24 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
     }
 
     @available(iOS 26.0, *)
-    private func gridItems(items: [MagicItem]) -> [CondensedDisplayItem] {
+    private func gridRows(items: [MagicItem]) -> [any CPListTemplateItem] {
         let entityToAreaMap = entityToAreaMap()
-        return items.compactMap { magicItem in
+        let tileRows = itemTileRows as? CarPlayTileRows ?? CarPlayTileRows()
+        itemTileRows = tileRows
+        return tileRows.show(items.compactMap { magicItem in
             guard let displayItem = rowDisplayItem(for: magicItem, entityToAreaMap: entityToAreaMap) else {
                 return nil
             }
 
-            return CondensedDisplayItem(
-                image: displayItem.image,
-                iconColor: displayItem.iconColor,
-                title: displayItem.title,
-                subtitle: displayItem.subtitle,
-                accessorySymbolName: accessorySymbol(for: magicItem),
-                handler: { [weak self] completion in
+            return (
+                tile: CarPlayTile(
+                    icon: displayItem.icon,
+                    iconColor: displayItem.iconColor,
+                    title: displayItem.title,
+                    subtitle: displayItem.subtitle,
+                    accessorySymbolName: accessorySymbol(for: magicItem)
+                ),
+                select: { [weak self] completion in
                     guard let self else {
                         completion()
                         return
@@ -648,18 +683,20 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
                     completion()
                 }
             )
-        }
+        })
     }
 
+    /// The tiles to add and edit items with.
     @available(iOS 26.0, *)
-    private func actionDisplayItems(includeEdit: Bool) -> [CondensedDisplayItem] {
-        var items = [CondensedDisplayItem(
-            image: MaterialDesignIcons.plusCircleOutlineIcon.carPlayIcon(),
-            iconColor: nil,
-            title: L10n.CarPlay.QuickAccess.AddItem.button,
-            subtitle: nil,
-            accessorySymbolName: nil,
-            handler: { [weak self] completion in
+    private func actionRows(includeEdit: Bool) -> [any CPListTemplateItem] {
+        let iconColor = UIColor.haPrimary.resolvedColor(with: .current)
+        var items: [SelectableTile] = [(
+            tile: CarPlayTile(
+                icon: .plusCircleOutlineIcon,
+                iconColor: iconColor,
+                title: L10n.CarPlay.QuickAccess.AddItem.button
+            ),
+            select: { [weak self] completion in
                 guard let self else {
                     completion()
                     return
@@ -670,13 +707,14 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         )]
 
         if includeEdit {
-            items.append(CondensedDisplayItem(
-                image: MaterialDesignIcons.pencilCircleOutlineIcon.carPlayIcon(),
-                iconColor: nil,
-                title: L10n.CarPlay.QuickAccess.EditItem.button,
-                subtitle: L10n.CarPlay.QuickAccess.EditItem.subtitle,
-                accessorySymbolName: nil,
-                handler: { [weak self] completion in
+            items.append((
+                tile: CarPlayTile(
+                    icon: .pencilCircleOutlineIcon,
+                    iconColor: iconColor,
+                    title: L10n.CarPlay.QuickAccess.EditItem.button,
+                    subtitle: L10n.CarPlay.QuickAccess.EditItem.subtitle
+                ),
+                select: { [weak self] completion in
                     guard let self else {
                         completion()
                         return
@@ -687,41 +725,9 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             ))
         }
 
-        return items
-    }
-
-    @available(iOS 26.0, *)
-    private func rowItems(displayItems: [CondensedDisplayItem]) -> [any CPListTemplateItem] {
-        stride(from: 0, to: displayItems.count, by: CarPlayCondensedEntitiesGroup.size).map { startIndex in
-            let pageItems = Array(displayItems[startIndex ..< min(
-                startIndex + CarPlayCondensedEntitiesGroup.size,
-                displayItems.count
-            )])
-            let elements = pageItems.map { item in
-                CPListImageRowItemCondensedElement(
-                    image: item.image.carPlayCondensedElementImage(iconColor: item.iconColor),
-                    imageShape: .circular,
-                    title: item.title,
-                    subtitle: item.subtitle,
-                    accessorySymbolName: item.accessorySymbolName
-                )
-            }
-
-            let rowItem = CPListImageRowItem(
-                text: nil,
-                condensedElements: elements,
-                allowsMultipleLines: true
-            )
-            rowItem.listImageRowHandler = { _, index, completion in
-                guard pageItems.indices.contains(index) else {
-                    completion()
-                    return
-                }
-
-                pageItems[index].handler(completion)
-            }
-            return rowItem
-        }
+        let tileRows = actionTileRows as? CarPlayTileRows ?? CarPlayTileRows()
+        actionTileRows = tileRows
+        return tileRows.show(items)
     }
 
     private func placeholderEntity(id: String) -> HAEntity? {
@@ -866,19 +872,11 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         info: MagicItem.Info,
         completion: @escaping () -> Void
     ) {
-        let alert = CPAlertTemplate(titleVariants: [
-            L10n.Watch.Home.Run.Confirmation.title(item.name(info: info)),
-        ], actions: [
-            .init(title: L10n.Alerts.Confirm.cancel, style: .cancel, handler: { [weak self] _ in
-                self?.alertPresenter?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
-            }),
-            .init(title: L10n.Alerts.Confirm.confirm, style: .default, handler: { [weak self] _ in
-                completion()
-                self?.alertPresenter?.dismissTemplate(animated: true, completion: CarPlayCompletion.logFailure)
-            }),
-        ])
-
-        alertPresenter?.presentTemplate(alert, animated: true, completion: CarPlayCompletion.logFailure)
+        CarPlayConfirmation.present(
+            question: L10n.Watch.Home.Run.Confirmation.title(item.name(info: info)),
+            on: alertPresenter,
+            onConfirm: completion
+        )
     }
 
     private func showLockConfirmation(
@@ -981,7 +979,9 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
 
     /// A color the user picked, or the app's tint for an item with no state to color it from.
     private func iconColor(for info: MagicItem.Info) -> UIColor {
-        guard let iconColorHex = info.customization?.customIconColor else { return .haPrimary }
+        guard let iconColorHex = info.customization?.customIconColor else {
+            return .haPrimary.resolvedColor(with: .current)
+        }
         return UIColor(hex: iconColorHex)
     }
 
@@ -1042,7 +1042,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             return RowDisplayItem(
                 magicItem: magicItem,
                 info: info,
-                image: content.image,
+                icon: content.icon,
                 iconColor: content.iconColor,
                 title: content.title,
                 subtitle: renderedSubtitle(
@@ -1060,7 +1060,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             return RowDisplayItem(
                 magicItem: magicItem,
                 info: info,
-                image: magicItem.icon(info: info).carPlayIcon(color: iconColor),
+                icon: magicItem.icon(info: info),
                 iconColor: iconColor,
                 title: assistTitle(for: magicItem, info: info),
                 subtitle: assistSubtitle(for: magicItem, info: info),
@@ -1071,7 +1071,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             return RowDisplayItem(
                 magicItem: magicItem,
                 info: info,
-                image: magicItem.icon(info: info).carPlayIcon(color: iconColor),
+                icon: magicItem.icon(info: info),
                 iconColor: iconColor,
                 title: magicItem.name(info: info),
                 subtitle: renderedSubtitle(for: magicItem, defaultSubtitle: subtitle(for: magicItem)),

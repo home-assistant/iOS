@@ -1,0 +1,117 @@
+"panel::apps" = "Додатки";
+"panel::calendar" = "Календар";
+"panel::climate" = "Клімат";
+"panel::config" = "Налаштування";
+"panel::demo" = "Демо";
+"panel::developer_tools" = "Інструменти для розробників";
+"panel::energy" = "Енергія";
+"panel::history" = "Історія";
+"panel::home" = "Огляд";
+"panel::light" = "Освітлення";
+"panel::logbook" = "Активність";
+"panel::mailbox" = "Поштова скринька";
+"panel::maintenance" = "Технічне обслуговування";
+"panel::map" = "Мапа";
+"panel::media_browser" = "Медіа";
+"panel::notfound" = "Сторінку не знайдено";
+"panel::profile" = "Профіль";
+"panel::security" = "Безпека";
+"panel::shopping_list" = "Список покупок";
+"panel::states" = "Огляд";
+"panel::todo" = "Списки справ";
+"state::default::unavailable" = "Недоступно";
+"state::default::unknown" = "Невідомо";
+"ui::card::common::entity_not_found" = "Сутність не знайдено";
+"ui::card::home-summary::all_lights_off" = "Все вимкнено";
+"ui::card::home-summary::all_maintenance_good" = "Все гаразд";
+"ui::card::home-summary::all_secure" = "Усе захищено";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {active alert}\
+ other {active alerts}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {знято з-під охорони}\
+ other {знято з-під охорони}\
+}";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {увімкнено}\
+ other {увімкнено}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {розблоковано}\
+ other {розблоковано}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {unavailable device}\
+ other {unavailable devices}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {low battery}\
+ other {low batteries}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {проблема}\
+ other {проблеми}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {відтворюється}\
+ other {відтворюється}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+  one {людина}\
+  few {людини}\
+  many {людей}\
+  other {людини}\
+} вдома";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {warning}\
+ other {warnings}\
+}";
+"ui::card::home-summary::no_media_playing" = "Медіа не відтворюється";
+"ui::card::home-summary::nobody_home" = "Нікого немає вдома";
+"ui::card::service::run" = "Запустити";
+"ui::card::weather::attributes::humidity" = "Вологість";
+"ui::card::weather::attributes::temperature" = "Температура";
+"ui::components::device-picker::unnamed_device" = "Пристрій без назви";
+"ui::components::target-picker::area_not_found" = "Приміщення не знайдено.";
+"ui::panel::config::areas::picker::other_areas" = "Інші зони";
+"ui::panel::home::editor::summaries" = "Підсумки";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Ви впевнені, що хочете виконати дію ''{action}''?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant зіткнувся з проблемою під час завантаження вашої конфігурації і тепер працює в режимі відновлення. Перегляньте журнал помилок, щоб побачити, що пішло не так.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Активовано режим відновлення";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant запускається, будь ласка, зачекайте…";
+"ui::panel::lovelace::strategy::areas::areas" = "Приміщення";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Інші пристрої";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Незабаром це місце заповниться сутностями, які ви використовуєте найчастіше, виходячи з вашої діяльності.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Інтеграцію прогнозування використання не завантажено.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Додати новий пристрій";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Призначити існуючий пристрій";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Додайте свої розумні лампи, вимикачі або датчики до цієї області, щоб розпочати.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Це порожнє полотно";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Незазначених пристроїв більше немає. Усі пристрої розподілені по приміщеннях.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Усі пристрої упорядковані";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Призначити приміщення";
+"ui::panel::lovelace::strategy::home::automations" = "Автоматизація";
+"ui::panel::lovelace::strategy::home::devices" = "Пристрої";
+"ui::panel::lovelace::strategy::home::favorites" = "Вибране";
+"ui::panel::lovelace::strategy::home::others" = "Інше";
+"ui::panel::lovelace::strategy::home::scenes" = "Сцени";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Сповіщення";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Сьогоднішня енергія";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Медіа плеєри";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Присутність";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Погода";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Додати новий пристрій";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Додайте освітлення, вимикачі, датчики або інші пристрої розумного дому, щоб розпочати.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Редагувати зони";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Пристроїв не виявлено";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Ласкаво просимо, {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Інші медіа плеєри";
+"ui::panel::lovelace::strategy::light::lights" = "Освітлення";
+"ui::panel::lovelace::strategy::light::off" = "Вимкнено";
+"ui::panel::lovelace::strategy::light::on" = "Увімкнено";
+"ui::panel::lovelace::strategy::light::other_lights" = "Інші освітлення";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "Увімкнено, вимкнути все світло у приміщенні «{area}»";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Вимкнено, увімкнути все світло у приміщенні «{area}»";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Активні тривоги";
+"ui::panel::lovelace::strategy::security::activity" = "Активність";

@@ -29,4 +29,6 @@ import './lanes/testing.rb'
 import './lanes/build_utils.rb'
 import './lanes/ios.rb'
 import './lanes/macos.rb'
+add_extra_platforms(platforms: [:tvos])
+import './lanes/tvos.rb'
 import './lanes/local_distribution.rb'

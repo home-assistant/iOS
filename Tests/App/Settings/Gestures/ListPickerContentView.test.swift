@@ -12,7 +12,7 @@ struct ListPickerContentViewTests {
         let content = ListPickerContent(sections: [
             .init(id: "gestures", title: "Gestures", items: [
                 .init(id: "1", title: "Swipe left"),
-                .init(id: "2", title: "Shake", subtitle: "Experimental", showsLabsLabel: true),
+                .init(id: "2", title: "Shake", subtitle: "Experimental", showsLabsBadge: true),
             ]),
         ])
         let driver = await SwiftUIScreenDriver.show(ListPickerContentView(

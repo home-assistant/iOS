@@ -16,7 +16,7 @@ struct HomeAssistantWatchApp: App {
 
     var body: some Scene {
         WindowGroup {
-            WatchHomeView()
+            WatchRootView()
                 // Toggles (and other tinted controls) render in the brand color app-wide;
                 // watchOS has no UISwitch appearance proxy, so the tint cascades from the root.
                 .tint(.haPrimary)

@@ -16,8 +16,10 @@ protocol NativeHomeRouterDataSource: AnyObject {
     func hasView(atPath viewPath: String) -> Bool
     /// Where an address is, when that is a dashboard the app may be able to draw.
     func location(forAddress address: String?) -> NativeDashboardLocation?
-    /// The view of one of the user's dashboards at an address, when it is one the app draws.
-    func userView(urlPath: String, viewPath: String?) -> HADashboardView?
+    /// The view a page of one of the user's dashboards shows, when it is one the app draws.
+    func shownView(urlPath: String, viewPath: String?) -> HADashboardView?
+    /// Whether one of the user's dashboards has been read and has no views yet.
+    func hasNoViews(urlPath: String) -> Bool
     func isDashboardLoaded(urlPath: String) -> Bool
     func loadDashboard(urlPath: String) async
     /// Whether the user may see Home Assistant's settings, which the system's pages are part of.

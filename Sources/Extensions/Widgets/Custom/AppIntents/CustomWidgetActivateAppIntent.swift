@@ -77,6 +77,7 @@ struct CustomWidgetActivateAppIntent: AppIntent {
             }
         }
         _ = try await ResetAllCustomWidgetConfirmationAppIntent().perform()
+        WidgetEntitiesStateCache.invalidateAll()
         return .result()
     }
 }

@@ -5,6 +5,8 @@ import SwiftUI
 struct FolderDetailView: View {
     let folderId: String
     @ObservedObject var viewModel: WatchConfigurationViewModel
+    /// The servers the watch doesn't show, nor their items.
+    var hiddenServerIds: Set<String> = []
 
     @State private var addItemDestination: WatchAddItemDestination?
     @State private var showEditFolder = false
@@ -114,7 +116,8 @@ struct FolderDetailView: View {
         MagicItemConfigurationRow(
             item: item,
             info: viewModel.magicItemInfo(for: item),
-            isReorderIndicatorVisible: isEditingItems
+            isReorderIndicatorVisible: isEditingItems,
+            isHidden: hiddenServerIds.contains(item.serverId)
         )
     }
 }

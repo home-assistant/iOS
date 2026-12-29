@@ -1,5 +1,7 @@
 # Provisioning profile management lanes
 
+APPLE_TV_DEVICE_FAMILY = '3'.freeze
+
 lane :download_provisioning_profiles do
   ENV['FASTLANE_PASSWORD'] = ENV.fetch('HOMEASSISTANT_APP_STORE_CONNECT_PASSWORD', nil)
   ENV['FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD'] = ENV.fetch('HOMEASSISTANT_APP_STORE_CONNECT_PASSWORD', nil)
@@ -50,6 +52,11 @@ private_lane :provisioning_profile_specifiers do |options|
 
   specifiers = {}
   settings.each do |target_info|
+    # The Apple TV app has the iPhone app's bundle identifier, and `-sdk` makes every target claim it
+    # builds for that SDK, so the device family is what tells the two apart.
+    is_tv_target = target_info['buildSettings']['TARGETED_DEVICE_FAMILY'] == APPLE_TV_DEVICE_FAMILY
+    next unless is_tv_target == (options[:sdk] == 'appletvos')
+
     specifier = target_info['buildSettings']['PROVISIONING_PROFILE_SPECIFIER']
     bundle_identifier = target_info['buildSettings']['PRODUCT_BUNDLE_IDENTIFIER']
     next unless specifier && bundle_identifier

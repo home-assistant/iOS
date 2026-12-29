@@ -50,7 +50,7 @@ struct CarPlayConfigurationView: View {
                 viewModel.loadConfig()
             }
         }
-        .navigationTitle("CarPlay")
+        .navigationTitle(L10n.Settings.DetailsSection.CarPlayRow.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(content: {
             ToolbarItem(placement: .topBarTrailing) {

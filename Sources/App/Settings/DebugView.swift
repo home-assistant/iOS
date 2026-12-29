@@ -14,6 +14,7 @@ struct DebugView: View {
     @State private var logsShare: ShareWrapper?
     @State private var logsURL: URL?
     @State private var tapsOnCasitaLogo = 0
+    @State private var tapsOnGlassButton = 0
     @State private var showDeleteKeychainAlert = false
     @State private var deleteKeychainConfirmationText = ""
     @State private var deleteKeychainErrorMessage: String?
@@ -395,10 +396,19 @@ struct DebugView: View {
         ForEach(regionEnterMaximumFuzzDistanceOptions, id: \.self, content: regionEnterMaximumFuzzDistanceRow)
     }
 
+    private func handleComponentTap(_ component: DesignSystemComponent) {
+        guard component == .glassButton else { return }
+        tapsOnGlassButton += 1
+        if tapsOnGlassButton == 10 {
+            tapsOnGlassButton = 0
+            AppLabsFeature.toggleNativeHomeVisibility()
+        }
+    }
+
     var developerSection: some View {
         Section {
             NavigationLink {
-                ComponentsLibraryView()
+                ComponentsLibraryView(onButtonTap: handleComponentTap)
             } label: {
                 linkContent(
                     image: .init(systemSymbol: .paintpalette),

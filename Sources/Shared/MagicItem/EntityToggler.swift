@@ -22,17 +22,22 @@ public enum EntityToggler {
         }
     }
 
-    public static func toggle(domain: Domain, entityId: String, connection: HAConnection) async throws {
+    /// Returns the state the decision was made on, or `nil` for a domain that didn't need one.
+    @discardableResult
+    public static func toggle(domain: Domain, entityId: String, connection: HAConnection) async throws -> String? {
         guard let services = domain.toggleServices else {
             throw ToggleError.domainNotToggleable(domain)
         }
 
         let service: Service
+        let state: String?
         if domain.toggleIsStateAware {
-            let state = try await currentState(of: entityId, connection: connection)
-            service = domain.toggleService(state: state) ?? services.off
+            let currentState = try await currentState(of: entityId, connection: connection)
+            service = domain.toggleService(state: currentState) ?? services.off
+            state = currentState
         } else {
             service = services.on
+            state = nil
         }
 
         Current.Log.verbose("Toggling \(entityId): \(domain.serviceDomain).\(service.rawValue)")
@@ -47,6 +52,7 @@ public enum EntityToggler {
             ]
         ))
         try await send(request, over: connection)
+        return state
     }
 
     /// `GET /api/states/{entity_id}`, reduced to the state string a toggle decides on.

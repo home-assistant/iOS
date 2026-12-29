@@ -1,4 +1,5 @@
 import HADashboardKit
+import HADashboardPanelsKit
 @testable import HomeAssistant
 @testable import Shared
 import Testing
@@ -8,54 +9,145 @@ struct DashboardStringsAppTests {
     private let strings = DashboardStrings.app
 
     @Test func theWordsThatTakeAValueAreTheApps() {
-        typealias MoreInfo = L10n.NativeHome.MoreInfo
-        #expect(strings.confirmAction("Restart") == L10n.NativeHome.Confirmation.action("Restart"))
         #expect(
-            strings.distributionDomainMismatch("light") == L10n.NativeHome.Cards.Distribution
-                .domainMismatch("light")
+            strings.confirmAction("Restart") == FrontendStrings
+                .format(FrontendStrings.uiPanelLovelaceCardsActionsActionConfirmation, ["action": "Restart"])
         )
         #expect(
-            strings.distributionDeviceClassMismatch("power") == L10n.NativeHome.Cards.Distribution
-                .deviceClassMismatch("power")
+            strings.distributionDomainMismatch("light") == FrontendStrings
+                .format(FrontendStrings.uiPanelLovelaceCardsDistributionDomainMismatch, ["domains": "light"])
+        )
+        #expect(
+            strings.distributionDeviceClassMismatch("power") == FrontendStrings
+                .format(FrontendStrings.uiPanelLovelaceCardsDistributionDeviceClassMismatch, ["classes": "power"])
         )
         #expect(strings.todoList.deleteConfirmText(2) == L10n.NativeHome.Cards.TodoList.deleteConfirmText(2))
-        #expect(strings.timerList.pausedName("Tea") == L10n.NativeHome.Cards.TimerList.pausedName("Tea"))
-        #expect(strings.timerList.finishedName("Tea") == L10n.NativeHome.Cards.TimerList.finishedName("Tea"))
-        #expect(strings.settingsDeleteConfirmation("Lamp") == MoreInfo.Settings.deleteConfirmation("Lamp"))
-        #expect(strings.settingsMainEntity("Hub") == MoreInfo.Settings.mainEntity("Hub"))
-        #expect(strings.settingsTypeDefault("Switch") == MoreInfo.Settings.typeDefault("Switch"))
-        #expect(strings.settingsPrecisionDefault("1.0") == MoreInfo.Settings.precisionDefault("1.0"))
-        #expect(strings.settingsDisabledBy("user") == MoreInfo.Settings.disabledBy("user"))
-        #expect(strings.logbookByUser("Ann") == L10n.NativeHome.Logbook.byUser("Ann"))
-        #expect(strings.logbookVia("Hue") == L10n.NativeHome.Logbook.via("Hue"))
+        #expect(
+            strings.timerList.pausedName("Tea") == FrontendStrings
+                .format(FrontendStrings.uiComponentsTimerListPausedName, ["name": "Tea"])
+        )
+        #expect(
+            strings.timerList.finishedName("Tea") == FrontendStrings
+                .format(FrontendStrings.uiComponentsTimerListFinishedName, ["name": "Tea"])
+        )
+        #expect(
+            strings.settingsDeleteConfirmation("Lamp") == FrontendStrings
+                .format(FrontendStrings.uiDialogsEntityRegistryEditorConfirmDelete, ["entity_name": "Lamp"])
+        )
+        #expect(
+            strings.settingsMainEntity("Hub") == FrontendStrings
+                .format(FrontendStrings.uiDialogsEntityRegistryEditorMainEntity, ["device": "Hub"])
+        )
+        #expect(
+            strings.settingsTypeDefault("Switch") == FrontendStrings
+                .format(FrontendStrings.uiDialogsEntityRegistryEditorTypeDefault, ["type": "Switch"])
+        )
+        #expect(
+            strings.settingsPrecisionDefault("1.0") == FrontendStrings
+                .format(FrontendStrings.uiDialogsEntityRegistryEditorPrecisionDefault, ["value": "1.0"])
+        )
+        #expect(
+            strings.settingsDisabledBy("user") == FrontendStrings
+                .format(FrontendStrings.uiDialogsEntityRegistryEditorEnabledCause, ["cause": "user"])
+        )
+        #expect(
+            strings.logbookByUser("Ann") == FrontendStrings
+                .format(FrontendStrings.uiComponentsLogbookCauseBy, ["name": "Ann"])
+        )
+        #expect(
+            strings.logbookVia("Hue") == FrontendStrings
+                .format(FrontendStrings.uiComponentsLogbookCauseVia, ["name": "Hue"])
+        )
         #expect(strings.cardNotAvailableMessage("map") == L10n.NativeHome.UnsupportedCard.message("map"))
         #expect(strings.featureNotAvailable("fan-speed") == L10n.NativeHome.Unsupported.cardFeature("fan-speed"))
-        #expect(strings.scriptRunningParallel(2) == MoreInfo.Script.runningParallel(2))
-        #expect(strings.scriptRunningQueued(3) == MoreInfo.Script.runningQueued(3))
-        #expect(strings.toggleEntity("Lamp") == MoreInfo.Toggle.toggle("Lamp"))
-        #expect(strings.turnEntityOn("Lamp") == MoreInfo.Toggle.turnOn("Lamp"))
-        #expect(strings.turnEntityOff("Lamp") == MoreInfo.Toggle.turnOff("Lamp"))
-        #expect(strings.coverRequested("50 %") == MoreInfo.Cover.requested("50 %"))
-        #expect(strings.coverCurrently("40 %") == MoreInfo.Cover.currently("40 %"))
-        #expect(strings.coverSetPosition("30 %") == MoreInfo.Cover.setPosition("30 %"))
-        #expect(strings.coverSetTiltPosition("20 %") == MoreInfo.Cover.setTiltPosition("20 %"))
-        #expect(strings.lightFavoriteColor(4) == MoreInfo.Light.favoriteColor(4))
+        #expect(strings.scriptRunningParallel(2) == FrontendStrings.format(
+            FrontendStrings.uiCardScriptRunningParallel,
+            ["active": 2]
+        ))
+        #expect(strings.scriptRunningQueued(3) == FrontendStrings.format(
+            FrontendStrings.uiCardScriptRunningQueued,
+            ["queued": 3]
+        ))
+        #expect(
+            strings.toggleEntity("Lamp") == FrontendStrings
+                .format(FrontendStrings.uiComponentsEntityEntityToggleToggle, ["name": "Lamp"])
+        )
+        #expect(
+            strings.turnEntityOn("Lamp") == FrontendStrings
+                .format(FrontendStrings.uiComponentsEntityEntityToggleTurnOn, ["name": "Lamp"])
+        )
+        #expect(
+            strings.turnEntityOff("Lamp") == FrontendStrings
+                .format(FrontendStrings.uiComponentsEntityEntityToggleTurnOff, ["name": "Lamp"])
+        )
+        #expect(
+            strings.coverRequested("50 %") == FrontendStrings
+                .format(FrontendStrings.uiDialogsMoreInfoControlCoverRequested, ["value": "50 %"])
+        )
+        #expect(
+            strings.coverCurrently("40 %") == FrontendStrings
+                .format(FrontendStrings.uiDialogsMoreInfoControlCoverCurrently, ["value": "40 %"])
+        )
+        #expect(
+            strings.coverSetPosition("30 %") == FrontendStrings
+                .format(FrontendStrings.uiDialogsMoreInfoControlCoverFavoritePositionSet, ["value": "30 %"])
+        )
+        #expect(
+            strings.coverSetTiltPosition("20 %") == FrontendStrings
+                .format(FrontendStrings.uiDialogsMoreInfoControlCoverFavoriteTiltPositionSet, ["value": "20 %"])
+        )
+        #expect(strings.lightFavoriteColor(4) == FrontendStrings.format(
+            FrontendStrings.uiDialogsMoreInfoControlLightFavoriteColorSet,
+            ["number": 4]
+        ))
         #expect(strings.hvacModeName("heat") == ClimateHvacMode.localizedTitle(forMode: "heat"))
-        #expect(strings.timerStartPreset("5 min") == L10n.NativeHome.Feature.Timer.startPreset("5 min"))
-        #expect(strings.weatherCardinalDirection(.sw) == L10n.NativeHome.Weather.CardinalDirection.sw)
-        #expect(strings.relatedKind(.script) == L10n.NativeHome.MoreInfo.Related.script)
-        #expect(strings.summaryText(.lights(on: 0)) == L10n.NativeHome.Status.Lights.allOff)
+        #expect(
+            strings.timerStartPreset("5 min") == FrontendStrings
+                .format(FrontendStrings.uiDialogsMoreInfoControlTimerPresetSet, ["value": "5 min"])
+        )
+        #expect(strings.weatherCardinalDirection(.sw) == FrontendStrings.uiCardWeatherCardinalDirectionSw)
+        #expect(strings.relatedKind(.script) == FrontendStrings.uiComponentsRelatedItemsScript)
+        #expect(strings.summaryText(.lights(on: 0)) == FrontendStrings.uiCardHomeSummaryAllLightsOff)
+        #expect(strings.staleState == L10n.Watch.EntityDetails.stale)
         #expect(strings.home == .app)
     }
 
+    /// What the profile says a theme decides on its own names the theme, as the frontend does.
+    @Test func theProfileNamesTheThemeThatDecides() {
+        let app = DashboardPanelStrings.app
+        let kit = DashboardPanelStrings()
+        #expect(app.profileThemeFixedColors("Metro") == kit.profileThemeFixedColors("Metro"))
+        #expect(app.profileThemeOnlyDark("Metro") == kit.profileThemeOnlyDark("Metro"))
+        #expect(app.profileThemeOnlyLight("Metro") == kit.profileThemeOnlyLight("Metro"))
+        #expect(app.profileThemeSetsAccentColor("Metro") == kit.profileThemeSetsAccentColor("Metro"))
+        #expect(app.profileThemeSetsBothColors("Metro") == kit.profileThemeSetsBothColors("Metro"))
+        #expect(app.profileThemeSetsPrimaryColor("Metro") == kit.profileThemeSetsPrimaryColor("Metro"))
+        #expect(app.profileUserPreferences == FrontendStrings.uiPanelProfileUserPreferencesHeader)
+        #expect(app.profileDashboardHome == FrontendStrings.uiPanelProfileDashboardHome)
+    }
+
+    /// A shortcut without a name of its own is called what the page it leads to is, and the picker
+    /// of pages names every group and every page the app adds to the server's.
+    @Test func thePagesAShortcutCanLeadToAreNamed() {
+        let words = strings.navigation
+        #expect(words.panelTitles == DashboardsManagementStrings.app.panelTitles)
+        #expect(
+            words.panelTitles["light"] == FrontendStrings.panelLight
+        )
+        #expect(Set(words.routeTitles.keys) == Set(NavigationConfigRoute.allCases))
+        #expect(words.routeTitles[.devices] == FrontendStrings.uiPanelConfigDevicesCaption)
+        #expect(words.groupTitles[.otherRoutes] == FrontendStrings.uiComponentsNavigationPickerOtherRoutes)
+        #expect(words.groupTitles[.views] == FrontendStrings.uiComponentsNavigationPickerViews)
+        #expect(words.assist == FrontendStrings.uiPanelLovelaceEditorActionEditorActionsAssist)
+    }
+
     @Test func aStatisticTypeIsCalledWhatTheAppCallsIt() {
-        typealias StatType = L10n.NativeHome.Cards.Statistics.StatType
-        #expect(strings.statisticType(.change) == StatType.change)
-        #expect(strings.statisticType(.state) == StatType.state)
-        #expect(strings.statisticType(.sum) == StatType.sum)
-        #expect(strings.statisticType(.min) == StatType.min)
-        #expect(strings.statisticType(.max) == StatType.max)
-        #expect(strings.statisticType(.mean) == StatType.mean)
+        #expect(strings.statisticType(.change) == FrontendStrings.uiComponentsStatisticsChartsStatisticTypesChange)
+        #expect(strings.statisticType(.state) == FrontendStrings.uiComponentsStatisticsChartsStatisticTypesState)
+        #expect(strings.statisticType(.sum) == FrontendStrings.uiComponentsStatisticsChartsStatisticTypesSum)
+        #expect(strings.statisticType(.min) == FrontendStrings.uiComponentsStatisticsChartsStatisticTypesMin)
+        #expect(strings.statisticType(.max) == FrontendStrings.uiComponentsStatisticsChartsStatisticTypesMax)
+        #expect(strings.statisticType(.mean) == FrontendStrings.uiComponentsStatisticsChartsStatisticTypesMean)
         #expect(strings.statisticType(.unknown) == HADashboardStatisticType.unknown.rawValue)
         #expect(
             Set(HADashboardStatisticType.allCases.map(strings.statisticType)).count
@@ -64,21 +156,34 @@ struct DashboardStringsAppTests {
     }
 
     @Test func editingAnEntityIsNamedByItsDomain() {
-        typealias Edit = L10n.NativeHome.MoreInfo.Edit
-        #expect(strings.moreInfoEditEntity("automation") == Edit.automation)
-        #expect(strings.moreInfoEditEntity("script") == Edit.script)
-        #expect(strings.moreInfoEditEntity("scene") == Edit.scene)
-        #expect(strings.moreInfoEditEntity("person") == Edit.person)
-        #expect(strings.moreInfoEditEntity("light") == Edit.entity)
-        #expect(strings.moreInfoEditEntity("not_a_domain") == Edit.entity)
+        #expect(
+            strings.moreInfoEditEntity("automation") == FrontendStrings
+                .uiDialogsMoreInfoControlEditDomainAutomation
+        )
+        #expect(strings.moreInfoEditEntity("script") == FrontendStrings.uiDialogsMoreInfoControlEditDomainScript)
+        #expect(strings.moreInfoEditEntity("scene") == FrontendStrings.uiDialogsMoreInfoControlEditDomainScene)
+        #expect(strings.moreInfoEditEntity("person") == FrontendStrings.uiDialogsMoreInfoControlEditDomainPerson)
+        #expect(strings.moreInfoEditEntity("light") == FrontendStrings.uiDialogsMoreInfoControlEdit)
+        #expect(strings.moreInfoEditEntity("not_a_domain") == FrontendStrings.uiDialogsMoreInfoControlEdit)
     }
 
     @Test func whatAnEntityIsAddedToIsNamed() {
-        typealias AddTo = L10n.NativeHome.MoreInfo.AddTo
-        #expect(strings.addToElement(.automationTrigger) == AddTo.newTrigger)
-        #expect(strings.addToElement(.automationCondition) == AddTo.newCondition)
-        #expect(strings.addToElement(.automationAction) == AddTo.newAction)
-        #expect(strings.addToElement(.scriptAction) == AddTo.newAction)
+        #expect(
+            strings.addToElement(.automationTrigger) == FrontendStrings
+                .uiDialogsMoreInfoControlAddToActionOptionsAutomationTrigger
+        )
+        #expect(
+            strings.addToElement(.automationCondition) == FrontendStrings
+                .uiDialogsMoreInfoControlAddToActionOptionsAutomationCondition
+        )
+        #expect(
+            strings.addToElement(.automationAction) == FrontendStrings
+                .uiDialogsMoreInfoControlAddToActionOptionsScriptAction
+        )
+        #expect(
+            strings.addToElement(.scriptAction) == FrontendStrings
+                .uiDialogsMoreInfoControlAddToActionOptionsScriptAction
+        )
     }
 
     @Test func aThermostatsActionHasTheAppsWordsForIdleAndOff() {
@@ -94,33 +199,86 @@ struct DashboardStringsAppTests {
     }
 
     @Test func countsSayNoneOneOrMany() {
-        #expect(strings.repairsCount(0) == L10n.NativeHome.Repairs.none)
-        #expect(strings.repairsCount(1) == L10n.NativeHome.Repairs.Count.one(1))
-        #expect(strings.repairsCount(4) == L10n.NativeHome.Repairs.Count.other(4))
-        #expect(strings.updatesCount(0) == L10n.NativeHome.Updates.none)
-        #expect(strings.updatesCount(1) == L10n.NativeHome.Updates.Count.one(1))
-        #expect(strings.updatesCount(3) == L10n.NativeHome.Updates.Count.other(3))
-        #expect(strings.discoveredDevicesCount(0) == L10n.NativeHome.DiscoveredDevices.none)
-        #expect(strings.discoveredDevicesCount(1) == L10n.NativeHome.DiscoveredDevices.Count.one(1))
-        #expect(strings.discoveredDevicesCount(2) == L10n.NativeHome.DiscoveredDevices.Count.other(2))
+        #expect(strings.repairsCount(0) == FrontendStrings.uiCardRepairsNoIssues)
+        #expect(strings.repairsCount(1) == FrontendStrings.format(
+            FrontendStrings.uiCardRepairsCountIssues,
+            ["count": 1]
+        ))
+        #expect(strings.repairsCount(4) == FrontendStrings.format(
+            FrontendStrings.uiCardRepairsCountIssues,
+            ["count": 4]
+        ))
+        #expect(strings.updatesCount(0) == FrontendStrings.uiCardUpdatesNoUpdates)
+        #expect(strings.updatesCount(1) == FrontendStrings.format(
+            FrontendStrings.uiCardUpdatesCountUpdates,
+            ["count": 1]
+        ))
+        #expect(strings.updatesCount(3) == FrontendStrings.format(
+            FrontendStrings.uiCardUpdatesCountUpdates,
+            ["count": 3]
+        ))
+        #expect(strings.discoveredDevicesCount(0) == FrontendStrings.uiCardDiscoveredDevicesNoDevices)
+        #expect(strings.discoveredDevicesCount(1) == FrontendStrings.format(
+            FrontendStrings.uiCardDiscoveredDevicesCountDevices,
+            ["count": 1]
+        ))
+        #expect(strings.discoveredDevicesCount(2) == FrontendStrings.format(
+            FrontendStrings.uiCardDiscoveredDevicesCountDevices,
+            ["count": 2]
+        ))
     }
 
     @Test func anAreaControlSaysWhichWayItGoes() {
-        typealias Controls = L10n.NativeHome.Feature.AreaControls
         let expected: [AreaControlDomain: (on: String, off: String)] = [
-            .light: (Controls.Light.on, Controls.Light.off),
-            .fan: (Controls.Fan.on, Controls.Fan.off),
-            .switch: (Controls.Switch.on, Controls.Switch.off),
-            .coverAwning: (Controls.CoverAwning.on, Controls.CoverAwning.off),
-            .coverBlind: (Controls.CoverBlind.on, Controls.CoverBlind.off),
-            .coverCurtain: (Controls.CoverCurtain.on, Controls.CoverCurtain.off),
-            .coverDamper: (Controls.CoverDamper.on, Controls.CoverDamper.off),
-            .coverDoor: (Controls.CoverDoor.on, Controls.CoverDoor.off),
-            .coverGarage: (Controls.CoverGarage.on, Controls.CoverGarage.off),
-            .coverGate: (Controls.CoverGate.on, Controls.CoverGate.off),
-            .coverShade: (Controls.CoverShade.on, Controls.CoverShade.off),
-            .coverShutter: (Controls.CoverShutter.on, Controls.CoverShutter.off),
-            .coverWindow: (Controls.CoverWindow.on, Controls.CoverWindow.off),
+            .light: (
+                FrontendStrings.uiCardFeaturesAreaControlsLightOn,
+                FrontendStrings.uiCardFeaturesAreaControlsLightOff
+            ),
+            .fan: (FrontendStrings.uiCardFeaturesAreaControlsFanOn, FrontendStrings.uiCardFeaturesAreaControlsFanOff),
+            .switch: (
+                FrontendStrings.uiCardFeaturesAreaControlsSwitchOn,
+                FrontendStrings.uiCardFeaturesAreaControlsSwitchOff
+            ),
+            .coverAwning: (
+                FrontendStrings.uiCardFeaturesAreaControlsCoverAwningOn,
+                FrontendStrings.uiCardFeaturesAreaControlsCoverAwningOff
+            ),
+            .coverBlind: (
+                FrontendStrings.uiCardFeaturesAreaControlsCoverBlindOn,
+                FrontendStrings.uiCardFeaturesAreaControlsCoverBlindOff
+            ),
+            .coverCurtain: (
+                FrontendStrings.uiCardFeaturesAreaControlsCoverCurtainOn,
+                FrontendStrings.uiCardFeaturesAreaControlsCoverCurtainOff
+            ),
+            .coverDamper: (
+                FrontendStrings.uiCardFeaturesAreaControlsCoverDamperOn,
+                FrontendStrings.uiCardFeaturesAreaControlsCoverDamperOff
+            ),
+            .coverDoor: (
+                FrontendStrings.uiCardFeaturesAreaControlsCoverDoorOn,
+                FrontendStrings.uiCardFeaturesAreaControlsCoverDoorOff
+            ),
+            .coverGarage: (
+                FrontendStrings.uiCardFeaturesAreaControlsCoverGarageOn,
+                FrontendStrings.uiCardFeaturesAreaControlsCoverGarageOff
+            ),
+            .coverGate: (
+                FrontendStrings.uiCardFeaturesAreaControlsCoverGateOn,
+                FrontendStrings.uiCardFeaturesAreaControlsCoverGateOff
+            ),
+            .coverShade: (
+                FrontendStrings.uiCardFeaturesAreaControlsCoverShadeOn,
+                FrontendStrings.uiCardFeaturesAreaControlsCoverShadeOff
+            ),
+            .coverShutter: (
+                FrontendStrings.uiCardFeaturesAreaControlsCoverShutterOn,
+                FrontendStrings.uiCardFeaturesAreaControlsCoverShutterOff
+            ),
+            .coverWindow: (
+                FrontendStrings.uiCardFeaturesAreaControlsCoverWindowOn,
+                FrontendStrings.uiCardFeaturesAreaControlsCoverWindowOff
+            ),
         ]
         #expect(Set(expected.keys) == Set(AreaControlDomain.allCases))
         for (control, words) in expected {
@@ -132,14 +290,14 @@ struct DashboardStringsAppTests {
     @Test func everyWindDirectionHasAWordOfItsOwn() {
         let words = CardinalDirection.allCases.map(DashboardWindDirectionText.text(for:))
         #expect(Set(words).count == CardinalDirection.allCases.count)
-        #expect(DashboardWindDirectionText.text(for: .n) == L10n.NativeHome.Weather.CardinalDirection.n)
-        #expect(DashboardWindDirectionText.text(for: .wnw) == L10n.NativeHome.Weather.CardinalDirection.wnw)
+        #expect(DashboardWindDirectionText.text(for: .n) == FrontendStrings.uiCardWeatherCardinalDirectionN)
+        #expect(DashboardWindDirectionText.text(for: .wnw) == FrontendStrings.uiCardWeatherCardinalDirectionWnw)
     }
 
     @Test func everyKindOfRelatedItemHasAWordOfItsOwn() {
         let words = RelatedItemKind.allCases.map(DashboardRelatedKindText.text(for:))
         #expect(Set(words).count == RelatedItemKind.allCases.count)
-        #expect(DashboardRelatedKindText.text(for: .integration) == L10n.NativeHome.MoreInfo.Related.integration)
+        #expect(DashboardRelatedKindText.text(for: .integration) == FrontendStrings.uiComponentsRelatedItemsIntegration)
     }
 
     @Test func everyUnavailableFeatureHasANameOfItsOwn() {
@@ -151,9 +309,15 @@ struct DashboardStringsAppTests {
 
     @Test func theHomeDashboardsWordsAreTheApps() {
         let home = HomeDashboardStrings.app
-        #expect(home.areas == L10n.NativeHome.areas)
-        #expect(home.welcomeUser == L10n.NativeHome.Welcome.user("{user}"))
-        #expect(home.turnOnLightsInArea == L10n.NativeHome.Lights.turnOnArea("{area}"))
-        #expect(home.commonControlsNoData == L10n.NativeHome.CommonControls.noData)
+        #expect(home.areas == FrontendStrings.uiPanelLovelaceStrategyAreasAreas)
+        #expect(home.welcomeUser == FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceStrategyHomeWelcomeUser,
+            ["user": "{user}"]
+        ))
+        #expect(home.turnOnLightsInArea == FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceStrategyLightTurnOnArea,
+            ["area": "{area}"]
+        ))
+        #expect(home.commonControlsNoData == FrontendStrings.uiPanelLovelaceStrategyCommonControlsNoData)
     }
 }

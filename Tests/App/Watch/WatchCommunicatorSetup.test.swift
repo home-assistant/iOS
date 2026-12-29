@@ -50,10 +50,15 @@ struct WatchCommunicatorSetupTests {
     private final class Outgoing {
         var guaranteed: [HAWatchConnectivity.GuaranteedMessage] = []
         var contextSyncs = 0
+        var homeDashboardRefreshes: [Bool] = []
     }
 
     @Test func registeredHandlersReactToWatchEvents() async throws {
         let previousServers = Current.servers
+        let previousSignIn = AppleWatchSignInStore.shared
+        let defaults = try #require(UserDefaults(suiteName: "WatchCommunicatorSetup-\(UUID().uuidString)"))
+        AppleWatchSignInStore.shared = AppleWatchSignInStore(defaults: defaults)
+        defer { AppleWatchSignInStore.shared = previousSignIn }
         let previousDatabase = Current.database
         let previousProvider = Current.magicItemProvider
         let database = try DatabaseQueue()
@@ -89,6 +94,7 @@ struct WatchCommunicatorSetupTests {
         let service = WatchCommunicatorService()
         service.sendGuaranteed = { outgoing.guaranteed.append($0) }
         service.syncWatchContext = { outgoing.contextSyncs += 1 }
+        service.refreshHomeDashboards = { outgoing.homeDashboardRefreshes.append($0) }
         service.setup()
         #expect(guaranteed.added.count == 1)
         #expect(blob.added.count == 1)
@@ -99,6 +105,10 @@ struct WatchCommunicatorSetupTests {
         watchState.fire(.notPaired)
         reachability.fire(.notReachable)
         #expect(outgoing.contextSyncs == 2)
+
+        // The watch says how it is signed in.
+        context.fire(.init(content: [WatchContext.signIn.rawValue: ["home": WatchSignInState.own.rawValue]]))
+        #expect(AppleWatchSignInStore.shared.states == ["home": .own])
 
         // Guaranteed watch config requests are answered whether or not a config is stored; unknown
         // identifiers are ignored.
@@ -158,5 +168,22 @@ struct WatchCommunicatorSetupTests {
 
         context.fire(.init(content: [WatchContext.watchModel.rawValue: "Watch7,1"]))
         context.fire(.init(content: [:]))
+
+        // A watch that got the app needs the home dashboards it has none of yet.
+        #expect(outgoing.homeDashboardRefreshes.isEmpty)
+        watchState.fire(.paired(.installed(.notEnabled, nil)))
+        for _ in 0 ..< 100 where outgoing.homeDashboardRefreshes.isEmpty {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        #expect(outgoing.homeDashboardRefreshes == [true])
+
+        // Fresh registries mean any of them may have changed. The push that goes with it stays here.
+        WatchMirrorPushCoordinator.$scheduleOverride.withValue({ _ in }) {
+            NotificationCenter.default.post(name: .appDatabaseUpdaterDidFinishRoutine, object: nil)
+        }
+        for _ in 0 ..< 100 where outgoing.homeDashboardRefreshes.count < 2 {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        #expect(outgoing.homeDashboardRefreshes == [true, false])
     }
 }

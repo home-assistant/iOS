@@ -1,4 +1,5 @@
 import Combine
+import HADashboardPanelsKit
 import HAKit
 import PromiseKit
 import Shared
@@ -31,6 +32,37 @@ final class NativeHomeViewModel: ObservableObject {
     private var notificationStream = NativeHomeNotificationStream()
     /// True while what is drawn was saved from the last launch and the server has yet to answer.
     @Published private(set) var isShowingCachedData = false
+    /// True from the moment the server could not be read until it is: what is drawn, if anything,
+    /// is what it last said.
+    @Published private(set) var isOutOfReach = false
+    /// True while Home Assistant is still starting. The home is drawn all the same, from what
+    /// the server has loaded so far, and a bar over the tabs says the rest is on its way.
+    @Published private(set) var isServerStarting = false
+    /// The state the server's core said it was in when it last answered. The pages' own word for
+    /// it would be wrong: the home is drawn while the server starts as if it ran.
+    @Published private(set) var coreState: ServerCoreState = .running
+    /// What follows the server's startup: what there is to say of it, and how far it has come.
+    @Published private(set) var startup = StartupProgressTracker()
+    /// Whether the startup's details are shown over the pages.
+    @Published var isShowingStartupDetails = false {
+        didSet {
+            guard isShowingStartupDetails != oldValue else { return }
+            if isShowingStartupDetails {
+                startup.detailsOpened()
+            } else {
+                startup.detailsClosed()
+                scheduleStartupNoticeEnd()
+            }
+        }
+    }
+
+    /// The subscription to the server's startup that is held, by the tracker's number for it.
+    private var heldStartupSubscription: Int?
+    private var startupTask: Task<Void, Never>?
+    private var startupNoticeTask: Task<Void, Never>?
+    /// How the server's connection is doing, as ``connectionMonitor`` counts it.
+    @Published private(set) var connectionPhase: NativeHomeConnectionMonitor.Phase = .waiting
+    private let connectionMonitor: NativeHomeConnectionMonitor
     /// Whether the phone gathers its bars at the side of the screen, where a bar's items are
     /// labels. Whoever hosts the pages says so.
     @Published var usesVerticalBar = false
@@ -41,6 +73,9 @@ final class NativeHomeViewModel: ObservableObject {
     @Published private(set) var themeColorScheme: ColorScheme?
     /// The pages of the server's sidebar, for the search to find. Whoever hosts the pages lists them.
     var sidebarSearchItems: () -> [DashboardSearchItem] = { [] }
+    /// The sidebar or the page that is opened on was changed from one of the app's pages: whoever
+    /// lists the sidebar's pages reads them again.
+    var onSidebarChanged: (() -> Void)?
     /// The user's own dashboards, by the first component of their address, with how each is kept
     /// on the server ("storage" or "yaml").
     @Published private(set) var dashboardModes: [String: String] = [:]
@@ -79,24 +114,37 @@ final class NativeHomeViewModel: ObservableObject {
         client
     }
 
+    /// The integrations' icons, as the server has them: kept here so each is read once.
+    let brandIcons: DashboardBrandIcons
+
     /// What the home dashboard is generated from, as last read from the server.
     private var data = DashboardServerData()
     /// The server's answers the dashboard was last generated from, as they came, by a name for
     /// each: what is saved for the next launch.
     private var responses: [String: HADashboardValue] = [:]
     /// The configuration of each of the user's dashboards read so far, as it came.
-    private var dashboardValues: [String: HADashboardValue] = [:]
+    private(set) var dashboardValues: [String: HADashboardValue] = [:]
+    /// The cards being dragged to other places, one after the other. One for every window: each has a
+    /// native home of its own, and may show the same dashboard.
+    static let cardMoves = DashboardCardMoveQueue()
     /// What generates the dashboards from the server's answers.
-    private let generator = DashboardGenerator(strings: .app)
+    let generator = DashboardGenerator(strings: .app)
     /// The dashboards being read, which a second caller waits for rather than reading again.
     private var dashboardLoads: [String: Task<Void, Never>] = [:]
     /// The dashboards asked for before the server could be asked, which are read once it can.
     private var awaitedDashboards: Set<String> = []
+    /// The connection was away: the dashboards read before may have been changed meanwhile.
+    private var hasOutdatedDashboards = false
     private var hasStarted = false
+    /// True once the server has been asked for the first time since following it began: from
+    /// then on a connection that comes back is a reason to read it again.
+    private var isFollowingServer = false
     /// Counts the times following the server was stopped. Work that was waiting on the server
     /// when it was stops there: it finds the count changed.
     private var generation = 0
     private var hasLoadedRegistries = false
+    /// The states as the server last sent them, whatever of them is drawn.
+    private var serverStates: HACachedStates?
     private var lastEntityCount = 0
     /// The server's component icons, which the dashboards' describer reads each time it is asked
     /// for an icon.
@@ -126,8 +174,12 @@ final class NativeHomeViewModel: ObservableObject {
     /// How long what was read is left to settle before it is saved for the next launch.
     private static let saveDelay: Duration = .seconds(2)
 
-    init(server: Server) {
+    init(server: Server, connectionMonitor: NativeHomeConnectionMonitor? = nil) {
         self.server = server
+        self.connectionMonitor = connectionMonitor ?? NativeHomeConnectionMonitor()
+        // The frontend puts a card that says to wait where the home would be while the server
+        // starts. The app draws the home and says it over the tab bar instead.
+        generator.drawsHomeWhileStarting = true
         let componentIcons = DashboardComponentIcons()
         self.componentIcons = componentIcons
         let context = DashboardContext(
@@ -139,6 +191,7 @@ final class NativeHomeViewModel: ObservableObject {
         let client = DashboardServerClient(server: server)
         self.context = context
         self.client = client
+        self.brandIcons = DashboardBrandIcons { await client.imageData(for: $0) }
         self.router = NativeHomeRouter(context: context)
         router.dataSource = self
         context.perform = { [weak self] request in
@@ -146,6 +199,8 @@ final class NativeHomeViewModel: ObservableObject {
         }
         // What the cards ask of the server.
         context.loadImageData = { await client.imageData(for: $0) }
+        // A picture picked from the media browser, for behind a dashboard: where the server has it.
+        context.resolveMediaAddress = { try? await client.resolveMedia(contentId: $0).get().url }
         context.loadHistory = { await client.history(of: $0, hours: $1) }
         context.loadStateHistory = { await client.stateHistory(of: $0, hours: $1) }
         context.loadLogbook = { await client.logbook(of: $0, hours: $1) }
@@ -179,6 +234,9 @@ final class NativeHomeViewModel: ObservableObject {
         context.renderTemplate = { client.renderTemplate($0) }
         context.changeCalendarEvent = { await client.changeCalendarEvent($0) }
         context.moveTodoItem = { await client.moveTodoItem(entityId: $0, uid: $1, previousUid: $2) }
+        context.loadDashboardConfiguration = { [weak self] in
+            await self?.loader?.dashboardConfiguration(urlPath: $0)
+        }
         context.loadRelatedItems = { await client.relatedItems(of: $0) }
         context.loadEntitySettings = { await client.entitySettings(of: $0) }
         context.loadConvertibleUnits = { await client.convertibleUnits(for: $0, deviceClass: $1) }
@@ -194,6 +252,10 @@ final class NativeHomeViewModel: ObservableObject {
             .sink { [weak self] _ in
                 self?.objectWillChange.send()
             }
+            .store(in: &observations)
+        // The server's translations name the device classes.
+        context.$presenter
+            .sink { NativeHomeWords.nameDeviceClasses(in: $0.wording.translations) }
             .store(in: &observations)
         // Switched off, there is nothing left to keep in step with the server for.
         NativeHomeState.shared.$isEnabled
@@ -211,6 +273,12 @@ final class NativeHomeViewModel: ObservableObject {
                 self?.save()
             }
             .store(in: &observations)
+        followConnectionPhase()
+    }
+
+    deinit {
+        // What the server tells of its startup is asked for no longer.
+        startupTask?.cancel()
     }
 
     /// The questions to the server, which can only be asked once it has a connection.
@@ -233,6 +301,9 @@ final class NativeHomeViewModel: ObservableObject {
         }
         hasStarted = true
         let generation = generation
+        // The time the server takes to be reached counts from here.
+        objectWillChange.send()
+        connectionMonitor.begin()
         // What was drawn last time shows while the server is reached.
         await restore()
         // Right after launch the server may not have a connection yet: its URL is only known
@@ -253,6 +324,7 @@ final class NativeHomeViewModel: ObservableObject {
             return
         }
         let connection = DashboardServerConnection(connection: api.connection)
+        connectionMonitor.follow(api.connection)
 
         subscriptions.add(api.connection.caches.states().subscribe { [weak self] _, states in
             Task { @MainActor [weak self] in
@@ -285,6 +357,7 @@ final class NativeHomeViewModel: ObservableObject {
         })
 
         await reload()
+        isFollowingServer = generation == self.generation
     }
 
     /// Something changed on the server that the dashboards are drawn from: it is read again.
@@ -293,10 +366,9 @@ final class NativeHomeViewModel: ObservableObject {
         case .registries:
             scheduleReload()
         case .dashboards:
-            // The map among them: it may have become a dashboard written card by card.
-            for urlPath in Set(userDashboards.keys).union(mapDashboards) {
+            for urlPath in knownDashboards {
                 Task { [weak self] in
-                    await self?.loadDashboard(urlPath: urlPath)
+                    await self?.rereadDashboard(urlPath: urlPath)
                 }
             }
         case .repairs:
@@ -304,6 +376,12 @@ final class NativeHomeViewModel: ObservableObject {
                 await self?.loadRepairs()
             }
         }
+    }
+
+    /// Every dashboard read so far. The ones there was nothing to draw of are among them, and the
+    /// map: either may have become a dashboard written card by card.
+    private var knownDashboards: Set<String> {
+        answeredDashboards.union(userDashboards.keys).union(mapDashboards)
     }
 
     /// Stops following the server, for when the feature is switched off. What was loaded stays,
@@ -318,6 +396,12 @@ final class NativeHomeViewModel: ObservableObject {
         discoveredFlows = [:]
         context.discoveredDevicesCount = nil
         hasStarted = false
+        isFollowingServer = false
+        connectionMonitor.stop()
+        isOutOfReach = false
+        isServerStarting = false
+        serverStates = nil
+        stopFollowingStartup()
         // Nothing of the home is kept on the device once the feature is off.
         isShowingCachedData = false
         NativeHomeCache.remove(serverId: server.identifier.rawValue)
@@ -327,6 +411,7 @@ final class NativeHomeViewModel: ObservableObject {
     func reload() async {
         guard let loader else {
             hasFailed = dashboard == nil
+            isOutOfReach = true
             return
         }
         hasFailed = false
@@ -348,9 +433,36 @@ final class NativeHomeViewModel: ObservableObject {
             return
         }
         guard let fresh else {
-            // Without areas and entities there is no home to draw. What is on screen stays, and
-            // the server is asked again shortly: right after launch it may not be reachable yet.
-            hasFailed = dashboard == nil
+            serverDidNotAnswer()
+            return
+        }
+        await draw(fresh, generation: generation)
+    }
+
+    /// The server could not be read. Without areas and entities there is no home to draw: what is
+    /// on screen stays, and the server is asked again shortly, since right after launch it may
+    /// not be reachable yet.
+    private func serverDidNotAnswer() {
+        hasFailed = dashboard == nil
+        isOutOfReach = true
+        // What an unreachable server last said about starting is not what it is doing now.
+        isServerStarting = false
+        scheduleReload(after: Self.retryDelay)
+    }
+
+    /// Draws the home from what the server has just answered, unless it is still starting and
+    /// there is a home on screen to keep meanwhile.
+    private func draw(_ fresh: [String: HADashboardValue], generation: Int) async {
+        isOutOfReach = false
+        // Said only of a server that has just answered: the answers kept from last time may be
+        // from while it was starting.
+        if isServerStarting == data.isRunning {
+            isServerStarting = !data.isRunning
+        }
+        coreStateDidChange(to: data.coreState)
+        // A server still starting has only part of the home loaded. What is already drawn, from
+        // last time or from before the server restarted, stays until it has all of it.
+        if isServerStarting, dashboard != nil {
             scheduleReload(after: Self.retryDelay)
             return
         }
@@ -364,14 +476,20 @@ final class NativeHomeViewModel: ObservableObject {
         hasLoadedRegistries = true
         let isFirstAnswer = isShowingCachedData
         isShowingCachedData = false
+        // What was kept drawn while the server was awaited makes way for what it says now.
+        if let serverStates {
+            context.states.update(serverStates)
+            lastEntityCount = serverStates.all.count
+        }
         regenerate()
         scheduleSave()
-        // The user's dashboards drawn from last time, and the ones asked for before the server
-        // could be, are read now that it can.
-        let drawnLastTime = Set(userDashboards.keys).union(mapDashboards)
-        for urlPath in awaitedDashboards.union(isFirstAnswer ? drawnLastTime : []) {
+        // The user's dashboards from before the server could be reached, and the ones asked for
+        // meanwhile, are read now that it can. A read still under way may be from before.
+        let isOutdated = isFirstAnswer || hasOutdatedDashboards
+        hasOutdatedDashboards = false
+        for urlPath in awaitedDashboards.union(isOutdated ? knownDashboards : []) {
             Task { [weak self] in
-                await self?.loadDashboard(urlPath: urlPath)
+                await self?.rereadDashboard(urlPath: urlPath)
             }
         }
 
@@ -380,6 +498,11 @@ final class NativeHomeViewModel: ObservableObject {
             if let connection, generation == self.generation {
                 subscribeToDiscoveredDevices(connection: connection)
             }
+        }
+        // A server still starting is asked again shortly, should the word that it has started
+        // not arrive: what it loads meanwhile is drawn as it comes.
+        if isServerStarting, generation == self.generation {
+            scheduleReload(after: Self.retryDelay)
         }
     }
 
@@ -491,7 +614,34 @@ final class NativeHomeViewModel: ObservableObject {
         }
     }
 
-    private func apply(_ states: HACachedStates) {
+    /// Whether what is drawn is kept as it is for now: it was saved from the last launch and the
+    /// server has yet to answer in full, or the server is starting again and has only part of
+    /// the home loaded.
+    private var keepsWhatIsDrawn: Bool {
+        dashboard != nil && (isShowingCachedData || isServerStarting)
+    }
+
+    /// The states to draw from what the server sent. While what is drawn is being kept, an
+    /// entity the server has not sent (yet, if it is starting) keeps the state it was drawn
+    /// with, so that nothing leaves the home only to come back.
+    private func statesToDraw(from states: HACachedStates) -> HACachedStates {
+        guard keepsWhatIsDrawn else {
+            return states
+        }
+        let sent = Set(states.all.map(\.entityId))
+        let kept = context.states.all.filter { !sent.contains($0.entityId) }
+        guard !kept.isEmpty else {
+            return states
+        }
+        return HACachedStates(entitiesDictionary: Dictionary(
+            (Array(states.all) + kept).map { ($0.entityId, $0) },
+            uniquingKeysWith: { first, _ in first }
+        ))
+    }
+
+    private func apply(_ serverStates: HACachedStates) {
+        self.serverStates = serverStates
+        let states = statesToDraw(from: serverStates)
         context.states.update(states)
         // An entity appearing or going away changes what the dashboard lists. A state changing
         // does not: the cards read states as they draw.
@@ -515,10 +665,156 @@ final class NativeHomeViewModel: ObservableObject {
 
     // MARK: - What is kept for the next launch
 
-    /// What a dashboard is waiting for while what it draws is from last time: said by the spinner
-    /// that stands in the bar's menu, and the dashboard is drawn without colour until then.
+    /// Whether what is drawn is the server's as it is now, on its way, or out of reach.
+    var connectionStatus: NativeHomeConnectionStatus {
+        // Nothing is said about a server that is not followed.
+        guard hasStarted else {
+            return .connected
+        }
+        if isOutOfReach || connectionPhase == .lost {
+            return .disconnected
+        }
+        if isShowingCachedData || dashboard == nil || connectionPhase == .waiting {
+            return .connecting
+        }
+        return .connected
+    }
+
+    /// What a dashboard is waiting for while what it draws is not the server's as it is now: the
+    /// dashboard is drawn without colour until then.
     var statusMessage: String? {
-        isShowingCachedData ? L10n.NativeHome.Cache.connecting : nil
+        switch connectionStatus {
+        case .connected: nil
+        case .connecting: connectingMessage
+        case .disconnected: L10n.NativeHome.Connection.disconnected(server.info.name)
+        }
+    }
+
+    /// What the spinner that stands in the bar's menu says while the server is being reached.
+    /// Once it is out of reach the menu is back, and a banner says so instead.
+    var connectingMessage: String? {
+        guard connectionStatus == .connecting else {
+            return nil
+        }
+        return dashboard == nil ? FrontendStrings.uiPanelConfigCloudAccountConnecting : L10n.NativeHome.Cache.connecting
+    }
+
+    /// Whether there is something to put on screen: the home, saved or fresh, or word that the
+    /// server is out of reach. The launch screen stays up until there is.
+    var hasSomethingToShow: Bool {
+        dashboard != nil || connectionStatus == .disconnected
+    }
+
+    // MARK: - The server's startup
+
+    /// The core said what state it is in. A startup that begins is followed, step by step where
+    /// the server tells; one that ends is said to have, with what failed.
+    private func coreStateDidChange(to state: ServerCoreState) {
+        if coreState != state {
+            coreState = state
+        }
+        var tracker = startup
+        tracker.isAdmin = data.user?.isAdmin == true
+        tracker.coreStateChanged(to: state)
+        update(startup: tracker)
+    }
+
+    /// Takes what the tracker now says: its notice, and the subscription it wants held.
+    private func update(startup tracker: StartupProgressTracker) {
+        if tracker != startup {
+            startup = tracker
+        }
+        if tracker.subscription != heldStartupSubscription {
+            heldStartupSubscription = tracker.subscription
+            startupTask?.cancel()
+            startupTask = tracker.subscription.map { _ in
+                let messages = serverClient.bootstrapProgress()
+                return Task { [weak self] in
+                    // Held only while a message is taken: the stream stays open for as long as the
+                    // server starts, and must not keep the pages of a server that is gone.
+                    var hasAnswered = false
+                    for await message in messages where !Task.isCancelled {
+                        hasAnswered = true
+                        self?.startupDidProgress(BootstrapProgress(value: message))
+                    }
+                    if !Task.isCancelled, !hasAnswered {
+                        self?.startupIsNotTold()
+                    }
+                }
+            }
+        }
+        scheduleStartupNoticeEnd()
+    }
+
+    /// Takes how far the server's startup has come, as it tells it.
+    private func startupDidProgress(_ progress: BootstrapProgress) {
+        var tracker = startup
+        tracker.received(progress)
+        update(startup: tracker)
+        // The server's last word on its startup is that it runs: it is read again at once,
+        // rather than when it next says its configuration changed.
+        if progress.phase == .running, coreState != .running {
+            coreStateDidChange(to: .running)
+            scheduleReload(after: .zero)
+        }
+    }
+
+    /// A server that tells nothing of its startup (one from before it could) has it followed by
+    /// its state alone.
+    private func startupIsNotTold() {
+        var tracker = startup
+        tracker.subscriptionRefused()
+        update(startup: tracker)
+    }
+
+    /// What is said once the server has started is said for a while, then goes by itself.
+    private func scheduleStartupNoticeEnd() {
+        startupNoticeTask?.cancel()
+        guard let duration = startup.notice?.duration, !isShowingStartupDetails else {
+            return
+        }
+        startupNoticeTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(duration))
+            guard !Task.isCancelled, let self else {
+                return
+            }
+            var tracker = startup
+            tracker.noticeDismissed()
+            update(startup: tracker)
+        }
+    }
+
+    private func stopFollowingStartup() {
+        startupTask?.cancel()
+        startupNoticeTask?.cancel()
+        heldStartupSubscription = nil
+        startup = StartupProgressTracker()
+        coreState = .running
+        isShowingStartupDetails = false
+    }
+
+    /// Reaches for the server now rather than when the connection next tries by itself.
+    func reconnect() async {
+        Current.api(for: server)?.connection.connect()
+        await reload()
+    }
+
+    /// The connection's phase as the pages draw it, and what its coming back asks for.
+    private func followConnectionPhase() {
+        connectionMonitor.$phase
+            .removeDuplicates()
+            .sink { [weak self] phase in
+                self?.connectionPhase = phase
+            }
+            .store(in: &observations)
+        // Back after being away, however shortly: what changed meanwhile is read.
+        connectionMonitor.opened
+            .sink { [weak self] in
+                guard let self, isFollowingServer else { return }
+                hasOutdatedDashboards = true
+                scheduleReload()
+            }
+            .store(in: &observations)
     }
 
     /// Draws what was saved the last time the app was open, when there is nothing drawn yet.
@@ -593,17 +889,20 @@ final class NativeHomeViewModel: ObservableObject {
             fallbackLanguage: Bundle.main.preferredLocalizations.first ?? Self.defaultLanguage
         )
         dashboard = generator.home
-        let palette = context.appThemePalette(settings: data.themeSettings, isRecoveryMode: data.isRecoveryMode)
-        if palette != themePalette {
-            // Set where colours read it before the views that draw them are rebuilt.
-            HAThemeStore.current = palette
-            themePalette = palette
-        }
+        draw(in: context.appThemePalette(settings: data.themeSettings, isRecoveryMode: data.isRecoveryMode))
         let scheme = context.appColorScheme(settings: data.themeSettings, isRecoveryMode: data.isRecoveryMode)
         if scheme != themeColorScheme {
             themeColorScheme = scheme
         }
         router.dashboardDidChange()
+    }
+
+    /// Draws the native home in a theme, `nil` for the frontend's defaults.
+    func draw(in palette: HAThemePalette?) {
+        guard palette != themePalette else { return }
+        // Set where colours read it before the views that draw them are rebuilt.
+        HAThemeStore.current = palette
+        themePalette = palette
     }
 
     /// A view of the dashboard with its content generated, or `nil` when it has no such view.
@@ -620,10 +919,10 @@ final class NativeHomeViewModel: ObservableObject {
     /// The title of a view that has none of its own.
     func title(forViewPath viewPath: String) -> String? {
         switch HomeSummary(rawValue: viewPath) {
-        case .light: return L10n.NativeHome.Summary.lights
-        case .climate: return L10n.NativeHome.Summary.climate
-        case .security: return L10n.NativeHome.Summary.security
-        case .maintenance: return L10n.NativeHome.Summary.maintenance
+        case .light: return FrontendStrings.uiPanelLovelaceStrategyLightLights
+        case .climate: return FrontendStrings.panelClimate
+        case .security: return FrontendStrings.panelSecurity
+        case .maintenance: return FrontendStrings.panelMaintenance
         default: return nil
         }
     }
@@ -671,10 +970,18 @@ final class NativeHomeViewModel: ObservableObject {
                 return
             }
             await readDashboard(urlPath: urlPath, loader: loader)
+            // Before whoever waits for this read goes on, so that none takes it for a newer one.
+            dashboardLoads[urlPath] = nil
         }
         dashboardLoads[urlPath] = load
         await load.value
-        dashboardLoads[urlPath] = nil
+    }
+
+    /// Reads one of the user's dashboards after a change to it. A read already under way may have
+    /// been answered from before the change: it is waited for, and the dashboard read once more.
+    func rereadDashboard(urlPath: String) async {
+        await dashboardLoads[urlPath]?.value
+        await loadDashboard(urlPath: urlPath)
     }
 
     private func readDashboard(urlPath: String, loader: DashboardLoader) async {
@@ -682,6 +989,11 @@ final class NativeHomeViewModel: ObservableObject {
         // No answer while the server is still being reached says nothing about the dashboard: what
         // it was last time stays.
         guard value != nil || !isShowingCachedData else {
+            return
+        }
+        // Nor does one because the connection was lost: it is asked for again once that is back.
+        guard value != nil || isConnected else {
+            awaitedDashboards.insert(urlPath)
             return
         }
         let isMap = Self.isMap(value)
@@ -720,6 +1032,13 @@ final class NativeHomeViewModel: ObservableObject {
         }
     }
 
+    private var isConnected: Bool {
+        guard case .ready = Current.api(for: server)?.connection.state else {
+            return false
+        }
+        return true
+    }
+
     /// Whether a dashboard is one this user may edit: one kept in a file is edited in the file.
     func canEditDashboard(urlPath: String) -> Bool {
         context.hass.user?.isAdmin == true && dashboardModes[urlPath] == "storage"
@@ -729,7 +1048,7 @@ final class NativeHomeViewModel: ObservableObject {
 
     /// Search has no native version yet, which is said.
     func showSearch() {
-        router.areaSheet = nil
+        router.closeAreaSheet()
         router.isShowingSearch = true
     }
 
@@ -738,7 +1057,7 @@ final class NativeHomeViewModel: ObservableObject {
     /// - Parameter sourceID: the bell that was tapped, as a transition source, for the
     ///   notifications to grow out of. `nil` when they were asked for some other way.
     func showNotifications(from sourceID: String? = nil) {
-        router.areaSheet = nil
+        router.closeAreaSheet()
         router.notificationsSourceID = sourceID
         router.isShowingNotifications = true
     }
@@ -769,7 +1088,7 @@ final class NativeHomeViewModel: ObservableObject {
     ///
     /// - Parameter server: the server to talk to, when it is not the one whose pages are shown.
     func showAssist(pipelineId: String = "", startsListening: Bool = false, server: Server? = nil) {
-        router.areaSheet = nil
+        router.closeAreaSheet()
         router.moreInfo = nil
         router.isShowingNotifications = false
         router.assist = NativeHomeAssistRequest(
@@ -786,14 +1105,38 @@ final class NativeHomeViewModel: ObservableObject {
             return nil
         }
         if viewPath == NativeHomePath.overview || viewPath == dashboard?.views.first?.id {
-            return L10n.NativeHome.Menu.editOverview
+            return FrontendStrings.uiPanelLovelaceMenuEditOverview
         }
-        return viewPath.hasPrefix("areas-") ? L10n.NativeHome.Menu.editArea : nil
+        if viewPath == FrontendSystemDataKey.security.rawValue {
+            return FrontendStrings.uiPanelSecurityEditorTitle
+        }
+        return NativeHomePath.areaId(forViewPath: viewPath) != nil ? FrontendStrings.uiPanelLovelaceMenuEditArea : nil
     }
 
-    /// Editing a dashboard has no native version yet, which is said.
-    func edit() {
-        router.present(unavailable: NativeHomeUnavailableFeature.editDashboard.name)
+    /// Opens the editor of a view of the home dashboard: the home's own for its overview, the
+    /// security summary's for its page, and an area's for its view.
+    func edit(viewPath: String) {
+        if viewPath == NativeHomePath.overview || viewPath == dashboard?.views.first?.id {
+            router.isEditingHome = true
+        } else if viewPath == FrontendSystemDataKey.security.rawValue {
+            router.isEditingSecurity = true
+        } else if let areaId = NativeHomePath.areaId(forViewPath: viewPath),
+                  context.hass.areas.contains(where: { $0.areaId == areaId }) {
+            router.editedArea = NativeHomeEditedArea(id: areaId)
+        }
+    }
+
+    /// Says that the server took what an editor changed, as the frontend does.
+    func sayItIsSaved() {
+        if #available(iOS 18, *) {
+            ToastPresenter.shared.show(
+                id: "native-home-saved",
+                symbol: .checkmarkCircleFill,
+                symbolForegroundStyle: (.white, .green),
+                title: FrontendStrings.uiCommonSuccessfullySaved,
+                duration: 3
+            )
+        }
     }
 
     // MARK: - Adding an entity to what the app offers
@@ -848,7 +1191,7 @@ final class NativeHomeViewModel: ObservableObject {
             } else if DashboardMoreInfoView.isNative(entity) {
                 router.presentMoreInfo(entityId: entityId)
             } else if entity == nil {
-                router.present(unsupported: L10n.NativeHome.entityNotFound)
+                router.present(unsupported: FrontendStrings.uiCardCommonEntityNotFound)
             } else {
                 router.present(unsupported: L10n.NativeHome.Unsupported.details(
                     context.entityName(entityId)
@@ -1015,6 +1358,24 @@ extension NativeHomeViewModel: NativeHomeRouterDataSource {
         }
         let view = viewPath.map(dashboard.view(atPath:)) ?? dashboard.views.first
         return view.flatMap { $0.isNativelyDrawable ? $0 : nil }
+    }
+
+    /// The view a page of one of the user's dashboards shows: the one at its address or, when the
+    /// dashboard no longer has it (it was renamed or deleted), the first, as the frontend does.
+    func shownView(urlPath: String, viewPath: String?) -> HADashboardView? {
+        if let view = userView(urlPath: urlPath, viewPath: viewPath) {
+            return view
+        }
+        guard let viewPath, let dashboard = userDashboards[urlPath], dashboard.view(atPath: viewPath) == nil else {
+            return nil
+        }
+        return dashboard.views.first(where: \.isNativelyDrawable)
+    }
+
+    /// Whether one of the user's dashboards has been read and has no views: a new one, or one whose
+    /// last view was deleted.
+    func hasNoViews(urlPath: String) -> Bool {
+        userDashboards[urlPath]?.views.isEmpty == true
     }
 
     func isDashboardLoaded(urlPath: String) -> Bool {

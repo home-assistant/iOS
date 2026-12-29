@@ -94,7 +94,9 @@ struct WatchConfigAddComplicationListView: View {
         previews = WatchWidgetComplicationSnapshotStore.storedSnapshots()
             .compactMapValues(\.rectangularRenderModel)
         do {
+            let hiddenServerIds = WatchServerSettings.hiddenServerIds()
             complications = try WatchComplicationConfig.watchListAddable()
+                .filter { !hiddenServerIds.contains($0.serverId) }
         } catch {
             Current.Log.error("Failed to load watch complications: \(error.localizedDescription)")
             complications = []

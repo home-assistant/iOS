@@ -1,4 +1,5 @@
 @testable import HomeAssistant
+@testable import Shared
 import UIKit
 import XCTest
 
@@ -47,5 +48,23 @@ final class SceneManagerAppCoordinatorTests: XCTestCase {
         sut.registerAppCoordinator(coordinator)
 
         XCTAssertIdentical(try XCTUnwrap(sut.appCoordinator(for: scene).value), coordinator)
+    }
+
+    func testPreferredWebViewControllerSkipsRetiredFrontends() {
+        let server = Server.fake()
+        let liveCoordinator = MockAppCoordinator()
+        let liveController = WebViewController(server: server)
+        liveCoordinator.frontend = liveController
+
+        let retiredCoordinator = MockAppCoordinator()
+        let retiredController = WebViewController(server: server)
+        retiredController.isRetired = true
+        retiredCoordinator.frontend = retiredController
+
+        sut.registerAppCoordinator(liveCoordinator)
+        sut.registerAppCoordinator(retiredCoordinator)
+
+        XCTAssertEqual(sut.activeWebViewControllers.count, 1)
+        XCTAssertIdentical(sut.preferredWebViewController, liveController)
     }
 }

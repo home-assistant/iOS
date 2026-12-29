@@ -13,10 +13,10 @@ public extension MaterialDesignIcons {
         let color = color ?? .haPrimary
         switch context {
         case .default:
-            return image(ofSize: CPListItem.maximumImageSize, color: color)
+            return carPlayImage(ofSize: CPListItem.maximumImageSize, color: color)
         case .assistStateIndicator:
             let multiplier: CGFloat = 2
-            return image(
+            return carPlayImage(
                 ofSize: .init(
                     width: CPListItem.maximumImageSize.width * multiplier,
                     height: CPListItem.maximumImageSize.height * multiplier
@@ -31,7 +31,7 @@ public extension MaterialDesignIcons {
         color: UIColor? = nil
     ) -> UIImage {
         let color = color ?? .haPrimary
-        return image(
+        return carPlayImage(
             ofSize: CPListImageRowItemCondensedElement.maximumImageSize,
             color: color
         ).carPlayCondensedElementImage(iconColor: color)
@@ -47,32 +47,50 @@ public extension MaterialDesignIcons {
             size = CGSize(width: 60, height: 60)
         }
 
-        return image(ofSize: size, color: color)
+        return carPlayImage(ofSize: size, color: color)
+    }
+
+    /// The icon in the pixels CarPlay's display has for that size, rather than the phone's.
+    private func carPlayImage(ofSize size: CGSize, color: UIColor) -> UIImage {
+        let ratio = CarPlayDisplay.scaleOrDefault / UIGraphicsImageRendererFormat.preferred().scale
+        let image = image(ofSize: CGSize(width: size.width * ratio, height: size.height * ratio), color: color)
+        guard ratio != 1, let cgImage = image.cgImage else { return image }
+        return UIImage(cgImage: cgImage, scale: CarPlayDisplay.scaleOrDefault, orientation: image.imageOrientation)
     }
 }
 
 public extension UIImage {
+    /// The icon as a condensed element shows it.
+    ///
+    /// - Parameter hasBackground: whether the icon is on a tinted background of its own, which says
+    ///   that selecting the element does something.
     @available(iOS 26.0, *)
     func carPlayCondensedElementImage(
-        iconColor: UIColor? = nil
+        iconColor: UIColor? = nil,
+        hasBackground: Bool = true
     ) -> UIImage {
         let resolvedIconColor = iconColor ?? representativeVisibleColor() ?? .haPrimary
         let size = CPListImageRowItemCondensedElement.maximumImageSize
         let bounds = CGRect(origin: .zero, size: size)
-        let padding = DesignSystem.Spaces.one
+        // In proportion to the image, whose size depends on the display: a fixed padding leaves the
+        // icon touching its circle on a HomeView, where the image is larger than in a car.
+        let padding = size.width * (hasBackground ? 0.26 : 0.14)
         let imageRect = bounds.insetBy(dx: padding, dy: padding)
 
         return UIGraphicsImageRenderer(
             size: size,
             format: with(UIGraphicsImageRendererFormat.preferred()) {
                 $0.opaque = false
+                $0.scale = CarPlayDisplay.scaleOrDefault
             }
         ).image { _ in
-            resolvedIconColor.withAlphaComponent(0.2).setFill()
-            UIBezierPath(
-                roundedRect: bounds,
-                cornerRadius: DesignSystem.CornerRadius.oneAndHalf
-            ).fill()
+            if hasBackground {
+                resolvedIconColor.withAlphaComponent(0.2).setFill()
+                UIBezierPath(
+                    roundedRect: bounds,
+                    cornerRadius: DesignSystem.CornerRadius.oneAndHalf
+                ).fill()
+            }
             draw(in: imageRect)
         }
     }

@@ -54,12 +54,22 @@ enum NativeHomePath {
         return path.isEmpty ? nil : path
     }
 
+    /// What the paths of the home dashboard's views of areas start with.
+    static let areaViewPrefix = "areas-"
+
+    /// The area a view of the home dashboard is of, or `nil` for a view that is not an area's.
+    static func areaId(forViewPath viewPath: String) -> String? {
+        viewPath.hasPrefix(areaViewPrefix) ? String(viewPath.dropFirst(areaViewPrefix.count)) : nil
+    }
+
     // MARK: - Routes of a navigation stack
 
     /// A view of one of the user's dashboards as an element of a native stack's path. Views of
     /// the home dashboard are their own path there; these are told apart by their leading slash.
-    static func route(urlPath: String, viewId: String) -> String {
-        "/\(urlPath)/\(viewId)"
+    ///
+    /// - Parameter viewId: the view's path or index; `nil` for the dashboard's first view.
+    static func route(urlPath: String, viewId: String?) -> String {
+        viewId.map { "/\(urlPath)/\($0)" } ?? "/\(urlPath)"
     }
 
     /// Whether an element of a native stack's path is a view of one of the user's dashboards.

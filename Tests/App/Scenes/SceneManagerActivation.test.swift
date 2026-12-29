@@ -83,4 +83,17 @@ struct SceneManagerActivationTests {
 
         #expect(spy.requests.map(\.session) == [hostScene.session, nil])
     }
+
+    @Test func aNewWindowIsAskedForAlsoWhenOneIsOpen() throws {
+        let (sut, spy, _) = try makeSUTWithAnOpenMainWindow()
+        let page = NewWindowPage(serverId: "abc", path: "/energy")
+
+        sut.openNewWindow(showing: page)
+
+        let request = try #require(spy.requests.first)
+        #expect(spy.requests.count == 1)
+        #expect(request.session == nil)
+        #expect(request.userActivity.flatMap { NewWindowPage(activity: $0) } == page)
+        request.errorHandler?(TestError.failed)
+    }
 }

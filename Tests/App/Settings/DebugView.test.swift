@@ -185,6 +185,43 @@ struct DebugViewTests {
         #expect(driver.rowCount(inSection: section) > 10)
     }
 
+    @Test func theComponentsLibraryUpdatesAppLabs() async throws {
+        let previousAppLabs = Current.appLabs
+        defer { Current.appLabs = previousAppLabs }
+        try await SettingsTestDatabase.with { _ in
+            let appLabs = AppLabsStore()
+            Current.appLabs = appLabs
+            let visibility = AppLabsFeature.nativeHomeVisibilityId
+
+            let driver = await SwiftUIScreenDriver.show(DebugView())
+            defer { driver.close() }
+            let section = try await unlockDeveloperSection(driver)
+            try await #require(driver.push(IndexPath(item: 0, section: section)))
+            try await #require(driver.push(IndexPath(item: 0, section: 0)))
+
+            for _ in 0 ..< 10 {
+                await tapLibraryButton(.primaryButton, in: driver)
+            }
+            for _ in 0 ..< 9 {
+                await tapLibraryButton(.glassButton, in: driver)
+            }
+            #expect(!appLabs.isEnabled(featureId: visibility))
+            await tapLibraryButton(.glassButton, in: driver)
+            await #expect(driver.waitUntil { appLabs.isEnabled(featureId: visibility) })
+
+            for _ in 0 ..< 10 {
+                await tapLibraryButton(.glassButton, in: driver)
+            }
+            await #expect(driver.waitUntil { !appLabs.isEnabled(featureId: visibility) })
+        }
+    }
+
+    /// The first element with the component's name is its enabled button, ahead of the disabled one and
+    /// the section's header.
+    private func tapLibraryButton(_ component: DesignSystemComponent, in driver: SwiftUIScreenDriver) async {
+        await driver.tapButton(titled: component.title, in: driver.topView)
+    }
+
     /// The media playback screen toggles each media type in and out of the stored set.
     @Test func theMediaPlaybackScreenTogglesEachType() async throws {
         let saved = SavedDeveloperSettings()

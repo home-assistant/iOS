@@ -66,7 +66,7 @@ struct SiriExposureWiringTests {
     }
 
     @Test func theSettingsEntryIsReachable() {
-        #expect(SettingsSection.quickAccess.allItems.contains(.siri))
+        #expect(SettingsSection.appleEcosystem.allItems.contains(.siri))
         #expect(!SettingsItem.siri.title.isEmpty)
         #expect(!SettingsItem.siri.searchKeywords.isEmpty)
         #expect(!SettingsItem.siri.contentSearchEntries.isEmpty)

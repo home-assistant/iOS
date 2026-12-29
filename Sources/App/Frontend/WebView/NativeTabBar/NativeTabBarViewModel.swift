@@ -33,6 +33,12 @@ final class NativeTabBarViewModel: ObservableObject {
     @Published var showsCustomize = false
     private(set) var customizeZoomsFromButton = true
     @Published private(set) var accentColor: Color = .haPrimary
+    /// What the bar and the pages' own controls are tinted with. The native home's follow the theme
+    /// it draws in, not the one the web frontend last reported.
+    var pageTint: Color {
+        isNativeHome ? .haPrimary : accentColor
+    }
+
     @Published private(set) var badgeColor: Color = .haPrimary
     @Published private(set) var badgeTextColor: Color = .white
 
@@ -56,8 +62,16 @@ final class NativeTabBarViewModel: ObservableObject {
             self?.overlayState.currentPath = address
         }
         nativeHome.router.didMove(to: overlayState.currentPath)
+        // On the More tab's list, or the search, no page is on screen to show what is pushed over it.
+        nativeHome.router.isPageOnScreen = { [weak self] in
+            self?.showsFrontend ?? true
+        }
         nativeHome.onLogOut = { [weak self] in
             self?.showServerSettings()
+        }
+        // A change to the sidebar made from the app's own pages is read back into the bar.
+        nativeHome.onSidebarChanged = { [weak self] in
+            self?.sidebar.refresh()
         }
         // Home Assistant's settings are listed in the app's own.
         nativeHome.router.onOpenSettings = { [weak self] in
@@ -88,6 +102,9 @@ final class NativeTabBarViewModel: ObservableObject {
 
     /// The coordinator of the window this tab bar lives in, so switching servers from it stays in that window.
     var appCoordinator: () -> Guarantee<AppCoordinator> = { Current.sceneManager.appCoordinator }
+
+    var supportsMultipleWindows: () -> Bool = { Current.sceneManager.supportsMultipleScenes }
+    var onOpenNewWindow: (NewWindowPage) -> Void = { Current.sceneManager.openNewWindow(showing: $0) }
 
     private let allServers: () -> [Server]
     private let extrasStore: NativeTabBarExtrasStore
@@ -135,6 +152,16 @@ final class NativeTabBarViewModel: ObservableObject {
                 self?.fixedItems = fixedItems
                 self?.hiddenSidebarItems = hiddenItems
                 self?.rebuild()
+            }
+            .store(in: &cancellables)
+
+        // Which page can't be hidden is asked of the sidebar when it is drawn.
+        sidebar.$defaultPanelPath
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.objectWillChange.send()
             }
             .store(in: &cancellables)
 
@@ -218,6 +245,12 @@ final class NativeTabBarViewModel: ObservableObject {
         return last
     }
 
+    /// Whether the bar has the search among its tabs, in the search role or as a plain tab: a
+    /// page shown over the bar does not offer the search a second time in its own bar.
+    var hasSearchTab: Bool {
+        tabItems.contains { $0.kind == .search }
+    }
+
     var regularTabItems: [NativeTabBarItem] {
         tabItems.filter { $0.id != searchRoleItem?.id }
     }
@@ -291,6 +324,7 @@ final class NativeTabBarViewModel: ObservableObject {
     /// Takes the app back to the page it opens on: the first tab, with nothing pushed over it.
     func showRoot() {
         nativeHome.router.popToRoot()
+        nativeHome.router.editor = nil
         nativeHome.router.areaSheet = nil
         if let first = tabItems.first(where: { $0.sidebarItem != nil }) {
             didSelect(first.tab)
@@ -378,6 +412,16 @@ final class NativeTabBarViewModel: ObservableObject {
         case .assist:
             perform(item.tab, sourceFrame: sourceFrame)
         }
+    }
+
+    /// Search and Assist are actions of the window they are in, only the pages can have their own.
+    func canOpenInNewWindow(_ item: NativeTabBarItem) -> Bool {
+        item.sidebarItem?.navigationPath != nil && supportsMultipleWindows()
+    }
+
+    func openInNewWindow(_ item: NativeTabBarItem) {
+        guard let path = item.sidebarItem?.navigationPath else { return }
+        onOpenNewWindow(NewWindowPage(serverId: sidebar.server.identifier.rawValue, path: path))
     }
 
     /// A sidebar row: the More header's profile, notifications and Settings, or a page from the More list.

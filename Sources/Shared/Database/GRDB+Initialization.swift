@@ -67,6 +67,7 @@ public extension DatabaseQueue {
         [
             HAppEntityTable(),
             WatchConfigTable(),
+            WatchServerSettingsTable(),
             CarPlayConfigTable(),
             MacToolbarConfigTable(),
             AppIconShortcutConfigTable(),

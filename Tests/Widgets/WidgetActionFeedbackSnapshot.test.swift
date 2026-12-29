@@ -44,6 +44,45 @@ struct WidgetActionFeedbackSnapshotTests {
         )
     }
 
+    /// Before and after the tap on the reload control: the states are placeholders and the control is
+    /// faded, and the names and icons stay as they are.
+    @available(iOS 17, *)
+    @MainActor @Test func reloadingStates() {
+        assertLightDarkSnapshots(
+            of: VStack(spacing: DesignSystem.Spaces.two) {
+                ForEach([false, true], id: \.self) { isReloading in
+                    Toggle(isOn: .constant(isReloading)) {
+                        WidgetTileContainerView(
+                            contents: [
+                                WidgetTileModel(
+                                    id: "sensor",
+                                    title: "Temperature",
+                                    subtitle: "21.5 °C",
+                                    icon: .thermometerIcon
+                                ),
+                                WidgetTileModel(
+                                    id: "light",
+                                    title: "Kitchen light",
+                                    subtitle: "On",
+                                    icon: .lightbulbIcon
+                                ),
+                            ],
+                            family: .systemSmall,
+                            kind: .button,
+                            refreshControl: {
+                                AnyView(WidgetRefreshButton(kind: .custom, date: Date(timeIntervalSince1970: 0)))
+                            }
+                        )
+                    }
+                    .toggleStyle(WidgetReloadToggleStyle())
+                    .frame(width: 170, height: 170)
+                }
+            }
+            .padding(),
+            layout: .fixed(width: 210, height: 400)
+        )
+    }
+
     @available(iOS 17, *)
     @MainActor @Test func optimisticSplitEntityStates() {
         assertLightDarkSnapshots(

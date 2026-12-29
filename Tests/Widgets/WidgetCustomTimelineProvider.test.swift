@@ -161,6 +161,46 @@ struct WidgetCustomTimelineProviderTests {
         #expect(connection.sentCommands == ["states/light.light_0"])
     }
 
+    /// Tiles tapped one after another: the reload that follows a tile's action fetches the states
+    /// again even though they were cached a moment before, instead of drawing the tile as it was
+    /// and aiming its next tap at the state it already has.
+    @available(iOS 17, *)
+    @Test func aReloadRightAfterATilesActionFetchesTheStatesAgain() async throws {
+        let widgetId = "rapid-\(UUID().uuidString)"
+        defer { try? FileManager.default.removeItem(at: AppConstants.widgetCachedStates(widgetId: widgetId)) }
+        var isOn = false
+        let (_, connection) = try install(
+            widgets: [CustomWidget(id: widgetId, name: "Lights", items: [Self.light(0)])]
+        ) { request in
+            if request.type.command == "call_service" {
+                isOn = true
+                return .success(.empty)
+            }
+            guard request.type.command == "states/light.light_0" else { return .failure(widgetStubUnexpected) }
+            return .success(HAData(value: ["state": isOn ? "on" : "off", "attributes": [String: Any]()]))
+        }
+        let configuration = WidgetCustomAppIntent()
+        configuration.widget = CustomWidgetEntity(id: widgetId, name: "Lights")
+        configuration.showStates = true
+
+        let before = await provider.timeline(for: configuration, in: WidgetTestTimelineContext())
+        #expect(before.entries.first?.entitiesState[Self.light(0)]?.rawState == "off")
+
+        let tap = CustomWidgetToggleAppIntent()
+        tap.serverId = "custom-server"
+        tap.domain = "light"
+        tap.entityId = "light.light_0"
+        tap.widgetShowingStates = true
+        tap.targetValue = true
+        _ = try await tap.perform()
+
+        let after = await provider.timeline(for: configuration, in: WidgetTestTimelineContext())
+        #expect(after.entries.first?.entitiesState[Self.light(0)]?.rawState == "on")
+        #expect(connection.sentCommands == [
+            "states/light.light_0", "call_service", "states/light.light_0", "states/light.light_0",
+        ])
+    }
+
     /// A widget waiting for a tap to be confirmed keeps its cached look, so it isn't held up by a
     /// round trip.
     @available(iOS 17, *)

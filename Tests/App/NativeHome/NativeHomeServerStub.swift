@@ -47,7 +47,7 @@ final class NativeHomeServerStub {
 
     /// Gives the server its connection, as when it is reached.
     func installAPI() {
-        server.info.connection.set(address: URL(string: "http://homeassistant.local:8123"), for: .external)
+        server.info.connection.set(address: URL(string: "http://homeassistant.invalid:8123"), for: .external)
         _ = server.info.connection.evaluateActiveURL()
         let api = HomeAssistantAPI(server: server)
         api.connection = connection
@@ -117,6 +117,7 @@ final class NativeHomeServerStub {
             "strategic": ["component_name": "lovelace", "url_path": "strategic", "title": "Strategic",
                           "config": ["mode": "storage"]],
             "energy": ["component_name": "energy", "url_path": "energy", "title": "Energy"],
+            "history": ["component_name": "history", "url_path": "history", "title": "History"],
         ]),
         "frontend/get_icons": HAData(value: ["resources": [String: Any]()]),
         "frontend/get_themes": HAData(value: ["themes": [String: Any](), "default_theme": "default"]),

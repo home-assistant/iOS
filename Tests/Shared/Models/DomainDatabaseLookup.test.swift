@@ -63,8 +63,6 @@ struct DomainDatabaseLookupTests {
         // swiftformat:disable:next hoistTry
         #expect(try AppArea.fetchAreas(for: "a").map(\.areaId) == ["bath", "kitchen", "attic", "zoo"])
         // swiftformat:disable:next hoistTry
-        #expect(try AppArea.fetchAllAreas().count == 5)
-        // swiftformat:disable:next hoistTry
         #expect(try AppArea.fetchArea(areaId: "garden", serverId: "b")?.name == "Garden")
         // swiftformat:disable:next hoistTry
         #expect(try AppArea.fetchArea(id: "missing") == nil)

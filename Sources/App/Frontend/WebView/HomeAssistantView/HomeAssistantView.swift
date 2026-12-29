@@ -11,6 +11,9 @@ struct HomeAssistantView: View, WebFrontendView {
     @StateObject private var launchMessages = LaunchMessagesState()
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var nativeTabBar = NativeTabBarState.shared
+    @State private var hidesMacTitleBar = Current.isCatalyst
+        && Current.kioskSettings.enabled
+        && Current.kioskSettings.removeHeaderAndSidebar
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Owned by `ConditionalContainerView`, which presents the picker the stand-by view zooms into.
@@ -42,15 +45,7 @@ struct HomeAssistantView: View, WebFrontendView {
 
     /// The themed status-bar strip keeps the last frontend-provided colour until WebKit sends a new update.
     private var themedStatusBar: some View {
-        GeometryReader { proxy in
-            if let color = viewModel.overlayState.statusBarColor, showsThemedStatusBar {
-                Color(uiColor: color)
-                    .frame(height: proxy.safeAreaInsets.top)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .ignoresSafeArea(edges: .top)
-            }
-        }
-        .allowsHitTesting(false)
+        ThemedStatusBarView(color: showsThemedStatusBar ? viewModel.overlayState.statusBarColor : nil)
     }
 
     var body: some View {
@@ -71,18 +66,19 @@ struct HomeAssistantView: View, WebFrontendView {
         .background(WindowReader { [weak viewModel] window in
             viewModel?.nativeFrontend?.window = window
         })
-        .onAppear {
-            // The app's own pages have no logo for the launch splash to turn into.
-            if viewModel.isNativeHome {
-                LaunchSplashOverlayState.shared.fadeOut()
-            }
-        }
+        .background(HingeReader())
         .onChange(of: nativeTabBar.isEnabled) { _ in
             // The frontend reads the `hasSidebar` external config once per page load, so a fresh web
             // view is what applies the new value. Reloading in place keeps the fade/loader state
             // consistent, unlike swapping the frontend's structural identity.
             viewModel.resetWebFrontend()
         }
+        .onReceive(
+            Current.kiosk.settingsPublisher
+                .map { Current.isCatalyst && $0.enabled && $0.removeHeaderAndSidebar }
+                .removeDuplicates()
+                .receive(on: DispatchQueue.main)
+        ) { hidesMacTitleBar = $0 }
     }
 
     /// With the tab bar on, the web view is hosted by the selected tab instead of `frontendContent`.
@@ -141,11 +137,7 @@ struct HomeAssistantView: View, WebFrontendView {
                 launchMessages.evaluateIfNeeded()
             }
         }
-        .onChange(of: scenePhase) { phase in
-            if phase == .active {
-                launchMessages.askAboutRestoredRegistrationsAgain()
-            }
-        }
+        .onChange(of: scenePhase, perform: launchMessages.sceneChanged(to:))
         .onChange(of: reduceMotion) { reduceMotion in
             viewModel.updateReduceMotion(reduceMotion)
         }
@@ -157,6 +149,12 @@ struct HomeAssistantView: View, WebFrontendView {
             switch message {
             case let .restoredRegistrations(servers):
                 RestoredRegistrationsView(viewModel: launchMessages.restoredRegistrationsViewModel(for: servers))
+            case let .watchSignIn(offer):
+                AppleWatchSignInView(offer: offer)
+                    .onAppear { AppleWatchSignInStore.shared.pendingOffer = nil }
+            case .watchSignInAnnouncement:
+                AppleWatchSignInAnnouncementView()
+                    .onAppear { AppleWatchSignInStore.shared.markAnnouncementShown() }
             case let .whatsNew(release):
                 WhatsNewView(release: release) { WhatsNewEngine().markSeen(release) }
             case let .testFlight(message):
@@ -189,7 +187,7 @@ struct HomeAssistantView: View, WebFrontendView {
 
     @ViewBuilder
     private var macTitleBar: some View {
-        if Current.isCatalyst {
+        if Current.isCatalyst, !hidesMacTitleBar {
             MacWebViewTitleBar(
                 server: viewModel.server,
                 webViewController: viewModel.webViewController

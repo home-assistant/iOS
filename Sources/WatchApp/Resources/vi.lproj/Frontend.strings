@@ -1,0 +1,115 @@
+"panel::apps" = "Ứng dụng";
+"panel::calendar" = "Lịch";
+"panel::climate" = "Điều hòa";
+"panel::config" = "Cài đặt";
+"panel::demo" = "Thử nghiệm";
+"panel::developer_tools" = "Công cụ nhà phát triển";
+"panel::energy" = "Năng lượng";
+"panel::history" = "Lịch sử";
+"panel::home" = "Tổng quan";
+"panel::light" = "Đèn";
+"panel::logbook" = "Hoạt động";
+"panel::mailbox" = "Hộp thư";
+"panel::maintenance" = "Bảo trì";
+"panel::map" = "Bản đồ";
+"panel::media_browser" = "Phương tiện";
+"panel::notfound" = "Không tìm thấy trang";
+"panel::profile" = "Hồ sơ";
+"panel::security" = "An ninh";
+"panel::shopping_list" = "Danh sách mua sắm";
+"panel::states" = "Tổng quan";
+"panel::todo" = "Danh sách việc cần làm";
+"state::default::unavailable" = "Không có sẵn";
+"state::default::unknown" = "Không rõ";
+"ui::card::common::entity_not_found" = "Không tìm thấy thực thể";
+"ui::card::home-summary::all_lights_off" = "Tất cả đều tắt";
+"ui::card::home-summary::all_maintenance_good" = "Mọi thứ đều ổn";
+"ui::card::home-summary::all_secure" = "Tất cả đều an toàn";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {cảnh báo được kích hoạt}\
+ other {cảnh báo được kích hoạt}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {đã tắt bảo vệ}\
+ other {đã tắt bảo vệ}\
+}";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {đang bật}\
+ other {đang bật}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {đang mở khóa}\
+ other {đang mở khóa}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {thiết bị không khả dụng}\
+ other {thiết bị không khả dụng}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {pin yếu}\
+ other {pin yếu}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {vấn đề}\
+ other {vấn đề}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {đang chơi}\
+ other {đang chơi}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {người}\
+ other {người}\
+} ở nhà";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {cảnh báo}\
+ other {cảnh báo}\
+}";
+"ui::card::home-summary::no_media_playing" = "Không phát phương tiện";
+"ui::card::home-summary::nobody_home" = "Không có ai ở nhà";
+"ui::card::service::run" = "Chạy";
+"ui::card::weather::attributes::humidity" = "Độ ẩm";
+"ui::card::weather::attributes::temperature" = "Nhiệt độ";
+"ui::components::device-picker::unnamed_device" = "Thiết bị không tên";
+"ui::components::target-picker::area_not_found" = "Không tìm thấy khu vực";
+"ui::panel::config::areas::picker::other_areas" = "Các khu vực khác";
+"ui::panel::home::editor::summaries" = "Tóm tắt";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Bạn có chắc chắn muốn chạy hành động ''{action}'' không?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant gặp sự cố trong khi tải cấu hình của bạn và hiện đang chạy ở chế độ khôi phục. Hãy xem nhật ký lỗi để xem phần nào bị sai.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Đã kích hoạt chế độ khôi phục";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant đang khởi động, vui lòng chờ…";
+"ui::panel::lovelace::strategy::areas::areas" = "Khu vực";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Các thiết bị khác";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Nơi này sẽ sớm được lấp đầy với các thực thể mà bạn sử dụng thường xuyên nhất, dựa trên hoạt động của bạn.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Bộ tích hợp Dự đoán sử dụng chưa được tải.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Thêm thiết bị mới";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Gán thiết bị hiện có";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Thêm đèn thông minh, công tắc hoặc cảm biến của bạn vào khu vực này để bắt đầu.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Đây là một bức tranh trống.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Hiện không còn thiết bị nào chưa được phân bổ. Tất cả các thiết bị đã được sắp xếp vào các khu vực.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Tất cả các thiết bị đều được sắp xếp gọn gàng.";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Phân bổ khu vực";
+"ui::panel::lovelace::strategy::home::automations" = "Tự động hóa";
+"ui::panel::lovelace::strategy::home::devices" = "Thiết bị";
+"ui::panel::lovelace::strategy::home::favorites" = "Mục yêu thích";
+"ui::panel::lovelace::strategy::home::others" = "Khác";
+"ui::panel::lovelace::strategy::home::scenes" = "Cảnh";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Cảnh báo";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Năng lượng hôm nay";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Trình phát phương tiện";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Hiện diện";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Thời tiết";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Thêm thiết bị mới";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Hãy thêm đèn, công tắc, cảm biến hoặc các thiết bị nhà thông minh khác để bắt đầu.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Chỉnh sửa khu vực";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Chưa có thiết bị nào ở đây.";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Xin chào {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Các trình phát phương tiện khác";
+"ui::panel::lovelace::strategy::light::lights" = "Đèn";
+"ui::panel::lovelace::strategy::light::off" = "Tắt";
+"ui::panel::lovelace::strategy::light::on" = "Bật";
+"ui::panel::lovelace::strategy::light::other_lights" = "Đèn khác";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "Bật, tắt hết đèn trong {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Tắt, bật tất cả đèn trong {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Cảnh báo đang hoạt động";
+"ui::panel::lovelace::strategy::security::activity" = "Hoạt động";

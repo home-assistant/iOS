@@ -30,23 +30,37 @@ public enum WatchServiceCallSender {
         server: Server,
         completion: @escaping (Bool) -> Void
     ) {
+        send(
+            domain: domain.rawValue,
+            service: service.rawValue,
+            payload: payload(entityId: entityId, data: data),
+            server: server,
+            completion: completion
+        )
+    }
+
+    /// The same for any action, as a dashboard's card is configured with one.
+    public static func send(
+        domain: String,
+        service: String,
+        payload: [String: Any],
+        server: Server,
+        completion: @escaping (Bool) -> Void
+    ) {
         let finish: (Bool) -> Void = { success in
             DispatchQueue.main.async { completion(success) }
         }
         // Synchronous URL evaluation on purpose — see `MagicItem.executeViaREST`.
         guard let baseURL = server.activeURLUsingLastKnownNetworkState() else {
-            Current.Log.error("No active URL sending \(domain.rawValue).\(service.rawValue) from watch")
+            Current.Log.error("No active URL sending \(domain).\(service) from watch")
             finish(false)
             return
         }
         let body: Data
         do {
-            body = try JSONSerialization.data(
-                withJSONObject: payload(entityId: entityId, data: data),
-                options: []
-            )
+            body = try JSONSerialization.data(withJSONObject: payload, options: [])
         } catch {
-            Current.Log.error("Failed encoding \(domain.rawValue).\(service.rawValue) payload: \(error)")
+            Current.Log.error("Failed encoding \(domain).\(service) payload: \(error)")
             finish(false)
             return
         }
@@ -70,7 +84,7 @@ public enum WatchServiceCallSender {
         DispatchQueue.main.asyncAfter(deadline: .now() + tokenDeadline) {
             settleOnce {
                 Current.Log.error(
-                    "Token deadline elapsed sending \(domain.rawValue).\(service.rawValue) from watch"
+                    "Token deadline elapsed sending \(domain).\(service) from watch"
                 )
                 finish(false)
             }
@@ -82,7 +96,6 @@ public enum WatchServiceCallSender {
                     baseURL: baseURL,
                     domain: domain,
                     service: service,
-                    entityId: entityId,
                     body: body,
                     token: token,
                     server: server,
@@ -92,7 +105,7 @@ public enum WatchServiceCallSender {
         }.catch { error in
             settleOnce {
                 Current.Log.error(
-                    "Token unavailable sending \(domain.rawValue).\(service.rawValue) from watch: " +
+                    "Token unavailable sending \(domain).\(service) from watch: " +
                         error.localizedDescription
                 )
                 finish(false)
@@ -102,9 +115,8 @@ public enum WatchServiceCallSender {
 
     private static func sendRequest(
         baseURL: URL,
-        domain: Domain,
-        service: Service,
-        entityId: String,
+        domain: String,
+        service: String,
         body: Data,
         token: String,
         server: Server,
@@ -113,8 +125,8 @@ public enum WatchServiceCallSender {
         let url = baseURL
             .appendingPathComponent("api")
             .appendingPathComponent("services")
-            .appendingPathComponent(domain.rawValue)
-            .appendingPathComponent(service.rawValue)
+            .appendingPathComponent(domain)
+            .appendingPathComponent(service)
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         // Bounded so a dead route fails visibly instead of hanging the controls for 60s.
@@ -137,7 +149,7 @@ public enum WatchServiceCallSender {
                 finish(true)
             } catch {
                 Current.Log.error(
-                    "REST \(domain.rawValue).\(service.rawValue) for \(entityId) failed: " +
+                    "REST \(domain).\(service) failed: " +
                         error.localizedDescription
                 )
                 finish(false)

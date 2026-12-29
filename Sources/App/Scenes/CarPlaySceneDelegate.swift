@@ -14,17 +14,23 @@ class CarPlaySceneDelegate: UIResponder {
     private var serversListTemplate: (any CarPlayTemplateProvider)?
     private var quickAccessListTemplate: (any CarPlayTemplateProvider)?
     private var areasZonesListTemplate: (any CarPlayTemplateProvider)?
+    private var camerasTemplate: CarPlayCamerasTemplate?
     /// Quick Access folders promoted to their own tab, keyed by folder id.
     private var folderTabTemplates: [String: any CarPlayTemplateProvider] = [:]
-    private var includedDomains: [Domain] = Domain.carPlaySupported
+    /// The dashboards shown as tabs, by tab.
+    private var dashboardTemplates: [CarPlayDashboardTab: CarPlayDashboardTemplate] = [:]
+    /// What the dashboard tabs are drawn from, one for each server they are on.
+    private var dashboardSessions: [String: CarPlayDashboardSession] = [:]
+    private var includedDomains: [Domain] = Domain.carPlaySupported + [.camera]
 
     var allTemplates: [any CarPlayTemplateProvider] {
         [
             quickAccessListTemplate,
             areasZonesListTemplate,
             domainsListTemplate,
+            camerasTemplate,
             serversListTemplate,
-        ].compactMap({ $0 }) + Array(folderTabTemplates.values)
+        ].compactMap({ $0 }) + Array(folderTabTemplates.values) + Array(dashboardTemplates.values)
     }
 
     /// Templates fed by the Quick Access per-server entity subscriptions: the Quick Access tab and
@@ -46,6 +52,8 @@ class CarPlaySceneDelegate: UIResponder {
     }
 
     func setup() {
+        CarPlayDisplay.connect(scale: interfaceController?.carTraitCollection.displayScale ?? 0)
+        rebuildIfPreferredServerChanged()
         observeCarPlayConfigChanges()
         subscribeToEntitiesChanges()
     }
@@ -82,46 +90,32 @@ class CarPlaySceneDelegate: UIResponder {
             if !config.tabs.contains(.domains) {
                 domainsListTemplate = nil
             }
+            // Rebuilding the tab replaces its player too, so it must not keep playing without one.
+            camerasTemplate?.stopPlayback()
+            camerasTemplate = nil
             if !config.tabs.contains(.settings) {
                 serversListTemplate = nil
             }
             // Folder tabs always rebuild so they pick up the folder's current name and icon.
             folderTabTemplates = [:]
+            dashboardTemplates = [:]
 
-            visibleTemplates = config.tabs.compactMap {
-                switch $0 {
-                case .quickAccess:
-                    buildQuickAccessTab()
-                    return quickAccessListTemplate
-                case .areas:
-                    areasZonesListTemplate = CarPlayAreasZonesTemplate.build()
-                    return areasZonesListTemplate
-                case .domains:
-                    domainsListTemplate = CarPlayDomainsListTemplate.build()
-                    return domainsListTemplate
-                case .settings:
-                    buildServerTab()
-                    return serversListTemplate
-                case let .folder(folderId):
-                    guard let folder = config.folder(withId: folderId) else {
-                        Current.Log.error("CarPlay folder tab references missing folder \(folderId); skipping tab")
-                        return nil
-                    }
-                    let provider = CarPlayQuickAccessTemplate.buildFolderTab(folder: folder)
-                    folderTabTemplates[folderId] = provider
-                    return provider
-                }
-            }
+            visibleTemplates = buildTabs(config.availableTabs, config: config)
         } else {
             subscribeToQuickAccessEntitiesChanges(configEntities: [])
-            // The no-config tab set below differs from any stored config's tabs; clear the cache so a config
-            // appearing later always rebuilds instead of matching a stale tab comparison.
+            // Clear the cache so a config appearing later always rebuilds instead of matching a stale tab
+            // comparison.
             cachedConfig = nil
             folderTabTemplates = [:]
-            buildQuickAccessTab()
-            buildServerTab()
-            visibleTemplates = allTemplates
+            dashboardTemplates = [:]
+            domainsListTemplate = nil
+            areasZonesListTemplate = nil
+            camerasTemplate?.stopPlayback()
+            camerasTemplate = nil
+            // The same tabs the settings on the phone show before anything is configured.
+            visibleTemplates = buildTabs(CarPlayConfig.defaultTabs, config: nil)
         }
+        stopUnusedDashboardSessions()
 
         // CarPlay rejects tab bars with more templates than the system maximum.
         let maximumTabCount = CPTabBarTemplate.maximumTabCount
@@ -193,8 +187,52 @@ class CarPlaySceneDelegate: UIResponder {
         }
     }
 
-    private func buildQuickAccessTab() {
-        quickAccessListTemplate = CarPlayQuickAccessTemplate.build()
+    /// CarPlay opens the first tab. The others are drawn when they are opened, for the images of tabs
+    /// nobody looks at not to hold up the one on screen.
+    private func buildTabs(_ tabs: [CarPlayTab], config: CarPlayConfig?) -> [any CarPlayTemplateProvider] {
+        tabs.reduce(into: []) { templates, tab in
+            if let template = buildTab(tab, config: config, isOpened: templates.isEmpty) {
+                templates.append(template)
+            }
+        }
+    }
+
+    private func buildTab(
+        _ tab: CarPlayTab,
+        config: CarPlayConfig?,
+        isOpened: Bool
+    ) -> (any CarPlayTemplateProvider)? {
+        switch tab {
+        case .quickAccess:
+            buildQuickAccessTab(isOpened: isOpened)
+            return quickAccessListTemplate
+        case .areas:
+            areasZonesListTemplate = CarPlayAreasZonesTemplate.build()
+            return areasZonesListTemplate
+        case .domains:
+            domainsListTemplate = CarPlayDomainsListTemplate.build()
+            return domainsListTemplate
+        case .cameras:
+            camerasTemplate = CarPlayCamerasTemplate.build(isOpened: isOpened)
+            return camerasTemplate
+        case .settings:
+            buildServerTab()
+            return serversListTemplate
+        case let .folder(folderId):
+            guard let folder = config?.folder(withId: folderId) else {
+                Current.Log.error("CarPlay folder tab references missing folder \(folderId); skipping tab")
+                return nil
+            }
+            let provider = CarPlayQuickAccessTemplate.buildFolderTab(folder: folder, isOpened: isOpened)
+            folderTabTemplates[folderId] = provider
+            return provider
+        case let .dashboard(dashboard):
+            return buildDashboardTab(dashboard, isOpened: isOpened)
+        }
+    }
+
+    private func buildQuickAccessTab(isOpened: Bool) {
+        quickAccessListTemplate = CarPlayQuickAccessTemplate.build(isOpened: isOpened)
         // Quick access keeps a separate per-server cache for its mixed-server entities,
         // so restore that snapshot immediately when the template is recreated.
         replayQuickAccessStates()
@@ -206,11 +244,50 @@ class CarPlaySceneDelegate: UIResponder {
         (serversListTemplate as? CarPlayServersListTemplate)?.sceneDelegate = self
     }
 
+    private func buildDashboardTab(_ dashboard: CarPlayDashboardTab, isOpened: Bool) -> CarPlayDashboardTemplate? {
+        let server = dashboard.serverId.map { Current.servers.server(forServerIdentifier: $0) }
+            ?? CarPlayPreferredServer.current
+        guard let server else {
+            Current.Log.error("CarPlay dashboard tab \(dashboard.path) has no server; skipping tab")
+            return nil
+        }
+        let serverId = server.identifier.rawValue
+        let session = dashboardSessions[serverId] ?? CarPlayDashboardSession(server: server)
+        dashboardSessions[serverId] = session
+        session.start()
+        let template = CarPlayDashboardTemplate(tab: dashboard, session: session, isOpened: isOpened)
+        dashboardTemplates[dashboard] = template
+        return template
+    }
+
+    /// A tab that follows the server selected in the CarPlay settings is made for one server, so the
+    /// tabs are made again when another one is selected.
+    private func rebuildIfPreferredServerChanged() {
+        dashboardSessions.values.forEach { $0.start() }
+        guard let current = CarPlayPreferredServer.current?.identifier.rawValue else { return }
+        let followsPreferredServer = dashboardTemplates.contains { tab, template in
+            tab.serverId == nil && template.serverId != current
+        }
+        if followsPreferredServer {
+            cachedConfig = nil
+        }
+    }
+
+    private func stopUnusedDashboardSessions() {
+        let used = Set(dashboardTemplates.values.map(\.serverId))
+        for (serverId, session) in dashboardSessions where !used.contains(serverId) {
+            session.stop()
+            dashboardSessions[serverId] = nil
+        }
+    }
+
     private func setInterfaceControllerForChildren() {
+        dashboardTemplates.values.forEach { $0.interfaceController = interfaceController }
         domainsListTemplate?.interfaceController = interfaceController
         serversListTemplate?.interfaceController = interfaceController
         quickAccessListTemplate?.interfaceController = interfaceController
         areasZonesListTemplate?.interfaceController = interfaceController
+        camerasTemplate?.interfaceController = interfaceController
         for var folderTemplate in folderTabTemplates.values {
             folderTemplate.interfaceController = interfaceController
         }
@@ -225,6 +302,7 @@ class CarPlaySceneDelegate: UIResponder {
         entitiesSubscriptionToken?.cancel()
         latestStates = nil
         latestStatesServerId = nil
+        camerasTemplate?.selectServer(id: server.identifier.rawValue)
 
         var filter: [String: Any] = [:]
         if server.info.version > .canSubscribeEntitiesChangesWithFilter {
@@ -235,9 +313,14 @@ class CarPlaySceneDelegate: UIResponder {
             ]
         }
 
+        guard let api = Current.api(for: server) else {
+            Current.Log.error("No API available to subscribe to CarPlay entities for server \(server.identifier)")
+            return
+        }
+
         // Guarantee fresh data
-        Current.api(for: server)?.connection.disconnect()
-        entitiesSubscriptionToken = Current.api(for: server)?.connection.caches.states(filter)
+        api.connection.disconnect()
+        entitiesSubscriptionToken = api.connection.caches.states(filter)
             .subscribe { [weak self] _, states in
                 self?.latestStates = states
                 self?.latestStatesServerId = server.identifier.rawValue
@@ -245,6 +328,8 @@ class CarPlaySceneDelegate: UIResponder {
                     $0.entitiesStateChange(serverId: server.identifier.rawValue, entities: states)
                 }
             }
+        // HAKit doesn't reconnect by itself after a disconnect we asked for, nor when subscribing.
+        api.connectWebSocketIfNeeded()
     }
 
     // Quick access entities may not be from the same server that is selected as default in CarPlay
@@ -325,6 +410,7 @@ class CarPlaySceneDelegate: UIResponder {
         [
             areasZonesListTemplate,
             domainsListTemplate,
+            camerasTemplate,
             serversListTemplate,
         ].compactMap({ $0 }).forEach {
             $0.entitiesStateChange(serverId: latestStatesServerId, entities: latestStates)
@@ -358,6 +444,17 @@ extension CarPlaySceneDelegate: CPTemplateApplicationSceneDelegate {
     ) {
         self.interfaceController = interfaceController
         self.interfaceController?.delegate = self
+    }
+
+    /// CarPlay's video player doesn't put the app in the background, but leaving the app does.
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        dashboardSessions.values.forEach { $0.cameras.stopPlayback() }
+        camerasTemplate?.stopPlayback()
+    }
+
+    func sceneDidDisconnect(_ scene: UIScene) {
+        dashboardSessions.values.forEach { $0.stop() }
+        camerasTemplate?.stopPlayback()
     }
 
     func sceneWillEnterForeground(_ scene: UIScene) {

@@ -335,7 +335,7 @@ class TokenManagerRefreshTokenRejectionTests: XCTestCase {
     /// outcome while there is nothing to sign it with.
     func testInterceptorDoesNotSignWithPlaceholderCredentials() throws {
         stubRefreshToken(.rejection)
-        let url = try XCTUnwrap(URL(string: "http://homeassistant.local:8123/api/"))
+        let url = try XCTUnwrap(URL(string: "http://homeassistant.invalid:8123/api/"))
         let server = Server.fake(update: { $0.token = ServerInfo.mirrorPlaceholderToken })
         let tokenManager = TokenManager(server: server)
         let interceptor = tokenManager.authenticationInterceptor

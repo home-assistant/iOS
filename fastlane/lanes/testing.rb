@@ -45,6 +45,19 @@ def ensure_simulator_runtime(platform)
   sh('../Tools/EnsureSimulatorRuntime.sh', platform)
 end
 
+# Runs a platform's tests, and once more with the runtime checked again when they fail. The
+# disk-image daemon can also take the runtime down during the run, after the check before it
+# ("The tvOS 27.2 simulator runtime is not available"), or leave a fresh simulator unable to connect
+# ("The test runner hung before establishing connection"). One more attempt covers both; a genuine
+# failure costs one extra run.
+def with_simulator_runtime_retry(platform)
+  yield
+rescue StandardError => e
+  UI.important("The #{platform} tests failed (#{e.message}), checking the runtime and trying once more")
+  ensure_simulator_runtime(platform)
+  yield
+end
+
 desc 'Update the test cases from the fcm repo'
 lane :update_notification_test_cases do
   bundle_directory = File.expand_path('../Tests/Shared/notification_test_cases.bundle')
@@ -173,7 +186,7 @@ lane :test_watch do
       "platform=watchOS Simulator,name=#{watch_model},OS=latest"
     end
 
-  watch_tests = lambda do
+  with_simulator_runtime_retry('watchOS') do
     run_tests(
       project: 'HomeAssistant.xcodeproj',
       scheme: 'WatchApp',
@@ -188,16 +201,33 @@ lane :test_watch do
       destination: watch_destination
     )
   end
+end
 
-  begin
-    watch_tests.call
-  rescue StandardError => e
-    # The daemon can also take the runtime down during the run, or leave the fresh watch simulator
-    # unable to connect ("The test runner hung before establishing connection"). One more attempt
-    # with the runtime checked again covers both; a genuine failure costs one extra watch run.
-    UI.important("The watch tests failed (#{e.message}), checking the runtime and trying once more")
-    ensure_simulator_runtime('watchOS')
-    watch_tests.call
+desc 'Run the tvOS tests, and those of the package an Apple TV is signed in with'
+lane :test_tvos do
+  sh('cd ../Sources/HADevicePairing && swift test')
+
+  ensure_simulator_runtime('tvOS')
+  # CI boots this model ahead of time (.github/workflows/ci.yml), so keep the two in step. Which Apple
+  # TVs an image ships changes, and nothing in these tests depends on the model, so any other will do.
+  tv_model = 'Apple TV 4K (4th generation)'
+  newest_tv = available_simulators('tvOS').max_by do |runtime, device|
+    [device['name'] == tv_model ? 1 : 0, runtime.scan(/\d+/).map(&:to_i)]
+  end
+  UI.user_error!('There is no Apple TV simulator') unless newest_tv
+  with_simulator_runtime_retry('tvOS') do
+    run_tests(
+      project: 'HomeAssistant.xcodeproj',
+      scheme: 'TVApp',
+      parallel_testing: false,
+      result_bundle: false,
+      skip_package_dependencies_resolution: true,
+      skip_detect_devices: true,
+      skip_build: true,
+      xcargs: ci_build_xcargs,
+      number_of_retries: 1,
+      destination: "platform=tvOS Simulator,id=#{newest_tv.last['udid']}"
+    )
   end
 end
 

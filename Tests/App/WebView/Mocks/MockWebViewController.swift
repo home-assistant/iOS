@@ -13,6 +13,7 @@ final class MockWebViewController: WebViewControllerProtocol {
     var server: Server = ServerFixture.standard
     var connectionState: FrontEndConnectionState = .connected
     var overlayedController: UIViewController?
+    lazy var cameraOverlayPresenter = CameraOverlayPresenter()
     var assistZoomAnchorView: UIView?
     var pendingAssistZoomSourceView: UIView?
     var presentsNextAssistAsSheet = false

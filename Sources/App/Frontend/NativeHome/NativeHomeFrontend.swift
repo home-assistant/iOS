@@ -71,6 +71,17 @@ final class NativeHomeFrontend: @preconcurrency WebFrontend {
         viewModel.router.open(address: address)
     }
 
+    /// Goes where a My Home Assistant link (`https://my.home-assistant.io/redirect/<key>`) leads on
+    /// this server, in the app's own pages. `false` for an address that is not such a link.
+    @discardableResult
+    func open(myLink url: URL) -> Bool {
+        guard let link = MyLink(url: url) else {
+            return false
+        }
+        viewModel.router.open(address: DashboardsRoute.myLink(link).address)
+        return true
+    }
+
     /// Goes back to the page the app was on when it was last closed, which nobody asked for just
     /// now: one the app does not draw leaves it on the page it opens on, without a word.
     func restore(address: String) {

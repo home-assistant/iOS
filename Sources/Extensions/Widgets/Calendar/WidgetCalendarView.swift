@@ -27,7 +27,26 @@ struct WidgetCalendarView: View {
         Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
+    /// Where a tap that misses an event goes: the panel on everything rather than on one calendar.
+    private var panelURL: URL? {
+        serverId.flatMap { AppConstants.calendarOpenURL(serverId: $0)?.withWidgetAuthenticity() }
+    }
+
     var body: some View {
+        content
+            // Without a calendar there is nothing to reload, and no control that would.
+            .widgetReloadable(
+                calendarCount != .zero,
+                intent: WidgetCalendarRefreshAppIntent(),
+                elsewhere: panelURL ?? AppConstants.deeplinkURL
+            )
+            // What a missed tap follows where the widget is not made reloadable with links around its
+            // control. The small family has no per-row links at all there — WidgetKit only honours this
+            // one — so it is also what a tap anywhere on the small widget does.
+            .widgetURL(panelURL)
+    }
+
+    private var content: some View {
         WidgetCalendarContentView(
             referenceDate: referenceDate,
             events: events.map(\.designSystemModel),
@@ -40,10 +59,6 @@ struct WidgetCalendarView: View {
             rowContent: rowContent,
             refreshControl: { AnyView(WidgetCalendarRefreshButton(date: referenceDate)) }
         )
-        // A tap that misses an event opens the panel on everything rather than on one calendar. The
-        // small family has no per-row links at all — WidgetKit only honours this one there — so it
-        // is also what a tap anywhere on the small widget does.
-        .widgetURL(serverId.flatMap { AppConstants.calendarOpenURL(serverId: $0)?.withWidgetAuthenticity() })
     }
 
     /// Opens the calendar panel on the event's own calendar. Falls back to plainly opening the app

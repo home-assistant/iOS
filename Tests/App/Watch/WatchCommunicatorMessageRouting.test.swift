@@ -166,6 +166,14 @@ struct WatchCommunicatorMessageRoutingTests {
         }
     }
 
+    /// It only ever goes to the watch.
+    @Test func aSignInIsNotAnswered() async throws {
+        try await withHarness { harness in
+            let reply = try await harness.send(InteractiveImmediateMessages.watchSignIn.rawValue, expectReply: false)
+            #expect(reply == nil)
+        }
+    }
+
     @Test func httpRequestWithoutPayloadStillReplies() async throws {
         try await withHarness { harness in
             let reply = try await harness.send(.httpRequest)
@@ -280,7 +288,7 @@ struct WatchCommunicatorMessageRoutingTests {
 
     @Test func watchConfigUpdatePersistsTheEditedConfig() async throws {
         try await withHarness { harness in
-            let edited = WatchConfig(id: "edited-on-watch", hideAreas: true)
+            let edited = WatchConfig(id: "edited-on-watch", layout: .grid)
             let encoded = try edited.encodeForWatch()
             let reply = try await harness.send(.watchConfigUpdate, ["config": encoded])
             #expect(reply.identifier == InteractiveImmediateResponses.watchConfigResponse.rawValue)
@@ -288,7 +296,7 @@ struct WatchCommunicatorMessageRoutingTests {
             let stored = try await harness.database.read { db in try WatchConfig.fetchAll(db) }
             #expect(stored.count == 1)
             #expect(stored.first?.id == WatchConfig.watchConfigId)
-            #expect(stored.first?.hideAreas == true)
+            #expect(stored.first?.layout == .grid)
             #expect(harness.mirrorPushes.all == [.watchConfigChanged])
         }
     }
@@ -514,7 +522,7 @@ struct WatchCommunicatorMessageRoutingTests {
 
     @Test func watchConfigUpdateThatCannotBeStoredFallsBackToTheStoredConfig() async throws {
         try await withHarness { harness in
-            let encoded = try WatchConfig(id: "edited-on-watch", hideAreas: true).encodeForWatch()
+            let encoded = try WatchConfig(id: "edited-on-watch", layout: .grid).encodeForWatch()
             try await withBrokenDatabase {
                 let reply = try await harness.send(
                     InteractiveImmediateMessages.watchConfigUpdate.rawValue,

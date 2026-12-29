@@ -21,6 +21,10 @@ enum CarPlayOperationError: Error {
     /// The entity the action would act on isn't in the state cache, so the action was never
     /// attempted. Shown as a plain failure — nothing was sent, so this is not a timeout.
     case unresolvedEntity(id: String)
+    /// The camera has no HLS stream, the only kind CarPlay's video player can show.
+    case noStream(entityId: String)
+    /// The vehicle can't show video.
+    case videoNotSupported
 
     /// Longest first, which is the order `CPAlertTemplate` expects: CarPlay renders the longest
     /// variant the vehicle's display can fit.
@@ -35,6 +39,13 @@ enum CarPlayOperationError: Error {
             return [
                 L10n.CarPlay.Operation.Error.TimedOut.title,
                 L10n.CarPlay.Operation.Error.TimedOut.short,
+            ]
+        case .noStream:
+            return [L10n.CameraPlayer.Errors.noStreamAvailable]
+        case .videoNotSupported:
+            return [
+                L10n.CarPlay.Cameras.VideoNotSupported.title,
+                L10n.CarPlay.Cameras.VideoNotSupported.short,
             ]
         case .failed, .missingServer, .unresolvedEntity:
             return [
@@ -57,6 +68,10 @@ enum CarPlayOperationError: Error {
             return "no server configured with id \(id)"
         case let .unresolvedEntity(id):
             return "no cached state for entity \(id)"
+        case let .noStream(entityId):
+            return "no HLS stream for \(entityId)"
+        case .videoNotSupported:
+            return "the vehicle does not support video"
         }
     }
 
@@ -75,6 +90,11 @@ enum CarPlayOperationError: Error {
         guard isConnected else { return .noConnection }
         guard let underlying else { return .timedOut }
         return .failed(underlying)
+    }
+
+    /// Keeps an error that already is one of these, and resolves any other for `server`.
+    static func wrapping(_ error: Error, server: Server) -> CarPlayOperationError {
+        (error as? CarPlayOperationError) ?? resolve(underlying: error, server: server)
     }
 
     private static func isConnected(to server: Server) -> Bool {

@@ -1,0 +1,115 @@
+"panel::apps" = "Sovellukset";
+"panel::calendar" = "Kalenteri";
+"panel::climate" = "Ilmasto";
+"panel::config" = "Asetukset";
+"panel::demo" = "Demo";
+"panel::developer_tools" = "Kehittäjän työkalut";
+"panel::energy" = "Energia";
+"panel::history" = "Historia";
+"panel::home" = "Yleiskatsaus";
+"panel::light" = "Valot";
+"panel::logbook" = "Aktiviteetti";
+"panel::mailbox" = "Postilaatikko";
+"panel::maintenance" = "Huolto";
+"panel::map" = "Kartta";
+"panel::media_browser" = "Mediaselain";
+"panel::notfound" = "Sivua ei löytynyt";
+"panel::profile" = "Profiili";
+"panel::security" = "Turvallisuus";
+"panel::shopping_list" = "Ostoslista";
+"panel::states" = "Yleisnäkymä";
+"panel::todo" = "Tehtävälistat";
+"state::default::unavailable" = "Ei saatavissa";
+"state::default::unknown" = "Tuntematon";
+"ui::card::common::entity_not_found" = "Entiteettiä ei löytynyt";
+"ui::card::home-summary::all_lights_off" = "Kaikki pois päältä";
+"ui::card::home-summary::all_maintenance_good" = "Kaikki kunnossa";
+"ui::card::home-summary::all_secure" = "Kaikki turvassa";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {aktiivinen hälytys}\
+ other {aktiivista hälytystä}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {viritetty pois}\
+ other {viritetty pois}\
+}";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one {päällä}\
+ other {päällä}\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one {avattu}\
+ other {avattu}\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {laite ei käytettävissä}\
+ other {laitetta ei käytettävissä}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {heikko akku}\
+ other {heikkoa akkua}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {problem}\
+ other {problems}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one {toistaa}\
+ other {toistavat}\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {henkilö}\
+ other {henkilöä}\
+} kotona";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {varoitus}\
+ other {varoitusta}\
+}";
+"ui::card::home-summary::no_media_playing" = "Ei mediatoistoa";
+"ui::card::home-summary::nobody_home" = "Ei ketään kotona";
+"ui::card::service::run" = "Suorita";
+"ui::card::weather::attributes::humidity" = "Kosteus";
+"ui::card::weather::attributes::temperature" = "Lämpötila";
+"ui::components::device-picker::unnamed_device" = "Nimetön laite";
+"ui::components::target-picker::area_not_found" = "Huonetta ei löytynyt";
+"ui::panel::config::areas::picker::other_areas" = "Muut huoneet";
+"ui::panel::home::editor::summaries" = "Yhteenvedot";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "Haluatko varmasti suorittaa toiminnon \"{action}\"?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant kohtasi ongelmia ladatessaan konfiguraatiotasi ja toimii nyt palautustilassa. Katso virhelokista, mikä meni pieleen.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "Palautustila aktivoitu";
+"ui::panel::lovelace::cards::starting::description" = "Home Assistant käynnistyy…";
+"ui::panel::lovelace::strategy::areas::areas" = "Alueet";
+"ui::panel::lovelace::strategy::climate::other_devices" = "Muut laitteet";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "Tämä paikka täyttyy pian useimmin käyttämistäsi entiteeteistä toimintasi perusteella.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "Käyttöennuste-integraatiota ei ole ladattu.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Lisää uusi laite";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Määritä olemassa oleva laite";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Lisää älyvalot, kytkimet tai anturit tälle alueelle, niin pääset alkuun.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "Tämä on tyhjä kangas";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "Määrittämättömiä laitteita ei ole jäljellä. Kaikki laitteet on järjestetty huoneisiin.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "Kaikki laitteet on järjestelty";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Määritä huone";
+"ui::panel::lovelace::strategy::home::automations" = "Automaatiot";
+"ui::panel::lovelace::strategy::home::devices" = "Laitteet";
+"ui::panel::lovelace::strategy::home::favorites" = "Suosikit";
+"ui::panel::lovelace::strategy::home::others" = "Muut";
+"ui::panel::lovelace::strategy::home::scenes" = "Tilanteet";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "Hälytykset";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "Tämän päivän energia";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "Mediasoittimet";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Läsnäolo";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "Sää";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "Lisää uusi laite";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Lisää älyvaloja, kytkimiä, antureita tai muita älykotilaitteita, niin pääset alkuun.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "Muokkaa huoneita";
+"ui::panel::lovelace::strategy::home::welcome_title" = "Täällä ei ole vielä laitteita";
+"ui::panel::lovelace::strategy::home::welcome_user" = "Tervetuloa {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "Muut mediasoittimet";
+"ui::panel::lovelace::strategy::light::lights" = "Valot";
+"ui::panel::lovelace::strategy::light::off" = "Pois";
+"ui::panel::lovelace::strategy::light::on" = "Päällä";
+"ui::panel::lovelace::strategy::light::other_lights" = "Muut valot";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "On, turn off all lights in {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Off, turn on all lights in {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "Aktiiviset hälytykset";
+"ui::panel::lovelace::strategy::security::activity" = "Aktiviteetti";

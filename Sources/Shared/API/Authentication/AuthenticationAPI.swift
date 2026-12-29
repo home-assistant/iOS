@@ -27,12 +27,23 @@ public class AuthenticationAPI {
     /// A new access token for the session `tokenInfo` belongs to. A refusal is thrown as the token
     /// endpoint gave it (`AuthenticationError`), which is what `HATokenManager` reads.
     func refreshedToken(for tokenInfo: TokenInfo) async throws -> TokenInfo {
-        try await TokenInfo(Self.api(session: session).refresh(HATokenInfo(tokenInfo), serverURL: activeURL()))
+        let endpoint = try endpoint()
+        return try await TokenInfo(endpoint.api.refresh(HATokenInfo(tokenInfo), serverURL: endpoint.url))
+    }
+
+    /// A session of this device's own, from the authorization code a login on another one ended with.
+    func token(authorizationCode: String) async throws -> TokenInfo {
+        let endpoint = try endpoint()
+        return try await TokenInfo(endpoint.api.token(
+            authorizationCode: authorizationCode,
+            serverURL: endpoint.url
+        ))
     }
 
     /// Asks the server to end the session `tokenInfo` belongs to.
     func revoke(_ tokenInfo: TokenInfo) async throws {
-        try await Self.api(session: session).revoke(refreshToken: tokenInfo.refreshToken, serverURL: activeURL())
+        let endpoint = try endpoint()
+        try await endpoint.api.revoke(refreshToken: tokenInfo.refreshToken, serverURL: endpoint.url)
     }
 
     /// Exchanges the authorization code a login ended with, before there is a `Server` to ask.
@@ -133,12 +144,34 @@ public class AuthenticationAPI {
         }
     }
 
-    /// The client is looked up for each request, like every other value the environment provides.
     private static func api(session: Session) -> HAAuthAPI {
+        api(transport: AlamofireAuthTransport(session: session))
+    }
+
+    /// The client is looked up for each request, like every other value the environment provides.
+    private static func api(transport: HAAuthTransport) -> HAAuthAPI {
         HAAuthAPI(
             client: .homeAssistant(isDebug: HANetworkingEnvironment.current.isDebug),
-            transport: AlamofireAuthTransport(session: session)
+            transport: transport
         )
+    }
+
+    /// Where the server's token endpoint is, and what to reach it with.
+    private func endpoint() throws -> (url: URL, api: HAAuthAPI) {
+        #if os(watchOS)
+        // Like the watch's other requests, through the iPhone when it is near. That is also how a server is
+        // reached that only has an address the watch may not use by itself: the iPhone puts its own in place.
+        guard let activeURL = try? activeURL() else {
+            guard WatchRequestRelay.isAvailable,
+                  let url = WatchRelayURLRebase.configuredBases(of: server.info.connection).first else {
+                throw ServerConnectionError.noActiveURL(server.info.name)
+            }
+            return (url, Self.api(transport: WatchAuthTransport(server: server, isDirectAllowed: false)))
+        }
+        return (activeURL, Self.api(transport: WatchAuthTransport(server: server, isDirectAllowed: true)))
+        #else
+        return try (activeURL(), Self.api(session: session))
+        #endif
     }
 }
 
