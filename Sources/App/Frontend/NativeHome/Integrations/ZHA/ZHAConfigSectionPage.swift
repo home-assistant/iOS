@@ -11,6 +11,8 @@ struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
     private let sectionId: String
     @State private var state = DashboardSystemLoadState<ZHAConfiguration>.loading
     @State private var data: [String: HADashboardValue] = [:]
+    /// What the server calls the section and its settings.
+    @State private var words: [String: String] = [:]
     @State private var saveState = HAProgressButtonState.idle
 
     init(host: Host, sectionId: String) {
@@ -19,7 +21,7 @@ struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
     }
 
     private func word(_ key: String) -> String? {
-        host.context.presenter.wording.translations["component.zha.config_panel.\(sectionId).\(key)"]
+        words["component.zha.config_panel.\(sectionId).\(key)"]
     }
 
     var body: some View {
@@ -59,6 +61,7 @@ struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
         .navigationBarTitleDisplayMode(.inline)
         .environmentObject(host.context)
         .task {
+            words = await host.panelWords(of: "zha")
             switch await host.integrations(.zha(.configuration)) {
             case let .success(value):
                 let configuration = ZHAConfiguration(value: value)

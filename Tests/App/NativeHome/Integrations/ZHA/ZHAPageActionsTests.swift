@@ -61,6 +61,24 @@ struct ZHAPageActionsTests {
         await #expect(page.says(text))
     }
 
+    /// The server is asked for them: they are not among the words every page has.
+    @Test func theSettingsAreCalledWhatTheServerCallsThem() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        let panel = IntegrationPageDriver(host: host) { host in NavigationStack { ZHADashboardPage(host: host) } }
+        await #expect(panel.says("Alarm control panel options"))
+        panel.screen.close()
+        #expect(host.flowRequests == [.translations(category: .configPanel, integrations: ["zha"])])
+
+        host.flowWords = ["component.zha.config_panel.zha_alarm_options.alarm_master_code": "Secret code"]
+        let section = IntegrationPageDriver(host: host) { host in
+            NavigationStack { ZHAConfigSectionPage(host: host, sectionId: "zha_alarm_options") }
+        }
+        await #expect(section.says("Secret code"))
+        // What the server has no word for goes by its own name.
+        await #expect(section.says("alarm_failed_tries"))
+        section.screen.close()
+    }
+
     @Test func whatIsNotThereIsSaid() async {
         let group = IntegrationPageDriver { host in NavigationStack { ZHAGroupPage(host: host, groupId: 99) } }
         await #expect(group.says(FrontendStrings.uiPanelConfigZhaGroupsGroupNotFound))

@@ -583,7 +583,7 @@ struct DashboardServerClient {
                 reply = try await GetFrontendTranslationsAppIntent(
                     serverId: serverId,
                     language: language,
-                    category: category,
+                    category: category.rawValue,
                     integrations: integrations
                 ).perform().value
             case .create, .fetch, .submit, .delete, .flowHandlers:

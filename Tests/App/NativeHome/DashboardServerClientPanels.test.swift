@@ -308,28 +308,34 @@ struct DashboardServerClientPanelsTests {
         #expect(stub.sentCommands.contains("integration/descriptions"))
     }
 
-    @Test func aFlowsWordsAreReadInTheUsersLanguage() async throws {
+    /// Every kind of words a page of the settings can ask for is asked of the server.
+    @Test(arguments: FrontendTranslationCategory.allCases)
+    func aPagesWordsAreReadInTheUsersLanguage(category: FrontendTranslationCategory) async throws {
+        let key = "component.hue.\(category.rawValue).step.init.title"
         let stub = DashboardTestServer.install(replies: [
-            "frontend/get_translations": ["resources": ["component.hue.config.step.init.title": "Pick a bridge"]],
+            "frontend/get_translations": ["resources": [key: "Pick a bridge"]],
         ])
         let reply = try await stub.client.dataEntryFlow(
-            .translations(category: "config", integrations: ["hue"]),
+            .translations(category: category, integrations: ["hue"]),
             language: "pt-BR"
         ).get()
-        #expect(reply["resources"]?["component.hue.config.step.init.title"] == "Pick a bridge")
+        #expect(reply["resources"]?[key] == "Pick a bridge")
         let sent = try #require(stub.sentData(.translations))
         #expect(sent["language"] as? String == "pt-BR")
-        #expect(sent["category"] as? String == "config")
+        #expect(sent["category"] as? String == category.rawValue)
         #expect(sent["integration"] as? [String] == ["hue"])
     }
 
     @Test func wordsOfAnotherCategoryAreNotRead() async {
         let stub = DashboardTestServer.install(replies: ["frontend/get_translations": ["resources": [:]]])
-        let result = await stub.client.dataEntryFlow(
-            .translations(category: "exceptions", integrations: []),
-            language: "en"
+        let intent = GetFrontendTranslationsAppIntent(
+            serverId: stub.server.identifier.rawValue,
+            language: "en",
+            category: "exceptions"
         )
-        #expect((try? result.get()) == nil)
+        await #expect(throws: ShortcutAppIntentError.self) {
+            try await intent.perform()
+        }
         #expect(!stub.sentCommands.contains("frontend/get_translations"))
     }
 
