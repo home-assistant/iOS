@@ -8,6 +8,7 @@ import SwiftUI
 /// something when it is selected.
 struct TVSettingsRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @FocusState private var isFocused: Bool
 
     private static let checkmarkSize = CGSize(width: 36, height: 36)
@@ -64,8 +65,14 @@ struct TVSettingsRow: View {
         )
         .scaleEffect(isFocused && !reduceMotion ? 1.03 : 1)
         .compositingGroup()
-        .shadow(color: .black.opacity(isFocused ? 0.4 : 0), radius: 20, y: 12)
+        .shadow(color: .black.opacity(isFocused ? 0.4 * shadowStrength : 0), radius: 20, y: 12 * shadowStrength)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isFocused)
+    }
+
+    /// Black shows far more on a light page than on a dark one, so a light page gets half of it, as under a
+    /// dashboard's cards.
+    private var shadowStrength: Double {
+        colorScheme == .light ? 0.5 : 1
     }
 }
 
