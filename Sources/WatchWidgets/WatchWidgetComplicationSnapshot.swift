@@ -74,6 +74,8 @@ struct WatchWidgetComplicationSnapshot: Codable {
     /// Whether `iconData`'s baked-in color is one the user picked. Optional and last, so older
     /// payloads still decode.
     var iconUsesCustomColor: Bool?
+    /// Whether the complication's server is hidden from the watch, which leaves its place on the face empty.
+    var isHidden: Bool?
 
     static var placeholder: Self {
         .init(

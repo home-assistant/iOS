@@ -10,9 +10,10 @@ import Shared
 /// It is a tab, or a page another one opened: an area of the home, a view a card leads to.
 @MainActor
 final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
+    /// How long an item says at least that its action is being carried out, for it to be read.
     private static let executingDuration: Duration = .seconds(1)
     /// CarPlay stops responding when lists are redrawn in bursts, which is how states arrive.
-    private static let refreshInterval: DispatchQueue.SchedulerTimeType.Stride = .seconds(2)
+    private static let refreshInterval: DispatchQueue.SchedulerTimeType.Stride = .milliseconds(500)
 
     var template: CPListTemplate
     weak var interfaceController: CPInterfaceController?
@@ -48,13 +49,21 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
     private var stateObservation: AnyCancellable?
     /// Whether another tab or a page over this one hides it. Nothing is sent to CarPlay meanwhile:
     /// each row takes its images along, and the page being opened waits behind them.
-    private var isHidden = false
+    private var isHidden: Bool
     /// Whether the page waits for CarPlay to open it before it is filled, so that it opens at once.
     private var isWaitingToOpen: Bool
 
     /// A page as one of the car's tabs.
-    convenience init(tab: CarPlayDashboardTab, session: CarPlayDashboardSession) {
-        self.init(page: CarPlayDashboardPage(tab: tab), title: tab.name, session: session, isPushed: false)
+    ///
+    /// - Parameter isOpened: whether the tab is on screen from the start.
+    convenience init(tab: CarPlayDashboardTab, session: CarPlayDashboardSession, isOpened: Bool = true) {
+        self.init(
+            page: CarPlayDashboardPage(tab: tab),
+            title: tab.name,
+            session: session,
+            isPushed: false,
+            isHidden: !isOpened
+        )
         template.tabTitle = tab.name
         template.tabImage = tab.icon.carPlayIcon()
     }
@@ -64,8 +73,10 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
         title: String?,
         session: CarPlayDashboardSession,
         isPushed: Bool,
+        isHidden: Bool = false,
         maximumViewButtons: Int? = nil
     ) {
+        self.isHidden = isHidden
         self.page = page
         self.maximumViewButtons = maximumViewButtons ?? Self.availableViewButtons
         self.isWaitingToOpen = isPushed
@@ -127,14 +138,11 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
         refresh()
     }
 
-    /// Whether the page this one opened is still over it.
-    private var isCovered: Bool {
-        guard let child, let navigator else { return false }
-        return navigator.templates.contains { $0 === child.template }
-    }
-
+    /// A page another one covers is on screen too: not every display says when it comes back, and asking
+    /// CarPlay blocks the main thread for as long as it takes to receive the images sent to it. Only what
+    /// changed is sent, so keeping such a page up to date costs little.
     private var isOnScreen: Bool {
-        !isHidden && !isWaitingToOpen && !isCovered
+        !isHidden && !isWaitingToOpen
     }
 
     private func refresh() {

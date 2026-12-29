@@ -39,8 +39,7 @@ struct CarPlayTabsSelectionView: View {
                             viewModel.updateTab(tab, active: true)
                         } label: {
                             HStack {
-                                Text(viewModel.config.name(for: tab))
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                tabName(tab)
                                 Image(systemSymbol: .plusCircleFill)
                                     .foregroundStyle(.white, .green)
                                     .font(.title3)
@@ -76,14 +75,23 @@ struct CarPlayTabsSelectionView: View {
                 viewModel.updateTab(tab, active: false)
             } label: {
                 HStack {
-                    Text(viewModel.config.name(for: tab))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    tabName(tab)
                     Image(systemSymbol: .line3Horizontal)
                         .foregroundStyle(.gray)
                 }
             }
             .buttonStyle(.plain)
         }
+    }
+
+    private func tabName(_ tab: CarPlayTab) -> some View {
+        HStack(spacing: DesignSystem.Spaces.one) {
+            Text(viewModel.config.name(for: tab))
+            if tab.isLabs {
+                LabsBadge()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var addDashboardButton: some View {

@@ -101,11 +101,20 @@ struct CarPlayDashboardContentBuilder {
 
     private mutating func add(_ cards: [HADashboardCard]) {
         let parent = position
-        for card in cards where !card.isDisabled && card.visibility.areMet(in: conditions) {
+        for card in cards where !card.isDisabled && isVisible(card) {
             position = "\(parent)/\(card.id)"
             add(card)
         }
         position = parent
+    }
+
+    private func isVisible(_ card: HADashboardCard) -> Bool {
+        // The home only names its favorites on large screens. Without a header, CarPlay animates the whole
+        // section when one of its items is tapped.
+        if isHome, case .heading = card.content {
+            return true
+        }
+        return card.visibility.areMet(in: conditions)
     }
 
     /// Ends the group being filled, keeping it when it has something in it.

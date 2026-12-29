@@ -6,7 +6,7 @@ import Foundation
 /// Unlike a TV's, one offer takes as many grants as there are servers, so that one scan does for all.
 public struct WatchPairingReceiver: Sendable {
     /// Signs in with what the phone handed over, and says how that went.
-    public typealias Handler = @Sendable (WatchPairingGrant) async -> PairingReply
+    public typealias Handler = @Sendable (WatchPairingGrant) async throws -> PairingReply
 
     public let offer: WatchPairingOffer
     private let privateKey: Curve25519.KeyAgreement.PrivateKey
@@ -23,7 +23,7 @@ public struct WatchPairingReceiver: Sendable {
     /// The encrypted answer to a phone's message.
     ///
     /// - Throws: ``PairingError/invalidMessage`` for one that was not encrypted for this offer, which is
-    ///   what a phone sends that scanned the code of another watch.
+    ///   what a phone sends that scanned the code of another watch. Also whatever `handler` throws.
     public func answer(_ message: Data, with handler: Handler) async throws -> Data {
         guard let envelope = try? JSONDecoder().decode(PairingEnvelope.self, from: message) else {
             throw PairingError.invalidMessage

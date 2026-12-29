@@ -2,9 +2,11 @@ import Foundation
 import HAKit
 @testable import HomeAssistant
 import Shared
+import SharedTesting
 import Testing
 import UIKit
 
+@Suite(.isolatedEnvironment)
 @MainActor
 struct CarPlayDashboardContentBuilderTests {
     private func entity(_ id: String, _ state: String, attributes: [String: Any] = [:]) throws -> HAEntity {
@@ -61,6 +63,24 @@ struct CarPlayDashboardContentBuilderTests {
         """)
         #expect(sections.map(\.title) == ["Lights", "Doors"])
         #expect(sections.map { $0.items.map(\.title) } == [["Ceiling"], ["Front door"]])
+    }
+
+    @Test func theFavoritesOfTheHomeAreNamedInTheCarToo() throws {
+        let yaml = """
+        views:
+          - type: sections
+            sections:
+              - cards:
+                  - type: heading
+                    heading: Favorites
+                    visibility: [{condition: screen, media_query: "(min-width: 871px)"}]
+                  - {type: tile, entity: light.ceiling}
+        """
+        let home = try sections(yaml, page: .home(viewPath: "overview"))
+        #expect(home.map(\.title) == ["Favorites"])
+        // A dashboard of the user keeps to its conditions.
+        let dashboard = try sections(yaml)
+        #expect(dashboard.map(\.title) == [nil])
     }
 
     @Test func whatACarCannotShowIsLeftOutWithItsHeading() throws {

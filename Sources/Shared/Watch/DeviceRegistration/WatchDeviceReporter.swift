@@ -498,7 +498,7 @@ public extension WatchDeviceReporter.Dependencies {
         WatchDeviceReporter.Dependencies(
             settings: WatchUserDefaults.shared,
             registrations: Current.watchDeviceRegistrations,
-            servers: { Current.servers.all },
+            servers: { Current.servers.shownOnWatch },
             hasActiveURL: { server in server.activeURLUsingLastKnownNetworkState() != nil },
             currentSensors: WatchDeviceSensors.current,
             identity: { server in .current(for: server) },

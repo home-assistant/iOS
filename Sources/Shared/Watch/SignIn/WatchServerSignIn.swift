@@ -30,10 +30,14 @@ public struct WatchServerSignIn: Sendable {
     public func signIn(to server: Server, authorizationCode: String) async -> Outcome {
         do {
             let token = try await exchange(authorizationCode, server)
+            let replaced = server.info.watchSignIn == .own ? server.info.token : nil
             server.keepWatchSession(token)
             // It holds on to the token manager, and with it to what the server said about the old token.
             Current.resetAPICache(for: [server.identifier])
             Current.Log.info("[Sign-in] The watch has a session of its own for \(server.identifier.rawValue)")
+            if let replaced {
+                await end(replaced, on: server)
+            }
             return .signedIn
         } catch let error as AuthenticationAPI.AuthenticationError
             where error.shouldRequireReauthentication {
@@ -53,10 +57,14 @@ public struct WatchServerSignIn: Sendable {
         Current.resetAPICache(for: [server.identifier])
         // The iPhone's session is not the watch's to end.
         guard isOwn else { return }
+        await end(token, on: server)
+    }
+
+    private func end(_ token: TokenInfo, on server: Server) async {
         do {
             try await revoke(token, server)
         } catch {
-            Current.Log.error("[Sign-in] The server was not told of the sign-out: \(error)")
+            Current.Log.error("[Sign-in] The server was not told that a session ended: \(error)")
         }
     }
 }

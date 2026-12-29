@@ -68,7 +68,7 @@ struct CarPlayEditItemFlowTests {
         try withHarness { harness in
             try harness.save(CarPlayConfig(quickAccessItems: [item("light.kitchen", .entity)]))
             for index in 0 ..< FakeCarPlayNavigator.maximumTemplateDepth {
-                harness.navigator.pushTemplate(
+                harness.navigator.pushTemplateWithinDepthLimit(
                     CPListTemplate(title: "\(index)", sections: []),
                     animated: false,
                     completion: nil

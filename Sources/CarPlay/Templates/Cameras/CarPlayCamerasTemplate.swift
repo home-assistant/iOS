@@ -13,6 +13,12 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
         templateItems: []
     )
     private var rows: [(item: CPListImageRowItem, cameras: [CarPlayCamera])] = []
+    /// Time between two rows getting the stills kept on the phone. CarPlay shows nothing of the list until
+    /// it has received all of it, so only the first row starts with them.
+    private static let rowInterval: TimeInterval = 0.5
+    /// The rows still without them, and the work that gives them to the next one.
+    private var rowsWithoutStills: Set<Int> = []
+    private var pendingRowStills: DispatchWorkItem?
 
     weak var interfaceController: CPInterfaceController?
     /// Set only by tests, which cannot construct a `CPInterfaceController`.
@@ -72,6 +78,8 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
         template.emptyViewSubtitleVariants = [
             Self.isAvailable ? L10n.CarPlay.State.Loading.title : L10n.CarPlay.Cameras.Requirement.subtitle,
         ]
+        pendingRowStills?.cancel()
+        rowsWithoutStills = []
         rows = []
         paginatedList.updateItems(items: [any CPListTemplateItem]())
     }
@@ -85,7 +93,7 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
             let rowCameras = Array(cameras[startIndex ..< min(startIndex + rowSize, cameras.count)])
             let item = CPListImageRowItem(
                 text: nil,
-                cardElements: rowCameras.map(makeElement),
+                cardElements: rowCameras.map { makeElement(for: $0, showsStill: startIndex == 0) },
                 allowsMultipleLines: true
             )
             item.listImageRowHandler = { [weak self] _, index, completion in
@@ -94,15 +102,38 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
             }
             return (item, rowCameras)
         }
+        rowsWithoutStills = Set(rows.indices.dropFirst().filter { index in
+            rows[index].cameras.contains { viewModel.snapshot(for: $0) != nil }
+        })
         paginatedList.updateItems(items: rows.map(\.item))
+        scheduleRowStills()
+    }
+
+    @available(iOS 26.4, *)
+    private func scheduleRowStills() {
+        pendingRowStills?.cancel()
+        guard !rowsWithoutStills.isEmpty else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, let index = rowsWithoutStills.min() else { return }
+            drawRow(at: index)
+            scheduleRowStills()
+        }
+        pendingRowStills = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.rowInterval, execute: work)
+    }
+
+    @available(iOS 26.4, *)
+    private func drawRow(at index: Int) {
+        rowsWithoutStills.remove(index)
+        rows[index].item.elements = rows[index].cameras.map { makeElement(for: $0) }
     }
 
     /// Redraws only the rows showing one of these cameras. Reloading the list instead redraws the whole
     /// screen and drops a tap in progress.
     func updateRows(containing entityIds: Set<String>) {
         guard #available(iOS 26.4, *) else { return }
-        for row in rows where row.cameras.contains(where: { entityIds.contains($0.entityId) }) {
-            row.item.elements = row.cameras.map(makeElement)
+        for index in rows.indices where rows[index].cameras.contains(where: { entityIds.contains($0.entityId) }) {
+            drawRow(at: index)
         }
     }
 
@@ -116,10 +147,13 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
     }
 
     @available(iOS 26.4, *)
-    private func makeElement(for camera: CarPlayCamera) -> CPListImageRowItemCardElement {
+    private func makeElement(
+        for camera: CarPlayCamera,
+        showsStill: Bool = true
+    ) -> CPListImageRowItemCardElement {
         CarPlayCameraCard.element(
             for: camera,
-            still: viewModel.snapshot(for: camera),
+            still: showsStill ? viewModel.snapshot(for: camera) : nil,
             isVideoSupported: isVideoSupported()
         )
     }

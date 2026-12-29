@@ -13,10 +13,10 @@ public extension MaterialDesignIcons {
         let color = color ?? .haPrimary
         switch context {
         case .default:
-            return image(ofSize: CPListItem.maximumImageSize, color: color)
+            return carPlayImage(ofSize: CPListItem.maximumImageSize, color: color)
         case .assistStateIndicator:
             let multiplier: CGFloat = 2
-            return image(
+            return carPlayImage(
                 ofSize: .init(
                     width: CPListItem.maximumImageSize.width * multiplier,
                     height: CPListItem.maximumImageSize.height * multiplier
@@ -31,7 +31,7 @@ public extension MaterialDesignIcons {
         color: UIColor? = nil
     ) -> UIImage {
         let color = color ?? .haPrimary
-        return image(
+        return carPlayImage(
             ofSize: CPListImageRowItemCondensedElement.maximumImageSize,
             color: color
         ).carPlayCondensedElementImage(iconColor: color)
@@ -47,7 +47,15 @@ public extension MaterialDesignIcons {
             size = CGSize(width: 60, height: 60)
         }
 
-        return image(ofSize: size, color: color)
+        return carPlayImage(ofSize: size, color: color)
+    }
+
+    /// The icon in the pixels CarPlay's display has for that size, rather than the phone's.
+    private func carPlayImage(ofSize size: CGSize, color: UIColor) -> UIImage {
+        let ratio = CarPlayDisplay.scaleOrDefault / UIGraphicsImageRendererFormat.preferred().scale
+        let image = image(ofSize: CGSize(width: size.width * ratio, height: size.height * ratio), color: color)
+        guard ratio != 1, let cgImage = image.cgImage else { return image }
+        return UIImage(cgImage: cgImage, scale: CarPlayDisplay.scaleOrDefault, orientation: image.imageOrientation)
     }
 }
 
@@ -73,6 +81,7 @@ public extension UIImage {
             size: size,
             format: with(UIGraphicsImageRendererFormat.preferred()) {
                 $0.opaque = false
+                $0.scale = CarPlayDisplay.scaleOrDefault
             }
         ).image { _ in
             if hasBackground {

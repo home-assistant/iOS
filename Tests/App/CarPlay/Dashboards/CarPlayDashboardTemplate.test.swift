@@ -187,8 +187,10 @@ struct CarPlayDashboardTemplateTests {
             states["light.kitchen"] = Self.state("off", "Light")
             fixture.stub.sendStates(states)
 
+            // A change to the element itself is not always shown.
             let isRedrawn = await carPlayEventually { tiles(sut)[0] !== light }
             #expect(isRedrawn)
+            #expect(tiles(sut)[0].subtitle != light.subtitle)
             #expect(tiles(sut)[1] === door)
             #expect(sut.template.sections.first === section)
         }
@@ -213,21 +215,37 @@ struct CarPlayDashboardTemplateTests {
     }
 
     @available(iOS 26.0, *)
-    @Test func aLightIsToggledAndSaysSoMeanwhile() async throws {
+    @Test func aLightIsToggled() async throws {
         try await withPage { fixture, sut in
+            fixture.stub.connection.heldCommands = ["call_service"]
             let isHandled = await tap("Light", in: sut)
             #expect(isHandled)
-            #expect(tiles(sut)[0].subtitle == CarPlayEntityListItem.executingSubtitle)
+            let isSent = await carPlayEventually { calls(fixture) == ["light.turn_off"] }
+            #expect(isSent)
             // A second tap while it is being carried out does nothing.
             _ = await tap("Light", in: sut)
-
-            let isDone = await carPlayEventually { tiles(sut)[0].subtitle != CarPlayEntityListItem.executingSubtitle }
-            #expect(isDone)
-            #expect(calls(fixture) == ["light.turn_off"])
+            fixture.stub.connection.releaseAnswers()
 
             // Something that only tells its state does nothing.
             _ = await tap("Temperature", in: sut)
-            #expect(calls(fixture).count == 1)
+            #expect(calls(fixture) == ["light.turn_off"])
+        }
+    }
+
+    /// The driver has to see that the tap was taken, however long the action takes.
+    @available(iOS 26.0, *)
+    @Test func anItemSaysAtOnceThatItsActionIsCarriedOut() async throws {
+        try await withPage { fixture, sut in
+            let state = tiles(sut)[0].subtitle
+            fixture.stub.connection.heldCommands = ["call_service"]
+            _ = await tap("Light", in: sut)
+            #expect(tiles(sut)[0].subtitle == CarPlayEntityListItem.executingSubtitle)
+
+            let isSent = await carPlayEventually { calls(fixture) == ["light.turn_off"] }
+            #expect(isSent)
+            fixture.stub.connection.releaseAnswers()
+            let isDone = await carPlayEventually { tiles(sut)[0].subtitle == state }
+            #expect(isDone)
         }
     }
 
@@ -284,19 +302,40 @@ struct CarPlayDashboardTemplateTests {
             fixture.navigator.finishPendingPushes()
             #expect(page.sections.count == 1)
 
-            // Covered, this page is left as it is until it is back.
+            // HomeView doesn't say when a page comes back, so one that is covered is kept up to date.
             let light = tiles(sut)[0]
             var states = Self.states
             states["light.kitchen"] = Self.state("off", "Light")
             fixture.stub.sendStates(states)
-            let hasArrived = await carPlayEventually { fixture.session.context.states.state("light.kitchen") == "off" }
-            #expect(hasArrived)
+            let isRedrawn = await carPlayEventually { tiles(sut)[0] !== light }
+            #expect(isRedrawn)
+        }
+    }
+
+    @available(iOS 26.0, *)
+    @Test func aStateChangeOnAnOpenedPageIsDrawn() async throws {
+        try await withPage { fixture, sut in
+            _ = await tap("Next", in: sut)
+            let page = try #require(fixture.navigator.pushedTemplates.first as? CPListTemplate)
+            let row = try #require(page.sections.first?.items.first as? CPListImageRowItem)
+            let sensor = row.elements[0]
+            var states = Self.states
+            states["sensor.temperature"] = Self.state("25", "Temperature")
+            fixture.stub.sendStates(states)
+            let isRedrawn = await carPlayEventually { row.elements[0] !== sensor }
+            #expect(isRedrawn)
+        }
+    }
+
+    @available(iOS 26.0, *)
+    @Test func aTabIsDrawnOnceItIsOpened() async throws {
+        try await withPage { fixture, _ in
+            let tab = CarPlayDashboardTab(serverId: fixture.stub.server.identifier.rawValue, path: "rooms")
+            let sut = CarPlayDashboardTemplate(tab: tab, session: fixture.session, isOpened: false)
             sut.update()
-            #expect(tiles(sut)[0] === light)
-            sut.templateWillAppear(template: page)
-            sut.templateWillDisappear(template: page)
+            #expect(sut.template.sections.isEmpty)
             sut.templateWillAppear(template: sut.template)
-            #expect(tiles(sut)[0] !== light)
+            #expect(titles(sut).count == Self.cards.count)
         }
     }
 

@@ -36,6 +36,9 @@ final class WatchHomeViewModel: ObservableObject {
     @Published private(set) var areasMode: WatchHomeAreasMode = .hidden
     /// The servers whose home dashboard the phone has sent, in the order of the servers.
     @Published private(set) var homeDashboardServerIds: [String] = []
+    /// The servers that were switched off for the watch on the iPhone. Their items stay in the configuration,
+    /// which goes back to the iPhone whole, and are not shown.
+    @Published private(set) var hiddenServerIds: Set<String> = []
     /// Whether the database actually holds a config row. False until the first successful cache
     /// read of a synced config — used to auto-retry the sync when the database is truly empty,
     /// without re-syncing for a config that legitimately has no items.
@@ -65,6 +68,7 @@ final class WatchHomeViewModel: ObservableObject {
     private var isHoldingRuntimeSession = false
     private var didBecomeActiveObserver: NSObjectProtocol?
     private var needsCacheLoadOnActive = false
+    private var needsServerSettingsLoadOnActive = false
 
     /// Minimum time each `loadingStatus` value stays on screen, so rapid chunk progress doesn't blink
     /// through numbers too fast to read.
@@ -110,9 +114,13 @@ final class WatchHomeViewModel: ObservableObject {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                guard let self, self.needsCacheLoadOnActive else { return }
-                self.needsCacheLoadOnActive = false
-                self.loadCache()
+                guard let self else { return }
+                if self.needsCacheLoadOnActive {
+                    self.needsCacheLoadOnActive = false
+                    self.loadCache()
+                } else if self.needsServerSettingsLoadOnActive {
+                    self.loadServerSettings()
+                }
             }
         }
     }
@@ -686,15 +694,43 @@ final class WatchHomeViewModel: ObservableObject {
 
     /// The servers there is anything to show of: not one the watch is still to be signed in to. One whose
     /// session ended stays, to say so where it was.
-    private static var signedInServerIds: [String] {
-        Current.servers.all.filter { $0.info.watchSignIn != .signedOut }.map(\.identifier.rawValue)
+    private var signedInServerIds: [String] {
+        Current.servers.all
+            .filter { $0.info.watchSignIn != .signedOut }
+            .map(\.identifier.rawValue)
+            .filter { !hiddenServerIds.contains($0) }
+    }
+
+    /// Follows the servers being hidden or shown, and leaves the configuration alone: it may be in the middle
+    /// of being edited.
+    @MainActor
+    func loadServerSettings() {
+        // For the same reason as in `loadCache(isRetry:)`.
+        guard WKApplication.shared().applicationState != .background else {
+            needsServerSettingsLoadOnActive = true
+            return
+        }
+        needsServerSettingsLoadOnActive = false
+        loadHiddenServers()
+        loadHomeDashboards()
+        updateShowAssist()
+        refreshServerURLAttention()
+    }
+
+    /// Reads which servers are hidden. The rows are drawn again when that changed.
+    @MainActor
+    private func loadHiddenServers() {
+        let serverIds = WatchServerSettings.hiddenServerIds()
+        guard hiddenServerIds != serverIds else { return }
+        hiddenServerIds = serverIds
+        configVersion = UUID()
     }
 
     /// Reads which servers there is a home dashboard for.
     @MainActor
     func loadHomeDashboards() {
         let homeDashboards = WatchHomeDashboardStore.serverIds
-        let serverIds = Self.signedInServerIds.filter(homeDashboards.contains)
+        let serverIds = signedInServerIds.filter(homeDashboards.contains)
         guard homeDashboardServerIds != serverIds else { return }
         homeDashboardServerIds = serverIds
     }
@@ -711,6 +747,7 @@ final class WatchHomeViewModel: ObservableObject {
             return
         }
         refreshServerURLAttention()
+        loadHiddenServers()
         loadHomeDashboards()
         let fetchedConfig: WatchConfig?
         do {
@@ -794,7 +831,7 @@ final class WatchHomeViewModel: ObservableObject {
     /// loaded, filtered to what the home screen can actually render. Runs off-main and publishes
     /// the result back on the main queue.
     private func updateAreasMode(config: WatchConfig, entitiesPerServer: [String: [HAAppEntity]]) {
-        let signedInServerIds = Set(Self.signedInServerIds)
+        let signedInServerIds = Set(signedInServerIds)
         Self.areasModeQueue.async { [weak self] in
             let allowedDomains = Set(Domain.watchAddable.map(\.rawValue))
             let watchEntityIdsByServer = entitiesPerServer.reduce(into: [String: Set<String>]()) { result, pair in
@@ -862,13 +899,13 @@ final class WatchHomeViewModel: ObservableObject {
             configVersion = UUID()
         }
 
-        if config.assist.showAssist,
-           config.assist.serverId != nil,
-           config.assist.pipelineId != nil {
-            showAssist = true
-        } else {
-            showAssist = false
-        }
+        updateShowAssist()
+    }
+
+    private func updateShowAssist() {
+        let assist = watchConfig.assist
+        showAssist = assist.showAssist && assist.pipelineId != nil
+            && assist.serverId.map { !hiddenServerIds.contains($0) } == true
     }
 
     /// Whether a freshly loaded config renders anything different from what's on screen.

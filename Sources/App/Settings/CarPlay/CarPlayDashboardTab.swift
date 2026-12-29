@@ -44,6 +44,7 @@ public struct CarPlayDashboardTab: Equatable, Hashable {
                     || (panel.path == homePath && Current.servers.all.count > 1)
             }
             .map { CarPlayDashboardTab(serverId: server.identifier.rawValue, path: $0.path) }
+            .filter { CarPlayTab.dashboard($0).isAvailable }
     }
 
     /// The dashboard's name in the car, where there is little room for it.

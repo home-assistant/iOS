@@ -124,6 +124,14 @@ struct WatchHomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: WatchHomeDashboardStore.didChangeNotification)) { _ in
             viewModel.loadHomeDashboards()
         }
+        .onReceive(NotificationCenter.default.publisher(for: WatchServerSettings.didChangeNotification)) { _ in
+            // Folders are edited in a screen of their own.
+            if isEditing || !navigationPath.isEmpty {
+                viewModel.loadServerSettings()
+            } else {
+                viewModel.loadCache()
+            }
+        }
         // Follows a pushed mirror whose servers are restored too, which may be new to the watch.
         .onReceive(NotificationCenter.default.publisher(for: WatchComplicationConfig.didChangeNotification)) { _ in
             viewModel.loadHomeDashboards()
@@ -390,7 +398,11 @@ struct WatchHomeView: View {
         if isEditing || homes.isEmpty {
             return [.items]
         }
-        return (viewModel.watchConfig.items.isEmpty ? [] : [.items]) + homes
+        if #unavailable(watchOS 10.0), homes.count > 1 {
+            // Without vertical tabs the items' page is what leads to all of them.
+            return [.items] + homes
+        }
+        return (viewModel.visibleItems.isEmpty ? [] : [.items]) + homes
     }
 
     @ViewBuilder
@@ -445,7 +457,7 @@ struct WatchHomeView: View {
 
     @ViewBuilder
     private var listContent: some View {
-        if viewModel.watchConfig.items.isEmpty {
+        if viewModel.visibleItems.isEmpty {
             // The areas rows fill the screen on their own, so the "add items with +" hint only
             // shows when there is genuinely nothing else. It also stays out of edit mode, where the
             // header swaps the + for Done and the hint would point at a button that isn't there.
@@ -470,7 +482,8 @@ struct WatchHomeView: View {
             columns: [GridItem(.adaptive(minimum: 60), spacing: DesignSystem.Spaces.one)],
             spacing: DesignSystem.Spaces.one
         ) {
-            ForEach(viewModel.watchConfig.items.filter { $0.type != .complication }.keyedItems, id: \.key) { _, item in
+            ForEach(viewModel.visibleItems.filter { $0.item.type != .complication }) { entry in
+                let item = entry.item
                 if item.type == .folder {
                     WatchFolderRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
                 } else if item.type == .area {
@@ -484,8 +497,8 @@ struct WatchHomeView: View {
         }
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets())
-        ForEach(viewModel.watchConfig.items.filter { $0.type == .complication }.keyedItems, id: \.key) { _, item in
-            WatchComplicationRow(item: item, itemInfo: viewModel.info(for: item))
+        ForEach(viewModel.visibleItems.filter { $0.item.type == .complication }) { entry in
+            WatchComplicationRow(item: entry.item, itemInfo: viewModel.info(for: entry.item))
         }
     }
 
@@ -629,28 +642,29 @@ struct WatchHomeView: View {
         // No long-press-to-edit here: a gesture on the row swallows the tap of the `Button` it is built
         // from on watchOS before 26, which left every item unresponsive. Edit mode is entered from the
         // footer's edit button instead.
-        ForEach(Array(viewModel.watchConfig.items.enumerated()), id: \.offset) { index, item in
-            rowContent(for: item, at: index)
+        ForEach(Array(viewModel.visibleItems.enumerated()), id: \.offset) { position, entry in
+            rowContent(for: entry, at: position)
         }
         .onMove(perform: isEditing ? moveItems : nil)
         .onDelete(perform: isEditing ? deleteItems : nil)
     }
 
     @ViewBuilder
-    private func rowContent(for item: MagicItem, at index: Int) -> some View {
+    private func rowContent(for entry: VisibleMagicItem, at position: Int) -> some View {
+        let item = entry.item
         if isEditing {
             VStack(spacing: DesignSystem.Spaces.half) {
                 Button {
-                    activeSheet = .edit(.init(id: item.serverUniqueId, item: item, index: index))
+                    activeSheet = .edit(.init(id: item.serverUniqueId, item: item, index: entry.index))
                 } label: {
                     WatchConfigItemRow(item: item, itemInfo: viewModel.info(for: item))
                 }
                 .buttonStyle(.plain)
                 WatchReorderControls(
-                    upDisabled: index == 0,
-                    downDisabled: index == viewModel.watchConfig.items.count - 1,
-                    onUp: { viewModel.moveItemUp(at: index) },
-                    onDown: { viewModel.moveItemDown(at: index) }
+                    upDisabled: position == 0,
+                    downDisabled: position == viewModel.visibleItems.count - 1,
+                    onUp: { viewModel.moveItemUp(at: position) },
+                    onDown: { viewModel.moveItemDown(at: position) }
                 )
             }
             .watchConfigRowBackground()
@@ -680,6 +694,7 @@ struct WatchHomeView: View {
     /// complication and the `homeassistant://assist` deep link all land here.
     private func presentConfiguredAssist() {
         if let serverId = viewModel.watchConfig.assist.serverId,
+           !viewModel.hiddenServerIds.contains(serverId),
            let pipelineId = viewModel.watchConfig.assist.pipelineId {
             presentAssist(.session(serverId: serverId, pipelineId: pipelineId, prompt: nil))
         } else {

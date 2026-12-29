@@ -7,6 +7,20 @@ import Testing
 @MainActor
 @Suite(.sharedState)
 struct ServerDeletionSiriCleanupTests {
+    @Test func deletingAServerDropsItsWatchSettings() async throws {
+        let manager = FakeServerManager(initial: 0)
+        let server = manager.addFake()
+        server.update { $0.connection.set(address: nil, for: .external) }
+        Current.servers = manager
+        let serverId = server.identifier.rawValue
+        try WatchServerSettings(serverId: serverId, isShown: false).save()
+        #expect(WatchServerSettings.hiddenServerIds().contains(serverId))
+
+        await server.deleteFromApp()
+
+        #expect(!WatchServerSettings.hiddenServerIds().contains(serverId))
+    }
+
     @Test func deletingAServerDropsItsSiriExposureRows() async throws {
         let previous = Current.servers
         defer { Current.servers = previous }

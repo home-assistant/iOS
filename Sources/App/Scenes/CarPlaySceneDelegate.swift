@@ -52,6 +52,7 @@ class CarPlaySceneDelegate: UIResponder {
     }
 
     func setup() {
+        CarPlayDisplay.connect(scale: interfaceController?.carTraitCollection.displayScale ?? 0)
         rebuildIfPreferredServerChanged()
         observeCarPlayConfigChanges()
         subscribeToEntitiesChanges()
@@ -99,35 +100,7 @@ class CarPlaySceneDelegate: UIResponder {
             folderTabTemplates = [:]
             dashboardTemplates = [:]
 
-            visibleTemplates = config.tabs.compactMap {
-                switch $0 {
-                case .quickAccess:
-                    buildQuickAccessTab()
-                    return quickAccessListTemplate
-                case .areas:
-                    areasZonesListTemplate = CarPlayAreasZonesTemplate.build()
-                    return areasZonesListTemplate
-                case .domains:
-                    domainsListTemplate = CarPlayDomainsListTemplate.build()
-                    return domainsListTemplate
-                case .cameras:
-                    camerasTemplate = CarPlayCamerasTemplate.build()
-                    return camerasTemplate
-                case .settings:
-                    buildServerTab()
-                    return serversListTemplate
-                case let .folder(folderId):
-                    guard let folder = config.folder(withId: folderId) else {
-                        Current.Log.error("CarPlay folder tab references missing folder \(folderId); skipping tab")
-                        return nil
-                    }
-                    let provider = CarPlayQuickAccessTemplate.buildFolderTab(folder: folder)
-                    folderTabTemplates[folderId] = provider
-                    return provider
-                case let .dashboard(dashboard):
-                    return buildDashboardTab(dashboard)
-                }
-            }
+            visibleTemplates = buildTabs(config.availableTabs, config: config)
         } else {
             subscribeToQuickAccessEntitiesChanges(configEntities: [])
             // Clear the cache so a config appearing later always rebuilds instead of matching a stale tab
@@ -139,14 +112,8 @@ class CarPlaySceneDelegate: UIResponder {
             areasZonesListTemplate = nil
             camerasTemplate?.stopPlayback()
             camerasTemplate = nil
-            buildQuickAccessTab()
-            buildServerTab()
             // The same tabs the settings on the phone show before anything is configured.
-            visibleTemplates = [
-                CarPlayTab.home.dashboard.flatMap(buildDashboardTab),
-                quickAccessListTemplate,
-                serversListTemplate,
-            ].compactMap { $0 }
+            visibleTemplates = buildTabs(CarPlayConfig.defaultTabs, config: nil)
         }
         stopUnusedDashboardSessions()
 
@@ -220,8 +187,52 @@ class CarPlaySceneDelegate: UIResponder {
         }
     }
 
-    private func buildQuickAccessTab() {
-        quickAccessListTemplate = CarPlayQuickAccessTemplate.build()
+    /// CarPlay opens the first tab. The others are drawn when they are opened, for the images of tabs
+    /// nobody looks at not to hold up the one on screen.
+    private func buildTabs(_ tabs: [CarPlayTab], config: CarPlayConfig?) -> [any CarPlayTemplateProvider] {
+        tabs.reduce(into: []) { templates, tab in
+            if let template = buildTab(tab, config: config, isOpened: templates.isEmpty) {
+                templates.append(template)
+            }
+        }
+    }
+
+    private func buildTab(
+        _ tab: CarPlayTab,
+        config: CarPlayConfig?,
+        isOpened: Bool
+    ) -> (any CarPlayTemplateProvider)? {
+        switch tab {
+        case .quickAccess:
+            buildQuickAccessTab(isOpened: isOpened)
+            return quickAccessListTemplate
+        case .areas:
+            areasZonesListTemplate = CarPlayAreasZonesTemplate.build()
+            return areasZonesListTemplate
+        case .domains:
+            domainsListTemplate = CarPlayDomainsListTemplate.build()
+            return domainsListTemplate
+        case .cameras:
+            camerasTemplate = CarPlayCamerasTemplate.build(isOpened: isOpened)
+            return camerasTemplate
+        case .settings:
+            buildServerTab()
+            return serversListTemplate
+        case let .folder(folderId):
+            guard let folder = config?.folder(withId: folderId) else {
+                Current.Log.error("CarPlay folder tab references missing folder \(folderId); skipping tab")
+                return nil
+            }
+            let provider = CarPlayQuickAccessTemplate.buildFolderTab(folder: folder, isOpened: isOpened)
+            folderTabTemplates[folderId] = provider
+            return provider
+        case let .dashboard(dashboard):
+            return buildDashboardTab(dashboard, isOpened: isOpened)
+        }
+    }
+
+    private func buildQuickAccessTab(isOpened: Bool) {
+        quickAccessListTemplate = CarPlayQuickAccessTemplate.build(isOpened: isOpened)
         // Quick access keeps a separate per-server cache for its mixed-server entities,
         // so restore that snapshot immediately when the template is recreated.
         replayQuickAccessStates()
@@ -233,7 +244,7 @@ class CarPlaySceneDelegate: UIResponder {
         (serversListTemplate as? CarPlayServersListTemplate)?.sceneDelegate = self
     }
 
-    private func buildDashboardTab(_ dashboard: CarPlayDashboardTab) -> CarPlayDashboardTemplate? {
+    private func buildDashboardTab(_ dashboard: CarPlayDashboardTab, isOpened: Bool) -> CarPlayDashboardTemplate? {
         let server = dashboard.serverId.map { Current.servers.server(forServerIdentifier: $0) }
             ?? CarPlayPreferredServer.current
         guard let server else {
@@ -244,7 +255,7 @@ class CarPlaySceneDelegate: UIResponder {
         let session = dashboardSessions[serverId] ?? CarPlayDashboardSession(server: server)
         dashboardSessions[serverId] = session
         session.start()
-        let template = CarPlayDashboardTemplate(tab: dashboard, session: session)
+        let template = CarPlayDashboardTemplate(tab: dashboard, session: session, isOpened: isOpened)
         dashboardTemplates[dashboard] = template
         return template
     }

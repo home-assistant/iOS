@@ -12,8 +12,11 @@ final class CarPlayCameraStillLoader {
     /// Stills are requested in the order of the cards. A few at a time, so a camera that doesn't answer
     /// doesn't hold back the ones after it.
     private static let simultaneousRequests = 3
-    /// Stills arriving within this time are drawn together.
+    /// First stills arriving within this time are drawn together.
     private static let redrawDelay: TimeInterval = 0.3
+    /// The same for those that take the place of one already shown. A new still makes CarPlay receive
+    /// every image of its row again, and taps wait meanwhile, so rows are redrawn as seldom as possible.
+    private static let replacementDelay: TimeInterval = 3
 
     typealias Load = (HomeAssistantAPI, String) async throws -> UIImage
 
@@ -100,13 +103,15 @@ final class CarPlayCameraStillLoader {
     private func finish(_ image: UIImage?, for camera: CarPlayCamera) {
         dates[camera.entityId] = Current.date()
         guard let image else { return }
+        let isReplacement = stills[camera.entityId] != nil
         stills[camera.entityId] = image
         cache.store(image, for: camera)
 
         let isRedrawScheduled = !changedEntityIds.isEmpty
         changedEntityIds.insert(camera.entityId)
         guard !isRedrawScheduled else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.redrawDelay) { [weak self] in
+        let delay = isReplacement ? Self.replacementDelay : Self.redrawDelay
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self else { return }
             let entityIds = changedEntityIds
             changedEntityIds = []
