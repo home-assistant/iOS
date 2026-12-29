@@ -1025,6 +1025,8 @@
 				Widgets/Common/WidgetPreviewSampleEntity.swift,
 				Widgets/Common/WidgetRefreshAppIntent.swift,
 				Widgets/Common/WidgetRefreshButton.swift,
+				Widgets/Common/WidgetReloadButton.swift,
+				Widgets/Common/WidgetReloadableModifier.swift,
 				"Widgets/Common/WidgetsKind+TileCapacity.swift",
 				Widgets/Common/WidgetTileInteraction.swift,
 				Widgets/Common/WidgetTimelineContext.swift,
@@ -7153,7 +7155,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
 			requirement = {
 				kind = revision;
-				revision = 964cccda4b80363adfc3c8f5626330162ed03ddd;
+				revision = 3dfbc5b5202de710dfce8eb6358a83f42d38aa97;
 			};
 		};
 		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */ = {

@@ -9,10 +9,9 @@ struct WidgetCalendarRefreshButton: View {
     let date: Date
 
     var body: some View {
-        Button(intent: WidgetCalendarRefreshAppIntent()) {
+        WidgetReloadButton(intent: WidgetCalendarRefreshAppIntent()) {
             WidgetRefreshLabel(date: date)
         }
-        .buttonStyle(.plain)
         // The visible text is a timestamp, so name the action explicitly and leave the time as the
         // value — otherwise VoiceOver announces a bare time with no hint of what tapping does.
         .accessibilityLabel(Text(L10n.Widgets.Calendar.refreshTitle))

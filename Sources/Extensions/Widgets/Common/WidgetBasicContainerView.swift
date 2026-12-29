@@ -253,8 +253,19 @@ struct WidgetBasicContainerWrapperView: View {
     }
 
     var body: some View {
+        if #available(iOS 17, *), showLastUpdate, !contents.isEmpty, !family.isLockScreenAccessory {
+            container.widgetReloadable(
+                intent: WidgetRefreshAppIntent(kind: widgetKind),
+                elsewhere: AppConstants.deeplinkURL
+            )
+        } else {
+            container
+        }
+    }
+
+    private var container: some View {
         let interaction = WidgetTileInteraction(type: type, family: family)
-        WidgetTileContainerView(
+        return WidgetTileContainerView(
             contents: contents,
             family: family,
             kind: type.tileKind,
