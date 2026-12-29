@@ -28,6 +28,8 @@ struct CarPlayDashboardContentBuilder {
     private var current = CarPlayDashboardSection()
     /// Where the card being read is on the page, which tells apart two cards of the same entity.
     private var position = ""
+    /// Whether the group being filled is the favorites the home's overview starts with.
+    private var isFavorites = false
     /// How many items there are so far of each entity in each place.
     private var placeCounts: [String: Int] = [:]
     private let conditions: HADashboardConditionContext
@@ -111,12 +113,14 @@ struct CarPlayDashboardContentBuilder {
     }
 
     private func isVisible(_ card: HADashboardCard) -> Bool {
-        // The home only names its favorites on large screens. Without a header, CarPlay animates the whole
-        // section when one of its items is tapped.
-        if isHome, case .heading = card.content {
-            return true
-        }
-        return card.visibility.areMet(in: conditions)
+        // Without a header, CarPlay animates the whole section when one of its items is tapped.
+        isFavoritesHeading(card) || card.visibility.areMet(in: conditions)
+    }
+
+    /// The home names its favorites only on large screens, unlike any other of its groups.
+    private func isFavoritesHeading(_ card: HADashboardCard) -> Bool {
+        guard isHome, case .heading = card.content else { return false }
+        return !card.visibility.areMet(in: conditions)
     }
 
     /// Ends the group being filled, keeping it when it has something in it.
@@ -128,11 +132,7 @@ struct CarPlayDashboardContentBuilder {
             sections.append(current)
         }
         current = CarPlayDashboardSection()
-    }
-
-    /// Whether the group being filled is the favorites the home's overview starts with.
-    private var isFavorites: Bool {
-        page == .home(viewPath: NativeHomePath.overview) && current.title == context.strings.home.favorites
+        isFavorites = false
     }
 
     private mutating func open(title: String?) {
@@ -147,6 +147,7 @@ struct CarPlayDashboardContentBuilder {
         switch card.content {
         case let .heading(heading):
             open(title: heading.heading)
+            isFavorites = page == .home(viewPath: NativeHomePath.overview) && isFavoritesHeading(card)
         case let .tile(tile):
             // The home dashboard lists the weather among its summaries.
             guard !isHome || DashboardEntityState.domain(of: tile.entity) != Domain.weather.rawValue else { return }

@@ -89,14 +89,14 @@ struct CarPlayDashboardContentBuilderTests {
           - type: sections
             sections:
               - cards:
-                  - {type: heading, heading: Favorites}
+                  - {type: heading, heading: Favorites, visibility: [{condition: view_columns, min: 2}]}
                   - {type: tile, entity: light.ceiling}
                   - {type: tile, entity: lock.door}
                   - {type: tile, entity: climate.home}
                   - {type: picture-entity, entity: camera.porch}
                   - {type: tile, entity: sensor.temperature}
               - cards:
-                  - {type: heading, heading: Areas}
+                  - {type: heading, heading: Favorites}
                   - {type: tile, entity: light.ceiling}
                   - {type: tile, entity: lock.door}
                   - {type: tile, entity: climate.home}
@@ -107,7 +107,8 @@ struct CarPlayDashboardContentBuilderTests {
         let all = favorites + ["sensor.temperature"]
         #expect(CarPlayDashboardContentBuilder.maximumFavorites == favorites.count)
         let home = try sections(yaml, page: .home(viewPath: "overview"))
-        #expect(home.map(\.title) == ["Favorites", "Areas"])
+        // A floor can have the same name as the favorites, and keeps all its areas.
+        #expect(home.map(\.title) == ["Favorites", "Favorites"])
         #expect(home.map { $0.items.map(\.entityId) } == [favorites, all])
         // Only the overview is cut short, and a dashboard of the user's own shows all there is on it.
         let area = try sections(yaml, page: .home(viewPath: "areas-kitchen"))
