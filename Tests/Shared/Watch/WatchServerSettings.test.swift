@@ -13,9 +13,10 @@ struct WatchServerSettingsTests {
     }
 
     @Test func everythingIsOnUntilItIsChanged() {
-        let settings = WatchServerSettings.settings(forServerId: "home")
+        let settings = WatchServerSettings(serverId: "home")
         #expect(settings.isShown)
         #expect(settings.showsHome)
+        #expect(WatchServerSettings.all().isEmpty)
         #expect(WatchServerSettings.hiddenServerIds().isEmpty)
         #expect(WatchServerSettings.serverIdsWithoutHome().isEmpty)
     }

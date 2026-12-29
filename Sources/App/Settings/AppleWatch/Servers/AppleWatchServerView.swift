@@ -4,7 +4,7 @@ import SwiftUI
 /// One of the iPhone's servers on the Apple Watch: how the watch is signed in to it, and what it shows of it.
 struct AppleWatchServerView: View {
     let server: Server
-    @ObservedObject var signIn: AppleWatchSignInStore = .shared
+    @ObservedObject var signIn: AppleWatchSignInStore
     @ObservedObject var settings: AppleWatchServerSettingsStore
     @State private var isScanning = false
 
@@ -59,6 +59,10 @@ struct AppleWatchServerView: View {
 
 #Preview {
     NavigationStack {
-        AppleWatchServerView(server: ServerFixture.standard, settings: AppleWatchServerSettingsStore())
+        AppleWatchServerView(
+            server: ServerFixture.standard,
+            signIn: .shared,
+            settings: AppleWatchServerSettingsStore()
+        )
     }
 }

@@ -60,6 +60,22 @@ struct AppleWatchServerViewsTests {
         assertLightDarkSnapshots(of: page(3), drawHierarchyInKeyWindow: true)
     }
 
+    /// Signing in begins with the code the watch shows.
+    @Test(arguments: [0, 3])
+    func theButtonOpensTheScanner(index: Int) async {
+        let screen = await SwiftUIScreenDriver.show(AppleWatchServerView(
+            server: servers[index],
+            signIn: signIn,
+            settings: AppleWatchServerSettingsStore()
+        ))
+        defer { screen.close() }
+        #expect(screen.presented == nil)
+        await screen.tapRow(IndexPath(item: 1, section: 0))
+        await screen.waitUntil { screen.presented != nil }
+        #expect(screen.presented != nil)
+        screen.presented?.dismiss(animated: false)
+    }
+
     /// The switches as a person uses them: the second goes away with the first.
     @Test func theSwitchesChangeTheSettings() async throws {
         let home = servers[0]
