@@ -10,6 +10,8 @@ extension DashboardFormStrings {
         strings.targetDevice = FrontendStrings.uiComponentsTargetPickerTypeDevice
         strings.targetEntity = FrontendStrings.uiComponentsTargetPickerTypeEntity
         strings.unknownItem = FrontendStrings.uiComponentsComboBoxUnknownItem
+        // The frontend's own keys for a place (`ui.components.selectors.location.*`) are references to
+        // these, so they are the same words in every language.
         strings.latitude = FrontendStrings.uiPanelConfigZoneDetailLatitude
         strings.longitude = FrontendStrings.uiPanelConfigZoneDetailLongitude
         strings.radius = FrontendStrings.uiPanelConfigZoneDetailRadius
