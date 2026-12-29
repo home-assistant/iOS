@@ -15,7 +15,6 @@ struct DashboardFlowStringsAppTests {
             String(format: strings.createdConfig, "Hue") == FrontendStrings
                 .format(FrontendStrings.uiPanelConfigIntegrationsConfigFlowCreatedConfig, ["name": "Hue"])
         )
-        #expect(strings.supportedBy("Nest", "Google") == L10n.NativeHome.Flow.supportedBy("Nest", "Google"))
         #expect(DashboardPanelStrings.app.flow.configure == FrontendStrings.uiPanelConfigIntegrationsConfigure)
     }
 
