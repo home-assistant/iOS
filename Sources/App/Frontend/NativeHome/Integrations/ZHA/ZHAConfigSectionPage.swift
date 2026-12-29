@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// A section of the Zigbee integration's configuration other than the options
@@ -6,7 +7,6 @@ import SwiftUI
 /// server's translations (`component.zha.config_panel.<section>.<field>`), and the button that
 /// saves the whole configuration.
 struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let sectionId: String
     @State private var state = DashboardSystemLoadState<ZHAConfiguration>.loading
@@ -16,10 +16,6 @@ struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
     init(host: Host, sectionId: String) {
         self.host = host
         self.sectionId = sectionId
-    }
-
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
     }
 
     private func word(_ key: String) -> String? {
@@ -43,7 +39,10 @@ struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
                         )
                     }
                     .dashboardBottomButtons {
-                        HAProgressButton(strings.configurationPageUpdateButton, state: saveState) {
+                        HAProgressButton(
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageUpdateButton,
+                            state: saveState
+                        ) {
                             Task {
                                 await save(configuration)
                             }
@@ -52,7 +51,7 @@ struct ZHAConfigSectionPage<Host: DashboardIntegrationsHost>: View {
                         .frame(maxWidth: .infinity)
                     }
                 } else {
-                    HAEmptyStateView(icon: .tuneIcon, description: integrationsStrings.failedToLoad) {}
+                    HAEmptyStateView(icon: .tuneIcon, description: L10n.NativeHome.Integrations.Common.failedToLoad) {}
                 }
             }
         }

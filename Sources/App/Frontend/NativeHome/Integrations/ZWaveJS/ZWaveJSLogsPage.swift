@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The driver's log of a Z-Wave network (`zwave_js-logs`): the level it logs at, which can be
@@ -6,7 +7,6 @@ import SwiftUI
 /// The bar's button hands the lines to the system's share sheet as `zwave_js.log`, as the
 /// frontend downloads them.
 struct ZWaveJSLogsPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let entryId: String
     @State private var level: ZWaveJSLogLevel?
@@ -18,30 +18,26 @@ struct ZWaveJSLogsPage<Host: DashboardIntegrationsHost>: View {
         self.entryId = entryId
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     var body: some View {
         IntegrationPageScroll {
-            IntegrationSectionHeader(strings.logsTitle)
+            IntegrationSectionHeader(FrontendStrings.uiPanelConfigZwaveJsLogsTitle)
             if let level {
                 HASelect(
-                    label: strings.logsLogLevel,
+                    label: FrontendStrings.uiPanelConfigZwaveJsLogsLogLevel,
                     options: ZWaveJSLogLevel.allCases.map { HASelectOption(id: $0, title: $0.rawValue.capitalized) },
                     selection: Binding(get: { level }, set: { change(to: $0) })
                 )
             }
             HACodeText(lines.joined(separator: "\n"))
         }
-        .navigationTitle(strings.logsCaption)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsLogsCaption)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     download()
                 } label: {
-                    Label(strings.logsDownloadLogs, systemSymbol: .squareAndArrowDown)
+                    Label(FrontendStrings.uiPanelConfigZwaveJsLogsDownloadLogs, systemSymbol: .squareAndArrowDown)
                 }
                 .disabled(lines.isEmpty)
             }
@@ -53,7 +49,7 @@ struct ZWaveJSLogsPage<Host: DashboardIntegrationsHost>: View {
             }
         }
         .task(id: entryId) {
-            lines.append(strings.logsSubscribedToLogs)
+            lines.append(FrontendStrings.uiPanelConfigZwaveJsLogsSubscribedToLogs)
             for await message in host.integrationsEvents(.zwaveJS(.logUpdates(entryId: entryId))) {
                 switch ZWaveJSLogUpdate(value: message) {
                 case let .lines(new): lines.append(contentsOf: new)
@@ -71,7 +67,10 @@ struct ZWaveJSLogsPage<Host: DashboardIntegrationsHost>: View {
             return
         }
         level = new
-        lines.append(strings.logsLogLevelChanged(new.rawValue.capitalized))
+        lines.append(FrontendStrings.format(
+            FrontendStrings.uiPanelConfigZwaveJsLogsLogLevelChanged,
+            ["level": new.rawValue.capitalized]
+        ))
         Task {
             _ = await host.integrations(.zwaveJS(.setLogLevel(entryId: entryId, level: new)))
         }

@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that interviews a Z-Wave device again (`dialog-zwave_js-reinterview-node`), in a
@@ -14,7 +15,6 @@ struct ZWaveJSReinterviewNodeSheet<Host: DashboardIntegrationsHost>: View {
         case finished
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let deviceId: String
     @State private var status = Status.idle
@@ -27,26 +27,25 @@ struct ZWaveJSReinterviewNodeSheet<Host: DashboardIntegrationsHost>: View {
         self.deviceId = deviceId
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     var body: some View {
         IntegrationPageScroll {
             switch status {
             case .idle:
-                Text(strings.reinterviewNodeIntroduction)
-                Text(strings.reinterviewNodeBatteryDeviceWarning)
+                Text(FrontendStrings.uiPanelConfigZwaveJsReinterviewNodeIntroduction)
+                Text(FrontendStrings.uiPanelConfigZwaveJsReinterviewNodeBatteryDeviceWarning)
                     .italic()
             case .started:
-                HAProgressBar(value: progress.map { $0 / 100 }, label: strings.reinterviewNodeInProgress)
-                Text(strings.reinterviewNodeInProgress)
+                HAProgressBar(
+                    value: progress.map { $0 / 100 },
+                    label: FrontendStrings.uiPanelConfigZwaveJsReinterviewNodeInProgress
+                )
+                Text(FrontendStrings.uiPanelConfigZwaveJsReinterviewNodeInProgress)
                     .bold()
-                Text(strings.reinterviewNodeRunInBackground)
+                Text(FrontendStrings.uiPanelConfigZwaveJsReinterviewNodeRunInBackground)
             case .failed:
-                HAAlertView(strings.reinterviewNodeInterviewFailed, alertType: .error)
+                HAAlertView(FrontendStrings.uiPanelConfigZwaveJsReinterviewNodeInterviewFailed, alertType: .error)
             case .finished:
-                HAAlertView(strings.reinterviewNodeInterviewComplete, alertType: .success)
+                HAAlertView(FrontendStrings.uiPanelConfigZwaveJsReinterviewNodeInterviewComplete, alertType: .success)
             }
             if progress == nil, !stages.isEmpty {
                 HAGroupedList {
@@ -65,13 +64,13 @@ struct ZWaveJSReinterviewNodeSheet<Host: DashboardIntegrationsHost>: View {
                     status = .started
                     run += 1
                 } label: {
-                    Text(strings.reinterviewNodeStartReinterview)
+                    Text(FrontendStrings.uiPanelConfigZwaveJsReinterviewNodeStartReinterview)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
             }
         }
-        .navigationTitle(strings.reinterviewNodeTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsReinterviewNodeTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

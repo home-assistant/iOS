@@ -1,11 +1,11 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The groups of the Zigbee network (`zha-groups-dashboard`), which the frontend draws as a
 /// table: here a list that can be searched, each group with its id and how many devices are in
 /// it, leading to its page. The bar's button creates a group.
 struct ZHAGroupsPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<[ZHAGroup]>.loading
     @State private var search = ""
@@ -15,54 +15,50 @@ struct ZHAGroupsPage<Host: DashboardIntegrationsHost>: View {
         self.host = host
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     var body: some View {
         Group {
             switch state {
             case .loading:
                 DashboardSystemLoadingView(failure: nil)
             case .failed:
-                DashboardSystemLoadingView(failure: .some(strings.groupsLoadFailed))
+                DashboardSystemLoadingView(failure: .some(FrontendStrings.uiPanelConfigZhaGroupsLoadFailed))
             case let .loaded(groups):
                 let shown = groups.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
                 IntegrationPageScroll {
                     HAGroupedList {
                         if shown.isEmpty {
-                            HAGroupedListNote(strings.groupsGroupNotFound)
+                            HAGroupedListNote(FrontendStrings.uiPanelConfigZhaGroupsGroupNotFound)
                         }
                         ForEach(shown) { group in
                             IntegrationLinkRow(
                                 path: ZHARoute.group(id: group.groupId).address,
                                 headline: group.name,
-                                supportingText: "\(strings.groupsGroupId): \(group.formattedId) · "
-                                    + "\(strings.groupsMembers): \(group.members.count)",
+                                supportingText: "\(FrontendStrings.uiPanelConfigZhaGroupsGroupId): \(group.formattedId) · "
+                                    + "\(FrontendStrings.uiPanelConfigZhaGroupsMembers): \(group.members.count)",
                                 icon: .folderMultipleOutlineIcon,
                                 onUnavailable: { host.presentUnavailable(group.name) }
                             )
                         }
                     }
                 }
-                .searchable(text: $search, prompt: integrationsStrings.search)
+                .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
                 .refreshable {
                     await load()
                 }
             }
         }
-        .navigationTitle(strings.groupsCaption)
+        .navigationTitle(FrontendStrings.uiPanelConfigZhaGroupsCaption)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     pushed = ZHARoute.addGroup.address
                 } label: {
-                    Label(strings.groupsAddGroup, systemSymbol: .plus)
+                    Label(FrontendStrings.uiPanelConfigZhaGroupsAddGroup, systemSymbol: .plus)
                 }
             }
         }
-        .integrationPush($pushed) { _ in host.presentUnavailable(strings.groupsAddGroup) }
+        .integrationPush($pushed) { _ in host.presentUnavailable(FrontendStrings.uiPanelConfigZhaGroupsAddGroup) }
         // Read again each time the page comes back, so a group made or deleted meanwhile shows.
         .onAppear {
             Task {

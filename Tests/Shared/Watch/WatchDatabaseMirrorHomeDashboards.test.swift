@@ -47,22 +47,6 @@ struct WatchDatabaseMirrorHomeDashboardsTests {
         }
     }
 
-    /// Outside TestFlight the watch has no home dashboard, and one from a TestFlight build is cleared.
-    @Test func outsideTestFlightASnapshotClearsThem() throws {
-        try withStore {
-            Current.isTestFlight = false
-            try WatchHomeDashboardStore.save(Data("a".utf8), serverId: "s1")
-
-            let legacy = try WatchDatabaseMirror.snapshot(version: WatchDatabaseMirror.legacyVersion)
-            let full = try WatchDatabaseMirror.snapshot(version: WatchDatabaseMirror.fullReferenceVersion)
-            #expect(legacy.homeDashboards == nil)
-            #expect(full.homeDashboards == [:])
-
-            try full.apply()
-            #expect(WatchHomeDashboardStore.loadAll().isEmpty)
-        }
-    }
-
     @Test func survivesTheTripToTheWatch() throws {
         let contents = ["s1": Data("a".utf8), "s2": Data("b".utf8)]
         let decoded = try WatchDatabaseMirror.decodeForWatchThrowing(mirror(contents).encodeForWatch())

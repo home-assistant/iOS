@@ -264,7 +264,7 @@ jobs:
         with:
           developer-dir: ${{ env.DEVELOPER_DIR }}
           scheme: TVApp
-          simulators: tvOS|Apple TV 4K (3rd generation)
+          simulators: tvOS|Apple TV 4K (4th generation)
 
       - name: Run Apple TV tests
         run: bundle exec fastlane test_tvos

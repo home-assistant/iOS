@@ -62,7 +62,6 @@ struct WatchDatabaseMirrorServerSettingsTests {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         try WatchHomeDashboardStore.$directoryOverride.withValue(directory) {
-            Current.isTestFlight = true
             for serverId in ["home", "cabin"] {
                 try WatchHomeDashboardStore.save(Data(serverId.utf8), serverId: serverId)
             }

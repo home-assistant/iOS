@@ -249,6 +249,7 @@
 "ui::common::reset" = "Sıfırla";
 "ui::common::retry" = "Tekrar dene";
 "ui::common::save" = "Kaydet";
+"ui::common::search" = "Ara";
 "ui::common::stay" = "Kal";
 "ui::common::submit" = "Gönder";
 "ui::common::subpage_tabs" = "Sayfalar";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Dil";
 "ui::components::logbook::automation_triggered" = "Tetiklendi";
 "ui::components::logbook::cause::by" = "İle {name}";
+"ui::components::logbook::cause::by_automation" = "Otomasyon yoluyla: {name}";
+"ui::components::logbook::cause::by_script" = "Komut dosyası ile: {name}";
+"ui::components::logbook::cause::by_state_change" = "Durum değişikliğine göre: {name}";
 "ui::components::logbook::cause::scheduled" = "Planlanmış";
 "ui::components::logbook::cause::via" = "Aracılığıyla {name}";
 "ui::components::logbook::entries_not_found" = "Hiçbir aktivite bulunamadı.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "{integration} için sistem seçenekleri";
 "ui::dialogs::date-picker::title" = "Tarih seçin";
 "ui::dialogs::date-picker::today" = "Bugün";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type}, {cause} tarafından devre dışı bırakıldı";
+"ui::dialogs::device-registry-detail::type::device" = "cihaz";
+"ui::dialogs::device-registry-detail::type::service" = "hizmet";
 "ui::dialogs::enter_code::title" = "Kod girin";
 "ui::dialogs::entity_registry::editor::associated_zone" = "İlgili bölge";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Takvim rengi";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Ev";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Diğer kontrolörler";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Ev";
+"ui::dialogs::matter-add-device::existing::header" = "Matter cihazı ekle";
 "ui::dialogs::matter-add-device::existing::question" = "Hangi denetleyiciye bağlı?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Kontrol cihazınızın uygulamasında paylaşım modunu arayın ve etkinleştirin. Bir kurulum kodu alacaksınız, aşağıya girin.";
 "ui::dialogs::matter-add-device::generic::header" = "Kurulum kodunu girin";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "{link_apps_services} e dokunun ve listeden {home_assistant} seçin.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Diğer denetleyiciden yeni aldığınız kodu yapıştırın.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Eşleştirme kodunu kopyala";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Uygulamaları ve hizmetleri bağlayın";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Linked Matter uygulamaları ve hizmetleri";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Eşleştirme kodu";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Cihazınızı Google Home uygulamasında bulun. Cihaz ayarlarını açmak için dişli simgesine ve ardından Cihaz bilgileri'ne dokunun.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "{linked_matter_apps_services} e dokunun.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "“ {link_apps_services} ” seçeneğine dokunun ve listeden “ {use_pairing_code} ” seçeneğini seçin";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Eşleştirme Kodunu Kullan";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Evet. Zaten kullanılıyor.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Cihazım yepyeni veya fabrika ayarlarına sıfırlandı.";
 "ui::dialogs::matter-add-device::main::header" = "Matter cihazı ekle";
 "ui::dialogs::matter-add-device::main::question" = "Cihazınız zaten başka bir Matter denetleyicisine eklenmiş mi?";
+"ui::dialogs::matter-add-device::new::appstore" = "App Store'dan indirin";
 "ui::dialogs::matter-add-device::new::download_app" = "Eğer cihazınızda yoksa Google Play Store veya App Store'dan yükleyin. Zaten iOS uygulamasını kullanıyorsanız, iPhone veya iPad'inizin iOS 16 veya daha yeni bir sürümle çalıştığından emin olun.";
+"ui::dialogs::matter-add-device::new::header" = "Matter cihazı ekle";
 "ui::dialogs::matter-add-device::new::note" = "Matter cihazlarını eklemek için cep telefonunuzdaki Home Assistant Companion uygulamasını kullanmanız gerekir.";
+"ui::dialogs::matter-add-device::new::playstore" = "Google Play'den indirin";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Yeni bir işlem olarak oluştur";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Yeni bir koşul olarak oluştur";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Yeni bir tetikleyici olarak oluşturun";
@@ -1330,6 +1345,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Önce";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Önceki zaman farkı (isteğe bağlı)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Şablon doğru değerine eşit bir değer oluşturursa";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Eğer tetiklenirse";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Tarafından tetiklendi";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Koşul için görsel düzenleyici desteği yok: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Otomasyon yapılandırmasının önizlemesini görüntülüyorsunuz, kontrolü ele almak ister misiniz?";
@@ -1563,6 +1579,10 @@ other {öge}\
 "ui::panel::config::backup::agents::location_settings" = "Konum ayarları";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Ek depolama alanı";
 "ui::panel::config::backup::agents::retention_all" = "Tüm yedekleri saklayın";
+"ui::panel::config::backup::agents::retention_backups" = "{count} {count, plural,\
+ one {yedek}\
+ other {yedek}\
+} sakla";
 "ui::panel::config::backup::agents::retention_inactive" = "Tutma işlemi askıya alındı";
 "ui::panel::config::backup::agents::unavailable_agents" = "Kullanılamayan konumlar";
 "ui::panel::config::backup::app_update_backups::header" = "Uygulama güncelleme yedekleri";
@@ -1622,6 +1642,7 @@ other {öge}\
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Bu yedekleme için şifre çözme desteklenmiyor. İndirilen yedekleme şifrelenmiş olarak kalacak ve açılamayacak. Geri yüklemek için şifreleme anahtarına ihtiyacınız olacak.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Şifre çözme desteklenmiyor";
 "ui::panel::config::backup::dialogs::download::description" = "Bu yedekleme, mevcut olandan farklı bir şifreleme anahtarıyla şifrelenmiştir, lütfen bu yedeklemenin şifreleme anahtarını girin.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Hala {download_it_encrypted} yapabilirsiniz. Geri yüklemek için şifreleme anahtarına ihtiyacınız olacak.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "yedek şifrelenmişi indir";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Şifreleme anahtarı";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Yedeklemeyi kontrol ederken bir hata oluştu, lütfen tekrar deneyin. Hata mesajı: {error}";
@@ -1858,6 +1879,7 @@ other {öge}\
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "Taslak içeriğini görüntüle";
 "ui::panel::config::blueprint::caption" = "Taslaklar";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Taslak ekle";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Lütfen silmeden önce bu taslağı kullanan aşağıdaki tüm {type} öğelerini kaldırın. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Bu plan kullanımdadır ve silinemez";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Otomasyonları görüntüle";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Senaryoları görüntüle";
@@ -1965,12 +1987,15 @@ other {{count} kez kullanıldı}\
 "ui::panel::config::category::editor::name" = "Ad";
 "ui::panel::config::category::editor::unknown_error" = "Kategori kaydedilirken bilinmeyen bir hata oluştu";
 "ui::panel::config::cloud::account::access_ends" = "Erişim sona eriyor {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "devre dışı bırak";
+"ui::panel::config::cloud::account::alexa::enable" = "etkinleştir";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Home Assistant Alexa yeteneğini etkinleştir";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Yeni varlıklar otomatik olarak Alexa'ya maruz kalmalı mı? Güvenlik cihazları olarak sınıflandırılmayan desteklenen cihazları kullanıma sunar.";
 "ui::panel::config::cloud::account::alexa::info" = "Home Assistant Bağlan için Alexa entegrasyonu sayesinde, tüm Home Assistant cihazlarınızı Alexa özellikli herhangi bir cihaz üzerinden kontrol edebileceksiniz.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Durum raporlamayı etkinleştirirseniz, Home Assistant sergilenmis varlıkların tüm durum değişikliklerini Amazon'a gönderir. Bu, Alexa uygulamasında her zaman en son durumları görmenizi ve rutin oluşturmak için durum değişikliklerini kullanmanızı sağlar.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Alexa'yı kullanmadan önce, Alexa uygulamasında Alexa için Home Assistan becerisini etkinleştirmeniz gerekir.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Alexa'yı kurmaya devam edin";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Durum bildirme {enable_disable} işlemi gerçekleştirilemiyor.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Asistan";
 "ui::panel::config::cloud::account::assist::configure" = "Yapılandır";
@@ -2106,6 +2131,7 @@ other {{count} kez kullanıldı}\
 "ui::panel::config::cloud::account::tts::tip" = "Otomasyonlarda ve komut dosyalarında metinden sese dönüştürme özelliğini \"tts.cloud_say\" eylemini kullanarak kullanabilirsiniz.";
 "ui::panel::config::cloud::account::tts::title" = "Metinden sese";
 "ui::panel::config::cloud::account::tts::try" = "Deneyin";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Örnek yüklenemedi. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Harici bir servisin Home Assistant'a veri göndererek otomasyonu tetiklemesine izin verin. Her biri, açık port içermeyen kendi gizli URL'sine sahip olur.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Webhook URL'lerini şifreler gibi düşünün ve bunları kapı kilidini açmak gibi riskli herhangi bir şeye bağlamaktan kaçının.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Web kancalarıyla neler yapabilirsiniz?";
@@ -2177,6 +2203,7 @@ other {{count} kez kullanıldı}\
 "ui::panel::config::cloud::login::forgot_password" = "Şifrenizi mi unuttunuz?";
 "ui::panel::config::cloud::login::hero_lead" = "Home Assistant'tan daha fazla verim almanın kolay, güvenli ve gizli yolu ve geliştirilmesini finanse etmenin en basit yolu.";
 "ui::panel::config::cloud::login::hero_title" = "Eviniz için araçlar, Open Home için destek";
+"ui::panel::config::cloud::login::partner_note" = "Bu hizmet ortağımız tarafından yürütülmektedir. {nabu_casa_link}Home Assistant'ın kurucuları tarafından kurulan bir şirket.";
 "ui::panel::config::cloud::login::password" = "Şifre";
 "ui::panel::config::cloud::login::password_error_msg" = "Şifreler en az 8 karakterden oluşmalıdır";
 "ui::panel::config::cloud::login::sign_in" = "Oturum aç";
@@ -2193,6 +2220,7 @@ other {{count} kez kullanıldı}\
 "ui::panel::config::cloud::register::email_address" = "E-posta adresi";
 "ui::panel::config::cloud::register::headline" = "Ücretsiz deneme sürümünü başlatın";
 "ui::panel::config::cloud::register::information" = "Home Assistant Bağlan ile bir aylık ücretsiz deneme sürenizi başlatmak için bir hesap oluşturun. Ödeme bilgisi gerekmez.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Hiçbir şey gelmedi mi? Spam klasörünüzü kontrol edin veya {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "Onay e-postasını yeniden gönder";
 "ui::panel::config::cloud::register::sign_in_instead" = "Bunun yerine oturum açın";
 "ui::panel::config::cloud::register::start_trial" = "Deneme sürümünü başlat";
@@ -2656,6 +2684,10 @@ other {cihazda}\
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Şebeke tüketimi";
 "ui::panel::config::energy::suggestions::slots::solar" = "Güneş enerjisi ürünü";
 "ui::panel::config::energy::suggestions::sub" = "Her bir sayacın nereye ait olduğunu seçin ve ekleyin veya kaldırın.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+one {# sayaç}\
+other {# sayaç}\
+} henüz enerji panelinizde değil";
 "ui::panel::config::energy::tabs::electricity" = "Elektrik";
 "ui::panel::config::energy::tabs::gas" = "Gaz";
 "ui::panel::config::energy::tabs::heat" = "Isı";
@@ -3231,6 +3263,7 @@ other {varlıkta}\
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Wi-Fi Kimlik Bilgilerini Ayarlayın";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Ayarla";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Matter cihazları için Wi-Fi kimlik bilgilerini ayarlayın";
+"ui::panel::config::matter::panel::show_map" = "Haritayı göster";
 "ui::panel::config::matter::panel::status_offline" = "Çevrimdışı";
 "ui::panel::config::matter::panel::status_online" = "Çevrimiçi";
 "ui::panel::config::matter::panel::thread_panel" = "Thread ayarları";
@@ -3254,6 +3287,7 @@ other {varlıkta}\
 "ui::panel::config::matter::visualization::area" = "Alan";
 "ui::panel::config::matter::visualization::border_router" = "Sınır yönlendiricisi";
 "ui::panel::config::matter::visualization::bridged" = "Köprülenmiş";
+"ui::panel::config::matter::visualization::bridged_by" = "Üzerinden bağlandı";
 "ui::panel::config::matter::visualization::bridged_device" = "Köprülenmiş cihaz";
 "ui::panel::config::matter::visualization::bridged_devices" = "Köprülenmiş cihazlar";
 "ui::panel::config::matter::visualization::empty" = "Henüz ağ topolojisi verisi mevcut değil.";
@@ -3723,12 +3757,14 @@ other {Birimler {ids}}\
 "ui::panel::config::tag::add_tag" = "Etiket ekleyin";
 "ui::panel::config::tag::confirm_delete" = "'' {tag} '' etiketi kalıcı olarak silinecektir.";
 "ui::panel::config::tag::confirm_delete_title" = "Etiket silinsin mi?";
+"ui::panel::config::tag::detail::companion_apps" = "Tamamlayıcı uygulamalar";
 "ui::panel::config::tag::detail::description" = "Açıklama";
 "ui::panel::config::tag::detail::name" = "İsim";
 "ui::panel::config::tag::detail::new_tag" = "Yeni etiket";
 "ui::panel::config::tag::detail::tag_details" = "Etiket detayları";
 "ui::panel::config::tag::detail::tag_id" = "Etiket kimliği";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Boş bırakılırsa otomatik olarak oluşturulur";
+"ui::panel::config::tag::detail::usage" = "Bir etiket tarandığında bir otomasyonu tetikleyebilir, NFC etiketleri, QR kodları veya başka herhangi bir etiket türü kullanabilirsiniz. Bu etiketi programlanabilir bir NFC etiketine yazmak için {companion_link} imizi kullanın veya aşağıdaki QR kodunu kopyalayıp yazdırın.";
 "ui::panel::config::tag::detail::use_custom_id" = "Özel bir etiket kimliği kullanın";
 "ui::panel::config::tag::never_scanned" = "Hiç taranmadı";
 "ui::panel::config::tag::no_tags" = "Etiket yok";
@@ -4979,6 +5015,7 @@ other {# cihaz ilgi bekliyor}\
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Düşük karbonlu";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Güneş";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Su";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Toplam {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "{name} ürünü";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Pil toplamı";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Tutar";
@@ -5029,6 +5066,10 @@ other {# cihaz ilgi bekliyor}\
 "ui::panel::lovelace::cards::todo-list::add_item" = "Öge ekle";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Tamamlandı";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Tamamlanan öğeleri kaldır";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {öğe}\
+  other {öğe}\
+} yapılacaklar listesinden kalıcı olarak silinecek.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Tamamlanan öğeler kaldırılsın mı?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Öğeyi sil";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Yeniden sıralama modundan çık";
@@ -5246,8 +5287,13 @@ other {# cihaz ilgi bekliyor}\
 "ui::panel::marketplace::column::installed_version" = "Yüklü sürüm";
 "ui::panel::marketplace::common::type::theme" = "Tema";
 "ui::panel::my::component_not_loaded" = "Bu yeniden yönlendirme, Home Assistant örneğiniz tarafından desteklenmiyor. Bu yeniden yönlendirmeyi kullanmak için {integration} tümleştirmesine ihtiyacınız var.";
+"ui::panel::my::documentation" = "dokümantasyon";
+"ui::panel::my::download_app" = "Uygulamayı indirmek için buraya tıklayın";
 "ui::panel::my::error" = "Bilinmeyen bir hata oluştu";
 "ui::panel::my::faq_link" = "Home Assistant SSS";
+"ui::panel::my::no_supervisor" = "Bu yönlendirme, Home Assistant kurulumunuz tarafından desteklenmiyor. Home Assistant OS kurulum yöntemine ihtiyaç duyuyor. Daha fazla bilgi için, bkz. {docs_link}.";
+"ui::panel::my::not_app" = "Bu yönlendirme yalnızca Home Assistant Companion uygulamasının yüklü olduğu bir mobil cihazdan çalışır. {link}";
+"ui::panel::my::not_supported" = "Bu yönlendirme, Home Assistant örneğiniz tarafından desteklenmiyor. Desteklenen yönlendirmeler ve bunların sunulduğu sürüm için {link} kontrol edin.";
 "ui::panel::my::url_error" = "Sağlanan URL geçersiz.";
 "ui::panel::page-onboarding::welcome::appstore" = "App Store'dan indirin";
 "ui::panel::page-onboarding::welcome::playstore" = "Google Play'den indirin";

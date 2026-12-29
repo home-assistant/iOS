@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The Bluetooth network's map (`bluetooth-network-visualization`) as a list, under the system's
@@ -8,17 +9,12 @@ import SwiftUI
 /// the registry knows leads to its page, as a click on its node does. The system's search filters
 /// by name, address, manufacturer and model, as the graph's does.
 struct BluetoothVisualizationPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var allStrings
     @ObservedObject private var host: Host
     @StateObject private var model = BluetoothPanelModel()
     @State private var search = ""
 
     init(host: Host) {
         self.host = host
-    }
-
-    private var strings: DashboardBluetoothStrings {
-        allStrings.bluetooth
     }
 
     private func areaName(of device: ConfigDevice?) -> String? {
@@ -61,11 +57,15 @@ struct BluetoothVisualizationPage<Host: DashboardIntegrationsHost>: View {
         let unknown = devices(known: false)
         IntegrationPageScroll {
             HAGroupedList {
-                HAListItemButton(headline: strings.core, icon: .homeAssistantIcon, endIcon: nil) {}
+                HAListItemButton(
+                    headline: FrontendStrings.uiPanelConfigAppsDashboardCapabilityLabelCore,
+                    icon: .homeAssistantIcon,
+                    endIcon: nil
+                ) {}
                     .allowsHitTesting(false)
             }
             if !scanners.isEmpty {
-                HAGroupedList(header: strings.scanners) {
+                HAGroupedList(header: FrontendStrings.uiPanelConfigBluetoothScanners) {
                     ForEach(scanners, id: \.source) { scanner in
                         deviceRow(
                             address: scanner.source,
@@ -76,22 +76,22 @@ struct BluetoothVisualizationPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
             if !known.isEmpty {
-                HAGroupedList(header: strings.knownDevices) {
+                HAGroupedList(header: FrontendStrings.uiPanelConfigBluetoothKnownDevices) {
                     ForEach(known) { advertisement in
                         deviceRow(address: advertisement.address, supportingText: details(advertisement))
                     }
                 }
             }
             if !unknown.isEmpty {
-                HAGroupedList(header: strings.unknownDevices) {
+                HAGroupedList(header: FrontendStrings.uiPanelConfigBluetoothUnknownDevices) {
                     ForEach(unknown) { advertisement in
                         deviceRow(address: advertisement.address, supportingText: details(advertisement))
                     }
                 }
             }
         }
-        .searchable(text: $search, prompt: allStrings.search)
-        .navigationTitle(strings.visualization)
+        .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
+        .navigationTitle(FrontendStrings.uiPanelConfigBluetoothNavigationVisualization)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await model.loadDevices(on: host)
@@ -109,9 +109,10 @@ struct BluetoothVisualizationPage<Host: DashboardIntegrationsHost>: View {
     private func details(_ advertisement: BluetoothAdvertisement) -> String {
         [
             advertisement.address,
-            "\(strings.rssi): \(advertisement.rssi)",
-            "\(strings.source): \(name(of: advertisement.source))",
-            areaName(of: model.devicesByAddress[advertisement.address]).map { "\(strings.area): \($0)" },
+            "\(FrontendStrings.uiPanelConfigBluetoothRssi): \(advertisement.rssi)",
+            "\(FrontendStrings.uiPanelConfigBluetoothSource): \(name(of: advertisement.source))",
+            areaName(of: model.devicesByAddress[advertisement.address])
+                .map { "\(FrontendStrings.uiPanelConfigBluetoothArea): \($0)" },
         ].compactMap { $0 }.joined(separator: " · ")
     }
 

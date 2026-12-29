@@ -1,11 +1,11 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that adds devices to a Zigbee group (`dialog-zha-add-group-members`), in a sheet
 /// with a navigation stack of its own: the endpoints that can be in a group and are not in this
 /// one yet, which can be searched and ticked, and the button that adds them.
 struct ZHAAddGroupMembersSheet<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
@@ -24,10 +24,6 @@ struct ZHAAddGroupMembersSheet<Host: DashboardIntegrationsHost>: View {
         self.onAdded = onAdded
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     var body: some View {
         Group {
             switch state {
@@ -43,14 +39,16 @@ struct ZHAAddGroupMembersSheet<Host: DashboardIntegrationsHost>: View {
                 IntegrationPageScroll {
                     ZHADeviceEndpointList(
                         endpoints: shown,
-                        emptyText: available.isEmpty ? strings.groupsNoDevicesToAdd : strings.groupsNoDevicesFound,
+                        emptyText: available.isEmpty ? FrontendStrings
+                            .uiPanelConfigZhaGroupsNoDevicesToAdd : FrontendStrings
+                            .uiPanelConfigZhaGroupsNoDevicesFound,
                         selection: $selection
                     )
                 }
-                .searchable(text: $search, prompt: integrationsStrings.search)
+                .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
             }
         }
-        .navigationTitle(strings.groupsAddMembers)
+        .navigationTitle(FrontendStrings.uiPanelConfigZhaGroupsAddMembers)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -59,7 +57,7 @@ struct ZHAAddGroupMembersSheet<Host: DashboardIntegrationsHost>: View {
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button(strings.groupsAddMembers) {
+                Button(FrontendStrings.uiPanelConfigZhaGroupsAddMembers) {
                     Task {
                         await add()
                     }

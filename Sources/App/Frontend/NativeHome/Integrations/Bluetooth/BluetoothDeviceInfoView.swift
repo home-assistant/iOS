@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// What an advertisement holds (`dialog-bluetooth-device-info`), in a sheet under the system's
@@ -7,42 +8,37 @@ import SwiftUI
 /// scanner keeps it. It can be copied as JSON, and leads to the device's page when the registry
 /// knows the device.
 struct BluetoothDeviceInfoView<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var allStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var host: Host
     let advertisement: BluetoothAdvertisement
     /// The device the registry has for the address.
     let deviceId: String?
 
-    private var strings: DashboardBluetoothStrings {
-        allStrings.bluetooth
-    }
-
     var body: some View {
         IntegrationPageScroll {
             HAGroupedList {
-                HAListItemValue(label: strings.address, value: advertisement.address)
-                HAListItemValue(label: strings.name, value: advertisement.name)
-                HAListItemValue(label: strings.source, value: advertisement.source)
+                HAListItemValue(label: FrontendStrings.uiPanelConfigBluetoothAddress, value: advertisement.address)
+                HAListItemValue(label: FrontendStrings.uiPanelConfigBluetoothName, value: advertisement.name)
+                HAListItemValue(label: FrontendStrings.uiPanelConfigBluetoothSource, value: advertisement.source)
             }
-            Text(strings.advertisementData)
+            Text(FrontendStrings.uiPanelConfigBluetoothAdvertisementData)
                 .haFont(.title3)
             if !advertisement.manufacturerData.isEmpty {
-                HAGroupedList(header: strings.manufacturerData) {
+                HAGroupedList(header: FrontendStrings.uiPanelConfigBluetoothManufacturerData) {
                     ForEach(advertisement.manufacturerData.sorted { $0.key < $1.key }, id: \.key) { key, value in
                         HAListItemValue(label: key, value: BluetoothHex.bytes(value))
                     }
                 }
             }
             if !advertisement.serviceData.isEmpty {
-                HAGroupedList(header: strings.serviceData) {
+                HAGroupedList(header: FrontendStrings.uiPanelConfigBluetoothServiceData) {
                     ForEach(advertisement.serviceData.sorted { $0.key < $1.key }, id: \.key) { key, value in
                         HAListItemValue(label: key, value: BluetoothHex.bytes(value))
                     }
                 }
             }
             if !advertisement.serviceUUIDs.isEmpty {
-                HAGroupedList(header: strings.serviceUUIDs) {
+                HAGroupedList(header: FrontendStrings.uiPanelConfigBluetoothServiceUuids) {
                     ForEach(advertisement.serviceUUIDs, id: \.self) { uuid in
                         HAListItemText(headline: uuid)
                             .padding(DesignSystem.Spaces.oneAndHalf)
@@ -53,7 +49,7 @@ struct BluetoothDeviceInfoView<Host: DashboardIntegrationsHost>: View {
                 }
             }
             if let raw = advertisement.raw {
-                HAGroupedList(header: strings.rawAdvertisement) {
+                HAGroupedList(header: FrontendStrings.uiPanelConfigBluetoothRawAdvertisement) {
                     HACodeText(BluetoothHex.bytes(raw))
                         .padding(DesignSystem.Spaces.oneAndHalf)
                         .haThemedText()
@@ -63,13 +59,13 @@ struct BluetoothDeviceInfoView<Host: DashboardIntegrationsHost>: View {
         }
         .dashboardBottomButtons {
             HStack(spacing: DesignSystem.Spaces.one) {
-                Button(strings.copyToClipboard) {
+                Button(FrontendStrings.uiPanelConfigAutomationEditorCopyToClipboard) {
                     UIPasteboard.general.string = BluetoothDeviceInfoText.json(advertisement.value)
                 }
                 .buttonStyle(.haCompact(appearance: .plain))
                 Spacer(minLength: .zero)
                 if let deviceId {
-                    Button(strings.openDevice) {
+                    Button(FrontendStrings.uiPanelConfigBluetoothOpenDevice) {
                         dismiss()
                         host.context.perform(.navigate(path: "/config/devices/device/\(deviceId)"))
                     }
@@ -77,7 +73,7 @@ struct BluetoothDeviceInfoView<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(strings.deviceInformation)
+        .navigationTitle(FrontendStrings.uiPanelConfigBluetoothDeviceInformation)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

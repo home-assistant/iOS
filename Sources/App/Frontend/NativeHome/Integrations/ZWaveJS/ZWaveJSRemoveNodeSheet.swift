@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that removes a device from a Z-Wave network (`dialog-zwave_js-remove-node`), in a
@@ -28,7 +29,6 @@ struct ZWaveJSRemoveNodeSheet<Host: DashboardIntegrationsHost>: View {
         case removal(Int)
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
@@ -56,10 +56,6 @@ struct ZWaveJSRemoveNodeSheet<Host: DashboardIntegrationsHost>: View {
         self.skipsConfirmation = skipsConfirmation
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     private var deviceName: String {
         deviceId.flatMap { host.context.hass.devices[$0]?.displayName } ?? ""
     }
@@ -71,39 +67,45 @@ struct ZWaveJSRemoveNodeSheet<Host: DashboardIntegrationsHost>: View {
                 ProgressView()
                     .frame(maxWidth: .infinity, minHeight: 120)
             case .start:
-                Text(strings.removeNodeIntroduction)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRemoveNodeIntroduction)
                 HAGroupedList {
-                    HAListItemButton(headline: strings.removeNodeMenuExcludeDevice) {
+                    HAListItemButton(headline: FrontendStrings.uiPanelConfigZwaveJsRemoveNodeMenuExcludeDevice) {
                         startExclusion()
                     }
-                    HAListItemButton(headline: strings.removeNodeMenuRemoveDevice) {
+                    HAListItemButton(headline: FrontendStrings.uiPanelConfigZwaveJsRemoveNodeMenuRemoveDevice) {
                         startRemoval()
                     }
                 }
             case .startRemoval:
-                Text(strings.removeNodeFailedNodeIntro(deviceName))
+                Text(FrontendStrings.format(
+                    FrontendStrings.uiPanelConfigZwaveJsRemoveNodeFailedNodeIntro,
+                    ["name": deviceName]
+                ))
             case .startExclusion:
-                Text(strings.removeNodeExclusionIntro)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRemoveNodeExclusionIntro)
             case .exclusion:
-                HAProgressBar(label: strings.removeNodeReadyToRemove)
-                Text(strings.removeNodeReadyToRemove)
+                HAProgressBar(label: FrontendStrings.uiPanelConfigZwaveJsRemoveNodeReadyToRemove)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRemoveNodeReadyToRemove)
                     .bold()
-                Text(strings.removeNodeTriggerDeviceExclusion)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRemoveNodeTriggerDeviceExclusion)
                 if let instructions, !instructions.isEmpty {
                     HAMarkdownText(instructions)
                 } else {
-                    Text(strings.removeNodeFollowDeviceInstructions)
+                    Text(FrontendStrings.uiPanelConfigZwaveJsRemoveNodeFollowDeviceInstructions)
                 }
             case .remove:
-                HAProgressBar(label: strings.removeNodeRemovingDevice)
-                Text(strings.removeNodeRemovingDevice)
+                HAProgressBar(label: FrontendStrings.uiPanelConfigZwaveJsRemoveNodeRemovingDevice)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRemoveNodeRemovingDevice)
             case .finished:
                 HAAlertView(
-                    strings.removeNodeExclusionFinished(removedNodeId.map(String.init) ?? ""),
+                    FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigZwaveJsRemoveNodeExclusionFinished,
+                        ["id": removedNodeId.map(String.init) ?? ""]
+                    ),
                     alertType: .success
                 )
             case .failed, .timeout:
-                Text(strings.removeNodeExclusionFailed)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRemoveNodeExclusionFailed)
                 if let error {
                     HAAlertView(error, alertType: .error)
                 }
@@ -112,7 +114,10 @@ struct ZWaveJSRemoveNodeSheet<Host: DashboardIntegrationsHost>: View {
         .dashboardBottomButtons {
             actions
         }
-        .navigationTitle(deviceId != nil ? strings.removeNodeTitle : strings.commonRemoveNode)
+        .navigationTitle(
+            deviceId != nil ? FrontendStrings.uiPanelConfigZwaveJsRemoveNodeTitle : FrontendStrings
+                .uiPanelConfigZwaveJsCommonRemoveNode
+        )
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -142,15 +147,15 @@ struct ZWaveJSRemoveNodeSheet<Host: DashboardIntegrationsHost>: View {
         case .loading, .start:
             EmptyView()
         case .startRemoval:
-            bar(integrationsStrings.remove, isDestructive: true) {
+            bar(FrontendStrings.uiCommonRemove, isDestructive: true) {
                 startRemoval()
             }
         case .startExclusion:
-            bar(strings.removeNodeStartExclusion, isDestructive: true) {
+            bar(FrontendStrings.uiPanelConfigZwaveJsRemoveNodeStartExclusion, isDestructive: true) {
                 startExclusion()
             }
         case .exclusion:
-            bar(strings.removeNodeCancelExclusion, isDestructive: false) {
+            bar(FrontendStrings.uiPanelConfigZwaveJsRemoveNodeCancelExclusion, isDestructive: false) {
                 dismiss()
             }
         case .remove, .finished, .failed, .timeout:

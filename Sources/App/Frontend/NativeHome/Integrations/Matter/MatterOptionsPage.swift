@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The options of the Matter integration (`matter-options-page`): commission a device with its
@@ -19,7 +20,6 @@ struct MatterOptionsPage<Host: DashboardIntegrationsHost>: View {
         var id: String { rawValue }
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     @State private var prompt: Prompt?
@@ -32,54 +32,50 @@ struct MatterOptionsPage<Host: DashboardIntegrationsHost>: View {
         self.host = host
     }
 
-    private var strings: DashboardMatterStrings {
-        integrationsStrings.matter
-    }
-
     var body: some View {
         IntegrationPageScroll {
             HAGroupedList {
                 row(
-                    strings.panelMobileAppCommisioning,
-                    strings.panelMobileAppCommisioningDescription,
-                    strings.panelMobileAppCommisioningAction
+                    FrontendStrings.uiPanelConfigMatterPanelMobileAppCommisioning,
+                    FrontendStrings.uiPanelConfigMatterPanelMobileAppCommisioningDescription,
+                    FrontendStrings.uiPanelConfigMatterPanelMobileAppCommisioningAction
                 ) {
-                    host.presentUnavailable(strings.panelMobileAppCommisioning)
+                    host.presentUnavailable(FrontendStrings.uiPanelConfigMatterPanelMobileAppCommisioning)
                 }
                 row(
-                    strings.panelCommissionDevice,
-                    strings.panelCommissionDeviceDescription,
-                    strings.panelCommissionDeviceAction
+                    FrontendStrings.uiPanelConfigMatterPanelCommissionDevice,
+                    FrontendStrings.uiPanelConfigMatterPanelCommissionDeviceDescription,
+                    FrontendStrings.uiPanelConfigMatterPanelCommissionDeviceAction
                 ) {
                     ask(.commission)
                 }
                 row(
-                    strings.panelAddSharedDevice,
-                    strings.panelAddSharedDeviceDescription,
-                    strings.panelAddSharedDeviceAction
+                    FrontendStrings.uiPanelConfigMatterPanelAddSharedDevice,
+                    FrontendStrings.uiPanelConfigMatterPanelAddSharedDeviceDescription,
+                    FrontendStrings.uiPanelConfigMatterPanelAddSharedDeviceAction
                 ) {
                     ask(.shared)
                 }
                 row(
-                    strings.panelSetWifiCredentials,
-                    strings.panelSetWifiCredentialsDescription,
-                    strings.panelSetWifiCredentialsAction
+                    FrontendStrings.uiPanelConfigMatterPanelSetWifiCredentials,
+                    FrontendStrings.uiPanelConfigMatterPanelSetWifiCredentialsDescription,
+                    FrontendStrings.uiPanelConfigMatterPanelSetWifiCredentialsAction
                 ) {
                     ask(.wifiName)
                 }
                 row(
-                    strings.panelSetThreadCredentials,
-                    strings.panelSetThreadCredentialsDescription,
-                    strings.panelSetThreadCredentialsAction
+                    FrontendStrings.uiPanelConfigMatterPanelSetThreadCredentials,
+                    FrontendStrings.uiPanelConfigMatterPanelSetThreadCredentialsDescription,
+                    FrontendStrings.uiPanelConfigMatterPanelSetThreadCredentialsAction
                 ) {
                     ask(.thread)
                 }
             }
             if isWorking {
-                HAProgressBar(label: strings.panelOptionsTitle)
+                HAProgressBar(label: FrontendStrings.uiPanelConfigMatterPanelOptionsTitle)
             }
         }
-        .navigationTitle(strings.panelOptionsTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigMatterPanelOptionsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .alert(promptTitle, isPresented: Binding(get: { prompt != nil }, set: {
             if !$0 {
@@ -134,32 +130,32 @@ struct MatterOptionsPage<Host: DashboardIntegrationsHost>: View {
 
     private var promptTitle: String {
         switch prompt {
-        case .commission: strings.panelPromptsCommissionDeviceTitle
-        case .shared: strings.panelPromptsAddSharedDeviceTitle
-        case .wifiName: strings.panelPromptsNetworkNameTitle
-        case .wifiPassword: strings.panelPromptsPasscodeTitle
-        case .thread: strings.panelPromptsSetThreadTitle
+        case .commission: FrontendStrings.uiPanelConfigMatterPanelPromptsCommissionDeviceTitle
+        case .shared: FrontendStrings.uiPanelConfigMatterPanelPromptsAddSharedDeviceTitle
+        case .wifiName: FrontendStrings.uiPanelConfigMatterPanelPromptsNetworkNameTitle
+        case .wifiPassword: FrontendStrings.uiPanelConfigMatterPanelPromptsPasscodeTitle
+        case .thread: FrontendStrings.uiPanelConfigMatterPanelPromptsSetThreadTitle
         case nil: ""
         }
     }
 
     private func promptLabel(_ asked: Prompt) -> String {
         switch asked {
-        case .commission: strings.panelPromptsCommissionDeviceInputLabel
-        case .shared: strings.panelPromptsAddSharedDeviceInputLabel
-        case .wifiName: strings.panelPromptsNetworkNameInputLabel
-        case .wifiPassword: strings.panelPromptsPasscodeInputLabel
-        case .thread: strings.panelPromptsSetThreadInputLabel
+        case .commission: FrontendStrings.uiPanelConfigMatterPanelPromptsCommissionDeviceInputLabel
+        case .shared: FrontendStrings.uiPanelConfigMatterPanelPromptsAddSharedDeviceInputLabel
+        case .wifiName: FrontendStrings.uiPanelConfigMatterPanelPromptsNetworkNameInputLabel
+        case .wifiPassword: FrontendStrings.uiPanelConfigMatterPanelPromptsPasscodeInputLabel
+        case .thread: FrontendStrings.uiPanelConfigMatterPanelPromptsSetThreadInputLabel
         }
     }
 
     private func promptConfirm(_ asked: Prompt) -> String {
         switch asked {
-        case .commission: strings.panelPromptsCommissionDeviceConfirm
-        case .shared: strings.panelPromptsAddSharedDeviceConfirm
-        case .wifiName: strings.panelPromptsNetworkNameConfirm
-        case .wifiPassword: strings.panelPromptsPasscodeConfirm
-        case .thread: strings.panelPromptsSetThreadConfirm
+        case .commission: FrontendStrings.uiPanelConfigMatterPanelPromptsCommissionDeviceConfirm
+        case .shared: FrontendStrings.uiPanelConfigMatterPanelPromptsAddSharedDeviceConfirm
+        case .wifiName: FrontendStrings.uiPanelConfigMatterPanelPromptsNetworkNameConfirm
+        case .wifiPassword: FrontendStrings.uiPanelConfigMatterPanelPromptsPasscodeConfirm
+        case .thread: FrontendStrings.uiPanelConfigMatterPanelPromptsSetThreadConfirm
         }
     }
 

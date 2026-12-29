@@ -249,6 +249,7 @@
 "ui::common::reset" = "Reset";
 "ui::common::retry" = "Opnieuw proberen";
 "ui::common::save" = "Opslaan";
+"ui::common::search" = "Zoek";
 "ui::common::stay" = "Blijven";
 "ui::common::submit" = "Verzenden";
 "ui::common::subpage_tabs" = "Pagina's";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Taal";
 "ui::components::logbook::automation_triggered" = "Getriggerd";
 "ui::components::logbook::cause::by" = "Door {name}";
+"ui::components::logbook::cause::by_automation" = "Door automatisering: {name}";
+"ui::components::logbook::cause::by_script" = "Door script: {name}";
+"ui::components::logbook::cause::by_state_change" = "Door statuswijziging: {name}";
 "ui::components::logbook::cause::scheduled" = "Gepland";
 "ui::components::logbook::cause::via" = "Via {name}";
 "ui::components::logbook::entries_not_found" = "Geen activiteit gevonden.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Systeeminstellingen voor {integration}";
 "ui::dialogs::date-picker::title" = "Selecteer datum";
 "ui::dialogs::date-picker::today" = "Vandaag";
+"ui::dialogs::device-registry-detail::enabled_cause" = "Uitgeschakeld door {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "apparaat";
+"ui::dialogs::device-registry-detail::type::service" = "dienst";
 "ui::dialogs::enter_code::title" = "Code invoeren";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Gekoppelde zone";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Kleur van de agenda";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Andere controllers";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Matter-apparaat toevoegen";
 "ui::dialogs::matter-add-device::existing::question" = "Met welke controller is het verbonden?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Zoek in de app van je controller naar de deelmodus en zet die aan. Je krijgt dan een setup-code. Vul die hieronder in.";
 "ui::dialogs::matter-add-device::generic::header" = "Voer de setup-code in";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Tik op {link_apps_services} en kies {home_assistant} uit de lijst.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Plak de code die je zojuist hebt gekregen van de andere controller.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Kopieer koppelcode";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Koppel apps en services";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Verbonden Matter-apps en -services";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Koppelcode";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Zoek je apparaat in de Google Home-app. Tik op het tandwielicoon om de apparaatinstellingen te openen en tik daarna op Apparaatinformatie.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Tik op {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Tik op {link_apps_services} en kies {use_pairing_code} uit de lijst";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Gebruik koppelcode";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Ja. Het is al in gebruik.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Mijn apparaat is gloednieuw of is teruggezet naar de fabrieksinstellingen.";
 "ui::dialogs::matter-add-device::main::header" = "Matter-apparaat toevoegen";
 "ui::dialogs::matter-add-device::main::question" = "Is je apparaat al toegevoegd aan een andere Matter-controller?";
+"ui::dialogs::matter-add-device::new::appstore" = "Download in de App Store";
 "ui::dialogs::matter-add-device::new::download_app" = "Installeer deze via de App Store of de Google Play Store als je deze nog niet hebt. Gebruik je de iOS-app al, zorg dan dat je iPhone of iPad iOS 16 of nieuwer heeft.";
+"ui::dialogs::matter-add-device::new::header" = "Matter-apparaat toevoegen";
 "ui::dialogs::matter-add-device::new::note" = "Je moet de mobiele Home Assistant Companion-app gebruiken om Matter-apparaten toe te voegen.";
+"ui::dialogs::matter-add-device::new::playstore" = "Ontdek het op Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Maak als nieuwe actie aan";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Maak als nieuwe voorwaarde aan";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Maak als nieuwe trigger aan";
@@ -1330,6 +1345,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Voor";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Afwijking voor (optioneel)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Als de template op een waarde uitkomt gelijk aan ‘true’";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Wanneer getriggerd door trigger";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Getriggerd door";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Geen ondersteuning voor visuele editor voor voorwaarde: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Je bekijkt een voorbeeld van de automatiseringsconfiguratie. Wil je de controle overnemen?";
@@ -1563,6 +1579,10 @@
 "ui::panel::config::backup::agents::location_settings" = "Locatie-instellingen";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Extra opslagruimte";
 "ui::panel::config::backup::agents::retention_all" = "Alle back-ups bewaren";
+"ui::panel::config::backup::agents::retention_backups" = "{count} {count, plural,\
+ one {back-up}\
+ other {back-ups}\
+} bewaren";
 "ui::panel::config::backup::agents::retention_inactive" = "Bewaren gepauzeerd";
 "ui::panel::config::backup::agents::unavailable_agents" = "Niet beschikbare locaties";
 "ui::panel::config::backup::app_update_backups::header" = "App-update-back-ups";
@@ -1622,6 +1642,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Decryptie wordt niet ondersteund voor deze back-up. De gedownloade back-up blijft versleuteld en kan niet worden geopend. Om hem terug te zetten, heb je de encryptiesleutel nodig.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Decryptie niet ondersteund";
 "ui::panel::config::backup::dialogs::download::description" = "Deze back-up is versleuteld met een andere sleutel dan de huidige. Voer de sleutel in van deze back-up.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Je kunt nog steeds {download_it_encrypted}. Om hem terug te zetten heb je de encryptiesleutel nodig.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "de back-up versleuteld downloaden";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Encryptiesleutel";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Er is een fout opgetreden tijdens het controleren van de back-up, probeer het opnieuw. Foutmelding: {error}";
@@ -1858,6 +1879,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "Blueprint-inhoud bekijken";
 "ui::panel::config::blueprint::caption" = "Blueprints";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Importeer blueprint";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Verwijder eerst alle onderstaande {type} die deze blueprint gebruiken voordat je hem verwijdert. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Deze blueprint is in gebruik en kan niet worden verwijderd";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Automatiseringen tonen";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Scripts tonen";
@@ -1965,12 +1987,15 @@
 "ui::panel::config::category::editor::name" = "Naam";
 "ui::panel::config::category::editor::unknown_error" = "Er is een onbekende fout opgetreden bij het bewaren van de categorie";
 "ui::panel::config::cloud::account::access_ends" = "Toegang eindigt {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "uitschakelen";
+"ui::panel::config::cloud::account::alexa::enable" = "inschakelen";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Schakel de Home Assistant-skill in voor Alexa";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Moeten nieuwe entiteiten automatisch beschikbaar worden gemaakt voor Alexa? Maakt ondersteunde apparaten beschikbaar die niet zijn geclassificeerd als beveiligingsapparaten.";
 "ui::panel::config::cloud::account::alexa::info" = "Met de Alexa-integratie voor Home Assistant Link kun je al je Home Assistant-apparaten bedienen via elk apparaat dat geschikt is voor Alexa.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Als je statusrapportage inschakelt, stuurt Home Assistant alle statuswijzigingen van beschikbaar gemaakte entiteiten naar Amazon. Zo zie je altijd de nieuwste status in de Alexa-app en kun je de statuswijzigingen gebruiken om routines te maken.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Voordat je Alexa kunt gebruiken, moet je de Home Assistant-skill voor Alexa activeren in de Alexa-app.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Ga verder met het instellen van Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Kan statusrapportage niet {enable_disable}.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Configureren";
@@ -2106,6 +2131,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "Je kunt tekst-naar-spraak in automatiseringen en scripts gebruiken door middel van de actie ‘tts.cloud_say’.";
 "ui::panel::config::cloud::account::tts::title" = "Tekst-naar-spraak";
 "ui::panel::config::cloud::account::tts::try" = "Probeer";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Voorbeeld kon niet worden geladen. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Laat een externe dienst gegevens naar Home Assistant sturen om een automatisering te activeren. Elke dienst krijgt zijn eigen geheime URL, zonder open poorten.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Behandel webhook-URL’s net zoals wachtwoorden en koppel ze niet aan risicovolle acties, zoals het openen van een deur.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Wat je kunt doen met webhooks";
@@ -2177,6 +2203,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Wachtwoord vergeten?";
 "ui::panel::config::cloud::login::hero_lead" = "De eenvoudige, veilige en vertrouwelijke manier om meer uit Home Assistant te halen, en de gemakkelijkste manier om de ontwikkeling ervan te steunen.";
 "ui::panel::config::cloud::login::hero_title" = "Hulpmiddelen voor jouw huis, ondersteuning voor Open Home";
+"ui::panel::config::cloud::login::partner_note" = "Deze dienst wordt beheerd door onze partner {nabu_casa_link}, een bedrijf dat is opgericht door de oprichters van Home Assistant.";
 "ui::panel::config::cloud::login::password" = "Wachtwoord";
 "ui::panel::config::cloud::login::password_error_msg" = "Wachtwoorden moeten uit ten minste 8 tekens bestaan";
 "ui::panel::config::cloud::login::sign_in" = "Aanmelden";
@@ -2193,6 +2220,7 @@
 "ui::panel::config::cloud::register::email_address" = "E-mailadres";
 "ui::panel::config::cloud::register::headline" = "Start een gratis proefperiode";
 "ui::panel::config::cloud::register::information" = "Maak een account aan om je gratis proefperiode van één maand bij Home Assistant Link te starten. Je hoeft hiervoor geen betaalgegevens door te geven.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Heb je niets ontvangen? Kijk dan even in je spammap of {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "verstuur het bevestigings-e-mailbericht opnieuw";
 "ui::panel::config::cloud::register::sign_in_instead" = "Toch aanmelden";
 "ui::panel::config::cloud::register::start_trial" = "Proefversie starten";
@@ -2656,6 +2684,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Netverbruik";
 "ui::panel::config::energy::suggestions::slots::solar" = "Zonne-energieproductie";
 "ui::panel::config::energy::suggestions::sub" = "Kies waar elke meter thuishoort en voeg deze toe of negeer deze.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# meter zit}\
+  other {# meters zitten}\
+} nog niet in je energiedashboard";
 "ui::panel::config::energy::tabs::electricity" = "Elektriciteit";
 "ui::panel::config::energy::tabs::gas" = "Gas";
 "ui::panel::config::energy::tabs::heat" = "Warmte";
@@ -3231,6 +3263,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Stel Wifi-aanmeldgegevens in";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Stel in";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Stel de wifi-aanmeldgegevens in voor Matter-apparaten";
+"ui::panel::config::matter::panel::show_map" = "Kaart tonen";
 "ui::panel::config::matter::panel::status_offline" = "Offline";
 "ui::panel::config::matter::panel::status_online" = "Online";
 "ui::panel::config::matter::panel::thread_panel" = "Thread-instellingen";
@@ -3254,6 +3287,7 @@
 "ui::panel::config::matter::visualization::area" = "Ruimte";
 "ui::panel::config::matter::visualization::border_router" = "Border router";
 "ui::panel::config::matter::visualization::bridged" = "Via bridge";
+"ui::panel::config::matter::visualization::bridged_by" = "Verbonden via";
 "ui::panel::config::matter::visualization::bridged_device" = "Apparaat via bridge";
 "ui::panel::config::matter::visualization::bridged_devices" = "Apparaten via bridge";
 "ui::panel::config::matter::visualization::empty" = "Gegevens voor netwerktopologie zijn nog niet beschikbaar.";
@@ -3723,12 +3757,14 @@
 "ui::panel::config::tag::add_tag" = "Tag toevoegen";
 "ui::panel::config::tag::confirm_delete" = "De tag ‘{tag}’ wordt definitief verwijderd.";
 "ui::panel::config::tag::confirm_delete_title" = "Tag verwijderen?";
+"ui::panel::config::tag::detail::companion_apps" = "Companion-apps";
 "ui::panel::config::tag::detail::description" = "Beschrijving";
 "ui::panel::config::tag::detail::name" = "Naam";
 "ui::panel::config::tag::detail::new_tag" = "Nieuwe tag";
 "ui::panel::config::tag::detail::tag_details" = "Tagdetails";
 "ui::panel::config::tag::detail::tag_id" = "Tag-ID";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Automatisch gegenereerd als het leeg blijft";
+"ui::panel::config::tag::detail::usage" = "Een tag kan een automatisering activeren wanneer deze wordt gescand. Dit kunnen NFC-tags, QR-codes of andere soorten tags zijn. Gebruik onze {companion_link} om deze tag naar een programmeerbare NFC-tag te schrijven, of kopieer en print de QR-code hieronder.";
 "ui::panel::config::tag::detail::use_custom_id" = "Gebruik een aangepast tag-ID";
 "ui::panel::config::tag::never_scanned" = "Nooit gescand";
 "ui::panel::config::tag::no_tags" = "Geen tags";
@@ -4979,6 +5015,7 @@ Tip: abonneer je op een specifieker gebeurtenistype, of gebruik het filter om de
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Koolstofarm";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Zonne-energie";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Water";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Totaal {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Productie {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Totaal batterij";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Kosten";
@@ -5029,6 +5066,10 @@ Tip: abonneer je op een specifieker gebeurtenistype, of gebruik het filter om de
 "ui::panel::lovelace::cards::todo-list::add_item" = "Item toevoegen";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Voltooid";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Verwijder voltooide items";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+   one {item wordt}\
+   other {items worden}\
+} definitief verwijderd van de takenlijst.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Verwijder voltooide items?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Verwijder item";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Verlaat de modus voor opnieuw ordenen";
@@ -5246,8 +5287,13 @@ Tip: abonneer je op een specifieker gebeurtenistype, of gebruik het filter om de
 "ui::panel::marketplace::column::installed_version" = "Geïnstalleerde versie";
 "ui::panel::marketplace::common::type::theme" = "Thema";
 "ui::panel::my::component_not_loaded" = "Deze omleiding wordt niet ondersteund door je Home Assistant-instantie. Je hebt de integratie {integration} nodig om deze omleiding te gebruiken.";
+"ui::panel::my::documentation" = "documentatie";
+"ui::panel::my::download_app" = "Download de app hier";
 "ui::panel::my::error" = "Er is een onbekende fout opgetreden";
 "ui::panel::my::faq_link" = "Veelgestelde vragen over My Home Assistant";
+"ui::panel::my::no_supervisor" = "Deze omleiding wordt niet ondersteund door je Home Assistant-installatie. Hiervoor is de installatiemethode Home Assistant OS nodig. Bekijk de {docs_link} voor meer informatie.";
+"ui::panel::my::not_app" = "Deze omleiding werkt alleen vanaf een mobiel apparaat waarop de Home Assistant Companion-app is geïnstalleerd. {link}.";
+"ui::panel::my::not_supported" = "Deze omleiding wordt niet ondersteund door je Home Assistant-instantie. Controleer de {link} voor de ondersteunde omleidingen en de versie waarin ze zijn geïntroduceerd.";
 "ui::panel::my::url_error" = "De opgegeven URL is ongeldig.";
 "ui::panel::page-onboarding::welcome::appstore" = "Download in de App Store";
 "ui::panel::page-onboarding::welcome::playstore" = "Ontdek het op Google Play";

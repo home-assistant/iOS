@@ -788,7 +788,7 @@ struct SettingsView: View {
                                 Current.isCatalyst && macSidebarSelection == .item(item) ? .semibold : .regular
                             )
                             .lineLimit(Current.isCatalyst ? 1 : nil)
-                        if item == .complications || item == .remindersSync {
+                        if item == .remindersSync {
                             LabsBadge()
                         }
                     }

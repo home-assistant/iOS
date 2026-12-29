@@ -21,6 +21,24 @@ struct MatterSnapshotTests {
         await IntegrationsSnapshot.assert(page.view(), suite: "MatterSnapshotTests", named: page.rawValue)
     }
 
+    /// The step after a device was added: a sensor, whose type can be set.
+    @Test func deviceAdded() async {
+        let host = MatterAddDeviceHost()
+        host.entries = ["binary_sensor.door": ["entity_id": "binary_sensor.door", "original_device_class": "door"]]
+        host.setUp = {
+            host.devices.append(MatterAddDeviceHost.device("new", node: "deviceid_2", name: "Door sensor"))
+            host.entities.append(MatterAddDeviceHost.entity("binary_sensor.door", device: "new"))
+            return .success("Front door")
+        }
+        let model = MatterAddDeviceModel(host: host)
+        await model.addNew()
+        await IntegrationsSnapshot.assert(
+            NavigationStack { MatterAddDeviceSheet(host: host, model: model) }.environmentObject(host.context),
+            suite: "MatterSnapshotTests",
+            named: "device-added"
+        )
+    }
+
     @Test func theFixturesReadAsTheFrontendsTypes() throws {
         let server = DashboardMatterPreviewServer()
         let topology = try MatterNetworkTopology(value: server.answer(.networkTopology(refresh: false)).get())

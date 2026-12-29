@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The Modbus panel (`modbus-config-dashboard`): how many units are talked to over how many
@@ -8,17 +9,12 @@ import SwiftUI
 /// the integration's page), and for a serial one the way to the serial ports. The bar's button
 /// reads everything again.
 struct ModbusDashboardPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<[ModbusConnection]>.loading
     @State private var entries: [String: ConfigEntry] = [:]
 
     init(host: Host) {
         self.host = host
-    }
-
-    private var strings: DashboardModbusStrings {
-        integrationsStrings.modbus
     }
 
     var body: some View {
@@ -28,21 +24,25 @@ struct ModbusDashboardPage<Host: DashboardIntegrationsHost>: View {
                 DashboardSystemLoadingView(failure: nil)
             case let .failed(message):
                 IntegrationPageScroll {
-                    HAAlertView(message ?? "", title: strings.loadingError, alertType: .error)
+                    HAAlertView(
+                        message ?? "",
+                        title: FrontendStrings.uiPanelConfigModbusLoadingError,
+                        alertType: .error
+                    )
                 }
             case let .loaded(connections):
                 if connections.isEmpty {
                     HAEmptyStateView(
                         icon: .transitConnectionVariantIcon,
-                        heading: strings.noConnections,
-                        description: strings.noConnectionsDescription
+                        heading: FrontendStrings.uiPanelConfigModbusNoConnections,
+                        description: FrontendStrings.uiPanelConfigModbusNoConnectionsDescription
                     ) {}
                 } else {
                     content(connections)
                 }
             }
         }
-        .navigationTitle(strings.title)
+        .navigationTitle(FrontendStrings.uiPanelConfigModbusTitle)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -51,7 +51,7 @@ struct ModbusDashboardPage<Host: DashboardIntegrationsHost>: View {
                         await load()
                     }
                 } label: {
-                    Label(integrationsStrings.refresh, systemSymbol: .arrowClockwise)
+                    Label(FrontendStrings.uiCommonRefresh, systemSymbol: .arrowClockwise)
                 }
             }
         }
@@ -66,13 +66,16 @@ struct ModbusDashboardPage<Host: DashboardIntegrationsHost>: View {
             HAGroupedList {
                 IntegrationStatusRow(
                     level: isUp ? .online : .offline,
-                    status: strings.statusSummary(connections.reduce(0) { $0 + $1.unitCount }, connections.count),
-                    detail: strings.connections,
+                    status: FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigModbusStatusSummary,
+                        ["units": connections.reduce(0) { $0 + $1.unitCount }, "total": connections.count]
+                    ),
+                    detail: FrontendStrings.uiPanelConfigModbusConnections,
                     domain: "modbus"
                 )
             }
-            IntegrationSectionHeader(strings.connections)
-            Text(strings.connectionsDescription)
+            IntegrationSectionHeader(FrontendStrings.uiPanelConfigModbusConnections)
+            Text(FrontendStrings.uiPanelConfigModbusConnectionsDescription)
                 .haFont(.system(size: 14))
                 .foregroundStyle(.secondary)
             ForEach(connections) { connection in
@@ -92,9 +95,10 @@ struct ModbusDashboardPage<Host: DashboardIntegrationsHost>: View {
                     if connection.serialDevice != nil, host.context.hass.components.contains("usb") {
                         IntegrationLinkRow(
                             path: "/config/serial",
-                            headline: strings.viewSerialPort,
+                            headline: FrontendStrings.uiPanelConfigModbusViewSerialPort,
                             icon: .cableDataIcon,
-                            onUnavailable: { host.presentUnavailable(strings.viewSerialPort) }
+                            onUnavailable: { host.presentUnavailable(FrontendStrings.uiPanelConfigModbusViewSerialPort)
+                            }
                         )
                     }
                 }
@@ -109,7 +113,10 @@ struct ModbusDashboardPage<Host: DashboardIntegrationsHost>: View {
     /// connection was listed has nowhere to lead.
     @ViewBuilder
     private func holder(_ holder: ModbusConnection.Holder, of connection: ModbusConnection) -> some View {
-        let units = strings.units(holder.units.count, holder.units.map(String.init).joined(separator: ", "))
+        let units = FrontendStrings.format(
+            FrontendStrings.uiPanelConfigModbusUnits,
+            ["count": holder.units.count, "ids": holder.units.map(String.init).joined(separator: ", ")]
+        )
         if connection.source != .yaml, let entry = entries[holder.id] {
             IntegrationLinkRow(
                 path: "/config/integrations/integration/\(entry.domain)#config_entry=\(holder.id)",
@@ -131,24 +138,26 @@ struct ModbusDashboardPage<Host: DashboardIntegrationsHost>: View {
 
     private func transportName(_ connection: ModbusConnection) -> String {
         switch connection.transport {
-        case .tcp: strings.transportTcp
-        case .udp: strings.transportUdp
-        case .serial: strings.transportSerial
+        case .tcp: FrontendStrings.uiPanelConfigModbusTransportTcp
+        case .udp: FrontendStrings.uiPanelConfigModbusTransportUdp
+        case .serial: FrontendStrings.uiPanelConfigModbusTransportSerial
         case .unknown: connection.transportName
         }
     }
 
     private func secondaryName(_ connection: ModbusConnection) -> String {
         connection.source == .yaml
-            ? "\(transportName(connection)) • \(strings.configuredInYaml)"
+            ? "\(transportName(connection)) • \(FrontendStrings.uiPanelConfigModbusConfiguredInYaml)"
             : transportName(connection)
     }
 
     private func stateName(_ connection: ModbusConnection) -> String {
         if connection.serialDevice != nil {
-            return connection.isConnected ? strings.stateOpen : strings.stateClosed
+            return connection.isConnected ? FrontendStrings.uiPanelConfigModbusStateOpen : FrontendStrings
+                .uiPanelConfigModbusStateClosed
         }
-        return connection.isConnected ? strings.stateConnected : strings.stateNotConnected
+        return connection.isConnected ? FrontendStrings.uiPanelConfigModbusStateConnected : FrontendStrings
+            .uiPanelConfigModbusStateNotConnected
     }
 
     private func load() async {

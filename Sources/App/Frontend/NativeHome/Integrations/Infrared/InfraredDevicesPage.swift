@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The infrared devices (`infrared-devices-page`), which the frontend draws as a table: here a
@@ -6,7 +7,6 @@ import SwiftUI
 /// emitter and a receiver) and when it was last used, leading to its page where it is a device of
 /// the registry.
 struct InfraredDevicesPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelNow) private var now
     @Environment(\.locale) private var locale
     @ObservedObject private var host: Host
@@ -16,20 +16,17 @@ struct InfraredDevicesPage<Host: DashboardIntegrationsHost>: View {
         self.host = host
     }
 
-    private var strings: DashboardInfraredStrings {
-        integrationsStrings.infrared
-    }
-
     var body: some View {
         let devices = InfraredDevice.devices(in: host.context)
             .filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
         IntegrationPageScroll {
             HAGroupedList {
                 if devices.isEmpty {
-                    HAGroupedListNote(strings.noDevices)
+                    HAGroupedListNote(FrontendStrings.uiPanelConfigInfraredNoDevices)
                 }
                 ForEach(devices) { device in
-                    let facts = "\(strings.type): \(typeLabel(device.type)) · \(strings.lastUsed): \(lastUsed(device))"
+                    let facts =
+                        "\(FrontendStrings.uiPanelConfigInfraredType): \(typeLabel(device.type)) · \(FrontendStrings.uiPanelConfigInfraredLastUsed): \(lastUsed(device))"
                     if let deviceId = device.deviceId {
                         IntegrationLinkRow(
                             path: "/config/devices/device/\(deviceId)",
@@ -44,8 +41,8 @@ struct InfraredDevicesPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .searchable(text: $search, prompt: integrationsStrings.search)
-        .navigationTitle(strings.devicesNavigation)
+        .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
+        .navigationTitle(FrontendStrings.uiPanelConfigInfraredDevicesNavigation)
         .navigationBarTitleDisplayMode(.inline)
     }
 

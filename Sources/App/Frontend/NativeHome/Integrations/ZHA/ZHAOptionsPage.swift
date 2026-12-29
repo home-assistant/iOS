@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The options of the Zigbee integration (`zha-options-page`): identify on join, the lights'
@@ -7,7 +8,6 @@ import SwiftUI
 /// custom number of seconds), and whether mains-powered devices are polled at startup. The button
 /// saves the whole configuration, every section with it, as the frontend does.
 struct ZHAOptionsPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<ZHAConfiguration>.loading
     @State private var customMains = false
@@ -16,10 +16,6 @@ struct ZHAOptionsPage<Host: DashboardIntegrationsHost>: View {
 
     init(host: Host) {
         self.host = host
-    }
-
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
     }
 
     var body: some View {
@@ -34,51 +30,52 @@ struct ZHAOptionsPage<Host: DashboardIntegrationsHost>: View {
                     HAGroupedList {
                         toggle(
                             .enableIdentifyOnJoin,
-                            strings.configurationPageEnableIdentifyOnJoinLabel,
-                            strings.configurationPageEnableIdentifyOnJoinDescription
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageEnableIdentifyOnJoinLabel,
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageEnableIdentifyOnJoinDescription
                         )
                         ZHAActionRow(
-                            headline: strings.configurationPageDefaultLightTransitionLabel,
-                            supportingText: strings.configurationPageDefaultLightTransitionDescription
+                            headline: FrontendStrings.uiPanelConfigZhaConfigurationPageDefaultLightTransitionLabel,
+                            supportingText: FrontendStrings
+                                .uiPanelConfigZhaConfigurationPageDefaultLightTransitionDescription
                         ) {
                             seconds(.defaultLightTransition)
                         }
                         toggle(
                             .enhancedLightTransition,
-                            strings.configurationPageEnhancedLightTransitionLabel,
-                            strings.configurationPageEnhancedLightTransitionDescription
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageEnhancedLightTransitionLabel,
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageEnhancedLightTransitionDescription
                         )
                         toggle(
                             .lightTransitioningFlag,
-                            strings.configurationPageLightTransitioningFlagLabel,
-                            strings.configurationPageLightTransitioningFlagDescription
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageLightTransitioningFlagLabel,
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageLightTransitioningFlagDescription
                         )
                         toggle(
                             .groupMembersAssumeState,
-                            strings.configurationPageGroupMembersAssumeStateLabel,
-                            strings.configurationPageGroupMembersAssumeStateDescription
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageGroupMembersAssumeStateLabel,
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageGroupMembersAssumeStateDescription
                         )
                         timeout(
                             .considerUnavailableMains,
-                            strings.configurationPageConsiderUnavailableMainsLabel,
-                            strings.configurationPageConsiderUnavailableMainsDescription,
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageConsiderUnavailableMainsLabel,
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageConsiderUnavailableMainsDescription,
                             isCustom: $customMains
                         )
                         timeout(
                             .considerUnavailableBattery,
-                            strings.configurationPageConsiderUnavailableBatteryLabel,
-                            strings.configurationPageConsiderUnavailableBatteryDescription,
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageConsiderUnavailableBatteryLabel,
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageConsiderUnavailableBatteryDescription,
                             isCustom: $customBattery
                         )
                         toggle(
                             .enableMainsStartupPolling,
-                            strings.configurationPageEnableMainsStartupPollingLabel,
-                            strings.configurationPageEnableMainsStartupPollingDescription
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageEnableMainsStartupPollingLabel,
+                            FrontendStrings.uiPanelConfigZhaConfigurationPageEnableMainsStartupPollingDescription
                         )
                     }
                 }
                 .dashboardBottomButtons {
-                    HAProgressButton(strings.configurationPageUpdateButton, state: saveState) {
+                    HAProgressButton(FrontendStrings.uiPanelConfigZhaConfigurationPageUpdateButton, state: saveState) {
                         Task {
                             await save()
                         }
@@ -88,7 +85,7 @@ struct ZHAOptionsPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(strings.configurationPageOptionsTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZhaConfigurationPageOptionsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await load()
@@ -143,7 +140,7 @@ struct ZHAOptionsPage<Host: DashboardIntegrationsHost>: View {
                     ForEach(ZHAConfiguration.predefinedTimeouts, id: \.self) { seconds in
                         Text(timeoutTitle(seconds, isDefault: Double(seconds) == option.defaultNumber)).tag(seconds)
                     }
-                    Text(strings.configurationPageTimeoutCustom).tag(0)
+                    Text(FrontendStrings.uiPanelConfigZhaConfigurationPageTimeoutCustom).tag(0)
                 }
             } label: {
                 HStack(spacing: DesignSystem.Spaces.half) {
@@ -154,7 +151,7 @@ struct ZHAOptionsPage<Host: DashboardIntegrationsHost>: View {
             }
         }
         if isCustom.wrappedValue {
-            ZHAActionRow(headline: strings.configurationPageCustomSeconds) {
+            ZHAActionRow(headline: FrontendStrings.uiPanelConfigZhaConfigurationPageCustomSeconds) {
                 seconds(option)
             }
         }
@@ -169,19 +166,37 @@ struct ZHAOptionsPage<Host: DashboardIntegrationsHost>: View {
     private func timeoutLabel(_ option: ZHAOption, isCustom: Bool) -> String {
         let seconds = timeoutSelection(option, isCustom: isCustom)
         return seconds == 0
-            ? strings.configurationPageTimeoutCustom
+            ? FrontendStrings.uiPanelConfigZhaConfigurationPageTimeoutCustom
             : timeoutTitle(seconds, isDefault: Double(seconds) == option.defaultNumber)
     }
 
     private func timeoutTitle(_ seconds: Int, isDefault: Bool) -> String {
-        let mark = isDefault ? " (\(strings.configurationPageTimeoutDefault))" : ""
+        let mark = isDefault ? " (\(FrontendStrings.uiPanelConfigZhaConfigurationPageTimeoutDefault))" : ""
         switch seconds {
-        case 1800: return strings.configurationPageTimeout30Min(mark)
-        case 3600: return strings.configurationPageTimeout1Hour(mark)
-        case 7200: return strings.configurationPageTimeout2Hours(mark)
-        case 21600: return strings.configurationPageTimeout6Hours(mark)
-        case 43200: return strings.configurationPageTimeout12Hours(mark)
-        default: return strings.configurationPageTimeout24Hours(mark)
+        case 1800: return FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZhaConfigurationPageTimeout30Min,
+                ["default": mark]
+            )
+        case 3600: return FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZhaConfigurationPageTimeout1Hour,
+                ["default": mark]
+            )
+        case 7200: return FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZhaConfigurationPageTimeout2Hours,
+                ["default": mark]
+            )
+        case 21600: return FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZhaConfigurationPageTimeout6Hours,
+                ["default": mark]
+            )
+        case 43200: return FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZhaConfigurationPageTimeout12Hours,
+                ["default": mark]
+            )
+        default: return FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZhaConfigurationPageTimeout24Hours,
+                ["default": mark]
+            )
         }
     }
 

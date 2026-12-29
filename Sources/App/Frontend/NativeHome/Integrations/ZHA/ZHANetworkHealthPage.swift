@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The network health page of the Zigbee panel (`zha-network-health-page`): how many devices are
@@ -7,7 +8,6 @@ import SwiftUI
 /// frontend opens the two "worth a look" findings on sub-pages; here their devices are listed
 /// under them.
 struct ZHANetworkHealthPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<ZHANetworkHealth>.loading
     @State private var registryDevices: [ConfigDevice] = []
@@ -18,33 +18,32 @@ struct ZHANetworkHealthPage<Host: DashboardIntegrationsHost>: View {
         self.host = host
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     var body: some View {
         Group {
             switch state {
             case .loading:
                 DashboardSystemLoadingView(failure: nil)
             case .failed:
-                DashboardSystemLoadingView(failure: .some(strings.networkHealthLoadingError))
+                DashboardSystemLoadingView(failure: .some(FrontendStrings.uiPanelConfigZhaNetworkHealthLoadingError))
             case let .loaded(health):
                 content(health)
             }
         }
-        .navigationTitle(strings.networkHealthTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZhaNetworkHealthTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     pushed = ZHARoute.visualization(deviceId: nil).address
                 } label: {
-                    Label(strings.networkHealthShowMap, systemSymbol: .point3ConnectedTrianglepathDotted)
+                    Label(
+                        FrontendStrings.uiPanelConfigZhaNetworkHealthShowMap,
+                        systemSymbol: .point3ConnectedTrianglepathDotted
+                    )
                 }
             }
         }
-        .integrationPush($pushed) { _ in host.presentUnavailable(strings.networkHealthShowMap) }
+        .integrationPush($pushed) { _ in host.presentUnavailable(FrontendStrings.uiPanelConfigZhaNetworkHealthShowMap) }
         .task {
             await load()
         }
@@ -55,16 +54,16 @@ struct ZHANetworkHealthPage<Host: DashboardIntegrationsHost>: View {
         let counts = health.bandCounts
         let attention = ZHANetworkHealth.attentionCount(found)
         return IntegrationPageScroll {
-            HAGroupedList(header: strings.networkHealthNetworkTitle) {
+            HAGroupedList(header: FrontendStrings.uiPanelConfigZhaNetworkHealthNetworkTitle) {
                 if health.devices.isEmpty {
-                    HAGroupedListNote(strings.networkHealthNoDevices)
+                    HAGroupedListNote(FrontendStrings.uiPanelConfigZhaNetworkHealthNoDevices)
                 }
                 ForEach(ZHASignalBand.barBands.filter { (counts[$0] ?? 0) > 0 }, id: \.self) { band in
                     HStack(spacing: DesignSystem.Spaces.one) {
                         Circle()
                             .fill(color(of: band))
                             .frame(width: 10, height: 10)
-                        Text(strings.signalBand(band, counts[band] ?? 0))
+                        Text(ZHAWords.signalBand(band, counts[band] ?? 0))
                         Spacer(minLength: .zero)
                     }
                     .haFont(.system(size: 14))
@@ -73,11 +72,14 @@ struct ZHANetworkHealthPage<Host: DashboardIntegrationsHost>: View {
                     .background(Color.haCardBackground)
                 }
             }
-            Text(strings.networkHealthSnapshot)
+            Text(FrontendStrings.uiPanelConfigZhaNetworkHealthSnapshot)
                 .haFont(.system(size: 14))
                 .foregroundStyle(.secondary)
             if attention > 0 {
-                HAGroupedList(header: strings.networkHealthAttentionTitle(attention)) {
+                HAGroupedList(header: FrontendStrings.format(
+                    FrontendStrings.uiPanelConfigZhaNetworkHealthAttentionTitle,
+                    ["count": attention]
+                )) {
                     ForEach(ZHAHealthFinding.needsAttention, id: \.self) { finding in
                         ForEach(found[finding] ?? []) { device in
                             row(device, finding: finding, health: health)
@@ -91,9 +93,13 @@ struct ZHANetworkHealthPage<Host: DashboardIntegrationsHost>: View {
                         row(device, finding: finding, health: health)
                     }
                 }
-                Text(finding == .weakSignal ? strings.networkHealthWeakSignalTip : strings.networkHealthLowBatteryTip)
-                    .haFont(.system(size: 14))
-                    .foregroundStyle(.secondary)
+                Text(
+                    finding == .weakSignal ? FrontendStrings
+                        .uiPanelConfigZhaNetworkHealthWeakSignalTip : FrontendStrings
+                        .uiPanelConfigZhaNetworkHealthLowBatteryTip
+                )
+                .haFont(.system(size: 14))
+                .foregroundStyle(.secondary)
             }
         }
         .refreshable {
@@ -102,8 +108,12 @@ struct ZHANetworkHealthPage<Host: DashboardIntegrationsHost>: View {
     }
 
     private func header(_ finding: ZHAHealthFinding, count: Int) -> String {
-        finding == .weakSignal ? strings.networkHealthWeakSignalCount(count) : strings
-            .networkHealthLowBatteryCount(count)
+        FrontendStrings.format(
+            finding == .weakSignal
+                ? FrontendStrings.uiPanelConfigZhaNetworkHealthWeakSignalCount
+                : FrontendStrings.uiPanelConfigZhaNetworkHealthLowBatteryCount,
+            ["count": count]
+        )
     }
 
     private func color(of band: ZHASignalBand) -> Color {
@@ -116,18 +126,28 @@ struct ZHANetworkHealthPage<Host: DashboardIntegrationsHost>: View {
     }
 
     private func row(_ device: ZHADevice, finding: ZHAHealthFinding, health: ZHANetworkHealth) -> some View {
-        var facts = [strings.finding(finding)]
+        var facts = [ZHAWords.finding(finding)]
         if finding == .weakSignal, let lqi = health.linkQuality(of: device) {
-            facts.append(strings.networkHealthLqiValue(HANumberInput.text(of: lqi)))
+            facts.append(FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZhaNetworkHealthLqiValue,
+                ["lqi": HANumberInput.text(of: lqi)]
+            ))
         }
         if finding == .lowBattery, let level = batteryLevel(device) {
             facts.append("\(HANumberInput.text(of: level))%")
         }
         if let parent = health.parents[device.ieee] {
-            facts.append(strings.networkHealthViaRouter(parent))
+            facts.append(FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZhaNetworkHealthViaRouter,
+                ["router": parent]
+            ))
         }
         if let battery = ZHANetworkHealth.isBatteryPowered(device) {
-            facts.append(battery ? strings.networkHealthPowerBattery : strings.networkHealthPowerMains)
+            facts
+                .append(
+                    battery ? FrontendStrings.uiPanelConfigZhaNetworkHealthPowerBattery : FrontendStrings
+                        .uiPanelConfigZhaNetworkHealthPowerMains
+                )
         }
         return IntegrationLinkRow(
             path: ZHARoute.device(ieee: device.ieee, tab: nil).address,

@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The Matter network's map (`matter-network-visualization`), which the frontend draws as a
@@ -7,7 +8,6 @@ import SwiftUI
 /// device of the home leading to its page. The bar's button asks the server to collect the
 /// topology again.
 struct MatterVisualizationPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<MatterNetworkTopology>.loading
     @State private var isRefreshing = false
@@ -16,26 +16,28 @@ struct MatterVisualizationPage<Host: DashboardIntegrationsHost>: View {
         self.host = host
     }
 
-    private var strings: DashboardMatterStrings {
-        integrationsStrings.matter
-    }
-
     var body: some View {
         Group {
             switch state {
             case .loading:
                 DashboardSystemLoadingView(failure: nil)
             case let .failed(message):
-                DashboardSystemLoadingView(failure: .some(strings.visualizationErrorLoading(message ?? "")))
+                DashboardSystemLoadingView(failure: .some(FrontendStrings.format(
+                    FrontendStrings.uiPanelConfigMatterVisualizationErrorLoading,
+                    ["error": message ?? ""]
+                )))
             case let .loaded(topology):
                 if topology.nodes.isEmpty {
-                    HAEmptyStateView(icon: .vectorPolylineIcon, description: strings.visualizationEmpty) {}
+                    HAEmptyStateView(
+                        icon: .vectorPolylineIcon,
+                        description: FrontendStrings.uiPanelConfigMatterVisualizationEmpty
+                    ) {}
                 } else {
                     IntegrationPageScroll {
                         ForEach(MatterTopologyNodeCategory.allCases, id: \.self) { category in
                             let nodes = topology.nodes.filter { $0.category == category }
                             if !nodes.isEmpty {
-                                HAGroupedList(header: strings.category(category)) {
+                                HAGroupedList(header: MatterWords.category(category)) {
                                     ForEach(nodes) { node in
                                         row(node)
                                     }
@@ -49,7 +51,7 @@ struct MatterVisualizationPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(strings.visualizationHeader)
+        .navigationTitle(FrontendStrings.uiPanelConfigMatterVisualizationHeader)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -63,7 +65,10 @@ struct MatterVisualizationPage<Host: DashboardIntegrationsHost>: View {
                     if isRefreshing {
                         ProgressView()
                     } else {
-                        Label(strings.visualizationRefreshTopology, systemSymbol: .arrowClockwise)
+                        Label(
+                            FrontendStrings.uiPanelConfigMatterVisualizationRefreshTopology,
+                            systemSymbol: .arrowClockwise
+                        )
                     }
                 }
                 .disabled(isRefreshing)
@@ -77,10 +82,13 @@ struct MatterVisualizationPage<Host: DashboardIntegrationsHost>: View {
     @ViewBuilder
     private func row(_ node: MatterTopologyNode) -> some View {
         let device = node.deviceId.flatMap { host.context.hass.devices[$0] }
-        let name = device?.displayName ?? node.ownName ?? strings.visualizationUnknownDevice
+        let name = device?.displayName ?? node.ownName ?? FrontendStrings.uiPanelConfigMatterVisualizationUnknownDevice
         let facts = [
             node.networkName.flatMap { $0.isEmpty ? nil : $0 },
-            node.nodeId.map { strings.visualizationNode(String(format: "%.0f", $0)) },
+            node.nodeId.map { FrontendStrings.format(
+                FrontendStrings.uiPanelConfigMatterVisualizationNode,
+                ["node_id": String(format: "%.0f", $0)]
+            ) },
         ].compactMap { $0 }.joined(separator: " · ")
         if let deviceId = node.deviceId, device != nil {
             IntegrationLinkRow(

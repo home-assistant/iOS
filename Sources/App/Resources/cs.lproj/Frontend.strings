@@ -251,6 +251,7 @@
 "ui::common::reset" = "Obnovit";
 "ui::common::retry" = "Zkusit znovu";
 "ui::common::save" = "Uložit";
+"ui::common::search" = "Hledat";
 "ui::common::stay" = "Zůstat";
 "ui::common::submit" = "Odeslat";
 "ui::common::subpage_tabs" = "Stránky";
@@ -350,6 +351,9 @@
 "ui::components::language-picker::language" = "Jazyk";
 "ui::components::logbook::automation_triggered" = "Spuštěno";
 "ui::components::logbook::cause::by" = "Od {name}";
+"ui::components::logbook::cause::by_automation" = "Automatizací: {name}";
+"ui::components::logbook::cause::by_script" = "Skriptem: {name}";
+"ui::components::logbook::cause::by_state_change" = "Změnou stavu: {name}";
 "ui::components::logbook::cause::scheduled" = "Naplánováno";
 "ui::components::logbook::cause::via" = "Prostřednictvím {name}";
 "ui::components::logbook::entries_not_found" = "Nebyla nalezena žádná aktivita.";
@@ -474,6 +478,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Systémové volby pro {integration}";
 "ui::dialogs::date-picker::title" = "Vybrat datum";
 "ui::dialogs::date-picker::today" = "Dnes";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type} zakázán z důvodu {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "zařízení";
+"ui::dialogs::device-registry-detail::type::service" = "službu";
 "ui::dialogs::enter_code::title" = "Zadat kód";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Přidružená zóna";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Barva kalendáře";
@@ -673,6 +680,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Ostatní ovladače";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Přidat zařízení Matter";
 "ui::dialogs::matter-add-device::existing::question" = "Ke kterému ovladači je připojeno?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Vyhledejte režim sdílení v aplikaci ovladače a aktivujte jej. Obdržíte kód pro sdílení, zadejte jej níže.";
 "ui::dialogs::matter-add-device::generic::header" = "Zadat kód nastavení";
@@ -687,7 +695,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Klepněte na {link_apps_services} a ze seznamu vyberte {home_assistant}.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Vložte kód, který jste právě obdrželi z druhého ovladače.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Kopírovat párovací kód";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Propojit aplikace a služby";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Propojit aplikace a služby Matter";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Párovací kód";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Najděte své zařízení v aplikaci Google Home. Klepnutím na ikonu ozubeného kola otevřete nastavení zařízení.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Klepněte na {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Klepněte na {link_apps_services} a ze seznamu vyberte {use_pairing_code}";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Použít párovací kód";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Ano. Už se používá.";
@@ -696,8 +708,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Moje zařízení je úplně nové nebo je obnoveno do továrního nastavení.";
 "ui::dialogs::matter-add-device::main::header" = "Přidat zařízení Matter";
 "ui::dialogs::matter-add-device::main::question" = "Je vaše zařízení již přidáno do jiného ovladače Matter?";
+"ui::dialogs::matter-add-device::new::appstore" = "Stáhnout na App Storu";
 "ui::dialogs::matter-add-device::new::download_app" = "Pokud ji nemáte, nainstalujte si ji z Google Play nebo App Storu. Pokud již aplikaci pro iOS používáte, ujistěte se, že váš iPhone nebo iPad používá iOS 16 nebo novější.";
+"ui::dialogs::matter-add-device::new::header" = "Přidat zařízení Matter";
 "ui::dialogs::matter-add-device::new::note" = "Chcete-li přidat zařízení Matter, musíte na svém mobilním telefonu použít doprovodnou aplikaci Home Assistant.";
+"ui::dialogs::matter-add-device::new::playstore" = "Získat na Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Vytvořit jako novou akci";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Vytvořit jako novou podmínku";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Vytvořit jako nový spouštěč";
@@ -1334,6 +1349,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Před";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Posun Před (volitelný)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Když je výsledkem šablony hodnota True";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Pokud je spuštěno";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Spouštěč";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Podmínka {condition} není podporována vizuálním editorem";
 "ui::panel::config::automation::editor::confirm_take_control" = "Prohlížíte si náhled nastavení automatizace, chcete převzít kontrolu?";
@@ -1567,6 +1583,10 @@
 "ui::panel::config::backup::agents::location_settings" = "Nastavení umístění";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Další úložiště";
 "ui::panel::config::backup::agents::retention_all" = "Uchovávat všechny zálohy";
+"ui::panel::config::backup::agents::retention_backups" = "Uchovávat {count} {count, plural,\
+ one {zálohu}\
+ other {záloh}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Uchovávání pozastaveno";
 "ui::panel::config::backup::agents::unavailable_agents" = "Nedostupná umístění";
 "ui::panel::config::backup::app_update_backups::header" = "Zálohy aktualizací aplikací";
@@ -1626,6 +1646,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "U této zálohy není podporováno dešifrování. Stažená záloha zůstane zašifrovaná a nebude možné ji otevřít. Chcete-li ji obnovit, budete potřebovat šifrovací klíč.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Dešifrování není podporováno";
 "ui::panel::config::backup::dialogs::download::description" = "Tato záloha je zašifrována jiným šifrovacím klíčem, než je aktuální, zadejte prosím šifrovací klíč této zálohy.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Stále můžete {download_it_encrypted}. Chcete-li ji obnovit, budete potřebovat šifrovací klíč.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "stáhnout zašifrovanou zálohu";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Šifrovací klíč";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Při kontrole zálohy došlo k chybě, zkuste to prosím znovu. Chybová zpráva: {error}";
@@ -1862,6 +1883,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "Zobrazit obsah šablony";
 "ui::panel::config::blueprint::caption" = "Šablony";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Importovat šablonu";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Před smazáním této šablony odeberte všechny níže uvedené {type}, které ji používají. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Tato šablona se používá a nelze ji smazat";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Zobrazit automatizace";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Zobrazit skripty";
@@ -1969,12 +1991,15 @@
 "ui::panel::config::category::editor::name" = "Název";
 "ui::panel::config::category::editor::unknown_error" = "Při ukládání kategorie došlo k neznámé chybě";
 "ui::panel::config::cloud::account::access_ends" = "Přístup končí {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "zakázat";
+"ui::panel::config::cloud::account::alexa::enable" = "povolit";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Povolit dovednost Home Assistanta pro Alexu";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Měly by být nové entity automaticky vystaveny službě Alexa? Vystavuje podporovaná zařízení, která nejsou klasifikována jako bezpečnostní zařízení.";
 "ui::panel::config::cloud::account::alexa::info" = "Díky integraci Alexa pro Home Assistant Link budete moci ovládat všechna zařízení v Home Assistantovi pomocí jakéhokoli zařízení podporujícího Alexa.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Pokud povolíte hlášení stavu, bude Home Assistant odesílat společnosti Amazon všechny změny stavu všech vystavených entit. Díky tomu můžete v aplikaci Alexa vždy vidět nejnovější stavy a využívat změny stavů k vytváření rutin.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Než budete moci Alexu používat, musíte aktivovat dovednost Home Assistanta pro Alexu v aplikaci Alexa.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Pokračovat v nastavování Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Nelze {enable_disable} hlášení stavu.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Asistent";
 "ui::panel::config::cloud::account::assist::configure" = "Nastavit";
@@ -2110,6 +2135,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "Převod textu na řeč můžete v automatizacích a skriptech používat pomocí akce \"tts.cloud_say\".";
 "ui::panel::config::cloud::account::tts::title" = "Převod textu na řeč";
 "ui::panel::config::cloud::account::tts::try" = "Zkusit";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Nelze načíst příklad. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Nechte externí službu odesílat data do Home Assistanta a spustit automatizaci. Každá služba má svou vlastní tajnou URL adresu bez otevřených portů.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Zacházejte s URL adresami webhooků jako s hesly a vyhněte se jejich propojení s čímkoli riskantním, jako je odemykání dveří.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Co můžete dělat s webhooky";
@@ -2181,6 +2207,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Zapomenuté heslo?";
 "ui::panel::config::cloud::login::hero_lead" = "Snadný, bezpečný a diskrétní způsob, jak lépe využít Home Assistanta, a nejjednodušší způsob, jak podpořit jeho vývoj.";
 "ui::panel::config::cloud::login::hero_title" = "Nástroje pro váš domov, podpora pro Open Home";
+"ui::panel::config::cloud::login::partner_note" = "Tuto službu provozuje náš partner, {nabu_casa_link}, společnost založená zakladateli Home Assistanta.";
 "ui::panel::config::cloud::login::password" = "Heslo";
 "ui::panel::config::cloud::login::password_error_msg" = "Hesla mají alespoň 8 znaků";
 "ui::panel::config::cloud::login::sign_in" = "Přihlásit se";
@@ -2197,6 +2224,7 @@
 "ui::panel::config::cloud::register::email_address" = "E-mailová adresa";
 "ui::panel::config::cloud::register::headline" = "Spustit bezplatnou zkušební verzi";
 "ui::panel::config::cloud::register::information" = "Vytvořte si účet a využijte bezplatnou měsíční zkušební dobu s Home Assistant Link. Nejsou nutné žádné platební údaje.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Nic vám nepřišlo? Zkontrolujte složku se spamem nebo {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "znovu odešlete potvrzovací e-mail";
 "ui::panel::config::cloud::register::sign_in_instead" = "Místo toho se přihlásit";
 "ui::panel::config::cloud::register::start_trial" = "Spustit zkušební verzi";
@@ -2660,6 +2688,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Spotřeba ze sítě";
 "ui::panel::config::energy::suggestions::slots::solar" = "Solární výroba";
 "ui::panel::config::energy::suggestions::sub" = "Vyberte, kam který měřič patří, a přidejte ho nebo ho zavřete.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# měřič ještě není}\
+  other {# měřičů ještě není}\
+} v ovládacím panelu Energie";
 "ui::panel::config::energy::tabs::electricity" = "Elektřina";
 "ui::panel::config::energy::tabs::gas" = "Plyn";
 "ui::panel::config::energy::tabs::heat" = "Vytápění";
@@ -3236,6 +3268,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Nastavit pověření Wi-Fi";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Nastavit";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Nastaví přihlašovací údaje Wi-Fi pro zařízení Matter.";
+"ui::panel::config::matter::panel::show_map" = "Zobrazit mapu";
 "ui::panel::config::matter::panel::status_offline" = "Offline";
 "ui::panel::config::matter::panel::status_online" = "Online";
 "ui::panel::config::matter::panel::thread_panel" = "Nastavení Thread";
@@ -3259,6 +3292,7 @@
 "ui::panel::config::matter::visualization::area" = "Oblast";
 "ui::panel::config::matter::visualization::border_router" = "Hraniční router";
 "ui::panel::config::matter::visualization::bridged" = "Přemostěno";
+"ui::panel::config::matter::visualization::bridged_by" = "Připojeno přes";
 "ui::panel::config::matter::visualization::bridged_device" = "Přemostěné zařízení";
 "ui::panel::config::matter::visualization::bridged_devices" = "Přemostěná zařízení";
 "ui::panel::config::matter::visualization::empty" = "Zatím nejsou dostupná žádná data o topologii sítě.";
@@ -3728,12 +3762,14 @@
 "ui::panel::config::tag::add_tag" = "Přidat štítek";
 "ui::panel::config::tag::confirm_delete" = "Štítek \"{tag}\" bude trvale smazán.";
 "ui::panel::config::tag::confirm_delete_title" = "Smazat štítek?";
+"ui::panel::config::tag::detail::companion_apps" = "Doprovodná aplikace";
 "ui::panel::config::tag::detail::description" = "Popis";
 "ui::panel::config::tag::detail::name" = "Název";
 "ui::panel::config::tag::detail::new_tag" = "Nový štítek";
 "ui::panel::config::tag::detail::tag_details" = "Podrobnosti o štítku";
 "ui::panel::config::tag::detail::tag_id" = "ID štítku";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Automaticky vygenerováno, pokud zůstane prázdné";
+"ui::panel::config::tag::detail::usage" = "Štítek může po naskenování spustit automatizaci. Můžete použít NFC štítky, QR kódy nebo jakýkoli jiný druh štítku. K zapsání tohoto štítku na programovatelný NFC štítek může být použita {companion_link} nebo zkopírujte a vytiskněte QR kód níže.";
 "ui::panel::config::tag::detail::use_custom_id" = "Použít vlastní ID štítku";
 "ui::panel::config::tag::never_scanned" = "Nikdy neskenováno";
 "ui::panel::config::tag::no_tags" = "Žádné štítky";
@@ -4391,7 +4427,7 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} silných";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} slabé";
-"ui::panel::config::zha::network_health::snapshot" = "Snímek vaší sítě Zigbee. Síla signálu se často mění, takže jedna slabá hodnota ještě neznamená problém.";
+"ui::panel::config::zha::network_health::snapshot" = "Toto je snímek vaší sítě Zigbee. Síla signálu se často mění, takže zařízení, které je nyní slabé, může být později v pořádku. Prověřte to, pouze pokud slabý zůstane.";
 "ui::panel::config::zha::network_health::title" = "Zdraví sítě";
 "ui::panel::config::zha::network_health::updated" = "Aktualizováno {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "prostřednictvím {router}";
@@ -4949,7 +4985,7 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::home::editor::shortcut::path" = "Cesta navigace";
 "ui::panel::home::editor::suggested_entities" = "Navrhované entity";
 "ui::panel::home::editor::suggested_entities_description" = "Zobrazte často používané entity vedle svých oblíbených.";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "Vaše oblíbené položky již zaplnily sekci. Odeberte oblíbené položky, abyste uvolnili místo pro návrhy.";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "Vaše oblíbené položky již zaplnily sekci. Odeberte jednu nebo více oblíbených položek, abyste uvolnili místo pro návrhy.";
 "ui::panel::home::editor::summaries" = "Souhrny";
 "ui::panel::home::editor::summaries_description" = "Přizpůsobte si souhrny na stránce Přehled.";
 "ui::panel::home::editor::title" = "Upravit stránku Přehled";
@@ -4987,6 +5023,7 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Nízkouhlíková";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Solární";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Voda";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Celkem {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Výroba {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Baterie celkem";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Náklady";
@@ -5037,6 +5074,10 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::lovelace::cards::todo-list::add_item" = "Přidat položku";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Dokončeno";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Odebrat dokončené položky";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "Ze seznamu úkolů bude trvale smazáno: {number} {number, plural,\
+  one {položka}\
+  other {položek}\
+}.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Odebrat dokončené položky?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Smazat položku";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Ukončit režim změny pořadí";
@@ -5254,8 +5295,13 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::marketplace::column::installed_version" = "Nainstalovaná verze";
 "ui::panel::marketplace::common::type::theme" = "Motiv";
 "ui::panel::my::component_not_loaded" = "Toto přesměrování není vaší instancí Home Assistanta podporováno. Potřebujete integraci \"{integration}\", aby šlo použít toto přesměrování.";
+"ui::panel::my::documentation" = "dokumentace";
+"ui::panel::my::download_app" = "Klepněte zde pro stažení aplikace";
 "ui::panel::my::error" = "Nastala neznámá chyba";
 "ui::panel::my::faq_link" = "Časté dotazy týkající se Můj Home Assistant";
+"ui::panel::my::no_supervisor" = "Toto přesměrování není vaší instalací Home Assistanta podporováno. Vyžaduje instalaci operačního systému Home Assistant. Další informace naleznete v {docs_link}.";
+"ui::panel::my::not_app" = "Toto přesměrování funguje jen z mobilního zařízení s nainstalovanou doprovodnou aplikací. {link}.";
+"ui::panel::my::not_supported" = "Toto přesměrování není vaší instancí Home Assistanta podporováno. Podívejte se na {link} pro podporovaná přesměrování a verzi, ve které byla zavedena.";
 "ui::panel::my::url_error" = "Zadaná adresa URL je neplatná.";
 "ui::panel::page-onboarding::welcome::appstore" = "Stáhnout na App Storu";
 "ui::panel::page-onboarding::welcome::playstore" = "Získat na Google Play";

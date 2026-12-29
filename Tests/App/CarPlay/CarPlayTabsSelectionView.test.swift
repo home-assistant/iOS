@@ -63,7 +63,7 @@ struct CarPlayTabsSelectionViewTests {
         let viewModel = CarPlayConfigurationViewModel()
         let driver = await SwiftUIScreenDriver.show(CarPlayTabsSelectionView(viewModel: viewModel))
         defer { driver.close() }
-        let badge = FrontendStrings.uiPanelConfigLabsCaption
+        let badge = "Labs"
         let labsTabs = CarPlayTab.allCases.filter(\.isLabs)
         #expect(labsTabs == [.home, .cameras])
 

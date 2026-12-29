@@ -1,21 +1,17 @@
 import HADashboardPanelsKit
 import HAKit
 import SFSafeSymbols
+import Shared
 import SwiftUI
 
 /// A Matter lock's recent events on its device's page (`ha-device-info-matter-lock`), as a section
 /// of the page's list: what the lock last did and what its event entities last said, the latest
 /// first, each with when; or that there are none. It follows the states as they change.
 struct MatterLockEventsSection: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject var states: DashboardStateStore
     let presenter: DashboardEntityPresenter
     let lockEntityId: String
     let eventEntityIds: [String]
-
-    private var strings: DashboardMatterStrings {
-        integrationsStrings.matter
-    }
 
     private var events: [MatterLockEvent] {
         MatterLockEvent.recent(
@@ -28,15 +24,15 @@ struct MatterLockEventsSection: View {
 
     var body: some View {
         let events = events
-        Section(strings.lockEventsTitle) {
+        Section(FrontendStrings.uiPanelConfigMatterLockEventsTitle) {
             if events.isEmpty {
-                Text(strings.lockEventsNoEvents)
+                Text(FrontendStrings.uiPanelConfigMatterLockEventsNoEvents)
                     .haTextStyle(.secondary)
             }
             ForEach(Array(events.enumerated()), id: \.offset) { _, event in
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(strings.lockEvent(event.type))
+                        Text(MatterWords.lockEvent(event.type))
                         Text(presenter.numericDateTimeText(event.date))
                             .haFont(.subheadline)
                             .haTextStyle(.secondary)

@@ -13,10 +13,9 @@ enum WidgetEnergyControls {
     static func period(_ title: String) -> (AnyView) -> AnyView {
         { label in
             AnyView(
-                Button(intent: WidgetEnergyRefreshAppIntent()) {
+                WidgetReloadButton(intent: WidgetEnergyRefreshAppIntent()) {
                     label
                 }
-                .buttonStyle(.plain)
                 .accessibilityLabel(Text(L10n.Widgets.Energy.refreshTitle))
                 .accessibilityValue(Text(verbatim: title))
             )
@@ -29,10 +28,9 @@ enum WidgetEnergyControls {
     static func refresh(_ date: Date) -> (AnyView) -> AnyView {
         { label in
             AnyView(
-                Button(intent: WidgetEnergyRefreshAppIntent()) {
+                WidgetReloadButton(intent: WidgetEnergyRefreshAppIntent()) {
                     label
                 }
-                .buttonStyle(.plain)
                 .accessibilityLabel(Text(L10n.Widgets.Energy.refreshTitle))
                 .accessibilityValue(Text(date, style: .time))
             )

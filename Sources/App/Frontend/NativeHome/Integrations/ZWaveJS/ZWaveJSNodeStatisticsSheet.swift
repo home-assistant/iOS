@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// A Z-Wave device's statistics (`dialog-zwave_js-node-statistics`), in a sheet with a navigation
@@ -7,7 +8,6 @@ import SwiftUI
 /// signal strength when the device reports them, then the last working route and the one before
 /// it, each with its protocol, data rate, signal strength, where it failed and its repeaters.
 struct ZWaveJSNodeStatisticsSheet<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.locale) private var locale
     @ObservedObject private var host: Host
     private let deviceId: String
@@ -18,61 +18,57 @@ struct ZWaveJSNodeStatisticsSheet<Host: DashboardIntegrationsHost>: View {
         self.deviceId = deviceId
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     var body: some View {
         IntegrationPageScroll {
             HAGroupedList {
                 figure(
-                    strings.nodeStatisticsCommandsTxLabel,
-                    strings.nodeStatisticsCommandsTxTooltip,
+                    FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsCommandsTxLabel,
+                    FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsCommandsTxTooltip,
                     statistics?.commandsTX
                 )
                 figure(
-                    strings.nodeStatisticsCommandsRxLabel,
-                    strings.nodeStatisticsCommandsRxTooltip,
+                    FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsCommandsRxLabel,
+                    FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsCommandsRxTooltip,
                     statistics?.commandsRX
                 )
                 figure(
-                    strings.nodeStatisticsCommandsDroppedTxLabel,
-                    strings.nodeStatisticsCommandsDroppedTxTooltip,
+                    FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsCommandsDroppedTxLabel,
+                    FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsCommandsDroppedTxTooltip,
                     statistics?.commandsDroppedTX
                 )
                 figure(
-                    strings.nodeStatisticsCommandsDroppedRxLabel,
-                    strings.nodeStatisticsCommandsDroppedRxTooltip,
+                    FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsCommandsDroppedRxLabel,
+                    FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsCommandsDroppedRxTooltip,
                     statistics?.commandsDroppedRX
                 )
                 figure(
-                    strings.nodeStatisticsTimeoutResponseLabel,
-                    strings.nodeStatisticsTimeoutResponseTooltip,
+                    FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsTimeoutResponseLabel,
+                    FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsTimeoutResponseTooltip,
                     statistics?.timeoutResponse
                 )
                 if let rtt = statistics?.rtt, rtt != 0 {
                     row(
-                        strings.nodeStatisticsRttLabel,
-                        strings.nodeStatisticsRttTooltip,
+                        FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsRttLabel,
+                        FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsRttTooltip,
                         rtt.formatted(.number.locale(locale))
                     )
                 }
                 if let rssi = statistics?.rssi, rssi != 0 {
                     row(
-                        strings.nodeStatisticsRssiLabel,
-                        strings.nodeStatisticsRssiTooltip,
+                        FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsRssiLabel,
+                        FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsRssiTooltip,
                         signal(rssi, withUnit: false)
                     )
                 }
             }
             if let route = statistics?.lwr {
-                routeList(strings.nodeStatisticsLwr, route)
+                routeList(FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsLwr, route)
             }
             if let route = statistics?.nlwr {
-                routeList(strings.nodeStatisticsNlwr, route)
+                routeList(FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsNlwr, route)
             }
         }
-        .navigationTitle(strings.nodeStatisticsTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsNodeStatisticsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -108,34 +104,42 @@ struct ZWaveJSNodeStatisticsSheet<Host: DashboardIntegrationsHost>: View {
     private func routeList(_ title: String, _ route: ZWaveJSRouteStatistics) -> some View {
         HAGroupedList(header: title) {
             row(
-                strings.routeStatisticsProtocolLabel,
-                strings.routeStatisticsProtocolTooltip,
-                strings.routeProtocol(route.protocolDataRate)
+                FrontendStrings.uiPanelConfigZwaveJsRouteStatisticsProtocolLabel,
+                FrontendStrings.uiPanelConfigZwaveJsRouteStatisticsProtocolTooltip,
+                ZWaveJSWords.routeProtocol(route.protocolDataRate)
             )
             row(
-                strings.routeStatisticsDataRateLabel,
-                strings.routeStatisticsDataRateTooltip,
-                strings.routeDataRate(route.protocolDataRate)
+                FrontendStrings.uiPanelConfigZwaveJsRouteStatisticsDataRateLabel,
+                FrontendStrings.uiPanelConfigZwaveJsRouteStatisticsDataRateTooltip,
+                ZWaveJSWords.routeDataRate(route.protocolDataRate)
             )
             if let rssi = route.rssi, rssi != 0 {
-                row(strings.routeStatisticsRssiLabel, strings.routeStatisticsRssiTooltip, signal(rssi, withUnit: true))
+                row(
+                    FrontendStrings.uiPanelConfigZwaveJsRouteStatisticsRssiLabel,
+                    FrontendStrings.uiPanelConfigZwaveJsRouteStatisticsRssiTooltip,
+                    signal(rssi, withUnit: true)
+                )
             }
             row(
-                strings.routeStatisticsRouteFailedBetweenLabel,
-                strings.routeStatisticsRouteFailedBetweenTooltip,
+                FrontendStrings.uiPanelConfigZwaveJsRouteStatisticsRouteFailedBetweenLabel,
+                FrontendStrings.uiPanelConfigZwaveJsRouteStatisticsRouteFailedBetweenTooltip,
                 failedBetween(route)
             )
-            row(strings.routeStatisticsRepeatersLabel, strings.routeStatisticsRepeatersTooltip, repeaters(route))
+            row(
+                FrontendStrings.uiPanelConfigZwaveJsRouteStatisticsRepeatersLabel,
+                FrontendStrings.uiPanelConfigZwaveJsRouteStatisticsRepeatersTooltip,
+                repeaters(route)
+            )
         }
     }
 
     /// A signal strength (`_computeRSSI`): the figure, or why there is none.
     private func signal(_ rssi: Int, withUnit: Bool) -> String {
         switch ZWaveJSSignalStrength(rssi: rssi) {
-        case let .dBm(figure): withUnit ? "\(figure) \(strings.rssiUnit)" : String(figure)
-        case .error(.notAvailable): strings.rssiRssiErrorNotAvailable
-        case .error(.receiverSaturated): strings.rssiRssiErrorReceiverSaturated
-        case .error(.noSignalDetected): strings.rssiRssiErrorNoSignalDetected
+        case let .dBm(figure): withUnit ? "\(figure) \(FrontendStrings.uiPanelConfigZwaveJsRssiUnit)" : String(figure)
+        case .error(.notAvailable): FrontendStrings.uiPanelConfigZwaveJsRssiRssiErrorNotAvailable
+        case .error(.receiverSaturated): FrontendStrings.uiPanelConfigZwaveJsRssiRssiErrorReceiverSaturated
+        case .error(.noSignalDetected): FrontendStrings.uiPanelConfigZwaveJsRssiRssiErrorNoSignalDetected
         }
     }
 
@@ -146,14 +150,14 @@ struct ZWaveJSNodeStatisticsSheet<Host: DashboardIntegrationsHost>: View {
 
     private func failedBetween(_ route: ZWaveJSRouteStatistics) -> String {
         guard let between = route.routeFailedBetween, between.count == 2 else {
-            return strings.routeStatisticsRouteFailedBetweenNotApplicable
+            return FrontendStrings.uiPanelConfigZwaveJsRouteStatisticsRouteFailedBetweenNotApplicable
         }
         return "\(name(between[0])) ↔ \(name(between[1]))"
     }
 
     private func repeaters(_ route: ZWaveJSRouteStatistics) -> String {
         guard !route.repeaters.isEmpty else {
-            return strings.routeStatisticsRepeatersDirect
+            return FrontendStrings.uiPanelConfigZwaveJsRouteStatisticsRepeatersDirect
         }
         return route.repeaters.enumerated().map { index, repeater in
             let rssi = route.repeaterRSSI.indices.contains(index)

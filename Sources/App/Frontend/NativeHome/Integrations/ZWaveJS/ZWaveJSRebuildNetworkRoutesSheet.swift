@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that rebuilds a Z-Wave network's routes (`dialog-zwave_js-rebuild-network-routes`),
@@ -18,7 +19,6 @@ struct ZWaveJSRebuildNetworkRoutesSheet<Host: DashboardIntegrationsHost>: View {
         case cancelled
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let entryId: String
     @State private var status = Status.loading
@@ -29,10 +29,6 @@ struct ZWaveJSRebuildNetworkRoutesSheet<Host: DashboardIntegrationsHost>: View {
         self.entryId = entryId
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     var body: some View {
         IntegrationPageScroll {
             switch status {
@@ -40,40 +36,64 @@ struct ZWaveJSRebuildNetworkRoutesSheet<Host: DashboardIntegrationsHost>: View {
                 ProgressView()
                     .frame(maxWidth: .infinity, minHeight: 120)
             case .ready:
-                Text(strings.rebuildNetworkRoutesIntroduction)
-                Text(strings.rebuildNetworkRoutesTrafficWarning)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesIntroduction)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesTrafficWarning)
                     .italic()
             case .started:
-                Text(strings.rebuildNetworkRoutesInProgress)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesInProgress)
                     .bold()
-                Text(strings.rebuildNetworkRoutesRunInBackground)
-                HAProgressBar(value: progress?.fraction, label: strings.rebuildNetworkRoutesInProgress)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesRunInBackground)
+                HAProgressBar(
+                    value: progress?.fraction,
+                    label: FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesInProgress
+                )
             case .failed:
-                HAAlertView(strings.rebuildNetworkRoutesRebuildingRoutesFailed, alertType: .error)
+                HAAlertView(
+                    FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesRebuildingRoutesFailed,
+                    alertType: .error
+                )
             case .finished:
-                HAAlertView(strings.rebuildNetworkRoutesRebuildingRoutesComplete, alertType: .success)
+                HAAlertView(
+                    FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesRebuildingRoutesComplete,
+                    alertType: .success
+                )
             case .cancelled:
-                HAAlertView(strings.rebuildNetworkRoutesRebuildingRoutesCancelled, alertType: .warning)
+                HAAlertView(
+                    FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesRebuildingRoutesCancelled,
+                    alertType: .warning
+                )
             }
             if let progress, status != .ready, status != .loading {
                 HAGroupedList {
                     HAListItemValue(
-                        label: strings.rebuildNetworkRoutesProgressInProgress(progress.count(.pending)),
+                        label: FrontendStrings.format(
+                            FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesProgressInProgress,
+                            ["count": progress.count(.pending)]
+                        ),
                         value: String(progress.count(.pending))
                     )
                     HAListItemValue(
-                        label: strings.rebuildNetworkRoutesProgressCompleted(progress.count(.done)),
+                        label: FrontendStrings.format(
+                            FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesProgressCompleted,
+                            ["count": progress.count(.done)]
+                        ),
                         value: String(progress.count(.done))
                     )
                     if progress.count(.failed) > 0 {
                         HAListItemValue(
-                            label: strings.rebuildNetworkRoutesProgressFailed(progress.count(.failed)),
+                            label: FrontendStrings.format(
+                                FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesProgressFailed,
+                                ["count": progress.count(.failed)]
+                            ),
                             value: String(progress.count(.failed))
                         )
                     }
                     if progress.count(.skipped) > 0 {
                         HAListItemValue(
-                            label: strings.rebuildNetworkRoutesProgressSkipped(progress.count(.skipped)),
+                            label: FrontendStrings.format(
+                                FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesProgressSkipped,
+                                ["count": progress.count(.skipped)]
+                            ),
                             value: String(progress.count(.skipped))
                         )
                     }
@@ -89,15 +109,15 @@ struct ZWaveJSRebuildNetworkRoutesSheet<Host: DashboardIntegrationsHost>: View {
                 } label: {
                     Text(
                         status == .ready
-                            ? strings.rebuildNetworkRoutesStartRebuildingRoutes
-                            : strings.rebuildNetworkRoutesStopRebuildingRoutes
+                            ? FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesStartRebuildingRoutes
+                            : FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesStopRebuildingRoutes
                     )
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
             }
         }
-        .navigationTitle(strings.rebuildNetworkRoutesTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsRebuildNetworkRoutesTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

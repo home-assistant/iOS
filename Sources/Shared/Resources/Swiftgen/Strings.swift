@@ -4716,16 +4716,6 @@ public enum L10n {
       public static var inProgress: String { return L10n.tr("Localizable", "native_home.flow.in_progress") }
       /// This step's preview has no native version yet.
       public static var previewUnavailable: String { return L10n.tr("Localizable", "native_home.flow.preview_unavailable") }
-      /// Search for a brand name
-      public static var searchIntegrations: String { return L10n.tr("Localizable", "native_home.flow.search_integrations") }
-      /// %1$@ is supported by %2$@. Set up %2$@ to add it.
-      public static func supportedBy(_ p1: Any, _ p2: Any) -> String {
-        return L10n.tr("Localizable", "native_home.flow.supported_by", String(describing: p1), String(describing: p2))
-      }
-      /// %@ cannot be set up from the UI. It is set up in your configuration.yaml file.
-      public static func yamlOnly(_ p1: Any) -> String {
-        return L10n.tr("Localizable", "native_home.flow.yaml_only", String(describing: p1))
-      }
     }
     public enum Form {
       /// “%@” has no native version yet.
@@ -4775,26 +4765,6 @@ public enum L10n {
         public static var addNodeAddedInsecureLowSecurityReason8: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason8") }
         /// Unknown error occurred.
         public static var addNodeAddedInsecureLowSecurityReason9: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason9") }
-        /// Unknown
-        public static var nodeStatus0: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status0") }
-        /// Asleep
-        public static var nodeStatus1: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status1") }
-        /// Awake
-        public static var nodeStatus2: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status2") }
-        /// Dead
-        public static var nodeStatus3: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status3") }
-        /// Alive
-        public static var nodeStatus4: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status4") }
-        /// Unspecified
-        public static var protocolDataRate0: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate0") }
-        /// Z-Wave 9.6 kbps
-        public static var protocolDataRate1: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate1") }
-        /// Z-Wave 40 kbps
-        public static var protocolDataRate2: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate2") }
-        /// Z-Wave 100 kbps
-        public static var protocolDataRate3: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate3") }
-        /// Long Range 100 kbps
-        public static var protocolDataRate4: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate4") }
       }
     }
     public enum Logbook {
@@ -6222,6 +6192,8 @@ public enum L10n {
         public static var scan: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.scan") }
         /// Point the camera at your Apple Watch
         public static var scanDescription: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.scan_description") }
+        /// To show the code, open Settings on your Apple Watch and tap Sign In.
+        public static var scanFooter: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.scan_footer") }
         /// Servers
         public static var servers: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.servers") }
         /// A server you skip is not available on the watch until you sign in to it.
@@ -6263,8 +6235,6 @@ public enum L10n {
           }
           /// The Apple Watch was not signed in
           public static var title: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.title") }
-          /// The watch did not answer. Keep it nearby, with the code on its screen.
-          public static var unreachable: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.unreachable") }
           /// Update Home Assistant on this iPhone and on the Apple Watch, then try again.
           public static var updateRequired: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.error.update_required") }
         }
@@ -7366,6 +7336,14 @@ public enum L10n {
       }
     }
     public enum DetailsSection {
+      public enum AppleWatchRow {
+        /// Apple Watch
+        public static var title: String { return L10n.tr("Localizable", "settings.details_section.apple_watch_row.title") }
+      }
+      public enum CarPlayRow {
+        /// CarPlay & HomeView
+        public static var title: String { return L10n.tr("Localizable", "settings.details_section.car_play_row.title") }
+      }
       public enum LocationSettingsRow {
         /// Location
         public static var title: String { return L10n.tr("Localizable", "settings.details_section.location_settings_row.title") }
@@ -7574,6 +7552,10 @@ public enum L10n {
       public static var widgets: String { return L10n.tr("Localizable", "settings.search_keywords.widgets") }
     }
     public enum Sections {
+      public enum AppleEcosystem {
+        /// Apple ecosystem
+        public static var header: String { return L10n.tr("Localizable", "settings.sections.apple_ecosystem.header") }
+      }
       public enum CustomizeExperience {
         /// Customize your experience
         public static var header: String { return L10n.tr("Localizable", "settings.sections.customize_experience.header") }

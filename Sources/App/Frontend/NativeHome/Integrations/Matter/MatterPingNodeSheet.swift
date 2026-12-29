@@ -1,11 +1,11 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that pings a Matter device (`dialog-matter-ping-node`): what a ping is for, the
 /// button that sends it, then each of the device's addresses with whether it answered (a tap
 /// copies the address), or that the ping failed or found no address.
 struct MatterPingNodeSheet<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let deviceId: String
     @State private var status = MatterTaskStatus.idle
@@ -16,18 +16,15 @@ struct MatterPingNodeSheet<Host: DashboardIntegrationsHost>: View {
         self.deviceId = deviceId
     }
 
-    private var strings: DashboardMatterStrings {
-        integrationsStrings.matter
-    }
-
     var body: some View {
         MatterTaskSheetLayout(
-            title: strings.pingNodeTitle,
-            introduction: strings.pingNodeIntroduction,
-            warning: strings.pingNodeBatteryDeviceWarning,
-            start: strings.pingNodeStartPing,
-            inProgress: strings.pingNodeInProgress,
-            failed: result == nil ? strings.pingNodePingFailed : strings.pingNodeNoIpFound,
+            title: FrontendStrings.uiPanelConfigMatterPingNodeTitle,
+            introduction: FrontendStrings.uiPanelConfigMatterPingNodeIntroduction,
+            warning: FrontendStrings.uiPanelConfigMatterPingNodeBatteryDeviceWarning,
+            start: FrontendStrings.uiPanelConfigMatterPingNodeStartPing,
+            inProgress: FrontendStrings.uiPanelConfigMatterPingNodeInProgress,
+            failed: result == nil ? FrontendStrings.uiPanelConfigMatterPingNodePingFailed : FrontendStrings
+                .uiPanelConfigMatterPingNodeNoIpFound,
             status: status,
             onStart: {
                 Task {
@@ -35,7 +32,7 @@ struct MatterPingNodeSheet<Host: DashboardIntegrationsHost>: View {
                 }
             }
         ) {
-            HAGroupedList(header: strings.pingNodePingComplete) {
+            HAGroupedList(header: FrontendStrings.uiPanelConfigMatterPingNodePingComplete) {
                 ForEach(result?.entries ?? []) { entry in
                     HAListItemButton(
                         headline: entry.address,
@@ -44,7 +41,7 @@ struct MatterPingNodeSheet<Host: DashboardIntegrationsHost>: View {
                     ) {
                         UIPasteboard.general.string = entry.address
                     }
-                    .accessibilityHint(integrationsStrings.copy)
+                    .accessibilityHint(FrontendStrings.uiCommonCopy)
                 }
             }
         }

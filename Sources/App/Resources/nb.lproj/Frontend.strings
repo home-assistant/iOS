@@ -249,6 +249,7 @@
 "ui::common::reset" = "Tilbakestill";
 "ui::common::retry" = "Prøv på nytt";
 "ui::common::save" = "Lagre";
+"ui::common::search" = "Søk";
 "ui::common::stay" = "Bli";
 "ui::common::submit" = "Send inn";
 "ui::common::subpage_tabs" = "Pages";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Språk";
 "ui::components::logbook::automation_triggered" = "Utløst";
 "ui::components::logbook::cause::by" = "Av {name}";
+"ui::components::logbook::cause::by_automation" = "Av automasjon: {name}";
+"ui::components::logbook::cause::by_script" = "Av skript: {name}";
+"ui::components::logbook::cause::by_state_change" = "Av tilstandsendring: {name}";
 "ui::components::logbook::cause::scheduled" = "Planlagt";
 "ui::components::logbook::cause::via" = "Via {name}";
 "ui::components::logbook::entries_not_found" = "Ingen aktivitet funnet.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Systemalternativer for {integration}";
 "ui::dialogs::date-picker::title" = "Velg dato";
 "ui::dialogs::date-picker::today" = "I dag";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type} er deaktivert av {cause} .";
+"ui::dialogs::device-registry-detail::type::device" = "enhet";
+"ui::dialogs::device-registry-detail::type::service" = "tjeneste";
 "ui::dialogs::enter_code::title" = "Skriv inn kode";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Tilknyttet sone";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Kalenderfarge";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Hjem";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Andre kontrollere";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Legg til Matter-enhet";
 "ui::dialogs::matter-add-device::existing::question" = "Hvilken kontroller er den koblet til?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Søk etter delingsmodus i appen til kontrolleren din, og aktiver den. Du skal få en delingskode, skriv den inn under.";
 "ui::dialogs::matter-add-device::generic::header" = "Skriv inn oppsettkode";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Trykk på {link_apps_services}, og velg {home_assistant} fra listen.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Lim inn koden du akkurat mottok fra den andre kontrolleren.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Koper parringskode";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Koble apper og tjenester";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Koblede Matter-apper og tjenester";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Parringskode";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Finn enheten din i Google Home-appen. Trykk på tannhjulikonet for å åpne enhetsinnstillingene, og trykk deretter på Enhetsinformasjon.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Trykk {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Trykk {link_apps_services} og velg {use_pairing_code} fra listen";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Bruk parringskode";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Ja. Den er allerede i bruk.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Min enhet er splitter ny eller tilbakestilt til fabrikkinnstillingene.";
 "ui::dialogs::matter-add-device::main::header" = "Legg til Matter-enhet";
 "ui::dialogs::matter-add-device::main::question" = "Er enheten din allerede lagt til i en annen Matter-kontroller?";
+"ui::dialogs::matter-add-device::new::appstore" = "Last ned på App Store";
 "ui::dialogs::matter-add-device::new::download_app" = "Installer den fra Google Play Store eller App Store hvis du ikke har den. Hvis du allerede bruker iOS-appen, må du sørge for at iPhone eller iPad kjører iOS 16 eller nyere.";
+"ui::dialogs::matter-add-device::new::header" = "Legg til Matter-enhet";
 "ui::dialogs::matter-add-device::new::note" = "Du må bruke Home Assistant Companion-appen på mobilen din for å legge til Matter-enheter.";
+"ui::dialogs::matter-add-device::new::playstore" = "Hent den på Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Opprett som en ny handling";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Opprett som en ny betingelse";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Opprett som en ny utløser";
@@ -1330,6 +1345,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Før";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Før forskyvning (valgfritt)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Hvis malen gjengir en verdi lik true";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Hvis utløst av";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Utløst av";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Ingen støtte for visuell redigering for betingelse: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Du ser nå en forhåndsvisning av automasjonskonfigurasjonen. Vil du ta kontroll?";
@@ -1563,6 +1579,10 @@
 "ui::panel::config::backup::agents::location_settings" = "Location settings";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Ekstra lagringsplass";
 "ui::panel::config::backup::agents::retention_all" = "Behold alle sikkerhetskopier";
+"ui::panel::config::backup::agents::retention_backups" = "Behold {count} {count, plural,\
+ one {sikkerhetskopi}\
+ other {sikkerhetskopier}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Retention paused";
 "ui::panel::config::backup::agents::unavailable_agents" = "Utilgjengelige plasseringer";
 "ui::panel::config::backup::app_update_backups::header" = "Sikkerhetskopier av appoppdateringer";
@@ -1622,6 +1642,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Dekryptering støttes ikke for denne sikkerhetskopien. Den nedlastede sikkerhetskopien forblir kryptert og kan ikke åpnes. Du trenger krypteringsnøkkelen for å gjenopprette den.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Dekryptering støttes ikke";
 "ui::panel::config::backup::dialogs::download::description" = "Denne sikkerhetskopien er kryptert med en annen krypteringsnøkkel enn den nåværende. Vennligst skriv inn krypteringsnøkkelen for denne sikkerhetskopien.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Du kan fremdeles {download_it_encrypted}. For å gjenopprette den, vil du trenge krypteringsnøkkelen.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "laste ned sikkerhetskopien kryptert";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Krypteringsnøkkel";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Det oppsto en feil under kontroll av sikkerhetskopien. Vennligst prøv på nytt. Feilmelding: {error}";
@@ -1858,6 +1879,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "View blueprint content";
 "ui::panel::config::blueprint::caption" = "Blåkopier";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Importer blåkopi";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Vennligst fjern alle under {type} som bruker denne blåkopien før du sletter den. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Denne blåkopien er i bruk og kan ikke slettes";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Vis automasjoner";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Vis skript";
@@ -1965,12 +1987,15 @@
 "ui::panel::config::category::editor::name" = "Navn";
 "ui::panel::config::category::editor::unknown_error" = "En ukjent feil oppstod ved lagring av kategorien";
 "ui::panel::config::cloud::account::access_ends" = "Tilgangen avsluttes {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "deaktiver";
+"ui::panel::config::cloud::account::alexa::enable" = "aktiver";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Aktivere Home Assistant-ferdigheten for Alexa";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Bør nye enheter eksponeres for Alexa automatisk? Eksponerer støttede enheter som ikke er klassifisert som sikkerhetsenheter.";
 "ui::panel::config::cloud::account::alexa::info" = "Med Alexa-integrasjonen for Home Assistant Cloud vil du kunne kontrollere alle dine Home Assistant-enheter via hvilken som helst Alexa-aktivert enhet.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Hvis du aktiverer tilstandsrapportering, vil Home Assistant sende alle tilstandsendringer av eksponerte entiteter til Amazon. Dette lar deg alltid se de siste tilstandene i Alexa-appen og bruke tilstandsendringene til å lage rutiner.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Før du kan bruke Alexa, må du aktivere Home Assistant-ferdigheten for Alexa i Alexa-appen.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Fortsett oppsett av Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Kan ikke {enable_disable} rapportere status.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Konfigurer";
@@ -2106,6 +2131,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "Du kan bruke tekst-til-tale i automasjoner og skript ved å bruke handlingen «tts.cloud_say».";
 "ui::panel::config::cloud::account::tts::title" = "Tekst-til-tale";
 "ui::panel::config::cloud::account::tts::try" = "Prøve";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Kan ikke laste inn eksempelet. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "La en ekstern tjeneste sende data til Home Assistant for å utløse en automatisering. Hver tjeneste får sin egen hemmelige URL, uten åpne porter.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Behandle webhook-URL-er som passord, og unngå å koble dem til noe risikabelt, som å låse opp en dør.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Hva du kan gjøre med webhooks";
@@ -2177,6 +2203,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Glemt passord?";
 "ui::panel::config::cloud::login::hero_lead" = "Den enkle, sikre og private måten å få mer ut av Home Assistant, og den enkleste måten å finansiere utviklingen på.";
 "ui::panel::config::cloud::login::hero_title" = "Verktøy til hjemmet, støtte til Open Home";
+"ui::panel::config::cloud::login::partner_note" = "Denne tjenesten drives av vår partner {nabu_casa_link}, et selskap grunnlagt av grunnleggerne av Home Assistant.";
 "ui::panel::config::cloud::login::password" = "Passord";
 "ui::panel::config::cloud::login::password_error_msg" = "Passord er minst 8 tegn";
 "ui::panel::config::cloud::login::sign_in" = "Logg inn";
@@ -2193,6 +2220,7 @@
 "ui::panel::config::cloud::register::email_address" = "Epostadresse";
 "ui::panel::config::cloud::register::headline" = "Start gratis prøveperiode";
 "ui::panel::config::cloud::register::information" = "Opprett en konto for å starte din gratis prøveperiode på én måned med Home Assistant Cloud. Du trenger ikke oppgi betalingsopplysninger.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Ingenting har kommet? Sjekk spam-mappen din, eller {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "send bekreftelses-e-posten på nytt";
 "ui::panel::config::cloud::register::sign_in_instead" = "Logg inn i stedet";
 "ui::panel::config::cloud::register::start_trial" = "Start prøveversjon";
@@ -2656,6 +2684,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Grid consumption";
 "ui::panel::config::energy::suggestions::slots::solar" = "Solar production";
 "ui::panel::config::energy::suggestions::sub" = "Choose where each meter belongs and add it, or dismiss it.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# meter isn't}\
+  other {# meters aren't}\
+} in your energy dashboard yet";
 "ui::panel::config::energy::tabs::electricity" = "Elektrisitet";
 "ui::panel::config::energy::tabs::gas" = "Gass";
 "ui::panel::config::energy::tabs::heat" = "Heat";
@@ -3231,6 +3263,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Angi Wi-Fi legitimasjon";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Angi";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Angi Wi-Fi legitimasjonen for Matter-enheter";
+"ui::panel::config::matter::panel::show_map" = "Vis kart";
 "ui::panel::config::matter::panel::status_offline" = "Frakoblet";
 "ui::panel::config::matter::panel::status_online" = "Tilkoblet";
 "ui::panel::config::matter::panel::thread_panel" = "Thread-innstillinger";
@@ -3254,6 +3287,7 @@
 "ui::panel::config::matter::visualization::area" = "Område";
 "ui::panel::config::matter::visualization::border_router" = "Grenseruter";
 "ui::panel::config::matter::visualization::bridged" = "Brokoblet";
+"ui::panel::config::matter::visualization::bridged_by" = "Tilkoblet via";
 "ui::panel::config::matter::visualization::bridged_device" = "Brokoblet enhet";
 "ui::panel::config::matter::visualization::bridged_devices" = "Brokoblede enheter";
 "ui::panel::config::matter::visualization::empty" = "Ingen nettverkstopologidata er tilgjengelig ennå.";
@@ -3723,12 +3757,14 @@
 "ui::panel::config::tag::add_tag" = "Legg til tag";
 "ui::panel::config::tag::confirm_delete" = "Er du sikker på at du vil slette taggen {tag}?";
 "ui::panel::config::tag::confirm_delete_title" = "Slette tagg?";
+"ui::panel::config::tag::detail::companion_apps" = "Companion apper";
 "ui::panel::config::tag::detail::description" = "Beskrivelse";
 "ui::panel::config::tag::detail::name" = "Navn";
 "ui::panel::config::tag::detail::new_tag" = "Ny tag";
 "ui::panel::config::tag::detail::tag_details" = "Taggdetaljer";
 "ui::panel::config::tag::detail::tag_id" = "Tag-ID";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Automatisk generert hvis feltet står tomt";
+"ui::panel::config::tag::detail::usage" = "En tag kan utløse en automasjon når den skannes. Du kan bruke NFC-tagger, QR-koder eller hvilken som helst annen type tag. Bruk vår {companion_link} til å skrive denne taggen til en programmerbar NFC-tag eller opprett en QR-kode nedenfor.";
 "ui::panel::config::tag::detail::use_custom_id" = "Bruk en tilpasset tag-ID";
 "ui::panel::config::tag::never_scanned" = "Aldri skannet";
 "ui::panel::config::tag::no_tags" = "Ingen tagger";
@@ -4383,7 +4419,7 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} strong";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} weak";
-"ui::panel::config::zha::network_health::snapshot" = "Snapshot of your Zigbee network. Signal strength changes often, so a single weak value is not a problem.";
+"ui::panel::config::zha::network_health::snapshot" = "This is a snapshot of your Zigbee network. Signal strength changes often, so a device that is weak now can be fine later. Only look into it if it stays weak.";
 "ui::panel::config::zha::network_health::title" = "Network health";
 "ui::panel::config::zha::network_health::updated" = "Updated {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "via {router}";
@@ -4979,6 +5015,7 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Lavkarbon";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Solenergi";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Vann";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Total {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Produksjon {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Totalt batteri";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Kostnad";
@@ -5029,6 +5066,10 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::lovelace::cards::todo-list::add_item" = "Legg til gjøremål";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Fullførte";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Fjern fullførte gjøremål";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {gjøremålet}\
+  other {gjøremålene}\
+} vil bli permanent slettet fra gjøremålslisten.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Fjern alle utførte gjøremål?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Slett gjøremål";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Avslutt endring av rekkefølge";
@@ -5246,8 +5287,13 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::marketplace::column::installed_version" = "Installert versjon";
 "ui::panel::marketplace::common::type::theme" = "Tema";
 "ui::panel::my::component_not_loaded" = "Denne viderekoblingen støttes ikke av Home Assistant-instansen din. Du trenger integrasjonen {integration} for å bruke denne viderekoblingen.";
+"ui::panel::my::documentation" = "dokumentasjon";
+"ui::panel::my::download_app" = "Klikk her for å laste ned appen";
 "ui::panel::my::error" = "En ukjent feil har oppstått";
 "ui::panel::my::faq_link" = "Vanlige spørsmål om Min Home Assistant";
+"ui::panel::my::no_supervisor" = "Denne omdirigeringen støttes ikke av Home Assistant-installasjonen din. Den krever installasjonsmetoden for Home Assistant OS. For mer informasjon, se {docs_link}.";
+"ui::panel::my::not_app" = "Denne viderekoblingen fungerer bare fra en mobilenhet som har Home Assistant Companion-appen installert. {link}.";
+"ui::panel::my::not_supported" = "Denne viderekoblingen støttes ikke av Home Assistant-instansen din. Se på {link} for viderekoblinger som støttes, og hvilken versjon de ble introdusert i.";
 "ui::panel::my::url_error" = "Den oppgitte nettadressen er ugyldig.";
 "ui::panel::page-onboarding::welcome::appstore" = "Last ned på App Store";
 "ui::panel::page-onboarding::welcome::playstore" = "Hent den på Google Play";

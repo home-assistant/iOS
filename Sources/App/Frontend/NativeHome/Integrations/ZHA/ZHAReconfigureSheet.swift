@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that configures a Zigbee device again (`dialog-zha-reconfigure-device`), in a sheet
@@ -7,7 +8,6 @@ import SwiftUI
 /// it ended, the steps it went through, and on demand what each cluster answered to its binding
 /// and to the reporting of its attributes.
 struct ZHAReconfigureSheet<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let device: ZHADevice
     @State private var run = ZHAReconfiguration()
@@ -20,26 +20,22 @@ struct ZHAReconfigureSheet<Host: DashboardIntegrationsHost>: View {
         self.device = device
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     var body: some View {
         IntegrationPageScroll {
             switch run.status {
             case nil:
-                Text(strings.reconfigureIntroduction)
-                Text(strings.reconfigureBatteryDeviceWarning)
+                Text(FrontendStrings.uiDialogsZhaReconfigureDeviceIntroduction)
+                Text(FrontendStrings.uiDialogsZhaReconfigureDeviceBatteryDeviceWarning)
                     .italic()
             case .started:
-                HAProgressBar(label: strings.reconfigureInProgress)
-                Text(strings.reconfigureInProgress)
+                HAProgressBar(label: FrontendStrings.uiDialogsZhaReconfigureDeviceInProgress)
+                Text(FrontendStrings.uiDialogsZhaReconfigureDeviceInProgress)
                     .bold()
-                Text(strings.reconfigureRunInBackground)
+                Text(FrontendStrings.uiDialogsZhaReconfigureDeviceRunInBackground)
             case .failed:
-                HAAlertView(strings.reconfigureConfigurationFailed, alertType: .error)
+                HAAlertView(FrontendStrings.uiDialogsZhaReconfigureDeviceConfigurationFailed, alertType: .error)
             case .finished:
-                HAAlertView(strings.reconfigureConfigurationComplete, alertType: .success)
+                HAAlertView(FrontendStrings.uiDialogsZhaReconfigureDeviceConfigurationComplete, alertType: .success)
             }
             if !run.stages.isEmpty {
                 HStack(spacing: DesignSystem.Spaces.two) {
@@ -68,7 +64,7 @@ struct ZHAReconfigureSheet<Host: DashboardIntegrationsHost>: View {
                             await start()
                         }
                     } label: {
-                        Text(strings.reconfigureStartReconfiguration)
+                        Text(FrontendStrings.uiDialogsZhaReconfigureDeviceStartReconfiguration)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.primaryButton)
@@ -76,14 +72,17 @@ struct ZHAReconfigureSheet<Host: DashboardIntegrationsHost>: View {
                     Button {
                         showsDetails.toggle()
                     } label: {
-                        Text(showsDetails ? strings.reconfigureButtonHide : strings.reconfigureButtonShow)
-                            .frame(maxWidth: .infinity)
+                        Text(
+                            showsDetails ? FrontendStrings.uiDialogsZhaReconfigureDeviceButtonHide : FrontendStrings
+                                .uiDialogsZhaReconfigureDeviceButtonShow
+                        )
+                        .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.secondaryButton)
                 }
             }
         }
-        .navigationTitle("\(strings.reconfigureHeading): \(device.displayName)")
+        .navigationTitle("\(FrontendStrings.uiDialogsZhaReconfigureDeviceHeading): \(device.displayName)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -104,14 +103,14 @@ struct ZHAReconfigureSheet<Host: DashboardIntegrationsHost>: View {
     }
 
     private func details(_ cluster: ZHAReconfiguration.ClusterStatus) -> some View {
-        HAGroupedList(header: "\(strings.reconfigureClusterHeader): \(cluster.cluster.name)") {
-            HAListItemValue(label: strings.reconfigureBindHeader) {
+        HAGroupedList(header: "\(FrontendStrings.uiDialogsZhaReconfigureDeviceClusterHeader): \(cluster.cluster.name)") {
+            HAListItemValue(label: FrontendStrings.uiDialogsZhaReconfigureDeviceBindHeader) {
                 if let success = cluster.bindSuccess {
                     result(success)
                 }
             }
             ForEach(cluster.attributes) { attribute in
-                HAListItemValue(label: "\(strings.reconfigureAttribute): \(attribute.name)") {
+                HAListItemValue(label: "\(FrontendStrings.uiDialogsZhaReconfigureDeviceAttribute): \(attribute.name)") {
                     HStack(spacing: DesignSystem.Spaces.one) {
                         if !attribute.isSuccess {
                             Text(attribute.status)
@@ -122,7 +121,7 @@ struct ZHAReconfigureSheet<Host: DashboardIntegrationsHost>: View {
                         )
                         result(attribute.isSuccess)
                     }
-                    .accessibilityLabel(strings.reconfigureMinMaxChange)
+                    .accessibilityLabel(FrontendStrings.uiDialogsZhaReconfigureDeviceMinMaxChange)
                 }
             }
         }

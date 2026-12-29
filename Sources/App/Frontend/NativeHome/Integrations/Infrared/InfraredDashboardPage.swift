@@ -1,18 +1,14 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The infrared panel's first page (`infrared-config-dashboard`): whether the infrared devices
 /// are all online, some, or none, how many are, and the way to their list.
 struct InfraredDashboardPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
 
     init(host: Host) {
         self.host = host
-    }
-
-    private var strings: DashboardInfraredStrings {
-        integrationsStrings.infrared
     }
 
     var body: some View {
@@ -24,21 +20,31 @@ struct InfraredDashboardPage<Host: DashboardIntegrationsHost>: View {
                 IntegrationStatusRow(
                     level: status == .online ? .online : (status == .warning ? .warning : .offline),
                     status: status == .online
-                        ? strings.statusOnline
-                        : (status == .warning ? strings.statusWarning : strings.statusOffline),
-                    detail: strings.devicesOnlineSummary(String(online), String(devices.count))
+                        ? FrontendStrings.uiPanelConfigInfraredStatusOnline
+                        :
+                        (
+                            status == .warning ? FrontendStrings.uiPanelConfigInfraredStatusWarning : FrontendStrings
+                                .uiPanelConfigInfraredStatusOffline
+                        ),
+                    detail: FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigInfraredDevicesOnlineSummary,
+                        ["online": String(online), "total": String(devices.count)]
+                    )
                 )
             }
-            HAGroupedList(header: strings.myDevices) {
+            HAGroupedList(header: FrontendStrings.uiPanelConfigInfraredMyDevices) {
                 IntegrationLinkRow(
                     path: InfraredRoute.devices.address,
-                    headline: strings.devicesCount(devices.count),
+                    headline: FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigInfraredDevicesCount,
+                        ["count": devices.count]
+                    ),
                     icon: .devicesIcon,
-                    onUnavailable: { host.presentUnavailable(strings.devicesNavigation) }
+                    onUnavailable: { host.presentUnavailable(FrontendStrings.uiPanelConfigInfraredDevicesNavigation) }
                 )
             }
         }
-        .navigationTitle(strings.title)
+        .navigationTitle(FrontendStrings.uiPanelConfigInfraredTitle)
         .navigationBarTitleDisplayMode(.large)
     }
 }

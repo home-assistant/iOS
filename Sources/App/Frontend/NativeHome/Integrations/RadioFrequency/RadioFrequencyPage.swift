@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The radio frequency panel's pages (`radio-frequency-config-dashboard`,
@@ -7,7 +8,6 @@ import SwiftUI
 /// each entity's name, what it does (in the server's own words), the frequencies it supports and
 /// when it was last used.
 struct RadioFrequencyPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelNow) private var now
     @Environment(\.locale) private var locale
     @ObservedObject private var host: Host
@@ -21,10 +21,6 @@ struct RadioFrequencyPage<Host: DashboardIntegrationsHost>: View {
         self.showsDevices = showsDevices
     }
 
-    private var strings: DashboardRadioFrequencyStrings {
-        integrationsStrings.radioFrequency
-    }
-
     var body: some View {
         Group {
             switch state {
@@ -32,7 +28,7 @@ struct RadioFrequencyPage<Host: DashboardIntegrationsHost>: View {
                 DashboardSystemLoadingView(failure: nil)
             case let .failed(message):
                 DashboardSystemLoadingView(failure: .some(
-                    [strings.loadingError, message].compactMap { $0 }
+                    [FrontendStrings.uiPanelConfigRadioFrequencyLoadingError, message].compactMap { $0 }
                         .joined(separator: "\n")
                 ))
             case let .loaded(devices):
@@ -43,7 +39,10 @@ struct RadioFrequencyPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(showsDevices ? strings.devicesNavigation : strings.title)
+        .navigationTitle(
+            showsDevices ? FrontendStrings.uiPanelConfigRadioFrequencyDevicesNavigation : FrontendStrings
+                .uiPanelConfigRadioFrequencyTitle
+        )
         .navigationBarTitleDisplayMode(showsDevices ? .inline : .large)
         .task {
             switch await host.integrations(.radioFrequency(.list)) {
@@ -62,16 +61,25 @@ struct RadioFrequencyPage<Host: DashboardIntegrationsHost>: View {
             HAGroupedList {
                 IntegrationStatusRow(
                     level: online == 0 ? .offline : .online,
-                    status: online == 0 ? strings.statusOffline : strings.statusOnline,
-                    detail: strings.devicesOnlineSummary(String(online), String(devices.count))
+                    status: online == 0 ? FrontendStrings.uiPanelConfigRadioFrequencyStatusOffline : FrontendStrings
+                        .uiPanelConfigRadioFrequencyStatusOnline,
+                    detail: FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigRadioFrequencyDevicesOnlineSummary,
+                        ["online": String(online), "total": String(devices.count)]
+                    )
                 )
             }
             HAGroupedList {
                 IntegrationLinkRow(
                     path: RadioFrequencyRoute.devices.address,
-                    headline: strings.devicesCount(devices.count),
+                    headline: FrontendStrings.format(
+                        FrontendStrings.uiPanelConfigRadioFrequencyDevicesCount,
+                        ["count": devices.count]
+                    ),
                     icon: .devicesIcon,
-                    onUnavailable: { host.presentUnavailable(strings.devicesNavigation) }
+                    onUnavailable: {
+                        host.presentUnavailable(FrontendStrings.uiPanelConfigRadioFrequencyDevicesNavigation)
+                    }
                 )
             }
         }
@@ -82,21 +90,24 @@ struct RadioFrequencyPage<Host: DashboardIntegrationsHost>: View {
         return IntegrationPageScroll {
             if shown.isEmpty {
                 HAGroupedList {
-                    HAGroupedListNote(strings.noDevices)
+                    HAGroupedListNote(FrontendStrings.uiPanelConfigRadioFrequencyNoDevices)
                 }
             }
             ForEach(shown) { device in
                 HAGroupedList(header: name(of: device)) {
-                    HAListItemValue(label: strings.type, value: typeLabel(device.type))
                     HAListItemValue(
-                        label: strings.frequencies,
+                        label: FrontendStrings.uiPanelConfigRadioFrequencyType,
+                        value: typeLabel(device.type)
+                    )
+                    HAListItemValue(
+                        label: FrontendStrings.uiPanelConfigRadioFrequencyFrequencies,
                         value: device.frequencyRanges.isEmpty ? "—" : device.formattedFrequencies(locale: locale)
                     )
-                    HAListItemValue(label: strings.lastUsed, value: lastUsed(device))
+                    HAListItemValue(label: FrontendStrings.uiPanelConfigRadioFrequencyLastUsed, value: lastUsed(device))
                 }
             }
         }
-        .searchable(text: $search, prompt: integrationsStrings.search)
+        .searchable(text: $search, prompt: FrontendStrings.uiComponentsDataTableSearch)
     }
 
     private func name(of device: RadioFrequencyDevice) -> String {

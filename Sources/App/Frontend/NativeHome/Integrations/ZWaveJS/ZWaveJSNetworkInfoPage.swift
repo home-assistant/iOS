@@ -1,10 +1,10 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The network information page of a Z-Wave network (`zwave_js-network-info-page`): its home id,
 /// its radio region, the driver's and the server's versions, and where the server is.
 struct ZWaveJSNetworkInfoPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let entryId: String
     @State private var state = DashboardSystemLoadState<ZWaveJSNetwork>.loading
@@ -12,10 +12,6 @@ struct ZWaveJSNetworkInfoPage<Host: DashboardIntegrationsHost>: View {
     init(host: Host, entryId: String) {
         self.host = host
         self.entryId = entryId
-    }
-
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
     }
 
     var body: some View {
@@ -29,21 +25,30 @@ struct ZWaveJSNetworkInfoPage<Host: DashboardIntegrationsHost>: View {
                 IntegrationPageScroll {
                     HAGroupedList {
                         HAListItemValue(
-                            label: strings.dashboardHomeId,
+                            label: FrontendStrings.uiPanelConfigZwaveJsDashboardHomeId,
                             value: network.controller.homeId.map(ZWaveJSHomeId.hex) ?? ""
                         )
                         HAListItemValue(
-                            label: strings.dashboardRfRegion,
-                            value: strings.rfRegion(network.controller.rfRegion)
+                            label: FrontendStrings.uiPanelConfigZwaveJsDashboardRfRegion,
+                            value: ZWaveJSWords.rfRegion(network.controller.rfRegion)
                         )
-                        HAListItemValue(label: strings.dashboardDriverVersion, value: network.client.driverVersion)
-                        HAListItemValue(label: strings.dashboardServerVersion, value: network.client.serverVersion)
-                        HAListItemValue(label: strings.dashboardServerUrl, value: network.client.serverURL)
+                        HAListItemValue(
+                            label: FrontendStrings.uiPanelConfigZwaveJsDashboardDriverVersion,
+                            value: network.client.driverVersion
+                        )
+                        HAListItemValue(
+                            label: FrontendStrings.uiPanelConfigZwaveJsDashboardServerVersion,
+                            value: network.client.serverVersion
+                        )
+                        HAListItemValue(
+                            label: FrontendStrings.uiPanelConfigZwaveJsDashboardServerUrl,
+                            value: network.client.serverURL
+                        )
                     }
                 }
             }
         }
-        .navigationTitle(strings.dashboardNetworkInfoTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsDashboardNetworkInfoTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             switch await host.integrations(.zwaveJS(.networkStatus(entryId: entryId))) {

@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that rebuilds one Z-Wave device's routes (`dialog-zwave_js-rebuild-node-routes`), in
@@ -15,7 +16,6 @@ struct ZWaveJSRebuildNodeRoutesSheet<Host: DashboardIntegrationsHost>: View {
         case networkRebuilding
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @ObservedObject private var host: Host
     private let deviceId: String
     @State private var status = Status.idle
@@ -26,10 +26,6 @@ struct ZWaveJSRebuildNodeRoutesSheet<Host: DashboardIntegrationsHost>: View {
         self.deviceId = deviceId
     }
 
-    private var strings: DashboardZWaveJSStrings {
-        integrationsStrings.zwaveJS
-    }
-
     private var name: String {
         host.context.hass.devices[deviceId]?.displayName ?? ""
     }
@@ -38,24 +34,50 @@ struct ZWaveJSRebuildNodeRoutesSheet<Host: DashboardIntegrationsHost>: View {
         IntegrationPageScroll {
             switch status {
             case .idle:
-                Text(strings.rebuildNodeRoutesIntroduction(name))
-                Text(strings.rebuildNodeRoutesTrafficWarning)
+                Text(FrontendStrings.format(
+                    FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesIntroduction,
+                    ["device": name]
+                ))
+                Text(FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesTrafficWarning)
                     .italic()
             case .started:
-                HAProgressBar(label: strings.rebuildNodeRoutesInProgress(name))
-                Text(strings.rebuildNodeRoutesInProgress(name))
-                    .bold()
+                HAProgressBar(label: FrontendStrings.format(
+                    FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesInProgress,
+                    ["device": name]
+                ))
+                Text(FrontendStrings.format(
+                    FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesInProgress,
+                    ["device": name]
+                ))
+                .bold()
             case .failed:
                 HAAlertView(
-                    [strings.rebuildNodeRoutesRebuildingRoutesFailed(name), error].compactMap { $0 }
+                    [
+                        FrontendStrings
+                            .format(
+                                FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesRebuildingRoutesFailed,
+                                ["device": name]
+                            ),
+                        error,
+                    ].compactMap { $0 }
                         .joined(separator: "\n"),
                     alertType: .error
                 )
-                Text(strings.rebuildNodeRoutesRebuildingRoutesFailedCheckLogs)
+                Text(FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesRebuildingRoutesFailedCheckLogs)
             case .finished:
-                HAAlertView(strings.rebuildNodeRoutesRebuildingRoutesComplete(name), alertType: .success)
+                HAAlertView(
+                    FrontendStrings
+                        .format(
+                            FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesRebuildingRoutesComplete,
+                            ["device": name]
+                        ),
+                    alertType: .success
+                )
             case .networkRebuilding:
-                HAAlertView(strings.rebuildNodeRoutesRoutesRebuildInProgress, alertType: .warning)
+                HAAlertView(
+                    FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesRoutesRebuildInProgress,
+                    alertType: .warning
+                )
             }
         }
         .dashboardBottomButtons {
@@ -65,13 +87,13 @@ struct ZWaveJSRebuildNodeRoutesSheet<Host: DashboardIntegrationsHost>: View {
                         await start()
                     }
                 } label: {
-                    Text(strings.rebuildNodeRoutesStartRebuildingRoutes)
+                    Text(FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesStartRebuildingRoutes)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primaryButton)
             }
         }
-        .navigationTitle(strings.rebuildNodeRoutesTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZwaveJsRebuildNodeRoutesTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
