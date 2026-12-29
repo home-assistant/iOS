@@ -83,6 +83,39 @@ struct CarPlayDashboardContentBuilderTests {
         #expect(dashboard.map(\.title) == [nil])
     }
 
+    @Test func theHomeShowsOnlyItsFirstFavorites() throws {
+        let yaml = """
+        views:
+          - type: sections
+            sections:
+              - cards:
+                  - {type: heading, heading: Favorites}
+                  - {type: tile, entity: light.ceiling}
+                  - {type: tile, entity: lock.door}
+                  - {type: tile, entity: climate.home}
+                  - {type: picture-entity, entity: camera.porch}
+                  - {type: tile, entity: sensor.temperature}
+              - cards:
+                  - {type: heading, heading: Areas}
+                  - {type: tile, entity: light.ceiling}
+                  - {type: tile, entity: lock.door}
+                  - {type: tile, entity: climate.home}
+                  - {type: tile, entity: camera.porch}
+                  - {type: tile, entity: sensor.temperature}
+        """
+        let favorites = ["light.ceiling", "lock.door", "climate.home", "camera.porch"]
+        let all = favorites + ["sensor.temperature"]
+        #expect(CarPlayDashboardContentBuilder.maximumFavorites == favorites.count)
+        let home = try sections(yaml, page: .home(viewPath: "overview"))
+        #expect(home.map(\.title) == ["Favorites", "Areas"])
+        #expect(home.map { $0.items.map(\.entityId) } == [favorites, all])
+        // Only the overview is cut short, and a dashboard of the user's own shows all there is on it.
+        let area = try sections(yaml, page: .home(viewPath: "areas-kitchen"))
+        #expect(area.map { $0.items.map(\.entityId) } == [all, all])
+        let dashboard = try sections(yaml)
+        #expect(dashboard.map { $0.items.map(\.entityId) } == [all, all])
+    }
+
     @Test func whatACarCannotShowIsLeftOutWithItsHeading() throws {
         let sections = try sections("""
         views:

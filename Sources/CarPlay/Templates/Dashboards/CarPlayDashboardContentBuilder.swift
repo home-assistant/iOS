@@ -12,6 +12,8 @@ import Shared
 struct CarPlayDashboardContentBuilder {
     /// The car's list is one column, which is what a view's conditions are told.
     private static let viewColumns = 1
+    /// How many favorites the home shows in the car: more of them push its summaries and areas off the screen.
+    static let maximumFavorites = 4
 
     let serverId: String
     let context: DashboardContext
@@ -119,10 +121,18 @@ struct CarPlayDashboardContentBuilder {
 
     /// Ends the group being filled, keeping it when it has something in it.
     private mutating func close() {
+        if isFavorites {
+            current.items = Array(current.items.prefix(Self.maximumFavorites))
+        }
         if !current.items.isEmpty {
             sections.append(current)
         }
         current = CarPlayDashboardSection()
+    }
+
+    /// Whether the group being filled is the favorites the home's overview starts with.
+    private var isFavorites: Bool {
+        page == .home(viewPath: NativeHomePath.overview) && current.title == context.strings.home.favorites
     }
 
     private mutating func open(title: String?) {
