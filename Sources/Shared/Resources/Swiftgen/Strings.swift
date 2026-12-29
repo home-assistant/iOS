@@ -4448,26 +4448,6 @@ public enum L10n {
         public static var addNodeAddedInsecureLowSecurityReason8: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason8") }
         /// Unknown error occurred.
         public static var addNodeAddedInsecureLowSecurityReason9: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason9") }
-        /// Unknown
-        public static var nodeStatus0: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status0") }
-        /// Asleep
-        public static var nodeStatus1: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status1") }
-        /// Awake
-        public static var nodeStatus2: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status2") }
-        /// Dead
-        public static var nodeStatus3: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status3") }
-        /// Alive
-        public static var nodeStatus4: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.node_status4") }
-        /// Unspecified
-        public static var protocolDataRate0: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate0") }
-        /// Z-Wave 9.6 kbps
-        public static var protocolDataRate1: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate1") }
-        /// Z-Wave 40 kbps
-        public static var protocolDataRate2: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate2") }
-        /// Z-Wave 100 kbps
-        public static var protocolDataRate3: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate3") }
-        /// Long Range 100 kbps
-        public static var protocolDataRate4: String { return L10n.tr("Localizable", "native_home.integrations.zwave_js.protocol_data_rate4") }
       }
     }
     public enum Logbook {
