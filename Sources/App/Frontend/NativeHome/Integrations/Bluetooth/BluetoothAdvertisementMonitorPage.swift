@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The advertisement monitor (`bluetooth-advertisement-monitor`), under the system's bar: every
@@ -20,10 +21,6 @@ struct BluetoothAdvertisementMonitorPage<Host: DashboardIntegrationsHost>: View 
     init(host: Host, address: String? = nil) {
         self.host = host
         _search = State(initialValue: address ?? "")
-    }
-
-    private var strings: DashboardBluetoothStrings {
-        allStrings.bluetooth
     }
 
     private enum Column {
@@ -53,12 +50,12 @@ struct BluetoothAdvertisementMonitorPage<Host: DashboardIntegrationsHost>: View 
 
     private func title(of column: Column) -> String {
         switch column {
-        case .address: strings.address
-        case .name: strings.name
-        case .device: strings.device
-        case .source: strings.source
-        case .updated: strings.updated
-        case .rssi: strings.rssi
+        case .address: FrontendStrings.uiPanelConfigBluetoothAddress
+        case .name: FrontendStrings.uiPanelConfigBluetoothName
+        case .device: FrontendStrings.uiPanelConfigBluetoothDevice
+        case .source: FrontendStrings.uiPanelConfigBluetoothSource
+        case .updated: FrontendStrings.uiPanelConfigBluetoothUpdated
+        case .rssi: FrontendStrings.uiPanelConfigBluetoothRssi
         }
     }
 
@@ -78,7 +75,10 @@ struct BluetoothAdvertisementMonitorPage<Host: DashboardIntegrationsHost>: View 
         ScrollView {
             LazyVStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                 if groups.isEmpty {
-                    HAEmptyStateView(icon: .broadcastIcon, description: strings.noAdvertisementsFound)
+                    HAEmptyStateView(
+                        icon: .broadcastIcon,
+                        description: FrontendStrings.uiPanelConfigBluetoothNoAdvertisementsFound
+                    )
                 }
                 ForEach(groups) { group in
                     HAGroupedList(header: group.title) {
@@ -100,7 +100,7 @@ struct BluetoothAdvertisementMonitorPage<Host: DashboardIntegrationsHost>: View 
             .padding(DesignSystem.Spaces.two)
         }
         .searchable(text: $search, prompt: allStrings.search)
-        .navigationTitle(strings.advertisements)
+        .navigationTitle(FrontendStrings.uiPanelConfigBluetoothNavigationAdvertisements)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

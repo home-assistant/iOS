@@ -1,21 +1,17 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The endpoints a Zigbee group is made of, or can be given (`zha-device-endpoint-list`), as a
 /// grouped list: the device's name, then its area, its endpoint and how many entities are on it.
 /// A row is ticked to select it when the list is given a selection.
 struct ZHADeviceEndpointList: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @EnvironmentObject private var context: DashboardContext
     let endpoints: [ZHADeviceEndpoint]
     let emptyText: String
     /// The ids of the rows that are ticked (``ZHADeviceEndpoint/id``); `nil` for a list that only
     /// shows.
     var selection: Binding<Set<String>>?
-
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
 
     var body: some View {
         HAGroupedList {
@@ -61,8 +57,8 @@ struct ZHADeviceEndpointList: View {
         let area = registered.map { hass.area(hass.areaId(of: $0)) } ?? hass.area(endpoint.device.areaId)
         return [
             area?.name,
-            "\(strings.groupsEndpoint) \(endpoint.endpointId)",
-            strings.entitySummary(endpoint.entities.count),
+            "\(FrontendStrings.uiPanelConfigZhaGroupsEndpoint) \(endpoint.endpointId)",
+            ZHAWords.entitySummary(endpoint.entities.count),
         ].compactMap { $0 }.joined(separator: " · ")
     }
 }

@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The MQTT panel (`mqtt-config-panel`), under the system's bar: whether the integration is
@@ -18,7 +19,6 @@ struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
         let time: Date
     }
 
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dashboardPanelNow) private var now
     @ObservedObject private var host: Host
@@ -43,10 +43,6 @@ struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
         self.host = host
     }
 
-    private var strings: DashboardMQTTStrings {
-        integrationsStrings.mqtt
-    }
-
     var body: some View {
         Group {
             switch entry {
@@ -60,10 +56,10 @@ struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
                 } else {
                     HAEmptyStateView(
                         icon: .alertCircleOutlineIcon,
-                        heading: strings.notConfiguredTitle,
-                        description: strings.notConfiguredDescription
+                        heading: FrontendStrings.uiPanelConfigMqttNotConfiguredTitle,
+                        description: FrontendStrings.uiPanelConfigMqttNotConfiguredDescription
                     ) {
-                        Button(strings.setUp) {
+                        Button(FrontendStrings.uiPanelConfigMqttSetUp) {
                             flow = .config(handler: "mqtt")
                         }
                         .buttonStyle(.haCompact(appearance: .plain))
@@ -71,7 +67,7 @@ struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
         }
-        .navigationTitle(strings.title)
+        .navigationTitle(FrontendStrings.uiPanelConfigMqttTitle)
         .navigationBarTitleDisplayMode(.large)
         .dashboardDataEntryFlow(host: host, start: $flow) { _ in
             Task {
@@ -111,11 +107,17 @@ struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
                         .frame(width: 40, height: 40)
                         .background((isOnline ? Color.haSuccessColor : Color.haErrorColor).opacity(0.2), in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(isOnline ? strings.statusOnline : strings.statusOffline)
-                            .haFont(.system(size: 20, weight: .medium))
-                        Text(strings.devices(deviceIds.count))
-                            .haFont(.system(size: 14))
-                            .foregroundStyle(.secondary)
+                        Text(
+                            isOnline ? FrontendStrings.uiPanelConfigMqttStatusOnline : FrontendStrings
+                                .uiPanelConfigMqttStatusOffline
+                        )
+                        .haFont(.system(size: 20, weight: .medium))
+                        Text(FrontendStrings.format(
+                            FrontendStrings.uiPanelConfigMqttDevices,
+                            ["count": deviceIds.count]
+                        ))
+                        .haFont(.system(size: 14))
+                        .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: DesignSystem.Spaces.one)
                     DashboardIntegrationIcon(domain: "mqtt", size: 40)
@@ -126,34 +128,38 @@ struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
                 .background(Color.haCardBackground)
                 .accessibilityElement(children: .combine)
             }
-            HAGroupedList(header: strings.myNetworkTitle) {
+            HAGroupedList(header: FrontendStrings.uiPanelConfigMqttMyNetworkTitle) {
                 link(
                     "/config/devices/dashboard?historyBack=1&config_entry=\(entry.entryId)&status=disabled",
-                    strings.deviceCount(deviceIds.count),
+                    FrontendStrings.format(FrontendStrings.uiPanelConfigMqttDeviceCount, ["count": deviceIds.count]),
                     icon: .devicesIcon
                 )
                 link(
                     "/config/entities?historyBack=1&config_entry=\(entry.entryId)",
-                    strings.entityCount(entityCount),
+                    FrontendStrings.format(FrontendStrings.uiPanelConfigMqttEntityCount, ["count": entityCount]),
                     icon: .shapeIcon
                 )
-                link(MQTTRoute.visualization.address, strings.showMap, icon: .vectorPolylineIcon)
+                link(
+                    MQTTRoute.visualization.address,
+                    FrontendStrings.uiPanelConfigMqttShowMap,
+                    icon: .vectorPolylineIcon
+                )
             }
             HAGroupedList {
                 HAListItemButton(
-                    headline: strings.optionFlow,
-                    supportingText: strings.optionFlowDescription,
+                    headline: FrontendStrings.uiPanelConfigMqttOptionFlow,
+                    supportingText: FrontendStrings.uiPanelConfigMqttOptionFlowDescription,
                     icon: .tuneIcon
                 ) {
                     flow = .options(entryId: entry.entryId, domain: entry.domain)
                 }
                 HAListItemButton(
-                    headline: strings.configFlow,
-                    supportingText: strings.configFlowDescription,
+                    headline: FrontendStrings.uiPanelConfigMqttConfigFlow,
+                    supportingText: FrontendStrings.uiPanelConfigMqttConfigFlowDescription,
                     icon: .cogIcon
                 ) {
                     // A reconfigure flow: no native version yet.
-                    host.presentUnavailable(strings.configFlow)
+                    host.presentUnavailable(FrontendStrings.uiPanelConfigMqttConfigFlow)
                 }
             }
             publishTool
@@ -166,18 +172,18 @@ struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
 
     @ViewBuilder
     private var publishTool: some View {
-        IntegrationSectionHeader(strings.descriptionPublish)
-        HAInput(label: strings.topic, text: $topic, keepsCase: true)
+        IntegrationSectionHeader(FrontendStrings.uiPanelConfigMqttDescriptionPublish)
+        HAInput(label: FrontendStrings.uiPanelConfigMqttTopic, text: $topic, keepsCase: true)
         HASelect(
-            label: strings.qos,
+            label: FrontendStrings.uiPanelConfigMqttQos,
             options: MQTTServerSubscription.qosLevels.map { HASelectOption(id: $0, title: String($0)) },
             selection: $qos
         )
-        HASwitchField(label: strings.retain, isOn: $retain)
-        HATextArea(label: strings.payload, text: $payload)
+        HASwitchField(label: FrontendStrings.uiPanelConfigMqttRetain, isOn: $retain)
+        HATextArea(label: FrontendStrings.uiPanelConfigMqttPayload, text: $payload)
         HStack {
             Spacer(minLength: .zero)
-            Button(strings.publish) {
+            Button(FrontendStrings.uiPanelConfigMqttPublish) {
                 Task {
                     let request = MQTTServerRequest.publish(topic: topic, payload: payload, qos: qos, retain: retain)
                     if case let .failure(failure) = await host.integrations(.mqtt(request)) {
@@ -192,23 +198,27 @@ struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
     @ViewBuilder
     private var listenTool: some View {
         let isListening = listening != nil
-        IntegrationSectionHeader(strings.descriptionListen)
-        HASwitchField(label: strings.jsonFormatting, isOn: $formatsJSON)
+        IntegrationSectionHeader(FrontendStrings.uiPanelConfigMqttDescriptionListen)
+        HASwitchField(label: FrontendStrings.uiPanelConfigMqttJsonFormatting, isOn: $formatsJSON)
         HAInput(
-            label: isListening ? strings.listeningTo : strings.subscribeTo,
+            label: isListening ? FrontendStrings.uiPanelConfigMqttListeningTo : FrontendStrings
+                .uiPanelConfigMqttSubscribeTo,
             text: $listenTopic,
             keepsCase: true,
             isDisabled: isListening
         )
         HASelect(
-            label: strings.qos,
+            label: FrontendStrings.uiPanelConfigMqttQos,
             options: MQTTServerSubscription.qosLevels.map { HASelectOption(id: $0, title: String($0)) },
             selection: $listenQoS
         )
         .disabled(isListening)
         HStack {
             Spacer(minLength: .zero)
-            Button(isListening ? strings.stopListening : strings.startListening) {
+            Button(
+                isListening ? FrontendStrings.uiPanelConfigMqttStopListening : FrontendStrings
+                    .uiPanelConfigMqttStartListening
+            ) {
                 if isListening {
                     listening = nil
                 } else {
@@ -221,10 +231,13 @@ struct MQTTConfigPage<Host: DashboardIntegrationsHost>: View {
         }
         ForEach(heard) { heard in
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
-                Text(strings.messageReceived(
-                    String(heard.id),
-                    heard.message.topic,
-                    host.context.presenter.timeWithSecondsText(heard.time)
+                Text(FrontendStrings.format(
+                    FrontendStrings.uiPanelConfigMqttMessageReceived,
+                    [
+                        "id": String(heard.id),
+                        "topic": heard.message.topic,
+                        "time": host.context.presenter.timeWithSecondsText(heard.time),
+                    ]
                 ))
                 .haFont(.system(size: 14))
                 HACodeText(formatsJSON ? heard.message.formattedPayload : heard.message.payload)

@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The dialog that moves the Zigbee network to another channel (`dialog-zha-change-channel`), in a
@@ -8,7 +9,6 @@ import SwiftUI
 /// be taken back: the sheet with its warning is the question, as the frontend's dialog is, and it
 /// cannot be left while the network moves. Once moved, it says the devices will re-join.
 struct ZHAChangeChannelSheet<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
@@ -24,29 +24,28 @@ struct ZHAChangeChannelSheet<Host: DashboardIntegrationsHost>: View {
         self.onChanged = onChanged
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     var body: some View {
         IntegrationPageScroll {
             HAAlertView(
-                strings.changeChannelDialogMigrationWarning,
-                title: strings.changeChannelDialogMigrationWarningTitle,
+                FrontendStrings.uiPanelConfigZhaChangeChannelDialogMigrationWarning,
+                title: FrontendStrings.uiPanelConfigZhaChangeChannelDialogMigrationWarningTitle,
                 alertType: .warning
             )
-            Text(strings.changeChannelDialogDescription)
-            Text(strings.changeChannelDialogSmartExplanation)
+            Text(FrontendStrings.uiPanelConfigZhaChangeChannelDialogDescription)
+            Text(FrontendStrings.uiPanelConfigZhaChangeChannelDialogSmartExplanation)
             HASelect(
-                label: strings.changeChannelDialogNewChannel,
-                options: [HASelectOption(id: 0, title: strings.changeChannelDialogChannelAuto)]
+                label: FrontendStrings.uiPanelConfigZhaChangeChannelDialogNewChannel,
+                options: [HASelectOption(id: 0, title: FrontendStrings.uiPanelConfigZhaChangeChannelDialogChannelAuto)]
                     + ZHANetworkSettings.channels.map { HASelectOption(id: $0, title: String($0)) },
                 selection: $channel
             )
             .disabled(isMigrating)
         }
         .dashboardBottomButtons {
-            HAProgressButton(strings.changeChannelDialogChangeChannel, state: isMigrating ? .inProgress : .idle) {
+            HAProgressButton(
+                FrontendStrings.uiPanelConfigZhaChangeChannelDialogChangeChannel,
+                state: isMigrating ? .inProgress : .idle
+            ) {
                 Task {
                     await change()
                 }
@@ -54,7 +53,7 @@ struct ZHAChangeChannelSheet<Host: DashboardIntegrationsHost>: View {
             .disabled(isMigrating)
             .frame(maxWidth: .infinity)
         }
-        .navigationTitle(strings.changeChannelDialogTitle)
+        .navigationTitle(FrontendStrings.uiPanelConfigZhaChangeChannelDialogTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -66,12 +65,12 @@ struct ZHAChangeChannelSheet<Host: DashboardIntegrationsHost>: View {
         }
         .interactiveDismissDisabled(isMigrating)
         .integrationError($error)
-        .alert(strings.changeChannelDialogChannelHasBeenChanged, isPresented: $isDone) {
+        .alert(FrontendStrings.uiPanelConfigZhaChangeChannelDialogChannelHasBeenChanged, isPresented: $isDone) {
             Button(panelStrings.okLabel, role: .cancel) {
                 dismiss()
             }
         } message: {
-            Text(strings.changeChannelDialogDevicesWillRejoin)
+            Text(FrontendStrings.uiPanelConfigZhaChangeChannelDialogDevicesWillRejoin)
         }
     }
 

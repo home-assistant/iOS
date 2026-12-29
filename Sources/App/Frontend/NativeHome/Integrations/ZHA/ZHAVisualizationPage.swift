@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The Zigbee network's map (`zha-network-visualization-page`), which the frontend draws as a
@@ -8,7 +9,6 @@ import SwiftUI
 /// is, how good its link is and where it is, and leads to its page. The bar's button asks the
 /// server to scan the topology again.
 struct ZHAVisualizationPage<Host: DashboardIntegrationsHost>: View {
-    @Environment(\.dashboardIntegrationsStrings) private var integrationsStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     /// The device registry id of the device the page was opened on, which is marked.
@@ -22,10 +22,6 @@ struct ZHAVisualizationPage<Host: DashboardIntegrationsHost>: View {
         self.deviceId = deviceId
     }
 
-    private var strings: DashboardZHAStrings {
-        integrationsStrings.zha
-    }
-
     var body: some View {
         Group {
             switch state {
@@ -37,7 +33,7 @@ struct ZHAVisualizationPage<Host: DashboardIntegrationsHost>: View {
                 content(devices)
             }
         }
-        .navigationTitle(strings.visualizationCaption)
+        .navigationTitle(FrontendStrings.uiPanelConfigZhaVisualizationCaption)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -49,7 +45,10 @@ struct ZHAVisualizationPage<Host: DashboardIntegrationsHost>: View {
                     if isRefreshing {
                         ProgressView()
                     } else {
-                        Label(strings.visualizationRefreshTopology, systemSymbol: .arrowClockwise)
+                        Label(
+                            FrontendStrings.uiPanelConfigZhaVisualizationRefreshTopology,
+                            systemSymbol: .arrowClockwise
+                        )
                     }
                 }
                 .disabled(isRefreshing)
@@ -83,7 +82,7 @@ struct ZHAVisualizationPage<Host: DashboardIntegrationsHost>: View {
                 }
             }
             if let orphans = children[""], !orphans.isEmpty {
-                HAGroupedList(header: strings.visualizationUnknownParent) {
+                HAGroupedList(header: FrontendStrings.uiPanelConfigZhaVisualizationUnknownParent) {
                     ForEach(orphans) { device in
                         row(device, health: health)
                     }
@@ -99,9 +98,12 @@ struct ZHAVisualizationPage<Host: DashboardIntegrationsHost>: View {
         let hass = host.context.hass
         let area = device.deviceRegistryId.flatMap { hass.devices[$0] }.flatMap { hass.area(hass.areaId(of: $0)) }
         let facts = [
-            strings.deviceType(device.deviceType),
-            device.isAvailable ? nil : strings.visualizationOffline,
-            health.linkQuality(of: device).map { strings.networkHealthLqiValue(HANumberInput.text(of: $0)) },
+            ZHAWords.deviceType(device.deviceType),
+            device.isAvailable ? nil : FrontendStrings.uiPanelConfigZhaVisualizationOffline,
+            health.linkQuality(of: device).map { FrontendStrings.format(
+                FrontendStrings.uiPanelConfigZhaNetworkHealthLqiValue,
+                ["lqi": HANumberInput.text(of: $0)]
+            ) },
             area?.name,
         ].compactMap { $0 }
         return IntegrationLinkRow(

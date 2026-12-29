@@ -87,15 +87,8 @@ extension DashboardIntegrationsStrings {
         ) }
         strings.configFlowSupportedHardware = FrontendStrings.uiPanelConfigIntegrationsConfigFlowSupportedHardware
         strings.configFlowProceed = FrontendStrings.uiPanelConfigIntegrationsConfigFlowProceed
-        strings.zha = .app
         strings.zwaveJS = .app
         strings.matter = .app
-        strings.thread = .app
-        strings.bluetooth = .app
-        strings.mqtt = .app
-        strings.infrared = .app
-        strings.radioFrequency = .app
-        strings.modbus = .app
         return strings
     }
 }

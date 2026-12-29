@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// The connection monitor (`bluetooth-connection-monitor`), under the system's bar: the devices
@@ -16,10 +17,6 @@ struct BluetoothConnectionMonitorPage<Host: DashboardIntegrationsHost>: View {
     init(host: Host, source: String? = nil) {
         self.host = host
         _search = State(initialValue: source ?? "")
-    }
-
-    private var strings: DashboardBluetoothStrings {
-        allStrings.bluetooth
     }
 
     private struct SourceGroup: Identifiable {
@@ -59,7 +56,10 @@ struct BluetoothConnectionMonitorPage<Host: DashboardIntegrationsHost>: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                 if groups.isEmpty {
-                    HAEmptyStateView(icon: .linkVariantIcon, description: strings.noConnections)
+                    HAEmptyStateView(
+                        icon: .linkVariantIcon,
+                        description: FrontendStrings.uiPanelConfigBluetoothNoConnections
+                    )
                 }
                 ForEach(groups) { group in
                     HAGroupedList(header: group.name) {
@@ -76,7 +76,7 @@ struct BluetoothConnectionMonitorPage<Host: DashboardIntegrationsHost>: View {
             .padding(DesignSystem.Spaces.two)
         }
         .searchable(text: $search, prompt: allStrings.search)
-        .navigationTitle(strings.connections)
+        .navigationTitle(FrontendStrings.uiPanelConfigModbusConnections)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await model.loadDevices(on: host)
