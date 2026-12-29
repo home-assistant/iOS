@@ -66,7 +66,9 @@ struct AppleWatchServerViewsTests {
         let screen = await SwiftUIScreenDriver.show(AppleWatchServerView(
             server: servers[index],
             signIn: signIn,
-            settings: AppleWatchServerSettingsStore()
+            settings: AppleWatchServerSettingsStore(),
+            // The question for the camera would stay over the app, and over the tests after this one.
+            prepareCamera: { $0.authorizationStatus = { .denied } }
         ))
         defer { screen.close() }
         #expect(screen.presented == nil)

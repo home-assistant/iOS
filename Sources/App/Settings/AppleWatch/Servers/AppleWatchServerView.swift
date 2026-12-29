@@ -6,6 +6,8 @@ struct AppleWatchServerView: View {
     let server: Server
     @ObservedObject var signIn: AppleWatchSignInStore
     @ObservedObject var settings: AppleWatchServerSettingsStore
+    /// See ``PairingCodeScannerView/prepareCamera``.
+    var prepareCamera: ((BarcodeScannerCamera) -> Void)?
     @State private var isScanning = false
 
     var body: some View {
@@ -21,7 +23,7 @@ struct AppleWatchServerView: View {
                 ) {
                     isScanning = true
                 }
-                .appleWatchSignInFlow(isScanning: $isScanning, server: server)
+                .appleWatchSignInFlow(isScanning: $isScanning, server: server, prepareCamera: prepareCamera)
             } footer: {
                 Text(L10n.Settings.AppleWatch.Server.scanFooter)
             }
