@@ -208,8 +208,12 @@ lane :test_tvos do
   sh('cd ../Sources/HADevicePairing && swift test')
 
   ensure_simulator_runtime('tvOS')
-  # Which Apple TVs an image ships changes, and nothing in these tests depends on the model.
-  newest_tv = available_simulators('tvOS').max_by { |runtime, _| runtime.scan(/\d+/).map(&:to_i) }
+  # CI boots this model ahead of time (.github/workflows/ci.yml), so keep the two in step. Which Apple
+  # TVs an image ships changes, and nothing in these tests depends on the model, so any other will do.
+  tv_model = 'Apple TV 4K (4th generation)'
+  newest_tv = available_simulators('tvOS').max_by do |runtime, device|
+    [runtime.scan(/\d+/).map(&:to_i), device['name'] == tv_model ? 1 : 0]
+  end
   UI.user_error!('There is no Apple TV simulator') unless newest_tv
   with_simulator_runtime_retry('tvOS') do
     run_tests(
