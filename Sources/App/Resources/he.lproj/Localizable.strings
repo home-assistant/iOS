@@ -1752,6 +1752,12 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "settings.apple_tv.success" = "“%@” is signed in";
 "settings.apple_tv.title" = "Apple TV";
 "settings.apple_tv.unnamed_device" = "Apple TV";
+"settings.apple_watch.server.hidden" = "Hidden";
+"settings.apple_watch.server.home.subtitle" = "Adds a Home tab to the watch app, with summaries and your areas.";
+"settings.apple_watch.server.home.title" = "Show Home dashboard";
+"settings.apple_watch.server.scan_footer" = "Your iPhone scans a code from the watch. To show it, open Settings on your Apple Watch and tap Show Code.";
+"settings.apple_watch.server.show.subtitle" = "When off, the watch app does not use this server: no Home, items, Assist, complications or sensors. Nothing is deleted.";
+"settings.apple_watch.server.show.title" = "Show on Apple Watch";
 "settings.apple_watch.sign_in.announcement.message" = "Until now it used your iPhone’s. Your items and complications stay as they are.";
 "settings.apple_watch.sign_in.announcement.step_login" = "Log in to Home Assistant, for the watch.";
 "settings.apple_watch.sign_in.announcement.step_open" = "Open Home Assistant on your Apple Watch.";
@@ -1762,6 +1768,7 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "settings.apple_watch.sign_in.complete.title" = "Your Apple Watch is signed in";
 "settings.apple_watch.sign_in.description" = "You will log in to Home Assistant once more, for the watch. You can sign it out at any time from your profile in Home Assistant.";
 "settings.apple_watch.sign_in.error.invalid_code" = "This is not a code from Home Assistant on an Apple Watch.";
+"settings.apple_watch.sign_in.error.no_answer" = "The watch did not answer. Raise your wrist, open Home Assistant on the watch and try again.";
 "settings.apple_watch.sign_in.error.other_watch" = "This code is from a watch paired with another iPhone, or no longer on its screen. Scan the code your watch shows now.";
 "settings.apple_watch.sign_in.error.refused" = "Home Assistant did not accept the sign-in. Try again.";
 "settings.apple_watch.sign_in.error.server_unreachable" = "The Apple Watch could not reach %@.";
@@ -1774,6 +1781,8 @@ Home Assistant is open source, advocates for privacy and runs locally in your ho
 "settings.apple_watch.sign_in.scan" = "Scan Code";
 "settings.apple_watch.sign_in.scan_description" = "Point the camera at your Apple Watch";
 "settings.apple_watch.sign_in.scan_footer" = "To show the code, open Settings on your Apple Watch and tap Sign In.";
+"settings.apple_watch.sign_in.sending.message" = "Raise your wrist and keep Home Assistant open on the watch until it is signed in.";
+"settings.apple_watch.sign_in.sending.title" = "Keep your Apple Watch awake";
 "settings.apple_watch.sign_in.servers" = "Servers";
 "settings.apple_watch.sign_in.skip_new" = "A server you skip is not available on the watch until you sign in to it.";
 "settings.apple_watch.sign_in.skip_sharing" = "A server you skip keeps using your iPhone’s sign-in for now. You will be reminded.";
@@ -2142,6 +2151,8 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.debugging.thread.footer" = "Check what Thread credentials are inside Apple Keychain, you can also import in Home Assistant or delete from Keychain.";
 "settings.debugging.title" = "איתור באגים";
 "settings.debugging.web_view_empty_state_timeout.title" = "Web view empty state timeout";
+"settings.details_section.apple_watch_row.title" = "Apple Watch";
+"settings.details_section.car_play_row.title" = "CarPlay & HomeView";
 "settings.details_section.location_settings_row.title" = "מיקום";
 "settings.details_section.notification_settings_row.title" = "התראות";
 "settings.details_section.watch_row_complications.title" = "Complications";
@@ -2209,6 +2220,7 @@ Importing replaces every category listed on this screen, including app settings.
 "settings.search_keywords.voice_tools_server" = "wyoming, speech, voice, assist, speech to text, text to speech, stt, tts, microphone, dictation";
 "settings.search_keywords.watch" = "apple watch, watchos, configuration";
 "settings.search_keywords.widgets" = "home screen, lock screen, custom widgets";
+"settings.sections.apple_ecosystem.header" = "Apple ecosystem";
 "settings.sections.customize_experience.header" = "Customize your experience";
 "settings.sections.help_support.header" = "Help & support";
 "settings.sections.other_devices.header" = "Apple Watch & CarPlay";

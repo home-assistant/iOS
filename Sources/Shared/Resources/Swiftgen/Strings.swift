@@ -5863,6 +5863,8 @@ public enum L10n {
         public static var scan: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.scan") }
         /// Point the camera at your Apple Watch
         public static var scanDescription: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.scan_description") }
+        /// To show the code, open Settings on your Apple Watch and tap Sign In.
+        public static var scanFooter: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.scan_footer") }
         /// Servers
         public static var servers: String { return L10n.tr("Localizable", "settings.apple_watch.sign_in.servers") }
         /// A server you skip is not available on the watch until you sign in to it.
@@ -7025,6 +7027,10 @@ public enum L10n {
         /// Complications
         public static var title: String { return L10n.tr("Localizable", "settings.details_section.watch_row_complications.title") }
       }
+      public enum WatchRowConfiguration {
+        /// Configuration
+        public static var title: String { return L10n.tr("Localizable", "settings.details_section.watch_row_configuration.title") }
+      }
     }
     public enum Developer {
       /// Don't use these if you don't know what you are doing!
@@ -7228,6 +7234,10 @@ public enum L10n {
       public enum HelpSupport {
         /// Help & support
         public static var header: String { return L10n.tr("Localizable", "settings.sections.help_support.header") }
+      }
+      public enum OtherDevices {
+        /// Apple Watch & CarPlay
+        public static var header: String { return L10n.tr("Localizable", "settings.sections.other_devices.header") }
       }
       public enum PrivacySecurity {
         /// Privacy & security
@@ -9227,6 +9237,12 @@ public enum L10n {
         public static var subtitle: String { return L10n.tr("Localizable", "watch.configuration.header.subtitle") }
         /// Apple Watch
         public static var title: String { return L10n.tr("Localizable", "watch.configuration.header.title") }
+      }
+      public enum HideAreas {
+        /// Areas let you browse and control compatible entities on your Apple Watch without adding them as items.
+        public static var footer: String { return L10n.tr("Localizable", "watch.configuration.hide_areas.footer") }
+        /// Hide areas in home
+        public static var title: String { return L10n.tr("Localizable", "watch.configuration.hide_areas.title") }
       }
       public enum Items {
         /// Items

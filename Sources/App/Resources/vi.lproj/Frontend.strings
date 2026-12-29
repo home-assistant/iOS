@@ -249,6 +249,7 @@
 "ui::common::reset" = "Đặt lại";
 "ui::common::retry" = "Thử lại";
 "ui::common::save" = "Lưu";
+"ui::common::search" = "Tìm kiếm";
 "ui::common::stay" = "Ở lại";
 "ui::common::submit" = "Gửi đi";
 "ui::common::subpage_tabs" = "Trang";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Ngôn ngữ";
 "ui::components::logbook::automation_triggered" = "Kích hoạt";
 "ui::components::logbook::cause::by" = "Bởi {name}";
+"ui::components::logbook::cause::by_automation" = "Bởi tự động hóa: {name}";
+"ui::components::logbook::cause::by_script" = "Bởi kịch bản: {name}";
+"ui::components::logbook::cause::by_state_change" = "Theo sự thay đổi trạng thái: {name}";
 "ui::components::logbook::cause::scheduled" = "Đã lên lịch";
 "ui::components::logbook::cause::via" = "Thông qua {name}";
 "ui::components::logbook::entries_not_found" = "Không tìm thấy hoạt động nào.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Tùy chọn hệ thống cho {integration}";
 "ui::dialogs::date-picker::title" = "Chọn ngày";
 "ui::dialogs::date-picker::today" = "Hôm nay";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type} bị vô hiệu hóa bởi {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "thiết bị";
+"ui::dialogs::device-registry-detail::type::service" = "dịch vụ";
 "ui::dialogs::enter_code::title" = "Nhập mã";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Vùng liên kết";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Màu lịch";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Bộ điều khiển khác";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Thêm thiết bị Matter";
 "ui::dialogs::matter-add-device::existing::question" = "Nó được kết nối với bộ điều khiển nào?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Tìm kiếm chế độ chia sẻ trong ứng dụng của bộ điều khiển và kích hoạt nó. Bạn sẽ nhận được mã thiết lập, nhập mã đó bên dưới.";
 "ui::dialogs::matter-add-device::generic::header" = "Nhập mã thiết lập";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Nhấn vào {link_apps_services} và chọn {home_assistant} từ danh sách.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Dán mã bạn vừa nhận được từ bộ điều khiển khác.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Sao chép mã ghép nối";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Liên kết ứng dụng và dịch vụ";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Các ứng dụng và dịch vụ Matter đã liên kết";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Mã ghép nối";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Tìm thiết bị của bạn trong ứng dụng Google Home. Nhấn vào biểu tượng bánh răng để mở cài đặt thiết bị, sau đó nhấn vào Thông tin thiết bị.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Nhấn vào {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Nhấn vào {link_apps_services} và chọn {use_pairing_code} từ danh sách";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Sử dụng mã ghép nối";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Đúng. Nó đã được sử dụng rồi.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Thiết bị của tôi là hoàn toàn mới hoặc được khôi phục cài đặt gốc.";
 "ui::dialogs::matter-add-device::main::header" = "Thêm thiết bị Matter";
 "ui::dialogs::matter-add-device::main::question" = "Thiết bị của bạn đã được thêm vào bộ điều khiển Matter khác chưa?";
+"ui::dialogs::matter-add-device::new::appstore" = "Tải xuống từ App Store";
 "ui::dialogs::matter-add-device::new::download_app" = "Hãy cài đặt ứng dụng từ Google Play Store hoặc App Store nếu bạn chưa có. Nếu bạn đã sử dụng ứng dụng iOS, hãy đảm bảo iPhone hoặc iPad của bạn đang chạy iOS 16 trở lên.";
+"ui::dialogs::matter-add-device::new::header" = "Thêm thiết bị Matter";
 "ui::dialogs::matter-add-device::new::note" = "Bạn cần sử dụng ứng dụng Home Assistant Companion trên điện thoại di động của mình để thêm các thiết bị Matter.";
+"ui::dialogs::matter-add-device::new::playstore" = "Tải nó tại Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Tạo thành một hành động mới";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Tạo thành một điều kiện mới";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Tạo thành một bộ kích hoạt mới";
@@ -1330,6 +1345,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Trước";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Chênh trước (tùy chọn)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Nếu bản mẫu hiển thị giá trị bằng true";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Nếu được kích hoạt bởi";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Kích hoạt bởi";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Trình soạn thảo trực quan không được hỗ trợ cho điều kiện: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Bạn đang xem bản xem trước của cấu hình tự động hóa, bạn có muốn lấy quyền kiểm soát không?";
@@ -1563,6 +1579,10 @@
 "ui::panel::config::backup::agents::location_settings" = "Cài đặt vị trí";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Lưu trữ bổ sung";
 "ui::panel::config::backup::agents::retention_all" = "Giữ tất cả các bản sao lưu";
+"ui::panel::config::backup::agents::retention_backups" = "Giữ {count} {count, plural,\
+ one {bản sao lưu}\
+ other {bản sao lưu}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Lưu trữ tạm dừng";
 "ui::panel::config::backup::agents::unavailable_agents" = "Vị trí không khả dụng";
 "ui::panel::config::backup::app_update_backups::header" = "Sao lưu cập nhật ứng dụng";
@@ -1622,6 +1642,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Giải mã không được hỗ trợ cho bản sao lưu này. Bản sao lưu đã tải xuống sẽ vẫn được mã hóa và không thể mở được. Để khôi phục, bạn sẽ cần khóa mã hóa.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Giải mã không được hỗ trợ";
 "ui::panel::config::backup::dialogs::download::description" = "Bản sao lưu này được mã hóa bằng khóa mã hóa khác với khóa hiện tại, vui lòng nhập khóa mã hóa của bản sao lưu này.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Bạn vẫn có thể {download_it_encrypted}. Để khôi phục, bạn sẽ cần khóa mã hóa.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "tải xuống bản sao lưu được mã hóa";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Khóa mã hóa";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Đã xảy ra lỗi khi kiểm tra bản sao lưu, vui lòng thử lại. Thông báo lỗi: {error}";
@@ -1858,6 +1879,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "Xem nội dung bản thiết kế";
 "ui::panel::config::blueprint::caption" = "Bản thiết kế";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Nhập bản thiết kế";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Vui lòng xóa tất cả {type} bên dưới có sử dụng bản thiết kế này trước khi xóa nó. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Bản thiết kế này đang được sử dụng và không thể xóa được";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Xem tự động hóa";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Xem tập lệnh";
@@ -1965,12 +1987,15 @@
 "ui::panel::config::category::editor::name" = "Tên";
 "ui::panel::config::category::editor::unknown_error" = "Đã xảy ra lỗi không xác định khi lưu danh mục";
 "ui::panel::config::cloud::account::access_ends" = "Truy cập kết thúc {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "tắt";
+"ui::panel::config::cloud::account::alexa::enable" = "bật";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Bật kỹ năng Home Assistant cho Alexa";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Các thực thể mới có nên tự động lộ diện với Alexa không? Làm lộ diện các thiết bị được hỗ trợ nhưng không được phân loại là thiết bị bảo mật.";
 "ui::panel::config::cloud::account::alexa::info" = "Với bộ tích hợp Alexa cho Home Assistant Link, bạn sẽ có thể điều khiển tất cả các thiết bị Home Assistant của mình thông qua bất kỳ thiết bị hỗ trợ Alexa nào.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Nếu bạn bật báo cáo trạng thái, Home Assistant sẽ gửi tất cả các thay đổi trạng thái của các thực thể được lộ diện với Amazon. Điều này cho phép bạn luôn xem các trạng thái mới nhất trong ứng dụng Alexa và sử dụng các thay đổi trạng thái để tạo quy trình.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Trước khi có thể sử dụng Alexa, bạn cần kích hoạt kỹ năng Home Assistant cho Alexa trong ứng dụng Alexa.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Tiếp tục thiết lập Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Không thể {enable_disable} trạng thái báo cáo.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Cấu hình";
@@ -2106,6 +2131,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "Bạn có thể sử dụng tính năng chuyển văn bản thành giọng nói trong các quy trình tự động hóa và kịch bản bằng cách sử dụng hành động \"tts.cloud_say\".";
 "ui::panel::config::cloud::account::tts::title" = "Chuyển văn bản thành giọng nói";
 "ui::panel::config::cloud::account::tts::try" = "Thử";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Không thể tải ví dụ. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Cho phép một dịch vụ bên ngoài gửi dữ liệu vào Home Assistant để kích hoạt một quy trình tự động hóa. Mỗi dịch vụ sẽ có một URL bí mật riêng, không có cổng mở.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Hãy coi URL webhook như mật khẩu và tránh sử dụng chúng cho bất kỳ việc gì rủi ro, chẳng hạn như mở khóa cửa.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Bạn có thể làm gì với webhook";
@@ -2177,6 +2203,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Quên mật khẩu?";
 "ui::panel::config::cloud::login::hero_lead" = "Cách dễ dàng, an toàn và riêng tư để tận dụng tối đa Home Assistant, và cũng là cách đơn giản nhất để tài trợ cho việc phát triển ứng dụng này.";
 "ui::panel::config::cloud::login::hero_title" = "Công cụ dành cho ngôi nhà của bạn, hỗ trợ cho chương trình Open Home";
+"ui::panel::config::cloud::login::partner_note" = "Dịch vụ này được vận hành bởi đối tác của chúng tôi, {nabu_casa_link}, một công ty được thành lập bởi những người sáng lập Home Assistant.";
 "ui::panel::config::cloud::login::password" = "Mật khẩu";
 "ui::panel::config::cloud::login::password_error_msg" = "Mật khẩu phải có ít nhất 8 ký tự";
 "ui::panel::config::cloud::login::sign_in" = "Đăng nhập";
@@ -2193,6 +2220,7 @@
 "ui::panel::config::cloud::register::email_address" = "Địa chỉ email";
 "ui::panel::config::cloud::register::headline" = "Bắt đầu dùng thử miễn phí";
 "ui::panel::config::cloud::register::information" = "Tạo tài khoản để bắt đầu dùng thử miễn phí một tháng với Home Assistant Link. Không cần thông tin thanh toán.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Không thấy thư đến? Hãy kiểm tra thư mục thư rác, hoặc {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "gửi lại email xác nhận";
 "ui::panel::config::cloud::register::sign_in_instead" = "Thay vào đó, hãy đăng nhập";
 "ui::panel::config::cloud::register::start_trial" = "Bắt đầu dùng thử";
@@ -2656,6 +2684,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Mức tiêu thụ điện lưới";
 "ui::panel::config::energy::suggestions::slots::solar" = "Sản xuất năng lượng mặt trời";
 "ui::panel::config::energy::suggestions::sub" = "Chọn vị trí phù hợp cho từng đồng hồ đo và thêm vào, hoặc bỏ qua nó.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# đồng hồ đo chưa}\
+  other {# đồng hồ đo chưa}\
+} nằm trong bangr điều khiển năng lượng của bạn";
 "ui::panel::config::energy::tabs::electricity" = "Điện";
 "ui::panel::config::energy::tabs::gas" = "Khí đốt";
 "ui::panel::config::energy::tabs::heat" = "Nhiệt";
@@ -3231,6 +3263,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Thiết lập thông tin đăng nhập Wi-Fi";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Đặt";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Thiết lập thông tin đăng nhập Wi-Fi cho các thiết bị Matter";
+"ui::panel::config::matter::panel::show_map" = "Hiển thị bản đồ";
 "ui::panel::config::matter::panel::status_offline" = "Ngoại tuyến";
 "ui::panel::config::matter::panel::status_online" = "Trực tuyến";
 "ui::panel::config::matter::panel::thread_panel" = "Cài đặt Thread";
@@ -3254,6 +3287,7 @@
 "ui::panel::config::matter::visualization::area" = "Khu vực";
 "ui::panel::config::matter::visualization::border_router" = "Bộ định tuyến biên giới";
 "ui::panel::config::matter::visualization::bridged" = "Bắc cầu";
+"ui::panel::config::matter::visualization::bridged_by" = "Kết nối qua";
 "ui::panel::config::matter::visualization::bridged_device" = "Thiết bị đã bắc cầu";
 "ui::panel::config::matter::visualization::bridged_devices" = "Thiết bị đã bắc cầu";
 "ui::panel::config::matter::visualization::empty" = "Hiện chưa có dữ liệu về cấu trúc mạng.";
@@ -3723,12 +3757,14 @@
 "ui::panel::config::tag::add_tag" = "Thêm thẻ";
 "ui::panel::config::tag::confirm_delete" = "Thẻ ''{tag}'' sẽ bị xóa vĩnh viễn.";
 "ui::panel::config::tag::confirm_delete_title" = "Xóa thẻ?";
+"ui::panel::config::tag::detail::companion_apps" = "Ứng dụng Companion";
 "ui::panel::config::tag::detail::description" = "Mô tả";
 "ui::panel::config::tag::detail::name" = "Tên";
 "ui::panel::config::tag::detail::new_tag" = "Thẻ mới";
 "ui::panel::config::tag::detail::tag_details" = "Chi tiết thẻ";
 "ui::panel::config::tag::detail::tag_id" = "Mã thẻ";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Tự động tạo nếu để trống";
+"ui::panel::config::tag::detail::usage" = "Thẻ có thể kích hoạt tự động hóa khi được quét, bạn có thể sử dụng thẻ NFC, mã QR hoặc bất kỳ loại thẻ nào khác. Sử dụng {companion_link} của chúng tôi để ghi thẻ này vào thẻ NFC có thể lập trình hoặc sao chép và in mã QR bên dưới.";
 "ui::panel::config::tag::detail::use_custom_id" = "Sử dụng ID thẻ tùy chỉnh";
 "ui::panel::config::tag::never_scanned" = "Chưa bao giờ được quét";
 "ui::panel::config::tag::no_tags" = "Không có thẻ";
@@ -4979,6 +5015,7 @@ Mẹo: Đăng ký theo dõi loại sự kiện cụ thể hơn, hoặc sử dụ
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Carbon thấp";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Mặt trời";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Nước";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Tổng cộng {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Sản xuất {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Tổng lượng pin";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Chi phí";
@@ -5029,6 +5066,10 @@ Mẹo: Đăng ký theo dõi loại sự kiện cụ thể hơn, hoặc sử dụ
 "ui::panel::lovelace::cards::todo-list::add_item" = "Thêm mục";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Hoàn thành";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Xóa các mục đã hoàn thành";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {mục}\
+  other {mục}\
+} sẽ bị xóa vĩnh viễn khỏi danh sách việc cần làm.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Xóa các mục đã hoàn thành?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Xóa mục";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Thoát chế độ sắp xếp lại";
@@ -5246,8 +5287,13 @@ Mẹo: Đăng ký theo dõi loại sự kiện cụ thể hơn, hoặc sử dụ
 "ui::panel::marketplace::column::installed_version" = "Phiên bản đã cài đặt";
 "ui::panel::marketplace::common::type::theme" = "Chủ đề giao diện";
 "ui::panel::my::component_not_loaded" = "Phiên bản Home Assistant của bạn không hỗ trợ chuyển hướng này. Bạn cần bộ tích hợp {integration} để sử dụng chuyển hướng này.";
+"ui::panel::my::documentation" = "tài liệu";
+"ui::panel::my::download_app" = "Nhấn vào đây để tải ứng dụng";
 "ui::panel::my::error" = "Đã xảy ra lỗi không xác định";
 "ui::panel::my::faq_link" = "Câu hỏi thường gặp về Home Assistant";
+"ui::panel::my::no_supervisor" = "Phiên bản Home Assistant của bạn không hỗ trợ chuyển hướng này. Nó cần có phương pháp cài đặt Home Assistant OS. Để biết thêm thông tin, hãy xem {docs_link}.";
+"ui::panel::my::not_app" = "Chuyển hướng này chỉ hoạt động từ thiết bị di động đã cài đặt ứng dụng Home Assistant Companion. {link}.";
+"ui::panel::my::not_supported" = "Phiên bản Home Assistant của bạn không hỗ trợ chuyển hướng này. Kiểm tra {link} để biết các chuyển hướng được hỗ trợ và phiên bản mà chúng đã giới thiệu.";
 "ui::panel::my::url_error" = "URL được cung cấp không hợp lệ.";
 "ui::panel::page-onboarding::welcome::appstore" = "Tải xuống từ App Store";
 "ui::panel::page-onboarding::welcome::playstore" = "Tải nó tại Google Play";

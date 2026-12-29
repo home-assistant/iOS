@@ -1,4 +1,4 @@
-"NFCReaderUsageDescription" = "Läsning och skrivning till NFC-taggar möjliggör att du startar händelser.";
+"NFCReaderUsageDescription" = "Genom att läsa och skriva NFC-taggar kan du utlösa händelser.";
 "NSCameraUsageDescription" = "Ta bilder och skicka dem till din Home Assistant-server.";
 "NSCrossWebsiteTrackingUsageDescription" = "Du kan aktivera spårning mellan webbplatser om din konfiguration kräver det.";
 "NSFocusStatusUsageDescription" = "Använd en sensor för att rapportera om ett fokusläge är aktiverat.";

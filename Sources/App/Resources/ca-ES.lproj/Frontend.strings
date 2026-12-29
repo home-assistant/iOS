@@ -249,6 +249,7 @@
 "ui::common::reset" = "Reinicia";
 "ui::common::retry" = "Torna-ho a provar";
 "ui::common::save" = "Desa";
+"ui::common::search" = "Cerca";
 "ui::common::stay" = "Queda't";
 "ui::common::submit" = "Envia";
 "ui::common::subpage_tabs" = "Pàgines";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Idioma";
 "ui::components::logbook::automation_triggered" = "Disparat";
 "ui::components::logbook::cause::by" = "Per {name}";
+"ui::components::logbook::cause::by_automation" = "Per l'automatització: {name}";
+"ui::components::logbook::cause::by_script" = "Per l'script: {name}";
+"ui::components::logbook::cause::by_state_change" = "Per canvi d'estat: {name}";
 "ui::components::logbook::cause::scheduled" = "Programació";
 "ui::components::logbook::cause::via" = "Via {name}";
 "ui::components::logbook::entries_not_found" = "No s'ha trobat cap activitat.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Opcions del sistema de {integration}";
 "ui::dialogs::date-picker::title" = "Selecciona data";
 "ui::dialogs::date-picker::today" = "Avui";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type} està desactivat per {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "dispositiu";
+"ui::dialogs::device-registry-detail::type::service" = "servei";
 "ui::dialogs::enter_code::title" = "Introdueix codi";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Zona associada";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Color del calendari";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Altres controladors";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Afegeix dispositiu Matter";
 "ui::dialogs::matter-add-device::existing::question" = "A quin controlador està connectat?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Busca el mode de compartició a l'aplicació del teu controlador i activa-la. Obtindràs un codi de configuració, introdueix-lo a continuació.";
 "ui::dialogs::matter-add-device::generic::header" = "Introdueix el codi de configuració";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Prem {link_apps_services} i tria {home_assistant} de la llista.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Enganxa el codi que acabes de rebre de l'altre controlador.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Copia el codi de vinculació";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Enllaça aplicacions i serveis";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Aplicacions i serveis enllaçats amb Matter";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Codi de vinculació";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Busca el teu dispositiu a l'aplicació Google Home. Toca la icona de l'engranatge per obrir la configuració del dispositiu i, després, toca a Informació del dispositiu.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Prem {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Prem {link_apps_services} i tria {use_pairing_code} de la llista";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Utilitza un codi de vinculació";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Sí. Ja està en ús.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "El meu dispositiu és nou o s'ha restablert de fàbrica.";
 "ui::dialogs::matter-add-device::main::header" = "Afegeix dispositiu Matter";
 "ui::dialogs::matter-add-device::main::question" = "El teu dispositiu ja s'ha afegit a un altre controlador Matter?";
+"ui::dialogs::matter-add-device::new::appstore" = "Baixa-la de l'App Store";
 "ui::dialogs::matter-add-device::new::download_app" = "Instal·la-la des de Google Play Store o l'App Store si no la tens. Si ja fas servir l'aplicació per a iOS, assegura't que el teu iPhone o iPad tingui la versió d'iOS 16 o superior.";
+"ui::dialogs::matter-add-device::new::header" = "Afegeix dispositiu Matter";
 "ui::dialogs::matter-add-device::new::note" = "Has d'utilitzar l'aplicació Home Assistant Companion al mòbil per afegir dispositius Matter.";
+"ui::dialogs::matter-add-device::new::playstore" = "Baixa-la de Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Crea com a nova acció";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Crea com nova condició";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Crea com nou disparador";
@@ -1330,6 +1345,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Abans";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Diferència anterior (opcional)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Si la plantilla proporciona un valor igual a cert ('true')";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Si s'ha disparat per";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Disparada per";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "L'editor visual no admet la condició: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Estàs veient una vista prèvia de la configuració de l'automatització, vols prendre el control per poder editar-la?";
@@ -1563,6 +1579,10 @@
 "ui::panel::config::backup::agents::location_settings" = "Configuració de la ubicació";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Emmagatzematge addicional";
 "ui::panel::config::backup::agents::retention_all" = "Conserva totes les còpies de seguretat";
+"ui::panel::config::backup::agents::retention_backups" = "Conserva {count} {count, plural,\
+ one {còpia}\
+ other {còpies}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Retenció en pausa";
 "ui::panel::config::backup::agents::unavailable_agents" = "Ubicacions no disponibles";
 "ui::panel::config::backup::app_update_backups::header" = "Còpies de seguretat d'actualització d'aplicacions";
@@ -1622,6 +1642,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "El desxifrat no és compatible amb aquesta còpia de seguretat. La còpia de seguretat baixada romandrà xifrada i no es podrà obrir. Per restaurar-la, necessites la clau de xifrat.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Desxifrat no admès";
 "ui::panel::config::backup::dialogs::download::description" = "Aquesta còpia de seguretat està xifrada amb una clau diferent de l'actual. Introdueix la clau de xifrat d'aquesta còpia de seguretat.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Encara pots {download_it_encrypted}. Per restaurar-la, necessitaràs la clau de xifrat.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "baixar la còpia de seguretat xifrada";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Clau de xifrat";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "S'ha produït un error en comprovar la còpia de seguretat. Torna-ho a provar. Missatge d'error: {error}";
@@ -1858,6 +1879,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "Veure el contingut del blueprint";
 "ui::panel::config::blueprint::caption" = "Blueprints";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Importa blueprint";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Si us plau, elimina tots els {type} de sota que utilitzen aquest blueprint abans d'eliminar-lo. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Aquest blueprint s'està utilitzant i no es pot eliminar";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Veure automatitzacions";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Veure scripts";
@@ -1965,12 +1987,15 @@
 "ui::panel::config::category::editor::name" = "Nom";
 "ui::panel::config::category::editor::unknown_error" = "S'ha produït un error desconegut en desar la categoria";
 "ui::panel::config::cloud::account::access_ends" = "L'accés acaba el {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "desactiva";
+"ui::panel::config::cloud::account::alexa::enable" = "activa";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Activa l'auxiliar de Home Assistant per Alexa";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Vols exposar automàticament a Alexa les entitats noves? S'exposen dispositius compatibles no classificats com a dispositius de seguretat.";
 "ui::panel::config::cloud::account::alexa::info" = "Amb la integració d'Alexa per Home Assistant Link podràs controlar tots els dispositius de Home Assistant a través dels dispositius compatibles amb Alexa.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Si actives els informes d'estat, Home Assistant enviarà a Amazon tots els canvis d'estat de les entitats exposades. Això et permetrà veure els últims estats a l'aplicació Alexa i utilitzar-los per crear rutines.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Abans de poder fer servir l'Alexa, has d'activar el complement o Skill de Home Assistant a l'app de l'Alexa.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Continua configurant l'Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "No s'ha pogut {enable_disable} l'informe d'estat.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Configura";
@@ -2106,6 +2131,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "Pots utilitzar la conversió de text-a-veu en automatitzacions i scripts mitjançant l'acció \"tts.cloud_say\".";
 "ui::panel::config::cloud::account::tts::title" = "Text-a-veu";
 "ui::panel::config::cloud::account::tts::try" = "Prova-ho";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "No s'ha pogut carregar l'exemple. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Permet que un servei extern enviï dades a Home Assistant per disparar una automatització. Cadascun obté el seu propi URL secret, sense obrir ports.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Tracta els URL 'webhook' com a contrasenyes i evita vincular-los a cap element de risc com ara panys de portes.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Què pots fer amb els 'webhooks'";
@@ -2177,6 +2203,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Has oblidat la contrasenya?";
 "ui::panel::config::cloud::login::hero_lead" = "La manera fàcil, segura i privada d'aprofitar al màxim Home Assistant i la manera més senzilla de finançar-ne el desenvolupament.";
 "ui::panel::config::cloud::login::hero_title" = "Eines per a casa teva, col·labora amb Open Home";
+"ui::panel::config::cloud::login::partner_note" = "Aquest servei està gestionat pel nostre soci {nabu_casa_link}, una empresa creada pels fundadors de Home Assistant.";
 "ui::panel::config::cloud::login::password" = "Contrasenya";
 "ui::panel::config::cloud::login::password_error_msg" = "La contrasenya han de tenir un mínim de 8 caràcters";
 "ui::panel::config::cloud::login::sign_in" = "Inicia sessió";
@@ -2193,6 +2220,7 @@
 "ui::panel::config::cloud::register::email_address" = "Correu electrònic";
 "ui::panel::config::cloud::register::headline" = "Inicia la prova gratuïta";
 "ui::panel::config::cloud::register::information" = "Crea un compte per iniciar la prova gratuïta d'un mes amb Home Assistant Link. No és necessària la informació de pagament.";
+"ui::panel::config::cloud::register::nothing_arrived" = "No ha arribat res? Revisa la carpeta de correu brossa o {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "reenvia el correu de confirmació";
 "ui::panel::config::cloud::register::sign_in_instead" = "O inicia sessió";
 "ui::panel::config::cloud::register::start_trial" = "Inicia la prova";
@@ -2656,6 +2684,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Consum de xarxa";
 "ui::panel::config::energy::suggestions::slots::solar" = "Producció solar";
 "ui::panel::config::energy::suggestions::sub" = "Tria on pertany cada comptador i afegeix-lo o descarta'l.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# comptador encara no està}\
+  other {# comptadors encara no estan}\
+} al teu panell d'energia";
 "ui::panel::config::energy::tabs::electricity" = "Electricitat";
 "ui::panel::config::energy::tabs::gas" = "Gas";
 "ui::panel::config::energy::tabs::heat" = "Calefacció";
@@ -3231,6 +3263,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Configura credencials Wi-Fi";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Estableix";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Estableix les credencials Wi-Fi per als dispositius Matter";
+"ui::panel::config::matter::panel::show_map" = "Mostra el mapa";
 "ui::panel::config::matter::panel::status_offline" = "Fora de línia";
 "ui::panel::config::matter::panel::status_online" = "En línia";
 "ui::panel::config::matter::panel::thread_panel" = "Configuració de Thread";
@@ -3254,6 +3287,7 @@
 "ui::panel::config::matter::visualization::area" = "Àrea";
 "ui::panel::config::matter::visualization::border_router" = "Encaminador (router) frontera";
 "ui::panel::config::matter::visualization::bridged" = "Enllaçat";
+"ui::panel::config::matter::visualization::bridged_by" = "Connectat mitjançant";
 "ui::panel::config::matter::visualization::bridged_device" = "Dispositiu enllaçat";
 "ui::panel::config::matter::visualization::bridged_devices" = "Dispositius enllaçats";
 "ui::panel::config::matter::visualization::empty" = "Encara no hi ha dades disponibles de topologia de xarxa.";
@@ -3723,12 +3757,14 @@
 "ui::panel::config::tag::add_tag" = "Afegeix etiqueta";
 "ui::panel::config::tag::confirm_delete" = "L'etiqueta ''{tag}'' s'eliminarà permanentment.";
 "ui::panel::config::tag::confirm_delete_title" = "Eliminar etiqueta?";
+"ui::panel::config::tag::detail::companion_apps" = "Aplicacions de Companion";
 "ui::panel::config::tag::detail::description" = "Descripció";
 "ui::panel::config::tag::detail::name" = "Nom";
 "ui::panel::config::tag::detail::new_tag" = "Nova etiqueta";
 "ui::panel::config::tag::detail::tag_details" = "Detalls de l'etiqueta";
 "ui::panel::config::tag::detail::tag_id" = "ID de l'etiqueta";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Autogenerat si es deixa buit";
+"ui::panel::config::tag::detail::usage" = "Una etiqueta pot disparar una automatització quan és escanejada, pots utilitzar etiquetes NFC, codis QR o qualsevol altre tipus d'etiqueta. Utilitza {companion_link} per escriure aquesta etiqueta a una etiqueta NFC programable o bé copia i imprimeix el codi QR de sota.";
 "ui::panel::config::tag::detail::use_custom_id" = "Utilitza un ID d'etiqueta personalitzat";
 "ui::panel::config::tag::never_scanned" = "Mai escanejat";
 "ui::panel::config::tag::no_tags" = "Sense etiquetes";
@@ -4383,7 +4419,7 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::config::zha::network_health::signal_offline" = "{count} fora de línia";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} forts";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} dèbils";
-"ui::panel::config::zha::network_health::snapshot" = "Instantània de la teva xarxa Zigbee. La potència del senyal canvia sovint, així que un sol valor dèbil no és cap problema.";
+"ui::panel::config::zha::network_health::snapshot" = "Instantània de la teva xarxa Zigbee. La potència del senyal canvia sovint, així que un dispositiu que ara té un senyal feble més tard pot anar bé. Comprova-ho si el senyal continua sent feble.";
 "ui::panel::config::zha::network_health::title" = "Salut de la xarxa";
 "ui::panel::config::zha::network_health::updated" = "Actualitzat {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "via {router}";
@@ -4979,6 +5015,7 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Baix en carboni";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Solar";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Aigua";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Total: {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Producció {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Total de bateria";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Cost";
@@ -5029,6 +5066,10 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::lovelace::cards::todo-list::add_item" = "Afegeix element";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Completats";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Elimina elements seleccionats";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {element s'eliminarà}\
+  other {elements s'eliminaran}\
+} permanentment de la llista de tasques.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Vols eliminar els elements seleccionats?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Elimina element";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Surt del mode reordenació";
@@ -5246,8 +5287,13 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::marketplace::column::installed_version" = "Versió instal·lada";
 "ui::panel::marketplace::common::type::theme" = "Tema";
 "ui::panel::my::component_not_loaded" = "La instància de Home Assistant no admet aquesta redirecció. Necessites la integració {integration} per poder fer aquesta redirecció.";
+"ui::panel::my::documentation" = "documentació";
+"ui::panel::my::download_app" = "Fes clic aquí per descarregar l'aplicació";
 "ui::panel::my::error" = "S'ha produït un error desconegut";
 "ui::panel::my::faq_link" = "Preguntes freqüents de My Home Assistant";
+"ui::panel::my::no_supervisor" = "La teva instal·lació de Home Assistant no admet aquesta redirecció. Necessites tenir instal·lat o Home Assistant OS (sistema operatiu). Per a més informació, consulta {docs_link}.";
+"ui::panel::my::not_app" = "Aquesta redirecció només funciona des de dispositius mòbil que tinguin instal·lada l'aplicació de Home Assistant Companion. {link}.";
+"ui::panel::my::not_supported" = "La instància de Home Assistant no admet aquesta redirecció. Consulta {link} per veure les redireccions compatibles i en quina versió es van introduir.";
 "ui::panel::my::url_error" = "L'URL proporcionat és invàlid.";
 "ui::panel::page-onboarding::welcome::appstore" = "Baixa-la de l'App Store";
 "ui::panel::page-onboarding::welcome::playstore" = "Baixa-la de Google Play";

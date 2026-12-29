@@ -249,6 +249,7 @@
 "ui::common::reset" = "重置";
 "ui::common::retry" = "重试";
 "ui::common::save" = "保存";
+"ui::common::search" = "搜索";
 "ui::common::stay" = "留下";
 "ui::common::submit" = "提交";
 "ui::common::subpage_tabs" = "Pages";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "语言";
 "ui::components::logbook::automation_triggered" = "被触发";
 "ui::components::logbook::cause::by" = "由 {name}";
+"ui::components::logbook::cause::by_automation" = "由自动化： {name}";
+"ui::components::logbook::cause::by_script" = "由脚本： {name}";
+"ui::components::logbook::cause::by_state_change" = "由状态变化： {name}";
 "ui::components::logbook::cause::scheduled" = "已安排";
 "ui::components::logbook::cause::via" = "通过 {name}";
 "ui::components::logbook::entries_not_found" = "未发现任何活动。";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "{integration} 系统选项";
 "ui::dialogs::date-picker::title" = "选择日期";
 "ui::dialogs::date-picker::today" = "今天";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type}已禁用：{cause} 。";
+"ui::dialogs::device-registry-detail::type::device" = "设备";
+"ui::dialogs::device-registry-detail::type::service" = "服务";
 "ui::dialogs::enter_code::title" = "输入口令";
 "ui::dialogs::entity_registry::editor::associated_zone" = "关联区域";
 "ui::dialogs::entity_registry::editor::calendar_color" = "日历颜色";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "其它控制器";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "添加 Matter 设备";
 "ui::dialogs::matter-add-device::existing::question" = "它连接到哪个控制器？";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "在您控制器的应用中搜索共享模式并激活它。您将获得一个设置代码，请在下面输入。";
 "ui::dialogs::matter-add-device::generic::header" = "输入设置代码";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "点击 {link_apps_services} 并从列表中选择 {home_assistant}。";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "粘贴您刚从另一个控制器收到的代码。";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "复制配对代码";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "链接应用和服务";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "已链接 Matter 应用和服务";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "配对代码";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "在 Google Home 应用中找到你的设备。点击齿轮图标打开设备设置，然后点击“设备信息”。";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "点击 {linked_matter_apps_services}。";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "点击 {link_apps_services} 并从列表中选择 {use_pairing_code}";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "使用配对代码";
 "ui::dialogs::matter-add-device::main::answer_existing" = "是的。已在使用中。";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "我的设备是全新的或已恢复出厂设置。";
 "ui::dialogs::matter-add-device::main::header" = "添加 Matter 设备";
 "ui::dialogs::matter-add-device::main::question" = "您的设备是否已被添加到另一个 Matter 控制器？";
+"ui::dialogs::matter-add-device::new::appstore" = "从 App Store 下载";
 "ui::dialogs::matter-add-device::new::download_app" = "从 Google Play 商店或 App Store 安装（如果您没有）。如果您在使用 iOS 应用，请确保 iPhone 或 iPad 运行的 iOS 版本是 iOS 16 或更新的版本。";
+"ui::dialogs::matter-add-device::new::header" = "添加 Matter 设备";
 "ui::dialogs::matter-add-device::new::note" = "您需要在手机上使用 Home Assistant Companion 应用来添加 Matter 设备。";
+"ui::dialogs::matter-add-device::new::playstore" = "从 Google Play 获取";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "创建为新动作";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "创建为新条件";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "创建新触发器";
@@ -1330,6 +1345,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "早于";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "“早于”的偏移 (可选)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "模板测试值是否为“真”";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "触发条件";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "触发自";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "可视化编辑器不支持条件：{condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "您正在查看自动化配置的预览，想要手动编辑吗 ？";
@@ -1563,6 +1579,10 @@ other {}\
 "ui::panel::config::backup::agents::location_settings" = "Location settings";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "额外存储";
 "ui::panel::config::backup::agents::retention_all" = "保留所有备份";
+"ui::panel::config::backup::agents::retention_backups" = "保留 {count} 个{count, plural,\
+ one {备份}\
+ other {备份}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Retention paused";
 "ui::panel::config::backup::agents::unavailable_agents" = "位置不可用";
 "ui::panel::config::backup::app_update_backups::header" = "应用更新备份";
@@ -1622,6 +1642,7 @@ other {}\
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "此备份不支持解密。下载的备份将保持加密状态，无法打开。要恢复它，您需要加密密钥。";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "不支持解密";
 "ui::panel::config::backup::dialogs::download::description" = "此备份使用的加密密钥与当前密钥不同，请输入此备份的加密密钥。";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "您仍然可以{download_it_encrypted} 。但要复原它，您仍然需要加密密钥。";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "下载已加密备份";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "加密密钥";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "检查备份时出错，请重试。错误消息：{error}";
@@ -1858,6 +1879,7 @@ other {}\
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "View blueprint content";
 "ui::panel::config::blueprint::caption" = "蓝图";
 "ui::panel::config::blueprint::overview::add_blueprint" = "导入蓝图";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "在删除之前请先删除所有使用此蓝图的{type}： {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "此蓝图正在使用中，无法删除";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "查看自动化";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "查看脚本";
@@ -1965,12 +1987,15 @@ other {}\
 "ui::panel::config::category::editor::name" = "名称";
 "ui::panel::config::category::editor::unknown_error" = "保存类别时发生未知错误";
 "ui::panel::config::cloud::account::access_ends" = "有效期至 {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "禁用";
+"ui::panel::config::cloud::account::alexa::enable" = "启用";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "为 Alexa 启用 Home Assistant 技能";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "新实体是否应自动向 Alexa 公开？支持公开的设备不会被归类为安全设备。";
 "ui::panel::config::cloud::account::alexa::info" = "借助于 Home Assistant Cloud 的 Alexa 集成，您将能够通过任何支持 Alexa 的设备来控制所有 Home Assistant 设备。";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "如果启用状态报告，则 Home Assistant 会将已公开实体的所有状态变化发送给 Amazon。这样您就可以在 Alexa 应用中始终看到最新状态，并使用状态变化来创建例程。";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "在使用 Alexa 之前，需要在 Alexa 应用程序中激活 Alexa 的 Home Assistant 技能。";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "继续设置 Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "无法{enable_disable}报告状态。";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "语音助手";
 "ui::panel::config::cloud::account::assist::configure" = "配置";
@@ -2106,6 +2131,7 @@ other {}\
 "ui::panel::config::cloud::account::tts::tip" = "您可以使用“tts.cloud_say”操作在自动化和脚本中使用文字转语音功能。";
 "ui::panel::config::cloud::account::tts::title" = "文字转语音";
 "ui::panel::config::cloud::account::tts::try" = "尝试";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "无法加载示例。 {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "允许外部服务向 Home Assistant 发送数据以触发自动化。每个服务都有其专属的隐藏 URL，且不开放任何端口。";
 "ui::panel::config::cloud::account::webhooks::about_note" = "将 webhook URL 视同密码，并避免将其与解锁门等高风险操作连接起来。";
 "ui::panel::config::cloud::account::webhooks::about_title" = "你可以用 webhook 做什么";
@@ -2177,6 +2203,7 @@ other {}\
 "ui::panel::config::cloud::login::forgot_password" = "忘记密码？";
 "ui::panel::config::cloud::login::hero_lead" = "轻松、安全、私密地获得更多 Home Assistant 功能，以及为其开发提供资金的最简单方法。";
 "ui::panel::config::cloud::login::hero_title" = "居家工具，支持 Open Home";
+"ui::panel::config::cloud::login::partner_note" = "该服务由我们的合作伙伴 {nabu_casa_link} 运营，该公司由 Home Assistant 的创始团队创立。";
 "ui::panel::config::cloud::login::password" = "密码";
 "ui::panel::config::cloud::login::password_error_msg" = "密码至少为 8 个字符";
 "ui::panel::config::cloud::login::sign_in" = "登录";
@@ -2193,6 +2220,7 @@ other {}\
 "ui::panel::config::cloud::register::email_address" = "电子邮件地址";
 "ui::panel::config::cloud::register::headline" = "开始免费试用";
 "ui::panel::config::cloud::register::information" = "创建一个账户，开始 Home Assistant Cloud 的一个月免费试用。无需提供付款信息。";
+"ui::panel::config::cloud::register::nothing_arrived" = "没有收到邮件？请检查您的垃圾邮件文件夹，或者访问 {resend_link} 。";
 "ui::panel::config::cloud::register::resend_link" = "重新发送确认邮件";
 "ui::panel::config::cloud::register::sign_in_instead" = "改为登录";
 "ui::panel::config::cloud::register::start_trial" = "开始试用";
@@ -2656,6 +2684,10 @@ other {}\
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Grid consumption";
 "ui::panel::config::energy::suggestions::slots::solar" = "Solar production";
 "ui::panel::config::energy::suggestions::sub" = "Choose where each meter belongs and add it, or dismiss it.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# meter isn't}\
+  other {# meters aren't}\
+} in your energy dashboard yet";
 "ui::panel::config::energy::tabs::electricity" = "电";
 "ui::panel::config::energy::tabs::gas" = "燃气";
 "ui::panel::config::energy::tabs::heat" = "Heat";
@@ -3231,6 +3263,7 @@ other {}\
 "ui::panel::config::matter::panel::set_wifi_credentials" = "设置无线网络凭据";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "设置";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "为 Matter 设备设置无线网络凭据";
+"ui::panel::config::matter::panel::show_map" = "显示地图";
 "ui::panel::config::matter::panel::status_offline" = "离线";
 "ui::panel::config::matter::panel::status_online" = "在线";
 "ui::panel::config::matter::panel::thread_panel" = "Thread 设置";
@@ -3254,6 +3287,7 @@ other {}\
 "ui::panel::config::matter::visualization::area" = "区域";
 "ui::panel::config::matter::visualization::border_router" = "边界路由器";
 "ui::panel::config::matter::visualization::bridged" = "桥接";
+"ui::panel::config::matter::visualization::bridged_by" = "连接方式：";
 "ui::panel::config::matter::visualization::bridged_device" = "桥接设备";
 "ui::panel::config::matter::visualization::bridged_devices" = "桥接设备";
 "ui::panel::config::matter::visualization::empty" = "目前尚无网络拓扑数据。";
@@ -3723,12 +3757,14 @@ other {}\
 "ui::panel::config::tag::add_tag" = "添加联动标签";
 "ui::panel::config::tag::confirm_delete" = "标签“{tag}”将被永久删除。";
 "ui::panel::config::tag::confirm_delete_title" = "删除标签？";
+"ui::panel::config::tag::detail::companion_apps" = "Companion 应用";
 "ui::panel::config::tag::detail::description" = "描述";
 "ui::panel::config::tag::detail::name" = "名称";
 "ui::panel::config::tag::detail::new_tag" = "新建联动标签";
 "ui::panel::config::tag::detail::tag_details" = "标签详情";
 "ui::panel::config::tag::detail::tag_id" = "联动标签标识符";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "留空则自动生成";
+"ui::panel::config::tag::detail::usage" = "联动标签可以在被扫描时触发自动化。您可以使用 NFC 标签、二维码或各种其它类型的联动标签。请使用我们的 {companion_link} 将此联动标签写入可编程 NFC 标签，或复制和打印下方的二维码。";
 "ui::panel::config::tag::detail::use_custom_id" = "使用自定义标签标识符";
 "ui::panel::config::tag::never_scanned" = "从未扫描";
 "ui::panel::config::tag::no_tags" = "没有联动标签";
@@ -4383,7 +4419,7 @@ other {}\
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} strong";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} weak";
-"ui::panel::config::zha::network_health::snapshot" = "Snapshot of your Zigbee network. Signal strength changes often, so a single weak value is not a problem.";
+"ui::panel::config::zha::network_health::snapshot" = "This is a snapshot of your Zigbee network. Signal strength changes often, so a device that is weak now can be fine later. Only look into it if it stays weak.";
 "ui::panel::config::zha::network_health::title" = "Network health";
 "ui::panel::config::zha::network_health::updated" = "Updated {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "via {router}";
@@ -4979,6 +5015,7 @@ other {}\
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "低碳";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "太阳能";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "自来水";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Total {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "{name}产出";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "电池合计";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "费用";
@@ -5029,6 +5066,10 @@ other {}\
 "ui::panel::lovelace::cards::todo-list::add_item" = "添加项目";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "已完成";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "清除已完成项目";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {个项目}\
+  other {个项目}\
+}将从待办事项中永久删除。";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "清除已完成项目吗？";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "删除项目";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "退出排序模式";
@@ -5246,8 +5287,13 @@ other {}\
 "ui::panel::marketplace::column::installed_version" = "已安装版本";
 "ui::panel::marketplace::common::type::theme" = "主题";
 "ui::panel::my::component_not_loaded" = "您的 Home Assistant 不支持此重定向。需要使用 {integration} 集成才能使用它。";
+"ui::panel::my::documentation" = "文档";
+"ui::panel::my::download_app" = "单击此处下载应用程序";
 "ui::panel::my::error" = "发生未知错误";
 "ui::panel::my::faq_link" = "我的 Home Assistant 常见问题";
+"ui::panel::my::no_supervisor" = "您安装的 Home Assistant 不支持此重定向。要求 Home Assistant OS 安装方式。有关更多信息，请参阅 {docs_link} 。";
+"ui::panel::my::not_app" = "此重定向仅适用于安装了 Home Assistant Companion 应用的移动设备。{link}。";
+"ui::panel::my::not_supported" = "您的 Home Assistant 不支持此重定向。请查阅{link}以获取受支持的重定向及其引入的版本。";
 "ui::panel::my::url_error" = "提供的网址无效。";
 "ui::panel::page-onboarding::welcome::appstore" = "从 App Store 下载";
 "ui::panel::page-onboarding::welcome::playstore" = "从 Google Play 获取";
