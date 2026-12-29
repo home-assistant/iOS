@@ -26,9 +26,12 @@ enum PanelSnapshotRenderer {
         let controller = UIHostingController(rootView: view)
         // In a scene of the app: SwiftUI does not keep a window without one up to date.
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        let window = scene.map(FixedStyleWindow.init(windowScene:)) ?? FixedStyleWindow()
+        let window = scene.map(UIWindow.init(windowScene:)) ?? UIWindow()
         window.frame = CGRect(origin: .zero, size: size)
-        window.fixedStyle = style
+        window.overrideUserInterfaceStyle = style
+        // On the page itself too: the app runs while the tests do, and gives every window of its scene
+        // the frontend's light or dark mode (`FrontendThemeModeApplier`).
+        controller.overrideUserInterfaceStyle = style
         window.rootViewController = controller
         window.isHidden = false
         defer {
@@ -54,19 +57,6 @@ enum PanelSnapshotRenderer {
         format.opaque = true
         return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { context in
             window.layer.render(in: context.cgContext)
-        }
-    }
-
-    /// The app runs while the tests do, and gives every window of its scene the frontend's light or dark
-    /// mode (`FrontendThemeModeApplier`). This window keeps the one the picture is taken in.
-    private final class FixedStyleWindow: UIWindow {
-        var fixedStyle: UIUserInterfaceStyle = .unspecified {
-            didSet { super.overrideUserInterfaceStyle = fixedStyle }
-        }
-
-        override var overrideUserInterfaceStyle: UIUserInterfaceStyle {
-            get { super.overrideUserInterfaceStyle }
-            set { super.overrideUserInterfaceStyle = fixedStyle }
         }
     }
 
