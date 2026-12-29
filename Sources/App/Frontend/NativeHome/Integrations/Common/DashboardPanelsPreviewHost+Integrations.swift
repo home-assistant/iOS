@@ -26,4 +26,18 @@ extension DashboardPanelsPreviewHost: DashboardIntegrationsHost {
     func integrationsEvents(_ subscription: IntegrationsServerSubscription) -> AsyncStream<HADashboardValue> {
         integrationsServer.events(subscription)
     }
+
+    func registries(_ request: RegistriesServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
+        .success(RegistriesPreviewFixtures.answer(request))
+    }
+
+    var canAddMatterDevices: Bool { false }
+
+    func handOverThreadNetwork(_ network: HADashboardValue?) async -> String? {
+        nil
+    }
+
+    func addMatterDevice() async -> Result<String?, DashboardPanelError> {
+        .failure(DashboardPanelError(message: nil))
+    }
 }
