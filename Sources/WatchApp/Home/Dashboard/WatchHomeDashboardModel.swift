@@ -102,6 +102,7 @@ final class WatchHomeDashboardModel: ObservableObject {
         icons.map = WatchHomeDashboardIcons.icons(in: answers.responses)
         data.applyServer(answers.responses)
         data.applyRegistries(answers.responses)
+        data.hideHomeEntityTiles()
         regenerate()
     }
 
