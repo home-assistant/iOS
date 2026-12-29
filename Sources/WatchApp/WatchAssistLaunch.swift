@@ -22,7 +22,7 @@ enum WatchAssistLaunch {
     static func requestConfigured() {
         request(configuredPresentation(
             assist: ((try? WatchConfig.config()) ?? nil)?.assist,
-            servers: Current.servers.all
+            servers: Current.servers.shownOnWatch
         ))
     }
 

@@ -31,6 +31,11 @@ final class NativeHomeStubConnection: HAConnection {
     private var activeSubscriptions: [Subscription] = []
     private var cancelledCount = 0
     var respond: Responder
+    /// The commands of the subscriptions the server refuses.
+    var refusedSubscriptions: Set<String> = []
+    /// The commands whose answers are kept back, as they were when asked, until ``releaseAnswers()``.
+    var heldCommands: Set<String> = []
+    private(set) var heldAnswers: [() -> Void] = []
 
     init(respond: @escaping Responder) {
         self.respond = respond
@@ -80,6 +85,14 @@ final class NativeHomeStubConnection: HAConnection {
         return targets.count
     }
 
+    /// Sends the answers that were kept back, and keeps back no more.
+    func releaseAnswers() {
+        heldCommands = []
+        let answers = heldAnswers
+        heldAnswers = []
+        answers.forEach { $0() }
+    }
+
     func connect() {}
 
     func disconnect() {}
@@ -89,7 +102,12 @@ final class NativeHomeStubConnection: HAConnection {
         lock.lock()
         sentRequests.append(request)
         lock.unlock()
-        completion(respond(request))
+        let answer = respond(request)
+        if heldCommands.contains(request.type.command) {
+            heldAnswers.append { completion(answer) }
+        } else {
+            completion(answer)
+        }
         return HAMockCancellable {}
     }
 
@@ -134,6 +152,9 @@ final class NativeHomeStubConnection: HAConnection {
         lock.lock()
         activeSubscriptions.append(Subscription(request: request, token: token, handler: handler))
         lock.unlock()
+        if refusedSubscriptions.contains(request.type.command) {
+            initiated(.failure(.internal(debugDescription: "refused \(request.type.command)")))
+        }
         return token
     }
 

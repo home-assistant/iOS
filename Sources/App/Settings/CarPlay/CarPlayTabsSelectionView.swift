@@ -8,6 +8,7 @@ struct CarPlayTabsSelectionView: View {
 
     @State private var showAddTabSheet = false
     @State private var newTabName = ""
+    @State private var showDashboardPicker = false
 
     var body: some View {
         List {
@@ -21,6 +22,7 @@ struct CarPlayTabsSelectionView: View {
                 .onDelete { indexSet in
                     viewModel.deleteTab(at: indexSet)
                 }
+                addDashboardButton
                 addTabButton
             } header: {
                 Text(L10n.CarPlay.Tabs.Active.title)
@@ -37,8 +39,7 @@ struct CarPlayTabsSelectionView: View {
                             viewModel.updateTab(tab, active: true)
                         } label: {
                             HStack {
-                                Text(viewModel.config.name(for: tab))
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                tabName(tab)
                                 Image(systemSymbol: .plusCircleFill)
                                     .foregroundStyle(.white, .green)
                                     .font(.title3)
@@ -74,13 +75,35 @@ struct CarPlayTabsSelectionView: View {
                 viewModel.updateTab(tab, active: false)
             } label: {
                 HStack {
-                    Text(viewModel.config.name(for: tab))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    tabName(tab)
                     Image(systemSymbol: .line3Horizontal)
                         .foregroundStyle(.gray)
                 }
             }
             .buttonStyle(.plain)
+        }
+    }
+
+    private func tabName(_ tab: CarPlayTab) -> some View {
+        HStack(spacing: DesignSystem.Spaces.one) {
+            Text(viewModel.config.name(for: tab))
+            if tab.isLabs {
+                LabsBadge()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var addDashboardButton: some View {
+        Button {
+            showDashboardPicker = true
+        } label: {
+            Label(L10n.CarPlay.Config.Tabs.Dashboard.Add.title, systemSymbol: .plus)
+        }
+        .sheet(isPresented: $showDashboardPicker) {
+            CarPlayDashboardPickerView(excluded: viewModel.config.tabs.compactMap(\.dashboard)) { dashboard in
+                viewModel.updateTab(.dashboard(dashboard), active: true)
+            }
         }
     }
 

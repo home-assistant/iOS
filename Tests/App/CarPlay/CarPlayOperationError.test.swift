@@ -56,6 +56,7 @@ final class CarPlayOperationErrorTests: XCTestCase {
             .failed(CarPlayOperationErrorTestError.any),
             .missingServer(id: "123"),
             .unresolvedEntity(id: "light.kitchen"),
+            .videoNotSupported,
         ]
 
         for error in errors {
@@ -69,6 +70,30 @@ final class CarPlayOperationErrorTests: XCTestCase {
                 variants[1].count,
                 "Expected the longest variant first for \(described)"
             )
+        }
+    }
+
+    func testACameraWithoutAStreamSaysSo() {
+        let error = CarPlayOperationError.noStream(entityId: "camera.door")
+
+        XCTAssertEqual(error.alertTitleVariants, [L10n.CameraPlayer.Errors.noStreamAvailable])
+        XCTAssertTrue(error.logDescription.contains("camera.door"))
+    }
+
+    func testWrappingKeepsAnErrorThatAlreadyExplainsItself() {
+        guard case .videoNotSupported = CarPlayOperationError.wrapping(
+            CarPlayOperationError.videoNotSupported,
+            server: disconnectedServer
+        ) else {
+            XCTFail("Expected the error to be kept")
+            return
+        }
+        guard case .noConnection = CarPlayOperationError.wrapping(
+            CarPlayOperationErrorTestError.any,
+            server: disconnectedServer
+        ) else {
+            XCTFail("Expected any other error to be resolved for the server")
+            return
         }
     }
 

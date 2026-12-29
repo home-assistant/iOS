@@ -18,6 +18,14 @@ struct WidgetTodoListAppIntentTimelineProvider: AppIntentTimelineProvider {
     typealias Entry = WidgetTodoListEntry
     typealias Intent = WidgetTodoListAppIntent
 
+    private static let expiration: Measurement<UnitDuration> = .init(value: 15, unit: .minutes)
+
+    /// Each timeline holds a single entry dated now, so `.atEnd` would mean it has already ended:
+    /// WidgetKit would ask for the next one right away, over and over, as often as its budget allows.
+    private static var reloadPolicy: TimelineReloadPolicy {
+        .after(Current.date().addingTimeInterval(expiration.converted(to: .seconds).value))
+    }
+
     private struct SelectedList {
         let serverId: String
         let entityId: String
@@ -95,7 +103,7 @@ struct WidgetTodoListAppIntentTimelineProvider: AppIntentTimelineProvider {
                     items: [],
                     family: family
                 )],
-                policy: .atEnd
+                policy: Self.reloadPolicy
             )
         }
 
@@ -112,7 +120,7 @@ struct WidgetTodoListAppIntentTimelineProvider: AppIntentTimelineProvider {
                     family: family,
                     loadFailed: true
                 )],
-                policy: .atEnd
+                policy: Self.reloadPolicy
             )
         }
 
@@ -135,7 +143,7 @@ struct WidgetTodoListAppIntentTimelineProvider: AppIntentTimelineProvider {
                     items: Array(activeItems),
                     family: family
                 )],
-                policy: .atEnd
+                policy: Self.reloadPolicy
             )
         } catch {
             Current.Log.error("Error fetching todo items: \(error)")
@@ -149,7 +157,7 @@ struct WidgetTodoListAppIntentTimelineProvider: AppIntentTimelineProvider {
                     family: family,
                     loadFailed: true
                 )],
-                policy: .atEnd
+                policy: Self.reloadPolicy
             )
         }
     }

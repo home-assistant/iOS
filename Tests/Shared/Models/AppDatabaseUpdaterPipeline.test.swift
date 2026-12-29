@@ -147,6 +147,11 @@ struct AppDatabaseUpdaterPipelineTests {
                 return .array([
                     .dictionary(["id": "device-1", "name": "Hub", "area_id": "kitchen"]),
                     .dictionary(["id": "device-2", "name": "Child", "via_device_id": "device-1"]),
+                    .dictionary([
+                        "id": "device-3",
+                        "name": "Phone",
+                        "identifiers": [["mobile_app", "id-on-the-server"]],
+                    ]),
                 ])
             default:
                 return .empty
@@ -268,7 +273,7 @@ struct AppDatabaseUpdaterPipelineTests {
         #expect(areas.first { $0.areaId == "kitchen" }?.entities == ["light.kitchen"])
         #expect(registry.map(\.entityId).sorted() == ["calendar.hidden", "calendar.work", "light.kitchen"])
         #expect(registry.allSatisfy { $0.serverId == serverId })
-        #expect(Set(devices.map(\.deviceId)) == ["device-1", "device-2"])
+        #expect(Set(devices.map(\.deviceId)) == ["device-1", "device-2", "device-3"])
         #expect(calendars.sorted { $0.sortOrder < $1.sortOrder }.map(\.entityId) == ["calendar.home", "calendar.work"])
         #expect(calendars.first { $0.entityId == "calendar.work" }?.name == "Office")
         #expect(fixture.icons.fetched == 1)
@@ -322,6 +327,30 @@ struct AppDatabaseUpdaterPipelineTests {
 
         // Leave every other updater in the process foregrounded again.
         await activate()
+    }
+
+    @Test func theDeviceRegistryCorrectsTheIdentifierTheAppIsRegisteredWith() async throws {
+        let fixture = try Fixture()
+        defer { fixture.restore() }
+        fixture.server.info.hassDeviceId = "device-3"
+        let suiteName = "AppDatabaseUpdaterPipelineTests.\(UUID().uuidString)"
+        let prefs = try #require(UserDefaults(suiteName: suiteName))
+        defer { prefs.removePersistentDomain(forName: suiteName) }
+        let settings = SettingsStore(prefs: prefs)
+        Current.settingsStore = settings
+        settings.setRegistrationRecord(
+            RegistrationRecord(current: RegistrationIdentity(deviceID: "a-guess", ownerVendorID: "this-device")),
+            for: fixture.server.identifier
+        )
+
+        let updater = AppDatabaseUpdater()
+        await activate()
+        _ = try await run(updater, fixture, expectedFinishes: 1)
+
+        #expect(settings.currentRegistrationIdentity(for: fixture.server) == RegistrationIdentity(
+            deviceID: "id-on-the-server",
+            ownerVendorID: "this-device"
+        ))
     }
 
     /// Backgrounding while a step is in flight lets that step's request finish but writes nothing

@@ -21,8 +21,13 @@ private struct ToastOverlayModifier: ViewModifier {
     @ObservedObject private var presenter = ToastPresenter.shared
 
     func body(content: Content) -> some View {
+        #if targetEnvironment(macCatalyst)
+        content
+            .background(CatalystToastHostInstaller(isPresenting: presenter.toast != nil))
+        #else
         content
             .background(ToastWindowInstaller(isPresenting: presenter.toast != nil))
+        #endif
     }
 }
 
@@ -331,10 +336,12 @@ public struct ToastView: View {
                         .fontWeight(.semibold)
                         .foregroundStyle(.white)
 
-                    Text(toast.message)
-                        .font(.caption)
-                        .foregroundStyle(.white.secondary)
-                        .lineLimit(toast.hasActionLink ? 2 : 1)
+                    if !toast.message.isEmpty {
+                        Text(toast.message)
+                            .font(.caption)
+                            .foregroundStyle(.white.secondary)
+                            .lineLimit(toast.hasActionLink ? 2 : 1)
+                    }
 
                     if toast.hasActionLink, let actionTitle = toast.actionTitle {
                         Text(actionTitle)

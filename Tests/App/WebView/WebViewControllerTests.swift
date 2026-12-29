@@ -1595,20 +1595,20 @@ final class WebViewControllerTests: XCTestCase {
 
     func testRestoredURLPreservesQueryAndFragment() throws {
         let restored = try WebViewController.restoredURL(
-            base: XCTUnwrap(URL(string: "http://homeassistant.local:8123")),
+            base: XCTUnwrap(URL(string: "http://homeassistant.invalid:8123")),
             relativePath: "/history?back=1#anchor"
         )
 
-        XCTAssertEqual(restored, URL(string: "http://homeassistant.local:8123/history?back=1#anchor"))
+        XCTAssertEqual(restored, URL(string: "http://homeassistant.invalid:8123/history?back=1#anchor"))
     }
 
     func testRestoredURLHandlesRootPath() throws {
         let restored = try WebViewController.restoredURL(
-            base: XCTUnwrap(URL(string: "http://homeassistant.local:8123")),
+            base: XCTUnwrap(URL(string: "http://homeassistant.invalid:8123")),
             relativePath: "/"
         )
 
-        XCTAssertEqual(restored, URL(string: "http://homeassistant.local:8123/"))
+        XCTAssertEqual(restored, URL(string: "http://homeassistant.invalid:8123/"))
     }
 
     /// SwiftUI defers status-bar appearance to the embedded controller, so the UIKit override must
@@ -2108,7 +2108,7 @@ final class WebViewControllerURLLoadingTests: XCTestCase {
         XCTAssertNil(overlayState.emptyState)
         // Server.fake()'s active URL; set when the provisional navigation starts.
         await waitUntil { sut.webView.url != nil }
-        XCTAssertEqual(sut.webView.url?.host, "homeassistant.local")
+        XCTAssertEqual(sut.webView.url?.host, "homeassistant.invalid")
         // The hard reload armed the grace period the way any reload does.
         XCTAssertNotNil(sut.emptyStateTimer)
     }
@@ -2124,7 +2124,7 @@ final class WebViewControllerURLLoadingTests: XCTestCase {
         XCTAssertNil(sut.loadActiveURLTaskStartDate)
         // Server.fake()'s active URL; set when the provisional navigation starts.
         await waitUntil { sut.webView.url != nil }
-        XCTAssertEqual(sut.webView.url?.host, "homeassistant.local")
+        XCTAssertEqual(sut.webView.url?.host, "homeassistant.invalid")
     }
 
     func testLoadActiveURLShowsNoActiveURLOverlayWhenNoURLIsAvailable() async {
@@ -2163,7 +2163,7 @@ final class WebViewControllerURLLoadingTests: XCTestCase {
         // The replacement attempt is itself parked at the gate, so only the synchronous
         // fallback can have loaded anything.
         await waitUntil { sut.webView.url != nil }
-        XCTAssertEqual(sut.webView.url?.host, "homeassistant.local")
+        XCTAssertEqual(sut.webView.url?.host, "homeassistant.invalid")
 
         await waitUntil { gate.waiterCount == 2 }
         gate.releaseAll()

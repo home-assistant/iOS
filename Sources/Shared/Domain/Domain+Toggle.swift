@@ -95,4 +95,19 @@ public extension Domain {
         guard let services = toggleServices else { return nil }
         return Self.statesOff.contains(state) ? services.on : services.off
     }
+
+    /// `toggleEntity`, for an entity whose state the caller already knows: what to call to toggle
+    /// it. `homeassistant.toggle` decides for an entity whose domain has no on/off pair, and for
+    /// one whose state is needed to choose between the two but isn't known.
+    ///
+    /// This is not the domain's main action: toggling an automation enables or disables it, and
+    /// toggling a running script stops it. See `explicitMainAction` for triggering and running.
+    static func toggleAction(entityId: String, state: String) -> (domain: String, service: String) {
+        guard let domain = Domain(entityId: entityId),
+              !(state.isEmpty && domain.toggleIsStateAware),
+              let service = domain.toggleService(state: state) else {
+            return (domain: "homeassistant", service: Service.toggle.rawValue)
+        }
+        return (domain: domain.serviceDomain, service: service.rawValue)
+    }
 }

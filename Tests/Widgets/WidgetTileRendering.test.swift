@@ -97,6 +97,51 @@ struct WidgetTileRenderingTests {
         }
     }
 
+    /// Inside a reloadable widget the control flips the toggle around it, anywhere else it runs the
+    /// reload itself, and it draws the same either way.
+    @available(iOS 17, *)
+    @Test @MainActor func theReloadControlDrawsTheSameInAndOutsideAReloadableWidget() throws {
+        let button = WidgetReloadButton(intent: WidgetRefreshAppIntent(kind: .custom)) {
+            WidgetRefreshLabel(date: Date(timeIntervalSince1970: 0))
+        }
+
+        let alone = try #require(ImageRenderer(content: button).uiImage?.pngData())
+        let inToggle = try #require(
+            ImageRenderer(content: button.environment(\.widgetReloadTrigger, .constant(false))).uiImage?.pngData()
+        )
+        #expect(alone == inToggle)
+    }
+
+    /// Every widget with a reload control draws as a reloadable one, and the ones without anything to
+    /// reload draw as they are.
+    @available(iOS 17, *)
+    @Test @MainActor func widgetsWithAReloadControlDraw() {
+        for entry in [WidgetEnergyEntry(isConfigured: true), WidgetEnergyEntry(isConfigured: true, cost: 1)] {
+            render(WidgetEnergyView(entry: entry).environment(\.widgetFamily, .systemSmall))
+            render(WidgetEnergyView(entry: entry).environment(\.widgetFamily, .systemMedium))
+        }
+        for calendarCount in [0, 1] {
+            render(WidgetCalendarView(
+                referenceDate: Date(timeIntervalSince1970: 0),
+                events: [],
+                calendarCount: calendarCount,
+                showsCalendarName: false,
+                calendar: .current,
+                serverId: "s"
+            ))
+        }
+        for isEmpty in [false, true] {
+            render(WidgetTodoListView(serverId: "s", listId: "todo.a", title: "List", items: [], isEmpty: isEmpty))
+        }
+    }
+
+    /// The widget a reload was asked for is the one that is reloaded.
+    @available(iOS 17, *)
+    @Test func theRefreshIntentKeepsItsWidgetKind() {
+        #expect(WidgetRefreshAppIntent(kind: .entities).widgetKind == WidgetsKind.entities.rawValue)
+        #expect(WidgetRefreshAppIntent().widgetKind == nil)
+    }
+
     // MARK: - Custom widget models
 
     /// A stored widget's tiles take their colors and names from the item's customization and info;

@@ -33,6 +33,7 @@ final class CarPlaySceneDelegateTests: XCTestCase {
     private var previousDatabase: (() -> DatabaseQueue)!
     private var previousMagicItemProvider: (() -> MagicItemProviderProtocol)!
     private var previousPreferredServer: Any?
+    private var previousIsTestFlight: Bool!
     private var database: DatabaseQueue!
     private var servers: FakeServerManager!
     private var server: Server!
@@ -43,6 +44,7 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         try super.setUpWithError()
         previousServers = Current.servers
         previousDatabase = Current.database
+        previousIsTestFlight = Current.isTestFlight
         previousMagicItemProvider = Current.magicItemProvider
         previousPreferredServer = prefs.object(forKey: CarPlayPreferredServer.preferenceKey)
         prefs.removeObject(forKey: CarPlayPreferredServer.preferenceKey)
@@ -70,12 +72,14 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         Current.cachedApis = [:]
         Current.servers = previousServers
         Current.database = previousDatabase
+        Current.isTestFlight = previousIsTestFlight
         Current.magicItemProvider = previousMagicItemProvider
         prefs.set(previousPreferredServer, forKey: CarPlayPreferredServer.preferenceKey)
         previousServers = nil
         previousDatabase = nil
         previousMagicItemProvider = nil
         previousPreferredServer = nil
+        previousIsTestFlight = nil
         database = nil
         servers = nil
         server = nil
@@ -116,14 +120,33 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         ])
     }
 
-    func testWithoutAConfigurationQuickAccessAndSettingsAreShown() {
+    func testWithoutAConfigurationTheHomeDashboardQuickAccessAndSettingsAreShown() {
         sut = CarPlaySceneDelegate()
         sut.setup()
 
-        spinUntil { self.sut.allTemplates.count == 2 }
+        spinUntil { self.sut.allTemplates.count == 3 }
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayDashboardTemplate })
         XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayQuickAccessTemplate })
         XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayServersListTemplate })
         XCTAssertFalse(entitySubscriptions().isEmpty, "the selected server's states are subscribed to")
+    }
+
+    /// Outside TestFlight the areas have the place of the home dashboard, also when a TestFlight build left
+    /// it in the configuration.
+    func testOutsideTestFlightTheHomeDashboardIsNotShown() throws {
+        Current.isTestFlight = false
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+
+        spinUntil { self.sut.allTemplates.count == 3 }
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayQuickAccessTemplate })
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayAreasZonesTemplate })
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayServersListTemplate })
+
+        try save(CarPlayConfig(tabs: [.home, .domains, .settings]))
+        spinUntil { self.sut.allTemplates.contains { $0 is CarPlayDomainsListTemplate } }
+        XCTAssertEqual(sut.allTemplates.count, 2)
+        XCTAssertFalse(sut.allTemplates.contains { $0 is CarPlayDashboardTemplate })
     }
 
     func testFailedRootReplacementRetriesTheSameConfiguration() throws {
@@ -199,6 +222,102 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         try save(CarPlayConfig(tabs: [.settings], quickAccessItems: []))
         spinUntil { self.sut.allTemplates.count == 1 }
         XCTAssertTrue(sut.allTemplates.first is CarPlayServersListTemplate)
+    }
+
+    /// Opening CarPlay drops the selected server's connection to get fresh states, and nothing else would
+    /// bring it back: the tabs kept loading forever.
+    func testTheSelectedServerIsReconnectedForFreshStates() {
+        connection.setState(.ready(version: "1.0-mock"), waitForQueue: false)
+        sut = CarPlaySceneDelegate()
+
+        sut.setup()
+
+        if case .disconnected = connection.state {
+            XCTFail("Expected the connection to be opened again")
+        }
+        XCTAssertFalse(entitySubscriptions().isEmpty)
+    }
+
+    func testAServerThatCannotBeReachedIsNotSubscribedTo() {
+        server.update { $0.connection.set(address: nil, for: .external) }
+        Current.cachedApis = [:]
+        sut = CarPlaySceneDelegate()
+
+        sut.setup()
+
+        XCTAssertTrue(entitySubscriptions().isEmpty)
+    }
+
+    /// The Cameras tab gets the selected server's cameras, and goes with its configuration.
+    func testTheCamerasTabListsTheSelectedServersCameras() throws {
+        guard #available(iOS 26.4, *) else { return }
+        try save(CarPlayConfig(tabs: [.cameras, .settings], quickAccessItems: []))
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+        spinUntil { self.sut.allTemplates.contains { $0 is CarPlayCamerasTemplate } }
+        let subscription = try XCTUnwrap(entitySubscriptions().first)
+        subscription.initiated(.success(.empty))
+        subscription.handler(subscription.cancellable, states(["camera.door": "idle"]))
+
+        let cameras = try XCTUnwrap(sut.allTemplates.compactMap { $0 as? CarPlayCamerasTemplate }.first)
+        spinUntil { !cameras.template.sections.flatMap(\.items).isEmpty }
+        if let scene = UIApplication.shared.connectedScenes.first {
+            sut.sceneDidEnterBackground(scene)
+            sut.sceneDidDisconnect(scene)
+        }
+
+        try database.write { db in _ = try CarPlayConfig.deleteAll(db) }
+        spinUntil { !self.sut.allTemplates.contains { $0 is CarPlayCamerasTemplate } }
+    }
+
+    /// A TestFlight build can have left the tab in the configuration.
+    func testOutsideTestFlightTheCamerasTabIsNotShown() throws {
+        Current.isTestFlight = false
+        try save(CarPlayConfig(tabs: [.cameras, .domains, .settings]))
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+
+        spinUntil { self.sut.allTemplates.contains { $0 is CarPlayDomainsListTemplate } }
+        XCTAssertEqual(sut.allTemplates.count, 2)
+        XCTAssertFalse(sut.allTemplates.contains { $0 is CarPlayCamerasTemplate })
+    }
+
+    /// Without the default tabs in their place there would be nothing on screen.
+    func testOutsideTestFlightAConfigurationOfOnlyLabsTabsShowsTheDefaultOnes() throws {
+        Current.isTestFlight = false
+        try save(CarPlayConfig(tabs: [.home, .cameras]))
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+
+        spinUntil { self.sut.allTemplates.count == 3 }
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayQuickAccessTemplate })
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayAreasZonesTemplate })
+        XCTAssertTrue(sut.allTemplates.contains { $0 is CarPlayServersListTemplate })
+    }
+
+    /// A dashboard tab is of the server it names or of the selected one, which it follows, and goes with
+    /// its configuration.
+    func testDashboardTabsFollowTheSelectedServer() throws {
+        let other = servers.addFake()
+        let named = CarPlayDashboardTab(serverId: server.identifier.rawValue, path: "lovelace")
+        let missing = CarPlayDashboardTab(serverId: "gone", path: "lovelace")
+        try save(CarPlayConfig(tabs: [.home, .dashboard(named), .dashboard(missing), .settings]))
+        sut = CarPlaySceneDelegate()
+        sut.setup()
+        let dashboards = { self.sut.allTemplates.compactMap { $0 as? CarPlayDashboardTemplate } }
+        spinUntil { dashboards().count == 2 }
+        XCTAssertEqual(Set(dashboards().map(\.serverId)), [server.identifier.rawValue])
+
+        CarPlayPreferredServer.select(other)
+        sut.setup()
+        spinUntil { Set(dashboards().map(\.serverId)) == [self.server.identifier.rawValue, other.identifier.rawValue] }
+        if let scene = UIApplication.shared.connectedScenes.first {
+            sut.sceneDidEnterBackground(scene)
+            sut.sceneDidDisconnect(scene)
+        }
+
+        try save(CarPlayConfig(tabs: [.settings]))
+        spinUntil { dashboards().isEmpty }
     }
 
     func testMoreTabsThanCarPlayShowsAreTruncated() throws {

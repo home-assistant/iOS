@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973  # v1.349.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b  # v1.353.0
         with:
           ruby-version: .ruby-version
           bundler-cache: true
@@ -51,6 +51,10 @@ jobs:
       - name: Check test isolation traits
         run: python3 Tools/check_test_isolation.py
 
+      # The watch app has its own Localizable.strings, and shows the key of a string missing there.
+      - name: Check the strings of the watch app
+        run: python3 Tools/watch_strings.py --check
+
   check-swiftlint-disables:
     needs: lint
     if: github.event_name == 'pull_request'
@@ -72,7 +76,7 @@ jobs:
 
       - name: Comment on PR if `swiftlint:disable` is found
         if: steps.scan.outputs.disable_lines != '' && github.event.pull_request.head.repo.full_name == github.repository
-        uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c  # v4.0.0
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe  # v4.0.2
         with:
           header: swiftlint-disable-check
           message: |
@@ -99,16 +103,7 @@ jobs:
         continue-on-error: true
         run: |
           OUTPUT=$(python3 Tools/detect_unused_strings.py 2>&1 || true)
-          echo "output<<EOF" >> $GITHUB_OUTPUT
-          echo "$OUTPUT" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-          # Last non-empty line is the comma-separated list of unused keys,
-          # ready to paste into the "Lokalise: Delete Keys" workflow.
-          KEYS=$(printf '%s\n' "$OUTPUT" | awk 'NF { last = $0 } END { print last }')
-          echo "keys<<EOF" >> $GITHUB_OUTPUT
-          echo "$KEYS" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          echo "$OUTPUT"
 
           # Check if any unused strings were found
           if echo "$OUTPUT" | grep -q "Total unused:"; then
@@ -124,7 +119,7 @@ jobs:
         if: |
           steps.detect.outputs.has_unused == 'true' &&
           github.event.pull_request.head.repo.full_name == github.repository
-        uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c  # v4.0.0
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe  # v4.0.2
         with:
           header: unused-strings-check
           message: |
@@ -132,23 +127,12 @@ jobs:
 
             Found **${{ steps.detect.outputs.count }}** unused localization strings in the codebase.
 
-            <details>
-            <summary>Click to see details</summary>
-
-            ```
-            ${{ steps.detect.outputs.output }}
-            ```
-
-            </details>
-
-            To remove them, run the
-            [Lokalise: Delete Keys](${{ github.event.repository.html_url }}/actions/workflows/delete_lokalise_keys.yml)
-            workflow — it deletes the keys from Lokalise and opens a PR removing them from
-            `Localizable.strings` and regenerating `Strings.swift`. Copy-paste these keys into the **keys** input:
-
-            ```
-            ${{ steps.detect.outputs.keys }}
-            ```
+            They are listed in the
+            [log of this check](${{ github.event.repository.html_url }}/actions/runs/${{ github.run_id }}).
+            To remove them, run "Auto delete unused strings (iOS & Lokalise)" from the
+            [Actions page](${{ github.event.repository.html_url }}/actions/workflows/auto_delete_unused_strings.yml):
+            it deletes the unused keys of `main` from Lokalise and opens a PR removing them from
+            `Localizable.strings` and regenerating `Strings.swift`.
 
   test:
     runs-on: xcode-27
@@ -200,7 +184,7 @@ jobs:
 
       # The uploader has hung on a run that was otherwise green, and `continue-on-error` only covers
       # a failure: a step that never ends still eats the job's remaining time, so bound it.
-      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
+      - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32  # v7.2.0
         name: "Upload Code Coverage"
         continue-on-error: true
         timeout-minutes: 10
@@ -265,6 +249,31 @@ jobs:
         if: ${{ always() }}
         with:
           name: test-logs-watch
+          path: |
+            ~/Library/Logs/DiagnosticReports
+            ~/Library/Developer/Xcode/DerivedData/HomeAssistant-*/Logs/Test
+            ~/Library/Logs/scan
+
+  test-tvos:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: ./.github/actions/prepare-xcode-tests
+        with:
+          developer-dir: ${{ env.DEVELOPER_DIR }}
+          scheme: TVApp
+          simulators: tvOS|Apple TV 4K (4th generation)
+
+      - name: Run Apple TV tests
+        run: bundle exec fastlane test_tvos
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        name: "Upload Apple TV Test Logs"
+        if: ${{ always() }}
+        with:
+          name: test-logs-tvos
           path: |
             ~/Library/Logs/DiagnosticReports
             ~/Library/Developer/Xcode/DerivedData/HomeAssistant-*/Logs/Test

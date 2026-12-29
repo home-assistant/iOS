@@ -64,12 +64,25 @@ struct NativeHomeStubServer {
         ],
     ] }
 
+    /// The shared switch follows the `Current` it is first read under. Read first on a thread of its
+    /// own, which no test's isolated environment reaches, it follows the global one for the whole run.
+    private static let sharedSwitch: NativeHomeState = {
+        let isRead = DispatchSemaphore(value: 0)
+        Thread {
+            _ = NativeHomeState.shared
+            isRead.signal()
+        }.start()
+        isRead.wait()
+        return NativeHomeState.shared
+    }()
+
     /// Installs a server answering from `reply` as `Current`'s only one.
     @discardableResult
     static func install(
         reply: @escaping (HARequest) -> HAData? = homeReply(),
         subscriptions: @escaping WidgetStubConnection.SubscriptionResponder = { _ in (nil, []) }
     ) -> NativeHomeStubServer {
+        _ = sharedSwitch
         let servers = FakeServerManager()
         let server = servers.add(identifier: .init(rawValue: UUID().uuidString), serverInfo: .fake())
         Current.servers = servers

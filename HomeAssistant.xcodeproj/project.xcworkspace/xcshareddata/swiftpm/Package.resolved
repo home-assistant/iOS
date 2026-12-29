@@ -1,5 +1,5 @@
 {
-  "originHash" : "b20cc832657ebe267886621785781bdf8ed7fc48387e2a059233cd026cf89f0a",
+  "originHash" : "d15b2920439db0cceea5877927c35d8ab84c92a642c96f591985dd557df2446d",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -132,8 +132,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADashboardKit.git",
       "state" : {
-        "revision" : "855a82dd0c4c6266e7d917dc78c63bb5f1a47f32",
-        "version" : "0.7.6"
+        "revision" : "1023180f5f31ef4b1bf120f18e39022266c4cf48"
       }
     },
     {
@@ -141,8 +140,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADesignSystemKit.git",
       "state" : {
-        "revision" : "ba04774ef7e2f8d92c614d670586cb0a3708a724",
-        "version" : "0.2.7"
+        "revision" : "3dfbc5b5202de710dfce8eb6358a83f42d38aa97"
       }
     },
     {
@@ -150,8 +148,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HAIconicKit.git",
       "state" : {
-        "revision" : "64ac31fd210ccba778b40dfdc83ef8fafba13693",
-        "version" : "0.2.0"
+        "revision" : "3a820f98ac0d0cab37b1dd786334836e52422c06"
       }
     },
     {
@@ -249,8 +246,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/improv-wifi/sdk-iOS.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "937732ba42aeebfaf07434bd4e771fb7796e0489"
+        "revision" : "54778391fcfe7caf2a5d667063238ea4337eddf3",
+        "version" : "0.0.7"
       }
     },
     {
@@ -341,6 +338,15 @@
       "state" : {
         "revision" : "bd2581ba9b7303ce058fc29bf8b387736991a930",
         "version" : "159.0.0"
+      }
+    },
+    {
+      "identity" : "webrtc-xcframework",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/livekit/webrtc-xcframework.git",
+      "state" : {
+        "revision" : "0aeab84526aa1ab982ecf67378a3b4ef967b8fbe",
+        "version" : "150.7871.10"
       }
     },
     {

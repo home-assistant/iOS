@@ -47,6 +47,8 @@ struct ConfigPanelAppIntent: AppIntent, DashboardServerAppIntent {
         .related,
         .automationConfiguration,
         .scriptConfiguration,
+        // The integrations' names and how each is set up, for the list of those to add.
+        .integrationDescriptions,
     ]
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {

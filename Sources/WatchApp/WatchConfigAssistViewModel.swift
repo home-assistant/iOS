@@ -33,7 +33,12 @@ final class WatchConfigAssistViewModel: ObservableObject {
         self.showAssist = resolved.assist.showAssist
         self.selectedServerId = resolved.assist.serverId
         self.selectedPipelineId = resolved.assist.pipelineId
-        self.servers = Current.servers.all
+        let hiddenServerIds = WatchServerSettings.hiddenServerIds()
+        // The one in use stays, for the choice not to be lost by looking at it.
+        self.servers = Current.servers.all.filter { server in
+            !hiddenServerIds.contains(server.identifier.rawValue)
+                || server.identifier.rawValue == resolved.assist.serverId
+        }
         if selectedServerId == nil {
             self.selectedServerId = servers.first?.identifier.rawValue
         }

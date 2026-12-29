@@ -1,0 +1,38 @@
+name: Persistence changes
+
+# Looks for changes to the GRDB schema, the records saved in it, or what is stored in UserDefaults,
+# so the update from an older version gets reviewed. Advisory: the job does not fail on what it
+# finds. The `Persistence changes comment` workflow comments on the pull request when this is done.
+on:
+  # No `paths` filter, so a pull request that drops these changes gets its comment removed.
+  pull_request:
+    # `edited` covers a changed base branch, which changes the diff too.
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: persistence-changes-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The merge commit, so a branch older than the script has it too.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # Fetch all history to diff against the merge base
+
+      - name: Look for GRDB and UserDefaults changes
+        env:
+          FILES_URL: ${{ github.event.pull_request.html_url }}/files
+        run: |
+          # The merge commit's parents are the base branch and the pull request's last commit.
+          python3 Tools/persistence_changes.py \
+            --base "HEAD^1" \
+            --head "HEAD^2" \
+            --files-url "$FILES_URL" \
+            --summary "$GITHUB_STEP_SUMMARY"

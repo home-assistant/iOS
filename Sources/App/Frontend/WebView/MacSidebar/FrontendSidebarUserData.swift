@@ -90,8 +90,14 @@ extension HATypedRequest where ResponseType == HAResponseVoid {
     }
 }
 
+/// These are followed for as long as the sidebar is: without a limit to their retries they outlive a
+/// connection that was away for longer than HAKit's ten seconds.
 extension HATypedSubscription {
     static func frontendUserData(key: String) -> Self {
-        Self(request: .init(type: "frontend/subscribe_user_data", data: ["key": key]))
+        Self(request: .init(type: "frontend/subscribe_user_data", data: ["key": key], retryDuration: nil))
+    }
+
+    static func frontendSystemData(key: String) -> Self {
+        Self(request: .init(type: "frontend/subscribe_system_data", data: ["key": key], retryDuration: nil))
     }
 }

@@ -8,19 +8,25 @@ struct MagicItemConfigurationRow: View {
     private let info: MagicItem.Info
     private let iconColor: UIColor?
     private let isReorderIndicatorVisible: Bool
+    private let isHidden: Bool
+
+    private static let hiddenOpacity: Double = 0.45
 
     /// A nil `iconColor` lets the item's own customization decide, falling back to the app tint.
     /// A nil `info` means the item's information is not loaded yet, so its id stands in for its name.
+    /// `isHidden` tells an item that is kept but not shown where the list is for.
     init(
         item: MagicItem,
         info: MagicItem.Info?,
         iconColor: UIColor? = nil,
-        isReorderIndicatorVisible: Bool
+        isReorderIndicatorVisible: Bool,
+        isHidden: Bool = false
     ) {
         self.item = item
         self.info = info ?? .init(id: item.id, name: item.id, iconName: "")
         self.iconColor = iconColor
         self.isReorderIndicatorVisible = isReorderIndicatorVisible
+        self.isHidden = isHidden
     }
 
     var body: some View {
@@ -44,6 +50,7 @@ struct MagicItemConfigurationRow: View {
                     .foregroundStyle(.gray)
             }
         }
+        .opacity(isHidden ? Self.hiddenOpacity : 1)
     }
 
     private var resolvedIconColor: UIColor {
@@ -56,8 +63,14 @@ struct MagicItemConfigurationRow: View {
         }
     }
 
-    /// An assist prompt shows the prompt it sends, everything else its Server • Area • Device line.
     private var subtitle: String? {
+        guard isHidden else { return description }
+        return [description, L10n.Settings.AppleWatch.Server.hidden].compactMap { $0 }
+            .joined(separator: EntityContextSubtitle.separator)
+    }
+
+    /// An assist prompt shows the prompt it sends, everything else its Server • Area • Device line.
+    private var description: String? {
         if item.type == .assistPrompt,
            let assistPrompt = item.assistPrompt?.trimmingCharacters(in: .whitespacesAndNewlines),
            !assistPrompt.isEmpty {

@@ -53,7 +53,9 @@ struct WatchWidgetComplicationEntity: AppEntity, Sendable {
 @available(watchOS 10.0, *)
 struct WatchWidgetComplicationEntityQuery: EntityQuery, EntityStringQuery {
     func entities(for identifiers: [WatchWidgetComplicationEntity.ID]) async throws -> [WatchWidgetComplicationEntity] {
-        entities().filter { identifiers.contains($0.id) }
+        WatchWidgetComplicationSnapshotStore.configurable()
+            .map(WatchWidgetComplicationEntity.init(snapshot:))
+            .filter { identifiers.contains($0.id) }
     }
 
     func entities(matching string: String) async throws -> IntentItemCollection<WatchWidgetComplicationEntity> {

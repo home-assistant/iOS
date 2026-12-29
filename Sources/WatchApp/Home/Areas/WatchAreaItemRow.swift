@@ -3,8 +3,7 @@ import Shared
 import SwiftUI
 
 /// A configured area entry (`MagicItem` of type `.area`) on the home screen or inside a folder.
-/// It renders and behaves exactly like the automatic area rows (`WatchAreaRow`) — circular icon,
-/// chevron, push to the area's entities — while honouring the name, icon and colors the user set
+/// Tapping it pushes the area's entities. It honours the name, icon and colors the user set
 /// on the item. Renders as an icon-only tile in the grid layout, matching `WatchFolderRow`.
 struct WatchAreaItemRow: View {
     let item: MagicItem
@@ -50,12 +49,12 @@ struct WatchAreaItemRow: View {
                 icon: {
                     VStack {
                         Image(uiImage: icon.image(
-                            ofSize: .init(width: 24, height: 24),
+                            ofSize: .init(width: 22, height: 22),
                             color: iconColor
                         ))
                         .padding()
                     }
-                    .watchRowIconContainer(color: iconColor)
+                    .watchRowIconContainer(color: iconColor, showsCircle: false)
                 },
                 accessory: {
                     Image(systemSymbol: .chevronRight)

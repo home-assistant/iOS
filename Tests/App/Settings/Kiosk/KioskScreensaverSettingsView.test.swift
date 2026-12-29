@@ -45,5 +45,24 @@ struct KioskScreensaverSettingsViewTests {
             #expect(viewModel.settings.screensaver.wakeOnCameraMotion)
         }
     }
+
+    @Test func lockOverlayAppearsWhenAuthenticationBecomesRequired() async throws {
+        try await withKiosk { viewModel in
+            let driver = await SwiftUIScreenDriver.show(KioskScreensaverSettingsView(viewModel: viewModel))
+            defer { driver.close() }
+            #expect(viewModel.isUnlocked)
+
+            try await Current.database().write { db in
+                var updated = try KioskSettings.fetchOne(db) ?? KioskSettings()
+                updated.requireAuthentication = true
+                try updated.insert(db, onConflict: .replace)
+            }
+
+            await #expect(driver.waitUntil { !viewModel.isUnlocked })
+            await driver.settle()
+            let labels = await driver.accessibilityLabels()
+            #expect(labels.contains { $0.contains(L10n.Kiosk.Authentication.unlockButton) })
+        }
+    }
 }
 #endif

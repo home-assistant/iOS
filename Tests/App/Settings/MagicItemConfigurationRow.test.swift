@@ -69,6 +69,26 @@ struct MagicItemConfigurationRowTests {
         )
     }
 
+    /// An item the watch doesn't show, because its server is hidden there, is kept and says so.
+    @Test func hiddenRowIsDimmedAndSaysSo() {
+        assertLightDarkSnapshots(
+            of: List {
+                MagicItemConfigurationRow(
+                    item: .init(id: "light.kitchen", serverId: "1", type: .entity),
+                    info: .init(
+                        id: "1-light.kitchen",
+                        name: "Kitchen light",
+                        iconName: "mdi:lightbulb",
+                        contextSubtitle: "Home • Kitchen"
+                    ),
+                    isReorderIndicatorVisible: false,
+                    isHidden: true
+                )
+            },
+            drawHierarchyInKeyWindow: true
+        )
+    }
+
     private func list(isReorderIndicatorVisible: Bool) -> some View {
         List {
             MagicItemConfigurationRow(

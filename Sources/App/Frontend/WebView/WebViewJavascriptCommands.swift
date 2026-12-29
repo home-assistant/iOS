@@ -39,6 +39,16 @@ enum WebViewJavascriptCommands {
     })();
     """
 
+    /// Whether the page has changes it would warn about before being closed. The frontend listens for
+    /// `beforeunload` only while an editor has unsaved changes, and objects to it then.
+    static let hasUnsavedChanges = """
+    (function() {
+        var event = new Event('beforeunload', {cancelable: true});
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+    })();
+    """
+
     private static func keyDownEvent(key: String, code: String, keyCode: Int, metaKey: Bool = false) -> String {
         """
         var event = new KeyboardEvent('keydown', {

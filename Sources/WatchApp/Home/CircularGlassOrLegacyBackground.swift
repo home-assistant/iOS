@@ -29,66 +29,35 @@ extension View {
         modifier(CircularGlassOrLegacyBackgroundModifier(tint: tint))
     }
 
-    /// Full-width glass row style for the watch home items on watchOS 26: a rounded rectangle (not a
-    /// capsule) spanning the row with no horizontal margin. Falls back to a rounded, optionally-tinted
-    /// row background on older versions. Apply to the item's `Button`.
-    ///
-    /// The plain button style is applied on every version (like `watchHomeItemGridStyle` does): the row
-    /// draws its own background, and the plain style keeps the tap handled by SwiftUI's own press
-    /// gesture rather than the platform's default list-button treatment.
-    @ViewBuilder
-    func watchHomeItemRowStyle(tint: Color?) -> some View {
-        buttonStyle(.plain)
-            .modify { view in
-                if #available(watchOS 26.0, *) {
-                    view
-                        .glassEffect(
-                            .regular.tint(tint).interactive(),
-                            in: RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.two, style: .continuous)
-                        )
-                        .contentShape(
-                            RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.two, style: .continuous)
-                        )
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(
-                            top: DesignSystem.Spaces.micro,
-                            leading: .zero,
-                            bottom: DesignSystem.Spaces.micro,
-                            trailing: .zero
-                        ))
-                } else {
-                    view
-                        .contentShape(
-                            RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.two, style: .continuous)
-                        )
-                        .listRowBackground(
-                            (tint ?? Color.gray.opacity(0.3))
-                                .cornerRadius(DesignSystem.CornerRadius.two)
-                        )
-                }
-            }
+    /// The platter of a watch home item, the same as the home dashboard's tiles have: flat, a little lighter
+    /// than the screen, or in the color the user picked.
+    private func watchHomeItemPlatter(tint: Color?) -> some View {
+        let shape = RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.two, style: .continuous)
+        return background(tint ?? .white.opacity(0.14), in: shape)
+            .contentShape(shape)
     }
 
-    @ViewBuilder
+    /// A watch home item as wide as the row, with no horizontal margin. Apply to the item's `Button`.
+    ///
+    /// The plain button style keeps the tap handled by SwiftUI's own press gesture rather than the
+    /// platform's default list-button treatment.
+    func watchHomeItemRowStyle(tint: Color?) -> some View {
+        buttonStyle(.plain)
+            .watchHomeItemPlatter(tint: tint)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(
+                top: DesignSystem.Spaces.micro,
+                leading: .zero,
+                bottom: DesignSystem.Spaces.micro,
+                trailing: .zero
+            ))
+    }
+
     func watchHomeItemGridStyle(tint: Color?) -> some View {
         buttonStyle(.plain)
             .frame(maxWidth: .infinity)
             .aspectRatio(1, contentMode: .fit)
-            .modify { view in
-                if #available(watchOS 26.0, *) {
-                    view
-                        .glassEffect(
-                            .regular.tint(tint).interactive(),
-                            in: RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.two, style: .continuous)
-                        )
-                        .contentShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.two, style: .continuous))
-                } else {
-                    view.background(
-                        (tint ?? Color.gray.opacity(0.3))
-                            .cornerRadius(DesignSystem.CornerRadius.two)
-                    )
-                }
-            }
+            .watchHomeItemPlatter(tint: tint)
     }
 }
 

@@ -259,7 +259,7 @@ struct GeneralSettingsView: View {
             HStack {
                 Text(L10n.SettingsDetails.MacOpenInBrowser.title)
                 Spacer()
-                LabsLabel()
+                LabsBadge()
             }
         }
     }

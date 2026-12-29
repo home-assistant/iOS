@@ -16,20 +16,20 @@ struct ListPickerContent {
         let title: String
         let subtitle: String?
         let icon: SFSymbol?
-        let showsLabsLabel: Bool
+        let showsLabsBadge: Bool
 
         init(
             id: String,
             title: String,
             subtitle: String? = nil,
             icon: SFSymbol? = nil,
-            showsLabsLabel: Bool = false
+            showsLabsBadge: Bool = false
         ) {
             self.id = id
             self.title = title
             self.subtitle = Self.deduplicated(subtitle: subtitle, title: title)
             self.icon = icon
-            self.showsLabsLabel = showsLabsLabel
+            self.showsLabsBadge = showsLabsBadge
         }
 
         private static func deduplicated(subtitle: String?, title: String) -> String? {
@@ -128,8 +128,8 @@ struct ListPickerContentView: View {
                                         }
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    if item.showsLabsLabel {
-                                        LabsLabel()
+                                    if item.showsLabsBadge {
+                                        LabsBadge()
                                     }
                                     if selection.id == item.id {
                                         Image(systemSymbol: .checkmark)

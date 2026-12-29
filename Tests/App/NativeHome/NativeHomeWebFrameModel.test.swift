@@ -21,14 +21,14 @@ struct NativeHomeWebFrameModelTests {
     @Test(arguments: [
         ("ha.example", 443, true),
         ("HA.example", 443, true),
-        ("homeassistant.local", 8123, true),
-        ("homeassistant.local", 8080, false),
+        ("homeassistant.invalid", 8123, true),
+        ("homeassistant.invalid", 8080, false),
         ("grafana.example", 443, false),
     ])
     func onlyTheServerIsHandedItsCredentials(host: String, port: Int, isServer: Bool) throws {
         let serverURLs = try [
             #require(URL(string: "https://ha.example")),
-            #require(URL(string: "http://homeassistant.local:8123")),
+            #require(URL(string: "http://homeassistant.invalid:8123")),
         ]
         let space = URLProtectionSpace(
             host: host,
@@ -113,7 +113,7 @@ struct NativeHomeWebFrameModelTests {
         await model.load()
 
         #expect(model.phase == .loading)
-        #expect(model.webView.url?.absoluteString == "http://homeassistant.local:8123/api/hassio_ingress/abc/")
+        #expect(model.webView.url?.absoluteString == "http://homeassistant.invalid:8123/api/hassio_ingress/abc/")
         // A new session was asked for: the one its cookie carries (see the session cookie test).
         #expect(stub.sent("supervisor/ingress/session").count == 1)
         #expect(stub.sent("supervisor/ingress/validate_session").isEmpty)
@@ -205,7 +205,7 @@ struct NativeHomeWebFrameModelTests {
             source: .address("/local/a.html"),
             onOpenExternal: { _ in }
         )
-        let challenge = Self.challenge(host: "homeassistant.local", port: 8123)
+        let challenge = Self.challenge(host: "homeassistant.invalid", port: 8123)
         let expected = stub.server.info.connection.evaluate(challenge)
 
         let disposition = await withCheckedContinuation { continuation in

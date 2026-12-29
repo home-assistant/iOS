@@ -6,374 +6,507 @@ extension DashboardPanelStrings {
     static var app: DashboardPanelStrings {
         var strings = DashboardPanelStrings()
         strings.config = .app
-        strings.calendarAddEvent = L10n.NativeHome.Calendar.addEvent
-        strings.calendarAllDay = L10n.NativeHome.Calendar.allDay
-        strings.calendarCalendar = L10n.NativeHome.Calendar.calendar
-        strings.calendarCalendars = L10n.NativeHome.Calendar.calendars
-        strings.calendarDeleteEvent = L10n.NativeHome.Calendar.deleteEvent
-        strings.calendarDeletePrompt = L10n.NativeHome.Calendar.deletePrompt
-        strings.calendarDescription = L10n.NativeHome.Calendar.description
-        strings.calendarEditEvent = L10n.NativeHome.Calendar.editEvent
-        strings.calendarEnd = L10n.NativeHome.Calendar.end
-        strings.calendarLocation = L10n.NativeHome.Calendar.location
+        strings.flow = .app
+        strings.startup = .app
+        strings.calendarAddEvent = FrontendStrings.uiComponentsCalendarEventAdd
+        strings.calendarAllDay = FrontendStrings.uiComponentsCalendarEventAllDay
+        strings.calendarCalendar = FrontendStrings.panelCalendar
+        strings.calendarCalendars = FrontendStrings.uiComponentsCalendarMyCalendars
+        strings.calendarDeleteEvent = FrontendStrings.uiComponentsCalendarEventConfirmDeleteDelete
+        strings.calendarDeletePrompt = FrontendStrings.uiComponentsCalendarEventConfirmDeletePrompt
+        strings.calendarDescription = FrontendStrings.uiComponentsCalendarEventDescription
+        strings.calendarEditEvent = FrontendStrings.uiComponentsCalendarEventEdit
+        strings.calendarEnd = FrontendStrings.uiComponentsCalendarEventEnd
+        strings.calendarLocation = FrontendStrings.uiComponentsCalendarEventLocation
         strings.calendarNoCalendars = L10n.NativeHome.Calendar.noCalendars
         strings.calendarNoEvents = L10n.NativeHome.Calendar.noEvents
-        strings.calendarRecurringDeletePrompt = L10n.NativeHome.Calendar.recurringDeletePrompt
-        strings.calendarRecurringUpdatePrompt = L10n.NativeHome.Calendar.recurringUpdatePrompt
-        strings.calendarRepeat = L10n.NativeHome.Calendar.repeat
-        strings.calendarRepeatCustom = L10n.NativeHome.Calendar.repeatCustom
-        strings.calendarRepeatDaily = L10n.NativeHome.Calendar.repeatDaily
+        strings.calendarRecurringDeletePrompt = FrontendStrings.uiComponentsCalendarEventConfirmDeleteRecurringPrompt
+        strings.calendarRecurringUpdatePrompt = FrontendStrings.uiComponentsCalendarEventConfirmUpdateRecurringPrompt
+        strings.calendarRepeat = FrontendStrings.uiComponentsCalendarEventRepeatFreqLabel
+        strings.calendarRepeatCustom = FrontendStrings.uiPanelProfileDateFormatFormatsCustom
+        strings.calendarRepeatDaily = FrontendStrings.uiComponentsCalendarEventRepeatFreqDaily
         strings.calendarRepeatInterval = { L10n.NativeHome.Calendar.repeatInterval($0) }
-        strings.calendarRepeatMonthly = L10n.NativeHome.Calendar.repeatMonthly
-        strings.calendarRepeatNone = L10n.NativeHome.Calendar.repeatNone
-        strings.calendarRepeatWeekly = L10n.NativeHome.Calendar.repeatWeekly
-        strings.calendarRepeatYearly = L10n.NativeHome.Calendar.repeatYearly
-        strings.calendarSave = L10n.NativeHome.Calendar.save
-        strings.calendarStart = L10n.NativeHome.Calendar.start
-        strings.calendarSummary = L10n.NativeHome.Calendar.summary
-        strings.calendarTentative = L10n.NativeHome.Calendar.tentative
-        strings.calendarThisAndFuture = L10n.NativeHome.Calendar.thisAndFuture
-        strings.calendarThisEvent = L10n.NativeHome.Calendar.thisEvent
-        strings.calendarToday = L10n.NativeHome.Calendar.today
+        strings.calendarRepeatMonthly = FrontendStrings.uiComponentsCalendarEventRepeatFreqMonthly
+        strings.calendarRepeatNone = FrontendStrings.uiComponentsCalendarEventRepeatFreqNone
+        strings.calendarRepeatWeekly = FrontendStrings.uiComponentsCalendarEventRepeatFreqWeekly
+        strings.calendarRepeatYearly = FrontendStrings.uiComponentsCalendarEventRepeatFreqYearly
+        strings.calendarSave = FrontendStrings.uiComponentsCalendarEventSave
+        strings.calendarStart = FrontendStrings.uiComponentsCalendarEventStart
+        strings.calendarSummary = FrontendStrings.uiComponentsCalendarEventSummary
+        strings.calendarTentative = FrontendStrings.uiComponentsCalendarEventTentative
+        strings.calendarThisAndFuture = FrontendStrings.uiComponentsCalendarEventRecurrenceRangeThisAndFuture
+        strings.calendarThisEvent = FrontendStrings.uiComponentsCalendarEventRecurrenceRangeThisEvent
+        strings.calendarToday = FrontendStrings.uiComponentsCalendarToday
         strings.cancelLabel = L10n.cancelLabel
         strings.closeLabel = L10n.closeLabel
-        strings.discoveredAdd = L10n.NativeHome.Discovered.add
-        strings.discoveredAddDevice = L10n.NativeHome.Discovered.addDevice
-        strings.discoveredIgnore = L10n.NativeHome.Discovered.ignore
+        strings.discoveredAdd = FrontendStrings.uiPanelConfigAppsRegistriesAdd
+        strings.discoveredIgnore = FrontendStrings.uiPanelConfigIntegrationsIgnoreIgnore
         strings.discoveredNone = L10n.NativeHome.Discovered.none
         strings.discoveredOpenConfigurationUrl = L10n.NativeHome.Discovered.openConfigurationUrl
-        strings.discoveredTitle = L10n.NativeHome.Discovered.title
+        strings.discoveredTitle = FrontendStrings.uiPanelConfigIntegrationsDiscovered
         strings.energyBalanceExported = { L10n.NativeHome.Energy.Balance.exported($0) }
         strings.energyBalanceImported = { L10n.NativeHome.Energy.Balance.imported($0) }
         strings.energyBalanceNetExport = { L10n.NativeHome.Energy.Balance.netExport($0) }
         strings.energyBalanceNetImport = { L10n.NativeHome.Energy.Balance.netImport($0) }
-        strings.energyBattery = L10n.NativeHome.Energy.battery
-        strings.energyCardDevicesDetail = L10n.NativeHome.Energy.Card.devicesDetail
-        strings.energyCardEnergyFlow = L10n.NativeHome.Energy.Card.energyFlow
-        strings.energyCardGasConsumption = L10n.NativeHome.Energy.Card.gasConsumption
-        strings.energyCardGasFlow = L10n.NativeHome.Energy.Card.gasFlow
-        strings.energyCardGasFlowNow = L10n.NativeHome.Energy.Card.gasFlowNow
-        strings.energyCardGridBalance = L10n.NativeHome.Energy.Card.gridBalance
-        strings.energyCardPowerFlow = L10n.NativeHome.Energy.Card.powerFlow
-        strings.energyCardPowerProfile = L10n.NativeHome.Energy.Card.powerProfile
-        strings.energyCardSolarProduction = L10n.NativeHome.Energy.Card.solarProduction
-        strings.energyCardWaterConsumption = L10n.NativeHome.Energy.Card.waterConsumption
-        strings.energyCardWaterFlow = L10n.NativeHome.Energy.Card.waterFlow
-        strings.energyCardWaterFlowNow = L10n.NativeHome.Energy.Card.waterFlowNow
-        strings.energyCompareInfo = { L10n.NativeHome.Energy.Compare.info($0, $1) }
-        strings.energyDateCombineSources = L10n.NativeHome.Energy.Date.combineSources
-        strings.energyDateCompare = L10n.NativeHome.Energy.Date.compare
-        strings.energyDateDownloadData = L10n.NativeHome.Energy.Date.downloadData
-        strings.energyDateLast12Months = L10n.NativeHome.Energy.Date.last12Months
-        strings.energyDateLast365Days = L10n.NativeHome.Energy.Date.last365Days
-        strings.energyDateMoreOptions = L10n.NativeHome.Energy.Date.moreOptions
-        strings.energyDateNext = L10n.NativeHome.Energy.Date.next
-        strings.energyDateNow = L10n.NativeHome.Energy.Date.now
-        strings.energyDatePrevious = L10n.NativeHome.Energy.Date.previous
-        strings.energyDateSelectPeriod = L10n.NativeHome.Energy.Date.selectPeriod
-        strings.energyDateThisQuarter = L10n.NativeHome.Energy.Date.thisQuarter
-        strings.energyDevices = L10n.NativeHome.Energy.devices
-        strings.energyDistribution = L10n.NativeHome.Energy.distribution
+        strings.energyBattery = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionBattery
+        strings.energyCardDevicesDetail = FrontendStrings.uiPanelEnergyCardsEnergyDevicesDetailGraphTitle
+        strings.energyCardEnergyFlow = FrontendStrings.uiPanelEnergyCardsEnergySankeyTitle
+        strings.energyCardGasConsumption = FrontendStrings.uiPanelEnergyCardsEnergyGasGraphTitle
+        strings.energyCardGasFlow = FrontendStrings.uiPanelEnergyCardsGasSankeyTitle
+        strings.energyCardGasFlowNow = FrontendStrings.uiPanelEnergyCardsGasFlowSankeyTitle
+        strings.energyCardGridBalance = FrontendStrings.uiPanelEnergyCardsEnergyGridBalanceTitle
+        strings.energyCardPowerFlow = FrontendStrings.uiPanelEnergyCardsPowerSankeyTitle
+        strings.energyCardPowerProfile = FrontendStrings.uiPanelEnergyCardsPowerSourcesGraphTitle
+        strings.energyCardSolarProduction = FrontendStrings.uiPanelEnergyCardsEnergySolarGraphTitle
+        strings.energyCardWaterConsumption = FrontendStrings.uiPanelEnergyCardsEnergyWaterGraphTitle
+        strings.energyCardWaterFlow = FrontendStrings.uiPanelEnergyCardsWaterSankeyTitle
+        strings.energyCardWaterFlowNow = FrontendStrings.uiPanelEnergyCardsWaterFlowSankeyTitle
+        strings.energyCompareInfo = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergyCompareInfo,
+            ["start": $0, "end": $1]
+        ) }
+        strings.energyDateCombineSources = FrontendStrings.uiPanelLovelaceComponentsEnergyPeriodSelectorCombineSources
+        strings.energyDateCompare = FrontendStrings.uiPanelLovelaceComponentsEnergyPeriodSelectorCompare
+        strings.energyDateDownloadData = FrontendStrings.uiPanelHistoryDownloadData
+        strings.energyDateLast12Months = FrontendStrings.uiComponentsDateRangePickerRangesNow12m
+        strings.energyDateLast365Days = FrontendStrings.uiComponentsDateRangePickerRangesNow365d
+        strings.energyDateMoreOptions = FrontendStrings.uiPanelLovelaceEditorEditCardOptions
+        strings.energyDateNext = FrontendStrings.uiPanelLovelaceComponentsEnergyPeriodSelectorNext
+        strings.energyDateNow = FrontendStrings.uiPanelLovelaceComponentsEnergyPeriodSelectorNow
+        strings.energyDatePrevious = FrontendStrings.uiPanelLovelaceComponentsEnergyPeriodSelectorPrevious
+        strings.energyDateSelectPeriod = FrontendStrings.uiComponentsDateRangePickerSelectDateRange
+        strings.energyDateThisQuarter = FrontendStrings.uiComponentsDateRangePickerRangesThisQuarter
+        strings.energyDevices = FrontendStrings.uiPanelEnergyCardsEnergyDevicesGraphTitle
+        strings.energyDistribution = FrontendStrings.uiPanelEnergyCardsEnergyDistributionTitle
         strings.energyFailed = L10n.NativeHome.Energy.failed
-        strings.energyGas = L10n.NativeHome.Energy.gas
-        strings.energyGaugeEntityNotFound = L10n.NativeHome.Energy.Gauge.entityNotFound
-        strings.energyGaugeLowCarbonConsumed = L10n.NativeHome.Energy.Gauge.lowCarbonConsumed
-        strings.energyGaugeLowCarbonNotCalculated = L10n.NativeHome.Energy.Gauge.lowCarbonNotCalculated
-        strings.energyGaugeLowCarbonTooltip = L10n.NativeHome.Energy.Gauge.lowCarbonTooltip
-        strings.energyGaugeNetConsumedGrid = L10n.NativeHome.Energy.Gauge.netConsumedGrid
-        strings.energyGaugeNetReturnedGrid = L10n.NativeHome.Energy.Gauge.netReturnedGrid
-        strings.energyGaugeNeutralityColors = L10n.NativeHome.Energy.Gauge.neutralityColors
-        strings.energyGaugeNeutralityNotCalculated = L10n.NativeHome.Energy.Gauge.neutralityNotCalculated
-        strings.energyGaugeNeutralityTooltip = L10n.NativeHome.Energy.Gauge.neutralityTooltip
-        strings.energyGaugeNotProducedSolar = L10n.NativeHome.Energy.Gauge.notProducedSolar
-        strings.energyGaugeSelfConsumedSolar = L10n.NativeHome.Energy.Gauge.selfConsumedSolar
-        strings.energyGaugeSelfSufficiency = L10n.NativeHome.Energy.Gauge.selfSufficiency
-        strings.energyGaugeSelfSufficiencyNotCalculated = L10n.NativeHome.Energy.Gauge.selfSufficiencyNotCalculated
-        strings.energyGaugeSelfSufficiencyTooltip = L10n.NativeHome.Energy.Gauge.selfSufficiencyTooltip
-        strings.energyGaugeSolarConsumedBatteryTooltip = L10n.NativeHome.Energy.Gauge.solarConsumedBatteryTooltip
-        strings.energyGaugeSolarConsumedNotCalculated = L10n.NativeHome.Energy.Gauge.solarConsumedNotCalculated
-        strings.energyGaugeSolarConsumedTooltip = L10n.NativeHome.Energy.Gauge.solarConsumedTooltip
-        strings.energyGraphChangeChartType = L10n.NativeHome.Energy.Graph.changeChartType
-        strings.energyGraphNetCost = { L10n.NativeHome.Energy.Graph.netCost($0) }
-        strings.energyGraphNoData = L10n.NativeHome.Energy.Graph.noData
-        strings.energyGraphNoDataPeriod = L10n.NativeHome.Energy.Graph.noDataPeriod
-        strings.energyGraphProduction = { L10n.NativeHome.Energy.Graph.production($0) }
+        strings.energyGas = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionGas
+        strings.energyGaugeEntityNotFound = FrontendStrings.uiPanelLovelaceEditorHeadingBadgesEntityNotFound
+        strings.energyGaugeLowCarbonConsumed = FrontendStrings
+            .uiPanelLovelaceCardsEnergyCarbonConsumedGaugeLowCarbonEnergyConsumed
+        strings.energyGaugeLowCarbonNotCalculated = FrontendStrings
+            .uiPanelLovelaceCardsEnergyCarbonConsumedGaugeLowCarbonEnergyNotCalculated
+        strings.energyGaugeLowCarbonTooltip = FrontendStrings
+            .uiPanelLovelaceCardsEnergyCarbonConsumedGaugeCardIndicatesEnergyUsed
+        strings.energyGaugeNetConsumedGrid = FrontendStrings
+            .uiPanelLovelaceCardsEnergyGridNeutralityGaugeNetConsumedGrid
+        strings.energyGaugeNetReturnedGrid = FrontendStrings
+            .uiPanelLovelaceCardsEnergyGridNeutralityGaugeNetReturnedGrid
+        strings.energyGaugeNeutralityColors = FrontendStrings.uiPanelLovelaceCardsEnergyGridNeutralityGaugeColorExplain
+        strings.energyGaugeNeutralityNotCalculated = FrontendStrings
+            .uiPanelLovelaceCardsEnergyGridNeutralityGaugeGridNeutralityNotCalculated
+        strings.energyGaugeNeutralityTooltip = FrontendStrings
+            .uiPanelLovelaceCardsEnergyGridNeutralityGaugeEnergyDependency
+        strings.energyGaugeNotProducedSolar = FrontendStrings
+            .uiPanelLovelaceCardsEnergySolarConsumedGaugeNotProducedSolarEnergy
+        strings.energyGaugeSelfConsumedSolar = FrontendStrings
+            .uiPanelLovelaceCardsEnergySolarConsumedGaugeSelfConsumedSolarEnergy
+        strings.energyGaugeSelfSufficiency = FrontendStrings
+            .uiPanelLovelaceCardsEnergySelfSufficiencyGaugeSelfSufficiencyQuota
+        strings.energyGaugeSelfSufficiencyNotCalculated = FrontendStrings
+            .uiPanelLovelaceCardsEnergySelfSufficiencyGaugeSelfSufficiencyCouldNotCalc
+        strings.energyGaugeSelfSufficiencyTooltip = FrontendStrings
+            .uiPanelLovelaceCardsEnergySelfSufficiencyGaugeCardIndicatesSelfSufficiencyQuota
+        strings.energyGaugeSolarConsumedBatteryTooltip = FrontendStrings
+            .uiPanelLovelaceCardsEnergySolarConsumedGaugeCardIndicatesSolarEnergyUsedChargeHomeBat
+        strings.energyGaugeSolarConsumedNotCalculated = FrontendStrings
+            .uiPanelLovelaceCardsEnergySolarConsumedGaugeSelfConsumedSolarCouldNotCalc
+        strings.energyGaugeSolarConsumedTooltip = FrontendStrings
+            .uiPanelLovelaceCardsEnergySolarConsumedGaugeCardIndicatesSolarEnergyUsed
+        strings.energyGraphChangeChartType = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDevicesGraphChangeChartType
+        strings.energyGraphNetCost = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergyUsageGraphTotalCost,
+            ["cost": $0]
+        ) }
+        strings.energyGraphNoData = FrontendStrings.uiPanelLovelaceCardsEnergyNoData
+        strings.energyGraphNoDataPeriod = FrontendStrings.uiPanelLovelaceCardsEnergyNoDataPeriod
+        strings.energyGraphProduction = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergySolarGraphProduction,
+            ["name": $0]
+        ) }
         strings.energyGraphTotal = { L10n.NativeHome.Energy.Graph.total($0) }
         strings.energyGraphTotalProduced = { L10n.NativeHome.Energy.Graph.totalProduced($0) }
-        strings.energyGrid = L10n.NativeHome.Energy.grid
-        strings.energyHome = L10n.NativeHome.Energy.home
+        strings.energyGrid = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionGrid
+        strings.energyHome = FrontendStrings.uiPanelLovelaceEditorCardEnergySourcesTableTypeOptionsHome
         strings.energyNotSetUp = L10n.NativeHome.Energy.notSetUp
-        strings.energyPhraseBatteryTotal = L10n.NativeHome.Energy.Phrase.batteryTotal
-        strings.energyPhraseGasTotal = L10n.NativeHome.Energy.Phrase.gasTotal
-        strings.energyPhraseGridTotal = L10n.NativeHome.Energy.Phrase.gridTotal
-        strings.energyPhraseLowCarbon = L10n.NativeHome.Energy.Phrase.lowCarbon
-        strings.energyPhraseNamedBatteryCharged = { L10n.NativeHome.Energy.Phrase.namedBatteryCharged($0) }
-        strings.energyPhraseNamedBatteryDischarged = { L10n.NativeHome.Energy.Phrase.namedBatteryDischarged($0) }
-        strings.energyPhraseNamedGridConsumed = { L10n.NativeHome.Energy.Phrase.namedGridConsumed($0) }
-        strings.energyPhraseNamedGridExported = { L10n.NativeHome.Energy.Phrase.namedGridExported($0) }
-        strings.energyPhraseNamedGridImported = { L10n.NativeHome.Energy.Phrase.namedGridImported($0) }
-        strings.energyPhraseOverReportedConsumption = L10n.NativeHome.Energy.Phrase.overReportedConsumption
-        strings.energyPhraseSolarTotal = L10n.NativeHome.Energy.Phrase.solarTotal
-        strings.energyPhraseTotalCosts = L10n.NativeHome.Energy.Phrase.totalCosts
+        strings.energyPhraseBatteryTotal = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableBatteryTotal
+        strings.energyPhraseGasTotal = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableGasTotal
+        strings.energyPhraseGridTotal = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableGridTotal
+        strings.energyPhraseLowCarbon = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionLowCarbon
+        strings.energyPhraseNamedBatteryCharged = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableNamedBatteryCharged,
+            ["name": $0]
+        ) }
+        strings.energyPhraseNamedBatteryDischarged = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableNamedBatteryDischarged,
+            ["name": $0]
+        ) }
+        strings.energyPhraseNamedGridConsumed = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergyUsageGraphNamedGridConsumed,
+            ["name": $0]
+        ) }
+        strings.energyPhraseNamedGridExported = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableNamedGridExported,
+            ["name": $0]
+        ) }
+        strings.energyPhraseNamedGridImported = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableNamedGridImported,
+            ["name": $0]
+        ) }
+        strings.energyPhraseOverReportedConsumption = FrontendStrings
+            .uiPanelLovelaceCardsEnergyEnergyDevicesDetailGraphOverReportedConsumption
+        strings.energyPhraseSolarTotal = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableSolarTotal
+        strings.energyPhraseTotalCosts = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableTotalCosts
         strings.energyPhraseUntracked = { L10n.NativeHome.Energy.Phrase.untracked($0) }
-        strings.energyPhraseUntrackedConsumption = L10n.NativeHome.Energy.Phrase.untrackedConsumption
-        strings.energyPhraseWaterTotal = L10n.NativeHome.Energy.Phrase.waterTotal
-        strings.energySolar = L10n.NativeHome.Energy.solar
-        strings.energyTableCost = L10n.NativeHome.Energy.Table.cost
-        strings.energyTableEnergy = L10n.NativeHome.Energy.Table.energy
-        strings.energyTablePreviousCost = L10n.NativeHome.Energy.Table.previousCost
-        strings.energyTablePreviousEnergy = L10n.NativeHome.Energy.Table.previousEnergy
-        strings.energyTableSource = L10n.NativeHome.Energy.Table.source
-        strings.energyTotal = L10n.NativeHome.Energy.total
-        strings.energyTotals = L10n.NativeHome.Energy.totals
-        strings.energyUsage = L10n.NativeHome.Energy.usage
-        strings.energyViewElectricity = L10n.NativeHome.Energy.View.electricity
-        strings.energyViewGas = L10n.NativeHome.Energy.View.gas
-        strings.energyViewNow = L10n.NativeHome.Energy.View.now
-        strings.energyViewSummary = L10n.NativeHome.Energy.View.summary
-        strings.energyViewWater = L10n.NativeHome.Energy.View.water
-        strings.energyWater = L10n.NativeHome.Energy.water
+        strings.energyPhraseUntrackedConsumption = FrontendStrings
+            .uiPanelLovelaceCardsEnergyEnergyDevicesDetailGraphUntrackedConsumption
+        strings.energyPhraseWaterTotal = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableWaterTotal
+        strings.energySolar = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionSolar
+        strings.energyTableCost = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableCost
+        strings.energyTableEnergy = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableEnergy
+        strings.energyTablePreviousCost = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTablePreviousCost
+        strings.energyTablePreviousEnergy = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTablePreviousEnergy
+        strings.energyTableSource = FrontendStrings.uiPanelLovelaceCardsEnergyEnergySourcesTableSource
+        strings.energyTotal = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDevicesGraphTotalEnergyUsage
+        strings.energyTotals = FrontendStrings.uiPanelEnergyCardsEnergySourcesTableTitle
+        strings.energyUsage = FrontendStrings.uiPanelEnergyCardsEnergyUsageGraphTitle
+        strings.energyViewElectricity = FrontendStrings.uiPanelEnergyTitleElectricity
+        strings.energyViewGas = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionGas
+        strings.energyViewNow = FrontendStrings.uiPanelLovelaceComponentsEnergyPeriodSelectorNow
+        strings.energyViewSummary = FrontendStrings.uiComponentsCalendarEventSummary
+        strings.energyViewWater = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionWater
+        strings.energyWater = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionWater
         strings.errorLabel = L10n.errorLabel
-        strings.historyChangeSources = L10n.NativeHome.History.changeSources
-        strings.historyClearFilter = L10n.NativeHome.History.clearFilter
+        strings.historyChangeSources = FrontendStrings.uiPanelHistoryChangeSources
+        strings.historyClearFilter = FrontendStrings.uiComponentsSubpageDataTableClearFilter
         strings.historyFailed = L10n.NativeHome.History.failed
-        strings.historyNoResults = L10n.NativeHome.History.noResults
-        strings.historyNoResultsTitle = L10n.NativeHome.History.noResultsTitle
-        strings.historyNoTargets = L10n.NativeHome.History.noTargets
-        strings.historyRangeLast12Hours = L10n.NativeHome.History.Range.last12Hours
-        strings.historyRangeLast24Hours = L10n.NativeHome.History.Range.last24Hours
-        strings.historyRangeLast30Days = L10n.NativeHome.History.Range.last30Days
-        strings.historyRangeLast7Days = L10n.NativeHome.History.Range.last7Days
-        strings.historyRangeLastHour = L10n.NativeHome.History.Range.lastHour
-        strings.historyRangeSelect = L10n.NativeHome.History.Range.select
-        strings.historyRangeThisMonth = L10n.NativeHome.History.Range.thisMonth
-        strings.historyRangeThisWeek = L10n.NativeHome.History.Range.thisWeek
-        strings.historyRangeThisYear = L10n.NativeHome.History.Range.thisYear
-        strings.historyRangeTimeFrom = L10n.NativeHome.History.Range.timeFrom
-        strings.historyRangeTimeTo = L10n.NativeHome.History.Range.timeTo
-        strings.historyRangeToday = L10n.NativeHome.History.Range.today
-        strings.historyRangeYesterday = L10n.NativeHome.History.Range.yesterday
+        strings.historyNoResults = FrontendStrings.uiPanelHistoryNoResults
+        strings.historyNoResultsTitle = FrontendStrings.uiPanelHistoryNoResultsTitle
+        strings.historyNoTargets = FrontendStrings.uiPanelHistoryNoTargets
+        strings.historyRangeLast12Hours = FrontendStrings.uiComponentsDateRangePickerRangesNow12h
+        strings.historyRangeLast24Hours = FrontendStrings.uiComponentsDateRangePickerRangesNow24h
+        strings.historyRangeLast30Days = FrontendStrings.uiComponentsDateRangePickerRangesNow30d
+        strings.historyRangeLast7Days = FrontendStrings.uiComponentsDateRangePickerRangesNow7d
+        strings.historyRangeLastHour = FrontendStrings.uiComponentsDateRangePickerRangesNow1h
+        strings.historyRangeSelect = FrontendStrings.uiComponentsDateRangePickerSelect
+        strings.historyRangeThisMonth = FrontendStrings.uiComponentsDateRangePickerRangesThisMonth
+        strings.historyRangeThisWeek = FrontendStrings.uiComponentsDateRangePickerRangesThisWeek
+        strings.historyRangeThisYear = FrontendStrings.uiComponentsDateRangePickerRangesThisYear
+        strings.historyRangeTimeFrom = FrontendStrings.uiComponentsDateRangePickerTimeFrom
+        strings.historyRangeTimeTo = FrontendStrings.uiComponentsDateRangePickerTimeTo
+        strings.historyRangeToday = FrontendStrings.uiComponentsDateRangePickerRangesToday
+        strings.historyRangeYesterday = FrontendStrings.uiComponentsDateRangePickerRangesYesterday
         strings.historyShowResults = { count in
-            count == 1 ? L10n.NativeHome.History.ShowResults.one(count) : L10n.NativeHome.History.ShowResults
-                .other(count)
+            count == 1 ? L10n.NativeHome.History.ShowResults.one(count) : FrontendStrings.format(
+                FrontendStrings.uiComponentsSubpageDataTableShowResults,
+                ["number": count]
+            )
         }
-        strings.historySources = L10n.NativeHome.History.sources
-        strings.historySourcesCount = { L10n.NativeHome.History.sourcesCount($0) }
-        strings.historyStartSearch = L10n.NativeHome.History.startSearch
-        strings.historyStartSearchTitle = L10n.NativeHome.History.startSearchTitle
-        strings.historyTargetAdd = L10n.NativeHome.History.Target.add
-        strings.historyTargetAreas = L10n.NativeHome.History.Target.areas
-        strings.historyTargetDevices = L10n.NativeHome.History.Target.devices
-        strings.historyTargetEntities = L10n.NativeHome.History.Target.entities
+        strings.historySources = FrontendStrings.uiPanelHistorySources
+        strings
+            .historySourcesCount = { FrontendStrings.format(FrontendStrings.uiPanelHistorySourcesCount, ["count": $0]) }
+        strings.historyStartSearch = FrontendStrings.uiPanelHistoryStartSearch
+        strings.historyStartSearchTitle = FrontendStrings.uiPanelHistoryStartSearchTitle
+        strings.historyTargetAdd = FrontendStrings.uiComponentsTargetPickerAddTarget
+        strings.historyTargetAreas = FrontendStrings.uiComponentsTargetPickerTypeAreas
+        strings.historyTargetDevices = FrontendStrings.uiComponentsTargetPickerTypeDevices
+        strings.historyTargetEntities = FrontendStrings.uiComponentsTargetPickerTypeEntities
         strings.historyTargetEntitiesCount = { count in
-            count == 1
-                ? L10n.NativeHome.History.Target.EntitiesCount.one(count)
-                : L10n.NativeHome.History.Target.EntitiesCount.other(count)
+            FrontendStrings.format(FrontendStrings.uiPanelConfigMatterPanelEntityCount, ["count": count])
         }
-        strings.historyTargetLabels = L10n.NativeHome.History.Target.labels
-        strings.historyTargetNoTargets = L10n.NativeHome.History.Target.noTargets
-        strings.historyTargetRemove = L10n.NativeHome.History.Target.remove
+        strings.historyTargetLabels = FrontendStrings.uiComponentsTargetPickerTypeLabels
+        strings.historyTargetNoTargets = FrontendStrings.uiComponentsTargetPickerNoTargets
+        strings.historyTargetRemove = FrontendStrings.uiComponentsTargetPickerRemove
         strings.logbookFailed = L10n.NativeHome.Logbook.failed
-        strings.logbookNoResults = L10n.NativeHome.Logbook.noResults
-        strings.logbookNoTargets = L10n.NativeHome.Logbook.noTargets
-        strings.mapActivity = L10n.NativeHome.Map.activity
-        strings.mapActivityUnavailable = L10n.NativeHome.Map.activityUnavailable
-        strings.mapBack = L10n.NativeHome.Map.back
-        strings.mapDevices = L10n.NativeHome.Map.devices
-        strings.mapDirections = L10n.NativeHome.Map.directions
-        strings.mapMe = L10n.NativeHome.Map.me
-        strings.mapNoActivity = L10n.NativeHome.Map.noActivity
-        strings.mapNoOneHere = L10n.NativeHome.Map.noOneHere
+        strings.logbookNoResults = FrontendStrings.uiPanelLogbookNoResults
+        strings.logbookNoTargets = FrontendStrings.uiPanelLogbookNoTargets
+        strings.mapActivity = FrontendStrings.uiPanelLovelaceCardsMapOverviewActivity
+        strings.mapActivityUnavailable = FrontendStrings.uiPanelLovelaceCardsMapOverviewActivityUnavailable
+        strings.mapBack = FrontendStrings.uiCommonBack
+        strings.mapDevices = FrontendStrings.uiPanelLovelaceCardsMapOverviewDevices
+        strings.mapDirections = FrontendStrings.uiPanelLovelaceCardsMapOverviewDirections
+        strings.mapMe = FrontendStrings.uiPanelLovelaceCardsMapOverviewMe
+        strings.mapNoActivity = FrontendStrings.uiPanelLovelaceCardsMapOverviewNoActivity
+        strings.mapNoOneHere = FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsMapOverviewPeopleInZone,
+            ["count": 0]
+        )
         strings.mapOnePerson = L10n.NativeHome.Map.onePerson
-        strings.mapPeople = L10n.NativeHome.Map.people
-        strings.mapPeopleCount = { L10n.NativeHome.Map.peopleCount($0) }
-        strings.mapResetFocus = L10n.NativeHome.Map.resetFocus
-        strings.mapSettings = L10n.NativeHome.Map.settings
+        strings.mapPeople = FrontendStrings.uiPanelLovelaceCardsMapOverviewPeople
+        strings.mapPeopleCount = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsMapOverviewPeopleInZone,
+            ["count": $0]
+        ) }
+        strings.mapResetFocus = FrontendStrings.uiPanelLovelaceCardsMapResetFocus
+        strings.mapSettings = FrontendStrings.panelConfig
         strings.mapShowList = L10n.NativeHome.Map.showList
-        strings.mapShowMore = L10n.NativeHome.Map.showMore
-        strings.mapZones = L10n.NativeHome.Map.zones
+        strings.mapShowMore = FrontendStrings.uiPanelLovelaceCardsMapOverviewShowMore
+        strings.mapZones = FrontendStrings.uiPanelLovelaceCardsMapOverviewZones
         strings.okLabel = L10n.okLabel
-        strings.repairsBreaksInVersion = { L10n.NativeHome.Repairs.breaksInVersion($0) }
-        strings.repairsCreatedAtBy = { L10n.NativeHome.Repairs.createdAtBy($0, $1) }
-        strings.repairsCritical = L10n.NativeHome.Repairs.critical
-        strings.repairsError = L10n.NativeHome.Repairs.error
+        strings.repairsBreaksInVersion = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigRepairsDialogBreaksInVersion,
+            ["version": $0]
+        ) }
+        strings.repairsCreatedAtBy = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigRepairsCreatedAtBy,
+            ["date": $0, "integration": $1]
+        ) }
+        strings.repairsCritical = FrontendStrings.uiPanelConfigRepairsCritical
+        strings.repairsError = FrontendStrings.uiPanelConfigRepairsError
         strings.repairsFailed = L10n.NativeHome.Repairs.failed
-        strings.repairsIgnore = L10n.NativeHome.Repairs.ignore
-        strings.repairsIgnoredInVersion = { L10n.NativeHome.Repairs.ignoredInVersion($0) }
-        strings.repairsIgnoredInVersionShort = { L10n.NativeHome.Repairs.ignoredInVersionShort($0) }
-        strings.repairsLearnMore = L10n.NativeHome.Repairs.learnMore
-        strings.repairsNoRepairs = L10n.NativeHome.Repairs.noRepairs
-        strings.repairsRepair = L10n.NativeHome.Repairs.repair
-        strings.repairsReportedBy = { L10n.NativeHome.Repairs.reportedBy($0) }
-        strings.repairsShowIgnored = L10n.NativeHome.Repairs.showIgnored
-        strings.repairsTitle = L10n.NativeHome.Repairs.title
-        strings.repairsUnignore = L10n.NativeHome.Repairs.unignore
-        strings.todoActive = L10n.NativeHome.Todo.active
-        strings.todoAddItem = L10n.NativeHome.Todo.addItem
+        strings.repairsIgnore = FrontendStrings.uiPanelConfigRepairsDialogIgnore
+        strings.repairsIgnoredInVersion = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigRepairsDialogIgnoredInVersion,
+            ["version": $0]
+        ) }
+        strings.repairsIgnoredInVersionShort = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigRepairsDialogIgnoredInVersionShort,
+            ["version": $0]
+        ) }
+        strings.repairsLearnMore = FrontendStrings.uiPanelConfigRepairsDialogLearn
+        strings.repairsNoRepairs = FrontendStrings.uiPanelConfigRepairsNoRepairs
+        strings.repairsRepair = FrontendStrings.uiPanelConfigRepairsDialogFix
+        strings.repairsReportedBy = { FrontendStrings.format(
+            FrontendStrings.uiPanelConfigRepairsReportedBy,
+            ["integration": $0]
+        ) }
+        strings.repairsShowIgnored = FrontendStrings.uiPanelConfigRepairsShowIgnored
+        strings.repairsTitle = FrontendStrings.uiPanelConfigRepairsCaption
+        strings.repairsUnignore = FrontendStrings.uiPanelConfigRepairsDialogUnignore
+        strings.todoActive = FrontendStrings.uiPanelLovelaceCardsTodoListUncheckedItems
+        strings.todoAddItem = FrontendStrings.uiPanelLovelaceCardsTodoListAddItem
         strings.todoClearConfirmMessage = L10n.NativeHome.Todo.clearConfirmMessage
-        strings.todoClearConfirmTitle = L10n.NativeHome.Todo.clearConfirmTitle
-        strings.todoClearItems = L10n.NativeHome.Todo.clearItems
-        strings.todoCompleted = L10n.NativeHome.Todo.completed
-        strings.todoDeleteConfirm = L10n.NativeHome.Todo.deleteConfirm
-        strings.todoDeleteItem = L10n.NativeHome.Todo.deleteItem
-        strings.todoDescription = L10n.NativeHome.Todo.description
-        strings.todoDue = L10n.NativeHome.Todo.due
-        strings.todoEditItem = L10n.NativeHome.Todo.editItem
-        strings.todoNoItems = L10n.NativeHome.Todo.noItems
+        strings.todoClearConfirmTitle = FrontendStrings.uiPanelLovelaceCardsTodoListDeleteConfirmTitle
+        strings.todoClearItems = FrontendStrings.uiPanelLovelaceCardsTodoListClearItems
+        strings.todoCompleted = FrontendStrings.uiComponentsTodoItemCompleted
+        strings.todoDeleteConfirm = FrontendStrings.uiComponentsTodoItemConfirmDeletePrompt
+        strings.todoDeleteItem = FrontendStrings.uiPanelLovelaceCardsTodoListDeleteItem
+        strings.todoDescription = FrontendStrings.uiComponentsTodoItemDescription
+        strings.todoDue = FrontendStrings.uiComponentsTodoItemDue
+        strings.todoEditItem = FrontendStrings.uiComponentsTodoItemEdit
+        strings.todoNoItems = FrontendStrings.uiPanelLovelaceCardsTodoListNoUncheckedItems
         strings.todoNoLists = L10n.NativeHome.Todo.noLists
-        strings.todoSave = L10n.NativeHome.Todo.save
-        strings.todoSummary = L10n.NativeHome.Todo.summary
-        strings.todoToday = L10n.NativeHome.Todo.today
+        strings.todoSave = FrontendStrings.uiComponentsTodoItemSave
+        strings.todoSummary = FrontendStrings.uiComponentsTodoItemSummary
+        strings.todoToday = FrontendStrings.uiPanelLovelaceCardsTodoListToday
         strings.unavailablePageMessage = L10n.NativeHome.Unavailable.Page.message
-        strings.updatesCheck = L10n.NativeHome.Updates.check
-        strings.updatesGroupApps = L10n.NativeHome.Updates.groupApps
-        strings.updatesGroupSystem = L10n.NativeHome.Updates.groupSystem
-        strings.updatesInstalling = L10n.NativeHome.Updates.installing
-        strings.updatesNoArea = L10n.NativeHome.Updates.noArea
-        strings.updatesNoNewUpdates = L10n.NativeHome.Updates.noNewUpdates
-        strings.updatesNoUpdateEntitiesMessage = L10n.NativeHome.Updates.NoUpdateEntities.message
-        strings.updatesNoUpdateEntitiesTitle = L10n.NativeHome.Updates.NoUpdateEntities.title
-        strings.updatesNoUpdates = L10n.NativeHome.Updates.noUpdates
+        strings.updatesCheck = FrontendStrings.uiPanelConfigUpdatesCheckUpdates
+        strings.updatesGroupApps = FrontendStrings.uiPanelConfigUpdatesGroupApps
+        strings.updatesGroupSystem = FrontendStrings.uiPanelConfigUpdatesGroupSystem
+        strings.updatesInstalling = FrontendStrings.uiCardUpdateInstalling
+        strings.updatesNoArea = FrontendStrings.uiPanelConfigIntegrationsConfigEntryNoArea
+        strings.updatesNoNewUpdates = FrontendStrings.uiPanelConfigUpdatesNoNewUpdates
+        strings.updatesNoUpdateEntitiesMessage = FrontendStrings.uiPanelConfigUpdatesNoUpdateEntitiesDescription
+        strings.updatesNoUpdateEntitiesTitle = FrontendStrings.uiPanelConfigUpdatesNoUpdateEntitiesTitle
+        strings.updatesNoUpdates = FrontendStrings.uiPanelConfigUpdatesNoUpdates
         strings.updatesNotInstallableTitle = L10n.NativeHome.Updates.notInstallableTitle
-        strings.updatesNotLoadedMessage = L10n.NativeHome.Updates.NotLoaded.message
-        strings.updatesShowSkipped = L10n.NativeHome.Updates.showSkipped
-        strings.updatesSkipped = L10n.NativeHome.Updates.skipped
+        strings.updatesNotLoadedMessage = FrontendStrings.uiPanelConfigUpdatesUpdateIntegrationsNotLoadedDescription
+        strings.updatesShowSkipped = FrontendStrings.uiPanelConfigUpdatesShowSkipped
+        strings.updatesSkipped = FrontendStrings.uiPanelConfigUpdatesSkipped
         strings.updatesSkippedTitle = L10n.NativeHome.Updates.skippedTitle
-        strings.updatesTitle = L10n.NativeHome.Updates.title
-        strings.updatesUpdate = L10n.NativeHome.Updates.update
-        strings.updatesUpdateAll = L10n.NativeHome.Updates.updateAll
+        strings.updatesTitle = FrontendStrings.uiPanelConfigUpdatesCaption
+        strings.updatesUpdate = FrontendStrings.uiCommonUpdate
+        strings.updatesUpdateAll = FrontendStrings.uiPanelConfigUpdatesUpdateAll
         strings.system = .app
-        strings.mediaBrowserChoosePlayer = L10n.NativeHome.MediaBrowser.choosePlayer
-        strings.mediaBrowserError = L10n.NativeHome.MediaBrowser.error
-        strings.mediaBrowserNoItems = L10n.NativeHome.MediaBrowser.noItems
+        strings.mediaBrowserChoosePlayer = FrontendStrings.uiComponentsMediaBrowserChoosePlayer
+        strings.mediaBrowserError = FrontendStrings.uiComponentsMediaBrowserMediaBrowsingError
+        strings.mediaBrowserNoItems = FrontendStrings.uiComponentsMediaBrowserNoItems
         strings.mediaBrowserNotShown = { L10n.NativeHome.MediaBrowser.notShown($0) }
-        strings.mediaBrowserNothingPlaying = L10n.NativeHome.MediaBrowser.nothingPlaying
-        strings.mediaBrowserPlay = L10n.NativeHome.MediaBrowser.play
-        strings.mediaBrowserRetry = L10n.NativeHome.MediaBrowser.retry
-        strings.mediaBrowserThisDevice = L10n.NativeHome.MediaBrowser.thisDevice
-        strings.profileAccessTokensConfirmDeleteText = { L10n.NativeHome.Profile.accessTokensConfirmDeleteText($0) }
-        strings.profileAccessTokensConfirmDeleteTitle = L10n.NativeHome.Profile.accessTokensConfirmDeleteTitle
-        strings.profileAccessTokensCreate = L10n.NativeHome.Profile.accessTokensCreate
-        strings.profileAccessTokensCreated = { L10n.NativeHome.Profile.accessTokensCreated($0) }
-        strings.profileAccessTokensCreatedTitle = { L10n.NativeHome.Profile.accessTokensCreatedTitle($0) }
-        strings.profileAccessTokensCreateFailed = L10n.NativeHome.Profile.accessTokensCreateFailed
-        strings.profileAccessTokensDeleteFailed = L10n.NativeHome.Profile.accessTokensDeleteFailed
-        strings.profileAccessTokensDescription = L10n.NativeHome.Profile.accessTokensDescription
-        strings.profileAccessTokensEmpty = L10n.NativeHome.Profile.accessTokensEmpty
-        strings.profileAccessTokensGenerateQRCode = L10n.NativeHome.Profile.accessTokensGenerateQrCode
-        strings.profileAccessTokensHeader = L10n.NativeHome.Profile.accessTokensHeader
-        strings.profileAccessTokensLearnMore = L10n.NativeHome.Profile.accessTokensLearnMore
-        strings.profileAccessTokensName = L10n.NativeHome.Profile.accessTokensName
-        strings.profileAccessTokensNameExists = L10n.NativeHome.Profile.accessTokensNameExists
-        strings.profileAccessTokensPromptCopy = L10n.NativeHome.Profile.accessTokensPromptCopy
-        strings.profileAccentColor = L10n.NativeHome.Profile.accentColor
-        strings.profileChangePassword = L10n.NativeHome.Profile.changePassword
-        strings.profileChangePasswordConfirm = L10n.NativeHome.Profile.changePasswordConfirm
-        strings.profileChangePasswordCurrent = L10n.NativeHome.Profile.changePasswordCurrent
-        strings.profileChangePasswordDeleteFailed = L10n.NativeHome.Profile.changePasswordDeleteFailed
-        strings.profileChangePasswordLogOutAll = L10n.NativeHome.Profile.changePasswordLogOutAll
-        strings.profileChangePasswordLogOutAllText = L10n.NativeHome.Profile.changePasswordLogOutAllText
-        strings.profileChangePasswordMismatch = L10n.NativeHome.Profile.changePasswordMismatch
-        strings.profileChangePasswordNew = L10n.NativeHome.Profile.changePasswordNew
-        strings.profileChangePasswordNewIsOld = L10n.NativeHome.Profile.changePasswordNewIsOld
-        strings.profileChangePasswordSubmit = L10n.NativeHome.Profile.changePasswordSubmit
-        strings.profileChangePasswordSuccess = L10n.NativeHome.Profile.changePasswordSuccess
-        strings.profileCopied = L10n.NativeHome.Profile.copied
-        strings.profileCopy = L10n.NativeHome.Profile.copy
-        strings.profileCurrentUser = { L10n.NativeHome.Profile.currentUser($0) }
-        strings.profileCustomizeSidebar = L10n.NativeHome.Profile.customizeSidebar
-        strings.profileDashboard = L10n.NativeHome.Profile.dashboard
-        strings.profileDashboardClimate = L10n.NativeHome.Profile.dashboardClimate
-        strings.profileDashboardDescription = L10n.NativeHome.Profile.dashboardDescription
-        strings.profileDashboardEnergy = L10n.NativeHome.Profile.dashboardEnergy
-        strings.profileDashboardHome = L10n.NativeHome.Profile.dashboardHome
-        strings.profileDashboardLight = L10n.NativeHome.Profile.dashboardLight
-        strings.profileDashboardLovelace = L10n.NativeHome.Profile.dashboardLovelace
-        strings.profileDashboardMaintenance = L10n.NativeHome.Profile.dashboardMaintenance
-        strings.profileDashboardSecurity = L10n.NativeHome.Profile.dashboardSecurity
-        strings.profileDashboardSystem = L10n.NativeHome.Profile.dashboardSystem
-        strings.profileDateFormat = L10n.NativeHome.Profile.dateFormat
-        strings.profileDateFormatDescription = L10n.NativeHome.Profile.dateFormatDescription
-        strings.profileDateFormatDMY = L10n.NativeHome.Profile.dateFormatDmy
-        strings.profileDateFormatMDY = L10n.NativeHome.Profile.dateFormatMdy
-        strings.profileDateFormatYMD = L10n.NativeHome.Profile.dateFormatYmd
-        strings.profileDelete = L10n.NativeHome.Profile.delete
-        strings.profileDeleteAll = L10n.NativeHome.Profile.deleteAll
-        strings.profileDisable = L10n.NativeHome.Profile.disable
-        strings.profileEdit = L10n.NativeHome.Profile.edit
-        strings.profileEntityIdPicker = L10n.NativeHome.Profile.entityIdPicker
-        strings.profileEntityIdPickerDescription = L10n.NativeHome.Profile.entityIdPickerDescription
-        strings.profileFirstWeekday = L10n.NativeHome.Profile.firstWeekday
-        strings.profileFirstWeekdayDescription = L10n.NativeHome.Profile.firstWeekdayDescription
-        strings.profileFormatLanguage = L10n.NativeHome.Profile.formatLanguage
-        strings.profileFormatSystem = L10n.NativeHome.Profile.formatSystem
-        strings.profileGeneral = L10n.NativeHome.Profile.general
-        strings.profileHelpTranslating = L10n.NativeHome.Profile.helpTranslating
-        strings.profileIsOwner = L10n.NativeHome.Profile.isOwner
-        strings.profileLanguage = L10n.NativeHome.Profile.language
-        strings.profileLocalization = L10n.NativeHome.Profile.localization
-        strings.profileLocalizationDetail = L10n.NativeHome.Profile.localizationDetail
+        strings.mediaBrowserNothingPlaying = FrontendStrings.uiCardMediaPlayerNothingPlaying
+        strings.mediaBrowserPlay = FrontendStrings.uiComponentsMediaBrowserPlay
+        strings.mediaBrowserRetry = FrontendStrings.uiCommonRetry
+        strings.mediaBrowserThisDevice = FrontendStrings.uiComponentsMediaBrowserThisDevice
+        strings.profileAccessTokensConfirmDeleteText = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileLongLivedAccessTokensConfirmDeleteText,
+            ["name": $0]
+        ) }
+        strings.profileAccessTokensConfirmDeleteTitle = FrontendStrings
+            .uiPanelProfileLongLivedAccessTokensConfirmDeleteTitle
+        strings.profileAccessTokensCreate = FrontendStrings.uiPanelProfileLongLivedAccessTokensCreate
+        strings.profileAccessTokensCreated = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileLongLivedAccessTokensCreated,
+            ["date": $0]
+        ) }
+        strings.profileAccessTokensCreatedTitle = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileLongLivedAccessTokensCreatedTitle,
+            ["name": $0]
+        ) }
+        strings.profileAccessTokensCreateFailed = FrontendStrings.uiPanelProfileLongLivedAccessTokensCreateFailed
+        strings.profileAccessTokensDeleteFailed = FrontendStrings.uiPanelProfileLongLivedAccessTokensDeleteFailed
+        strings.profileAccessTokensDescription = FrontendStrings.uiPanelProfileLongLivedAccessTokensDescription
+        strings.profileAccessTokensEmpty = FrontendStrings.uiPanelProfileLongLivedAccessTokensEmptyState
+        strings.profileAccessTokensGenerateQRCode = FrontendStrings.uiPanelProfileLongLivedAccessTokensGenerateQrCode
+        strings.profileAccessTokensHeader = FrontendStrings.uiPanelProfileLongLivedAccessTokensHeader
+        strings.profileAccessTokensLearnMore = FrontendStrings.uiPanelProfileLongLivedAccessTokensLearnAuthRequests
+        strings.profileAccessTokensName = FrontendStrings.uiPanelProfileLongLivedAccessTokensName
+        strings.profileAccessTokensNameExists = FrontendStrings.uiPanelProfileLongLivedAccessTokensNameExists
+        strings.profileAccessTokensPromptCopy = FrontendStrings.uiPanelProfileLongLivedAccessTokensPromptCopyToken
+        strings.profileAccentColor = FrontendStrings.uiPanelProfileThemesAccentColor
+        strings.profileChangePassword = FrontendStrings.uiPanelConfigUsersEditorChangePassword
+        strings.profileChangePasswordConfirm = FrontendStrings.uiPanelProfileChangePasswordConfirmNewPassword
+        strings.profileChangePasswordCurrent = FrontendStrings.uiPanelProfileChangePasswordCurrentPassword
+        strings.profileChangePasswordDeleteFailed = FrontendStrings.uiPanelProfileChangePasswordDeleteFailed
+        strings.profileChangePasswordLogOutAll = FrontendStrings.uiPanelProfileChangePasswordLogoutAllSessions
+        strings.profileChangePasswordLogOutAllText = FrontendStrings.uiPanelProfileChangePasswordLogoutAllSessionsText
+        strings.profileChangePasswordMismatch = FrontendStrings.uiPanelProfileChangePasswordErrorNewMismatch
+        strings.profileChangePasswordNew = FrontendStrings.uiPanelProfileChangePasswordNewPassword
+        strings.profileChangePasswordNewIsOld = FrontendStrings.uiPanelProfileChangePasswordErrorNewIsOld
+        strings.profileChangePasswordSubmit = FrontendStrings.uiPanelProfileChangePasswordSubmit
+        strings.profileChangePasswordSuccess = FrontendStrings.uiPanelProfileChangePasswordSuccess
+        strings.profileCopied = FrontendStrings.uiCommonCopiedClipboard
+        strings.profileCopy = FrontendStrings.uiCommonCopy
+        strings.profileCustomizeSidebar = FrontendStrings.uiPanelProfileCustomizeSidebarHeader
+        strings.profileDashboard = FrontendStrings.uiPanelProfileDashboardHeader
+        strings.profileDashboardClimate = FrontendStrings.panelClimate
+        strings.profileDashboardDescription = FrontendStrings.uiPanelProfileDashboardDescription
+        strings.profileDashboardEnergy = FrontendStrings.panelEnergy
+        strings.profileDashboardHome = FrontendStrings.uiPanelProfileDashboardHome
+        strings.profileDashboardLight = FrontendStrings.panelLight
+        strings.profileDashboardLovelace = FrontendStrings.uiPanelProfileDashboardLovelace
+        strings.profileDashboardMaintenance = FrontendStrings.panelMaintenance
+        strings.profileDashboardSecurity = FrontendStrings.panelSecurity
+        strings.profileDashboardSystem = FrontendStrings.uiPanelProfileDashboardSystem
+        strings.profileDateFormat = FrontendStrings.uiPanelProfileDateFormatHeader
+        strings.profileDateFormatDescription = FrontendStrings.uiPanelProfileDateFormatDescription
+        strings.profileDateFormatDMY = FrontendStrings.uiPanelProfileDateFormatFormatsDMY
+        strings.profileDateFormatMDY = FrontendStrings.uiPanelProfileDateFormatFormatsMDY
+        strings.profileDateFormatYMD = FrontendStrings.uiPanelProfileDateFormatFormatsYMD
+        strings.profileDelete = FrontendStrings.uiCommonDelete
+        strings.profileDeleteAll = FrontendStrings.uiCommonDeleteAll
+        strings.profileDisable = FrontendStrings.uiPanelProfileMfaDisable
+        strings.profileEdit = FrontendStrings.uiCommonEdit
+        strings.profileEditName = FrontendStrings.uiPanelProfileEditProfileName
+        strings.profileEditNameHelper = FrontendStrings.uiPanelProfileEditProfileNameHelper
+        strings.profileEditNameHelperReadOnly = FrontendStrings.uiPanelProfileEditProfileNameHelperYaml
+        strings.profileEditNameRequired = FrontendStrings.uiPanelProfileEditProfileNameErrorMsg
+        strings.profileEditNoPerson = FrontendStrings.uiPanelProfileEditProfileNoPerson
+        strings.profileEditPictureReadOnly = FrontendStrings.uiPanelProfileEditProfilePictureNotEditable
+        strings.profileEditProfile = FrontendStrings.uiPanelProfileEditProfileTitle
+        strings.profileEntityIdPicker = FrontendStrings.uiPanelProfileEntityIdPickerTitle
+        strings.profileEntityIdPickerDescription = FrontendStrings.uiPanelProfileEntityIdPickerDescription
+        strings.profileFirstWeekday = FrontendStrings.uiPanelProfileFirstWeekdayHeader
+        strings.profileFirstWeekdayDescription = FrontendStrings.uiPanelProfileFirstWeekdayDescription
+        strings.profileFormatLanguage = FrontendStrings.uiPanelProfileDateFormatFormatsLanguage
+        strings.profileFormatSystem = FrontendStrings.uiPanelProfileDateFormatFormatsSystem
+        strings.profileHelpTranslating = FrontendStrings.uiPanelProfileLanguageLinkPromo
+        strings.profileIsOwner = FrontendStrings.uiPanelProfileIsOwner
+        strings.profileLanguage = FrontendStrings.uiPanelConfigCoreSectionCoreCoreConfigLanguage
+        strings.profileLocalization = FrontendStrings.uiPanelProfileLocalizationHeader
+        strings.profileLocalizationDescription = FrontendStrings.uiPanelProfileLocalizationDescription
+        strings.profileLocalizationDetail = FrontendStrings.uiPanelProfileLocalizationDetail
         // The app's servers, and logging out of one, are in its own settings: the profile's "Log out"
         // says that is where it leads.
         strings.profileLogOut = L10n.NativeHome.Profile.serverSettings
         strings.profileLogOutText = L10n.NativeHome.Profile.serverSettingsText
         strings.profileLogOutTitle = L10n.NativeHome.Profile.serverSettingsTitle
-        strings.profileMFAConfirmDisable = { L10n.NativeHome.Profile.mfaConfirmDisable($0) }
-        strings.profileMFAEnable = L10n.NativeHome.Profile.mfaEnable
-        strings.profileMFAHeader = L10n.NativeHome.Profile.mfaHeader
-        strings.profileNo = L10n.NativeHome.Profile.no
-        strings.profileNumberFormat = L10n.NativeHome.Profile.numberFormat
-        strings.profileNumberFormatDescription = L10n.NativeHome.Profile.numberFormatDescription
-        strings.profileNumberFormatNone = L10n.NativeHome.Profile.numberFormatNone
-        strings.profilePrimaryColor = L10n.NativeHome.Profile.primaryColor
-        strings.profileSecurity = L10n.NativeHome.Profile.security
-        strings.profileSessionsAndroidApp = L10n.NativeHome.Profile.sessionsAndroidApp
+        strings.profileMFAConfirmDisable = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileMfaConfirmDisable,
+            ["name": $0]
+        ) }
+        strings.profileMFAEnable = FrontendStrings.uiPanelProfileMfaEnable
+        strings.profileMFAHeader = FrontendStrings.uiPanelProfileMfaHeader
+        strings.profileNo = FrontendStrings.uiCommonNo
+        strings.profileNumberFormat = FrontendStrings.uiPanelProfileNumberFormatHeader
+        strings.profileNumberFormatDescription = FrontendStrings.uiPanelProfileNumberFormatDescription
+        strings.profileNumberFormatNone = FrontendStrings.uiPanelProfileNumberFormatFormatsNone
+        strings.profilePrimaryColor = FrontendStrings.uiPanelProfileThemesPrimaryColor
+        strings.profileSecurity = FrontendStrings.uiPanelProfileTabsSecurity
+        strings.profileSecurityDescription = FrontendStrings.uiPanelProfileSecurityDescription
+        strings.profileSessionsAndroidApp = FrontendStrings.uiPanelProfileRefreshTokensAndroidApp
         strings
             .profileSessionsConfirmDisableExpirationText = {
-                L10n.NativeHome.Profile.sessionsConfirmDisableExpirationText($0)
+                FrontendStrings.format(
+                    FrontendStrings.uiPanelProfileRefreshTokensConfirmDisableTokenExpirationText,
+                    ["name": $0]
+                )
             }
-        strings.profileSessionsConfirmDisableExpirationTitle = L10n.NativeHome.Profile
-            .sessionsConfirmDisableExpirationTitle
-        strings.profileSessionsConfirmDeleteAll = L10n.NativeHome.Profile.sessionsConfirmDeleteAll
-        strings.profileSessionsConfirmDeleteAllTitle = L10n.NativeHome.Profile.sessionsConfirmDeleteAllTitle
-        strings.profileSessionsConfirmDeleteText = { L10n.NativeHome.Profile.sessionsConfirmDeleteText($0) }
-        strings.profileSessionsConfirmDeleteTitle = L10n.NativeHome.Profile.sessionsConfirmDeleteTitle
-        strings.profileSessionsCreated = { L10n.NativeHome.Profile.sessionsCreated($0) }
-        strings.profileSessionsCurrent = L10n.NativeHome.Profile.sessionsCurrent
-        strings.profileSessionsDeleteAll = L10n.NativeHome.Profile.sessionsDeleteAll
-        strings.profileSessionsDeleteFailed = L10n.NativeHome.Profile.sessionsDeleteFailed
-        strings.profileSessionsDescription = L10n.NativeHome.Profile.sessionsDescription
-        strings.profileSessionsDisableExpiration = L10n.NativeHome.Profile.sessionsDisableExpiration
-        strings.profileSessionsDisableExpirationFailed = L10n.NativeHome.Profile.sessionsDisableExpirationFailed
-        strings.profileSessionsEnableExpiration = L10n.NativeHome.Profile.sessionsEnableExpiration
-        strings.profileSessionsEnableExpirationFailed = L10n.NativeHome.Profile.sessionsEnableExpirationFailed
-        strings.profileSessionsExpires = { L10n.NativeHome.Profile.sessionsExpires($0) }
-        strings.profileSessionsHeader = L10n.NativeHome.Profile.sessionsHeader
-        strings.profileSessionsIOSApp = L10n.NativeHome.Profile.sessionsIosApp
-        strings.profileSessionsLastUsed = { L10n.NativeHome.Profile.sessionsLastUsed($0, $1) }
-        strings.profileSessionsNeverExpires = L10n.NativeHome.Profile.sessionsNeverExpires
-        strings.profileSessionsNotUsed = L10n.NativeHome.Profile.sessionsNotUsed
-        strings.profileTheme = L10n.NativeHome.Profile.theme
-        strings.profileThemeAuto = L10n.NativeHome.Profile.themeAuto
-        strings.profileThemeDark = L10n.NativeHome.Profile.themeDark
-        strings.profileThemeLearnMore = L10n.NativeHome.Profile.themeLearnMore
-        strings.profileThemeLight = L10n.NativeHome.Profile.themeLight
-        strings.profileThemeMode = L10n.NativeHome.Profile.themeMode
-        strings.profileThemeNoThemes = L10n.NativeHome.Profile.themeNoThemes
-        strings.profileThemeReset = L10n.NativeHome.Profile.themeReset
-        strings.profileThemeSaveFailed = L10n.NativeHome.Profile.themeSaveFailed
-        strings.profileThemeUseDefault = L10n.NativeHome.Profile.themeUseDefault
-        strings.profileTimeFormat = L10n.NativeHome.Profile.timeFormat
+        strings.profileSessionsConfirmDisableExpirationTitle = FrontendStrings
+            .uiPanelProfileRefreshTokensConfirmDisableTokenExpirationTitle
+        strings.profileSessionsConfirmDeleteAll = FrontendStrings.uiPanelProfileRefreshTokensConfirmDeleteAll
+        strings.profileSessionsConfirmDeleteAllTitle = FrontendStrings.uiPanelProfileRefreshTokensConfirmDeleteAllTitle
+        strings.profileSessionsConfirmDeleteText = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileRefreshTokensConfirmDeleteText,
+            ["name": $0]
+        ) }
+        strings.profileSessionsConfirmDeleteTitle = FrontendStrings.uiPanelProfileRefreshTokensConfirmDeleteTitle
+        strings.profileSessionsCreated = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileLongLivedAccessTokensCreated,
+            ["date": $0]
+        ) }
+        strings.profileSessionsCurrent = FrontendStrings.uiPanelProfileRefreshTokensCurrentSession
+        strings.profileSessionsDeleteAll = FrontendStrings.uiPanelProfileRefreshTokensDeleteAllTokens
+        strings.profileSessionsDeleteFailed = FrontendStrings.uiPanelProfileRefreshTokensDeleteFailed
+        strings.profileSessionsDescription = FrontendStrings.uiPanelProfileRefreshTokensDescription
+        strings.profileSessionsDisableExpiration = FrontendStrings.uiPanelProfileRefreshTokensDisableTokenExpiration
+        strings.profileSessionsDisableExpirationFailed = FrontendStrings
+            .uiPanelProfileRefreshTokensDisableExpirationFailed
+        strings.profileSessionsEnableExpiration = FrontendStrings.uiPanelProfileRefreshTokensEnableTokenExpiration
+        strings.profileSessionsEnableExpirationFailed = FrontendStrings
+            .uiPanelProfileRefreshTokensEnableExpirationFailed
+        strings.profileSessionsExpires = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileRefreshTokensExpiresIn,
+            ["date": $0]
+        ) }
+        strings.profileSessionsHeader = FrontendStrings.uiPanelProfileRefreshTokensHeader
+        strings.profileSessionsIOSApp = FrontendStrings.uiPanelProfileRefreshTokensIosApp
+        strings.profileSessionsLastUsed = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileRefreshTokensLastUsed,
+            ["date": $0, "location": $1]
+        ) }
+        strings.profileSessionsNeverExpires = FrontendStrings.uiPanelProfileRefreshTokensNeverExpires
+        strings.profileSessionsNotUsed = FrontendStrings.uiPanelProfileRefreshTokensNotUsed
+        strings.profileTheme = FrontendStrings.uiPanelProfileThemesHeader
+        strings.profileThemeAuto = FrontendStrings.uiPanelProfileThemesDarkModeAuto
+        strings.profileThemeDark = FrontendStrings.uiPanelProfileThemesDarkModeDark
+        strings.profileThemeLearnMore = FrontendStrings.uiPanelProfileThemesLinkPromo
+        strings.profileThemeLight = FrontendStrings.uiPanelProfileThemesDarkModeLight
+        strings.profileThemeMode = FrontendStrings.uiPanelProfileThemesThemeMode
+        strings.profileThemeNoThemes = FrontendStrings.uiPanelProfileThemesErrorNoTheme
+        strings.profileThemeCustomColors = FrontendStrings.uiPanelProfileThemesColors
+        strings.profileThemeFixedColors = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileThemesModeSetByThemeNone,
+            ["theme": $0]
+        ) }
+        strings.profileThemeOnlyDark = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileThemesModeSetByThemeDark,
+            ["theme": $0]
+        ) }
+        strings.profileThemeOnlyLight = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileThemesModeSetByThemeLight,
+            ["theme": $0]
+        ) }
+        strings.profileThemeSetsAccentColor = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileThemesColorsSetByThemeAccent,
+            ["theme": $0]
+        ) }
+        strings.profileThemeSetsBothColors = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileThemesColorsSetByThemeBoth,
+            ["theme": $0]
+        ) }
+        strings.profileThemeSetsPrimaryColor = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileThemesColorsSetByThemePrimary,
+            ["theme": $0]
+        ) }
+        strings.profileThemeReset = FrontendStrings.uiPanelProfileThemesReset
+        strings.profileThemeSaveFailed = FrontendStrings.uiNotificationToastThemeSaveFailed
+        strings.profileThemeUseDefault = FrontendStrings.uiPanelProfileThemesUseDefault
+        strings.profileTimeFormat = FrontendStrings.uiPanelProfileTimeFormatHeader
         strings.profileTimeFormat12 = L10n.NativeHome.Profile.timeFormat12
         strings.profileTimeFormat24 = L10n.NativeHome.Profile.timeFormat24
-        strings.profileTimeFormatDescription = L10n.NativeHome.Profile.timeFormatDescription
-        strings.profileTimeZone = L10n.NativeHome.Profile.timeZone
-        strings.profileTimeZoneDescription = L10n.NativeHome.Profile.timeZoneDescription
-        strings.profileTimeZoneLocal = { L10n.NativeHome.Profile.timeZoneLocal($0) }
-        strings.profileTimeZoneServer = { L10n.NativeHome.Profile.timeZoneServer($0) }
-        strings.profileUserPreferences = L10n.NativeHome.Profile.userPreferences
-        strings.profileUserPreferencesDetail = L10n.NativeHome.Profile.userPreferencesDetail
-        strings.profileYes = L10n.NativeHome.Profile.yes
+        strings.profileTimeFormatDescription = FrontendStrings.uiPanelProfileTimeFormatDescription
+        strings.profileTimeZone = FrontendStrings.uiPanelConfigCoreSectionCoreCoreConfigTimeZone
+        strings.profileTimeZoneDescription = FrontendStrings.uiPanelProfileTimeZoneDescription
+        strings.profileTimeZoneLocal = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileTimeZoneOptionsLocal,
+            ["timezone": $0]
+        ) }
+        strings.profileTimeZoneServer = { FrontendStrings.format(
+            FrontendStrings.uiPanelProfileTimeZoneOptionsServer,
+            ["timezone": $0]
+        ) }
+        strings.profileUserPreferences = FrontendStrings.uiPanelProfileUserPreferencesHeader
+        strings.profileUserPreferencesDescription = FrontendStrings.uiPanelProfileUserPreferencesDescription
+        strings.profileUserPreferencesDetail = FrontendStrings.uiPanelProfileUserPreferencesDetail
+        strings.profileYes = FrontendStrings.uiCommonYes
         return strings
     }
 }

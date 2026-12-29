@@ -35,6 +35,12 @@ struct WidgetTodoListView: View {
     var loadFailed = false
 
     var body: some View {
+        content
+            .widgetReloadable(!isEmpty, intent: TodoListRefreshAppIntent(), elsewhere: AppConstants.deeplinkURL)
+            .widgetBackground(.primaryBackground)
+    }
+
+    private var content: some View {
         WidgetTodoListContentView(
             title: title,
             items: items.map(designSystemModel(for:)),
@@ -48,10 +54,9 @@ struct WidgetTodoListView: View {
             logo: Image(.logo),
             refreshControl: { label in
                 AnyView(
-                    Button(intent: TodoListRefreshAppIntent()) {
+                    WidgetReloadButton(intent: TodoListRefreshAppIntent()) {
                         label
                     }
-                    .buttonStyle(.plain)
                 )
             },
             addControl: { label in
@@ -80,7 +85,6 @@ struct WidgetTodoListView: View {
                 return AnyView(Link(destination: openListURL.withWidgetAuthenticity()) { content })
             }
         )
-        .widgetBackground(.primaryBackground)
     }
 
     /// The drawing half of an item: what it says and, in words, when it is due.

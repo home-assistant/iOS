@@ -100,6 +100,7 @@ struct DashboardServerClientStreamsTests {
         let client = stub.client
         await #expect(first(1, of: client.renderTemplate(DashboardTemplateRequest(template: "x"))).isEmpty)
         await #expect(first(1, of: client.events(ofType: "test")).isEmpty)
+        await #expect(first(1, of: client.bootstrapProgress()).isEmpty)
     }
 
     @Test func nothingIsFollowedOnAServerThatCannotBeReached() async {
@@ -110,6 +111,7 @@ struct DashboardServerClientStreamsTests {
         await #expect(first(1, of: client.timerListTimers(of: "timer_list.kitchen")).isEmpty)
         await #expect(first(1, of: client.calendarEvents(of: "calendar.home", from: Date(), to: Date())).isEmpty)
         await #expect(first(1, of: client.events(ofType: "")).isEmpty)
+        await #expect(first(1, of: client.bootstrapProgress()).isEmpty)
     }
 
     /// Up to the first `count` elements of a stream, fewer when it finishes before; the stream is

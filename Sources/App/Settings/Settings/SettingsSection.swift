@@ -7,7 +7,7 @@ enum SettingsSection: String, CaseIterable, Hashable {
     case stayInformed
     case shareFromDevice
     case quickAccess
-    case otherDevices
+    case appleEcosystem
     case privacySecurity
     case helpSupport
     case alerts
@@ -20,7 +20,7 @@ enum SettingsSection: String, CaseIterable, Hashable {
         case .stayInformed: return L10n.Settings.Sections.StayInformed.header
         case .shareFromDevice: return L10n.Settings.Sections.ShareFromDevice.header
         case .quickAccess: return L10n.Settings.Sections.QuickAccess.header
-        case .otherDevices: return L10n.Settings.Sections.OtherDevices.header
+        case .appleEcosystem: return L10n.Settings.Sections.AppleEcosystem.header
         case .privacySecurity: return L10n.Settings.Sections.PrivacySecurity.header
         case .helpSupport: return L10n.Settings.Sections.HelpSupport.header
         case .alerts, .appLabs: return nil
@@ -33,8 +33,8 @@ enum SettingsSection: String, CaseIterable, Hashable {
         case .customizeExperience: return [.general, .gestures, .greetings, .kiosk, .macToolbar]
         case .stayInformed: return [.notifications, .liveActivities]
         case .shareFromDevice: return [.location, .sensors, .remindersSync, .voiceToolsServer]
-        case .quickAccess: return [.widgets, .appIconShortcuts, .siri, .nfc]
-        case .otherDevices: return [.watch, .complications, .carPlay]
+        case .quickAccess: return [.widgets, .appIconShortcuts, .nfc]
+        case .appleEcosystem: return [.watch, .carPlay, .appleTV, .siri]
         case .privacySecurity: return [.permissions, .privacy]
         case .helpSupport: return [.help, .debugging]
         case .alerts: return [.alerts]

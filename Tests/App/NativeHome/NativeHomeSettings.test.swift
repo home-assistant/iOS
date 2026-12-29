@@ -11,10 +11,10 @@ struct NativeHomeSettingsTests {
             #expect(!page.summary.isEmpty)
         }
         #expect(Set(ConfigDashboardPage.allCases.map(\.title)).count == ConfigDashboardPage.allCases.count)
-        #expect(ConfigDashboardPage.devices.title == L10n.NativeHome.Settings.Page.Devices.title)
+        #expect(ConfigDashboardPage.devices.title == FrontendStrings.uiPanelConfigDashboardDevicesMain)
         #expect(
-            ConfigDashboardPage.voiceAssistants.summary == L10n.NativeHome.Settings.Page.VoiceAssistants
-                .description
+            ConfigDashboardPage.voiceAssistants.summary == FrontendStrings
+                .uiPanelConfigDashboardVoiceAssistantsSecondary
         )
     }
 

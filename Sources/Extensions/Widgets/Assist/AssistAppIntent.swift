@@ -50,8 +50,10 @@ struct AssistAppIntent: AppIntent {
         // The watch has no web frontend: Assist is its own full-screen cover, owned by the home
         // screen. It always opens ready to record with a text fallback, so `withVoice` has no
         // watch equivalent to honour.
-        guard let server = Current.servers.all
-            .first(where: { $0.identifier.rawValue == pipeline.serverId }) ?? Current.servers.all.first else {
+        // One that is hidden from the watch is not replaced by another, as one that is gone is.
+        let servers = Current.servers.shownOnWatch
+        guard !WatchServerSettings.hiddenServerIds().contains(pipeline.serverId),
+              let server = servers.first(where: { $0.identifier.rawValue == pipeline.serverId }) ?? servers.first else {
             return .result()
         }
         WatchAssistLaunch.request(

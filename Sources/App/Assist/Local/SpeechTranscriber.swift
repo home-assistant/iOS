@@ -180,6 +180,9 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
     /// feed an engine in manual rendering mode instead.
     var makeAudioEngine: @MainActor () -> AVAudioEngine = { AVAudioEngine() }
 
+    /// The format the microphone records in. Replaced by tests, which have no microphone to lose.
+    var microphoneFormat: @MainActor (AVAudioInputNode) -> AVAudioFormat = { $0.outputFormat(forBus: 0) }
+
     /// Asks for microphone access. Replaced by tests, which can't answer the system prompt.
     var requestMicrophoneAccess: @MainActor () async -> Bool = { await AVAudioApplication.requestRecordPermission() }
 
@@ -246,6 +249,14 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
             throw TranscriberError.audioEngineError
         }
 
+        // Without a microphone to record from, e.g. when HomeView refuses the audio session, the format
+        // is empty and installing a tap with it crashes.
+        let inputNode = audioEngine.inputNode
+        let recordingFormat = microphoneFormat(inputNode)
+        guard recordingFormat.sampleRate > 0, recordingFormat.channelCount > 0 else {
+            throw TranscriberError.audioEngineError
+        }
+
         // Create recognition request
         recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
         guard let recognitionRequest else {
@@ -258,10 +269,6 @@ public final class SpeechTranscriber: ObservableObject, SpeechTranscriberProtoco
             throw TranscriberError.notAvailable
         }
         recognitionRequest.requiresOnDeviceRecognition = true
-
-        // Get input node
-        let inputNode = audioEngine.inputNode
-        let recordingFormat = inputNode.outputFormat(forBus: 0)
 
         // Capture recognitionRequest locally so the tap closure does not access a @MainActor property
         // from a background thread. The level's rate limit is held the same way, and the tap calls

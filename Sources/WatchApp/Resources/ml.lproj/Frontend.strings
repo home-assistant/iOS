@@ -1,0 +1,115 @@
+"panel::apps" = "Apps";
+"panel::calendar" = "നാൾകാട്ടി";
+"panel::climate" = "Climate";
+"panel::config" = "ക്രമീകരണങ്ങൾ";
+"panel::demo" = "മാതൃകക്കാഴ്ച";
+"panel::developer_tools" = "വികസക സാമഗ്രികൾ";
+"panel::energy" = "ഊര്‍ജ്ജം";
+"panel::history" = "ചരിത്രം";
+"panel::home" = "മേൽക്കാഴ്ച്ച";
+"panel::light" = "ലൈറ്റുകൾ";
+"panel::logbook" = "നടപടികൾ";
+"panel::mailbox" = "മെയിൽബോക്സ്";
+"panel::maintenance" = "പരിപാലനം";
+"panel::map" = "ഭൂപടം";
+"panel::media_browser" = "മാധ്യമങ്ങൾ";
+"panel::notfound" = "താൾ കണ്ടെത്തിയില്ല";
+"panel::profile" = "പ്രൊഫൈൽ";
+"panel::security" = "Security";
+"panel::shopping_list" = "വാങ്ങൽപ്പട്ടിക";
+"panel::states" = "മേൽക്കാഴ്ച്ച";
+"panel::todo" = "ചെയ്യേണ്ട പട്ടിക";
+"state::default::unavailable" = "ലഭ്യമല്ല";
+"state::default::unknown" = "അറിയില്ല";
+"ui::card::common::entity_not_found" = "ഉരു കണ്ടെത്തിയില്ല";
+"ui::card::home-summary::all_lights_off" = "എല്ലാം നിർത്തിയിരിക്കുന്നു";
+"ui::card::home-summary::all_maintenance_good" = "എല്ലാം നന്ന്";
+"ui::card::home-summary::all_secure" = "എല്ലാം സുരക്ഷിതം";
+"ui::card::home-summary::count_active_alerts" = "{count} {count, plural,\
+ one {active alert}\
+ other {active alerts}\
+}";
+"ui::card::home-summary::count_alarms_disarmed" = "{count} {count, plural,\
+ one {നിരായുധീകരിച്ചു}\
+ other {നിരായുധീകരിച്ചു}\
+}";
+"ui::card::home-summary::count_lights_on" = "{count} {count, plural,\
+ one { ഓൺ }\
+ other { ഓൺ }\
+}";
+"ui::card::home-summary::count_locks_unlocked" = "{count} {count, plural,\
+ one { പൂട്ടുതുറന്നു }\
+ other { പൂട്ടുതുറന്നു }\
+}";
+"ui::card::home-summary::count_maintenance_issues_unavailable_battery_entities" = "{count} {count, plural,\
+ one {unavailable device}\
+ other {unavailable devices}\
+}";
+"ui::card::home-summary::count_maintenance_low_battery_issues" = "{count} {count, plural,\
+ one {low battery}\
+ other {low batteries}\
+}";
+"ui::card::home-summary::count_maintenance_problem_issues" = "{count} {count, plural,\
+ one {problem}\
+ other {problems}\
+}";
+"ui::card::home-summary::count_media_playing" = "{count} {count, plural,\
+ one { ഓടുന്നു }\
+ other { ഓടുന്നു }\
+}";
+"ui::card::home-summary::count_persons_home" = "{count} {count, plural,\
+ one {person}\
+ other {people}\
+} home";
+"ui::card::home-summary::count_warnings" = "{count} {count, plural,\
+ one {warning}\
+ other {warnings}\
+}";
+"ui::card::home-summary::no_media_playing" = "മാധ്യമങ്ങളൊന്നും വാദ്യപ്പെടുന്നില്ല";
+"ui::card::home-summary::nobody_home" = "വീട്ടിൽ ആരുമില്ല";
+"ui::card::service::run" = "ഓടിക്കുക";
+"ui::card::weather::attributes::humidity" = "ഈർപ്പം";
+"ui::card::weather::attributes::temperature" = "ചൂട്";
+"ui::components::device-picker::unnamed_device" = "പേരിടാത്ത ഉപകരണം";
+"ui::components::target-picker::area_not_found" = "ഇടം കണ്ടെത്തിയില്ല";
+"ui::panel::config::areas::picker::other_areas" = "Other areas";
+"ui::panel::home::editor::summaries" = "Summaries";
+"ui::panel::lovelace::cards::actions::action_confirmation" = "നിങ്ങൾക്ക് പ്രവർത്തനം ''{action}'' പ്രവർത്തിപ്പിക്കണമെന്ന് തീർച്ചയാണോ?";
+"ui::panel::lovelace::cards::recovery-mode::description" = "നിങ്ങളുടെ ക്രമീകരണം കയറ്റുമ്പോൾ ഹോം അസിസ്റ്റന്റിന് പ്രശ്‌നമുണ്ടായി, ഇപ്പോൾ അത് വീണ്ടെടുക്കൽ മട്ടിൽ പ്രവർത്തിക്കുന്നു. എന്താണ് തെറ്റ് സംഭവിച്ചതെന്ന് കാണാൻ പിശക് പതിവുകുറിപ്പു പരിശോധിക്കുക.";
+"ui::panel::lovelace::cards::recovery-mode::header" = "വീണ്ടെടുക്കൽ മട്ട് സജീവമാക്കി";
+"ui::panel::lovelace::cards::starting::description" = "ഹോം അസിസ്റ്റന്റ് തുടങ്ങുന്നു, കാത്തിരിക്കൂ...";
+"ui::panel::lovelace::strategy::areas::areas" = "ഇടങ്ങൾ";
+"ui::panel::lovelace::strategy::climate::other_devices" = "മറ്റു ഉപകരണങ്ങൾ";
+"ui::panel::lovelace::strategy::common_controls::no_data" = "നിങ്ങളുടെ കർമ്മനിരത അടിസ്ഥാനമാക്കി, നിങ്ങൾ ഏറ്റവും കൂടുതൽ ഉപയോഗിക്കുന്ന ഉരുക്കളാൽ ഈ സ്ഥലം ഉടൻ നിറയും.";
+"ui::panel::lovelace::strategy::common_controls::not_loaded" = "ഉപയോഗ പ്രവചന സംയോജനം കയറ്റിയിട്ടില്ല.";
+"ui::panel::lovelace::strategy::home-area::no_devices_add_device" = "Add new device";
+"ui::panel::lovelace::strategy::home-area::no_devices_assign_device" = "Assign existing device";
+"ui::panel::lovelace::strategy::home-area::no_devices_content" = "Add your smart lights, switches, or sensors to this area to get started.";
+"ui::panel::lovelace::strategy::home-area::no_devices_title" = "ഇതൊരു ഒഴിഞ്ഞ വരതാളാണ്";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_content" = "There are no unassigned devices left. All devices are organized into areas.";
+"ui::panel::lovelace::strategy::home-other-devices::all_organized_title" = "All devices are organized";
+"ui::panel::lovelace::strategy::home-other-devices::assign_area" = "Assign area";
+"ui::panel::lovelace::strategy::home::automations" = "Automations";
+"ui::panel::lovelace::strategy::home::devices" = "Devices";
+"ui::panel::lovelace::strategy::home::favorites" = "ഇഷ്ടപ്പെട്ടവ";
+"ui::panel::lovelace::strategy::home::others" = "മറ്റുള്ളവ";
+"ui::panel::lovelace::strategy::home::scenes" = "Scenes";
+"ui::panel::lovelace::strategy::home::summary_list::alerts" = "മുന്നറിയിപ്പുകൾ";
+"ui::panel::lovelace::strategy::home::summary_list::energy" = "ഇന്നത്തെ ഊർജം";
+"ui::panel::lovelace::strategy::home::summary_list::media_players" = "മാധ്യമ വാദ്യക്കരുവികൾ";
+"ui::panel::lovelace::strategy::home::summary_list::persons" = "Presence";
+"ui::panel::lovelace::strategy::home::summary_list::weather" = "കാലാവസ്ഥ";
+"ui::panel::lovelace::strategy::home::welcome_add_device" = "പുതിയ ഉപകരണം ചേർക്കുക";
+"ui::panel::lovelace::strategy::home::welcome_content" = "Add lights, switches, sensors, or other smart home devices to get started.";
+"ui::panel::lovelace::strategy::home::welcome_edit_areas" = "ഇടങ്ങൾ തിരുത്തുക";
+"ui::panel::lovelace::strategy::home::welcome_title" = "ഇവിടെ ഇതുവരെ ഉപകരണങ്ങളില്ല";
+"ui::panel::lovelace::strategy::home::welcome_user" = "സ്വാഗതം {user}";
+"ui::panel::lovelace::strategy::home_media_players::other_media_players" = "മറ്റു മാധ്യമ ഓട്ടുകരുവികൾ";
+"ui::panel::lovelace::strategy::light::lights" = "Lights";
+"ui::panel::lovelace::strategy::light::off" = "Off";
+"ui::panel::lovelace::strategy::light::on" = "On";
+"ui::panel::lovelace::strategy::light::other_lights" = "മറ്റു വിളക്കുകൾ";
+"ui::panel::lovelace::strategy::light::turn_off_area" = "On, turn off all lights in {area}";
+"ui::panel::lovelace::strategy::light::turn_on_area" = "Off, turn on all lights in {area}";
+"ui::panel::lovelace::strategy::security::active_alerts" = "നടപ്പിലുള്ള മുന്നറിയിപ്പുകൾ";
+"ui::panel::lovelace::strategy::security::activity" = "Activity";

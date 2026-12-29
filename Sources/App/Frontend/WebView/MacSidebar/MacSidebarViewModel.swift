@@ -30,7 +30,9 @@ final class MacSidebarViewModel: ObservableObject {
     var readLocalStorage: ((_ key: String, _ completion: @escaping (String?) -> Void) -> Void)?
 
     private var panels: [HAPanel] = []
-    private var defaultPanelPath = MacSidebarItemsBuilder.fallbackDefaultPanelPath
+    /// The page that is opened on. Published on its own: it decides which page can't be hidden, and can change
+    /// without any of the items doing so.
+    @Published private(set) var defaultPanelPath = MacSidebarItemsBuilder.fallbackDefaultPanelPath
     private var sidebarUserData = FrontendSidebarUserData()
     private var legacyPanelOrder: [String]?
     private var legacyHiddenPanels: [String]?
@@ -79,9 +81,12 @@ final class MacSidebarViewModel: ObservableObject {
             .store(in: &cancellables)
 
         // At a cold launch the server's URL is not evaluated yet when the sidebar first appears, so there is
-        // no API to subscribe through. The frontend connecting (above) means the URL resolved since; the API
-        // finishing its own connection is the other moment to try again.
+        // no API to subscribe through. The frontend connecting (above) means the URL resolved since; the
+        // connection changing state and the API finishing its own connect are the other moments to try again.
+        // The API's alone is not enough: it fails, and says nothing, when a newer sensor update replaces the
+        // one it waits for, and with the native UI there is no frontend to make up for it.
         NotificationCenter.default.publisher(for: HomeAssistantAPI.didConnectNotification)
+            .merge(with: NotificationCenter.default.publisher(for: HAConnectionState.didTransitionToStateNotification))
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.subscribeIfNeeded()
@@ -105,6 +110,14 @@ final class MacSidebarViewModel: ObservableObject {
     func stop() {
         isStarted = false
         cancelSubscriptions()
+    }
+
+    /// Reads the panels, the sidebar's order and the page that is opened on again, after a change
+    /// made from the app itself.
+    func refresh() {
+        guard isStarted else { return }
+        cancelSubscriptions()
+        subscribeIfNeeded()
     }
 
     private func cancelSubscriptions() {
@@ -138,47 +151,34 @@ final class MacSidebarViewModel: ObservableObject {
             }
         })
 
-        tokens.append(connection.subscribe(
-            to: HATypedSubscription<FrontendSidebarUserData>.frontendUserData(key: FrontendSidebarUserData.userDataKey),
-            initiated: { [weak self] result in
-                guard case .failure = result else { return }
-                // Older cores have no `frontend/subscribe_user_data`; fall back to a one-off fetch.
-                Task { @MainActor [weak self] in
-                    self?.fetchSidebarUserData(connection: connection)
-                }
-            },
-            handler: { [weak self] _, userData in
-                Task { @MainActor [weak self] in
-                    self?.sidebarUserData = userData
-                    self?.rebuild()
-                }
-            }
-        ))
+        follow(
+            .frontendUserData(key: FrontendSidebarUserData.userDataKey),
+            orRead: .frontendUserData(key: FrontendSidebarUserData.userDataKey),
+            on: connection
+        ) { (viewModel, data: FrontendSidebarUserData) in
+            viewModel.sidebarUserData = data
+        }
 
-        tokens.append(connection.send(
-            HATypedRequest<FrontendDefaultPanelData>.frontendUserData(key: FrontendDefaultPanelData.dataKey)
-        ) { [weak self] result in
-            guard case let .success(data) = result else { return }
-            Task { @MainActor [weak self] in
-                self?.coreUserData = data
-                self?.cachedUserDefaultPanel = nil
-                self?.rebuild()
-            }
-        })
+        follow(
+            .frontendUserData(key: FrontendDefaultPanelData.dataKey),
+            orRead: .frontendUserData(key: FrontendDefaultPanelData.dataKey),
+            on: connection
+        ) { (viewModel, data: FrontendDefaultPanelData) in
+            viewModel.coreUserData = data
+            viewModel.cachedUserDefaultPanel = nil
+        }
 
-        tokens.append(connection.send(
-            HATypedRequest<FrontendDefaultPanelData>.frontendSystemData(key: FrontendDefaultPanelData.dataKey)
-        ) { [weak self] result in
-            guard case let .success(data) = result else { return }
-            Task { @MainActor [weak self] in
-                self?.systemDefaultPanel = data.defaultPanel
-                self?.rebuild()
-            }
-        })
+        follow(
+            .frontendSystemData(key: FrontendDefaultPanelData.dataKey),
+            orRead: .frontendSystemData(key: FrontendDefaultPanelData.dataKey),
+            on: connection
+        ) { (viewModel, data: FrontendDefaultPanelData) in
+            viewModel.systemDefaultPanel = data.defaultPanel
+        }
 
         tokens.append(connection.subscribe(
             to: HATypedSubscription<PersistentNotificationsMessage>(
-                request: .init(type: "persistent_notification/subscribe")
+                request: .init(type: "persistent_notification/subscribe", retryDuration: nil)
             ),
             handler: { [weak self] _, message in
                 Self.onMain { [weak self] in
@@ -188,6 +188,47 @@ final class MacSidebarViewModel: ObservableObject {
                 }
             }
         ))
+    }
+
+    /// Follows something the frontend saved: what it is, then again whenever it changes, also from another
+    /// device. An older core has no such subscription, and is asked for it once.
+    private func follow<Value: HADataDecodable>(
+        _ subscription: HATypedSubscription<Value>,
+        orRead request: HATypedRequest<Value>,
+        on connection: HAConnection,
+        apply: @escaping @MainActor (MacSidebarViewModel, Value) -> Void
+    ) {
+        tokens.append(connection.subscribe(
+            to: subscription,
+            initiated: { [weak self] result in
+                guard case .failure = result else { return }
+                Task { @MainActor [weak self] in
+                    self?.read(request, on: connection, apply: apply)
+                }
+            },
+            handler: { [weak self] _, value in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    apply(self, value)
+                    rebuild()
+                }
+            }
+        ))
+    }
+
+    private func read<Value: HADataDecodable>(
+        _ request: HATypedRequest<Value>,
+        on connection: HAConnection,
+        apply: @escaping @MainActor (MacSidebarViewModel, Value) -> Void
+    ) {
+        tokens.append(connection.send(request) { [weak self] result in
+            guard case let .success(value) = result else { return }
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                apply(self, value)
+                rebuild()
+            }
+        })
     }
 
     private static func onMain(_ body: @escaping @MainActor () -> Void) {
@@ -283,18 +324,6 @@ final class MacSidebarViewModel: ObservableObject {
         rebuild()
     }
 
-    private func fetchSidebarUserData(connection: HAConnection) {
-        tokens.append(connection.send(
-            HATypedRequest<FrontendSidebarUserData>.frontendUserData(key: FrontendSidebarUserData.userDataKey)
-        ) { [weak self] result in
-            guard case let .success(userData) = result else { return }
-            Task { @MainActor [weak self] in
-                self?.sidebarUserData = userData
-                self?.rebuild()
-            }
-        })
-    }
-
     private func restoreSnapshot() {
         if let snapshot = snapshotStore.snapshot(for: server.identifier.rawValue) {
             panels = snapshot.panels
@@ -351,10 +380,13 @@ final class MacSidebarViewModel: ObservableObject {
     }
 
     private func rebuild() {
-        defaultPanelPath = MacSidebarItemsBuilder.resolveDefaultPanelPath(
+        let defaultPanelPath = MacSidebarItemsBuilder.resolveDefaultPanelPath(
             preferred: userDefaultPanel ?? systemDefaultPanel ?? legacyDefaultPanel,
             panels: panels
         )
+        if self.defaultPanelPath != defaultPanelPath {
+            self.defaultPanelPath = defaultPanelPath
+        }
         let userData = effectiveUserData
         let mainItems = MacSidebarItemsBuilder.mainItems(
             panels: panels,

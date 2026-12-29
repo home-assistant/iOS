@@ -2,12 +2,12 @@ import SFSafeSymbols
 import Shared
 import SwiftUI
 
-/// The watch home screen's fake navigation header: reload + loading + Assist, or a Done button while
-/// editing. Rendered as the first row of the home list.
+/// What `WatchHomeToolbar` offers, as the first row of the home list: the navigation bar has no room for two
+/// buttons before watchOS 10.
 struct WatchHomeHeaderView: View {
     @ObservedObject var viewModel: WatchHomeViewModel
     @Binding var isEditing: Bool
-    @Binding var iPhoneNotReachable: Bool
+    let iPhoneNotReachable: Bool
     let onAssist: () -> Void
     let onAdd: () -> Void
 
@@ -115,13 +115,6 @@ struct WatchHomeHeaderView: View {
     private var trailingHeaderButton: some View {
         if viewModel.showAssist {
             assistButton
-                .modify { view in
-                    if #available(watchOS 11, *) {
-                        view.handGestureShortcut(.primaryAction)
-                    } else {
-                        view
-                    }
-                }
                 .circularGlassOrLegacyBackground(tint: .haPrimary)
         } else {
             addButton
@@ -138,27 +131,12 @@ struct WatchHomeHeaderView: View {
 
     private var assistButton: some View {
         Button(action: onAssist, label: {
-            let color: UIColor = {
-                if #available(watchOS 26.0, *) {
-                    return .white
-                } else {
-                    return UIColor(Color.haPrimary)
-                }
-            }()
             Image(uiImage: MaterialDesignIcons.messageProcessingOutlineIcon.image(
                 ofSize: .init(width: 24, height: 24),
-                color: color
+                color: UIColor(Color.haPrimary)
             ))
         })
         .buttonStyle(.plain)
-        .modify { view in
-            if #available(watchOS 26.0, *) {
-                view
-                    .tint(.haPrimary)
-            } else {
-                view
-            }
-        }
     }
 }
 
@@ -167,7 +145,7 @@ struct WatchHomeHeaderView: View {
     WatchHomeHeaderView(
         viewModel: .init(),
         isEditing: .constant(false),
-        iPhoneNotReachable: .constant(false),
+        iPhoneNotReachable: false,
         onAssist: {},
         onAdd: {}
     )
@@ -177,7 +155,7 @@ struct WatchHomeHeaderView: View {
     WatchHomeHeaderView(
         viewModel: .init(),
         isEditing: .constant(false),
-        iPhoneNotReachable: .constant(true),
+        iPhoneNotReachable: true,
         onAssist: {},
         onAdd: {}
     )

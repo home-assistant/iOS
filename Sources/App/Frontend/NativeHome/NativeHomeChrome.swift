@@ -18,9 +18,20 @@ struct NativeHomeChrome: ViewModifier {
 
     @ObservedObject var viewModel: NativeHomeViewModel
     var level: Level = .tabs(isCovered: false)
+    /// The launch screen the pages take over from: the app's, or one a test hands in.
+    var launchSplash: LaunchSplashOverlayState = .shared
     @ObservedObject private var configuration = NativeHomeConfiguration.shared
     /// What the dashboards' cards and badges are transition sources in, for the sheets they open.
     @Namespace private var transitionNamespace
+
+    /// What the pages say under their title while the server is out of reach, where the
+    /// experiment's configuration says it there.
+    private var disconnectedSubtitle: String? {
+        guard configuration.disconnectedStyle == .subtitle, viewModel.connectionStatus == .disconnected else {
+            return nil
+        }
+        return L10n.NativeHome.Connection.Lost.subtitle
+    }
 
     /// Whether this copy is the one to present from: the tabs' unless they are covered.
     private var presents: Bool {
@@ -31,6 +42,8 @@ struct NativeHomeChrome: ViewModifier {
         content
             .environment(\.dashboardTransitionNamespace, transitionNamespace)
             .environment(\.dashboardStatusMessage, viewModel.statusMessage)
+            // Word that the server is out of reach, under every page's title.
+            .environment(\.dashboardBarSubtitle, disconnectedSubtitle)
             // What a tap presents over the dashboard.
             .modifier(NativeHomePresentations(
                 viewModel: viewModel,
@@ -45,7 +58,15 @@ struct NativeHomeChrome: ViewModifier {
             )) { sheet in
                 NativeHomeSheetView(viewModel: viewModel, sheet: sheet, sourceNamespace: transitionNamespace)
             }
-            .modifier(TabsOnly(viewModel: viewModel, configuration: configuration, isTabs: level != .cover))
+            // Word that the server is out of reach, above the pages and their bars.
+            .modifier(NativeHomeConnectionBannerModifier(viewModel: viewModel))
+            .modifier(TabsOnly(
+                viewModel: viewModel,
+                configuration: configuration,
+                isTabs: level != .cover,
+                hasSomethingToShow: viewModel.hasSomethingToShow,
+                launchSplash: launchSplash
+            ))
     }
 }
 
@@ -56,10 +77,21 @@ private extension NativeHomeChrome {
         let viewModel: NativeHomeViewModel
         @ObservedObject var configuration: NativeHomeConfiguration
         let isTabs: Bool
+        /// Whether the pages have the home to draw, or word that the server is out of reach.
+        let hasSomethingToShow: Bool
+        let launchSplash: LaunchSplashOverlayState
 
         func body(content: Content) -> some View {
             if isTabs {
                 content
+                    // The launch screen stays up until the home is drawn, saved or fresh: the
+                    // app's own pages have nothing of their own to show while they wait.
+                    .onAppear {
+                        fadeOutLaunchSplash(ifShowing: hasSomethingToShow)
+                    }
+                    .onChange(of: hasSomethingToShow) { hasSomethingToShow in
+                        fadeOutLaunchSplash(ifShowing: hasSomethingToShow)
+                    }
                     // The experiment's configuration, from the debug menu.
                     .sheet(isPresented: $configuration.isPresented) {
                         NativeHomeConfigurationSheet()
@@ -69,6 +101,9 @@ private extension NativeHomeChrome {
                     .dismissesOnAppNavigation {
                         viewModel.router.dismissAll()
                     }
+                    // A touch going down readies the haptics, so that the tap it may be is felt as
+                    // it ends: once for the window, which the sheets over the pages share.
+                    .haPreparesHapticsOnTouch()
                     // The server is followed from the moment the pages are on screen, whichever
                     // tab the app opens on.
                     .task {
@@ -76,6 +111,12 @@ private extension NativeHomeChrome {
                     }
             } else {
                 content
+            }
+        }
+
+        private func fadeOutLaunchSplash(ifShowing hasSomethingToShow: Bool) {
+            if hasSomethingToShow {
+                launchSplash.fadeOut()
             }
         }
     }
