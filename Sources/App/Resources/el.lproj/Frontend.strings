@@ -249,6 +249,7 @@
 "ui::common::reset" = "Επαναφορά";
 "ui::common::retry" = "Retry";
 "ui::common::save" = "Αποθήκευση";
+"ui::common::search" = "Αναζήτηση";
 "ui::common::stay" = "Παραμονή";
 "ui::common::submit" = "Υποβολή";
 "ui::common::subpage_tabs" = "Pages";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Γλώσσα";
 "ui::components::logbook::automation_triggered" = "Πυροδοτήθηκε";
 "ui::components::logbook::cause::by" = "Από {name}";
+"ui::components::logbook::cause::by_automation" = "Από αυτοματισμό: {name}";
+"ui::components::logbook::cause::by_script" = "Από σενάριο: {name}";
+"ui::components::logbook::cause::by_state_change" = "Ανά αλλαγή κατάστασης: {name}";
 "ui::components::logbook::cause::scheduled" = "Προγραμματισμένο";
 "ui::components::logbook::cause::via" = "Μέσω {name}";
 "ui::components::logbook::entries_not_found" = "Δεν βρέθηκε δραστηριότητα.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Ρυθμίσεις συστήματος για το {integration}";
 "ui::dialogs::date-picker::title" = "Επιλογή ημερομηνίας";
 "ui::dialogs::date-picker::today" = "Σήμερα";
+"ui::dialogs::device-registry-detail::enabled_cause" = "Η συσκευή {type} απενεργοποιήθηκε από {cause}.";
+"ui::dialogs::device-registry-detail::type::device" = "συσκευής";
+"ui::dialogs::device-registry-detail::type::service" = "υπηρεσίας";
 "ui::dialogs::enter_code::title" = "Εισαγωγή κωδικού";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Συνδεδεμένη ζώνη";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Χρώμα ημερολογίου";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Αλλοι ελεγκτές";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Προσθήκη συσκευής Matter";
 "ui::dialogs::matter-add-device::existing::question" = "Σε ποιον ελεγκτή είναι συνδεδεμένο;";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Αναζητήστε τη λειτουργία κοινής χρήσης στην εφαρμογή του ελεγκτή σας και ενεργοποιήστε την. Θα λάβετε έναν κωδικό εγκατάστασης, εισάγετέ τον παρακάτω.";
 "ui::dialogs::matter-add-device::generic::header" = "Εισάγετε τον κωδικό ρύθμισης";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Πατήστε {link_apps_services} και επιλέξτε {home_assistant} από τη λίστα.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Επικολλήστε τον κωδικό που μόλις λάβατε από τον άλλο ελεγκτή.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Αντιγραφή κωδικού σύζευξης";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Σύνδεση εφαρμογών και υπηρεσιών";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Εφαρμογές και υπηρεσίες συνδεδεμένες στο Matter";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Κωδικός σύζευξης";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Βρείτε τη συσκευή σας στην εφαρμογή Google Home. Πατήστε το εικονίδιο με το γρανάζι για να ανοίξετε τις ρυθμίσεις της συσκευής και στη συνέχεια, πατήστε στην επιλογή Πληροφορίες συσκευής.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Πατήστε {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Πατήστε {link_apps_services} και επιλέξτε {use_pairing_code} από τη λίστα";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Χρήση κωδικού σύζευξης";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Ναι. Χρησιμοποιείται ήδη.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Η συσκευή μου είναι ολοκαίνουργια ή έγινε επαναφορά εργοστασιακών ρυθμίσεων.";
 "ui::dialogs::matter-add-device::main::header" = "Προσθήκη συσκευής Matter";
 "ui::dialogs::matter-add-device::main::question" = "Η συσκευή σας έχει ήδη προστεθεί σε άλλο ελεγκτή Matter;";
+"ui::dialogs::matter-add-device::new::appstore" = "Λήψη από το App Store";
 "ui::dialogs::matter-add-device::new::download_app" = "Εγκαταστήστε το από το Google Play Store ή το App Store, αν δεν το έχετε. Αν χρησιμοποιείτε ήδη την εφαρμογή iOS, βεβαιωθείτε ότι το iPhone ή το iPad σας διαθέτει iOS 16 ή νεότερη έκδοση.";
+"ui::dialogs::matter-add-device::new::header" = "Προσθήκη συσκευής Matter";
 "ui::dialogs::matter-add-device::new::note" = "Πρέπει να χρησιμοποιήσετε την εφαρμογή Home Assistant Companion στο κινητό σας τηλέφωνο για να προσθέσετε συσκευές Matter.";
+"ui::dialogs::matter-add-device::new::playstore" = "Αποκτήστε το στο Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Δημιουργία ως νέα ενέργεια";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Δημιουργία ως νέα προϋπόθεση";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Δημιουργία ως νέο έναυσμα";
@@ -1325,6 +1340,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Πριν από";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Μετατόπιση Πριν από (προαιρετικά)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Εάν το πρότυπο αποδίδει μια τιμή ίση με true";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "If triggered by";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Πυροδοτήθηκε από";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Χωρίς υποστήριξη οπτικού επεξεργαστή για προϋπόθεση: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Βλέπετε μια προεπισκόπηση της διαμόρφωσης αυτοματισμού, θέλετε να πάρετε τον έλεγχο;";
@@ -1558,6 +1574,10 @@
 "ui::panel::config::backup::agents::location_settings" = "Location settings";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Δικτυακός χώρος αποθήκευσης";
 "ui::panel::config::backup::agents::retention_all" = "Διατήρηση όλων των αντιγράφων ασφαλείας";
+"ui::panel::config::backup::agents::retention_backups" = "Διατήρηση {count} {count, plural,\
+ one {αντιγράφου ασφαλείας}\
+ other {αντιγράφων ασφαλείας}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Retention paused";
 "ui::panel::config::backup::agents::unavailable_agents" = "Μη διαθέσιμες τοποθεσίες";
 "ui::panel::config::backup::app_update_backups::header" = "Αντίγραφα ασφαλείας ενημερώσεων εφαρμογών";
@@ -1617,6 +1637,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Η αποκρυπτογράφηση δεν υποστηρίζεται για αυτό το αντίγραφο ασφαλείας. Το αντίγραφο ασφαλείας που κατεβάσατε θα παραμείνει κρυπτογραφημένο και δεν θα μπορεί να ανοιχτεί. Για να το επαναφέρετε, θα χρειαστείτε το κλειδί κρυπτογράφησης.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Η αποκρυπτογράφηση δεν υποστηρίζεται";
 "ui::panel::config::backup::dialogs::download::description" = "Αυτό το αντίγραφο ασφαλείας είναι κρυπτογραφημένο με διαφορετικό κλειδί κρυπτογράφησης από το τρέχον, παρακαλώ πληκτρολογήστε το κλειδί κρυπτογράφησης αυτού του αντιγράφου ασφαλείας.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Μπορείτε ακόμα να {download_it_encrypted}. Για να το επαναφέρετε, θα χρειαστείτε το κλειδί κρυπτογράφησης.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "κατεβάσετε το αντίγραφο ασφαλείας κρυπτογραφημένο";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Κλειδί κρυπτογράφησης";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Παρουσιάστηκε σφάλμα κατά τον έλεγχο του αντιγράφου ασφαλείας, παρακαλώ δοκιμάστε ξανά. Μήνυμα σφάλματος: {error}";
@@ -1853,6 +1874,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "View blueprint content";
 "ui::panel::config::blueprint::caption" = "Υποδείγματα";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Εισαγωγή υποδείγματος";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Παρακαλώ καταργήστε όλα τα παρακάτω {type} που χρησιμοποιούν αυτό το υπόδειγμα πριν το διαγράψετε. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Αυτό το υπόδειγμα χρησιμοποιείται και δεν μπορεί να διαγραφεί";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "View automations";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "View scripts";
@@ -1960,12 +1982,15 @@
 "ui::panel::config::category::editor::name" = "Ονομα";
 "ui::panel::config::category::editor::unknown_error" = "Παρουσιάστηκε ένα άγνωστο σφάλμα κατά την αποθήκευση της κατηγορίας";
 "ui::panel::config::cloud::account::access_ends" = "Access ends {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "Απενεργοποίηση";
+"ui::panel::config::cloud::account::alexa::enable" = "Ενεργοποίηση";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Ενεργοποιήστε την ικανότητα του Home Assistant για την Alexa";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Θα πρέπει οι νέες οντότητες να εκτίθενται αυτόματα στην Alexa; Εκθέτει τις υποστηριζόμενες συσκευές που δεν έχουν ταξινομηθεί ως συσκευές ασφαλείας.";
 "ui::panel::config::cloud::account::alexa::info" = "Με την ενσωμάτωση Alexa για το Home Assistant Cloud θα έχετε τη δυνατότητα να ελέγχετε όλες τις συσκευές του Home Assistant μέσω οποιασδήποτε συσκευής με τεχνολογία Alexa.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Αν ενεργοποιήσετε την αναφορά κατάστασης, ο Home Assistant θα στείλει όλες τις αλλαγές καταστάσεων των εκτεθειμένων οντοτήτων στο Amazon. Αυτό σας επιτρέπει να βλέπετε πάντα τις τελευταίες καταστάσεις στην εφαρμογή Alexa και να χρησιμοποιείτε τις αλλαγές κατάστασης για να δημιουργήσετε ρουτίνες.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Προτού μπορέσετε να χρησιμοποιήσετε την Alexa, πρέπει να ενεργοποιήσετε την ικανότητα Home Assistant για την Alexa στην εφαρμογή Alexa.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Συνεχίστε τη ρύθμιση της Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Δεν είναι δυνατή η {enable_disable} της κατάσταση αναφοράς.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Configure";
@@ -2101,6 +2126,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "You can use text-to-speech in automations and scripts by using the \"tts.cloud_say\" action.";
 "ui::panel::config::cloud::account::tts::title" = "Κείμενο σε ομιλία";
 "ui::panel::config::cloud::account::tts::try" = "Δοκιμή";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Unable to load example. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Let an outside service send data into Home Assistant to trigger an automation. Each gets its own secret URL, with no open ports.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Αντιμετωπίστε τις διευθύνσεις URL των webhook σαν κωδικούς πρόσβασης και αποφύγετε να τις συνδέσετε με οτιδήποτε ενέχει κίνδυνο, όπως το ξεκλείδωμα μιας πόρτας.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "What you can do with webhooks";
@@ -2172,6 +2198,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Ξεχάσατε τον κωδικό πρόσβασης;";
 "ui::panel::config::cloud::login::hero_lead" = "The easy, secure, and private way to get more out of Home Assistant, and the simplest way to fund its development.";
 "ui::panel::config::cloud::login::hero_title" = "Tools for your home, support for the Open Home";
+"ui::panel::config::cloud::login::partner_note" = "This service is run by our partner {nabu_casa_link}, a company founded by the founders of Home Assistant.";
 "ui::panel::config::cloud::login::password" = "Κωδικός";
 "ui::panel::config::cloud::login::password_error_msg" = "Οι κωδικοί πρόσβασης έχουν τουλάχιστον 8 χαρακτήρες";
 "ui::panel::config::cloud::login::sign_in" = "Είσοδος";
@@ -2188,6 +2215,7 @@
 "ui::panel::config::cloud::register::email_address" = "Διεύθυνση ηλεκτρονικού ταχυδρομείου";
 "ui::panel::config::cloud::register::headline" = "Εναρξη δωρεάν δοκιμής";
 "ui::panel::config::cloud::register::information" = "Δημιουργήστε έναν λογαριασμό για να ξεκινήσετε τη δωρεάν δοκιμή ενός μήνα με το Home Assistant Cloud. Δεν απαιτούνται στοιχεία πληρωμής.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Nothing arrived? Check your spam folder, or {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "resend the confirmation email";
 "ui::panel::config::cloud::register::sign_in_instead" = "Sign in instead";
 "ui::panel::config::cloud::register::start_trial" = "Εναρξη δοκιμής";
@@ -2651,6 +2679,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Grid consumption";
 "ui::panel::config::energy::suggestions::slots::solar" = "Solar production";
 "ui::panel::config::energy::suggestions::sub" = "Choose where each meter belongs and add it, or dismiss it.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# meter isn't}\
+  other {# meters aren't}\
+} in your energy dashboard yet";
 "ui::panel::config::energy::tabs::electricity" = "Ρεύμα";
 "ui::panel::config::energy::tabs::gas" = "Αέριο";
 "ui::panel::config::energy::tabs::heat" = "Heat";
@@ -3226,6 +3258,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Ορισμός διαπιστευτηρίων Wi-Fi";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Ορισμός";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Ορίστε τα διαπιστευτήρια Wi-Fi για τις συσκευές Matter";
+"ui::panel::config::matter::panel::show_map" = "Εμφάνιση χάρτη";
 "ui::panel::config::matter::panel::status_offline" = "Εκτός σύνδεσης";
 "ui::panel::config::matter::panel::status_online" = "Σε σύνδεση";
 "ui::panel::config::matter::panel::thread_panel" = "Ρυθμίσεις Thread";
@@ -3249,6 +3282,7 @@
 "ui::panel::config::matter::visualization::area" = "Area";
 "ui::panel::config::matter::visualization::border_router" = "Border router";
 "ui::panel::config::matter::visualization::bridged" = "Γεφυρωμένο";
+"ui::panel::config::matter::visualization::bridged_by" = "Συνδεδεμένο μέσω";
 "ui::panel::config::matter::visualization::bridged_device" = "Γεφυρωμένη συσκευή";
 "ui::panel::config::matter::visualization::bridged_devices" = "Γεφυρωμένες συσκευές";
 "ui::panel::config::matter::visualization::empty" = "No network topology data is available yet.";
@@ -3718,12 +3752,14 @@
 "ui::panel::config::tag::add_tag" = "Προσθήκη tag";
 "ui::panel::config::tag::confirm_delete" = "Το tag ''{tag}'' θα διαγραφεί οριστικά.";
 "ui::panel::config::tag::confirm_delete_title" = "Διαγραφή tag;";
+"ui::panel::config::tag::detail::companion_apps" = "Εφαρμογές Companion";
 "ui::panel::config::tag::detail::description" = "Περιγραφή";
 "ui::panel::config::tag::detail::name" = "Ονομα";
 "ui::panel::config::tag::detail::new_tag" = "Νέο tag";
 "ui::panel::config::tag::detail::tag_details" = "Λεπτομέρειες tag";
 "ui::panel::config::tag::detail::tag_id" = "Tag ID";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Δημιουργείται αυτόματα αν παραμείνει κενό";
+"ui::panel::config::tag::detail::usage" = "Ενα tag μπορεί να πυροδοτήσει έναν αυτοματισμό όταν σαρωθεί, μπορείτε να χρησιμοποιήσετε NFC tags, QR codes ή οποιοδήποτε άλλο είδος tag. Χρησιμοποιήστε τις {companion_link} μας για να γράψετε αυτό το tag σε ένα προγραμματιζόμενο NFC tag ή αντιγράψτε και εκτυπώστε το παρακάτω QR code.";
 "ui::panel::config::tag::detail::use_custom_id" = "Χρήση προσαρμοσμένου tag ID";
 "ui::panel::config::tag::never_scanned" = "Δεν έγινε ποτέ σάρωση";
 "ui::panel::config::tag::no_tags" = "Καμία ετικέτα";
@@ -4378,7 +4414,7 @@
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} strong";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} weak";
-"ui::panel::config::zha::network_health::snapshot" = "Snapshot of your Zigbee network. Signal strength changes often, so a single weak value is not a problem.";
+"ui::panel::config::zha::network_health::snapshot" = "This is a snapshot of your Zigbee network. Signal strength changes often, so a device that is weak now can be fine later. Only look into it if it stays weak.";
 "ui::panel::config::zha::network_health::title" = "Network health";
 "ui::panel::config::zha::network_health::updated" = "Updated {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "via {router}";
@@ -4974,6 +5010,7 @@
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Χαμηλές εκπομπές άνθρακα";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Ηλιακή";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Νερό";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Total {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Παραγωγή {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Σύνολο μπαταρίας";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Κόστος";
@@ -5024,6 +5061,10 @@
 "ui::panel::lovelace::cards::todo-list::add_item" = "Προσθήκη στοιχείου";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Ολοκληρωμένα";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Αφαίρεση ολοκληρωμένων στοιχείων";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {εκκρεμότητα θα αφαιρεθεί}\
+  other {εκκρεμότητες θα αφαιρεθούν}\
+} οριστικά από τη λίστα.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Αφαίρεση ολοκληρωμένων στοιχείων;";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Διαγραφή στοιχείου";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Εξοδος από τη λειτουργία αναδιάταξης";
@@ -5241,8 +5282,13 @@
 "ui::panel::marketplace::column::installed_version" = "Εγκατεστημένη έκδοση";
 "ui::panel::marketplace::common::type::theme" = "Θέμα";
 "ui::panel::my::component_not_loaded" = "Αυτή η ανακατεύθυνση δεν υποστηρίζεται από την υπόσταση του Home Assistant σας. Χρειάζεστε την ενσωμάτωση {integration} για να χρησιμοποιήσετε αυτή την ανακατεύθυνση.";
+"ui::panel::my::documentation" = "Τεκμηρίωση";
+"ui::panel::my::download_app" = "Κάντε κλικ εδώ για να κατεβάσετε την εφαρμογή";
 "ui::panel::my::error" = "Παρουσιάστηκε άγνωστο σφάλμα";
 "ui::panel::my::faq_link" = "Συχνές ερωτήσεις για το Home Assistant μου";
+"ui::panel::my::no_supervisor" = "Αυτή η ανακατεύθυνση δεν υποστηρίζεται από την εγκατάσταση του Home Assistant σας. Χρειάζεται τη μέθοδο εγκατάστασης Home Assistant OS. Για περισσότερες πληροφορίες, δείτε την {docs_link} .";
+"ui::panel::my::not_app" = "Αυτή η ανακατεύθυνση λειτουργεί μόνο από κινητή συσκευή που έχει εγκατεστημένη την εφαρμογή Home Assistant Companion. {link} .";
+"ui::panel::my::not_supported" = "Αυτή η ανακατεύθυνση δεν υποστηρίζεται από την υπόσταση του Home Assistant σας. Ελέγξτε το {link} για τις υποστηριζόμενες ανακατευθύνσεις και την έκδοση που εισήγαγαν.";
 "ui::panel::my::url_error" = "Η παρεχόμενη διεύθυνση URL δεν είναι έγκυρη.";
 "ui::panel::page-onboarding::welcome::appstore" = "Λήψη από το App Store";
 "ui::panel::page-onboarding::welcome::playstore" = "Αποκτήστε το στο Google Play";

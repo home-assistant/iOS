@@ -249,6 +249,7 @@ other {문제}\
 "ui::common::reset" = "초기화";
 "ui::common::retry" = "다시 시도";
 "ui::common::save" = "저장";
+"ui::common::search" = "검색";
 "ui::common::stay" = "머무르기";
 "ui::common::submit" = "확인";
 "ui::common::subpage_tabs" = "페이지";
@@ -348,6 +349,9 @@ other {문제}\
 "ui::components::language-picker::language" = "언어";
 "ui::components::logbook::automation_triggered" = "트리거됨";
 "ui::components::logbook::cause::by" = "실행 주체: {name}";
+"ui::components::logbook::cause::by_automation" = "자동화: {name}";
+"ui::components::logbook::cause::by_script" = "스크립트: {name}";
+"ui::components::logbook::cause::by_state_change" = "상태 변경: {name}";
 "ui::components::logbook::cause::scheduled" = "예약됨";
 "ui::components::logbook::cause::via" = "{name}을 통해";
 "ui::components::logbook::entries_not_found" = "내역을 찾을 수 없습니다.";
@@ -472,6 +476,9 @@ other {문제}\
 "ui::dialogs::config_entry_system_options::title" = "{integration} 시스템 옵션";
 "ui::dialogs::date-picker::title" = "날짜 선택";
 "ui::dialogs::date-picker::today" = "오늘";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{cause}에 의해 {type}이 비활성화되었습니다.";
+"ui::dialogs::device-registry-detail::type::device" = "기기";
+"ui::dialogs::device-registry-detail::type::service" = "서비스";
 "ui::dialogs::enter_code::title" = "비밀번호 입력";
 "ui::dialogs::entity_registry::editor::associated_zone" = "연결된 구역";
 "ui::dialogs::entity_registry::editor::calendar_color" = "캘린더 색상";
@@ -671,6 +678,7 @@ other {스크립트}\
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "기타 컨트롤러";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Matter 기기 추가";
 "ui::dialogs::matter-add-device::existing::question" = "어떤 컨트롤러에 연결되어 있나요?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "컨트롤러 앱에서 공유 모드를 찾아 활성화합니다. 표시된 설정 코드를 아래에 입력합니다.";
 "ui::dialogs::matter-add-device::generic::header" = "설정 코드 입력";
@@ -685,7 +693,11 @@ other {스크립트}\
 "ui::dialogs::matter-add-device::google_home::step_3" = "{link_apps_services} 항목을 누른 다음 목록에서 {home_assistant} 항목을 선택합니다.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "다른 컨트롤러에서 받은 코드를 붙여넣으세요.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "페어링 코드 복사";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "앱 및 서비스 연결";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "연결된 Matter 앱 및 서비스";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "페어링 코드";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Google Home 앱에서 기기를 찾습니다. 톱니바퀴 아이콘을 눌러 기기 설정을 연 다음 기기 정보를 누릅니다.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "{linked_matter_apps_services} 항목을 누릅니다.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "{link_apps_services} 항목을 누른 다음 목록에서 {use_pairing_code} 항목을 선택합니다.";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "페어링 코드 사용";
 "ui::dialogs::matter-add-device::main::answer_existing" = "예. 이미 사용 중입니다.";
@@ -694,8 +706,11 @@ other {스크립트}\
 "ui::dialogs::matter-add-device::main::answer_new_description" = "기기가 새 제품이거나 공장 초기화된 상태입니다.";
 "ui::dialogs::matter-add-device::main::header" = "Matter 기기 추가";
 "ui::dialogs::matter-add-device::main::question" = "기기가 이미 다른 Matter 컨트롤러에 추가되어 있습니까?";
+"ui::dialogs::matter-add-device::new::appstore" = "앱 스토어에서 다운로드";
 "ui::dialogs::matter-add-device::new::download_app" = "아직 설치되어 있지 않다면 Google Play Store 또는 App Store에서 설치하세요. 이미 iOS 앱을 사용 중인 경우, iPhone 또는 iPad가 iOS 16 이상인지 확인하세요.";
+"ui::dialogs::matter-add-device::new::header" = "Matter 기기 추가";
 "ui::dialogs::matter-add-device::new::note" = "Matter 기기를 추가하려면 휴대폰에서 Home Assistant 컴패니언 앱을 사용해야 합니다.";
+"ui::dialogs::matter-add-device::new::playstore" = "Google Play에서 다운로드";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "새 액션으로 만들기";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "새 조건으로 만들기";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "새 트리거로 만들기";
@@ -1327,6 +1342,7 @@ other {조건}\
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "이전";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "이전 오프셋 (선택 사항)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "템플릿 결과가 참인 경우";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "다음 트리거로 실행된 경우";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "트리거 ID";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "비주얼 편집기에서 지원하지 않는 조건입니다: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "자동화 구성의 미리 보기를 보고 있습니다. 직접 관리하시겠습니까?";
@@ -1560,6 +1576,10 @@ other {자동화}\
 "ui::panel::config::backup::agents::location_settings" = "위치 설정";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "추가 저장소";
 "ui::panel::config::backup::agents::retention_all" = "모든 백업 유지";
+"ui::panel::config::backup::agents::retention_backups" = "{count}개 {count, plural,\
+one {백업}\
+other {백업}\
+} 유지";
 "ui::panel::config::backup::agents::retention_inactive" = "보관 기간 적용 일시 중지";
 "ui::panel::config::backup::agents::unavailable_agents" = "사용할 수 없는 위치";
 "ui::panel::config::backup::app_update_backups::header" = "앱 업데이트 백업";
@@ -1619,6 +1639,7 @@ other {자동화}\
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "이 백업은 복호화할 수 없습니다. 다운로드한 백업은 암호화된 상태로 유지되며 열 수 없습니다. 복원하려면 암호화 키가 필요합니다.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "복호화 미지원";
 "ui::panel::config::backup::dialogs::download::description" = "이 백업은 현재 암호화 키와 다른 암호화 키로 암호화되어 있습니다. 이 백업의 암호화 키를 입력하세요.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "{download_it_encrypted}할 수도 있습니다. 복원하려면 암호화 키가 필요합니다.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "암호화된 백업 다운로드";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "암호화 키";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "백업을 확인하는 동안 오류가 발생했습니다. 다시 시도하세요. 오류 메시지: {error}";
@@ -1855,6 +1876,7 @@ other {외부 위치}\
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "블루프린트 내용 보기";
 "ui::panel::config::blueprint::caption" = "블루프린트";
 "ui::panel::config::blueprint::overview::add_blueprint" = "블루프린트 가져오기";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "삭제하기 전에 이 블루프린트를 사용하는 아래의 {type}을 모두 제거하세요. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "이 블루프린트는 사용 중이며 삭제할 수 없습니다.";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "자동화 보기";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "스크립트 보기";
@@ -1962,12 +1984,15 @@ other {연결}\
 "ui::panel::config::category::editor::name" = "이름";
 "ui::panel::config::category::editor::unknown_error" = "카테고리를 저장하는 중에 알 수 없는 오류가 발생했습니다.";
 "ui::panel::config::cloud::account::access_ends" = "액세스 종료일: {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "비활성화";
+"ui::panel::config::cloud::account::alexa::enable" = "활성화";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Alexa에 Home Assistant 스킬 활성화";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "새 엔티티를 Alexa에 자동으로 노출하시겠습니까? 보안 기기로 분류되지 않은 지원 기기를 노출합니다.";
 "ui::panel::config::cloud::account::alexa::info" = "Home Assistant Link의 Alexa 통합 구성 요소를 사용하면 Alexa 지원 기기에서 Home Assistant 기기를 모두 조작할 수 있습니다.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "상태 보고를 활성화하면 Home Assistant는 노출된 엔티티의 모든 상태 변경 사항을 Amazon으로 전송합니다. 이를 통해 Alexa 앱에서 항상 최신 상태를 확인하고 상태 변경 사항을 사용하여 루틴을 만들 수 있습니다.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Alexa를 사용하려면 Alexa 앱에서 Home Assistant 스킬을 활성화해야 합니다.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Alexa 설정 계속";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "상태 보고를 {enable_disable}할 수 없습니다.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "구성";
@@ -2103,6 +2128,7 @@ other {엔티티}\
 "ui::panel::config::cloud::account::tts::tip" = "\"tts.cloud_say\" 액션을 사용하여 자동화 및 스크립트에서 텍스트 음성 변환을 사용할 수 있습니다.";
 "ui::panel::config::cloud::account::tts::title" = "텍스트 음성 변환";
 "ui::panel::config::cloud::account::tts::try" = "사용해보기";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "예제를 로드할 수 없습니다. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "외부 서비스가 Home Assistant에 데이터를 보내 자동화를 실행할 수 있습니다. 포트를 열 필요 없이 웹훅마다 고유한 비공개 URL이 제공됩니다.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "웹훅 URL은 비밀번호처럼 보호하고, 문 잠금을 해제하는 것처럼 위험한 용도에는 연결하지 마세요.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "웹훅 활용 방법";
@@ -2174,6 +2200,7 @@ other {엔티티}\
 "ui::panel::config::cloud::login::forgot_password" = "비밀번호가 기억나지 않으세요?";
 "ui::panel::config::cloud::login::hero_lead" = "Home Assistant를 더 편리하게 활용할 수 있는 쉽고 안전하며 개인정보를 보호하는 방법이자, 개발을 지원하는 가장 간단한 방법입니다.";
 "ui::panel::config::cloud::login::hero_title" = "스마트 홈을 위한 도구, Open Home을 위한 지원";
+"ui::panel::config::cloud::login::partner_note" = "이 서비스는 Home Assistant 창립자들이 설립한 파트너사 {nabu_casa_link}에서 운영합니다.";
 "ui::panel::config::cloud::login::password" = "비밀번호";
 "ui::panel::config::cloud::login::password_error_msg" = "비밀번호는 최소 8자 이상이어야 합니다";
 "ui::panel::config::cloud::login::sign_in" = "로그인";
@@ -2190,6 +2217,7 @@ other {엔티티}\
 "ui::panel::config::cloud::register::email_address" = "이메일 주소";
 "ui::panel::config::cloud::register::headline" = "무료 체험 시작";
 "ui::panel::config::cloud::register::information" = "Home Assistant Link 무료 1개월 체험을 시작하려면 계정을 만드세요. 결제 정보는 필요하지 않습니다.";
+"ui::panel::config::cloud::register::nothing_arrived" = "이메일이 오지 않았나요? 스팸 폴더를 확인하거나 {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "확인 이메일을 다시 보내세요";
 "ui::panel::config::cloud::register::sign_in_instead" = "대신 로그인";
 "ui::panel::config::cloud::register::start_trial" = "무료 평가판 시작";
@@ -2653,6 +2681,10 @@ other {기기}\
 "ui::panel::config::energy::suggestions::slots::grid_import" = "전력망 소비량";
 "ui::panel::config::energy::suggestions::slots::solar" = "태양광 발전량";
 "ui::panel::config::energy::suggestions::sub" = "각 계량기가 속한 항목을 선택해 추가하거나 무시하세요.";
+"ui::panel::config::energy::suggestions::title" = "에너지 대시보드에 아직 등록되지 않은 계량기가 {count, plural,\
+  one {#개 있습니다}\
+  other {#개 있습니다}\
+}";
 "ui::panel::config::energy::tabs::electricity" = "전력";
 "ui::panel::config::energy::tabs::gas" = "가스";
 "ui::panel::config::energy::tabs::heat" = "난방";
@@ -3228,6 +3260,7 @@ other {# 엔티티}\
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Wi-Fi 인증 정보 설정";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "설정";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Matter 기기의 Wi-Fi 자격 증명 설정";
+"ui::panel::config::matter::panel::show_map" = "네트워크 지도 표시";
 "ui::panel::config::matter::panel::status_offline" = "오프라인";
 "ui::panel::config::matter::panel::status_online" = "온라인";
 "ui::panel::config::matter::panel::thread_panel" = "Thread 설정";
@@ -3251,6 +3284,7 @@ other {# 엔티티}\
 "ui::panel::config::matter::visualization::area" = "영역";
 "ui::panel::config::matter::visualization::border_router" = "보더 라우터";
 "ui::panel::config::matter::visualization::bridged" = "브리지로 연결됨";
+"ui::panel::config::matter::visualization::bridged_by" = "연결 방법:";
 "ui::panel::config::matter::visualization::bridged_device" = "브리지로 연결된 기기";
 "ui::panel::config::matter::visualization::bridged_devices" = "브리지로 연결된 기기";
 "ui::panel::config::matter::visualization::empty" = "아직 네트워크 토폴로지 데이터가 없습니다.";
@@ -3720,12 +3754,14 @@ other {스크립트}\
 "ui::panel::config::tag::add_tag" = "태그 추가";
 "ui::panel::config::tag::confirm_delete" = "''{tag}'' 태그가 영구적으로 삭제됩니다.";
 "ui::panel::config::tag::confirm_delete_title" = "태그를 삭제하시겠습니까?";
+"ui::panel::config::tag::detail::companion_apps" = "컴패니언 앱";
 "ui::panel::config::tag::detail::description" = "설명";
 "ui::panel::config::tag::detail::name" = "이름";
 "ui::panel::config::tag::detail::new_tag" = "새로운 태그";
 "ui::panel::config::tag::detail::tag_details" = "태그 세부 정보";
 "ui::panel::config::tag::detail::tag_id" = "태그 ID";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "비워 두면 자동 생성됩니다";
+"ui::panel::config::tag::detail::usage" = "태그를 스캔하면 자동화를 트리거할 수 있습니다. NFC 태그, QR 코드 또는 다른 종류의 태그를 사용할 수 있습니다. {companion_link}에서 이 태그를 프로그래밍 가능한 NFC 태그에 쓰거나 아래 QR 코드를 복사해 인쇄하세요.";
 "ui::panel::config::tag::detail::use_custom_id" = "사용자 지정 태그 ID 사용";
 "ui::panel::config::tag::never_scanned" = "스캔한 적 없음";
 "ui::panel::config::tag::no_tags" = "태그 없음";
@@ -4976,6 +5012,7 @@ other {프로비저닝된 기기}\
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "저탄소";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "태양광";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "수도";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "총 {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "발전량 {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "배터리 합계";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "비용";
@@ -5026,6 +5063,10 @@ other {프로비저닝된 기기}\
 "ui::panel::lovelace::cards::todo-list::add_item" = "항목 추가";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "완료";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "완료된 항목 제거";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number}개 {number, plural,\
+  one {항목이}\
+  other {항목이}\
+} 할 일 목록에서 영구적으로 삭제됩니다.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "완료된 항목을 제거하시겠습니까?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "항목 삭제";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "재정렬 모드 종료";
@@ -5243,8 +5284,13 @@ other {프로비저닝된 기기}\
 "ui::panel::marketplace::column::installed_version" = "설치된 버전";
 "ui::panel::marketplace::common::type::theme" = "테마";
 "ui::panel::my::component_not_loaded" = "이 리디렉션은 Home Assistant 인스턴스에서 지원되지 않습니다. 이 리디렉션을 사용하려면 {integration} 통합 구성 요소가 필요합니다.";
+"ui::panel::my::documentation" = "관련 문서";
+"ui::panel::my::download_app" = "앱을 다운로드하려면 여기를 클릭하세요.";
 "ui::panel::my::error" = "알 수 없는 오류가 발생했습니다";
 "ui::panel::my::faq_link" = "My Home Assistant 자주 묻는 질문";
+"ui::panel::my::no_supervisor" = "이 리디렉션은 현재 설치된 Home Assistant에서 지원되지 않습니다. Home Assistant OS 설치 방식이 필요합니다. 자세한 내용은 {docs_link}을 참고하세요.";
+"ui::panel::my::not_app" = "이 리디렉션은 Home Assistant Companion 앱이 설치된 모바일 기기에서만 작동합니다. {link}.";
+"ui::panel::my::not_supported" = "이 리디렉션은 Home Assistant 인스턴스에서 지원되지 않습니다. {link}에서 지원되는 리디렉션과 리디렉션이 도입된 버전을 확인하세요.";
 "ui::panel::my::url_error" = "제공된 URL이 잘못되었습니다.";
 "ui::panel::page-onboarding::welcome::appstore" = "앱 스토어에서 다운로드";
 "ui::panel::page-onboarding::welcome::playstore" = "Google Play에서 다운로드";

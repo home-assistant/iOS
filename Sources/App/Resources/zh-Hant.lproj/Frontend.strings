@@ -249,6 +249,7 @@
 "ui::common::reset" = "重置";
 "ui::common::retry" = "重試";
 "ui::common::save" = "儲存";
+"ui::common::search" = "搜尋";
 "ui::common::stay" = "停留";
 "ui::common::submit" = "傳送";
 "ui::common::subpage_tabs" = "頁面";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "語言";
 "ui::components::logbook::automation_triggered" = "已觸發";
 "ui::components::logbook::cause::by" = "由 {name}";
+"ui::components::logbook::cause::by_automation" = "依自動化：{name}";
+"ui::components::logbook::cause::by_script" = "依腳本：{name}";
+"ui::components::logbook::cause::by_state_change" = "依狀態變更：{name}";
 "ui::components::logbook::cause::scheduled" = "已排程";
 "ui::components::logbook::cause::via" = "透過 {name}";
 "ui::components::logbook::entries_not_found" = "找不到活動事件。";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "{integration} 系統選項";
 "ui::dialogs::date-picker::title" = "選擇日期";
 "ui::dialogs::date-picker::today" = "今日";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type}由{cause}所停用";
+"ui::dialogs::device-registry-detail::type::device" = "裝置";
+"ui::dialogs::device-registry-detail::type::service" = "服務";
 "ui::dialogs::enter_code::title" = "輸入密碼";
 "ui::dialogs::entity_registry::editor::associated_zone" = "關聯區域";
 "ui::dialogs::entity_registry::editor::calendar_color" = "行事曆顏色";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple 家庭";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "其他控制器";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "增加 Matter 裝置";
 "ui::dialogs::matter-add-device::existing::question" = "所要連線的控制器？";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "在控制器的 App 中尋找分享模式並開啟。將會收到一組設定代碼，請在下方輸入。";
 "ui::dialogs::matter-add-device::generic::header" = "輸入設定代碼";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "點選{link_apps_services}並於列表中選擇{home_assistant}。";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "貼上由其他控制器所收到的代碼。";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "複製配對碼";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "連結 App 與服務";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "連結 Matter App 與服務";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "配對碼";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "於 Google Home app 中找到裝置、點選齒輪圖案以開啟裝置設定、然後點選設備資訊。";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "點選{linked_matter_apps_services}。";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "點選{link_apps_services}並於列表中選擇{use_pairing_code}";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "使用配對碼";
 "ui::dialogs::matter-add-device::main::answer_existing" = "是、正在使用。";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "裝置為全新或者已進行出廠重置。";
 "ui::dialogs::matter-add-device::main::header" = "增加 Matter 裝置";
 "ui::dialogs::matter-add-device::main::question" = "裝置是否已經增加至其他 Matter 控制器？";
+"ui::dialogs::matter-add-device::new::appstore" = "由 App Store 下載";
 "ui::dialogs::matter-add-device::new::download_app" = "假如尚未安裝、請由 Google Play Store 或 App Store 進行下載安裝。如果已經在使用 iOS 應用程式，請確認 iPhone 或 iPad 所執行版本為 uOS 16 或更新版本。";
+"ui::dialogs::matter-add-device::new::header" = "增加 Matter 裝置";
 "ui::dialogs::matter-add-device::new::note" = "需要使用手機上的 Home Assistant Companion App 以增加 Matter 裝置。";
+"ui::dialogs::matter-add-device::new::playstore" = "於 Google Play 下載";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "建立為新操作";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "建立為新判斷式";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "建立為新觸發";
@@ -1330,6 +1345,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "在…之前";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "提前多少時間（選填）";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "假如模板產生數值等於 True";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "假如由…觸發";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "觸發者";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "視覺化編輯器不支援判斷式：{condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "正在檢視自動化設定預覽，是否要進行接管？";
@@ -1563,6 +1579,10 @@
 "ui::panel::config::backup::agents::location_settings" = "位置設定";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "額外儲存空間";
 "ui::panel::config::backup::agents::retention_all" = "保留所有備份";
+"ui::panel::config::backup::agents::retention_backups" = "保留{count} {count, plural,\
+ one {個備份}\
+ other {個備份}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "保留已暫停";
 "ui::panel::config::backup::agents::unavailable_agents" = "不可用的位置";
 "ui::panel::config::backup::app_update_backups::header" = "應用程式更新備份";
@@ -1622,6 +1642,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "此備份不支援解密。下載的備份將保持加密狀態並且無法開啟。要進行回復，將需要加密密鑰。";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "不支援解密";
 "ui::panel::config::backup::dialogs::download::description" = "備份使用與目前不同的加密密鑰進行加密。請輸入該備份加密密鑰。";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "您仍然可以{download_it_encrypted} 、但要進行回復，將需要加密密鑰。";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "下載加密備份";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "加密密鑰";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "於檢查備份時發生錯誤，請重試。錯誤訊息：{error}";
@@ -1858,6 +1879,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "檢視藍圖內容";
 "ui::panel::config::blueprint::caption" = "藍圖";
 "ui::panel::config::blueprint::overview::add_blueprint" = "匯入藍圖";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "請於下方移除此藍圖所使用的所有 {type} 後再進行刪除。{list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "此藍圖正在使用中，無法刪除";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "查看自動化";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "查看腳本";
@@ -1965,12 +1987,15 @@
 "ui::panel::config::category::editor::name" = "名稱";
 "ui::panel::config::category::editor::unknown_error" = "儲存類別時發生未知錯誤";
 "ui::panel::config::cloud::account::access_ends" = "存取權將於 {date} 結束";
+"ui::panel::config::cloud::account::alexa::disable" = "停用";
+"ui::panel::config::cloud::account::alexa::enable" = "啟用";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "開啟 Home Assistant skill for Alexa";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "是否要將所發現支援、且沒有資安風險的實體自動關聯至 Alexa？關聯未分類為加密裝置的支援裝置。";
 "ui::panel::config::cloud::account::alexa::info" = "藉由 Home Assistant Link 之 Alexa 整合，將能透過 Alexa 支援裝置以控制所有 Home Assistant 裝置。";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "假如啟用狀態回報，Home Assistant 將會持續傳送所有關聯實體的狀態改變至 Amazon。以確保於 Alexa app 中裝置永遠保持最新狀態、並藉以創建例行自動化。";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "於開始使用 Alexa 之前、將需要先於 Alexa app 中啟用 Home Assistant skill for Alexa。";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "繼續設定 Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "無法 {enable_disable} 回報狀態。";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "助理";
 "ui::panel::config::cloud::account::assist::configure" = "設定";
@@ -2106,6 +2131,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "可以透過使用 \"tts.cloud_say\" 操作，在自動化和腳本中使用文字轉語音功能。";
 "ui::panel::config::cloud::account::tts::title" = "文字轉語音";
 "ui::panel::config::cloud::account::tts::try" = "測試";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "無法載入範例。 {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "讓外部服務將資料傳送至 Home Assistant 以觸發自動化。每個服務都有專屬的私密網址，無需開放任何通訊埠。";
 "ui::panel::config::cloud::account::webhooks::about_note" = "將 Webhook 網址視同密碼般妥善保管，並避免將其連結至任何高風險操作，例如開門解鎖。";
 "ui::panel::config::cloud::account::webhooks::about_title" = "你可以用 Webhook 做什麼";
@@ -2177,6 +2203,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "忘記密碼？";
 "ui::panel::config::cloud::login::hero_lead" = "輕鬆、安全且私密地充分發揮 Home Assistant 的潛力，同時也是支持其開發的最簡單方式。";
 "ui::panel::config::cloud::login::hero_title" = "為您的家庭提供工具，支持 Open Home";
+"ui::panel::config::cloud::login::partner_note" = "此服務由我們的合作夥伴 {nabu_casa_link} 負責營運，該公司由 Home Assistant 的創辦人所創立。";
 "ui::panel::config::cloud::login::password" = "密碼";
 "ui::panel::config::cloud::login::password_error_msg" = "密碼至少需要 8 個字元";
 "ui::panel::config::cloud::login::sign_in" = "登入";
@@ -2193,6 +2220,7 @@
 "ui::panel::config::cloud::register::email_address" = "電子郵件";
 "ui::panel::config::cloud::register::headline" = "開始免費試用";
 "ui::panel::config::cloud::register::information" = "註冊帳號以開始一個月的 Home Assistant Link 服務試用。無須輸入任何付款資訊。";
+"ui::panel::config::cloud::register::nothing_arrived" = "沒收到郵件？請檢查垃圾郵件資料夾，或 {resend_link}。";
 "ui::panel::config::cloud::register::resend_link" = "重新傳送確認電子郵件";
 "ui::panel::config::cloud::register::sign_in_instead" = "改用登入方式";
 "ui::panel::config::cloud::register::start_trial" = "開始試用";
@@ -2656,6 +2684,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "電網能耗";
 "ui::panel::config::energy::suggestions::slots::solar" = "太陽能產量";
 "ui::panel::config::energy::suggestions::sub" = "選擇每個電表的所屬位置並新增，或將其略過。";
+"ui::panel::config::energy::suggestions::title" = "尚有 {count, plural,\
+  one {# 個電錶未}\
+  other {# 個電錶未}\
+}加入能源儀表板";
 "ui::panel::config::energy::tabs::electricity" = "電力";
 "ui::panel::config::energy::tabs::gas" = "瓦斯";
 "ui::panel::config::energy::tabs::heat" = "制熱";
@@ -3231,6 +3263,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "設定 Wi-Fi 憑證";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "設定";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "設定 Matter 裝置的 Wi-Fi 憑證";
+"ui::panel::config::matter::panel::show_map" = "顯示地圖";
 "ui::panel::config::matter::panel::status_offline" = "離線";
 "ui::panel::config::matter::panel::status_online" = "線上";
 "ui::panel::config::matter::panel::thread_panel" = "Thread 設定";
@@ -3254,6 +3287,7 @@
 "ui::panel::config::matter::visualization::area" = "分區";
 "ui::panel::config::matter::visualization::border_router" = "重置邊界路由器";
 "ui::panel::config::matter::visualization::bridged" = "橋接";
+"ui::panel::config::matter::visualization::bridged_by" = "連線模式";
 "ui::panel::config::matter::visualization::bridged_device" = "橋接裝置";
 "ui::panel::config::matter::visualization::bridged_devices" = "橋接裝置";
 "ui::panel::config::matter::visualization::empty" = "目前尚無網路拓撲資料。";
@@ -3723,12 +3757,14 @@
 "ui::panel::config::tag::add_tag" = "增加標籤";
 "ui::panel::config::tag::confirm_delete" = "標籤 ''{tag}'' 將會永久刪除。";
 "ui::panel::config::tag::confirm_delete_title" = "刪除標籤？";
+"ui::panel::config::tag::detail::companion_apps" = "Companion 應用程式";
 "ui::panel::config::tag::detail::description" = "說明";
 "ui::panel::config::tag::detail::name" = "名稱";
 "ui::panel::config::tag::detail::new_tag" = "新標籤";
 "ui::panel::config::tag::detail::tag_details" = "標籤詳細資料";
 "ui::panel::config::tag::detail::tag_id" = "標籤 ID";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "假如空白時將自動產生";
+"ui::panel::config::tag::detail::usage" = "標籤可以於掃描後驅動自動化、可以使用 NFC 標籤、QR 碼或任何其他標籤。使用{companion_link}以寫入此標籤至可程式 NFC 標籤或複製並列印下方 QR 碼。";
 "ui::panel::config::tag::detail::use_custom_id" = "使用自訂標籤 ID";
 "ui::panel::config::tag::never_scanned" = "從未掃描";
 "ui::panel::config::tag::no_tags" = "無標籤";
@@ -4383,7 +4419,7 @@
 "ui::panel::config::zha::network_health::signal_offline" = "{count} 個離線";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} 個強烈";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} 個微弱";
-"ui::panel::config::zha::network_health::snapshot" = "您的 Zigbee 網路快照。訊號強度經常變化，因此單一個較弱的數值並不是問題。";
+"ui::panel::config::zha::network_health::snapshot" = "您的 Zigbee 網路快照。訊號強度會經常變動，因此目前較弱的裝置之後可能恢復正常；只有持續偏弱時才需要留意。";
 "ui::panel::config::zha::network_health::title" = "網路健康狀態";
 "ui::panel::config::zha::network_health::updated" = "已更新 {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "透過 {router}";
@@ -4941,7 +4977,7 @@
 "ui::panel::home::editor::shortcut::path" = "導航路徑";
 "ui::panel::home::editor::suggested_entities" = "建議實體";
 "ui::panel::home::editor::suggested_entities_description" = "將常用實體與最愛一起顯示。";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "最愛已填滿此區塊。請移除一個最愛以騰出空間給建議項目。";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "該區域已包含收藏內容。請刪除一個或多個，以便為推薦內容騰出空間。";
 "ui::panel::home::editor::summaries" = "摘要";
 "ui::panel::home::editor::summaries_description" = "自訂總覽頁面上顯示的摘要。";
 "ui::panel::home::editor::title" = "編輯總覽頁";
@@ -4979,6 +5015,7 @@
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "低碳";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "太陽能";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "自來水";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "總{num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "產量 {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "總電池量";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "成本";
@@ -5029,6 +5066,10 @@
 "ui::panel::lovelace::cards::todo-list::add_item" = "新增項目";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "已完成";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "清除完成項目";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {個項目}\
+  other {個項目}\
+} 將由待辦事項列表中永久移除？";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "清除完成項目？";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "刪除項目";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "退出重新排序模式";
@@ -5246,8 +5287,13 @@
 "ui::panel::marketplace::column::installed_version" = "已安裝版本";
 "ui::panel::marketplace::common::type::theme" = "主題";
 "ui::panel::my::component_not_loaded" = "Home Assistant 不支援此重新導向。需要使用整合 {integration} 方能使用。";
+"ui::panel::my::documentation" = "相關文件";
+"ui::panel::my::download_app" = "點選以下載 App";
 "ui::panel::my::error" = "發生未知錯誤";
 "ui::panel::my::faq_link" = "Home Assistant 常見問答集";
+"ui::panel::my::no_supervisor" = "所安裝的 Home Assistant 不支援重新導向。需要為 Home Assistant OS 安裝方式。更多資訊，請參閱 {docs_link}。";
+"ui::panel::my::not_app" = "轉址僅適用於已安裝 Home Assistant Companion App 的行動裝置。{link}。";
+"ui::panel::my::not_supported" = "Home Assistant 不支援此重新導向。點選 {link} 獲取支援之重新導向與版本。";
 "ui::panel::my::url_error" = "所提供的網址無效。";
 "ui::panel::page-onboarding::welcome::appstore" = "由 App Store 下載";
 "ui::panel::page-onboarding::welcome::playstore" = "於 Google Play 下載";

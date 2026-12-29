@@ -249,6 +249,7 @@
 "ui::common::reset" = "Nollaa";
 "ui::common::retry" = "Retry";
 "ui::common::save" = "Tallenna";
+"ui::common::search" = "Hae";
 "ui::common::stay" = "Pysy";
 "ui::common::submit" = "Lähetä";
 "ui::common::subpage_tabs" = "Pages";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Kieli";
 "ui::components::logbook::automation_triggered" = "Laukaistu";
 "ui::components::logbook::cause::by" = "{name}:n mukaan";
+"ui::components::logbook::cause::by_automation" = "Automaation mukaan: {name}";
+"ui::components::logbook::cause::by_script" = "Skriptin mukaan: {name}";
+"ui::components::logbook::cause::by_state_change" = "Tilamuutoksen mukaan: {name}";
 "ui::components::logbook::cause::scheduled" = "Ajastettu";
 "ui::components::logbook::cause::via" = "{name}:n kautta";
 "ui::components::logbook::entries_not_found" = "Mitään aktiviteetteja ei löytynyt.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Järjestelmäasetukset kohteelle {integration}";
 "ui::dialogs::date-picker::title" = "Valitse päivämäärä";
 "ui::dialogs::date-picker::today" = "Tänään";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type} on poistettu käytöstä {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "laite";
+"ui::dialogs::device-registry-detail::type::service" = "palvelu";
 "ui::dialogs::enter_code::title" = "Syötä koodi";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Liitetty alue";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Kalenterin väri";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Muut ohjaimet";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Lisää Matter-laite";
 "ui::dialogs::matter-add-device::existing::question" = "Mihin ohjaimeen se on liitetty?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Etsi jakamistila ohjaimesi sovelluksesta ja aktivoi se. Saat asennuskoodin, syötä se alla olevaan kenttään.";
 "ui::dialogs::matter-add-device::generic::header" = "Syötä asennuskoodi";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Napauta {link_apps_services} ja valitse luettelosta {home_assistant}.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Liitä juuri toiselta ohjaimelta saamasi koodi.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Kopioi parituskoodi";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Linkitä sovellukset ja palvelut";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Linked Matter -sovellukset ja -palvelut";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Parituskoodi";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Etsi laitteesi Google Home -sovelluksesta. Avaa laiteasetukset napauttamalla hammasratas-kuvaketta ja napauta sitten Laitteen tiedot.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Napauta {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Napauta kohtaa ” {link_apps_services} ” ja valitse luettelosta ” {use_pairing_code} ”";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Käytä parituskoodia";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Kyllä. Se on jo käytössä.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Laitteeni on upouusi tai tehdasasetusten mukainen.";
 "ui::dialogs::matter-add-device::main::header" = "Lisää Matter-laite";
 "ui::dialogs::matter-add-device::main::question" = "Onko laitteesi jo lisätty toiseen Matter-ohjaimeen?";
+"ui::dialogs::matter-add-device::new::appstore" = "Lataa App Storesta";
 "ui::dialogs::matter-add-device::new::download_app" = "Asenna se Google Play Storesta tai App Storesta, jos sinulla ei ole sitä. Jos käytät jo iOS-sovellusta, varmista, että iPhonessasi tai iPadissasi on iOS 16 tai uudempi.";
+"ui::dialogs::matter-add-device::new::header" = "Lisää Matter-laite";
 "ui::dialogs::matter-add-device::new::note" = "Sinun on käytettävä matkapuhelimesi Home AssistantKumppanisovellusta Matter-laitteiden lisäämiseen.";
+"ui::dialogs::matter-add-device::new::playstore" = "Hanki se Google Playsta";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Luo uutena toimintona";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Luo uutena ehtona";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Luo uutena laukaisimena";
@@ -1330,6 +1345,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Ennen";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Ennen auringonlaskua (valinnainen poikkeama)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Jos malli saa arvon totta.";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Jos laukaistu";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Laukesi, koska";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Visuaalista muokkausta ei tueta ehdolle: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Katselet automaatio-esikatselua, haluatko ottaa hallinnan?";
@@ -1563,6 +1579,10 @@
 "ui::panel::config::backup::agents::location_settings" = "Location settings";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Lisätallennustila";
 "ui::panel::config::backup::agents::retention_all" = "Säilytä kaikki varmuuskopiot";
+"ui::panel::config::backup::agents::retention_backups" = "Säilytä {count} {count, plural,\
+ one {varmuuskopio}\
+ other {varmuuskopiota}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Retention paused";
 "ui::panel::config::backup::agents::unavailable_agents" = "Sijainnit, jotka eivät ole käytettävissä";
 "ui::panel::config::backup::app_update_backups::header" = "Sovellusten päivitysten varmuuskopiot";
@@ -1622,6 +1642,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Salausta ei ole tuettu tässä varmuuskopiossa. Ladattu varmuuskopio pysyy salattuna, eikä sitä voi avata. Sen palauttamiseksi tarvitset salausavaimen.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Salauksen purkamista ei tueta";
 "ui::panel::config::backup::dialogs::download::description" = "Tämä varmuuskopio on salattu eri salausavaimella kuin nykyinen, anna tämän varmuuskopion salausavain.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Voit silti {download_it_encrypted}. Sen palauttamiseksi tarvitset salausavaimen.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "lataa varmuuskopio salattuna";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Salausavain";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Varmuuskopion tarkistuksessa tapahtui virhe, yritä uudelleen. Virheilmoitus: {error}";
@@ -1858,6 +1879,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "View blueprint content";
 "ui::panel::config::blueprint::caption" = "Mallipohjat";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Tuo mallipohja";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Poista kaikki {type}:n alla olevat, jotka käyttävät tätä piirrustusta, ennen kuin poistat sen. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Tämä pohjapiirros on käytössä, eikä sitä voi poistaa";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Näytä automaatiot";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Näytä skriptit";
@@ -1965,12 +1987,15 @@
 "ui::panel::config::category::editor::name" = "Nimi";
 "ui::panel::config::category::editor::unknown_error" = "Kategoriaa tallennettaessa tapahtui tuntematon virhe";
 "ui::panel::config::cloud::account::access_ends" = "Pääsy päättyy {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "Poista käytöstä";
+"ui::panel::config::cloud::account::alexa::enable" = "Ota käyttöön";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Ota Home Assistantin taito käyttöön Alexassa";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Paljastetaanko uudet entiteetit automaattisesti Alexalle? Tämä paljastaa sellaiset tuetut laitteet, joita ei ole luokiteltu turvalaitteiksi.";
 "ui::panel::config::cloud::account::alexa::info" = "Alexa Integraatio Home Assistant Cloudille mahdollistaa Home Assistant laitteiden ohjaamisen miltä tahansa Alexa laitteelta.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Jos otat tilaraportoinnin käyttöön, Home Assistant lähettää kaikki julkistettujen entiteettien tilamuutokset Amazonille. Tämän avulla voit aina nähdä uusimmat tilat Alexa-sovelluksessa ja käyttää tilamuutoksia rutiinien luomiseen.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Ennen kuin voit käyttää Alexaa, sinun on lisättävä Home Assistantin Alexa-taito Alexa-sovelluksessa.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Jatka Alexan määrittelemiseen";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Tilaa {enable_disable} .ei ole saatavilla";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Määrittele";
@@ -2106,6 +2131,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "Voit käyttää tekstistä puheeksi -toimintoa automaatioissa ja skripteissä ”tts.cloud_say”-toiminnon avulla.";
 "ui::panel::config::cloud::account::tts::title" = "Teksti puheeksi";
 "ui::panel::config::cloud::account::tts::try" = "Kokeile";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Esimerkkiä ei voitu ladata. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Anna ulkoisen palvelun lähettää tietoja Home Assistantille automaation käynnistämiseksi. Jokainen saa oman salaisen URL-osoitteensa ilman avoimia portteja.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Käsittele webhook-URL-osoitteita kuin salasanoja ja vältä niiden liittämistä mihinkään riskialttiiseen toimintoon, kuten oven avaamiseen.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Mitä webhookeilla voi tehdä";
@@ -2177,6 +2203,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Unohtuiko salasana?";
 "ui::panel::config::cloud::login::hero_lead" = "Helppo, turvallinen ja yksityinen tapa saada enemmän irti Home Assistantista sekä yksinkertaisin tapa tukea sen kehitystyötä.";
 "ui::panel::config::cloud::login::hero_title" = "Työkaluja kotiisi, tukea Open Home -hankkeelle";
+"ui::panel::config::cloud::login::partner_note" = "Tätä palvelua ylläpitää yhteistyökumppanimme {nabu_casa_link}, jonka ovat perustaneet myös Home Assistantin perustajat.";
 "ui::panel::config::cloud::login::password" = "Salasana";
 "ui::panel::config::cloud::login::password_error_msg" = "Salasanan pitää olla vähintään 8 merkkiä pitkä";
 "ui::panel::config::cloud::login::sign_in" = "Kirjaudu sisään";
@@ -2193,6 +2220,7 @@
 "ui::panel::config::cloud::register::email_address" = "Sähköpostiosoite";
 "ui::panel::config::cloud::register::headline" = "Aloita ilmainen kokeilu";
 "ui::panel::config::cloud::register::information" = "Luo tili aloittaaksesi ilmaisen yhden kuukauden kokeilun Home Assistant Cloudilla. Maksutietoja ei tarvita.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Etkö saanut viestiä? Tarkista roskapostikansiosi tai {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "lähetä vahvistussähköposti uudelleen";
 "ui::panel::config::cloud::register::sign_in_instead" = "Kirjaudu sisään sen sijaan";
 "ui::panel::config::cloud::register::start_trial" = "Aloita kokeilujakso";
@@ -2656,6 +2684,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Grid consumption";
 "ui::panel::config::energy::suggestions::slots::solar" = "Solar production";
 "ui::panel::config::energy::suggestions::sub" = "Choose where each meter belongs and add it, or dismiss it.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# meter isn't}\
+  other {# meters aren't}\
+} in your energy dashboard yet";
 "ui::panel::config::energy::tabs::electricity" = "Sähkö";
 "ui::panel::config::energy::tabs::gas" = "Kaasu";
 "ui::panel::config::energy::tabs::heat" = "Heat";
@@ -3231,6 +3263,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Syötä Wi-Fi tunnukset";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Aseta";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Määritä Matter-laitteiden Wi-Fi-tunnistetiedot";
+"ui::panel::config::matter::panel::show_map" = "Näytä kartta";
 "ui::panel::config::matter::panel::status_offline" = "Offline";
 "ui::panel::config::matter::panel::status_online" = "Online";
 "ui::panel::config::matter::panel::thread_panel" = "Thread asetukset";
@@ -3254,6 +3287,7 @@
 "ui::panel::config::matter::visualization::area" = "Huone";
 "ui::panel::config::matter::visualization::border_router" = "Rajareititin";
 "ui::panel::config::matter::visualization::bridged" = "Bridged";
+"ui::panel::config::matter::visualization::bridged_by" = "Yhdistetty";
 "ui::panel::config::matter::visualization::bridged_device" = "Bridged device";
 "ui::panel::config::matter::visualization::bridged_devices" = "Bridged devices";
 "ui::panel::config::matter::visualization::empty" = "Verkon topologiatietoja ei ole vielä saatavilla.";
@@ -3723,12 +3757,14 @@
 "ui::panel::config::tag::add_tag" = "Lisää tunniste";
 "ui::panel::config::tag::confirm_delete" = "Tunniste ''{tag}'' poistetaan pysyvästi.";
 "ui::panel::config::tag::confirm_delete_title" = "Poista tägi?";
+"ui::panel::config::tag::detail::companion_apps" = "Kumppanisovellukset";
 "ui::panel::config::tag::detail::description" = "Kuvaus";
 "ui::panel::config::tag::detail::name" = "Nimi";
 "ui::panel::config::tag::detail::new_tag" = "Uusi tunniste";
 "ui::panel::config::tag::detail::tag_details" = "Tagin tiedot";
 "ui::panel::config::tag::detail::tag_id" = "Tägin tunniste";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Luodaan automaattisesti, jos jätetään tyhjäksi";
+"ui::panel::config::tag::detail::usage" = "Tunniste voi käynnistää automaation, kun se skannataan, voit käyttää NFC-tunnisteita, QR-koodeja tai mitä tahansa muuta tunnistetta. Kirjoita tämä tunniste ohjelmoitavaan NFC-tunnisteeseen osoitteessa {companion_link} tai kopioi ja tulosta alla oleva QR-koodi.";
 "ui::panel::config::tag::detail::use_custom_id" = "Käytä mukautettua tag tunnusta";
 "ui::panel::config::tag::never_scanned" = "Ei koskaan skannattu";
 "ui::panel::config::tag::no_tags" = "Ei tunnisteita";
@@ -4381,7 +4417,7 @@
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} strong";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} weak";
-"ui::panel::config::zha::network_health::snapshot" = "Snapshot of your Zigbee network. Signal strength changes often, so a single weak value is not a problem.";
+"ui::panel::config::zha::network_health::snapshot" = "This is a snapshot of your Zigbee network. Signal strength changes often, so a device that is weak now can be fine later. Only look into it if it stays weak.";
 "ui::panel::config::zha::network_health::title" = "Network health";
 "ui::panel::config::zha::network_health::updated" = "Updated {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "via {router}";
@@ -4977,6 +5013,7 @@
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Vähähiilinen";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Aurinko";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Vesi";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Total {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Tuotanto {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Akku yhteensä";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Kustannus";
@@ -5027,6 +5064,10 @@
 "ui::panel::lovelace::cards::todo-list::add_item" = "Lisää";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Valmis";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Poista valitut kohteet";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {tuote}\
+  other {tuotteet}\
+} poistetaan pysyvästi tehtävälistalta.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Poista valitut kohteet?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Poista kohde";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Poistu uudelleenjärjestelytilasta";
@@ -5244,8 +5285,13 @@
 "ui::panel::marketplace::column::installed_version" = "Asennettu versio";
 "ui::panel::marketplace::common::type::theme" = "Teema";
 "ui::panel::my::component_not_loaded" = "Home Assistantisi ei tue tätä uudelleenohjausta. Tarvitset integroinnin {integration} käyttääksesi tätä uudelleenohjausta.";
+"ui::panel::my::documentation" = "dokumentaatio";
+"ui::panel::my::download_app" = "Lataa sovellus klikkaamalla tästä";
 "ui::panel::my::error" = "Tapahtui tuntematon virhe";
 "ui::panel::my::faq_link" = "Home Assistant UKK";
+"ui::panel::my::no_supervisor" = "Home Assistant -asennus ei tue tätä uudelleenohjausta. Se tarvitsee Home Assistant OS -asennustavan. Lisätietoja on osoitteessa {docs_link}.";
+"ui::panel::my::not_app" = "Tämä uudelleenohjaus toimii vain mobiililaitteesta, johon on asennettu Home Assistant -Kumppanisovellus. {link}.";
+"ui::panel::my::not_supported" = "Home Assistantisi ei tue tätä uudelleenohjausta. Tarkista linkistä {link} tuetut uudelleenohjaukset ja versiot, joissa ne esiteltiin.";
 "ui::panel::my::url_error" = "Annettu URL-osoite on virheellinen.";
 "ui::panel::page-onboarding::welcome::appstore" = "Lataa App Storesta";
 "ui::panel::page-onboarding::welcome::playstore" = "Hanki se Google Playsta";

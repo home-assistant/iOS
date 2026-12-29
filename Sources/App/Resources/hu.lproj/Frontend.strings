@@ -249,6 +249,7 @@
 "ui::common::reset" = "Visszaállítás";
 "ui::common::retry" = "Újra";
 "ui::common::save" = "Mentés";
+"ui::common::search" = "Keresés";
 "ui::common::stay" = "Marad";
 "ui::common::submit" = "Mehet";
 "ui::common::subpage_tabs" = "Oldalak";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Nyelv";
 "ui::components::logbook::automation_triggered" = "Aktiválva";
 "ui::components::logbook::cause::by" = "A(z) {name} által";
+"ui::components::logbook::cause::by_automation" = "Automatizmus által: {name}";
+"ui::components::logbook::cause::by_script" = "Szkript által: {name}";
+"ui::components::logbook::cause::by_state_change" = "Állapotváltozás által: {name}";
 "ui::components::logbook::cause::scheduled" = "Ütemezve";
 "ui::components::logbook::cause::via" = "{name} útján";
 "ui::components::logbook::entries_not_found" = "Nem található tevékenység.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "{integration} rendszerbeállításai";
 "ui::dialogs::date-picker::title" = "Dátum kiválasztása";
 "ui::dialogs::date-picker::today" = "Ma";
+"ui::dialogs::device-registry-detail::enabled_cause" = "A(z) {type} letiltva {cause} által";
+"ui::dialogs::device-registry-detail::type::device" = "eszköz";
+"ui::dialogs::device-registry-detail::type::service" = "szolgáltatás";
 "ui::dialogs::enter_code::title" = "Kód megadása";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Kapcsolódó zóna";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Naptár színe";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Egyéb vezérlők";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Matter eszköz hozzáadása";
 "ui::dialogs::matter-add-device::existing::question" = "Melyik vezérlőhöz van csatlakoztatva?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Keresse meg a megosztási módot az vezérlő alkalmazásában és aktiválja azt. Ekkor kap egy beállítókódot, amelyet adjon meg alább.";
 "ui::dialogs::matter-add-device::generic::header" = "Adja meg a beállítókódot";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Koppintson {link_apps_services} elemre és válassza a listából {home_assistant} lehetőséget.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Illessze be a másik vezérlőtől kapott kódot.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Párosítási kód másolása";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Alkalmazások és szolgáltatások összekapcsolása";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Csatolt Matter alkalmazások és szolgáltatások";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Párosítási kód";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Keresse meg az eszközt a Google Home alkalmazásban. Koppintson a fogaskerék ikonra a beállítások megnyitásához, majd válassza az Eszközinformációk menüpontot.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Koppintson a {linked_matter_apps_services} elemre.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Koppintson a(z) {link_apps_services} lehetőségre, majd válassza ki a listából a(z) {use_pairing_code} opciót";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Párosítási kód használata";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Igen. Már használatban van.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Az eszközöm új vagy gyári alaphelyzetbe van állítva.";
 "ui::dialogs::matter-add-device::main::header" = "Matter eszköz hozzáadása";
 "ui::dialogs::matter-add-device::main::question" = "Az eszköz már hozzá van adva egy másik Matter-vezérlőhöz?";
+"ui::dialogs::matter-add-device::new::appstore" = "Letöltés az App Store-ból";
 "ui::dialogs::matter-add-device::new::download_app" = "Telepítse a Google Play Áruházból vagy az App Store-ból, ha még nem rendelkezik vele. Ha már használja az iOS alkalmazást, győződjön meg róla, hogy iPhone vagy iPad eszköze iOS 16 vagy újabb verziót futtat.";
+"ui::dialogs::matter-add-device::new::header" = "Matter eszköz hozzáadása";
 "ui::dialogs::matter-add-device::new::note" = "A Matter eszközök hozzáadásához a Home Assistant Companion alkalmazást kell használnia mobiltelefonján.";
+"ui::dialogs::matter-add-device::new::playstore" = "Letöltés a Google Play-ről";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Létrehozás új műveletként";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Létrehozás új feltételként";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Létrehozás új eseményindítóként";
@@ -1330,6 +1345,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Előtte:";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Eltolás előtte (opcionális)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Ha a sablon egyenértékű az igaz értékkel";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Ha ezt indította:";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Kiváltva";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Nincs vizuális szerkesztő a feltételhez: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Az automatizmus konfigurációjának előnézetét látja, szeretné átvenni az irányítást?";
@@ -1563,6 +1579,10 @@
 "ui::panel::config::backup::agents::location_settings" = "Helyszín beállításai";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "További tárhely";
 "ui::panel::config::backup::agents::retention_all" = "Az összes mentést tartsa meg";
+"ui::panel::config::backup::agents::retention_backups" = "{count} {count, plural,\
+  one {mentést}\
+  other {mentést}\
+} tartson meg";
 "ui::panel::config::backup::agents::retention_inactive" = "Megőrzés szüneteltetve";
 "ui::panel::config::backup::agents::unavailable_agents" = "Nem elérhető helyek";
 "ui::panel::config::backup::app_update_backups::header" = "Alkalmazásfrissítési biztonsági mentések";
@@ -1622,6 +1642,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Ennek a biztonsági mentésnek a visszafejtése nem támogatott. A letöltött biztonsági mentés titkosított marad és nem nyitható meg. A visszaállításhoz szüksége lesz a titkosítási kulcsra.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "A visszafejtés nem támogatott";
 "ui::panel::config::backup::dialogs::download::description" = "Ez a biztonsági mentés egy másik titkosítási kulccsal van titkosítva, mint a jelenlegi. Kérjük, adja meg ennek a biztonsági mentésnek a titkosítási kulcsát.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Továbbra is {download_it_encrypted}. A visszaállításhoz szükség lesz a titkosítási kulcsra.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "töltse le a biztonsági mentést titkosítva";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Titkosítási kulcs";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Hiba történt a biztonsági mentés ellenőrzése során, próbálja meg újra. Hibaüzenet: {error}";
@@ -1858,6 +1879,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "Sablon-automatizmus tartalmának megtekintése";
 "ui::panel::config::blueprint::caption" = "Sablon-automatizmusok";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Sablon-automatizmus importálása";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Kérjük, távolítsa el az alábbi {type} elemeket, amelyek ezt a sablont használják, mielőtt törölné. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Ez a sablon használatban van, ezért nem törölhető";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Automatizmusok megtekintése";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Szkriptek megtekintése";
@@ -1962,12 +1984,15 @@
 "ui::panel::config::category::editor::name" = "Név";
 "ui::panel::config::category::editor::unknown_error" = "Ismeretlen hiba történt a kategória mentésekor";
 "ui::panel::config::cloud::account::access_ends" = "A hozzáférés vége: {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "letiltani";
+"ui::panel::config::cloud::account::alexa::enable" = "engedélyezni";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Engedélyezze a Home Assistant képességet az Alexában";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Az új entitások automatikusan legyenek közzétéve az Alexának? Ez a biztonsági eszközként nem besorolt, támogatott eszközökre vonatkozik.";
 "ui::panel::config::cloud::account::alexa::info" = "A Home Assistant Link Alexa integrációjával az összes Home Assistant eszközét vezérelheti bármely Alexa-kompatibilis eszközön keresztül.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Ha engedélyezi az állapotjelentést, a Home Assistant minden közzétett entitás állapotváltozását elküldi az Amazonnak. Ez lehetővé teszi, hogy az Alexa alkalmazásban mindig a legfrissebb állapotokat láthassa és az állapotváltozások alapján rutinokat hozhasson létre.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Ahhoz, hogy használhassa Alexát, aktiválnia kell a Home Assistant képességet az Alexa alkalmazásban.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Alexa beállításának folytatása";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Nem lehet {enable_disable} az állapotjelentést.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Beállítás";
@@ -2103,6 +2128,7 @@ other {entitás}  \
 "ui::panel::config::cloud::account::tts::tip" = "A beszédszintézist automatizmusokban és szkriptekben is használhatja a \"tts.cloud_say\" művelettel.";
 "ui::panel::config::cloud::account::tts::title" = "Szövegfelolvasó";
 "ui::panel::config::cloud::account::tts::try" = "Próbálja ki";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "A példa betöltése nem sikerült. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Lehetővé teszi, hogy egy külső szolgáltatás adatokat küldjön a Home Assistantnak egy automatizmus elindításához. Mindegyik saját titkos URL-t kap, nyitott portok nélkül.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "A WebHook URL-eket kezelje jelszóként, és ne kösse őket kockázatos műveletekhez, például ajtó kinyitásához.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Mire használhatók a WebHookok";
@@ -2174,6 +2200,7 @@ other {entitás}  \
 "ui::panel::config::cloud::login::forgot_password" = "Elfelejtette a jelszavát?";
 "ui::panel::config::cloud::login::hero_lead" = "A könnyű, biztonságos és privát módja annak, hogy többet hozzon ki a Home Assistantból, és egyben a legegyszerűbb módja a fejlesztés támogatásának.";
 "ui::panel::config::cloud::login::hero_title" = "Eszközök az otthonához, támogatás az Open Home-nak";
+"ui::panel::config::cloud::login::partner_note" = "Ezt a szolgáltatást partnerünk, a {nabu_casa_link} üzemelteti, amelyet a Home Assistant alapítói hoztak létre.";
 "ui::panel::config::cloud::login::password" = "Jelszó";
 "ui::panel::config::cloud::login::password_error_msg" = "A jelszavaknak legalább 8 karakter hosszúnak kell lenniük";
 "ui::panel::config::cloud::login::sign_in" = "Bejelentkezés";
@@ -2190,6 +2217,7 @@ other {entitás}  \
 "ui::panel::config::cloud::register::email_address" = "E-mail cím";
 "ui::panel::config::cloud::register::headline" = "Ingyenes próbaidőszak indítása";
 "ui::panel::config::cloud::register::information" = "Hozzon létre egy fiókot, hogy megkezdhesse az ingyenes, egy hónapos Home Assistant Link próbaidőszakot. Nincs szükség fizetési adatok megadására.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Nem érkezett meg semmi? Ellenőrizze a spam mappát, vagy {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "küldje el újra a megerősítő e-mailt";
 "ui::panel::config::cloud::register::sign_in_instead" = "Inkább bejelentkezem";
 "ui::panel::config::cloud::register::start_trial" = "Próbaidő megkezdése";
@@ -2653,6 +2681,10 @@ other {entitás}  \
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Hálózati fogyasztás";
 "ui::panel::config::energy::suggestions::slots::solar" = "Napenergia-termelés";
 "ui::panel::config::energy::suggestions::sub" = "Válassza ki, hová tartozik az egyes mérő, és adja hozzá, vagy utasítsa el.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# mérő még nincs}\
+  other {# mérő még nincs}\
+} az energia-irányítópulton";
 "ui::panel::config::energy::tabs::electricity" = "Villamosság";
 "ui::panel::config::energy::tabs::gas" = "Gáz";
 "ui::panel::config::energy::tabs::heat" = "Hő";
@@ -3228,6 +3260,7 @@ other {entitás}  \
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Wi-Fi hitelesítési adatok beállítása";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Beállítás";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Wi-Fi hitelesítő adatok beállítása Matter eszközökhöz";
+"ui::panel::config::matter::panel::show_map" = "Térkép megjelenítése";
 "ui::panel::config::matter::panel::status_offline" = "Offline";
 "ui::panel::config::matter::panel::status_online" = "Online";
 "ui::panel::config::matter::panel::thread_panel" = "Thread beállítások";
@@ -3251,6 +3284,7 @@ other {entitás}  \
 "ui::panel::config::matter::visualization::area" = "Terület";
 "ui::panel::config::matter::visualization::border_router" = "Határútválasztó";
 "ui::panel::config::matter::visualization::bridged" = "Áthidalt";
+"ui::panel::config::matter::visualization::bridged_by" = "Csatlakoztatva:";
 "ui::panel::config::matter::visualization::bridged_device" = "Áthidalt eszköz";
 "ui::panel::config::matter::visualization::bridged_devices" = "Áthidalt eszközök";
 "ui::panel::config::matter::visualization::empty" = "Még nem érhetők el hálózati topológiai adatok.";
@@ -3720,12 +3754,14 @@ other {entitás}  \
 "ui::panel::config::tag::add_tag" = "Matrica hozzáadása";
 "ui::panel::config::tag::confirm_delete" = "A(z) „{tag}” címke véglegesen törlésre kerül.";
 "ui::panel::config::tag::confirm_delete_title" = "Matrica törlése?";
+"ui::panel::config::tag::detail::companion_apps" = "Mobilalkalmazás";
 "ui::panel::config::tag::detail::description" = "Leírás";
 "ui::panel::config::tag::detail::name" = "Elnevezés";
 "ui::panel::config::tag::detail::new_tag" = "Új matrica hozzáadása";
 "ui::panel::config::tag::detail::tag_details" = "Címke részletei";
 "ui::panel::config::tag::detail::tag_id" = "Matrica azonosítója";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Automatikusan generálódik, ha üresen hagyja.";
+"ui::panel::config::tag::detail::usage" = "A címke automatizmust indíthat el, amikor beolvasásra kerül. Használhat NFC-matricákat, QR-kódokat vagy bármilyen más típusú címkét. Használja a(z) {companion_link} hivatkozást, hogy ezt a címkét programozható NFC-matricára írja vagy másolja és nyomtassa ki az alábbi QR-kódot.";
 "ui::panel::config::tag::detail::use_custom_id" = "Egyéni címke azonosító használata";
 "ui::panel::config::tag::never_scanned" = "Sosem volt beolvasva";
 "ui::panel::config::tag::no_tags" = "Nincsenek bekonfigurált matricák";
@@ -4977,6 +5013,7 @@ other {entitás}  \
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Megújulók";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Nap";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Víz";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Összesen {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "{name} termelés";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Akkumulátor összesen";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Költség";
@@ -5027,6 +5064,10 @@ other {entitás}  \
 "ui::panel::lovelace::cards::todo-list::add_item" = "Tétel hozzáadása";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Elkészült tételek";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Elkészült tételek törlése";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {tétel}\
+  other {tétel}\
+} véglegesen törlésre kerül a teendők listájáról.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Törli az elkészült tételeket?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Tétel törlése";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Kilépés az átrendezési módból";
@@ -5244,8 +5285,13 @@ other {entitás}  \
 "ui::panel::marketplace::column::installed_version" = "Telepített verzió";
 "ui::panel::marketplace::common::type::theme" = "Téma";
 "ui::panel::my::component_not_loaded" = "Ezt az átirányítást a Home Assistant példánya nem támogatja. Az átirányítás használatához szüksége van az {integration} integrációra.";
+"ui::panel::my::documentation" = "dokumentáció";
+"ui::panel::my::download_app" = "Kattintson ide az alkalmazás letöltéséhez";
 "ui::panel::my::error" = "Ismeretlen hiba történt";
 "ui::panel::my::faq_link" = "My Home Assistant GYIK";
+"ui::panel::my::no_supervisor" = "Ez az átirányítás nem támogatott ebben a Home Assistant telepítésében. A Home Assistant OS telepítési módszer szükséges hozzá. További információért tekintse meg: {docs_link}.";
+"ui::panel::my::not_app" = "Ez az átirányítás csak olyan mobileszközről működik, amelyen telepítve van a Home Assistant mobilalkalmazás {link}.";
+"ui::panel::my::not_supported" = "A Home Assistant ezen példánya nem támogatja ezt az átirányítást. Ellenőrizze a {link} fájlban a támogatott átirányításokat és hogy azok melyik verziótól elérhetőek.";
 "ui::panel::my::url_error" = "A megadott URL érvénytelen.";
 "ui::panel::page-onboarding::welcome::appstore" = "Letöltés az App Store-ból";
 "ui::panel::page-onboarding::welcome::playstore" = "Letöltés a Google Play-ről";
