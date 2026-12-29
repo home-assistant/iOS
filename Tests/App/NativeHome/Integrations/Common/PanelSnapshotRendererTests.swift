@@ -22,16 +22,16 @@ struct PanelSnapshotRendererTests {
         )
         #expect(drawnIn == (style == .dark ? .dark : .light))
     }
-}
 
-private struct ColorSchemeReader: View {
-    let onChange: (ColorScheme) -> Void
-    @Environment(\.colorScheme) private var colorScheme
+    private struct ColorSchemeReader: View {
+        let onChange: (ColorScheme) -> Void
+        @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
-        Color(.systemBackground)
-            .onAppear { onChange(colorScheme) }
-            .onChange(of: colorScheme) { onChange($0) }
+        var body: some View {
+            Color(.systemBackground)
+                .onAppear { onChange(colorScheme) }
+                .onChange(of: colorScheme) { onChange($0) }
+        }
     }
 }
 #endif
