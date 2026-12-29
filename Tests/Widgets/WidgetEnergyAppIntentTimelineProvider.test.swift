@@ -109,6 +109,60 @@ struct WidgetEnergyAppIntentTimelineProviderTests {
         #expect(connection.sentCommands == ["energy/get_prefs"])
     }
 
+    /// The configuration and the live readings have the same deadline: without them the widget shows
+    /// what it did get.
+    @available(iOS 17, *)
+    @Test(arguments: ["config", "states/sensor.solar_power"])
+    func aRequestThatNeverAnswersOnlyCostsItsOwnFigure(command: String) async {
+        Current.date = { Self.today(hour: 12) }
+        let hour = Calendar.current.startOfDay(for: Self.today(hour: 12)).addingTimeInterval(3600)
+        let (server, connection) = install { request in
+            switch request.type.command {
+            case "energy/get_prefs":
+                return .success(Self.prefs([
+                    ["type": "solar", "stat_energy_from": "solar", "stat_rate": "sensor.solar_power"],
+                    ["type": "gas", "stat_energy_from": "gas"],
+                ]))
+            case "recorder/statistics_during_period":
+                return .success(HAData(value: ["solar": [["start": hour.timeIntervalSince1970, "change": 3.0]]]))
+            case "config":
+                return .success(HAData(value: ["currency": "USD"]))
+            case "states/sensor.solar_power":
+                return .success(HAData(value: ["state": "250"]))
+            default:
+                return .failure(widgetStubUnexpected)
+            }
+        }
+        connection.hold(command)
+
+        let entry = await WidgetEnergyAppIntentTimelineProvider.$requestTimeout.withValue(0.05) {
+            await provider.snapshot(
+                for: Self.configuration(server: server),
+                in: WidgetTestTimelineContext(family: .systemSmall)
+            )
+        }
+
+        #expect(connection.sentCommands.contains(command))
+        #expect(entry.isConfigured)
+        #expect(entry.solarGenerated == 3)
+        #expect(entry.livePowerSolar == (command == "config" ? 250 : nil))
+    }
+
+    /// Statistics that make no sense are a load failure, not a day without energy.
+    @available(iOS 17, *)
+    @Test func statisticsThatCannotBeReadAreALoadFailure() async {
+        let (server, connection) = install { request in
+            request.type.command == "energy/get_prefs"
+                ? .success(Self.prefs([["type": "solar", "stat_energy_from": "solar"]]))
+                : .success(HAData(value: ["not", "statistics"]))
+        }
+
+        let entry = await provider.snapshot(for: Self.configuration(server: server), in: WidgetTestTimelineContext())
+
+        #expect(entry.loadFailed)
+        #expect(connection.sentCommands.contains("recorder/statistics_during_period"))
+    }
+
     /// A dashboard with no sources is simply not set up yet, which is not a failure.
     @available(iOS 17, *)
     @Test func aDashboardWithoutSourcesIsNotConfigured() async throws {
