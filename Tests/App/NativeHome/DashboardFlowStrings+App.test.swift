@@ -22,6 +22,12 @@ struct DashboardFlowStringsAppTests {
         let strings = DashboardFormStrings.app
         #expect(strings.targetDevice == FrontendStrings.uiComponentsTargetPickerTypeDevice)
         #expect(String(format: strings.fieldUnavailable, "Upload") == L10n.NativeHome.Form.fieldUnavailable("Upload"))
+        // Said in the user's language too: not the English the form starts with.
+        #expect([strings.latitude, strings.longitude, strings.radius, strings.meters] == [
+            FrontendStrings.uiPanelConfigZoneDetailLatitude, FrontendStrings.uiPanelConfigZoneDetailLongitude,
+            FrontendStrings.uiPanelConfigZoneDetailRadius,
+            FrontendStrings.uiPanelConfigCoreSectionCoreCoreConfigElevationMeters,
+        ])
         #expect(DashboardStrings.app.form.unknownItem == FrontendStrings.uiComponentsComboBoxUnknownItem)
     }
 }

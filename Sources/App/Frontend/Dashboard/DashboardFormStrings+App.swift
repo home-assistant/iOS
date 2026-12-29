@@ -10,6 +10,10 @@ extension DashboardFormStrings {
         strings.targetDevice = FrontendStrings.uiComponentsTargetPickerTypeDevice
         strings.targetEntity = FrontendStrings.uiComponentsTargetPickerTypeEntity
         strings.unknownItem = FrontendStrings.uiComponentsComboBoxUnknownItem
+        strings.latitude = FrontendStrings.uiPanelConfigZoneDetailLatitude
+        strings.longitude = FrontendStrings.uiPanelConfigZoneDetailLongitude
+        strings.radius = FrontendStrings.uiPanelConfigZoneDetailRadius
+        strings.meters = FrontendStrings.uiPanelConfigCoreSectionCoreCoreConfigElevationMeters
         // A format the field fills in with what it is called.
         strings.fieldUnavailable = L10n.NativeHome.Form.fieldUnavailable("%@")
         strings.invalidJSON = L10n.NativeHome.Form.invalidJson
