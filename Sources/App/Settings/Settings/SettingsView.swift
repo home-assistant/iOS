@@ -419,7 +419,8 @@ struct SettingsView: View {
             return true
         }
         if includesHomeAssistantPages,
-           Self.homeAssistantPagesMatch(homeAssistantPageGroups, searchQuery: trimmedSearchQuery) {
+           Self.homeAssistantPagesMatch(homeAssistantPageGroups, searchQuery: trimmedSearchQuery)
+           || !foundSubpages.isEmpty {
             return true
         }
         return SettingsSection.allCases.contains { !$0.items(matching: trimmedSearchQuery).isEmpty }
@@ -494,6 +495,7 @@ struct SettingsView: View {
             }
             if includesHomeAssistantPages {
                 homeAssistantPageSections(matching: trimmedSearchQuery)
+                homeAssistantSubpagesSection
             }
             settingsSections(SettingsSection.allCases, matching: trimmedSearchQuery)
         } else {
@@ -564,6 +566,43 @@ struct SettingsView: View {
         }
     }
 
+    /// The pages under Home Assistant's own that a search finds, such as the backups under the
+    /// system's. The blueprints have their row after the automations'.
+    private var foundSubpages: [NativeSettingsSubpage] {
+        let hass = homeAssistantSnapshot ?? nativeHomeViewModel?.context.hass
+        return NativeSettingsSubpage.found(trimmedSearchQuery, in: NativeSettingsSubpage.listed(hass: hass))
+            .filter { $0 != .blueprints }
+    }
+
+    @ViewBuilder
+    private var homeAssistantSubpagesSection: some View {
+        let pages = foundSubpages
+        if let viewModel = nativeHomeViewModel, !pages.isEmpty {
+            Section {
+                ForEach(pages, id: \.self) { page in
+                    if let nativePage = NativeSettingsPage(address: page.address) {
+                        NavigationLink {
+                            NativeSettingsPageView(viewModel: viewModel, page: nativePage)
+                                .nativeHomeEnvironment(viewModel)
+                        } label: {
+                            Label {
+                                Text(page.title)
+                                    .haTextStyle(.primary)
+                            } icon: {
+                                MaterialDesignIconsImage(icon: page.icon, size: SettingsItem.iconSize)
+                            }
+                        }
+                    }
+                }
+            } header: {
+                // Said once, over the first of Home Assistant's pages.
+                if !Self.homeAssistantPagesMatch(homeAssistantPageGroups, searchQuery: trimmedSearchQuery) {
+                    Text(L10n.NativeHome.Settings.HomeAssistant.header)
+                }
+            }
+        }
+    }
+
     /// A page of Home Assistant's settings: pushed when the app draws it, otherwise said to have no
     /// native version yet.
     @ViewBuilder
@@ -616,7 +655,7 @@ struct SettingsView: View {
                     Text(title)
                         .haTextStyle(.primary)
                 } icon: {
-                    MaterialDesignIconsImage(icon: NativeHomeSearchSettings.blueprintsIcon, size: SettingsItem.iconSize)
+                    MaterialDesignIconsImage(icon: NativeSettingsSubpage.blueprints.icon, size: SettingsItem.iconSize)
                 }
             }
         }
