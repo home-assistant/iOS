@@ -22,13 +22,14 @@ struct AppMigrationImporter {
         )
     }
 
-    private func restoreDatabase(_ data: Data) throws {
+    func restoreDatabase(_ data: Data, into database: DatabaseQueue = Current.database()) throws {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("app-migration-\(UUID().uuidString).sqlite")
         defer { try? FileManager.default.removeItem(at: url) }
         try data.write(to: url)
         let source = try DatabaseQueue(path: url.path)
-        try source.backup(to: Current.database())
+        DatabaseQueue.setupSchema(database: source)
+        try source.backup(to: database)
         try source.close()
     }
 
