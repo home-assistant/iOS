@@ -416,6 +416,16 @@ struct ThreadCredentialFlowsTests {
         #expect(shows(transfer, in: driver))
     }
 
+    @Test func tappingTheDatasetCopiesIt() async {
+        let environment = Environment()
+        defer { environment.restore() }
+        let (driver, _) = await showDetails(environment)
+        defer { driver.close() }
+
+        await #expect(driver.tapButton(titled: "tlv-home"))
+        #expect(UIPasteboard.general.string == "tlv-home")
+    }
+
     @Test func aRejectedTransferShowsTheFailure() async throws {
         let environment = Environment()
         defer { environment.restore() }
