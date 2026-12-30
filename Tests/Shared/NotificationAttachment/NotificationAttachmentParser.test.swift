@@ -154,4 +154,32 @@ struct NotificationAttachmentParserTests {
 
         #expect(content.isImageAttachment(at: url))
     }
+
+    @Test(arguments: [
+        ("https://example.com/lazy_video.jpg", "mpeg4"),
+        ("https://example.com/lazy_audio.png", "mp3"),
+        ("https://example.com/lazy_stream.jpg", "public.m3u-playlist"),
+    ])
+    func explicitPlayablePayloadHintTakesPrecedenceOverImageURLExtension(
+        urlString: String,
+        contentType: String
+    ) throws {
+        let content = UNMutableNotificationContent()
+        content.userInfo = ["attachment": ["url": urlString, "content-type": contentType]]
+        let url = try #require(URL(string: urlString))
+
+        #expect(!content.isImageAttachment(at: url))
+    }
+
+    @Test(arguments: [
+        "https://example.com/clip.mp4",
+        "https://example.com/stream.m3u8",
+    ])
+    func playableMediaURLExtensionTakesPrecedenceOverConflictingImagePayloadHint(urlString: String) throws {
+        let content = UNMutableNotificationContent()
+        content.userInfo = ["attachment": ["url": urlString, "content-type": "jpeg"]]
+        let url = try #require(URL(string: urlString))
+
+        #expect(!content.isImageAttachment(at: url))
+    }
 }
