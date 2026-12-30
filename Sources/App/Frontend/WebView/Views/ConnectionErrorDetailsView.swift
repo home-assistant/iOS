@@ -281,11 +281,11 @@ struct ConnectionErrorDetailsView: View {
             title: Current.Log.exportTitle,
             tint: .haPrimary
         ) {
-            if Current.isCatalyst, let logsURL = Current.Log.archiveURL() {
-                URLOpener.shared.open(logsURL, options: [:], completionHandler: nil)
-            } else if let logsURL = Current.Log.archiveURL() {
-                logsShare = ShareWrapper(url: logsURL)
-                feedbackGenerator.notificationOccurred(.success)
+            Task {
+                if let share = await LogsExporter.export() {
+                    logsShare = share
+                    feedbackGenerator.notificationOccurred(.success)
+                }
             }
         }
     }

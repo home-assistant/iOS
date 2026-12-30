@@ -209,17 +209,12 @@ struct DebugView: View {
     }
 
     private func exportLogs() {
-        guard let url = Current.Log.archiveURL() else {
-            Current.Log.error("Logs archive URL not available")
-            return
-        }
-
-        logsURL = url
-        if Current.isCatalyst {
-            URLOpener.shared.open(url, options: [:], completionHandler: nil)
-        } else {
+        loadingLogs = true
+        Task {
+            let share = await LogsExporter.export()
             loadingLogs = false
-            logsShare = ShareWrapper(url: url)
+            logsURL = share?.items.first as? URL
+            logsShare = share
         }
     }
 

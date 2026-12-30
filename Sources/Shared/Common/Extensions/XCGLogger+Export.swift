@@ -49,8 +49,18 @@ public extension XCGLogger {
         archiveURL(sanitized: LogRedaction.isEnabled)
     }
 
-    /// - Parameter sanitized: whether the database and the client events go in as copies with what
-    ///   is personal replaced, as the logs' own lines are written.
+    /// Builds the archive away from the calling thread: copying the database and zipping every log
+    /// is too much for the main one.
+    func makeArchive() async -> URL? {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(returning: self.archiveURL())
+            }
+        }
+    }
+
+    /// - Parameter sanitized: whether the database goes in as a copy with what is personal replaced.
+    ///   The logs and the client events need none: they are written without it.
     func archiveURL(sanitized: Bool) -> URL? {
         Current.Log.verbose("Logs directory is: \(Shared.AppConstants.LogsDirectory)")
 
@@ -73,7 +83,7 @@ public extension XCGLogger {
             return nil
         }
 
-        // Where the sanitized copies are written, until they are in the archive.
+        // Where the sanitized copy of the database is written, until it is in the archive.
         let copies = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try? fileManager.createDirectory(at: copies, withIntermediateDirectories: true)
         defer { try? fileManager.removeItem(at: copies) }
@@ -96,9 +106,7 @@ public extension XCGLogger {
             do {
                 try archive.addEntry(
                     with: AppConstants.clientEventsFile.lastPathComponent,
-                    fileURL: sanitized
-                        ? LogExportSanitizer.sanitizedCopy(ofClientEvents: AppConstants.clientEventsFile, in: copies)
-                        : AppConstants.clientEventsFile
+                    fileURL: AppConstants.clientEventsFile
                 )
             } catch {
                 Current.Log
@@ -109,12 +117,9 @@ public extension XCGLogger {
                 at: Shared.AppConstants.LogsDirectory,
                 includingPropertiesForKeys: nil
             ) {
-                // A log is text; what the watch sent over is an archive of its own.
                 try archive.addEntry(
                     with: logFile.lastPathComponent,
-                    fileURL: sanitized && logFile.pathExtension == "txt"
-                        ? LogExportSanitizer.sanitizedCopy(ofLog: logFile, in: copies)
-                        : logFile
+                    relativeTo: logFile.deletingLastPathComponent()
                 )
             }
             return archiveURL

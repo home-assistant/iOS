@@ -105,7 +105,11 @@ What is personal does not belong in a log either: where the person is (coordinat
 
 - A value on its own goes through `LogRedaction.redact(_:as:)`, a dictionary through `LogRedaction.redactValues(in:)`, a link through `LogRedaction.redactQuery(of:)`, and the address of a server the app does not hold yet through `LogRedaction.redactHost(of:)`.
 - A new field that is personal is added to `LogRedaction.personalKeys`, a new sensor whose state is personal to `LogRedaction.personalSensors`, each with a placeholder of its own.
-- The exported database and client events never pass through the logs' formatter: a new column that holds something personal is added to `LogExportSanitizer`.
+- Client events are stored the same way (`ClientEvent.redacted()`), so the event log shows the placeholders too.
+- The database is working data and keeps the real values; the export takes a sanitized copy of it. A new column that holds something personal is added to `LogExportSanitizer`.
+- A rule added for something earlier versions wrote out raises `LogRedactionUpgrade.version`, which removes the logs and client events written before it, once.
+- Never decide on `LogRedaction.isEnabled` in a default argument of a public function: it is compiled into the calling module.
+- The archive of the logs is built off the main thread: ask for it with `LogsExporter.export()`, never from a view's `body`.
 
 ## `with()` Helper
 
