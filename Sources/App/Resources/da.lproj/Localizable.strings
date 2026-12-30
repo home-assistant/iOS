@@ -1735,12 +1735,12 @@ Home Assistant er open source-software, der beskytter dit privatliv og kører lo
 "settings.apple_tv.success" = "“%@” er logget ind";
 "settings.apple_tv.title" = "Apple TV";
 "settings.apple_tv.unnamed_device" = "Apple TV";
-"settings.apple_watch.server.hidden" = "Hidden";
-"settings.apple_watch.server.home.subtitle" = "Adds a Home tab to the watch app, with summaries and your areas.";
-"settings.apple_watch.server.home.title" = "Show Home dashboard";
-"settings.apple_watch.server.scan_footer" = "Your iPhone scans a code from the watch. To show it, open Settings on your Apple Watch and tap Show Code.";
-"settings.apple_watch.server.show.subtitle" = "When off, the watch app does not use this server: no Home, items, Assist, complications or sensors. Nothing is deleted.";
-"settings.apple_watch.server.show.title" = "Show on Apple Watch";
+"settings.apple_watch.server.hidden" = "Skjult";
+"settings.apple_watch.server.home.subtitle" = "Føjer fanen Hjem til appen på uret. Her kan du se oversigter og dine områder.";
+"settings.apple_watch.server.home.title" = "Vis betjeningspanelet Hjem";
+"settings.apple_watch.server.scan_footer" = "Din iPhone scanner en kode på uret. Du får vist koden ved at åbne Indstillinger på dit Apple Watch og trykke på Vis kode.";
+"settings.apple_watch.server.show.subtitle" = "Når indstillingen er slået fra, bruger appen på uret ikke denne server. Du har derfor ikke adgang til Hjem, elementer, Assist, komplikationer eller sensorer fra serveren. Intet slettes.";
+"settings.apple_watch.server.show.title" = "Vis på Apple Watch";
 "settings.apple_watch.sign_in.announcement.message" = "Indtil nu har uret brugt samme login som din iPhone. Dine elementer og komplikationer ændres ikke.";
 "settings.apple_watch.sign_in.announcement.step_login" = "Log ind på Home Assistant på vegne af uret.";
 "settings.apple_watch.sign_in.announcement.step_open" = "Åbn Home Assistant på dit Apple Watch.";
@@ -1751,7 +1751,7 @@ Home Assistant er open source-software, der beskytter dit privatliv og kører lo
 "settings.apple_watch.sign_in.complete.title" = "Dit Apple Watch er logget ind";
 "settings.apple_watch.sign_in.description" = "Du skal logge ind på Home Assistant igen på vegne af dit Apple Watch. Du kan når som helst logge uret ud via din profil i Home Assistant.";
 "settings.apple_watch.sign_in.error.invalid_code" = "Koden kommer ikke fra Home Assistant på et Apple Watch.";
-"settings.apple_watch.sign_in.error.no_answer" = "The watch did not answer. Raise your wrist, open Home Assistant on the watch and try again.";
+"settings.apple_watch.sign_in.error.no_answer" = "Uret svarede ikke. Løft håndleddet, åbn Home Assistant på uret, og prøv igen.";
 "settings.apple_watch.sign_in.error.other_watch" = "Koden vises ikke længere på uret eller kommer fra et ur, der er parret med en anden iPhone. Scan den kode, der vises på dit ur nu.";
 "settings.apple_watch.sign_in.error.refused" = "Home Assistant afviste loginforsøget. Prøv igen.";
 "settings.apple_watch.sign_in.error.server_unreachable" = "Dit Apple Watch kunne ikke oprette forbindelse til %@.";
@@ -1763,8 +1763,8 @@ Home Assistant er open source-software, der beskytter dit privatliv og kører lo
 "settings.apple_watch.sign_in.no_server.message" = "Føj først din Home Assistant-server til denne iPhone. Derefter kan du logge ind på uret.";
 "settings.apple_watch.sign_in.scan" = "Scan kode";
 "settings.apple_watch.sign_in.scan_description" = "Ret kameraet mod dit Apple Watch";
-"settings.apple_watch.sign_in.sending.message" = "Raise your wrist and keep Home Assistant open on the watch until it is signed in.";
-"settings.apple_watch.sign_in.sending.title" = "Keep your Apple Watch awake";
+"settings.apple_watch.sign_in.sending.message" = "Løft håndleddet, og lad Home Assistant være åben på uret, indtil det er logget ind.";
+"settings.apple_watch.sign_in.sending.title" = "Hold dit Apple Watch vågent";
 "settings.apple_watch.sign_in.servers" = "Servere";
 "settings.apple_watch.sign_in.skip_new" = "Hvis du springer en server over, er den først tilgængelig på uret, når du har logget ind på den.";
 "settings.apple_watch.sign_in.skip_sharing" = "Hvis du springer en server over, bruger uret indtil videre samme login som din iPhone til den server. Du får en påmindelse senere.";
@@ -2134,7 +2134,7 @@ Importen erstatter alle kategorier, der vises på denne skærm, herunder appinds
 "settings.debugging.title" = "Fejlfinding";
 "settings.debugging.web_view_empty_state_timeout.title" = "Timeout for tom webvisning";
 "settings.details_section.apple_watch_row.title" = "Apple Watch";
-"settings.details_section.car_play_row.title" = "CarPlay & HomeView";
+"settings.details_section.car_play_row.title" = "CarPlay og HomeView";
 "settings.details_section.location_settings_row.title" = "Lokalitet";
 "settings.details_section.notification_settings_row.title" = "Notifikationer";
 "settings.details_section.watch_row_complications.title" = "Komplikationer";
@@ -2201,7 +2201,7 @@ Importen erstatter alle kategorier, der vises på denne skærm, herunder appinds
 "settings.search_keywords.voice_tools_server" = "wyoming, tale, stemme, assist, tale til tekst, tekst til tale, stt, TTS, mikrofon, diktering";
 "settings.search_keywords.watch" = "apple watch, watchos, konfiguration";
 "settings.search_keywords.widgets" = "hjemmeskærm, låseskærm, brugerdefinerede widgets";
-"settings.sections.apple_ecosystem.header" = "Apple ecosystem";
+"settings.sections.apple_ecosystem.header" = "Apples økosystem";
 "settings.sections.customize_experience.header" = "Tilpas din oplevelse";
 "settings.sections.help_support.header" = "Hjælp og support";
 "settings.sections.privacy_security.header" = "Privatliv og sikkerhed";

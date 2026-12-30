@@ -2201,7 +2201,7 @@ Durch den Import werden alle auf diesem Bildschirm aufgeführten Kategorien, ein
 "settings.search_keywords.voice_tools_server" = "Wyoming, Sprache, Stimme, Assist, Sprache-zu-Text, Text-zu-Sprache, STT, TTS, Mikrofon, Diktierfunktion";
 "settings.search_keywords.watch" = "Apple Watch, watchOS, Konfiguration";
 "settings.search_keywords.widgets" = "Startbildschirm, Sperrbildschirm, benutzerdefinierte Widgets";
-"settings.sections.apple_ecosystem.header" = "Apple ecosystem";
+"settings.sections.apple_ecosystem.header" = "Apple-Ökosystem";
 "settings.sections.customize_experience.header" = "Passe dein Erlebnis individuell an";
 "settings.sections.help_support.header" = "Hilfe & Unterstützung";
 "settings.sections.privacy_security.header" = "Datenschutz und Sicherheit";
