@@ -202,8 +202,8 @@
 "ui::card_features::area_controls::cover-shutter::on" = "Åbn skodder i området";
 "ui::card_features::area_controls::cover-window::off" = "Luk vinduer i området";
 "ui::card_features::area_controls::cover-window::on" = "Åbn vinduer i området";
-"ui::card_features::area_controls::fan::off" = "Sluk ventilatorer i området";
-"ui::card_features::area_controls::fan::on" = "Tænd ventilatorer i området";
+"ui::card_features::area_controls::fan::off" = "Sluk blæsere i området";
+"ui::card_features::area_controls::fan::on" = "Tænd blæsere i området";
 "ui::card_features::area_controls::light::off" = "Sluk lys i området";
 "ui::card_features::area_controls::light::on" = "Tænd lys i området";
 "ui::card_features::area_controls::switch::off" = "Slå kontakter i området fra";

@@ -1735,12 +1735,12 @@ O Home Assistant é de código aberto, defende a privacidade e funciona localmen
 "settings.apple_tv.success" = "Sessão iniciada em “%@”";
 "settings.apple_tv.title" = "Apple TV";
 "settings.apple_tv.unnamed_device" = "Apple TV";
-"settings.apple_watch.server.hidden" = "Hidden";
-"settings.apple_watch.server.home.subtitle" = "Adds a Home tab to the watch app, with summaries and your areas.";
-"settings.apple_watch.server.home.title" = "Show Home dashboard";
-"settings.apple_watch.server.scan_footer" = "Your iPhone scans a code from the watch. To show it, open Settings on your Apple Watch and tap Show Code.";
-"settings.apple_watch.server.show.subtitle" = "When off, the watch app does not use this server: no Home, items, Assist, complications or sensors. Nothing is deleted.";
-"settings.apple_watch.server.show.title" = "Show on Apple Watch";
+"settings.apple_watch.server.hidden" = "Oculto";
+"settings.apple_watch.server.home.subtitle" = "Adiciona uma aba Início ao app do relógio, com resumos e suas áreas.";
+"settings.apple_watch.server.home.title" = "Mostrar dashboard Início";
+"settings.apple_watch.server.scan_footer" = "Seu iPhone escaneia um código do relógio. Para exibi-lo, abra Ajustes no Apple Watch e toque em Mostrar código.";
+"settings.apple_watch.server.show.subtitle" = "Quando desativado, o app do relógio não usa este servidor: sem Início, itens, Assist, complicações ou sensores. Nada é excluído.";
+"settings.apple_watch.server.show.title" = "Mostrar no Apple Watch";
 "settings.apple_watch.sign_in.announcement.message" = "Até agora, ele usava o login do seu iPhone. Seus itens e complicações permanecem como estão.";
 "settings.apple_watch.sign_in.announcement.step_login" = "Faça login no Home Assistant, para o relógio.";
 "settings.apple_watch.sign_in.announcement.step_open" = "Abra o Home Assistant no seu Apple Watch.";
@@ -1751,7 +1751,7 @@ O Home Assistant é de código aberto, defende a privacidade e funciona localmen
 "settings.apple_watch.sign_in.complete.title" = "Seu Apple Watch está conectado";
 "settings.apple_watch.sign_in.description" = "Você fará login no Home Assistant mais uma vez, para o relógio. Você pode desconectá-lo a qualquer momento no seu perfil do Home Assistant.";
 "settings.apple_watch.sign_in.error.invalid_code" = "Este não é um código do Home Assistant em um Apple Watch.";
-"settings.apple_watch.sign_in.error.no_answer" = "The watch did not answer. Raise your wrist, open Home Assistant on the watch and try again.";
+"settings.apple_watch.sign_in.error.no_answer" = "O relógio não respondeu. Levante o pulso, abra o Home Assistant no relógio e tente novamente.";
 "settings.apple_watch.sign_in.error.other_watch" = "Este código é de um relógio emparelhado com outro iPhone ou não está mais na tela do relógio. Escaneie o código que seu relógio mostra agora.";
 "settings.apple_watch.sign_in.error.refused" = "O Home Assistant não aceitou o login. Tente novamente.";
 "settings.apple_watch.sign_in.error.server_unreachable" = "O Apple Watch não conseguiu acessar %@.";
@@ -1763,8 +1763,8 @@ O Home Assistant é de código aberto, defende a privacidade e funciona localmen
 "settings.apple_watch.sign_in.no_server.message" = "Primeiro, adicione seu servidor do Home Assistant a este iPhone. Depois, você poderá fazer login no relógio.";
 "settings.apple_watch.sign_in.scan" = "Escanear código";
 "settings.apple_watch.sign_in.scan_description" = "Aponte a câmera para seu Apple Watch";
-"settings.apple_watch.sign_in.sending.message" = "Raise your wrist and keep Home Assistant open on the watch until it is signed in.";
-"settings.apple_watch.sign_in.sending.title" = "Keep your Apple Watch awake";
+"settings.apple_watch.sign_in.sending.message" = "Levante o pulso e mantenha o Home Assistant aberto no relógio até que a sessão seja iniciada.";
+"settings.apple_watch.sign_in.sending.title" = "Mantenha seu Apple Watch ativo";
 "settings.apple_watch.sign_in.servers" = "Servidores";
 "settings.apple_watch.sign_in.skip_new" = "Um servidor que você pular não ficará disponível no relógio até que você faça login nele.";
 "settings.apple_watch.sign_in.skip_sharing" = "Um servidor que você pular continuará usando o login do seu iPhone por enquanto. Você receberá um lembrete.";
@@ -2134,7 +2134,7 @@ A importação substitui todas as categorias listadas nesta tela, incluindo as c
 "settings.debugging.title" = "Depuração";
 "settings.debugging.web_view_empty_state_timeout.title" = "Tempo limite de estado vazio da visualização web";
 "settings.details_section.apple_watch_row.title" = "Apple Watch";
-"settings.details_section.car_play_row.title" = "CarPlay & HomeView";
+"settings.details_section.car_play_row.title" = "CarPlay e HomeView";
 "settings.details_section.location_settings_row.title" = "Localização";
 "settings.details_section.notification_settings_row.title" = "Notificações";
 "settings.details_section.watch_row_complications.title" = "Complicações";
@@ -2201,7 +2201,7 @@ A importação substitui todas as categorias listadas nesta tela, incluindo as c
 "settings.search_keywords.voice_tools_server" = "wyoming, fala, voz, assist, fala em texto, texto em fala, stt, tts, microfone, ditado";
 "settings.search_keywords.watch" = "apple watch, watchos, configuração";
 "settings.search_keywords.widgets" = "tela inicial, tela de bloqueio, widgets personalizados";
-"settings.sections.apple_ecosystem.header" = "Apple ecosystem";
+"settings.sections.apple_ecosystem.header" = "Ecossistema Apple";
 "settings.sections.customize_experience.header" = "Personalize sua experiência";
 "settings.sections.help_support.header" = "Ajuda e suporte";
 "settings.sections.privacy_security.header" = "Privacidade e segurança";
