@@ -598,8 +598,7 @@ extension DashboardsEnergyStrings {
         strings.retry = FrontendStrings.uiCommonRetry
         strings
             .suggestionsTitle = {
-                $0 == 1 ? L10n.NativeHome.Dashboards.Energy.SuggestionsTitle.one($0) : L10n.NativeHome.Dashboards.Energy
-                    .SuggestionsTitle.other($0)
+                FrontendStrings.format(FrontendStrings.uiPanelConfigEnergySuggestionsTitle, ["count": $0])
             }
         return strings
     }

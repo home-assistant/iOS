@@ -249,6 +249,7 @@
 "ui::common::reset" = "Reset";
 "ui::common::retry" = "Retry";
 "ui::common::save" = "Cadw";
+"ui::common::search" = "Chwilio";
 "ui::common::stay" = "Aros";
 "ui::common::submit" = "Submit";
 "ui::common::subpage_tabs" = "Pages";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Language";
 "ui::components::logbook::automation_triggered" = "Triggered";
 "ui::components::logbook::cause::by" = "By {name}";
+"ui::components::logbook::cause::by_automation" = "By automation: {name}";
+"ui::components::logbook::cause::by_script" = "By script: {name}";
+"ui::components::logbook::cause::by_state_change" = "By state change: {name}";
 "ui::components::logbook::cause::scheduled" = "Scheduled";
 "ui::components::logbook::cause::via" = "Via {name}";
 "ui::components::logbook::entries_not_found" = "Heb ganfod gweithgaredd";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Dewisiadau system ar gyfer {integration}";
 "ui::dialogs::date-picker::title" = "Select date";
 "ui::dialogs::date-picker::today" = "Today";
+"ui::dialogs::device-registry-detail::enabled_cause" = "Mae'r {type} wedi'i analluogi gan {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "device";
+"ui::dialogs::device-registry-detail::type::service" = "service";
 "ui::dialogs::enter_code::title" = "Enter code";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Associated zone";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Calendar color";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Other controllers";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Ychwanegu dyfais Mater";
 "ui::dialogs::matter-add-device::existing::question" = "Which controller is it connected to?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Chwiliwch am y modd rhannu yn ap eich rheolydd, a'i gychwyn. Fe gewch god osod, nodwch hwnnw isod.";
 "ui::dialogs::matter-add-device::generic::header" = "Enter setup code";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Tap {link_apps_services} and choose {home_assistant} from the list.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Paste the code you just received from the other controller.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Copïo'r cod paru";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Link apps and services";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Linked Matter apps and services";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Pairing code";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Dewch o hyd i'ch dyfais yn ap Google Home. Tapiwch yr eicon gêr i agor gosodiadau'r ddyfais, yna tapiwch ar fanylion y Ddyfais.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Tap {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Tap {link_apps_services} and choose {use_pairing_code} from the list";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Use Pairing Code";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Yes. It’s already in use.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "My device is brand new or factory reset.";
 "ui::dialogs::matter-add-device::main::header" = "Ychwanegu dyfais Mater";
 "ui::dialogs::matter-add-device::main::question" = "Is your device already added to another Matter controller?";
+"ui::dialogs::matter-add-device::new::appstore" = "Llwytho ar yr App Store";
 "ui::dialogs::matter-add-device::new::download_app" = "Install it from the Google Play Store or the App Store if you don't have it. If you're already using the iOS app, make sure your iPhone or iPad is running iOS 16 or newer.";
+"ui::dialogs::matter-add-device::new::header" = "Ychwanegu dyfais Mater";
 "ui::dialogs::matter-add-device::new::note" = "You need to use the Home Assistant Companion app on your mobile phone to add Matter devices.";
+"ui::dialogs::matter-add-device::new::playstore" = "Get it on Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Create as a new action";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Create as a new condition";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Create as a new trigger";
@@ -1327,6 +1342,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Cyn";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Cyn gwrthbwyso (dewisol)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "If template renders a value equal to true";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "If triggered by";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Wedi'i gychwyn gan";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Dim cefnogaeth golygydd gweledol ar gyfer y cyflwr: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "You are viewing a preview of the automation config, do you want to take control?";
@@ -1560,6 +1576,10 @@
 "ui::panel::config::backup::agents::location_settings" = "Location settings";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Additional storage";
 "ui::panel::config::backup::agents::retention_all" = "Keep all backups";
+"ui::panel::config::backup::agents::retention_backups" = "Keep {count} {count, plural,\
+ one {backup}\
+ other {backups}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Retention paused";
 "ui::panel::config::backup::agents::unavailable_agents" = "Lleoliadau sydd ddim ar gael\
 ";
@@ -1620,6 +1640,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Decryption is not supported for this backup. The downloaded backup will remain encrypted and can't be opened. To restore it, you will need the encryption key.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Decryption unsupported";
 "ui::panel::config::backup::dialogs::download::description" = "This backup is encrypted with a different encryption key than the current one, please enter the encryption key of this backup.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "You can still {download_it_encrypted}. To restore it, you will need the encryption key.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "download the backup encrypted";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Allwedd amgryptio";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "An error occurred while checking the backup, please try again. Error message: {error}";
@@ -1856,6 +1877,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "View blueprint content";
 "ui::panel::config::blueprint::caption" = "Brasluniau";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Mewnforio glasbrint";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Please remove all below {type} that use this blueprint before deleting it. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "This blueprint is in use and cannot be deleted";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "View automations";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "View scripts";
@@ -1963,12 +1985,15 @@
 "ui::panel::config::category::editor::name" = "Name";
 "ui::panel::config::category::editor::unknown_error" = "An unknown error happened when saving the category";
 "ui::panel::config::cloud::account::access_ends" = "Access ends {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "analluogi";
+"ui::panel::config::cloud::account::alexa::enable" = "galluogi";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Galluogi'r sgil Home Assistant ar gyfer Alexa";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "A ddylai endidau newydd gael eu hamlygu i Alexa yn awtomatig? Yn amlygu dyfeisiau a gefnogir nad ydynt wedi'u dosbarthu fel dyfeisiau diogelwch.";
 "ui::panel::config::cloud::account::alexa::info" = "Gyda'r integreiddiad Alexa ar gyfer Home Assistant Cloud byddwch chi'n gallu rheoli'ch holl ddyfeisiau Home Assistant trwy unrhyw ddyfais sydd wedi'i galluogi gan Alexa.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Os byddwch chi'n galluogi adrodd cyflwr, bydd Home Assistant yn anfon pob newid cyflwr endidau agored i Amazon. Mae hyn yn caniatáu ichi weld y cyflyrau diweddaraf yn ap Alexa bob amser a defnyddio'r newidiadau cyflwr i greu arferion.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Before you can use Alexa, you need to activate the Home Assistant skill for Alexa in the Alexa app.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Parhau i osod Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Methu {enable_disable}'r cyflwr adrodd.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Configure";
@@ -2104,6 +2129,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "You can use text-to-speech in automations and scripts by using the \"tts.cloud_say\" action.";
 "ui::panel::config::cloud::account::tts::title" = "Testun-i-leferydd";
 "ui::panel::config::cloud::account::tts::try" = "Rhowch gynnig arni";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Unable to load example. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Let an outside service send data into Home Assistant to trigger an automation. Each gets its own secret URL, with no open ports.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Treat webhook URLs like passwords, and avoid wiring them to anything risky like unlocking a door.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "What you can do with webhooks";
@@ -2175,6 +2201,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Wedi anghofio cyfrinair?";
 "ui::panel::config::cloud::login::hero_lead" = "The easy, secure, and private way to get more out of Home Assistant, and the simplest way to fund its development.";
 "ui::panel::config::cloud::login::hero_title" = "Tools for your home, support for the Open Home";
+"ui::panel::config::cloud::login::partner_note" = "This service is run by our partner {nabu_casa_link}, a company founded by the founders of Home Assistant.";
 "ui::panel::config::cloud::login::password" = "Cyfrinair";
 "ui::panel::config::cloud::login::password_error_msg" = "Rhaid i gyfrineiriau fod o leiaf 8 nod o hyd";
 "ui::panel::config::cloud::login::sign_in" = "Mewngofnodi";
@@ -2191,6 +2218,7 @@
 "ui::panel::config::cloud::register::email_address" = "Cyfeiriad ebost";
 "ui::panel::config::cloud::register::headline" = "Dechreuwch eich treial am ddim";
 "ui::panel::config::cloud::register::information" = "Crëwch gyfrif i ddechrau eich treial mis am ddim gyda Home Assistant Cloud. Does dim angen manylion talu.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Nothing arrived? Check your spam folder, or {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "resend the confirmation email";
 "ui::panel::config::cloud::register::sign_in_instead" = "Sign in instead";
 "ui::panel::config::cloud::register::start_trial" = "Dechrau'r treial";
@@ -2654,6 +2682,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Grid consumption";
 "ui::panel::config::energy::suggestions::slots::solar" = "Solar production";
 "ui::panel::config::energy::suggestions::sub" = "Choose where each meter belongs and add it, or dismiss it.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# meter isn't}\
+  other {# meters aren't}\
+} in your energy dashboard yet";
 "ui::panel::config::energy::tabs::electricity" = "Electricity";
 "ui::panel::config::energy::tabs::gas" = "Nwy";
 "ui::panel::config::energy::tabs::heat" = "Heat";
@@ -3229,6 +3261,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Set Wi-Fi credentials";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Set";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Set the Wi-Fi credentials for Matter devices";
+"ui::panel::config::matter::panel::show_map" = "Show map";
 "ui::panel::config::matter::panel::status_offline" = "Offline";
 "ui::panel::config::matter::panel::status_online" = "Online";
 "ui::panel::config::matter::panel::thread_panel" = "Thread settings";
@@ -3252,6 +3285,7 @@
 "ui::panel::config::matter::visualization::area" = "Area";
 "ui::panel::config::matter::visualization::border_router" = "Border router";
 "ui::panel::config::matter::visualization::bridged" = "Bridged";
+"ui::panel::config::matter::visualization::bridged_by" = "Connected via";
 "ui::panel::config::matter::visualization::bridged_device" = "Bridged device";
 "ui::panel::config::matter::visualization::bridged_devices" = "Bridged devices";
 "ui::panel::config::matter::visualization::empty" = "No network topology data is available yet.";
@@ -3721,12 +3755,14 @@
 "ui::panel::config::tag::add_tag" = "Ychwanegu tag";
 "ui::panel::config::tag::confirm_delete" = "The tag ''{tag}'' will be permanently deleted.";
 "ui::panel::config::tag::confirm_delete_title" = "Delete tag?";
+"ui::panel::config::tag::detail::companion_apps" = "apiau cydymaith";
 "ui::panel::config::tag::detail::description" = "Disgrifiad";
 "ui::panel::config::tag::detail::name" = "Enw";
 "ui::panel::config::tag::detail::new_tag" = "Tag newydd";
 "ui::panel::config::tag::detail::tag_details" = "Tag details";
 "ui::panel::config::tag::detail::tag_id" = "ID Tag";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Yn cynhyrchu'n awtomatig os caiff ei adael yn wag";
+"ui::panel::config::tag::detail::usage" = "Gall tag sbarduno awtomeiddiad wrth ei sganio, gallwch ddefnyddio tagiau NFC, codau QR neu unrhyw fath arall o dag. Defnyddiwch ein {companion_link} i ysgrifennu'r tag hwn i dag NFC rhaglenadwy neu i greu cod QR isod.";
 "ui::panel::config::tag::detail::use_custom_id" = "Use a custom tag ID";
 "ui::panel::config::tag::never_scanned" = "Byth wedi'i sganio";
 "ui::panel::config::tag::no_tags" = "Dim tagiau";
@@ -4381,7 +4417,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} strong";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} weak";
-"ui::panel::config::zha::network_health::snapshot" = "Snapshot of your Zigbee network. Signal strength changes often, so a single weak value is not a problem.";
+"ui::panel::config::zha::network_health::snapshot" = "This is a snapshot of your Zigbee network. Signal strength changes often, so a device that is weak now can be fine later. Only look into it if it stays weak.";
 "ui::panel::config::zha::network_health::title" = "Network health";
 "ui::panel::config::zha::network_health::updated" = "Updated {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "via {router}";
@@ -4977,6 +5013,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Low-carbon";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Solar";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Dŵr";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Total {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Production {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Battery total";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Cost";
@@ -5027,6 +5064,10 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::todo-list::add_item" = "Ychwanegu eitem";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Completed";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Remove completed items";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {item}\
+  other {items}\
+} will be permanently removed from the to-do list.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Remove completed items?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Dileu eitem";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Exit reorder mode";
@@ -5244,8 +5285,13 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::marketplace::column::installed_version" = "Installed version";
 "ui::panel::marketplace::common::type::theme" = "Theme";
 "ui::panel::my::component_not_loaded" = "This redirect is not supported by your Home Assistant instance. You need the integration {integration} to use this redirect.";
+"ui::panel::my::documentation" = "dogfennaeth";
+"ui::panel::my::download_app" = "Clicia yma i lawrlwytho'r ap";
 "ui::panel::my::error" = "An unknown error occurred";
 "ui::panel::my::faq_link" = "My Home Assistant FAQ";
+"ui::panel::my::no_supervisor" = "This redirect is not supported by your Home Assistant installation. It needs the Home Assistant OS installation method. For more information, see the {docs_link}.";
+"ui::panel::my::not_app" = "This redirect only works from a mobile device that has the Home Assistant Companion app installed. {link}.";
+"ui::panel::my::not_supported" = "Nid yw'r ailgyfeirio hwn yn cael ei gefnogi gan eich enghraifft Home Assistant. Gwiriwch y {link} ar gyfer yr ailgyfeiriadau sy'n cael eu cefnogi a'r fersiwn y cawsant eu cyflwyno.";
 "ui::panel::my::url_error" = "The provided URL is invalid.";
 "ui::panel::page-onboarding::welcome::appstore" = "Llwytho ar yr App Store";
 "ui::panel::page-onboarding::welcome::playstore" = "Get it on Google Play";

@@ -43,7 +43,10 @@ extension DashboardCloudStrings {
             }
         }
         strings.trialNote = FrontendStrings.uiPanelConfigCloudLoginTrialNote
-        strings.partnerNote = Words.partnerNote
+        strings.partnerNote = FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCloudLoginPartnerNote,
+            ["nabu_casa_link": "[Nabu Casa, Inc](https://www.nabucasa.com)"]
+        )
         strings.signIn = FrontendStrings.uiPanelConfigCloudLoginSignIn
         strings.signInLead = FrontendStrings.uiPanelConfigCloudLoginSignInLead
         strings.email = FrontendStrings.uiPanelConfigCloudAccountEmail
@@ -98,7 +101,11 @@ extension DashboardCloudStrings {
         strings.registerWaiting = FrontendStrings.uiPanelConfigCloudRegisterWaitingForConfirmation
         strings.registerChecking = FrontendStrings.uiPanelConfigCloudRegisterCheckingConfirmation
         strings.registerAutoLoginFailed = FrontendStrings.uiPanelConfigCloudRegisterAutoLoginFailed
-        strings.registerNothingArrived = Words.registerNothingArrived
+        // The whole sentence, as a language can go on after the link, which is also a button under it.
+        strings.registerNothingArrived = FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCloudRegisterNothingArrived,
+            ["resend_link": FrontendStrings.uiPanelConfigCloudRegisterResendLink]
+        )
         strings.registerResend = FrontendStrings.uiPanelConfigCloudRegisterResendLink
         strings.registerClickedConfirm = FrontendStrings.uiPanelConfigCloudRegisterClickedConfirm
         strings.registerVerificationSent = FrontendStrings.uiPanelConfigCloudRegisterVerificationEmailSent
@@ -303,7 +310,13 @@ extension DashboardCloudStrings {
         strings.configDocumentation = FrontendStrings.uiPanelConfigCloudAccountGoogleConfigDocumentation
         strings.alexaExposeNewInfo = FrontendStrings.uiPanelConfigCloudAccountAlexaExposeNewEntitiesInfo
         strings.alexaStateReportingInfo = FrontendStrings.uiPanelConfigCloudAccountAlexaInfoStateReporting
-        strings.stateReportingError = { $0 ? Words.StateReportingError.enable : Words.StateReportingError.disable }
+        strings.stateReportingError = { isEnabling in
+            FrontendStrings.format(FrontendStrings.uiPanelConfigCloudAccountAlexaStateReportingError, [
+                "enable_disable": isEnabling
+                    ? FrontendStrings.uiPanelConfigCloudAccountAlexaEnable
+                    : FrontendStrings.uiPanelConfigCloudAccountAlexaDisable,
+            ])
+        }
         strings.googleTitle = FrontendStrings.uiPanelConfigCloudAccountGoogleTitle
         strings.googleInfo = FrontendStrings.uiPanelConfigCloudAccountGoogleInfo
         strings.googleNotConfiguredTitle = FrontendStrings.uiPanelConfigCloudAccountGoogleNotConfiguredTitle

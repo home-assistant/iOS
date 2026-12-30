@@ -249,6 +249,7 @@
 "ui::common::reset" = "Nulstil";
 "ui::common::retry" = "Prøv igen";
 "ui::common::save" = "Gem";
+"ui::common::search" = "Søg";
 "ui::common::stay" = "Bliv";
 "ui::common::submit" = "Indsend";
 "ui::common::subpage_tabs" = "Sider";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "Sprog";
 "ui::components::logbook::automation_triggered" = "Udløst";
 "ui::components::logbook::cause::by" = "Af {name}";
+"ui::components::logbook::cause::by_automation" = "Af automatiseringen {name}";
+"ui::components::logbook::cause::by_script" = "Af scriptet {name}";
+"ui::components::logbook::cause::by_state_change" = "Af tilstandsskift: {name}";
 "ui::components::logbook::cause::scheduled" = "Planlagt";
 "ui::components::logbook::cause::via" = "Via {name}";
 "ui::components::logbook::entries_not_found" = "Der blev ikke fundet nogen aktivitet.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "Systemindstillinger for {integration}";
 "ui::dialogs::date-picker::title" = "Vælg dato";
 "ui::dialogs::date-picker::today" = "I dag";
+"ui::dialogs::device-registry-detail::enabled_cause" = "Denne {type} er deaktiveret af {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "enhed";
+"ui::dialogs::device-registry-detail::type::service" = "tjeneste";
 "ui::dialogs::enter_code::title" = "Indtast kode";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Tilknyttet zone";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Kalenderfarve";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Andre controllere";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Tilføj Matter-enhed";
 "ui::dialogs::matter-add-device::existing::question" = "Hvilken controller er den forbundet til?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Find delingstilstanden i controllerens app, og aktivér den. Indtast den opsætningskode, du får, nedenfor.";
 "ui::dialogs::matter-add-device::generic::header" = "Indtast opsætningskode";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Tryk på {link_apps_services}, og vælg {home_assistant} fra listen.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Indsæt den kode, du lige har modtaget fra den anden controller.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Kopiér parringskode";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Forbind apps og tjenester";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Forbundne Matter-apps og -tjenester";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Parringskode";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Find din enhed i Google Home-appen. Tryk på tandhjulsikonet for at åbne enhedsindstillingerne, og tryk derefter på Enhedsoplysninger.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Tryk på {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Tryk på {link_apps_services}, og vælg {use_pairing_code} på listen.";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Brug parringskode";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Ja, den er allerede i brug.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Min enhed er helt ny eller fabriksnulstillet.";
 "ui::dialogs::matter-add-device::main::header" = "Tilføj Matter-enhed";
 "ui::dialogs::matter-add-device::main::question" = "Er din enhed allerede føjet til en anden Matter-controller?";
+"ui::dialogs::matter-add-device::new::appstore" = "Hent appen i App Store";
 "ui::dialogs::matter-add-device::new::download_app" = "Hvis du ikke har appen, kan du installere den fra Google Play Butik eller App Store. Hvis du allerede bruger iOS-appen, skal din iPhone eller iPad køre iOS 16 eller nyere.";
+"ui::dialogs::matter-add-device::new::header" = "Tilføj Matter-enhed";
 "ui::dialogs::matter-add-device::new::note" = "Du skal bruge Home Assistant-appen på din mobiltelefon for at tilføje Matter-enheder.";
+"ui::dialogs::matter-add-device::new::playstore" = "Hent appen i Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Opret som en ny handling";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Opret som en ny betingelse";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Opret som en ny udløser";
@@ -773,7 +788,7 @@
 "ui::dialogs::more_info_control::light::favorite_color::set" = "Indstil favoritfarve {number}";
 "ui::dialogs::more_info_control::light::reset_favorites" = "Nulstil favoritfarver";
 "ui::dialogs::more_info_control::light::reset_favorites_text" = "Vil du nulstille alle favoritfarver for dette lys til standardværdierne?";
-"ui::dialogs::more_info_control::person::create_zone" = "Opret zone ud fra den aktuelle placering";
+"ui::dialogs::more_info_control::person::create_zone" = "Opret zone ud fra den aktuelle lokalitet";
 "ui::dialogs::more_info_control::related" = "Relateret";
 "ui::dialogs::more_info_control::remote::activity" = "Nuværende aktivitet";
 "ui::dialogs::more_info_control::script::last_triggered" = "Senest udløst";
@@ -1330,6 +1345,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "Før";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Forskydning før (valgfrit)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Hvis skabelonen returnerer en værdi, der svarer til sand(true)";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Hvis udløst af";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Udløst af";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Den visuelle editor understøtter ikke betingelsen {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Her kan du se, hvordan automatiseringen bliver konfigureret. Vil du overtage styringen?";
@@ -1393,7 +1409,7 @@
 "ui::panel::config::automation::editor::triggers::type::event::event_type" = "Hændelsestype";
 "ui::panel::config::automation::editor::triggers::type::event::label" = "Manuel hændelse modtages";
 "ui::panel::config::automation::editor::triggers::type::geo_location::event" = "Hændelse";
-"ui::panel::config::automation::editor::triggers::type::geo_location::label" = "Geografisk placering";
+"ui::panel::config::automation::editor::triggers::type::geo_location::label" = "Geografisk lokalitet";
 "ui::panel::config::automation::editor::triggers::type::geo_location::source" = "Kilde";
 "ui::panel::config::automation::editor::triggers::type::geo_location::zone" = "Zone";
 "ui::panel::config::automation::editor::triggers::type::homeassistant::description::shutdown" = "Når Home Assistant lukkes ned";
@@ -1468,7 +1484,7 @@
 "ui::panel::config::automation::editor::triggers::type::webhook::webhook_id" = "Webhook-ID";
 "ui::panel::config::automation::editor::triggers::type::webhook::webhook_id_helper" = "Behandl dette ID som en adgangskode: Hold det hemmeligt, og gør det svært at gætte.";
 "ui::panel::config::automation::editor::triggers::type::zone::enter" = "Ankommer";
-"ui::panel::config::automation::editor::triggers::type::zone::entity" = "Entitet med placering";
+"ui::panel::config::automation::editor::triggers::type::zone::entity" = "Entitet med lokalitet";
 "ui::panel::config::automation::editor::triggers::type::zone::leave" = "Forlader";
 "ui::panel::config::automation::editor::triggers::unsupported_platform" = "Den visuelle editor understøtter ikke platformen {platform}";
 "ui::panel::config::automation::editor::unavailable" = "Automatiseringen er ikke tilgængelig";
@@ -1563,6 +1579,10 @@
 "ui::panel::config::backup::agents::location_settings" = "Indstillinger for placeringen";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Ekstra lagerplads";
 "ui::panel::config::backup::agents::retention_all" = "Behold alle sikkerhedskopier";
+"ui::panel::config::backup::agents::retention_backups" = "Behold {count} {count, plural,\
+ one {sikkerhedskopi}\
+ other {sikkerhedskopier}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Opbevaringsregler sat på pause";
 "ui::panel::config::backup::agents::unavailable_agents" = "Utilgængelige placeringer";
 "ui::panel::config::backup::app_update_backups::header" = "Sikkerhedskopier før appopdateringer";
@@ -1622,6 +1642,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Denne sikkerhedskopi kan ikke dekrypteres ved download. Filen forbliver krypteret og kan ikke åbnes. Du skal bruge krypteringsnøglen for at gendanne fra sikkerhedskopien.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Dekryptering understøttes ikke";
 "ui::panel::config::backup::dialogs::download::description" = "Denne sikkerhedskopi er krypteret med en anden nøgle end den nuværende. Indtast krypteringsnøglen til denne sikkerhedskopi.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Du kan stadig {download_it_encrypted}. Du skal bruge krypteringsnøglen for at gendanne fra sikkerhedskopien.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "downloade sikkerhedskopien i krypteret form";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Krypteringsnøgle";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Der opstod en fejl ved kontrol af sikkerhedskopien. Prøv igen. Fejlmeddelelse: {error}";
@@ -1858,6 +1879,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "Vis blueprintets indhold";
 "ui::panel::config::blueprint::caption" = "Blueprints";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Importér blueprint";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Før du kan slette dette blueprint, skal du fjerne de {type}, der bruger det. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Dette blueprint er i brug og kan ikke slettes";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Vis automatiseringer";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Vis scripts";
@@ -1965,12 +1987,15 @@
 "ui::panel::config::category::editor::name" = "Navn";
 "ui::panel::config::category::editor::unknown_error" = "Der opstod en ukendt fejl ved lagring af kategorien";
 "ui::panel::config::cloud::account::access_ends" = "Adgangen ophører {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "deaktivér";
+"ui::panel::config::cloud::account::alexa::enable" = "aktivér";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Aktivér Home Assistant i Alexa-appen";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Skal nye entiteter automatisk eksponeres for Alexa? Det gælder for understøttede enheder, der ikke er klassificeret som sikkerhedsenheder.";
 "ui::panel::config::cloud::account::alexa::info" = "Med Alexa-integrationen til Home Assistant Link kan du styre alle dine Home Assistant-enheder fra enhver enhed med Alexa.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Hvis du aktiverer tilstandsrapportering, sender Home Assistant alle tilstandsændringer for de eksponerede entiteter til Amazon. Så kan du altid se deres aktuelle tilstand i Alexa-appen og bruge ændringerne til at oprette rutiner.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Før du kan bruge Alexa, skal du aktivere den Alexa-skill, der hedder Home Assistant, i Alexa-appen.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Fortsæt opsætningen af Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Kunne ikke {enable_disable} tilstandsrapportering.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Konfigurér";
@@ -1988,12 +2013,12 @@
 "ui::panel::config::cloud::account::companion::bullet_presence" = "Automatiseringer, der afhænger af, om du er hjemme, fungerer også, når du er ude. Det gælder f.eks. »Jeg er lige taget hjemmefra«.";
 "ui::panel::config::cloud::account::companion::bullet_push" = "Apple og Google leverer pushnotifikationer separat. De når også frem til din telefon uden denne forbindelse.";
 "ui::panel::config::cloud::account::companion::bullet_secure" = "Alle data sendes via en sikker forbindelse. Du behøver hverken at videresende porte eller gøre noget på dit netværk offentligt tilgængeligt.";
-"ui::panel::config::cloud::account::companion::bullet_sensors" = "Opdaterede sensordata og oplysninger om din placering, også når du er væk hjemmefra.";
+"ui::panel::config::cloud::account::companion::bullet_sensors" = "Opdaterede sensordata og oplysninger om din lokalitet, også når du er væk hjemmefra.";
 "ui::panel::config::cloud::account::companion::connected_intro" = "Med Home Assistant Link holder Home Assistant-appen forbindelsen til dit hjem, også når du er væk. Dine automatiseringer har derfor altid adgang til opdaterede data.";
 "ui::panel::config::cloud::account::companion::connected_title" = "Hold forbindelsen, når du er væk hjemmefra";
 "ui::panel::config::cloud::account::companion::title" = "Home Assistant-appen";
 "ui::panel::config::cloud::account::companion::webhook_info_one" = "Når du konfigurerer Home Assistant-appen, opretter den automatisk en webhook. Med dit abonnement på Home Assistant Link bliver den til en cloudhook med en unik, hemmelig webadresse hos Home Assistant Link.";
-"ui::panel::config::cloud::account::companion::webhook_info_two" = "Din telefon bruger den til at sende opdateringer om din placering og dine sensorer hjem, uanset hvor du er. Du behøver hverken at åbne porte eller at gøre din Home Assistant-instans offentligt tilgængelig. Du kan se den under Webhooks, men du behøver ikke selv at administrere den.";
+"ui::panel::config::cloud::account::companion::webhook_info_two" = "Din telefon bruger den til at sende opdateringer om din lokalitet og dine sensorer hjem, uanset hvor du er. Du behøver hverken at åbne porte eller at gøre din Home Assistant-instans offentligt tilgængelig. Du kan se den under Webhooks, men du behøver ikke selv at administrere den.";
 "ui::panel::config::cloud::account::companion::webhook_title" = "Automatisk webhook";
 "ui::panel::config::cloud::account::connecting" = "Opretter forbindelse…";
 "ui::panel::config::cloud::account::email" = "E-mailadresse";
@@ -2049,7 +2074,7 @@
 "ui::panel::config::cloud::account::overview::feature_backups" = "Eksterne sikkerhedskopier";
 "ui::panel::config::cloud::account::overview::feature_cameras" = "Kameraer og streaming";
 "ui::panel::config::cloud::account::overview::feature_companion" = "Home Assistant-appen";
-"ui::panel::config::cloud::account::overview::feature_companion_sub" = "Placering og sensorer";
+"ui::panel::config::cloud::account::overview::feature_companion_sub" = "Lokalitet og sensorer";
 "ui::panel::config::cloud::account::overview::feature_remote" = "Fjernadgang";
 "ui::panel::config::cloud::account::overview::feature_voice" = "Stemmefunktioner";
 "ui::panel::config::cloud::account::overview::feature_voice_sub" = "Tekst-til-tale og tale-til-tekst";
@@ -2106,10 +2131,11 @@
 "ui::panel::config::cloud::account::tts::tip" = "Brug handlingen »tts.cloud_say« til tekst-til-tale i automatiseringer og scripts.";
 "ui::panel::config::cloud::account::tts::title" = "Tekst-til-tale";
 "ui::panel::config::cloud::account::tts::try" = "Afprøv";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Kunne ikke indlæse eksemplet. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Lad en ekstern tjeneste sende data til Home Assistant for at udløse en automatisering. Hver tjeneste får sin egen hemmelige webadresse, uden at der åbnes porte.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Hold adresserne til dine webhooks lige så hemmelige som dine adgangskoder. Undgå at bruge webhooks til risikable handlinger som at låse en dør op.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Hvad du kan bruge webhooks til";
-"ui::panel::config::cloud::account::webhooks::companion_info" = "Home Assistant-appen opretter automatisk en webhook for hver enhed, du tilslutter. Med et abonnement på Home Assistant Link bliver disse webhooks til cloudhooks. Så kan din telefon sende opdateringer om din placering og dine sensorværdier hjem, uanset hvor du er.";
+"ui::panel::config::cloud::account::webhooks::companion_info" = "Home Assistant-appen opretter automatisk en webhook for hver enhed, du tilslutter. Med et abonnement på Home Assistant Link bliver disse webhooks til cloudhooks. Så kan din telefon sende opdateringer om din lokalitet og dine sensorværdier hjem, uanset hvor du er.";
 "ui::panel::config::cloud::account::webhooks::companion_title" = "Webhooks til Home Assistant-appen";
 "ui::panel::config::cloud::account::webhooks::disable_hook_error_msg" = "Webhook kunne ikke deaktiveres:";
 "ui::panel::config::cloud::account::webhooks::example_camera" = "Et Netatmo-kamera registrerer bevægelse, og Home Assistant reagerer øjeblikkeligt. Integrationen opretter automatisk sin egen webhook.";
@@ -2164,7 +2190,7 @@
 "ui::panel::config::cloud::login::email_error_msg" = "Ugyldig e-mailadresse";
 "ui::panel::config::cloud::login::feature_backup_body" = "Din seneste sikkerhedskopi af Home Assistant gemmes automatisk et sikkert sted. Kun din private nøgle giver adgang til kopien. Du kan gendanne hele systemet med ét klik.";
 "ui::panel::config::cloud::login::feature_backup_title" = "Sikker opbevaring af sikkerhedskopier";
-"ui::panel::config::cloud::login::feature_companion_body" = "Home Assistant-appen på din mobilenhed opretter en sikker forbindelse til dit hjem. Den krypterer både dine placeringsoplysninger og dine sensordata.";
+"ui::panel::config::cloud::login::feature_companion_body" = "Home Assistant-appen på din mobilenhed opretter en sikker forbindelse til dit hjem. Den krypterer både dine lokalitetsoplysninger og dine sensordata.";
 "ui::panel::config::cloud::login::feature_companion_title" = "Sikker forbindelse til appen";
 "ui::panel::config::cloud::login::feature_remote_body" = "Få sikker og privat adgang til Home Assistant, når du er væk hjemmefra. Du behøver hverken at ændre routerens indstillinger, videresende porte eller sætte en kompliceret VPN op.";
 "ui::panel::config::cloud::login::feature_remote_title" = "Adgang, uanset hvor du er";
@@ -2177,6 +2203,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Glemt adgangskode?";
 "ui::panel::config::cloud::login::hero_lead" = "Få nemt og sikkert mere ud af Home Assistant, samtidig med at du beskytter dit privatliv. Det er også den enkleste måde at støtte udviklingen økonomisk på.";
 "ui::panel::config::cloud::login::hero_title" = "Værktøjer til dit hjem – støtte til Open Home";
+"ui::panel::config::cloud::login::partner_note" = "Vores partner {nabu_casa_link} driver tjenesten. Virksomheden er stiftet af de samme mennesker, som grundlagde Home Assistant.";
 "ui::panel::config::cloud::login::password" = "Adgangskode";
 "ui::panel::config::cloud::login::password_error_msg" = "Adgangskoden skal være på mindst 8 tegn";
 "ui::panel::config::cloud::login::sign_in" = "Log ind";
@@ -2193,6 +2220,7 @@
 "ui::panel::config::cloud::register::email_address" = "E-mailadresse";
 "ui::panel::config::cloud::register::headline" = "Start gratis prøveperiode";
 "ui::panel::config::cloud::register::information" = "Opret en konto, og prøv Home Assistant Link gratis i en måned. Du behøver ikke at angive betalingsoplysninger.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Har du ikke modtaget noget? Tjek din spammappe, eller {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "send bekræftelsesmailen igen";
 "ui::panel::config::cloud::register::sign_in_instead" = "Log ind i stedet";
 "ui::panel::config::cloud::register::start_trial" = "Start prøveperiode";
@@ -2202,10 +2230,10 @@
 "ui::panel::config::common::learn_more" = "Læs mere";
 "ui::panel::config::common::multiselect::failed" = "Antal elementer, der ikke kunne opdateres: {number}";
 "ui::panel::config::core::caption" = "Oplysninger om hjemmet";
-"ui::panel::config::core::description" = "Navn, placering og regionale indstillinger";
+"ui::panel::config::core::description" = "Navn, lokalitet og regionale indstillinger";
 "ui::panel::config::core::section::core::core_config::country" = "Land";
 "ui::panel::config::core::section::core::core_config::currency" = "Valuta";
-"ui::panel::config::core::section::core::core_config::edit_location_description" = "Du kan ændre placeringen i zoneindstillingerne";
+"ui::panel::config::core::section::core::core_config::edit_location_description" = "Du kan ændre lokaliteten i zoneindstillingerne";
 "ui::panel::config::core::section::core::core_config::edit_requires_storage" = "Du kan ikke ændre disse indstillinger i brugerfladen, da konfigurationen er gemt i filen »configuration.yaml« under nøglen »homeassistant«.";
 "ui::panel::config::core::section::core::core_config::elevation" = "Højde over havets overflade";
 "ui::panel::config::core::section::core::core_config::elevation_meters" = "meter";
@@ -2228,7 +2256,7 @@
 "ui::panel::config::core::section::core::core_config::update_units_text_3" = "Bemærk: Måleenheden for temperatursensorer opdateres altid.";
 "ui::panel::config::core::section::core::core_config::us_customary_example" = "Fahrenheit, pund";
 "ui::panel::config::core::section::core::home_name_card::header" = "Hjemmets navn";
-"ui::panel::config::core::section::core::location_card::header" = "Placering";
+"ui::panel::config::core::section::core::location_card::header" = "Lokalitet";
 "ui::panel::config::core::section::core::regional_settings_card::header" = "Region";
 "ui::panel::config::dashboard::about::main" = "Om";
 "ui::panel::config::dashboard::about::secondary" = "Versionsoplysninger, bidragydere m.m.";
@@ -2656,6 +2684,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Forbrug fra elnettet";
 "ui::panel::config::energy::suggestions::slots::solar" = "Solenergiproduktion";
 "ui::panel::config::energy::suggestions::sub" = "Du kan tilføje eller afvise hver måler. Vælg, hvor måleren hører til, før du tilføjer den.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# måler er endnu ikke med}\
+  other {# målere er endnu ikke med}\
+} på betjeningspanelet Energi";
 "ui::panel::config::energy::tabs::electricity" = "El";
 "ui::panel::config::energy::tabs::gas" = "Gas";
 "ui::panel::config::energy::tabs::heat" = "Varme";
@@ -3232,6 +3264,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Indstil WiFi-loginoplysninger";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Angiv";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Angiv adgangsoplysningerne til Wi-Fi for Matter-enheder";
+"ui::panel::config::matter::panel::show_map" = "Vis kort";
 "ui::panel::config::matter::panel::status_offline" = "Offline";
 "ui::panel::config::matter::panel::status_online" = "Online";
 "ui::panel::config::matter::panel::thread_panel" = "Thread-indstillinger";
@@ -3255,6 +3288,7 @@
 "ui::panel::config::matter::visualization::area" = "Område";
 "ui::panel::config::matter::visualization::border_router" = "Grænserouter";
 "ui::panel::config::matter::visualization::bridged" = "Tilsluttet via en bridge";
+"ui::panel::config::matter::visualization::bridged_by" = "Forbundet via";
 "ui::panel::config::matter::visualization::bridged_device" = "Enhed tilsluttet via en bridge";
 "ui::panel::config::matter::visualization::bridged_devices" = "Enheder tilsluttet via en bridge";
 "ui::panel::config::matter::visualization::empty" = "Der er endnu ingen netværkstopologidata tilgængelige.";
@@ -3724,12 +3758,14 @@
 "ui::panel::config::tag::add_tag" = "Tilføj tag";
 "ui::panel::config::tag::confirm_delete" = "Tagget »{tag}« slettes permanent.";
 "ui::panel::config::tag::confirm_delete_title" = "Slet tag?";
+"ui::panel::config::tag::detail::companion_apps" = "Home Assistant-appen";
 "ui::panel::config::tag::detail::description" = "Beskrivelse";
 "ui::panel::config::tag::detail::name" = "Navn";
 "ui::panel::config::tag::detail::new_tag" = "Nyt tag";
 "ui::panel::config::tag::detail::tag_details" = "Oplysninger om tagget";
 "ui::panel::config::tag::detail::tag_id" = "Tag-ID";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Genereres automatisk, hvis feltet efterlades tomt";
+"ui::panel::config::tag::detail::usage" = "Et tag kan udløse en automatisering, når det scannes. Du kan bruge NFC-tags, QR-koder eller andre typer tags. Brug {companion_link} til at skrive oplysningerne på et programmerbart NFC-tag, eller kopiér og udskriv QR-koden nedenfor.";
 "ui::panel::config::tag::detail::use_custom_id" = "Brug et brugerdefineret tag-ID";
 "ui::panel::config::tag::never_scanned" = "Aldrig scannet";
 "ui::panel::config::tag::no_tags" = "Ingen tags";
@@ -3957,7 +3993,7 @@ Tip: Abonnér på en mere specifik hændelsestype, eller brug filteret til at in
 "ui::panel::config::tools::tabs::yaml::section::reloading::all" = "Al YAML-konfiguration";
 "ui::panel::config::tools::tabs::yaml::section::reloading::automation" = "Automatiseringer";
 "ui::panel::config::tools::tabs::yaml::section::reloading::command_line" = "Entiteter til kommandolinjen";
-"ui::panel::config::tools::tabs::yaml::section::reloading::core" = "Placering og tilpasninger";
+"ui::panel::config::tools::tabs::yaml::section::reloading::core" = "Lokalitet og tilpasninger";
 "ui::panel::config::tools::tabs::yaml::section::reloading::filesize" = "Entiteter for filstørrelse";
 "ui::panel::config::tools::tabs::yaml::section::reloading::filter" = "Filterentiteter";
 "ui::panel::config::tools::tabs::yaml::section::reloading::generic" = "Generiske IP-kamera-entiteter";
@@ -4384,7 +4420,7 @@ Tip: Abonnér på en mere specifik hændelsestype, eller brug filteret til at in
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "Stærkt signal: {count}";
 "ui::panel::config::zha::network_health::signal_weak" = "Svagt signal: {count}";
-"ui::panel::config::zha::network_health::snapshot" = "Øjebliksbillede af dit Zigbee-netværk. Signalstyrken svinger ofte, så en enkelt lav måling er ikke et problem.";
+"ui::panel::config::zha::network_health::snapshot" = "Øjebliksbillede af dit Zigbee-netværk. Signalstyrken ændrer sig ofte, så en enhed, der har svagt signal nu, kan fungere fint senere. Du behøver kun at undersøge det, hvis signalet fortsat er svagt.";
 "ui::panel::config::zha::network_health::title" = "Netværkshelbred";
 "ui::panel::config::zha::network_health::updated" = "Opdateret {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "via {router}";
@@ -4413,12 +4449,12 @@ Tip: Abonnér på en mere specifik hændelsestype, eller brug filteret til at in
 "ui::panel::config::zone::caption" = "Zoner";
 "ui::panel::config::zone::configured_in_yaml" = "Du kan ikke redigere zoner i brugerfladen, hvis de er konfigureret i »configuration.yaml«.";
 "ui::panel::config::zone::confirm_delete" = "Er du sikker på, at du vil slette denne zone?";
-"ui::panel::config::zone::core_location_dialog" = "Home Assistants placering";
+"ui::panel::config::zone::core_location_dialog" = "Home Assistants lokalitet";
 "ui::panel::config::zone::create_zone" = "Opret zone";
 "ui::panel::config::zone::detail::icon" = "Ikon";
 "ui::panel::config::zone::detail::icon_error_msg" = "Angiv ikonet i formatet »præfiks:ikonnavn«, f.eks. »mdi:home«";
 "ui::panel::config::zone::detail::latitude" = "Breddegrad";
-"ui::panel::config::zone::detail::location" = "Placering på kortet";
+"ui::panel::config::zone::detail::location" = "Lokalitet på kortet";
 "ui::panel::config::zone::detail::longitude" = "Længdegrad";
 "ui::panel::config::zone::detail::name" = "Navn";
 "ui::panel::config::zone::detail::new_zone" = "Ny zone";
@@ -4980,6 +5016,7 @@ Tip: Abonnér på en mere specifik hændelsestype, eller brug filteret til at in
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Lav-CO2";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Solenergi";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Vand";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "I alt {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Produktion fra {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Batteri i alt";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Omkostninger";
@@ -5030,6 +5067,10 @@ Tip: Abonnér på en mere specifik hændelsestype, eller brug filteret til at in
 "ui::panel::lovelace::cards::todo-list::add_item" = "Tilføj punkt";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Fuldførte";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Fjern fuldførte punkter";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {punkt}\
+  other {punkter}\
+} fjernes permanent fra huskelisten.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Fjern fuldførte punkter?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Slet punkt";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Afslut omarrangeringstilstand";
@@ -5247,8 +5288,13 @@ Tip: Abonnér på en mere specifik hændelsestype, eller brug filteret til at in
 "ui::panel::marketplace::column::installed_version" = "Installeret version";
 "ui::panel::marketplace::common::type::theme" = "Tema";
 "ui::panel::my::component_not_loaded" = "Din Home Assistant-instans understøtter ikke denne omdirigering. Den kræver integrationen {integration}.";
+"ui::panel::my::documentation" = "dokumentationen";
+"ui::panel::my::download_app" = "Download Home Assistant-appen";
 "ui::panel::my::error" = "Der opstod en ukendt fejl";
 "ui::panel::my::faq_link" = "Ofte stillede spørgsmål om My Home Assistant";
+"ui::panel::my::no_supervisor" = "Din Home Assistant-installation understøtter ikke denne omdirigering. Den kræver Home Assistant OS. Se {docs_link} for flere oplysninger.";
+"ui::panel::my::not_app" = "Denne omdirigering fungerer kun fra en mobilenhed, hvor Home Assistant-appen er installeret. {link}.";
+"ui::panel::my::not_supported" = "Din Home Assistant-instans understøtter ikke denne omdirigering. Se {link} for at finde ud af, hvilke omdirigeringer der understøttes, og i hvilke versioner de blev indført.";
 "ui::panel::my::url_error" = "Den angivne URL er ugyldig.";
 "ui::panel::page-onboarding::welcome::appstore" = "Hent appen i App Store";
 "ui::panel::page-onboarding::welcome::playstore" = "Hent appen i Google Play";

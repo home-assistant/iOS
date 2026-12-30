@@ -249,6 +249,7 @@
 "ui::common::reset" = "איפוס";
 "ui::common::retry" = "נסיון נוסף";
 "ui::common::save" = "שמור";
+"ui::common::search" = "חיפוש";
 "ui::common::stay" = "הישאר";
 "ui::common::submit" = "שלח";
 "ui::common::subpage_tabs" = "דפים";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "שפה";
 "ui::components::logbook::automation_triggered" = "הופעל";
 "ui::components::logbook::cause::by" = "באמצעות {name}";
+"ui::components::logbook::cause::by_automation" = "באמצעות אוטומציה: {name}";
+"ui::components::logbook::cause::by_script" = "באמצעות סקריפט: {name}";
+"ui::components::logbook::cause::by_state_change" = "באמצעות שינוי מצב: {name}";
 "ui::components::logbook::cause::scheduled" = "מתוזמן";
 "ui::components::logbook::cause::via" = "באמצעות {name}";
 "ui::components::logbook::entries_not_found" = "לא נמצאה פעילות.";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "אפשרויות מערכת עבור {integration}";
 "ui::dialogs::date-picker::title" = "בחירת תאריך";
 "ui::dialogs::date-picker::today" = "היום";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type} מושבת על ידי {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "מכשיר";
+"ui::dialogs::device-registry-detail::type::service" = "שירות";
 "ui::dialogs::enter_code::title" = "הזנת קוד";
 "ui::dialogs::entity_registry::editor::associated_zone" = "אזור משויך";
 "ui::dialogs::entity_registry::editor::calendar_color" = "צבע יומן";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "בקרים אחרים";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "הוספת מכשיר Matter";
 "ui::dialogs::matter-add-device::existing::question" = "לאיזה בקר הוא מחובר?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "חיפוש מצב השיתוף ביישום הבקר והפעלתו. יתקבל קוד שיתוף, יש להזין אותו למטה.";
 "ui::dialogs::matter-add-device::generic::header" = "הזנת קוד הגדרה";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "הקשה על {link_apps_services} ובחירת {home_assistant} מהרשימה.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "הדבקת הקוד שזה עתה קיבלת מהבקר השני.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "העתקת קוד התאמה";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "קישור יישומים ושירותים";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "קישור יישומי Matter ושירותים";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "קוד התאמה";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "יש למצוא את המכשיר שלך באפליקצית Google Home. להקיש על סמל גלגל השיניים כדי לפתוח את הגדרות המכשיר, ולאחר מכן להקיש על פרטי המכשיר.";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "הקשה על {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "הקשה על {link_apps_services} ובחירת {use_pairing_code} מהרשימה";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "שימוש בקוד התאמה";
 "ui::dialogs::matter-add-device::main::answer_existing" = "כן. הוא כבר בשימוש.";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "המכשיר שלי חדש לגמרי או שאופס להגדרות יצרן.";
 "ui::dialogs::matter-add-device::main::header" = "הוספת מכשיר Matter";
 "ui::dialogs::matter-add-device::main::question" = "האם המכשיר שלך כבר נוסף לבקר Matter אחר?";
+"ui::dialogs::matter-add-device::new::appstore" = "הורדה ב-App Store";
 "ui::dialogs::matter-add-device::new::download_app" = "יש להתקין אותו מחנות Google Play או מחנות היישומים אם אין לך אותו. אם השימוש לך הוא באמצעות אפליקצית iOS, יש לוודא שב-iPhone או iPad שלך מותקן iOS 16 או גרסה חדשה יותר.";
+"ui::dialogs::matter-add-device::new::header" = "הוספת מכשיר Matter";
 "ui::dialogs::matter-add-device::new::note" = "יש להשתמש באפליקצית Home Assistant בטלפון הנייד שלך כדי להוסיף מכשירי Matter.";
+"ui::dialogs::matter-add-device::new::playstore" = "הורדה ב-Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "צור כפעולה חדשה";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "צור כתנאי חדש";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "יצירה כטריגר חדש";
@@ -1330,6 +1345,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "לפני";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "לפני השקיעה (אופציונלי)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "אם התבנית מציגה ערך שווה ל-true";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "אם מופעל על ידי";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "הופעל על-ידי";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "אין תמיכה בעורך חזותי בתנאי: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "הינך צופה בתצוגה מקדימה של תצורת האוטומציה, האם ברצונך לקחת שליטה?";
@@ -1563,6 +1579,10 @@
 "ui::panel::config::backup::agents::location_settings" = "הגדרות מיקום";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "אחסון נוסף";
 "ui::panel::config::backup::agents::retention_all" = "שמירת כל הגיבויים";
+"ui::panel::config::backup::agents::retention_backups" = "שמירת {count, plural,\
+ one {גיבוי אחד}\
+ other { {count} גיבויים}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "השמירה מושהית";
 "ui::panel::config::backup::agents::unavailable_agents" = "מיקומים לא זמינים";
 "ui::panel::config::backup::app_update_backups::header" = "גיבויי עדכוני יישום";
@@ -1622,6 +1642,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "פענוח אינו נתמך עבור גיבוי זה. הגיבוי שהורדת יישאר מוצפן ולא ניתן יהיה לפתוח אותו. כדי לשחזר אותו, נזדקק למפתח ההצפנה.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "פענוח אינו נתמך";
 "ui::panel::config::backup::dialogs::download::description" = "גיבוי זה מוצפן באמצעות מפתח הצפנה שונה מזה הנוכחי, נא להזין את מפתח ההצפנה של גיבוי זה.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "באפשרותך עדיין {download_it_encrypted}. כדי לשחזר אותו, ידרש מפתח ההצפנה.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "הורדת הגיבוי המוצפן";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "מפתח הצפנה";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "אירעה שגיאה בעת בדיקת הגיבוי, נא לנסות שוב. הודעת שגיאה: {error}";
@@ -1858,6 +1879,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "View blueprint content";
 "ui::panel::config::blueprint::caption" = "שרטוטים";
 "ui::panel::config::blueprint::overview::add_blueprint" = "יבוא שרטוט";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "נא להסיר את כל מה שמתחת ל-{type} המשתמשים בשרטוט הזה לפני מחיקתו. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "שרטוט זה נמצא בשימוש, ולא ניתן למחוק אותו";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "הצגת אוטומציות";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "הצגת סקריפטים";
@@ -1965,12 +1987,15 @@
 "ui::panel::config::category::editor::name" = "שם";
 "ui::panel::config::category::editor::unknown_error" = "אירעה שגיאה לא ידועה בעת שמירת הקטגוריה";
 "ui::panel::config::cloud::account::access_ends" = "הגישה מסתיימת {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "מושבת";
+"ui::panel::config::cloud::account::alexa::enable" = "מאופשר";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "הפעלת מיומנות Home Assistant עבור אלקסה";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "האם ישויות חדשות צריכות להיחשף לאלקסה באופן אוטומטי? חושף מכשירים נתמכים שאינם מסווגים כמכשירי אבטחה.";
 "ui::panel::config::cloud::account::alexa::info" = "שילוב Alexa עבור Home Assistant Link מאפשר לשלוט בכל מכשירי Home Assistant דרך כל מכשיר התומך ב-Alexa.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "אם תאפשר דיווח על מצב, Home Assistant ישלח כל שינוי מצב של ישויות חשופות לאמזון. זה יאפשר לך לראות תמיד את המצב העדכני ביישום אלקסה ולהשתמש בשינויי המצב ליצירת שגרות.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "לפני שאפשר יהיה להשתמש באלקסה יש להפעיל את מיומנות Home Assistant באלקסה ביישום של אלקסה";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "המשך בהגדרת Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "אין אפשרות לעשות {enable_disable} לדיווח מצב.";
 "ui::panel::config::cloud::account::alexa::title" = "אלקסה";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "הגדרה";
@@ -2106,6 +2131,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "ניתן להשתמש בטקסט לדיבור באוטומציות ובסקריפטים באמצעות הפעולה \"tts.cloud_say\".";
 "ui::panel::config::cloud::account::tts::title" = "טקסט לדיבור";
 "ui::panel::config::cloud::account::tts::try" = "נסה";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "לא ניתן לטעון את הדוגמה. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "אפשרו לשירות חיצוני לשלוח נתונים לתוך Home Assistant כדי להפעיל אוטומציה. כל אחד מקבל כתובת URL סודית משלו, ללא פורטים פתוחים.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "התייחסו לכתובות אתר של webhook כמו לסיסמאות, והימנעו מחיבורן לכל דבר מסוכן כמו פתיחת דלת.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "מה אפשר לעשות עם webhooks";
@@ -2177,6 +2203,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "שכחת סיסמה?";
 "ui::panel::config::cloud::login::hero_lead" = "הדרך הקלה, הבטוחה והפרטית להפיק את המרב מ-Home Assistant, והדרך הפשוטה ביותר לממן את פיתוחו.";
 "ui::panel::config::cloud::login::hero_title" = "כלים לביתך, תמיכה בבית הפתוח";
+"ui::panel::config::cloud::login::partner_note" = "שירות זה מופעל על ידי השותף שלנו {nabu_casa_link}, חברה שנוסדה על ידי מייסדי Home Assistant.";
 "ui::panel::config::cloud::login::password" = "סיסמה";
 "ui::panel::config::cloud::login::password_error_msg" = "סיסמאות הן לפחות 8 תווים";
 "ui::panel::config::cloud::login::sign_in" = "התחברות";
@@ -2193,6 +2220,7 @@
 "ui::panel::config::cloud::register::email_address" = "כתובת דוא\"ל";
 "ui::panel::config::cloud::register::headline" = "התחלת ניסיון חינם";
 "ui::panel::config::cloud::register::information" = "יצירת חשבון כדי להתחיל תקופת ניסיון חינמית של חודש ב-Home Assistant Link. אין צורך בפרטי תשלום.";
+"ui::panel::config::cloud::register::nothing_arrived" = "לא הגיע כלום? כדאי לבדוק את תיקיית הספאם שלך, או {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "שלח שוב דוא\"ל האישור";
 "ui::panel::config::cloud::register::sign_in_instead" = "להיכנס במקום זאת";
 "ui::panel::config::cloud::register::start_trial" = "התחלת תקופת הניסיון";
@@ -2656,6 +2684,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "צריכת רשת";
 "ui::panel::config::energy::suggestions::slots::solar" = "ייצור סולארי";
 "ui::panel::config::energy::suggestions::sub" = "יש לבחור לאן שייך כל מונה ולהוסיף אותו, או לבטל אותו.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {מונה אחד עדיין אינו מופיע}\
+  other {# מונים עדיין אינם מופיעים}\
+} בלוח מחווני האנרגיה";
 "ui::panel::config::energy::tabs::electricity" = "חשמל";
 "ui::panel::config::energy::tabs::gas" = "גז";
 "ui::panel::config::energy::tabs::heat" = "Heat";
@@ -3231,6 +3263,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "הגדרת אישורי Wi-Fi";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "הגדרה";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "הגדרת פרטי ה-Wi-Fi עבור מכשירי Matter";
+"ui::panel::config::matter::panel::show_map" = "הצגת מפה";
 "ui::panel::config::matter::panel::status_offline" = "לא מקוון";
 "ui::panel::config::matter::panel::status_online" = "מקוון";
 "ui::panel::config::matter::panel::thread_panel" = "הגדרות Thread";
@@ -3254,6 +3287,7 @@
 "ui::panel::config::matter::visualization::area" = "מרחב";
 "ui::panel::config::matter::visualization::border_router" = "נתב גבול";
 "ui::panel::config::matter::visualization::bridged" = "מגושר";
+"ui::panel::config::matter::visualization::bridged_by" = "מחובר באמצעות";
 "ui::panel::config::matter::visualization::bridged_device" = "מכשיר מגושר";
 "ui::panel::config::matter::visualization::bridged_devices" = "מכשירים מגושרים";
 "ui::panel::config::matter::visualization::empty" = "עדיין אין נתוני טופולוגיית רשת זמינים.";
@@ -3712,7 +3746,7 @@
 "ui::panel::config::storage::network_mounts::no_mounts" = "לא הוגדר אחסון נוסף";
 "ui::panel::config::storage::network_mounts::reload" = "טעינה מחדש של האחסון";
 "ui::panel::config::storage::network_mounts::title" = "אחסון נוסף";
-"ui::panel::config::storage::segments::free" = "מרחב פנוי";
+"ui::panel::config::storage::segments::free" = "שטח דיסק פנוי";
 "ui::panel::config::storage::segments::used" = "מרחב בשימוש";
 "ui::panel::config::storage::used_space" = "אחסון";
 "ui::panel::config::system_dashboard::restart_homeassistant" = "הפעלה מחדש של Home Assistant";
@@ -3723,12 +3757,14 @@
 "ui::panel::config::tag::add_tag" = "הוספת תג";
 "ui::panel::config::tag::confirm_delete" = "התג ''{tag}'' יימחק לצמיתות.";
 "ui::panel::config::tag::confirm_delete_title" = "למחוק את התג?";
+"ui::panel::config::tag::detail::companion_apps" = "אפליקציות נלוות";
 "ui::panel::config::tag::detail::description" = "תיאור";
 "ui::panel::config::tag::detail::name" = "שם";
 "ui::panel::config::tag::detail::new_tag" = "תג חדש";
 "ui::panel::config::tag::detail::tag_details" = "פרטי תג";
 "ui::panel::config::tag::detail::tag_id" = "מזהה תג";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "נוצר באופן אוטומטי אם נותר ריק";
+"ui::panel::config::tag::detail::usage" = "תג יכול להפעיל אוטומציה בעת סריקה, באפשרותך להשתמש בתגי NFC, קודי QR או כל סוג אחר של תג. השתמש ב-{companion_link} שלנו כדי לכתוב תג זה לתג NFC הניתן לתכנות או להעתיק ולהדפיס את קוד QR להלן.";
 "ui::panel::config::tag::detail::use_custom_id" = "שימוש במזהה תג מותאם אישית";
 "ui::panel::config::tag::never_scanned" = "מעולם לא נסרק";
 "ui::panel::config::tag::no_tags" = "אין תגים";
@@ -4979,6 +5015,7 @@
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "דל פחמן";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "סולארי";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "מים";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Total {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "הפקה {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "סך הכל סוללה";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "עלות";
@@ -5029,6 +5066,10 @@
 "ui::panel::lovelace::cards::todo-list::add_item" = "הוספת פריט";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "הושלם";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "הסרת מטלות שהושלמו";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {פריט}\
+  other {פריטים}\
+} ימחקו לצמיתות מרשימת המטלות.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "להסיר מטלות שהושלמו?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "מחיקת פריט";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "יציאה ממצב סידור פריטים";
@@ -5246,8 +5287,13 @@
 "ui::panel::marketplace::column::installed_version" = "גירסה מותקנת";
 "ui::panel::marketplace::common::type::theme" = "ערכת נושא";
 "ui::panel::my::component_not_loaded" = "הפניה זו אינה נתמכת על ידי מופע ה-Home Assistant שלך. נדרש שימוש בשילוב {integration} כדי להשתמש בהפניה מחדש.";
+"ui::panel::my::documentation" = "תיעוד";
+"ui::panel::my::download_app" = "לחיצה כאן תחל את הורדת היישומון";
 "ui::panel::my::error" = "אירעה שגיאה לא ידועה";
 "ui::panel::my::faq_link" = "שאלות נפוצות על Home Assistant שלי";
+"ui::panel::my::no_supervisor" = "הפניה זו אינה נתמכת על ידי התקנת Home Assistant שלך. היא דורשת את שיטת ההתקנה של מערכת ההפעלה Home Assistant. למידע נוסף, יש לעיין ב-{docs_link}.";
+"ui::panel::my::not_app" = "הפניה זו פועלת רק ממכשיר נייד שבו מותקנת אפליקצית Home Assistant. {link}.";
+"ui::panel::my::not_supported" = "הפניה זו אינה נתמכת על ידי מופע ה-Home Assistant שלך. בדוק ב-{link} את ההפניות הנתמכות ואת הגרסה שהוצגה.";
 "ui::panel::my::url_error" = "כתובת האתר שסופקה אינה חוקית.";
 "ui::panel::page-onboarding::welcome::appstore" = "הורדה ב-App Store";
 "ui::panel::page-onboarding::welcome::playstore" = "הורדה ב-Google Play";

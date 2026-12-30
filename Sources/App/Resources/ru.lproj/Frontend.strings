@@ -267,6 +267,7 @@
 "ui::common::reset" = "Сбросить";
 "ui::common::retry" = "Повторить";
 "ui::common::save" = "Сохранить";
+"ui::common::search" = "Поиск";
 "ui::common::stay" = "Остаться";
 "ui::common::submit" = "Подтвердить";
 "ui::common::subpage_tabs" = "Страницы";
@@ -366,6 +367,9 @@
 "ui::components::language-picker::language" = "Язык";
 "ui::components::logbook::automation_triggered" = "Триггер активирован";
 "ui::components::logbook::cause::by" = "Пользователем {name}";
+"ui::components::logbook::cause::by_automation" = "Автоматизацией: {name}";
+"ui::components::logbook::cause::by_script" = "Скриптом: {name}";
+"ui::components::logbook::cause::by_state_change" = "Изменением состояния: {name}";
 "ui::components::logbook::cause::scheduled" = "По расписанию";
 "ui::components::logbook::cause::via" = "С помощью: {name}";
 "ui::components::logbook::entries_not_found" = "Активность не обнаружена.";
@@ -490,6 +494,9 @@
 "ui::dialogs::config_entry_system_options::title" = "{integration}";
 "ui::dialogs::date-picker::title" = "Выберите дату";
 "ui::dialogs::date-picker::today" = "Сегодня";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type} деактивировано {cause}";
+"ui::dialogs::device-registry-detail::type::device" = "Устройство";
+"ui::dialogs::device-registry-detail::type::service" = "Служба";
 "ui::dialogs::enter_code::title" = "Введите код";
 "ui::dialogs::entity_registry::editor::associated_zone" = "Связанная зона";
 "ui::dialogs::entity_registry::editor::calendar_color" = "Цвет календаря";
@@ -697,6 +704,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "Другие контроллеры";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Добавить устройство Matter";
 "ui::dialogs::matter-add-device::existing::question" = "К какому контроллеру оно подключен?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "Найдите режим общего доступа в приложении вашего контроллера и активируйте его. Вы получите код настройки, введите его ниже.";
 "ui::dialogs::matter-add-device::generic::header" = "Введите код настройки";
@@ -711,7 +719,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "Нажмите {link_apps_services} и выберите {home_assistant} из списка.";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "Вставьте код, который вы только что получили от другого контроллера.";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "Скопируйте код сопряжения";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "Связать приложения и службы";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Связанные приложения и сервисы Matter";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "Код сопряжения";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Найдите своё устройство в приложении Google Home. Нажмите на значок шестерёнки, чтобы открыть настройки устройства, затем нажмите \"Информация об устройстве\".";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "Нажмите {linked_matter_apps_services}.";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "Нажмите {link_apps_services} и выберите {use_pairing_code} из списка";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "Использовать код сопряжения";
 "ui::dialogs::matter-add-device::main::answer_existing" = "Да. Оно уже используется.";
@@ -720,8 +732,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "Моё устройство совершенно новое или сброшено к заводским настройкам.";
 "ui::dialogs::matter-add-device::main::header" = "Добавить устройство Matter";
 "ui::dialogs::matter-add-device::main::question" = "Ваше устройство уже добавлено к другому контроллеру Matter?";
+"ui::dialogs::matter-add-device::new::appstore" = "Скачать в App Store";
 "ui::dialogs::matter-add-device::new::download_app" = "Установите приложение из Google Play Store или App Store, если у вас его еще нет. Если вы уже используете приложение для iOS, убедитесь, что на вашем iPhone или iPad установлена iOS 16 или более поздняя версия.";
+"ui::dialogs::matter-add-device::new::header" = "Добавить устройство Matter";
 "ui::dialogs::matter-add-device::new::note" = "Вам нужно использовать приложение Home Assistant Companion на вашем мобильном телефоне, чтобы добавить устройства Matter.";
+"ui::dialogs::matter-add-device::new::playstore" = "Скачать в Google Play";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "Использовать как действие";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "Использовать как условие";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "Использовать как триггер";
@@ -1373,6 +1388,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "До";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "Смещение (необязательно)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "Шаблон возвращает значение \"true\"";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "Если запущено триггером";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "Сработавший триггер";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "Отсутствует форма ввода для этого условия: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "Так будет выглядеть конфигурация автоматизации после получения контроля, хотите ли вы продолжить?";
@@ -1610,6 +1626,12 @@
 "ui::panel::config::backup::agents::location_settings" = "Настройки местоположения";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Дополнительное хранилище";
 "ui::panel::config::backup::agents::retention_all" = "Хранить все резервные копии";
+"ui::panel::config::backup::agents::retention_backups" = "Хранить {count} {count, plural,\
+ one {резервную копию}\
+ few {резервных копии}\
+ many {резервных копий}\
+ other {резервных копий}\
+}";
 "ui::panel::config::backup::agents::retention_inactive" = "Сохранение приостановлено";
 "ui::panel::config::backup::agents::unavailable_agents" = "Недоступные места хранения";
 "ui::panel::config::backup::app_update_backups::header" = "Резервное копирование при обновлении приложения";
@@ -1669,6 +1691,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "Расшифровка этой резервной копии не поддерживается. Скачанная резервная копия останется зашифрованной и не сможет быть открыта. Чтобы восстановить её, вам понадобится ключ шифрования.";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "Расшифровка не поддерживается";
 "ui::panel::config::backup::dialogs::download::description" = "Эта резервная копия зашифрована с использованием другого ключа шифрования. Введите ключ шифрования для этой резервной копии.";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "Вы всё ещё можете {download_it_encrypted}. Чтобы восстановить её, вам понадобится ключ шифрования.";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "скачать зашифрованную резервную копию";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "Ключ шифрования";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "Произошла ошибка при проверке резервной копии, попробуйте еще раз. Сообщение об ошибке: {error}";
@@ -1909,6 +1932,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "Просмотр содержимого Blueprint";
 "ui::panel::config::blueprint::caption" = "Проекты";
 "ui::panel::config::blueprint::overview::add_blueprint" = "Импортировать проект";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "Сначала удалите все перечисленные ниже {type}, использующие этот проект. {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "Этот проект используется и не может быть удалён";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "Просмотреть автоматизации";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "Просмотреть скрипты";
@@ -2022,12 +2046,15 @@
 "ui::panel::config::category::editor::name" = "Название";
 "ui::panel::config::category::editor::unknown_error" = "Произошла неизвестная ошибка при сохранении категории";
 "ui::panel::config::cloud::account::access_ends" = "Доступ заканчивается {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "деактивировать";
+"ui::panel::config::cloud::account::alexa::enable" = "активировать";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Активировать навык Home Assistant для Alexa";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "Alexa будет автоматически получать доступ к новым объектам, если они поддерживаются и не классифицируются как устройства безопасности.";
 "ui::panel::config::cloud::account::alexa::info" = "Благодаря интеграции с Alexa для Home Assistant Link вы сможете управлять всеми устройствами Home Assistant с помощью любого устройства, поддерживающего Alexa.";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "Если вы активируете этот параметр, Home Assistant будет отправлять все изменения состояний объектов, доступных Amazon. Это позволит вам всегда видеть актуальные состояния в приложениях Alexa и использовать изменения состояний для автоматизации повседневных задач.";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Сначала необходимо активировать навык Home Assistant в приложении Alexa.";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Продолжить настройку Alexa";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "Не удалось {enable_disable} отправку изменения состояний.";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "Assist";
 "ui::panel::config::cloud::account::assist::configure" = "Настроить";
@@ -2165,6 +2192,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "Вы можете использовать синтез речи в автоматизациях и скриптах с помощью действия \"tts.cloud_say\".";
 "ui::panel::config::cloud::account::tts::title" = "Синтез речи";
 "ui::panel::config::cloud::account::tts::try" = "Попробовать";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "Не удалось загрузить пример. {error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "Позвольте внешнему сервису отправлять данные в Home Assistant для запуска триггера автоматизации. Каждый получает свой уникальный секретный URL без открытых портов.";
 "ui::panel::config::cloud::account::webhooks::about_note" = "Относитесь к URL-адресам вебхуков как к паролям и избегайте их использования для рискованных действий, например для открытия двери.";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Что можно делать с помощью вебхуков";
@@ -2236,6 +2264,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "Забыли пароль?";
 "ui::panel::config::cloud::login::hero_lead" = "Простой, безопасный и конфиденциальный способ получить больше от Home Assistant, а также самый простой способ поддержать его разработку.";
 "ui::panel::config::cloud::login::hero_title" = "Инструменты для вашего дома, поддержка Open Home";
+"ui::panel::config::cloud::login::partner_note" = "Эта услуга предоставляется нашим партнёром {nabu_casa_link} — компанией, основанной создателями Home Assistant.";
 "ui::panel::config::cloud::login::password" = "Пароль";
 "ui::panel::config::cloud::login::password_error_msg" = "Пароль должен содержать не менее 8 символов.";
 "ui::panel::config::cloud::login::sign_in" = "Авторизация";
@@ -2252,6 +2281,7 @@
 "ui::panel::config::cloud::register::email_address" = "Адрес электронной почты";
 "ui::panel::config::cloud::register::headline" = "Начните бесплатный пробный период";
 "ui::panel::config::cloud::register::information" = "Создайте учётную запись Home Assistant Link, чтобы начать бесплатный пробный период.";
+"ui::panel::config::cloud::register::nothing_arrived" = "Не получили письмо? Проверьте папку «Спам» или {resend_link}.";
 "ui::panel::config::cloud::register::resend_link" = "запросите повторную отправку";
 "ui::panel::config::cloud::register::sign_in_instead" = "Войти в систему";
 "ui::panel::config::cloud::register::start_trial" = "Начать пробный период";
@@ -2717,6 +2747,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Потребление электроэнергии из сети";
 "ui::panel::config::energy::suggestions::slots::solar" = "Генерация электроэнергии";
 "ui::panel::config::energy::suggestions::sub" = "Выберите,куда относится каждый счётчик, добавьте его или отклоните.";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# счётчик ещё не добавлен}\
+  other {# счётчика ещё не добавлены}\
+} на вашу панель энергопотребления";
 "ui::panel::config::energy::tabs::electricity" = "Электроэнергия";
 "ui::panel::config::energy::tabs::gas" = "Газ";
 "ui::panel::config::energy::tabs::heat" = "Тепло";
@@ -3310,6 +3344,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Установить учетные данные Wi-Fi";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "Установить";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "Настройка учетных данных Wi-Fi для устройств Matter.";
+"ui::panel::config::matter::panel::show_map" = "Карта сети";
 "ui::panel::config::matter::panel::status_offline" = "Не в сети";
 "ui::panel::config::matter::panel::status_online" = "В сети";
 "ui::panel::config::matter::panel::thread_panel" = "Настройки Thread";
@@ -3333,6 +3368,7 @@
 "ui::panel::config::matter::visualization::area" = "Пространство";
 "ui::panel::config::matter::visualization::border_router" = "Граничный маршрутизатор";
 "ui::panel::config::matter::visualization::bridged" = "Мост";
+"ui::panel::config::matter::visualization::bridged_by" = "Подключено через";
 "ui::panel::config::matter::visualization::bridged_device" = "Устройство, подключённое через мост";
 "ui::panel::config::matter::visualization::bridged_devices" = "Устройства, подключённые через мост";
 "ui::panel::config::matter::visualization::empty" = "Данные о топологии сети пока недоступны.";
@@ -3818,12 +3854,14 @@
 "ui::panel::config::tag::add_tag" = "Добавить метку";
 "ui::panel::config::tag::confirm_delete" = "Метка ''{tag}'' будет удалена навсегда.";
 "ui::panel::config::tag::confirm_delete_title" = "Удалить метку?";
+"ui::panel::config::tag::detail::companion_apps" = "Приложения-компаньоны";
 "ui::panel::config::tag::detail::description" = "Описание";
 "ui::panel::config::tag::detail::name" = "Название";
 "ui::panel::config::tag::detail::new_tag" = "Новая метка";
 "ui::panel::config::tag::detail::tag_details" = "Сведения о метке";
 "ui::panel::config::tag::detail::tag_id" = "Идентификатор метки";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "Если не указан, создается автоматически";
+"ui::panel::config::tag::detail::usage" = "Метку можно использовать для запуска автоматизации. Поддерживаются метки NFC, QR-коды и любые другие метки. Используйте наши {companion_link} для записи и считывания меток или скопируйте и распечатайте этот QR-код.";
 "ui::panel::config::tag::detail::use_custom_id" = "Использовать пользовательский идентификатор метки";
 "ui::panel::config::tag::never_scanned" = "Сканирование ещё не выполнялось";
 "ui::panel::config::tag::no_tags" = "Нет меток";
@@ -4519,7 +4557,7 @@
 "ui::panel::config::zha::network_health::signal_offline" = "{count} не в сети";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} сильный";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} слабый";
-"ui::panel::config::zha::network_health::snapshot" = "Снимок состояния вашей сети Zigbee. Уровень сигнала часто меняется, поэтому однократное появление слабого сигнала не является проблемой.";
+"ui::panel::config::zha::network_health::snapshot" = "Это снимок состояния вашей сети Zigbee. Слабый сигнал у устройства может быть временным и позже нормализоваться. Обращайте на это внимание, только если он долго остаётся слабым.";
 "ui::panel::config::zha::network_health::title" = "Работоспособность сети";
 "ui::panel::config::zha::network_health::updated" = "Обновлено {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "через {router}";
@@ -5087,7 +5125,7 @@
 "ui::panel::home::editor::shortcut::path" = "Путь навигации";
 "ui::panel::home::editor::suggested_entities" = "Предлагаемые объекты";
 "ui::panel::home::editor::suggested_entities_description" = "Отображать часто используемые вами объекты рядом с избранными.";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "Раздел уже полностью заполнен избранными элементами. Удалите какой-либо элемент, чтобы освободить место для рекомендаций.";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "Раздел уже полностью заполнен избранными элементами. Удалите один или несколько из них, чтобы освободить место для рекомендаций.";
 "ui::panel::home::editor::summaries" = "Сводка";
 "ui::panel::home::editor::summaries_description" = "Настройка отображения сводной информации на обзорной странице.";
 "ui::panel::home::editor::title" = "Редактирование обзорной страницы";
@@ -5125,6 +5163,7 @@
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "Зелёная";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "Солнечная";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "Вода";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "Всего {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "Генерация {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "Аккумуляторная батарея";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "Расходы";
@@ -5175,6 +5214,12 @@
 "ui::panel::lovelace::cards::todo-list::add_item" = "Добавить элемент";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "Завершено";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "Удалить завершенные элементы";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {элемент будет окончательно удалён}\
+  few {элемента будут окончательно удалены}\
+  many {элементов будут окончательно удалены}\
+  other {элементов будут окончательно удалены}\
+} из списка дел.";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "Удалить завершенные элементы?";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "Удалить элемент";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "Выйти из режима изменения порядка";
@@ -5392,8 +5437,13 @@
 "ui::panel::marketplace::column::installed_version" = "Установленная версия";
 "ui::panel::marketplace::common::type::theme" = "Тема";
 "ui::panel::my::component_not_loaded" = "Это перенаправление не поддерживается вашим Home Assistant. Настройте интеграцию \"{integration}\" для использования этого перенаправления.";
+"ui::panel::my::documentation" = "документацией";
+"ui::panel::my::download_app" = "Нажмите здесь, чтобы загрузить приложение";
 "ui::panel::my::error" = "Произошла неизвестная ошибка";
 "ui::panel::my::faq_link" = "часто задаваемыми вопросами по My Home Assistant";
+"ui::panel::my::no_supervisor" = "Это перенаправление не поддерживается вашим Home Assistant. Оно предназначено только для Home Assistant OS. Для получения дополнительной информации ознакомьтесь с {docs_link}.";
+"ui::panel::my::not_app" = "Это перенаправление работает только с мобильного устройства, на котором установлено приложение Home Assistant Companion. {link}.";
+"ui::panel::my::not_supported" = "Это перенаправление не поддерживается вашим Home Assistant. Ознакомьтесь с {link}, чтобы узнать поддерживаемые перенаправления и версии, в которых они были добавлены.";
 "ui::panel::my::url_error" = "Указанный URL-адрес недействителен.";
 "ui::panel::page-onboarding::welcome::appstore" = "Скачать в App Store";
 "ui::panel::page-onboarding::welcome::playstore" = "Скачать в Google Play";

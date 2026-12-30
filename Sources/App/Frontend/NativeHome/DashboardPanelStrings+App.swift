@@ -123,7 +123,10 @@ extension DashboardPanelStrings {
             FrontendStrings.uiPanelLovelaceCardsEnergyEnergySolarGraphProduction,
             ["name": $0]
         ) }
-        strings.energyGraphTotal = { L10n.NativeHome.Energy.Graph.total($0) }
+        strings.energyGraphTotal = { FrontendStrings.format(
+            FrontendStrings.uiPanelLovelaceCardsEnergyEnergyResourceGraphTotalConsumed,
+            ["num": $0, "unit": ""]
+        ).trimmingCharacters(in: .whitespaces) }
         strings.energyGraphTotalProduced = { L10n.NativeHome.Energy.Graph.totalProduced($0) }
         strings.energyGrid = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDistributionGrid
         strings.energyHome = FrontendStrings.uiPanelLovelaceEditorCardEnergySourcesTableTypeOptionsHome

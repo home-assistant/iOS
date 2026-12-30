@@ -246,7 +246,7 @@ struct NativeSettingsPageAutomationsTests {
         #expect(blueprints.kind == .setting)
         #expect(blueprints.target == .page("/config/blueprint/dashboard"))
         #expect(blueprints.secondary == L10n.Settings.NavigationBar.title)
-        #expect(blueprints.icon?.name == NativeHomeSearchSettings.blueprintsIcon.name)
+        #expect(blueprints.icon?.name == NativeSettingsSubpage.blueprints.icon.name)
         // The page it leads to is one the app draws.
         #expect(NativeSettingsPage(address: "/config/blueprint/dashboard") == .automations(.blueprints))
 
