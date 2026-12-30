@@ -13,6 +13,8 @@ struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
     @ObservedObject private var host: Host
     @State private var entry: DashboardSystemLoadState<ConfigEntry?> = .loading
     @State private var configuration: ZHAConfiguration?
+    /// What the server calls the configuration's sections.
+    @State private var words: [String: String] = [:]
     @State private var devices: [ZHADevice]?
     @State private var groupCount: Int?
     @State private var registryDevices: [ConfigDevice] = []
@@ -211,7 +213,7 @@ struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
 
     /// `component.zha.config_panel.<section>.title`, or the section's own name.
     private func sectionTitle(_ section: String) -> String {
-        host.context.presenter.wording.translations["component.zha.config_panel.\(section).title"] ?? section
+        words["component.zha.config_panel.\(section).title"] ?? section
     }
 
     /// How many devices need attention on the network health page: battery readings are not
@@ -244,6 +246,7 @@ struct ZHADashboardPage<Host: DashboardIntegrationsHost>: View {
             }
             return
         }
+        words = await host.panelWords(of: "zha")
         if case let .success(value) = await host.integrations(.zha(.configuration)) {
             configuration = ZHAConfiguration(value: value)
         }

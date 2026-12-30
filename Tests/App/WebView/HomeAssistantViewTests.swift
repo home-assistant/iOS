@@ -181,27 +181,58 @@ final class HomeAssistantViewTests: XCTestCase {
         XCTAssertTrue(sut.shouldShowStandByView)
         XCTAssertEqual(sut.standByOpacity, 1)
         XCTAssertEqual(overlayState.connectionState, .unknown)
-        XCTAssertFalse(sut.loaderMinimumDurationElapsed)
+        XCTAssertFalse(sut.emptyStateDelayElapsed)
     }
 
-    /// The loader holds for its minimum duration whatever the frontend reports in the meantime, and comes
-    /// down on its own once that has elapsed.
-    func testTheLoaderComesDownOnItsOwnOnceItsMinimumDurationHasElapsed() async {
+    /// The loader is not held for any minimum time: a frontend that is ready is shown right away.
+    func testTheLoaderComesDownAsSoonAsTheFrontendHasLoaded() async {
         let overlayState = WebFrontendOverlayState()
         let sut = HomeAssistantViewModel(
             server: server(version: .frontendLoadedExternalBus),
             overlayState: overlayState
         )
-        sut.loaderMinimumDuration = .milliseconds(20)
         overlayState.isLoading = true
-        overlayState.connectionState = .loaded
-        XCTAssertFalse(sut.loaderMinimumDurationElapsed)
         XCTAssertTrue(sut.isFullScreenLoaderVisible)
 
-        await waitUntil { sut.loaderMinimumDurationElapsed }
+        overlayState.connectionState = .loaded
 
+        XCTAssertFalse(sut.emptyStateDelayElapsed)
         XCTAssertFalse(sut.isFullScreenLoaderVisible)
+        XCTAssertFalse(sut.isWebViewCoveredByStandBy)
         await waitUntil { !sut.isFullScreenLoaderMounted }
+    }
+
+    /// An empty state is the one thing a load still holds back, so a failure that is gone a moment later
+    /// does not flash.
+    func testAnEmptyStateIsHeldBackUntilItsDelayHasElapsed() async {
+        let overlayState = WebFrontendOverlayState()
+        let sut = HomeAssistantViewModel(
+            server: server(version: .frontendLoadedExternalBus),
+            overlayState: overlayState
+        )
+        sut.emptyStateDelay = .milliseconds(20)
+        overlayState.isLoading = true
+        overlayState.emptyState = emptyStateContent()
+        XCTAssertNil(sut.displayedEmptyState)
+
+        await waitUntil { sut.emptyStateDelayElapsed }
+
+        XCTAssertNotNil(sut.displayedEmptyState)
+        XCTAssertTrue(sut.isFullScreenLoaderVisible)
+    }
+
+    func testDisappearingFadesTheFrontendOutAndStopsTheEmptyStateDelay() async {
+        let overlayState = WebFrontendOverlayState()
+        let sut = HomeAssistantViewModel(server: Server.fake(), overlayState: overlayState)
+        sut.emptyStateDelay = .milliseconds(20)
+        overlayState.isLoading = true
+        sut.fade(to: 1, reduceMotion: true)
+
+        sut.disappear(reduceMotion: true)
+
+        XCTAssertEqual(sut.contentOpacity, 0)
+        try? await Task.sleep(for: .milliseconds(120))
+        XCTAssertFalse(sut.emptyStateDelayElapsed)
     }
 
     func testStandByViewIsVisibleWhileTheLoaderIsUp() {
@@ -323,7 +354,6 @@ final class HomeAssistantViewTests: XCTestCase {
             server: server(version: Version(major: 2026, minor: 7, patch: 0)),
             overlayState: overlayState
         )
-        sut.loaderMinimumDurationElapsed = true
 
         overlayState.connectionState = .connected
 
@@ -336,7 +366,6 @@ final class HomeAssistantViewTests: XCTestCase {
             server: server(version: .frontendLoadedExternalBus),
             overlayState: overlayState
         )
-        sut.loaderMinimumDurationElapsed = true
 
         overlayState.connectionState = .connected
 
@@ -349,7 +378,6 @@ final class HomeAssistantViewTests: XCTestCase {
             server: server(version: .frontendLoadedExternalBus),
             overlayState: overlayState
         )
-        sut.loaderMinimumDurationElapsed = true
 
         overlayState.connectionState = .loaded
 
@@ -362,14 +390,12 @@ final class HomeAssistantViewTests: XCTestCase {
             server: server(version: .frontendLoadedExternalBus),
             overlayState: overlayState
         )
-        sut.loaderMinimumDurationElapsed = true
         overlayState.connectionState = .loaded
         XCTAssertFalse(sut.isFullScreenLoaderVisible)
 
         // Pull-to-refresh / app-side refresh loads the document from scratch, so the fresh frontend
         // instance must fire `frontend/loaded` again before plain `connected` can dismiss the loader.
         overlayState.isLoading = true
-        sut.loaderMinimumDurationElapsed = true
         overlayState.connectionState = .connected
         XCTAssertTrue(sut.isFullScreenLoaderVisible)
 
@@ -384,12 +410,15 @@ final class HomeAssistantViewTests: XCTestCase {
             overlayState: overlayState
         )
 
-        // `frontend/loaded` arrives while the loader minimum duration is still running, then the websocket
-        // blips; the living page fires `loaded` only once, so the reconnect reports plain `connected`.
+        // `frontend/loaded` takes the loader down, then the websocket blips and an empty state brings it
+        // back; the living page fires `loaded` only once, so the reconnect reports plain `connected`.
         overlayState.connectionState = .loaded
         overlayState.connectionState = .disconnected
-        sut.loaderMinimumDurationElapsed = true
+        overlayState.emptyState = emptyStateContent()
+        XCTAssertTrue(sut.isFullScreenLoaderVisible)
+
         overlayState.connectionState = .connected
+        overlayState.emptyState = nil
 
         XCTAssertFalse(sut.isFullScreenLoaderVisible)
     }
@@ -500,7 +529,6 @@ final class HomeAssistantViewTests: XCTestCase {
             overlayState: overlayState
         )
         sut.fade(to: 1, reduceMotion: true)
-        sut.loaderMinimumDurationElapsed = true
         XCTAssertTrue(sut.isWebViewCoveredByStandBy)
         XCTAssertEqual(sut.webViewContentOpacity, 0)
 
@@ -517,7 +545,6 @@ final class HomeAssistantViewTests: XCTestCase {
             overlayState: overlayState
         )
         sut.fade(to: 1, reduceMotion: true)
-        sut.loaderMinimumDurationElapsed = true
         overlayState.connectionState = .loaded
         XCTAssertFalse(sut.isWebViewCoveredByStandBy)
 
@@ -729,7 +756,6 @@ final class HomeAssistantViewTests: XCTestCase {
             server: server(version: .frontendLoadedExternalBus),
             overlayState: overlayState
         )
-        sut.loaderMinimumDurationElapsed = true
 
         overlayState.connectionState = .loaded
 

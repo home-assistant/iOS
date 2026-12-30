@@ -344,6 +344,12 @@ final class NativeHomeRouter: ObservableObject {
         go(to: address, sayingWhatIsMissing: false)
     }
 
+    /// Leaves out the page that waits for the server's pages to be known, for a link to the page the
+    /// app opens on.
+    func forgetPendingAddress() {
+        pendingAddress = nil
+    }
+
     /// Shows an entity's details over the page the app is on, once the server's pages are known.
     func showDetails(of entityId: String) {
         guard dataSource?.knowsThePages == true else {

@@ -98,7 +98,8 @@ struct DataEntryFlowAppIntentTests {
     @Test func translationsAreReadOfTheDashboardsAndFlowsCategoriesOnly() {
         #expect(DashboardTranslationCategory.allCases.map(\.rawValue) == [
             "entity", "entity_component", "title", "issues", "config", "options", "config_subentries", "selector",
-            "services", "triggers", "conditions",
+            "services", "triggers", "conditions", "device_automation", "application_credentials", "mfa_setup",
+            "config_panel",
         ])
         // Every category the dashboards read is one the intent asks for.
         for category in FrontendTranslationCategory.allCases {

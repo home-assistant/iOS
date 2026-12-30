@@ -3705,10 +3705,6 @@ public enum L10n {
         }
         /// Something went wrong. Try again.
         public static var failed: String { return L10n.tr("Localizable", "native_home.automations.blueprints.failed") }
-        /// Please remove all below %@ that use this blueprint before deleting it.
-        public static func inUseText(_ p1: Any) -> String {
-          return L10n.tr("Localizable", "native_home.automations.blueprints.in_use_text", String(describing: p1))
-        }
         /// The blueprints could not be loaded.
         public static var loadFailed: String { return L10n.tr("Localizable", "native_home.automations.blueprints.load_failed") }
         /// No results
@@ -3762,10 +3758,6 @@ public enum L10n {
         /// %1$@ offset by %2$@
         public static func timeOffset(_ p1: Any, _ p2: Any) -> String {
           return L10n.tr("Localizable", "native_home.automations.elements.time_offset", String(describing: p1), String(describing: p2))
-        }
-        /// If triggered by %@
-        public static func triggeredBy(_ p1: Any) -> String {
-          return L10n.tr("Localizable", "native_home.automations.elements.triggered_by", String(describing: p1))
         }
         /// When %1$@ enters %2$@ zone
         public static func zoneEntered(_ p1: Any, _ p2: Any) -> String {
@@ -3972,12 +3964,6 @@ public enum L10n {
         /// No events to display
         public static var noEvents: String { return L10n.tr("Localizable", "native_home.cards.calendar.no_events") }
       }
-      public enum TodoList {
-        /// %li item(s) will be permanently removed from the to-do list.
-        public static func deleteConfirmText(_ p1: Int) -> String {
-          return L10n.tr("Localizable", "native_home.cards.todo_list.delete_confirm_text", p1)
-        }
-      }
     }
     public enum Config {
       /// No categories
@@ -3994,10 +3980,6 @@ public enum L10n {
         /// The device is disabled by %@
         public static func device(_ p1: Any) -> String {
           return L10n.tr("Localizable", "native_home.config.device_disabled_by.device", String(describing: p1))
-        }
-        /// The service is disabled by %@
-        public static func service(_ p1: Any) -> String {
-          return L10n.tr("Localizable", "native_home.config.device_disabled_by.service", String(describing: p1))
         }
       }
       public enum EntriesAttention {
@@ -4323,14 +4305,6 @@ public enum L10n {
           public static var volumeFlowRate: String { return L10n.tr("Localizable", "native_home.dashboards.energy.units.volume_flow_rate") }
         }
       }
-      public enum MyLinks {
-        /// This redirect is not supported by your Home Assistant installation. It needs the Home Assistant OS installation method. For more information, see the documentation.
-        public static var noSupervisor: String { return L10n.tr("Localizable", "native_home.dashboards.my_links.no_supervisor") }
-        /// This redirect only works from a mobile device that has the Home Assistant Companion app installed. Click here to download the app.
-        public static var notApp: String { return L10n.tr("Localizable", "native_home.dashboards.my_links.not_app") }
-        /// This redirect is not supported by your Home Assistant instance. Check the My Home Assistant FAQ for the supported redirects and the version they where introduced.
-        public static var notSupported: String { return L10n.tr("Localizable", "native_home.dashboards.my_links.not_supported") }
-      }
       public enum Profile {
         /// Unknown error occurred
         public static var mfaUnknownError: String { return L10n.tr("Localizable", "native_home.dashboards.profile.mfa_unknown_error") }
@@ -4451,12 +4425,6 @@ public enum L10n {
       }
     }
     public enum Logbook {
-      /// By automation: 
-      public static var byAutomation: String { return L10n.tr("Localizable", "native_home.logbook.by_automation") }
-      /// By script: 
-      public static var byScript: String { return L10n.tr("Localizable", "native_home.logbook.by_script") }
-      /// By state change: 
-      public static var byStateChange: String { return L10n.tr("Localizable", "native_home.logbook.by_state_change") }
       /// The logbook could not be read.
       public static var failed: String { return L10n.tr("Localizable", "native_home.logbook.failed") }
     }
@@ -4529,8 +4497,6 @@ public enum L10n {
       public static var metres: String { return L10n.tr("Localizable", "native_home.registries.metres") }
       /// Tag IDs are written to the physical tag and can't be changed later. A random UUID is usually safer because the ID stays decoupled from what the tag does. You can rename the tag any time, and reuse the same physical tag in different automations.
       public static var tagCustomIdWarning: String { return L10n.tr("Localizable", "native_home.registries.tag_custom_id_warning") }
-      /// A tag can trigger an automation when scanned, you can use NFC tags, QR codes or any other kind of tag. Use our Companion apps to write this tag to a programmable NFC tag or copy and print the QR code below.
-      public static var tagUsage: String { return L10n.tr("Localizable", "native_home.registries.tag_usage") }
       public enum ColorName {
         /// Accent
         public static var accent: String { return L10n.tr("Localizable", "native_home.registries.color_name.accent") }
@@ -4608,8 +4574,6 @@ public enum L10n {
       public enum Backup {
         /// Home Assistant Link backup
         public static var cloudBackup: String { return L10n.tr("Localizable", "native_home.system_pages.backup.cloud_backup") }
-        /// You can still download the backup encrypted. To restore it, you will need the encryption key.
-        public static var downloadEncryptedNote: String { return L10n.tr("Localizable", "native_home.system_pages.backup.download_encrypted_note") }
         /// Failed to save backup configuration
         public static var setupSaveFailed: String { return L10n.tr("Localizable", "native_home.system_pages.backup.setup_save_failed") }
         public enum LocationKeepsBackups {
@@ -4739,13 +4703,7 @@ public enum L10n {
       public static var noExposedEntities: String { return L10n.tr("Localizable", "native_home.voice.no_exposed_entities") }
       /// Preferred assistant
       public static var preferred: String { return L10n.tr("Localizable", "native_home.voice.preferred") }
-      /// Unable to load example.
-      public static var tryUnableToLoad: String { return L10n.tr("Localizable", "native_home.voice.try_unable_to_load") }
       public enum Cloud {
-        /// This service is run by our partner [Nabu Casa, Inc](https://www.nabucasa.com), a company founded by the founders of Home Assistant.
-        public static var partnerNote: String { return L10n.tr("Localizable", "native_home.voice.cloud.partner_note") }
-        /// Nothing arrived? Check your spam folder, or
-        public static var registerNothingArrived: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_nothing_arrived") }
         /// By creating an account, you agree to our [Terms and conditions](https://www.nabucasa.com/tos/) and [Privacy policy](https://www.nabucasa.com/privacy_policy/).
         public static var registerTerms: String { return L10n.tr("Localizable", "native_home.voice.cloud.register_terms") }
         /// Want to use your own domain name? Learn how to set up a custom domain.
@@ -4756,12 +4714,6 @@ public enum L10n {
         public static var ttsUnableToSaveVoice: String { return L10n.tr("Localizable", "native_home.voice.cloud.tts_unable_to_save_voice") }
         /// Looks like you have no webhooks yet. Get started by configuring a webhook-based integration or by creating a webhook automation.
         public static var webhooksNone: String { return L10n.tr("Localizable", "native_home.voice.cloud.webhooks_none") }
-        public enum StateReportingError {
-          /// Unable to disable report state.
-          public static var disable: String { return L10n.tr("Localizable", "native_home.voice.cloud.state_reporting_error.disable") }
-          /// Unable to enable report state.
-          public static var enable: String { return L10n.tr("Localizable", "native_home.voice.cloud.state_reporting_error.enable") }
-        }
       }
     }
     public enum Web {

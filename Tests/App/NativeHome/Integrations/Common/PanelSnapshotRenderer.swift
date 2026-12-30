@@ -29,6 +29,9 @@ enum PanelSnapshotRenderer {
         let window = scene.map(UIWindow.init(windowScene:)) ?? UIWindow()
         window.frame = CGRect(origin: .zero, size: size)
         window.overrideUserInterfaceStyle = style
+        // On the page itself too: the app runs while the tests do, and gives every window of its scene
+        // the frontend's light or dark mode (`FrontendThemeModeApplier`).
+        controller.overrideUserInterfaceStyle = style
         window.rootViewController = controller
         window.isHidden = false
         defer {

@@ -249,6 +249,7 @@
 "ui::common::reset" = "リセット";
 "ui::common::retry" = "リトライ";
 "ui::common::save" = "保存";
+"ui::common::search" = "検索";
 "ui::common::stay" = "続ける";
 "ui::common::submit" = "送信";
 "ui::common::subpage_tabs" = "ページ";
@@ -348,6 +349,9 @@
 "ui::components::language-picker::language" = "言語";
 "ui::components::logbook::automation_triggered" = "トリガーしました";
 "ui::components::logbook::cause::by" = "By {name}";
+"ui::components::logbook::cause::by_automation" = "オートメーションによる： {name}";
+"ui::components::logbook::cause::by_script" = "スクリプトによる： {name}";
+"ui::components::logbook::cause::by_state_change" = "状態の変化による： {name}";
 "ui::components::logbook::cause::scheduled" = "スケジュール済";
 "ui::components::logbook::cause::via" = "経由 {name}";
 "ui::components::logbook::entries_not_found" = "アクティビティが見つかりません。";
@@ -472,6 +476,9 @@
 "ui::dialogs::config_entry_system_options::title" = "{integration} のシステムオプション";
 "ui::dialogs::date-picker::title" = "日付を選択";
 "ui::dialogs::date-picker::today" = "今日";
+"ui::dialogs::device-registry-detail::enabled_cause" = "{type} は {cause} によって無効化されています。";
+"ui::dialogs::device-registry-detail::type::device" = "デバイス";
+"ui::dialogs::device-registry-detail::type::service" = "サービス";
 "ui::dialogs::enter_code::title" = "コードを入力";
 "ui::dialogs::entity_registry::editor::associated_zone" = "関連ゾーン";
 "ui::dialogs::entity_registry::editor::calendar_color" = "カレンダーの色";
@@ -671,6 +678,7 @@
 "ui::dialogs::matter-add-device::existing::answer_apple_home" = "Apple Home";
 "ui::dialogs::matter-add-device::existing::answer_generic" = "その他のコントローラー";
 "ui::dialogs::matter-add-device::existing::answer_google_home" = "Google Home";
+"ui::dialogs::matter-add-device::existing::header" = "Matterデバイスの追加";
 "ui::dialogs::matter-add-device::existing::question" = "どのコントローラーに接続されていますか?";
 "ui::dialogs::matter-add-device::generic::code_instructions" = "コントローラーのアプリで共有モードを検索し、有効にします。セットアップ コードが取得されるので、それを以下に入力します。";
 "ui::dialogs::matter-add-device::generic::header" = "セットアップコードを入力";
@@ -685,7 +693,11 @@
 "ui::dialogs::matter-add-device::google_home::step_3" = "{link_apps_services}をタップし、リストから{home_assistant}を選択します。";
 "ui::dialogs::matter-add-device::google_home_fallback::code_instructions" = "他のコントローラーから受け取ったコードを貼り付けます。";
 "ui::dialogs::matter-add-device::google_home_fallback::header" = "ペアリングコードをコピーする";
+"ui::dialogs::matter-add-device::google_home_fallback::link_apps_services" = "アプリとサービスのリンク";
+"ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services" = "Linked Matter アプリとサービス";
 "ui::dialogs::matter-add-device::google_home_fallback::pairing_code" = "ペアリングコード";
+"ui::dialogs::matter-add-device::google_home_fallback::step_1" = "Google Home アプリでデバイスを見つけます。歯車アイコンをタップしてデバイスの設定を開きます。";
+"ui::dialogs::matter-add-device::google_home_fallback::step_2" = "{linked_matter_apps_services}をタップします。";
 "ui::dialogs::matter-add-device::google_home_fallback::step_3" = "「{link_apps_services} 」をタップし、リストから「{use_pairing_code} 」を選択します";
 "ui::dialogs::matter-add-device::google_home_fallback::use_pairing_code" = "ペアリングコードを使用";
 "ui::dialogs::matter-add-device::main::answer_existing" = "はい。すでに使用されています。";
@@ -694,8 +706,11 @@
 "ui::dialogs::matter-add-device::main::answer_new_description" = "私のデバイスは新品または工場出荷時設定にリセットされています。";
 "ui::dialogs::matter-add-device::main::header" = "Matterデバイスの追加";
 "ui::dialogs::matter-add-device::main::question" = "デバイスはすでに別の Matter コントローラーに追加されていますか?";
+"ui::dialogs::matter-add-device::new::appstore" = "App Storeでダウンロード";
 "ui::dialogs::matter-add-device::new::download_app" = "まだインストールしていない場合は、Google PlayストアまたはApp Storeからインストールしてください。すでにiOSアプリを使用している場合は、iPhoneまたはiPadがiOS 16以降を実行していることを確認してください。";
+"ui::dialogs::matter-add-device::new::header" = "Matterデバイスの追加";
 "ui::dialogs::matter-add-device::new::note" = "Matter デバイスを追加するには、携帯電話で Home Assistant Companion アプリを使用する必要があります。";
+"ui::dialogs::matter-add-device::new::playstore" = "Google Playで入手";
 "ui::dialogs::more_info_control::add_to::action_options::automation_action" = "新しいアクションとして作成する";
 "ui::dialogs::more_info_control::add_to::action_options::automation_condition" = "新しい条件として作成する";
 "ui::dialogs::more_info_control::add_to::action_options::automation_trigger" = "新しいトリガーとして作成";
@@ -1328,6 +1343,7 @@
 "ui::panel::config::automation::editor::conditions::type::sun::before" = "以前";
 "ui::panel::config::automation::editor::conditions::type::sun::before_offset" = "オフセット前(オプション)";
 "ui::panel::config::automation::editor::conditions::type::template::description::full" = "テンプレートがtrueに等しい値をレンダリングする場合";
+"ui::panel::config::automation::editor::conditions::type::trigger::description::summary" = "以下の条件によってトリガーされた場合";
 "ui::panel::config::automation::editor::conditions::type::trigger::label" = "トリガー";
 "ui::panel::config::automation::editor::conditions::unsupported_condition" = "条件に対するビジュアルエディタでのサポートなし: {condition}";
 "ui::panel::config::automation::editor::confirm_take_control" = "オートメーション設定のプレビューを表示しています。コントロールしますか？";
@@ -1559,6 +1575,10 @@
 "ui::panel::config::backup::agents::location_settings" = "位置情報の設定";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "追加のストレージ";
 "ui::panel::config::backup::agents::retention_all" = "すべてのバックアップを保存する";
+"ui::panel::config::backup::agents::retention_backups" = "{count} {count, plural,\
+ one {バックアップ}\
+ other {バックアップ}\
+}を保持します";
 "ui::panel::config::backup::agents::retention_inactive" = "保持設定は一時停止中";
 "ui::panel::config::backup::agents::unavailable_agents" = "利用できない場所";
 "ui::panel::config::backup::app_update_backups::header" = "アプリアップデートのバックアップ";
@@ -1618,6 +1638,7 @@
 "ui::panel::config::backup::dialogs::download::decryption_unsupported" = "このバックアップでは復号化はサポートされていません。ダウンロードしたバックアップは暗号化されたままとなり、開くことができません。復元するには、暗号化キーが必要です。";
 "ui::panel::config::backup::dialogs::download::decryption_unsupported_title" = "復号化はサポートされていません";
 "ui::panel::config::backup::dialogs::download::description" = "このバックアップは現在の暗号キーとは異なるキーで暗号化されています。このバックアップの暗号キーを入力してください。";
+"ui::panel::config::backup::dialogs::download::download_backup_encrypted" = "{download_it_encrypted}まだ可能です。復元するには、暗号化キーが必要になります。";
 "ui::panel::config::backup::dialogs::download::download_it_encrypted" = "暗号化されたバックアップをダウンロード";
 "ui::panel::config::backup::dialogs::download::encryption_key" = "暗号キー";
 "ui::panel::config::backup::dialogs::download::error_check_description" = "バックアップの確認中にエラーが発生しました。もう一度お試しください。エラー メッセージ: {error}";
@@ -1854,6 +1875,7 @@
 "ui::panel::config::blueprint::add::view_raw_blueprint_label" = "ブループリントの内容を表示";
 "ui::panel::config::blueprint::caption" = "ブループリント";
 "ui::panel::config::blueprint::overview::add_blueprint" = "ブループリントをインポート";
+"ui::panel::config::blueprint::overview::blueprint_in_use_text" = "ブループリントを削除する前に、このブループリントを使用している{type}の下のすべてを削除してください。 {list}";
 "ui::panel::config::blueprint::overview::blueprint_in_use_title" = "このブループリントは使用中なので削除できません";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_automation" = "オートメーションを表示する";
 "ui::panel::config::blueprint::overview::blueprint_in_use_view_script" = "スクリプトを表示";
@@ -1960,12 +1982,15 @@
 "ui::panel::config::category::editor::name" = "名前";
 "ui::panel::config::category::editor::unknown_error" = "カテゴリを保存するときに不明なエラーが発生しました";
 "ui::panel::config::cloud::account::access_ends" = "アクセス終了 {date}";
+"ui::panel::config::cloud::account::alexa::disable" = "無効";
+"ui::panel::config::cloud::account::alexa::enable" = "有効";
 "ui::panel::config::cloud::account::alexa::enable_ha_skill" = "Alexa の Home Assistant スキルを有効にする";
 "ui::panel::config::cloud::account::alexa::expose_new_entities_info" = "新しいエンティティを自動的にAlexaへ公開させますか？セキュリティデバイスに分類されない対応機器が公開対象になります。";
 "ui::panel::config::cloud::account::alexa::info" = "Home Assistant Link の Alexa 連携を利用すると、Alexa 対応のあらゆるデバイスから Home Assistant のすべてのデバイスを操作できるようになります。";
 "ui::panel::config::cloud::account::alexa::info_state_reporting" = "状態レポートを有効にすると、Home Assistant は公開されているエンティティのすべての状態変化を Amazon に送信します。これにより、Alexa アプリで常に最新の状態を確認でき、状態変化を使って定型アクションを作成できるようになります。";
 "ui::panel::config::cloud::account::alexa::not_configured_text" = "Alexaを使用する前に、AlexaアプリでAlexaのHome Assistantスキルをアクティブにする必要があります。";
 "ui::panel::config::cloud::account::alexa::not_configured_title" = "Alexa のセットアップを続ける";
+"ui::panel::config::cloud::account::alexa::state_reporting_error" = "{enable_disable} のレポート状態を取得できません。";
 "ui::panel::config::cloud::account::alexa::title" = "Alexa";
 "ui::panel::config::cloud::account::assist::card_title" = "アシスト";
 "ui::panel::config::cloud::account::assist::configure" = "設定";
@@ -2101,6 +2126,7 @@
 "ui::panel::config::cloud::account::tts::tip" = "「tts.cloud_say」アクションを使用することで、オートメーションやスクリプト内でテキスト読み上げ機能を利用できます。";
 "ui::panel::config::cloud::account::tts::title" = "テキスト読み上げ";
 "ui::panel::config::cloud::account::tts::try" = "試す";
+"ui::panel::config::cloud::account::tts::unable_load_example" = "サンプルを読み込めませんでした。{error}";
 "ui::panel::config::cloud::account::webhooks::about_info" = "外部サービスからHome Assistantにデータを送信させ、オートメーションをトリガーさせます。それぞれに固有の秘密のURLが割り当てられ、ポートは開かれません。";
 "ui::panel::config::cloud::account::webhooks::about_note" = "WebhookのURLはパスワードと同じように扱い、ドアのロック解除など、リスクを伴う操作に紐付けることは避けてください。";
 "ui::panel::config::cloud::account::webhooks::about_title" = "Webhookでできること";
@@ -2172,6 +2198,7 @@
 "ui::panel::config::cloud::login::forgot_password" = "パスワードをお忘れですか？";
 "ui::panel::config::cloud::login::hero_lead" = "Home Assistantをさらに活用するための、簡単で安全、かつプライバシーが守られる方法であり、その開発を支援する最も手軽な手段です。";
 "ui::panel::config::cloud::login::hero_title" = "あなたのスマートホームのためのツール、オープンホームのためのサポート";
+"ui::panel::config::cloud::login::partner_note" = "このサービスは、Home Assistantの創設者たちが立ち上げたパートナー企業である {nabu_casa_link}によって運営されています。";
 "ui::panel::config::cloud::login::password" = "パスワード";
 "ui::panel::config::cloud::login::password_error_msg" = "パスワードは8文字以上です";
 "ui::panel::config::cloud::login::sign_in" = "サインイン";
@@ -2188,6 +2215,7 @@
 "ui::panel::config::cloud::register::email_address" = "Eメールアドレス";
 "ui::panel::config::cloud::register::headline" = "無料トライアルを開始する";
 "ui::panel::config::cloud::register::information" = "Home Assistant Link の1か月無料トライアルを開始するには、アカウントを作成してください。お支払い情報は不要です。";
+"ui::panel::config::cloud::register::nothing_arrived" = "メールが届きませんか？迷惑メールフォルダを確認するか、 {resend_link}までご連絡ください。";
 "ui::panel::config::cloud::register::resend_link" = "確認メールを再送信する";
 "ui::panel::config::cloud::register::sign_in_instead" = "アカウントをお持ちの方はこちら";
 "ui::panel::config::cloud::register::start_trial" = "試用を開始";
@@ -2651,6 +2679,10 @@
 "ui::panel::config::energy::suggestions::slots::grid_import" = "電力網からの買電";
 "ui::panel::config::energy::suggestions::slots::solar" = "太陽光発電";
 "ui::panel::config::energy::suggestions::sub" = "各メーターの追加先を選択して追加するか、非表示にしてください。";
+"ui::panel::config::energy::suggestions::title" = "{count, plural,\
+  one {# 件のメーターがエネルギーダッシュボードにまだ追加されていません}\
+  other {# 件のメーターがエネルギーダッシュボードにまだ追加されていません}\
+}";
 "ui::panel::config::energy::tabs::electricity" = "電気";
 "ui::panel::config::energy::tabs::gas" = "ガス";
 "ui::panel::config::energy::tabs::heat" = "熱";
@@ -3226,6 +3258,7 @@
 "ui::panel::config::matter::panel::set_wifi_credentials" = "Wi-Fi認証情報の設定";
 "ui::panel::config::matter::panel::set_wifi_credentials_action" = "セット";
 "ui::panel::config::matter::panel::set_wifi_credentials_description" = "MatterデバイスのWi-Fi認証情報を設定する";
+"ui::panel::config::matter::panel::show_map" = "地図を表示";
 "ui::panel::config::matter::panel::status_offline" = "オフライン";
 "ui::panel::config::matter::panel::status_online" = "オンライン";
 "ui::panel::config::matter::panel::thread_panel" = "スレッド設定";
@@ -3249,6 +3282,7 @@
 "ui::panel::config::matter::visualization::area" = "エリア";
 "ui::panel::config::matter::visualization::border_router" = "ボーダールーター";
 "ui::panel::config::matter::visualization::bridged" = "ブリッジ接続された";
+"ui::panel::config::matter::visualization::bridged_by" = "接続元:";
 "ui::panel::config::matter::visualization::bridged_device" = "ブリッジ接続されたデバイス";
 "ui::panel::config::matter::visualization::bridged_devices" = "ブリッジ接続されたデバイス";
 "ui::panel::config::matter::visualization::empty" = "ネットワークトポロジーのデータはまだ利用できません。";
@@ -3716,12 +3750,14 @@
 "ui::panel::config::tag::add_tag" = "タグを追加";
 "ui::panel::config::tag::confirm_delete" = "タグ '' {tag} '' は完全に削除されます。";
 "ui::panel::config::tag::confirm_delete_title" = "タグを削除しますか?";
+"ui::panel::config::tag::detail::companion_apps" = "コンパニオン アプリ";
 "ui::panel::config::tag::detail::description" = "説明";
 "ui::panel::config::tag::detail::name" = "名前";
 "ui::panel::config::tag::detail::new_tag" = "新しいタグ";
 "ui::panel::config::tag::detail::tag_details" = "タグの詳細";
 "ui::panel::config::tag::detail::tag_id" = "タグID";
 "ui::panel::config::tag::detail::tag_id_placeholder" = "空欄の場合は自動生成";
+"ui::panel::config::tag::detail::usage" = "タグはスキャンされるとオートメーションをトリガーできます。NFC タグ、QR コード、またはその他の種類のタグを使用できます。 {companion_link}使用してこのタグをプログラム可能な NFC タグに書き込むか、下の QR コードをコピーして印刷してください。";
 "ui::panel::config::tag::detail::use_custom_id" = "カスタムタグIDを使用する";
 "ui::panel::config::tag::never_scanned" = "スキャンなし";
 "ui::panel::config::tag::no_tags" = "タグなし";
@@ -4376,7 +4412,7 @@
 "ui::panel::config::zha::network_health::signal_offline" = "オフライン: {count}";
 "ui::panel::config::zha::network_health::signal_strong" = "信号強: {count}";
 "ui::panel::config::zha::network_health::signal_weak" = "信号弱: {count}";
-"ui::panel::config::zha::network_health::snapshot" = "Zigbee ネットワークのスナップショットです。信号強度は頻繁に変化するため、一時的に弱い値が出ても問題ありません。";
+"ui::panel::config::zha::network_health::snapshot" = "これは、お使いのZigbeeネットワークの現状を示すスナップショットです。電波の強さは頻繁に変化するため、今は電波が弱いデバイスでも、後で正常になる場合があります。電波が弱い状態が続く場合にのみ、原因を調べてください。";
 "ui::panel::config::zha::network_health::title" = "ネットワークの健全性";
 "ui::panel::config::zha::network_health::updated" = "更新: {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "ルーター経由: {router}";
@@ -4934,7 +4970,7 @@
 "ui::panel::home::editor::shortcut::path" = "ナビゲーションパス";
 "ui::panel::home::editor::suggested_entities" = "提案されたエンティティ";
 "ui::panel::home::editor::suggested_entities_description" = "よく使うエンティティを、お気に入りのエンティティと並べて表示します。";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "お気に入りが既にこのセクションを埋めています。おすすめを表示するスペースを作るには、お気に入りを削除してください。";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "お気に入りリストはすでにこのセクションいっぱいです。提案を表示するスペースを確保するために、1つ以上削除してください。";
 "ui::panel::home::editor::summaries" = "概要";
 "ui::panel::home::editor::summaries_description" = "オーバービューページに表示される要約をカスタマイズします。";
 "ui::panel::home::editor::title" = "オーバービューの編集";
@@ -4972,6 +5008,7 @@
 "ui::panel::lovelace::cards::energy::energy_distribution::low_carbon" = "低炭素";
 "ui::panel::lovelace::cards::energy::energy_distribution::solar" = "ソーラー";
 "ui::panel::lovelace::cards::energy::energy_distribution::water" = "水";
+"ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed" = "合計 {num} {unit}";
 "ui::panel::lovelace::cards::energy::energy_solar_graph::production" = "生産 {name}";
 "ui::panel::lovelace::cards::energy::energy_sources_table::battery_total" = "バッテリー合計";
 "ui::panel::lovelace::cards::energy::energy_sources_table::cost" = "コスト";
@@ -5022,6 +5059,10 @@
 "ui::panel::lovelace::cards::todo-list::add_item" = "アイテムを追加";
 "ui::panel::lovelace::cards::todo-list::checked_items" = "完了";
 "ui::panel::lovelace::cards::todo-list::clear_items" = "完了した項目を削除する";
+"ui::panel::lovelace::cards::todo-list::delete_confirm_text" = "{number} {number, plural,\
+  one {項目}\
+  other {項目}\
+} は To-Do リストから完全に削除されます。";
 "ui::panel::lovelace::cards::todo-list::delete_confirm_title" = "完了した項目を削除しますか？";
 "ui::panel::lovelace::cards::todo-list::delete_item" = "項目の削除";
 "ui::panel::lovelace::cards::todo-list::exit_reorder_items" = "並べ替えモードを終了";
@@ -5239,8 +5280,13 @@
 "ui::panel::marketplace::column::installed_version" = "インストール済みのバージョン";
 "ui::panel::marketplace::common::type::theme" = "テーマ";
 "ui::panel::my::component_not_loaded" = "このリダイレクトは、この Home Assistant のインスタンスではサポートされていません。このリダイレクトを使用するには、統合 {integration} が必要です。";
+"ui::panel::my::documentation" = "ドキュメント";
+"ui::panel::my::download_app" = "ここをクリックしてアプリをダウンロードしてください";
 "ui::panel::my::error" = "不明なエラーが発生しました";
 "ui::panel::my::faq_link" = "My Home Assistant FAQ";
+"ui::panel::my::no_supervisor" = "このリダイレクトは、お使いの Home Assistant インストールではサポートされていません。Home Assistant OS インストール方法が必要です。詳細については、以下を参照してください。 {docs_link}。";
+"ui::panel::my::not_app" = "このリダイレクトは、Home Assistant Companion アプリがインストールされているモバイル デバイスからのみ機能します。 {link}.";
+"ui::panel::my::not_supported" = "このリダイレクトは、あなたが使用しているHome Assistantのインスタンスではサポートされていません。サポートされているリダイレクトとそれらが導入されたバージョンについては、 {link}を確認してください。";
 "ui::panel::my::url_error" = "指定された URL は無効です。";
 "ui::panel::page-onboarding::welcome::appstore" = "App Storeでダウンロード";
 "ui::panel::page-onboarding::welcome::playstore" = "Google Playで入手";

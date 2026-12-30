@@ -60,7 +60,7 @@ enum DashboardIntegrationsPreviewFixtures {
             describer: DashboardPreviewFixtures.describer,
             wording: DashboardWording(
                 userData: ["language": "en", "time_zone": "server"],
-                translations: DashboardConfigPreviewFixtures.translations.merging(translations) { first, _ in first },
+                translations: DashboardConfigPreviewFixtures.translations,
                 timeZone: DashboardPanelsPreviewFixtures.timeZone
             )
         )
@@ -70,6 +70,8 @@ enum DashboardIntegrationsPreviewFixtures {
 
     /// A preview host over this home.
     static func host() -> DashboardPanelsPreviewHost {
-        DashboardPanelsPreviewHost(context: context)
+        let host = DashboardPanelsPreviewHost(context: context)
+        host.flowWords = translations
+        return host
     }
 }

@@ -313,7 +313,10 @@ extension AutomationsElementStrings {
         }
         strings.inZone = { Words.inZone($0, $1) }
         strings.templateRendersTrue = FrontendStrings.uiPanelConfigAutomationEditorConditionsTypeTemplateDescriptionFull
-        strings.triggeredBy = { Words.triggeredBy($0) }
+        strings
+            .triggeredBy = {
+                "\(FrontendStrings.uiPanelConfigAutomationEditorConditionsTypeTriggerDescriptionSummary) \($0)"
+            }
         strings.allMatch = { count in
             count == 0 ? FrontendStrings
                 .uiPanelConfigAutomationEditorConditionsTypeAndDescriptionNoConditions : FrontendStrings.format(

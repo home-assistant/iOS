@@ -34,6 +34,17 @@ struct DashboardCloudStringsAppTests {
         #expect(app == Self.kit[keyPath: word](first, second), "\(name) of \(first), \(second)")
     }
 
+    /// Said in full, as some languages go on after the link: the kit's own stops where the link was.
+    @Test func whatToDoWhenNothingArrivedIsAWholeSentence() {
+        let sentence = Self.app.registerNothingArrived
+        #expect(sentence == FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCloudRegisterNothingArrived,
+            ["resend_link": Self.app.registerResend]
+        ))
+        #expect(sentence.contains(Self.app.registerResend))
+        #expect(!sentence.contains("{"))
+    }
+
     @Test func theWordsAreTheKitsInEnglish1() {
         same(\.title, "title")
         same(\.cancel, "cancel")
@@ -106,7 +117,6 @@ struct DashboardCloudStringsAppTests {
         same(\.registerWaiting, "registerWaiting")
         same(\.registerChecking, "registerChecking")
         same(\.registerAutoLoginFailed, "registerAutoLoginFailed")
-        same(\.registerNothingArrived, "registerNothingArrived")
         same(\.registerResend, "registerResend")
         same(\.registerClickedConfirm, "registerClickedConfirm")
         same(\.registerVerificationSent, "registerVerificationSent")

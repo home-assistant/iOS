@@ -115,6 +115,25 @@ struct SettingsViewHomeAssistantPagesTests {
         #expect(labels.contains { $0.contains(ConfigDashboardPage.areas.title) })
     }
 
+    /// A page that is under another one, as the backups are under the system's, is found by its name.
+    @Test func aSearchFindsThePagesUnderHomeAssistantsPages() async throws {
+        let (driver, _, coordinator) = await show()
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+        let title = NativeSettingsSubpage.labels.title
+
+        await #expect(!driver.accessibilityLabels().contains(title))
+        await driver.search(title)
+        let labels = await driver.accessibilityLabels()
+        #expect(labels.contains(title))
+        #expect(labels.contains { $0.contains(L10n.NativeHome.Settings.HomeAssistant.header) })
+
+        let root = driver.depth
+        await #expect(driver.tapButton(titled: title))
+        let pushed = await driver.waitUntil { driver.depth > root }
+        #expect(pushed)
+    }
+
     /// The blueprints are a tab of the automations' in the frontend, with no entry in its
     /// settings: the app lists their page after the automations', and a search finds it by name.
     @Test func theBlueprintsAreListedAndPushedAndFoundByTheirName() async throws {

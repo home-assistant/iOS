@@ -473,6 +473,8 @@ public enum FrontendStrings {
   public static var uiCommonRetry: String { return FrontendStrings.tr("Frontend", "ui::common::retry") }
   /// Save
   public static var uiCommonSave: String { return FrontendStrings.tr("Frontend", "ui::common::save") }
+  /// Search
+  public static var uiCommonSearch: String { return FrontendStrings.tr("Frontend", "ui::common::search") }
   /// Stay
   public static var uiCommonStay: String { return FrontendStrings.tr("Frontend", "ui::common::stay") }
   /// Submit
@@ -671,6 +673,12 @@ public enum FrontendStrings {
   public static var uiComponentsLogbookAutomationTriggered: String { return FrontendStrings.tr("Frontend", "ui::components::logbook::automation_triggered") }
   /// By {name}
   public static var uiComponentsLogbookCauseBy: String { return FrontendStrings.tr("Frontend", "ui::components::logbook::cause::by") }
+  /// By automation: {name}
+  public static var uiComponentsLogbookCauseByAutomation: String { return FrontendStrings.tr("Frontend", "ui::components::logbook::cause::by_automation") }
+  /// By script: {name}
+  public static var uiComponentsLogbookCauseByScript: String { return FrontendStrings.tr("Frontend", "ui::components::logbook::cause::by_script") }
+  /// By state change: {name}
+  public static var uiComponentsLogbookCauseByStateChange: String { return FrontendStrings.tr("Frontend", "ui::components::logbook::cause::by_state_change") }
   /// Scheduled
   public static var uiComponentsLogbookCauseScheduled: String { return FrontendStrings.tr("Frontend", "ui::components::logbook::cause::scheduled") }
   /// Via {name}
@@ -919,6 +927,12 @@ public enum FrontendStrings {
   public static var uiDialogsDatePickerTitle: String { return FrontendStrings.tr("Frontend", "ui::dialogs::date-picker::title") }
   /// Today
   public static var uiDialogsDatePickerToday: String { return FrontendStrings.tr("Frontend", "ui::dialogs::date-picker::today") }
+  /// The {type} is disabled by {cause}
+  public static var uiDialogsDeviceRegistryDetailEnabledCause: String { return FrontendStrings.tr("Frontend", "ui::dialogs::device-registry-detail::enabled_cause") }
+  /// device
+  public static var uiDialogsDeviceRegistryDetailTypeDevice: String { return FrontendStrings.tr("Frontend", "ui::dialogs::device-registry-detail::type::device") }
+  /// service
+  public static var uiDialogsDeviceRegistryDetailTypeService: String { return FrontendStrings.tr("Frontend", "ui::dialogs::device-registry-detail::type::service") }
   /// Enter code
   public static var uiDialogsEnterCodeTitle: String { return FrontendStrings.tr("Frontend", "ui::dialogs::enter_code::title") }
   /// Associated zone
@@ -1305,6 +1319,8 @@ public enum FrontendStrings {
   public static var uiDialogsMatterAddDeviceExistingAnswerGeneric: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::existing::answer_generic") }
   /// Google Home
   public static var uiDialogsMatterAddDeviceExistingAnswerGoogleHome: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::existing::answer_google_home") }
+  /// Add Matter device
+  public static var uiDialogsMatterAddDeviceExistingHeader: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::existing::header") }
   /// Which controller is it connected to?
   public static var uiDialogsMatterAddDeviceExistingQuestion: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::existing::question") }
   /// Search for the sharing mode in the app of your controller, and activate it. You will get a setup code, enter that below.
@@ -1333,8 +1349,16 @@ public enum FrontendStrings {
   public static var uiDialogsMatterAddDeviceGoogleHomeFallbackCodeInstructions: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::google_home_fallback::code_instructions") }
   /// Copy pairing code
   public static var uiDialogsMatterAddDeviceGoogleHomeFallbackHeader: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::google_home_fallback::header") }
+  /// Link apps and services
+  public static var uiDialogsMatterAddDeviceGoogleHomeFallbackLinkAppsServices: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::google_home_fallback::link_apps_services") }
+  /// Linked Matter apps and services
+  public static var uiDialogsMatterAddDeviceGoogleHomeFallbackLinkedMatterAppsServices: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::google_home_fallback::linked_matter_apps_services") }
   /// Pairing code
   public static var uiDialogsMatterAddDeviceGoogleHomeFallbackPairingCode: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::google_home_fallback::pairing_code") }
+  /// Find your device in the Google Home app. Tap the gear icon to open the device settings, then tap on Device information.
+  public static var uiDialogsMatterAddDeviceGoogleHomeFallbackStep1: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::google_home_fallback::step_1") }
+  /// Tap {linked_matter_apps_services}.
+  public static var uiDialogsMatterAddDeviceGoogleHomeFallbackStep2: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::google_home_fallback::step_2") }
   /// Tap {link_apps_services} and choose {use_pairing_code} from the list
   public static var uiDialogsMatterAddDeviceGoogleHomeFallbackStep3: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::google_home_fallback::step_3") }
   /// Use Pairing Code
@@ -1351,10 +1375,16 @@ public enum FrontendStrings {
   public static var uiDialogsMatterAddDeviceMainHeader: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::main::header") }
   /// Is your device already added to another Matter controller?
   public static var uiDialogsMatterAddDeviceMainQuestion: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::main::question") }
+  /// Download on the App Store
+  public static var uiDialogsMatterAddDeviceNewAppstore: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::new::appstore") }
   /// Install it from the Google Play Store or the App Store if you don't have it. If you're already using the iOS app, make sure your iPhone or iPad is running iOS 16 or newer.
   public static var uiDialogsMatterAddDeviceNewDownloadApp: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::new::download_app") }
+  /// Add Matter device
+  public static var uiDialogsMatterAddDeviceNewHeader: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::new::header") }
   /// You need to use the Home Assistant Companion app on your mobile phone to add Matter devices.
   public static var uiDialogsMatterAddDeviceNewNote: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::new::note") }
+  /// Get it on Google Play
+  public static var uiDialogsMatterAddDeviceNewPlaystore: String { return FrontendStrings.tr("Frontend", "ui::dialogs::matter-add-device::new::playstore") }
   /// Create as a new action
   public static var uiDialogsMoreInfoControlAddToActionOptionsAutomationAction: String { return FrontendStrings.tr("Frontend", "ui::dialogs::more_info_control::add_to::action_options::automation_action") }
   /// Create as a new condition
@@ -2590,6 +2620,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigAutomationEditorConditionsTypeSunBeforeOffset: String { return FrontendStrings.tr("Frontend", "ui::panel::config::automation::editor::conditions::type::sun::before_offset") }
   /// If template renders a value equal to true
   public static var uiPanelConfigAutomationEditorConditionsTypeTemplateDescriptionFull: String { return FrontendStrings.tr("Frontend", "ui::panel::config::automation::editor::conditions::type::template::description::full") }
+  /// If triggered by
+  public static var uiPanelConfigAutomationEditorConditionsTypeTriggerDescriptionSummary: String { return FrontendStrings.tr("Frontend", "ui::panel::config::automation::editor::conditions::type::trigger::description::summary") }
   /// Triggered by
   public static var uiPanelConfigAutomationEditorConditionsTypeTriggerLabel: String { return FrontendStrings.tr("Frontend", "ui::panel::config::automation::editor::conditions::type::trigger::label") }
   /// No visual editor support for condition: {condition}
@@ -3032,6 +3064,11 @@ public enum FrontendStrings {
   public static var uiPanelConfigBackupAgentsNetworkMountAgentDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::backup::agents::network_mount_agent_description") }
   /// Keep all backups
   public static var uiPanelConfigBackupAgentsRetentionAll: String { return FrontendStrings.tr("Frontend", "ui::panel::config::backup::agents::retention_all") }
+  /// Keep {count} {count, plural,
+  ///  one {backup}
+  ///  other {backups}
+  /// }
+  public static var uiPanelConfigBackupAgentsRetentionBackups: String { return FrontendStrings.tr("Frontend", "ui::panel::config::backup::agents::retention_backups") }
   /// Retention paused
   public static var uiPanelConfigBackupAgentsRetentionInactive: String { return FrontendStrings.tr("Frontend", "ui::panel::config::backup::agents::retention_inactive") }
   /// Unavailable locations
@@ -3150,6 +3187,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigBackupDialogsDownloadDecryptionUnsupportedTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::backup::dialogs::download::decryption_unsupported_title") }
   /// This backup is encrypted with a different encryption key than the current one, please enter the encryption key of this backup.
   public static var uiPanelConfigBackupDialogsDownloadDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::backup::dialogs::download::description") }
+  /// You can still {download_it_encrypted}. To restore it, you will need the encryption key.
+  public static var uiPanelConfigBackupDialogsDownloadDownloadBackupEncrypted: String { return FrontendStrings.tr("Frontend", "ui::panel::config::backup::dialogs::download::download_backup_encrypted") }
   /// download the backup encrypted
   public static var uiPanelConfigBackupDialogsDownloadDownloadItEncrypted: String { return FrontendStrings.tr("Frontend", "ui::panel::config::backup::dialogs::download::download_it_encrypted") }
   /// Encryption key
@@ -3601,6 +3640,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigBlueprintCaption: String { return FrontendStrings.tr("Frontend", "ui::panel::config::blueprint::caption") }
   /// Import blueprint
   public static var uiPanelConfigBlueprintOverviewAddBlueprint: String { return FrontendStrings.tr("Frontend", "ui::panel::config::blueprint::overview::add_blueprint") }
+  /// Please remove all below {type} that use this blueprint before deleting it. {list}
+  public static var uiPanelConfigBlueprintOverviewBlueprintInUseText: String { return FrontendStrings.tr("Frontend", "ui::panel::config::blueprint::overview::blueprint_in_use_text") }
   /// This blueprint is in use and cannot be deleted
   public static var uiPanelConfigBlueprintOverviewBlueprintInUseTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::blueprint::overview::blueprint_in_use_title") }
   /// View automations
@@ -3802,6 +3843,10 @@ public enum FrontendStrings {
   public static var uiPanelConfigCategoryEditorUnknownError: String { return FrontendStrings.tr("Frontend", "ui::panel::config::category::editor::unknown_error") }
   /// Access ends {date}
   public static var uiPanelConfigCloudAccountAccessEnds: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::account::access_ends") }
+  /// disable
+  public static var uiPanelConfigCloudAccountAlexaDisable: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::account::alexa::disable") }
+  /// enable
+  public static var uiPanelConfigCloudAccountAlexaEnable: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::account::alexa::enable") }
   /// Enable the Home Assistant skill for Alexa
   public static var uiPanelConfigCloudAccountAlexaEnableHaSkill: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::account::alexa::enable_ha_skill") }
   /// Should new entities be exposed to Alexa automatically? Exposes supported devices that are not classified as security devices.
@@ -3814,6 +3859,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigCloudAccountAlexaNotConfiguredText: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::account::alexa::not_configured_text") }
   /// Continue setting up Alexa
   public static var uiPanelConfigCloudAccountAlexaNotConfiguredTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::account::alexa::not_configured_title") }
+  /// Unable to {enable_disable} report state.
+  public static var uiPanelConfigCloudAccountAlexaStateReportingError: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::account::alexa::state_reporting_error") }
   /// Alexa
   public static var uiPanelConfigCloudAccountAlexaTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::account::alexa::title") }
   /// Assist
@@ -4081,6 +4128,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigCloudAccountTtsTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::account::tts::title") }
   /// Try
   public static var uiPanelConfigCloudAccountTtsTry: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::account::tts::try") }
+  /// Unable to load example. {error}
+  public static var uiPanelConfigCloudAccountTtsUnableLoadExample: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::account::tts::unable_load_example") }
   /// Let an outside service send data into Home Assistant to trigger an automation. Each gets its own secret URL, with no open ports.
   public static var uiPanelConfigCloudAccountWebhooksAboutInfo: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::account::webhooks::about_info") }
   /// Treat webhook URLs like passwords, and avoid wiring them to anything risky like unlocking a door.
@@ -4223,6 +4272,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigCloudLoginHeroLead: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::login::hero_lead") }
   /// Tools for your home, support for the Open Home
   public static var uiPanelConfigCloudLoginHeroTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::login::hero_title") }
+  /// This service is run by our partner {nabu_casa_link}, a company founded by the founders of Home Assistant.
+  public static var uiPanelConfigCloudLoginPartnerNote: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::login::partner_note") }
   /// Password
   public static var uiPanelConfigCloudLoginPassword: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::login::password") }
   /// Passwords are at least 8 characters
@@ -4255,6 +4306,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigCloudRegisterHeadline: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::register::headline") }
   /// Create an account to start your free one-month trial with Home Assistant Link. No payment information necessary.
   public static var uiPanelConfigCloudRegisterInformation: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::register::information") }
+  /// Nothing arrived? Check your spam folder, or {resend_link}.
+  public static var uiPanelConfigCloudRegisterNothingArrived: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::register::nothing_arrived") }
   /// resend the confirmation email
   public static var uiPanelConfigCloudRegisterResendLink: String { return FrontendStrings.tr("Frontend", "ui::panel::config::cloud::register::resend_link") }
   /// Sign in instead
@@ -5175,6 +5228,11 @@ public enum FrontendStrings {
   public static var uiPanelConfigEnergySuggestionsSlotsSolar: String { return FrontendStrings.tr("Frontend", "ui::panel::config::energy::suggestions::slots::solar") }
   /// Choose where each meter belongs and add it, or dismiss it.
   public static var uiPanelConfigEnergySuggestionsSub: String { return FrontendStrings.tr("Frontend", "ui::panel::config::energy::suggestions::sub") }
+  /// {count, plural,
+  ///   one {# meter isn't}
+  ///   other {# meters aren't}
+  /// } in your energy dashboard yet
+  public static var uiPanelConfigEnergySuggestionsTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::energy::suggestions::title") }
   /// Electricity
   public static var uiPanelConfigEnergyTabsElectricity: String { return FrontendStrings.tr("Frontend", "ui::panel::config::energy::tabs::electricity") }
   /// Gas
@@ -6292,6 +6350,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigMatterPanelSetWifiCredentialsAction: String { return FrontendStrings.tr("Frontend", "ui::panel::config::matter::panel::set_wifi_credentials_action") }
   /// Set the Wi-Fi credentials for Matter devices
   public static var uiPanelConfigMatterPanelSetWifiCredentialsDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::matter::panel::set_wifi_credentials_description") }
+  /// Show map
+  public static var uiPanelConfigMatterPanelShowMap: String { return FrontendStrings.tr("Frontend", "ui::panel::config::matter::panel::show_map") }
   /// Offline
   public static var uiPanelConfigMatterPanelStatusOffline: String { return FrontendStrings.tr("Frontend", "ui::panel::config::matter::panel::status_offline") }
   /// Online
@@ -6338,6 +6398,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigMatterVisualizationBorderRouter: String { return FrontendStrings.tr("Frontend", "ui::panel::config::matter::visualization::border_router") }
   /// Bridged
   public static var uiPanelConfigMatterVisualizationBridged: String { return FrontendStrings.tr("Frontend", "ui::panel::config::matter::visualization::bridged") }
+  /// Connected via
+  public static var uiPanelConfigMatterVisualizationBridgedBy: String { return FrontendStrings.tr("Frontend", "ui::panel::config::matter::visualization::bridged_by") }
   /// Bridged device
   public static var uiPanelConfigMatterVisualizationBridgedDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::matter::visualization::bridged_device") }
   /// Bridged devices
@@ -7240,6 +7302,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigTagConfirmDelete: String { return FrontendStrings.tr("Frontend", "ui::panel::config::tag::confirm_delete") }
   /// Delete tag?
   public static var uiPanelConfigTagConfirmDeleteTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::tag::confirm_delete_title") }
+  /// Companion apps
+  public static var uiPanelConfigTagDetailCompanionApps: String { return FrontendStrings.tr("Frontend", "ui::panel::config::tag::detail::companion_apps") }
   /// Description
   public static var uiPanelConfigTagDetailDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::tag::detail::description") }
   /// Name
@@ -7252,6 +7316,8 @@ public enum FrontendStrings {
   public static var uiPanelConfigTagDetailTagId: String { return FrontendStrings.tr("Frontend", "ui::panel::config::tag::detail::tag_id") }
   /// Auto-generated if left empty
   public static var uiPanelConfigTagDetailTagIdPlaceholder: String { return FrontendStrings.tr("Frontend", "ui::panel::config::tag::detail::tag_id_placeholder") }
+  /// A tag can trigger an automation when scanned, you can use NFC tags, QR codes or any other kind of tag. Use our {companion_link} to write this tag to a programmable NFC tag or copy and print the QR code below.
+  public static var uiPanelConfigTagDetailUsage: String { return FrontendStrings.tr("Frontend", "ui::panel::config::tag::detail::usage") }
   /// Use a custom tag ID
   public static var uiPanelConfigTagDetailUseCustomId: String { return FrontendStrings.tr("Frontend", "ui::panel::config::tag::detail::use_custom_id") }
   /// Never scanned
@@ -8516,7 +8582,7 @@ public enum FrontendStrings {
   public static var uiPanelConfigZhaNetworkHealthSignalStrong: String { return FrontendStrings.tr("Frontend", "ui::panel::config::zha::network_health::signal_strong") }
   /// {count} weak
   public static var uiPanelConfigZhaNetworkHealthSignalWeak: String { return FrontendStrings.tr("Frontend", "ui::panel::config::zha::network_health::signal_weak") }
-  /// Snapshot of your Zigbee network. Signal strength changes often, so a single weak value is not a problem.
+  /// This is a snapshot of your Zigbee network. Signal strength changes often, so a device that is weak now can be fine later. Only look into it if it stays weak.
   public static var uiPanelConfigZhaNetworkHealthSnapshot: String { return FrontendStrings.tr("Frontend", "ui::panel::config::zha::network_health::snapshot") }
   /// Network health
   public static var uiPanelConfigZhaNetworkHealthTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::zha::network_health::title") }
@@ -9690,6 +9756,8 @@ public enum FrontendStrings {
   public static var uiPanelLovelaceCardsEnergyEnergyDistributionSolar: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::energy_distribution::solar") }
   /// Water
   public static var uiPanelLovelaceCardsEnergyEnergyDistributionWater: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::energy_distribution::water") }
+  /// Total {num} {unit}
+  public static var uiPanelLovelaceCardsEnergyEnergyResourceGraphTotalConsumed: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::energy_resource_graph::total_consumed") }
   /// Production {name}
   public static var uiPanelLovelaceCardsEnergyEnergySolarGraphProduction: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::energy_solar_graph::production") }
   /// Battery total
@@ -9790,6 +9858,11 @@ public enum FrontendStrings {
   public static var uiPanelLovelaceCardsTodoListCheckedItems: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::todo-list::checked_items") }
   /// Remove completed items
   public static var uiPanelLovelaceCardsTodoListClearItems: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::todo-list::clear_items") }
+  /// {number} {number, plural,
+  ///   one {item}
+  ///   other {items}
+  /// } will be permanently removed from the to-do list.
+  public static var uiPanelLovelaceCardsTodoListDeleteConfirmText: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::todo-list::delete_confirm_text") }
   /// Remove completed items?
   public static var uiPanelLovelaceCardsTodoListDeleteConfirmTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::todo-list::delete_confirm_title") }
   /// Delete item
@@ -10224,10 +10297,20 @@ public enum FrontendStrings {
   public static var uiPanelMarketplaceCommonTypeTheme: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::type::theme") }
   /// This redirect is not supported by your Home Assistant instance. You need the integration {integration} to use this redirect.
   public static var uiPanelMyComponentNotLoaded: String { return FrontendStrings.tr("Frontend", "ui::panel::my::component_not_loaded") }
+  /// documentation
+  public static var uiPanelMyDocumentation: String { return FrontendStrings.tr("Frontend", "ui::panel::my::documentation") }
+  /// Click here to download the app
+  public static var uiPanelMyDownloadApp: String { return FrontendStrings.tr("Frontend", "ui::panel::my::download_app") }
   /// An unknown error occurred
   public static var uiPanelMyError: String { return FrontendStrings.tr("Frontend", "ui::panel::my::error") }
   /// My Home Assistant FAQ
   public static var uiPanelMyFaqLink: String { return FrontendStrings.tr("Frontend", "ui::panel::my::faq_link") }
+  /// This redirect is not supported by your Home Assistant installation. It needs the Home Assistant OS installation method. For more information, see the {docs_link}.
+  public static var uiPanelMyNoSupervisor: String { return FrontendStrings.tr("Frontend", "ui::panel::my::no_supervisor") }
+  /// This redirect only works from a mobile device that has the Home Assistant Companion app installed. {link}.
+  public static var uiPanelMyNotApp: String { return FrontendStrings.tr("Frontend", "ui::panel::my::not_app") }
+  /// This redirect is not supported by your Home Assistant instance. Check the {link} for the supported redirects and the version they where introduced.
+  public static var uiPanelMyNotSupported: String { return FrontendStrings.tr("Frontend", "ui::panel::my::not_supported") }
   /// The provided URL is invalid.
   public static var uiPanelMyUrlError: String { return FrontendStrings.tr("Frontend", "ui::panel::my::url_error") }
   /// Download on the App Store
