@@ -270,6 +270,7 @@ final class WidgetsE2ETests: XCTestCase {
         wait(for: tile("E2E Switch", state: "On", in: widget), "switch tile, on")
         tile("E2E Switch", state: "On", in: widget).tap()
         XCTAssertTrue(server.waitForState(of: Entity.switch, toBe: "off", timeout: E2EFlow.Timeout.screen))
+        wait(for: tile("E2E Switch", state: "Off", in: widget), "switch tile, off")
 
         // A tile that asks first does nothing until the question is answered, and nothing on a no.
         // The question's two answers are a cross and a check mark, which read as what the symbols are named.
@@ -292,6 +293,7 @@ final class WidgetsE2ETests: XCTestCase {
         // A script's icon runs it, and a tile told to do nothing does nothing.
         icon("E2E Script", in: widget).tap()
         XCTAssertTrue(server.waitForState(of: Entity.scriptRuns, toBe: "\(runs + 2)", timeout: E2EFlow.Timeout.screen))
+        waitForRedraw()
         rest(of: "E2E Script", in: widget).tap()
         RunLoop.current.run(until: Date().addingTimeInterval(E2EFlow.Timeout.optional))
         XCTAssertEqual(scriptRuns(), runs + 2)
@@ -334,6 +336,7 @@ final class WidgetsE2ETests: XCTestCase {
         XCUIDevice.shared.press(.home)
 
         tap(icon("E2E Fan", in: widget), until: { self.scriptRuns() > runs }, "The action was not performed")
+        waitForRedraw()
         rest(of: "E2E Fan", in: widget).tap()
         wait(for: app.navigationBars["Assist"], "Assist in the app")
     }
@@ -750,6 +753,12 @@ final class WidgetsE2ETests: XCTestCase {
             }
         }
         XCTFail(failure)
+    }
+
+    /// A widget takes no taps from the one that ran an intent until it is drawn again. Where the intent
+    /// changes nothing the widget shows, there is only time to wait for.
+    private func waitForRedraw() {
+        RunLoop.current.run(until: Date().addingTimeInterval(5))
     }
 
     /// The frontend's page of an area: its name heads the page, where the dashboard lists it as a button.
