@@ -23,16 +23,32 @@ enum WatchDiagnosticsArchive {
         defer { try? fileManager.removeItem(at: stagingURL) }
 
         // Each file is best-effort so one missing file doesn't block the export.
-        var sources: [URL] = [
-            AppConstants.clientEventsFile,
-            AppConstants.appGRDBFile,
-        ]
-        // In WAL journal mode the newest writes live in the sidecars, so a copy of just the main
-        // SQLite file can be stale or unreadable without them.
-        for suffix in ["-wal", "-shm"] {
-            let sidecarURL = URL(fileURLWithPath: AppConstants.appGRDBFile.path + suffix)
-            if fileManager.fileExists(atPath: sidecarURL.path) {
-                sources.append(sidecarURL)
+        var sources: [URL] = []
+        if LogRedaction.isEnabled {
+            // The client events and the database go in as copies with what is personal replaced, as
+            // the lines of the logs are written.
+            do {
+                _ = try LogExportSanitizer.sanitizedCopy(ofClientEvents: AppConstants.clientEventsFile, in: contentsURL)
+            } catch {
+                Current.Log.info("No client events added to watch diagnostics export: \(error.localizedDescription)")
+            }
+            do {
+                _ = try LogExportSanitizer.sanitizedCopy(ofDatabase: Current.database(), in: contentsURL)
+            } catch {
+                Current.Log.info("No database added to watch diagnostics export: \(error.localizedDescription)")
+            }
+        } else {
+            sources = [
+                AppConstants.clientEventsFile,
+                AppConstants.appGRDBFile,
+            ]
+            // In WAL journal mode the newest writes live in the sidecars, so a copy of just the main
+            // SQLite file can be stale or unreadable without them.
+            for suffix in ["-wal", "-shm"] {
+                let sidecarURL = URL(fileURLWithPath: AppConstants.appGRDBFile.path + suffix)
+                if fileManager.fileExists(atPath: sidecarURL.path) {
+                    sources.append(sidecarURL)
+                }
             }
         }
         do {

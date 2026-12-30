@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 @testable import Shared
 import SharedTesting
 import Testing
@@ -49,6 +50,35 @@ struct XCGLoggerExportTests {
 
         let archive = try Archive(url: url, accessMode: .read, pathEncoding: nil)
         #expect(archive["xcglogger-export-test.log"] != nil)
+    }
+
+    /// The database goes into the archive as a copy with what is personal replaced.
+    @Test func theArchivesDatabaseHoldsNothingPersonal() throws {
+        Current.isCatalyst = false
+        try FileManager.default.createDirectory(at: AppConstants.LogsDirectory, withIntermediateDirectories: true)
+        let database = try DatabaseQueue()
+        try LocationHistoryTable().createIfNeeded(database: database)
+        try database.write { db in
+            try db.execute(sql: """
+            INSERT INTO locationHistory (id, "trigger", latitude, longitude, accuracy, payload, createdAt)
+            VALUES ('one', 'Manual', 52.359998, 4.885219, 5, '{"gps":[52.359998,4.885219]}', '2026-12-30 15:25:08')
+            """)
+        }
+        Current.database = { database }
+
+        let url = try #require(Current.Log.archiveURL(sanitized: true))
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let archive = try Archive(url: url, accessMode: .read, pathEncoding: nil)
+        let entry = try #require(archive[AppConstants.appGRDBFile.lastPathComponent])
+        let extracted = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).sqlite")
+        defer { try? FileManager.default.removeItem(at: extracted) }
+        _ = try archive.extract(entry, to: extracted)
+        let copy = try DatabaseQueue(path: extracted.path)
+        let values = try copy.read { try String.fetchAll($0, sql: "SELECT latitude FROM locationHistory") }
+        let payloads = try copy.read { try String.fetchAll($0, sql: "SELECT payload FROM locationHistory") }
+        #expect(values == ["<latitude>"])
+        #expect(payloads == [#"{"gps":"<coordinates>"}"#])
     }
 
     @Test func catalystHandsTheLogsDirectoryToFinder() {

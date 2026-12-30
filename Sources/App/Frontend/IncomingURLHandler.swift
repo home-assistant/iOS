@@ -59,7 +59,9 @@ class IncomingURLHandler {
     @discardableResult
     func handle(url: URL) -> Bool {
         Current.Log
-            .verbose("Received URL: \(Self.isPairingCode(url) ? "the code of a device" : url.absoluteString)")
+            .verbose(
+                "Received URL: \(Self.isPairingCode(url) ? "the code of a device" : LogRedaction.redactQuery(of: url))"
+            )
         var serviceData: [String: String] = [:]
         if let queryItems = url.queryItems {
             serviceData = queryItems

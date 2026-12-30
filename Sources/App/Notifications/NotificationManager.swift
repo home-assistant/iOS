@@ -434,7 +434,10 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
 
         let userInfo = response.notification.request.content.userInfo
 
-        Current.Log.verbose("User info in incoming notification \(userInfo) with response \(response)")
+        Current.Log.verbose(
+            "User info in incoming notification \(LogRedaction.redactValues(in: userInfo)) " +
+                "with action \(response.actionIdentifier)"
+        )
 
         // A tap must still run any HA command the notification carries. willPresent covers the
         // foreground path; this covers taps from the background/lock screen. Notably, a

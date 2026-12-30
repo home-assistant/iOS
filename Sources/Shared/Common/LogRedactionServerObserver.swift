@@ -11,8 +11,9 @@ final class LogRedactionServerObserver: ServerObserver {
     }
 
     func serversDidChange(_ serverManager: ServerManager) {
-        LogRedaction.updateExternalHosts(
-            serverManager.all.compactMap { $0.info.connection.address(for: .external)?.host }
+        LogRedaction.updateServerHosts(
+            external: serverManager.all.compactMap { $0.info.connection.address(for: .external)?.host },
+            internal: serverManager.all.compactMap { $0.info.connection.address(for: .internal)?.host }
         )
     }
 }
