@@ -108,9 +108,12 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
                 return
             }
             // A turn later, as when it comes on screen: pushed in the pass that tells of the change, the
-            // screen is on the stack but not drawn until something else on the page changes.
+            // screen is on the stack but not drawn until something else on the page changes. Another tab
+            // can have come on screen by then, whose pages are on the same stack.
             DispatchQueue.main.async {
-                viewModel.router.show(viewPath: viewPath)
+                if isOnScreen {
+                    viewModel.router.show(viewPath: viewPath)
+                }
             }
         }
         // The stack moved: the page the app is on is the view on top of it. The stack is shared
