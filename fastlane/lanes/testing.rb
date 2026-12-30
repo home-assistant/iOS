@@ -292,6 +292,10 @@ lane :e2e do |options|
     xcargs: 'COMPILER_INDEX_STORE_ENABLE=NO',
     destination: "platform=iOS Simulator,id=#{udid}"
   }
+  # The widgets flow is some twenty tests long, and its plan only keeps the recordings of the ones
+  # that fail, where the default plan keeps every recording.
+  tests[:testplan] = 'Tests-UI-Widgets' if test == 'WidgetsE2ETests'
+
   # Built with the simulator shut down, then booted and left idle until it serves notification
   # settings, so the flow starts on a simulator that can show the app's permission request.
   run_tests(**tests, build_for_testing: true)

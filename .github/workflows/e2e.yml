@@ -12,6 +12,9 @@ on:
     - cron: "0 7 * * *"
     # Then the security alerts the app reads from alerts.home-assistant.io, fed a feed of the test's own.
     - cron: "0 8 * * *"
+    # Every Monday at 04:00 UTC, ahead of that morning's flows: every widget and control the app offers,
+    # added, set up and tapped. Weekly because it takes several times as long as the others.
+    - cron: "0 4 * * 1"
   # Manual run on any branch carrying this workflow.
   workflow_dispatch:
     inputs:
@@ -29,6 +32,7 @@ on:
           - RestoredDeviceE2ETests
           - MTLSOnboardingE2ETests
           - ServerAlertsE2ETests
+          - WidgetsE2ETests
 
 # Keyed by flow as well, so a later scheduled run never cancels an earlier one that is still going.
 concurrency:
@@ -38,6 +42,7 @@ concurrency:
     github.event.schedule == '0 6 * * *' && 'RestoredDeviceE2ETests'
     || github.event.schedule == '0 7 * * *' && 'MTLSOnboardingE2ETests'
     || github.event.schedule == '0 8 * * *' && 'ServerAlertsE2ETests'
+    || github.event.schedule == '0 4 * * 1' && 'WidgetsE2ETests'
     || inputs.test || 'OnboardingE2ETests') }}
   cancel-in-progress: true
 
@@ -70,9 +75,11 @@ jobs:
       ${{ github.event.schedule == '0 6 * * *' && 'RestoredDeviceE2ETests'
       || github.event.schedule == '0 7 * * *' && 'MTLSOnboardingE2ETests'
       || github.event.schedule == '0 8 * * *' && 'ServerAlertsE2ETests'
+      || github.event.schedule == '0 4 * * 1' && 'WidgetsE2ETests'
       || inputs.test || 'OnboardingE2ETests' }}
     runs-on: xcode-27
-    timeout-minutes: 90
+    # The widgets flow adds, sets up and removes some forty widgets and controls one after another.
+    timeout-minutes: ${{ (github.event.schedule == '0 4 * * 1' || inputs.test == 'WidgetsE2ETests') && 240 || 90 }}
     # Naming any scope denies the rest, so the failure report has to ask for what it needs:
     # `issues` to file or update the report, `actions` to read back which step failed.
     permissions:
@@ -86,11 +93,12 @@ jobs:
       E2E_MTLS_URL: https://localhost:8443
       E2E_MTLS_P12_PASSWORD: e2ep12pass
       # The 06:00 schedule runs the restored-device flow, 07:00 the mTLS one, 08:00 the security
-      # alerts; a manual run takes the input.
+      # alerts, Monday's 04:00 the widgets; a manual run takes the input.
       E2E_TEST: >-
         ${{ github.event.schedule == '0 6 * * *' && 'RestoredDeviceE2ETests'
         || github.event.schedule == '0 7 * * *' && 'MTLSOnboardingE2ETests'
         || github.event.schedule == '0 8 * * *' && 'ServerAlertsE2ETests'
+        || github.event.schedule == '0 4 * * 1' && 'WidgetsE2ETests'
         || inputs.test || 'OnboardingE2ETests' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -390,7 +398,8 @@ jobs:
         with:
           script: |
             const test = process.env.E2E_TEST
-            const title = `E2E: the nightly ${test} is failing`
+            const cadence = test === 'WidgetsE2ETests' ? 'weekly' : 'nightly'
+            const title = `E2E: the ${cadence} ${test} is failing`
             const { owner, repo } = context.repo
             const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
 
@@ -400,9 +409,10 @@ jobs:
               run_id: context.runId,
             })
             const failed = jobs.flatMap((job) => job.steps || []).find((step) => step.conclusion === 'failure')
+            const failedAt = failed ? failed.name : 'an unknown step'
 
             const body = [
-              `The nightly [E2E run](${run}) of \`${test}\` failed at **${failed ? failed.name : 'an unknown step'}**.`,
+              `The ${cadence} [E2E run](${run}) of \`${test}\` failed at **${failedAt}**.`,
               '',
               `- Home Assistant version: \`${process.env.HOME_ASSISTANT_VERSION}\``,
               "- A screen recording of the run and Home Assistant's own log are in that run's",
