@@ -255,12 +255,18 @@ class OnboardingAuth {
         guard let adoptedBase = resolvedURL?.sameHostRedirectBaseURL(from: attemptedURL) else {
             if let resolvedBase = resolvedURL?.serverBaseURL(), !resolvedBase.baseIsEqual(to: attemptedBase) {
                 // Different host, or an https->http downgrade we won't follow.
-                Current.Log.warning("Not adopting auth redirect to \(resolvedBase); keeping \(attemptedBase)")
+                Current.Log.warning(
+                    "Not adopting auth redirect to \(LogRedaction.redactHost(of: resolvedBase)); " +
+                        "keeping \(LogRedaction.redactHost(of: attemptedBase))"
+                )
             }
             return instance
         }
 
-        Current.Log.info("Adopting redirected server URL \(adoptedBase) (was \(attemptedBase))")
+        Current.Log.info(
+            "Adopting redirected server URL \(LogRedaction.redactHost(of: adoptedBase)) " +
+                "(was \(LogRedaction.redactHost(of: attemptedBase)))"
+        )
 
         return with(instance) {
             if let url = $0.internalURL, url.serverBaseURL().baseIsEqual(to: attemptedBase) {

@@ -101,6 +101,12 @@ Current.Log.verbose("Debug detail")
 
 Logs are attached to bug reports, so never log a secret: access or refresh tokens, push tokens, webhook IDs or URLs, cloudhook URLs, or URLs carrying credentials. This also covers client events and anything sent with diagnostics. Log that the value exists or changed, not the value.
 
+What is personal does not belong in a log either: where the person is (coordinates, addresses, zones' positions), what their network is (SSID, BSSID, the server's own addresses), what a notification or Assist said, and what they wrote themselves in an event, an action or a link. In release builds `LogRedaction` replaces it with a `LogRedactionPlaceholder` that names what was there (`<coordinates>`, `<SSID>`, `<notification text>`), so the line still tells what happened:
+
+- A value on its own goes through `LogRedaction.redact(_:as:)`, a dictionary through `LogRedaction.redactValues(in:)`, a link through `LogRedaction.redactQuery(of:)`, and the address of a server the app does not hold yet through `LogRedaction.redactHost(of:)`.
+- A new field that is personal is added to `LogRedaction.personalKeys`, a new sensor whose state is personal to `LogRedaction.personalSensors`, each with a placeholder of its own.
+- The exported database and client events never pass through the logs' formatter: a new column that holds something personal is added to `LogExportSanitizer`.
+
 ## `with()` Helper
 
 `with(_:update:)` in `Sources/Shared/Common/With.swift` is used for fluent inline initialization:
