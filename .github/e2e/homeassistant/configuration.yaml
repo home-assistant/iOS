@@ -7,3 +7,78 @@ logger:
     homeassistant.components.http: debug
     homeassistant.components.mobile_app: debug
     homeassistant.components.websocket_api: debug
+
+# What the widgets flow (Tests/UI/WidgetsE2ETests.swift) shows and controls. Every entity keeps
+# whatever state it is given, so the flow sets one, taps a widget and reads the other back.
+input_boolean:
+  e2e_helper:
+    name: E2E Helper
+  e2e_scene_target:
+    name: E2E Scene Target
+
+input_button:
+  e2e_button:
+    name: E2E Button
+
+counter:
+  e2e_script_runs:
+    name: E2E Script Runs
+  e2e_automation_runs:
+    name: E2E Automation Runs
+
+script:
+  e2e_script:
+    alias: E2E Script
+    sequence:
+      - action: counter.increment
+        target:
+          entity_id: counter.e2e_script_runs
+
+automation:
+  - id: e2e_automation
+    alias: E2E Automation
+    triggers:
+      - trigger: event
+        event_type: e2e_automation
+    actions:
+      - action: counter.increment
+        target:
+          entity_id: counter.e2e_automation_runs
+
+scene:
+  - id: e2e_scene
+    name: E2E Scene
+    entities:
+      input_boolean.e2e_scene_target: "on"
+
+camera:
+  - platform: push
+    name: E2E Camera
+    webhook_id: e2e_camera
+
+template:
+  - light:
+      - name: E2E Light
+        unique_id: e2e_light
+        turn_on: []
+        turn_off: []
+  - switch:
+      - name: E2E Switch
+        unique_id: e2e_switch
+        turn_on: []
+        turn_off: []
+  - fan:
+      - name: E2E Fan
+        unique_id: e2e_fan
+        turn_on: []
+        turn_off: []
+  - cover:
+      - name: E2E Cover
+        unique_id: e2e_cover
+        open_cover: []
+        close_cover: []
+  - sensor:
+      - name: E2E Sensor
+        unique_id: e2e_sensor
+        state: "42.5"
+        unit_of_measurement: "%"

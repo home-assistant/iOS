@@ -65,6 +65,24 @@ struct NativeHomeFrontendTests {
         }
     }
 
+    /// Before the server's pages are known, the page the app was closed on waits for them. A link to
+    /// the page the app opens on takes its place.
+    @Test func aLinkToTheFirstPageLeavesOutThePageTheAppWasClosedOn() async throws {
+        try await withFrontend { _, viewModel, frontend, roots in
+            var moves: [String] = []
+            viewModel.router.onMove = { moves.append($0) }
+            frontend.restore(address: "/home/areas-kitchen")
+            frontend.open(address: "/")
+
+            await viewModel.start()
+            let known = await waitUntil { viewModel.dashboard != nil }
+            #expect(known)
+            try await Task.sleep(for: .milliseconds(100))
+            #expect(roots() == 1)
+            #expect(moves.isEmpty)
+        }
+    }
+
     @Test func thePageTheAppWasClosedOnIsShownAgainWithoutAWord() async throws {
         try await withFrontend { _, viewModel, frontend, _ in
             await viewModel.start()

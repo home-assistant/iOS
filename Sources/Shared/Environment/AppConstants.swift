@@ -112,13 +112,11 @@ public enum AppConstants {
         return permitted?.first { $0.hasSuffix(".\(suffix)") } ?? "\(BundleID).\(suffix)"
     }
 
+    /// The scheme the build answers to, which is its own (`ENV_URL_HANDLER`) whatever configuration it
+    /// runs in: a debug build running the end-to-end tests as the release client is still only opened
+    /// by the system for the scheme it registered.
     public static var deeplinkURL: URL {
-        switch Current.appConfiguration {
-        case .debug:
-            return URL(string: "homeassistant-dev://")!
-        default:
-            return URL(string: "homeassistant://")!
-        }
+        URL(string: Current.isDebug ? "homeassistant-dev://" : "homeassistant://")!
     }
 
     /// Every scheme the app answers to — the release one and the debug build's. A URL carrying one

@@ -135,6 +135,8 @@ public class AppEnvironment {
     init() {
         _ = Self.installProcessWideLogging
 
+        Self.shareEndToEndConfiguration(from: .standard, in: UserDefaults(suiteName: AppConstants.AppGroupID)!)
+
         // Lets the end-to-end tests relaunch as another device; only honored in their configuration.
         if isFastlaneSnapshot,
            let vendorID = UserDefaults(suiteName: AppConstants.AppGroupID)!.string(forKey: "E2E_VENDOR_IDENTIFIER"),
@@ -663,7 +665,23 @@ public class AppEnvironment {
         #endif
     }()
 
-    private let isFastlaneSnapshot = UserDefaults(suiteName: AppConstants.AppGroupID)!.bool(forKey: "FASTLANE_SNAPSHOT")
+    private let isFastlaneSnapshot = UserDefaults(suiteName: AppConstants.AppGroupID)!
+        .bool(forKey: AppEnvironment.fastlaneSnapshotKey)
+
+    static let fastlaneSnapshotKey = "FASTLANE_SNAPSHOT"
+    /// The launch argument the end-to-end tests pass (`-E2E_SHARE_CONFIGURATION YES`) to have the app's
+    /// extensions run in their configuration as well.
+    static let e2eShareConfigurationKey = "E2E_SHARE_CONFIGURATION"
+
+    /// An extension is not launched with the app's arguments, so it takes a build the end-to-end tests
+    /// run for a debug one, and refreshes the server's token as a client the token was never issued to.
+    /// When the tests ask, their configuration is stored in the app group, where an extension reads it.
+    static func shareEndToEndConfiguration(from arguments: UserDefaults, in group: UserDefaults) {
+        guard arguments.bool(forKey: fastlaneSnapshotKey), arguments.bool(forKey: e2eShareConfigurationKey) else {
+            return
+        }
+        group.set(true, forKey: fastlaneSnapshotKey)
+    }
 
     /// A client certificate the end-to-end tests hand to onboarding in place of the file picker,
     /// which a UI test cannot drive; only honored in their configuration.
