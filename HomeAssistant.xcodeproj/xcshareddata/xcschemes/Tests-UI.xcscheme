@@ -34,6 +34,9 @@
             reference = "container:Tests/UI/Tests-UI.xctestplan"
             default = "YES">
          </TestPlanReference>
+         <TestPlanReference
+            reference = "container:Tests/UI/Tests-UI-Widgets.xctestplan">
+         </TestPlanReference>
       </TestPlans>
    </TestAction>
    <LaunchAction
