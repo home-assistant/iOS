@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import HAKit
 @testable import HomeAssistant
@@ -67,6 +68,29 @@ struct NativeHomePageRenderTests {
                 stub.connection.sentCommands.filter { $0 == "config/area_registry/list" }.count > reads
             }
             #expect(readAgain)
+        }
+    }
+
+    /// Pushed in the pass that tells the page of the link, the view was on the stack but not drawn
+    /// until something else on the page changed.
+    @Test func aLinkIsPushedAfterThePassThatTellsOfIt() async throws {
+        try await withPage(address: "/home") { _, viewModel, driver, address in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+            await driver.settle()
+
+            // In a pass of SwiftUI's, its own code is under whoever pushes.
+            var isPushedInAPass: Bool?
+            let pushes = viewModel.router.$path.sink { path in
+                if path == ["areas-kitchen"], isPushedInAPass == nil {
+                    isPushedInAPass = Thread.callStackSymbols.contains { $0.contains("SwiftUICore") }
+                }
+            }
+            defer { pushes.cancel() }
+            address.value = "/home/areas-kitchen"
+            let pushed = await driver.waitUntil { viewModel.router.path == ["areas-kitchen"] && driver.depth == 2 }
+            #expect(pushed)
+            #expect(isPushedInAPass == false)
         }
     }
 

@@ -61,6 +61,7 @@ final class NativeHomeFrontend: @preconcurrency WebFrontend {
     func open(address: String) {
         guard !Self.isRoot(address) else {
             viewModel.router.dismissAll()
+            viewModel.router.forgetPendingAddress()
             showRoot()
             // An entity's link is the server's address with the entity to show over its first page.
             if let entityId = NativeHomeRouter.entityId(inAddress: address) {
