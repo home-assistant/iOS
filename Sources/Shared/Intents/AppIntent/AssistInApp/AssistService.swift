@@ -326,7 +326,7 @@ public final class AssistService: AssistServiceProtocol {
 
     private func handleAssistEvent(data: AssistResponse, cancellable: HACancellable) {
         Current.Log.info("Assist stage: \(data.type.rawValue)")
-        Current.Log.info("Assist data: \(String(describing: data.data))")
+        Current.Log.info("Assist data: \(Self.logged(data.data))")
         delegate?.didReceiveEvent(data.type)
         switch data.type {
         case .runStart:
@@ -449,9 +449,15 @@ extension AssistService {
         deliverTtsMediaUrl(path: streamedResponseAudioPath)
     }
 
+    /// An event's data as a log holds it: in full while developing, without the words otherwise.
+    static func logged(_ data: AssistResponse.AssistData?, isRedacted: Bool = LogRedaction.isEnabled) -> String {
+        guard let data else { return "nil" }
+        return isRedacted ? data.loggedDescription : String(describing: data)
+    }
+
     private func assistError(data: AssistResponse, cancellable: HACancellable) {
         sttBinaryHandlerId = nil
-        Current.Log.error("Received error while interating with Assist: \(data)")
+        Current.Log.error("Received error while interating with Assist: \(Self.logged(data.data))")
         delegate?.didReceiveError(code: data.data?.code ?? "-1", message: data.data?.message ?? "Unknown error")
         cancellable.cancel()
     }

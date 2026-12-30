@@ -143,7 +143,10 @@ final class OnboardingServersListViewModel: ObservableObject {
     }
 
     private func authenticate(to instance: DiscoveredHomeAssistant, presenter: OnboardingAuthPresenter) {
-        Current.Log.verbose("Selected instance \(instance)")
+        Current.Log.verbose(
+            "Selected instance at \(LogRedaction.redactHost(of: instance.internalOrExternalURL)), " +
+                "version \(instance.version?.description ?? "unknown")"
+        )
 
         let authentication = makeAuthentication()
 

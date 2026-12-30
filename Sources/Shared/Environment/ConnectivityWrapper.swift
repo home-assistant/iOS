@@ -302,7 +302,8 @@ public class ConnectivityWrapper {
             }
         }
         Current.Log.verbose(
-            "Current SSID: \(String(describing: hotspotNetwork?.ssid)), current BSSID: \(String(describing: hotspotNetwork?.bssid))"
+            "Current SSID: \(LogRedaction.redact(hotspotNetwork?.ssid, as: .ssid)), " +
+                "current BSSID: \(LogRedaction.redact(hotspotNetwork?.bssid, as: .bssid))"
         )
         #if targetEnvironment(simulator)
         let ssid: String? = "Simulator"

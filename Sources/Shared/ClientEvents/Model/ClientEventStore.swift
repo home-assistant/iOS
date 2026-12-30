@@ -38,7 +38,8 @@ final class ClientEventStore: ClientEventStoreProtocol {
     }
 
     public func addEvent(_ event: ClientEvent) {
-        Current.Log.verbose("Adding event: \(event.text), \(event.jsonPayload)")
+        Current.Log
+            .verbose("Adding event: \(event.text), \(LogRedaction.redactValues(in: event.jsonPayloadJSONObject()))")
         Self.ioQueue.async { [self] in
             convertLegacyFileIfNeeded()
             guard let line = encodedLine(for: event) else { return }

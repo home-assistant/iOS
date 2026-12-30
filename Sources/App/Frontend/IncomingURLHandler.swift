@@ -59,7 +59,9 @@ class IncomingURLHandler {
     @discardableResult
     func handle(url: URL) -> Bool {
         Current.Log
-            .verbose("Received URL: \(Self.isPairingCode(url) ? "the code of a device" : url.absoluteString)")
+            .verbose(
+                "Received URL: \(Self.isPairingCode(url) ? "the code of a device" : LogRedaction.redactQuery(of: url))"
+            )
         var serviceData: [String: String] = [:]
         if let queryItems = url.queryItems {
             serviceData = queryItems
@@ -84,7 +86,7 @@ class IncomingURLHandler {
             let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
             activity.webpageURL = url
             if !handle(userActivity: activity) {
-                Current.Log.info("Opened by a web link with nothing to route: \(url)")
+                Current.Log.info("Opened by a web link with nothing to route: \(LogRedaction.redactQuery(of: url))")
             }
             return true
         }
@@ -116,7 +118,7 @@ class IncomingURLHandler {
                 )
             case .camera:
                 guard let entityId = serviceData["entityId"] else {
-                    Current.Log.error("No entity found for open camera URL: \(url)")
+                    Current.Log.error("No entity found for open camera URL: \(LogRedaction.redactQuery(of: url))")
                     return false
                 }
                 let serverId = serviceData["serverId"]
@@ -260,7 +262,7 @@ class IncomingURLHandler {
                 }
             case .invite:
                 // homeassistant://invite#url=http%3A%2F%2Fhomeassistant.local%3A8123
-                Current.Log.verbose("Received Home Assistant invitation URL: \(url)")
+                Current.Log.verbose("Received Home Assistant invitation URL: \(LogRedaction.redactQuery(of: url))")
                 guard let fragment = url.fragment else {
                     Current.Log.error("Home Assistant invitation does not contain a fragment (e.g. #url=...)")
                     return false
@@ -279,7 +281,7 @@ class IncomingURLHandler {
                 coordinator.showSettings()
             }
         } else {
-            Current.Log.warning("Can't route incoming URL: \(url)")
+            Current.Log.warning("Can't route incoming URL: \(LogRedaction.redactQuery(of: url))")
             showAlert(title: L10n.errorLabel, message: L10n.UrlHandler.NoService.message(url.host!))
         }
         return true
@@ -1101,7 +1103,7 @@ extension IncomingURLHandler {
         let components = fullServiceName.components(separatedBy: ".")
 
         guard components.count == 2, !components[0].isEmpty, !components[1].isEmpty else {
-            Current.Log.error("invalid call service target in URL: \(url)")
+            Current.Log.error("invalid call service target in URL: \(LogRedaction.redactQuery(of: url))")
             return nil
         }
 
