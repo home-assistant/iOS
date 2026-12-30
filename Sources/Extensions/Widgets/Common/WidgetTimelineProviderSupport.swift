@@ -141,7 +141,6 @@ struct WidgetEntityStateProvider {
     let shouldFetchStates: () -> Bool
     let skipFetchLogMessage: String?
     let itemFilter: (MagicItem) -> Bool
-    let stateValueFormatter: (ControlEntityProvider.State, String, String) -> String
 
     func states(showStates: Bool, items: [MagicItem]) async -> [MagicItem: WidgetEntityState] {
         guard showStates else {
@@ -262,7 +261,7 @@ struct WidgetEntityStateProvider {
         }
 
         return (item, .init(
-            value: stateValueFormatter(state, serverId, entityId),
+            value: state.unitOfMeasurement.map { "\(state.value) \($0)" } ?? state.value,
             domainState: state.domainState,
             rawState: state.rawState,
             deviceClass: state.deviceClass,

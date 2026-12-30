@@ -32,11 +32,6 @@ public enum StatePrecision {
     ) -> String {
         let trimmedStateValue = stateValue.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        if decimalPlaces == 0,
-           let groupedIntegerValue = groupedIntegerValue(from: trimmedStateValue) {
-            return format(number: groupedIntegerValue, decimalPlaces: 0, locale: locale) ?? stateValue
-        }
-
         guard let number = number(from: trimmedStateValue, locale: locale) else {
             return stateValue
         }
@@ -57,24 +52,6 @@ public enum StatePrecision {
         localeFormatter.numberStyle = .decimal
         localeFormatter.locale = locale
         return localeFormatter.number(from: stateValue)
-    }
-
-    private static func groupedIntegerValue(from stateValue: String) -> NSNumber? {
-        let groupedIntegerRegex = #"^[+-]?\d{1,3}([.,]\d{3})+$"#
-        guard stateValue.range(of: groupedIntegerRegex, options: .regularExpression) != nil else {
-            return nil
-        }
-
-        let sign = stateValue.hasPrefix("-") ? "-" : ""
-        let unsignedValue = stateValue.trimmingCharacters(in: CharacterSet(charactersIn: "+-"))
-        let normalized = sign + unsignedValue
-            .replacingOccurrences(of: ".", with: "")
-            .replacingOccurrences(of: ",", with: "")
-        guard let decimal = Decimal(string: normalized, locale: Locale(identifier: "en_US_POSIX")) else {
-            return nil
-        }
-
-        return NSDecimalNumber(decimal: decimal)
     }
 
     private static func format(number: NSNumber, decimalPlaces: Int, locale: Locale) -> String? {

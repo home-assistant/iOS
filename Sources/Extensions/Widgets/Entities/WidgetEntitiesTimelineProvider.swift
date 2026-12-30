@@ -101,15 +101,7 @@ struct WidgetEntitiesTimelineProvider: WidgetSingleEntryTimelineProvider {
             cacheURL: { Self.cacheURL(serverId: configuration.server.id, items: items) },
             shouldFetchStates: { true },
             skipFetchLogMessage: nil,
-            itemFilter: { _ in true },
-            stateValueFormatter: { state, serverId, entityId in
-                let adjustedValue = StatePrecision.adjustPrecision(
-                    serverId: serverId,
-                    entityId: entityId,
-                    stateValue: state.value
-                )
-                return state.unitOfMeasurement.map { "\(adjustedValue) \($0)" } ?? adjustedValue
-            }
+            itemFilter: { _ in true }
         )
 
         // States are what this widget is for, so there is no configuration to switch them off.

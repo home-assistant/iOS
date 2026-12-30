@@ -121,7 +121,7 @@ struct WidgetEntityStateProviderTests {
             items: [Self.light, failing, unknownServer, noDomain, filtered]
         )
 
-        #expect(states[Self.light]?.value == "On|%")
+        #expect(states[Self.light]?.value == "On %")
         #expect(states[Self.light]?.rawState == "on")
         #expect(states[failing]?.value == "Old")
         #expect(states[unknownServer] == nil)
@@ -176,8 +176,7 @@ struct WidgetEntityStateProviderTests {
             cacheURL: { cacheURL },
             shouldFetchStates: { shouldFetch },
             skipFetchLogMessage: skipMessage,
-            itemFilter: { $0.type != .script },
-            stateValueFormatter: { state, _, _ in "\(state.value)|\(state.unitOfMeasurement ?? "")" }
+            itemFilter: { $0.type != .script }
         )
     }
 
