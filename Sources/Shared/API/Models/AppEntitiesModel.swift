@@ -1,9 +1,8 @@
 import Foundation
 import GRDB
-import HAKit
 
 public protocol AppEntitiesModelProtocol {
-    func updateModel(_ entities: Set<HAEntity>, server: Server) async
+    func updateModel(_ entities: [AppEntityMetadata], server: Server) async
 }
 
 final class AppEntitiesModel: AppEntitiesModelProtocol {
@@ -13,7 +12,7 @@ final class AppEntitiesModel: AppEntitiesModelProtocol {
     /// ServerId: Int
     private var lastEntitiesCount: [String: Int] = [:]
 
-    public func updateModel(_ entities: Set<HAEntity>, server: Server) async {
+    public func updateModel(_ entities: [AppEntityMetadata], server: Server) async {
         // Only update database after a few seconds or if the entities count changed
         if !checkLastDatabaseUpdateRecently(server: server) {
             Current.Log
@@ -43,7 +42,7 @@ final class AppEntitiesModel: AppEntitiesModelProtocol {
         return Date().timeIntervalSince(lastDate) < 15
     }
 
-    private func handle(fetchedEntities: Set<HAEntity>, server: Server) async {
+    private func handle(fetchedEntities: [AppEntityMetadata], server: Server) async {
         let serverId = server.identifier.rawValue
 
         // Resolve each entity's display name from the entity registry (`list_for_display` `en`) once,
@@ -87,7 +86,7 @@ final class AppEntitiesModel: AppEntitiesModelProtocol {
         let componentIcons = Current.entityComponentIcons().iconsMap(for: serverId)
 
         let appEntities = fetchedEntities.map { entity -> HAAppEntity in
-            let deviceClass = entity.attributes.dictionary["device_class"] as? String
+            let deviceClass = entity.deviceClass
             let resolvedIcon = componentIcons.flatMap { map in
                 EntityIconResolver.componentDefaultIcon(domain: entity.domain, deviceClass: deviceClass, map: map)
             }
@@ -96,8 +95,8 @@ final class AppEntitiesModel: AppEntitiesModelProtocol {
                 entityId: entity.entityId,
                 serverId: serverId,
                 domain: entity.domain,
-                name: registryNames[entity.entityId] ?? entity.attributes.friendlyName ?? entity.entityId,
-                icon: registryIcons[entity.entityId] ?? entity.attributes.icon,
+                name: registryNames[entity.entityId] ?? entity.friendlyName ?? entity.entityId,
+                icon: registryIcons[entity.entityId] ?? entity.icon,
                 rawDeviceClass: deviceClass,
                 entityCategory: registryEntityCategories[entity.entityId],
                 isHidden: registryHiddenFlags[entity.entityId],

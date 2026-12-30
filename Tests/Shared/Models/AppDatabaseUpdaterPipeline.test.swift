@@ -44,8 +44,8 @@ struct AppDatabaseUpdaterPipelineTests {
     }
 
     private final class StubEntities: AppEntitiesModelProtocol {
-        var received: [Set<HAEntity>] = []
-        func updateModel(_ entities: Set<HAEntity>, server: Server) async {
+        var received: [[AppEntityMetadata]] = []
+        func updateModel(_ entities: [AppEntityMetadata], server: Server) async {
             received.append(entities)
         }
     }
@@ -277,7 +277,10 @@ struct AppDatabaseUpdaterPipelineTests {
         #expect(calendars.sorted { $0.sortOrder < $1.sortOrder }.map(\.entityId) == ["calendar.home", "calendar.work"])
         #expect(calendars.first { $0.entityId == "calendar.work" }?.name == "Office")
         #expect(fixture.icons.fetched == 1)
-        #expect(fixture.entities.received.first?.count == 5)
+        let entities = try #require(fixture.entities.received.first)
+        #expect(entities.count == 5)
+        #expect(entities.first { $0.entityId == "light.kitchen" }?.friendlyName == "Kitchen")
+        #expect(calendars.first { $0.entityId == "calendar.home" }?.supportedFeatures == 3)
 
         // A second forced run with identical data takes the "unchanged" shortcuts.
         _ = try await run(updater, fixture, expectedFinishes: 1)

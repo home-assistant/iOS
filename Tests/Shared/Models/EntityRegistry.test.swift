@@ -44,19 +44,16 @@ struct EntityRegistryTests {
 
 @Suite("AppEntitiesModel display-name resolution", .sharedState)
 struct AppEntitiesModelNameResolutionTests {
-    private func makeEntity(_ entityId: String, friendlyName: String?) throws -> HAEntity {
+    private func makeEntity(_ entityId: String, friendlyName: String?) throws -> AppEntityMetadata {
         var attributes: [String: Any] = [:]
         if let friendlyName {
             attributes["friendly_name"] = friendlyName
         }
-        return try HAEntity(
-            entityId: entityId,
-            state: "on",
-            lastChanged: Date(),
-            lastUpdated: Date(),
-            attributes: attributes,
-            context: .init(id: "context", userId: "user", parentId: nil)
-        )
+        return try AppEntityMetadata(data: .dictionary([
+            "entity_id": entityId,
+            "state": "on",
+            "attributes": attributes,
+        ]))
     }
 
     /// `AppEntitiesModel` bakes the registry display name (`list_for_display` `en`) into
@@ -82,7 +79,7 @@ struct AppEntitiesModelNameResolutionTests {
             try registry.insert(db)
         }
 
-        let entities: Set<HAEntity> = try [
+        let entities: [AppEntityMetadata] = try [
             makeEntity("light.kitchen", friendlyName: "Kitchen Light"),
             makeEntity("switch.pump", friendlyName: "Pump"),
             makeEntity("sensor.untitled", friendlyName: nil),
@@ -132,7 +129,7 @@ struct AppEntitiesModelNameResolutionTests {
                 .insert(db)
         }
 
-        let entities: Set<HAEntity> = try [
+        let entities: [AppEntityMetadata] = try [
             makeEntity("light.hidden", friendlyName: "Hidden Light"),
             makeEntity("light.visible", friendlyName: "Visible Light"),
             makeEntity("light.unregistered", friendlyName: "Unregistered Light"),
@@ -183,7 +180,7 @@ struct AppEntitiesModelNameResolutionTests {
             "image.doorbell_snapshot",
             "some_custom_integration.thing",
         ]
-        let entities = try Set(entityIds.map { try makeEntity($0, friendlyName: nil) })
+        let entities = try entityIds.map { try makeEntity($0, friendlyName: nil) }
 
         await AppEntitiesModel().updateModel(entities, server: server)
 

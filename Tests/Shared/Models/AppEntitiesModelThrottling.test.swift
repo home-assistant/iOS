@@ -26,15 +26,12 @@ struct AppEntitiesModelThrottlingTests {
         }
     }
 
-    private func entity(_ entityId: String) throws -> HAEntity {
-        try HAEntity(
-            entityId: entityId,
-            state: "on",
-            lastChanged: Date(),
-            lastUpdated: Date(),
-            attributes: [:],
-            context: .init(id: "context", userId: nil, parentId: nil)
-        )
+    private func entity(_ entityId: String) throws -> AppEntityMetadata {
+        try AppEntityMetadata(data: .dictionary([
+            "entity_id": entityId,
+            "state": "on",
+            "attributes": [String: Any](),
+        ]))
     }
 
     private func storedIDs(in database: DatabaseQueue, serverId: String) throws -> [String] {

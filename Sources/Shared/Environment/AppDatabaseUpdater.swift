@@ -420,10 +420,10 @@ final class AppDatabaseUpdater: AppDatabaseUpdaterProtocol {
         // Step 1: Fetch entity states (`/states`). Persistence is deferred to Step 3 (after the
         // registry is saved) so display names can be resolved from `list_for_display`.
         await presentProgressToast(.entities, server: server, showProgress: showProgress)
-        let fetchedEntities: [HAEntity]?
+        let states: AppDatabaseStates?
         do {
             let timer = ProfilingTimer("Step 1 (Entities fetch)")
-            fetchedEntities = await fetchEntities(server: server)
+            states = await fetchEntities(server: server)
             timer.end()
         }
         if isUpdateCancelled() { return }
@@ -448,11 +448,10 @@ final class AppDatabaseUpdater: AppDatabaseUpdaterProtocol {
 
         // Step 3: Persist entities. Deferred until here (after Step 2) on purpose so `AppEntitiesModel`
         // resolves each entity's display name from the just-saved registry and bakes it into
-        // `HAAppEntity.name`. HAKit completions fire on the main queue; the Set construction and DB
-        // work happen here, after the await, off the main thread (see `AppEntitiesModel.handle`).
-        if let fetchedEntities {
+        // `HAAppEntity.name`. The database work happens off the main thread in `AppEntitiesModel.handle`.
+        if let states {
             let timer = ProfilingTimer("Step 3 (Entities persist)")
-            await Current.appEntitiesModel().updateModel(Set(fetchedEntities), server: server)
+            await Current.appEntitiesModel().updateModel(states.entities, server: server)
             timer.end()
         }
         if isUpdateCancelled() { return }
@@ -480,10 +479,10 @@ final class AppDatabaseUpdater: AppDatabaseUpdaterProtocol {
         // Step 6: Calendars, derived from the states fetched in Step 1 (no extra round-trip).
         // Must run after Step 2 so the registry is available to resolve display names and hidden
         // calendars, matching the frontend's `getCalendars`.
-        if let fetchedEntities {
+        if let states {
             await presentProgressToast(.calendars, server: server, showProgress: showProgress)
             let timer = ProfilingTimer("Step 6 (Calendars)")
-            await Current.calendarsModel().updateModel(fetchedEntities, server: server)
+            await Current.calendarsModel().updateModel(states.calendars, server: server)
             timer.end()
         }
 
@@ -585,9 +584,9 @@ final class AppDatabaseUpdater: AppDatabaseUpdaterProtocol {
     /// deferred to a later step (after the entity registry is saved) so `AppEntitiesModel` can resolve
     /// each entity's display name from `list_for_display` and bake it into `HAAppEntity.name`; see
     /// `updateServer`.
-    private func fetchEntities(server: Server) async -> [HAEntity]? {
+    private func fetchEntities(server: Server) async -> AppDatabaseStates? {
         await fetch(
-            HATypedRequest<[HAEntity]>.fetchStates(),
+            HATypedRequest<AppDatabaseStates>(request: HATypedRequest<[HAEntity]>.fetchStates().request),
             server: server,
             failureText: "Failed to fetch states"
         )
