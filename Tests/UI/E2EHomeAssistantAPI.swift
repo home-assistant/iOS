@@ -3,6 +3,9 @@ import XCTest
 /// Home Assistant's own API, for a flow to set up what it needs on the server and to read back what
 /// the app did there. Logs in the way `Tools/home_assistant_e2e_auth.py` does.
 final class E2EHomeAssistantAPI {
+    /// How long the server gets to answer a request.
+    private static let timeout: TimeInterval = 30
+
     private let baseURL: URL
     private var token: (value: String, issued: Date)?
 
@@ -48,7 +51,11 @@ final class E2EHomeAssistantAPI {
                 }
                 done.signal()
             }
-            done.wait()
+            // A server that stays connected without answering would otherwise hold the flow for good.
+            if done.wait(timeout: .now() + Self.timeout) == .timedOut {
+                socket.cancel(with: .goingAway, reason: nil)
+                XCTFail("Home Assistant did not answer \(type) over the websocket")
+            }
             return message
         }
 
@@ -84,7 +91,7 @@ final class E2EHomeAssistantAPI {
 
     private func request(_ path: String, authorized: Bool) -> URLRequest {
         var request = URLRequest(url: URL(string: path, relativeTo: baseURL)!)
-        request.timeoutInterval = 30
+        request.timeoutInterval = Self.timeout
         if authorized {
             request.setValue("Bearer \(accessToken())", forHTTPHeaderField: "Authorization")
         }

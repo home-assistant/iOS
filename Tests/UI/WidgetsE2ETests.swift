@@ -628,13 +628,13 @@ final class WidgetsE2ETests: XCTestCase {
         tap(system.control("controlScript"), until: { self.scriptRuns() > scripts }, "The script did not run")
         system.removeControls()
 
-        let automations = Int(server.state(of: Entity.automationRuns) ?? "") ?? 0
+        let automations = runs(Entity.automationRuns)
         system.addControl("controlAutomation") {
             system.choose("E2E Automation", for: "Automation")
         }
         tap(
             system.control("controlAutomation"),
-            until: { (Int(self.server.state(of: Entity.automationRuns) ?? "") ?? 0) > automations },
+            until: { self.runs(Entity.automationRuns) > automations },
             "The automation did not run"
         )
         system.removeControls()
@@ -652,12 +652,13 @@ final class WidgetsE2ETests: XCTestCase {
 
         // A button's state is when it was last pressed.
         let pressed = server.state(of: Entity.button)
+        XCTAssertNotNil(pressed, "Could not read the button's state")
         system.addControl("controlButton") {
             system.choose("E2E Button", for: "Button")
         }
         tap(
             system.control("controlButton"),
-            until: { self.server.state(of: Entity.button) != pressed },
+            until: { self.server.state(of: Entity.button).map { $0 != pressed } ?? false },
             "The button was not pressed"
         )
         system.removeControls()
@@ -941,7 +942,18 @@ final class WidgetsE2ETests: XCTestCase {
     }
 
     private func scriptRuns() -> Int {
-        Int(server.state(of: Entity.scriptRuns) ?? "") ?? 0
+        runs(Entity.scriptRuns)
+    }
+
+    /// How many times a script or an automation of the fixture ran, which a counter holds for each.
+    /// Fails rather than answer zero when the server cannot be read: a count that only looks like it
+    /// went up would pass for the tap having worked.
+    private func runs(_ counter: String) -> Int {
+        guard let runs = server.state(of: counter).flatMap(Int.init) else {
+            XCTFail("Could not read \(counter)")
+            return .max
+        }
+        return runs
     }
 
     /// Imports the home's grid consumption for the hour that is running, counted from zero, so it is
@@ -953,7 +965,7 @@ final class WidgetsE2ETests: XCTestCase {
         server.command("recorder/clear_statistics", ["statistic_ids": [Self.gridStatistic]])
         server.command("recorder/import_statistics", [
             "metadata": [
-                "has_mean": false,
+                "mean_type": 0,
                 "has_sum": true,
                 "name": "E2E Grid",
                 "source": "e2e",
@@ -966,8 +978,23 @@ final class WidgetsE2ETests: XCTestCase {
                 ["start": formatter.string(from: hour), "state": kilowattHours, "sum": kilowattHours],
             ],
         ])
-        // Imports are queued behind whatever the recorder is writing.
-        RunLoop.current.run(until: Date().addingTimeInterval(3))
+        // Imports are queued behind whatever the recorder is writing, so a widget asked to load before
+        // this one is read back would show what was there before it.
+        let deadline = Date().addingTimeInterval(E2EFlow.Timeout.screen)
+        repeat {
+            let statistics = server.command("recorder/statistics_during_period", [
+                "start_time": formatter.string(from: hour),
+                "statistic_ids": [Self.gridStatistic],
+                "period": "hour",
+                "types": ["sum"],
+            ]) as? [String: Any]
+            let imported = (statistics?[Self.gridStatistic] as? [[String: Any]])?.last?["sum"] as? Double
+            if imported == kilowattHours {
+                return
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(1))
+        } while Date() < deadline
+        XCTFail("Home Assistant never listed the imported grid consumption")
     }
 
     private func todoItems() -> [String] {
