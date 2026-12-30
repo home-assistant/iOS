@@ -28,6 +28,13 @@ final class WidgetsE2ETests: XCTestCase {
     /// The scheme of the links the app opens. The flows run a Debug build, which has its own.
     private static let scheme = "homeassistant-dev"
 
+    /// The to-do list's name. It is a translated one, and a Home Assistant installed from its
+    /// repository has no translations: there the list goes by its entity ID, in the app as elsewhere.
+    private lazy var todoListName: String = {
+        let state = server.get("api/states/\(Entity.todoList)") as? [String: Any]
+        return (state?["attributes"] as? [String: Any])?["friendly_name"] as? String ?? Entity.todoList
+    }()
+
     /// The server's name, which the app lists it under.
     private lazy var serverName = (server.get("api/config") as? [String: Any])?["location_name"] as? String ?? ""
 
@@ -334,7 +341,7 @@ final class WidgetsE2ETests: XCTestCase {
     func test09TodoList() {
         setTodoItems(["E2E Milk", "E2E Bread"])
         let widget = system.addWidget("To-do List", size: .medium)
-        wait(for: widget.staticTexts["Shopping list"], "list's name")
+        wait(for: widget.staticTexts[todoListName], "list's name")
         wait(for: widget.switches["E2E Milk"], "first item")
         XCTAssertTrue(widget.switches["E2E Bread"].exists)
 
@@ -352,7 +359,7 @@ final class WidgetsE2ETests: XCTestCase {
 
         system.editWidget()
         system.choose(serverName, for: "Server")
-        system.choose("Shopping list", for: "List")
+        system.choose(todoListName, for: "List")
         system.closeWidgetEditor()
         wait(for: widget.switches["E2E Bread"], "chosen list's items")
 
