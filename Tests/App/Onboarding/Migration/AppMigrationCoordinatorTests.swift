@@ -41,7 +41,6 @@ struct AppMigrationCoordinatorTests {
         dependencies.canOpen = { _ in canOpen }
         dependencies.open = { await opener.open($0) }
         dependencies.pacing = pacing
-        dependencies.erasedReadDuration = 0
         dependencies.adoptPushRegistration = {}
         dependencies.releasePushRegistration = { releasedPush?() }
         dependencies.restorePushRegistration = { restoredPush?() }
@@ -144,16 +143,11 @@ struct AppMigrationCoordinatorTests {
         newApp.startImport()
         let session = try #require(AppMigrationSessionStore.load())
 
-        #expect(!newApp.handle(url: AppMigrationLink.declined(sessionID: UUID(), reason: nil).url(to: .newApp)))
-        #expect(newApp.handle(url: AppMigrationLink.declined(sessionID: session.id, reason: nil).url(to: .newApp)))
+        #expect(!newApp.handle(url: AppMigrationLink.declined(sessionID: UUID()).url(to: .newApp)))
+        #expect(newApp.handle(url: AppMigrationLink.declined(sessionID: session.id).url(to: .newApp)))
         #expect(newApp.importState == .failed(message: AppMigrationError.declined.localizedDescription))
 
-        let erased = AppMigrationLink.declined(sessionID: session.id, reason: .previousAppErased)
-        #expect(newApp.handle(url: erased.url(to: .newApp)))
-        #expect(newApp.importState == .failed(message: AppMigrationError.previousAppErased.localizedDescription))
-
         #expect(!newApp.handle(url: AppMigrationLink.restart(sessionID: UUID()).url(to: .newApp)))
-        #expect(!newApp.handle(url: AppMigrationLink.erased(sessionID: UUID()).url(to: .newApp)))
         #expect(newApp.handle(url: AppMigrationLink.payloadReady(sessionID: UUID(), key: nil).url(to: .newApp)))
         #expect(newApp.importState == .failed(message: AppMigrationError.wrongSession.localizedDescription))
         #expect(newApp.handle(url: AppMigrationLink.payloadReady(sessionID: UUID(), key: "short").url(to: .newApp)))
@@ -163,10 +157,7 @@ struct AppMigrationCoordinatorTests {
 
         let completed = UUID()
         AppMigrationSessionStore.saveCompleted(completed)
-        #expect(newApp.handle(url: AppMigrationLink.erased(sessionID: completed).url(to: .newApp)))
-        #expect(newApp.previousAppErased)
         newApp.finishImport()
-        #expect(!newApp.previousAppErased)
         #expect(newApp.completedSummary == nil)
 
         #expect(newApp.handle(url: AppMigrationLink.restart(sessionID: completed).url(to: .newApp)))
@@ -270,11 +261,10 @@ struct AppMigrationCoordinatorTests {
         previousApp.releasePushRegistrationIfHandedOff()
         #expect(released == 0)
 
-        #expect(!previousApp.handle(url: AppMigrationLink.erase(sessionID: session.id).url(to: .previousApp)) == false)
         #expect(previousApp.exportState == .idle)
 
         previousApp.declineExport()
-        await expectEventually { opener.links.contains(.declined(sessionID: session.id, reason: nil)) }
+        await expectEventually { opener.links.contains(.declined(sessionID: session.id)) }
         #expect(previousApp.handoffPhase == nil)
         #expect(previousApp.exportRequest == nil)
         #expect(!HomeAssistantAPI.connectionsSuspended)
@@ -317,16 +307,11 @@ struct AppMigrationCoordinatorTests {
         let handedOff = Self.make(role: .previousApp, opener: Opener(), releasedPush: { released += 1 })
         #expect(handedOff.exportState == .handedOff)
         #expect(handedOff.hasHandedOff)
+        #expect(!handedOff.keepsScreenOn)
         handedOff.restoreHandoffIfNeeded()
         #expect(HomeAssistantAPI.connectionsSuspended)
         handedOff.releasePushRegistrationIfHandedOff()
         #expect(released == 1)
-
-        AppMigrationHandoffStore.save(.erased(sessionID: session.id))
-        let erased = Self.make(role: .previousApp, opener: Opener(), releasedPush: { released += 1 })
-        #expect(erased.exportState == .erased)
-        #expect(erased.hasHandedOff)
-        #expect(!erased.keepsScreenOn)
     }
 
     @Test func aConfiguredNewAppAsksBeforeItsSetupIsReplaced() async throws {
@@ -367,13 +352,13 @@ struct AppMigrationCoordinatorTests {
         #expect(newApp.keepsScreenOn)
 
         // A stray decline reaches neither side: the previous app only takes it for the session it handed off.
-        let strayDecline = AppMigrationLink.declined(sessionID: UUID(), reason: nil).url(to: .previousApp)
+        let strayDecline = AppMigrationLink.declined(sessionID: UUID()).url(to: .previousApp)
         #expect(!previousApp.handle(url: strayDecline))
         #expect(previousApp.handoffPhase == .handedOff(sessionID: request.id))
 
         newApp.keepExistingSetup()
         await expectEventually { previousApp.handoffPhase == nil }
-        #expect(newOpener.links.contains(.declined(sessionID: request.id, reason: nil)))
+        #expect(newOpener.links.contains(.declined(sessionID: request.id)))
         #expect(newApp.importState == nil)
         #expect(!newApp.keepsScreenOn)
         #expect(AppMigrationSessionStore.load() == nil)
@@ -396,7 +381,7 @@ struct AppMigrationCoordinatorTests {
         newApp.finishImport()
     }
 
-    @Test func theWholeHandoffRoundTripsIncludingRestartAndErase() async throws {
+    @Test func theWholeHandoffRoundTripsIncludingRestart() async throws {
         reset()
         defer { reset() }
         let previousServers = Current.servers
@@ -444,15 +429,7 @@ struct AppMigrationCoordinatorTests {
         var released = 0
         let previousApp = Self.make(role: .previousApp, opener: previousOpener, releasedPush: { released += 1 })
         let newApp = Self.make(role: .newApp, opener: newOpener)
-        // On a device each app has its own keychain; here the previous app's wipe would also take the
-        // new app's record of the completed session, so it is put back before the link is delivered.
-        var completedSession: UUID?
-        previousOpener.answer = { url in
-            if case .erased = AppMigrationLink(url: url), let completedSession {
-                AppMigrationSessionStore.saveCompleted(completedSession)
-            }
-            return newApp.handle(url: url)
-        }
+        previousOpener.answer = { url in newApp.handle(url: url) }
         newOpener.answer = { url in previousApp.handle(url: url) }
 
         #expect(previousApp.beginTransferFromThisApp())
@@ -496,19 +473,7 @@ struct AppMigrationCoordinatorTests {
 
         previousApp.transfer()
         await expectEventually { newApp.completedSummary != nil && previousApp.exportState == .handedOff }
-        completedSession = again.id
         #expect(AppMigrationSessionStore.loadCompleted() == again.id)
-
-        newApp.erasePreviousApp()
-        await expectEventually { newApp.previousAppErased }
-        #expect(previousApp.exportState == .erased)
-        #expect(previousApp.handoffPhase == .erased(sessionID: again.id))
-
-        let late = AppMigrationSession.make()
-        #expect(previousApp.handle(url: AppMigrationLink.request(late).url(to: .previousApp)))
-        await expectEventually {
-            previousOpener.links.contains(.declined(sessionID: late.id, reason: .previousAppErased))
-        }
         newApp.finishImport()
     }
 }

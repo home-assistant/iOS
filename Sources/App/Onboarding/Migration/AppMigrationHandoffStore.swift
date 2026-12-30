@@ -5,7 +5,7 @@ import Shared
 /// transfer screen instead of reconnecting. Readable without the main actor, for launch-time checks.
 enum AppMigrationHandoffStore {
     private static let phaseKey = AppMigrationHandoff.phaseDefaultsKey
-    private static let sessionIDKey = "appMigrationHandoffSessionID"
+    private static let sessionIDKey = AppMigrationHandoff.sessionIDDefaultsKey
     private static let sessionKeyKey = "appMigrationHandoffSessionKey"
     private static let startedHereKey = "appMigrationHandoffStartedHere"
 
@@ -17,7 +17,7 @@ enum AppMigrationHandoffStore {
     }
 
     static var isActive: Bool {
-        defaults?.string(forKey: phaseKey) != nil
+        AppMigrationHandoff.isActive
     }
 
     /// A phase saved by a build that did not record the session falls back to one nothing can match.
@@ -26,16 +26,17 @@ enum AppMigrationHandoffStore {
     }
 
     static func load() -> AppMigrationHandoffPhase? {
-        switch defaults?.string(forKey: phaseKey) {
+        switch AppMigrationHandoff.phase {
         case "requested":
             guard let id = defaults?.string(forKey: sessionIDKey).flatMap(UUID.init(uuidString:)),
                   let key = defaults?.string(forKey: sessionKeyKey),
                   let session = AppMigrationSession(id: id, keyString: key) else { return nil }
             return .requested(session, startedHere: defaults?.bool(forKey: startedHereKey) ?? false)
-        case "handedOff":
+        case AppMigrationHandoff.handedOffPhase:
             return .handedOff(sessionID: storedSessionID)
         case "erased":
-            return .erased(sessionID: storedSessionID)
+            save(nil)
+            return nil
         default:
             return nil
         }
@@ -48,17 +49,17 @@ enum AppMigrationHandoffStore {
         defaults.removeObject(forKey: startedHereKey)
         switch phase {
         case let .requested(session, startedHere):
+            AppMigrationHandoff.recordHandedOff(sessionID: nil)
             defaults.set("requested", forKey: phaseKey)
             defaults.set(session.id.uuidString, forKey: sessionIDKey)
             defaults.set(session.keyString, forKey: sessionKeyKey)
             defaults.set(startedHere, forKey: startedHereKey)
         case let .handedOff(sessionID):
-            defaults.set("handedOff", forKey: phaseKey)
+            defaults.set(AppMigrationHandoff.handedOffPhase, forKey: phaseKey)
             defaults.set(sessionID.uuidString, forKey: sessionIDKey)
-        case let .erased(sessionID):
-            defaults.set("erased", forKey: phaseKey)
-            defaults.set(sessionID.uuidString, forKey: sessionIDKey)
+            AppMigrationHandoff.recordHandedOff(sessionID: sessionID)
         case nil:
+            AppMigrationHandoff.recordHandedOff(sessionID: nil)
             defaults.removeObject(forKey: phaseKey)
         }
     }

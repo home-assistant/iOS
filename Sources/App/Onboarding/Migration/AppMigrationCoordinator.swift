@@ -26,8 +26,6 @@ final class AppMigrationCoordinator: ObservableObject {
         didSet { updateScreenLock() }
     }
 
-    /// The previous app confirmed it wiped itself after this app asked it to.
-    @Published private(set) var previousAppErased = false
     @Published private(set) var exportRequest: AppMigrationSession?
     private(set) var exportStartedHere = false
     @Published private(set) var exportState: AppMigrationExportState = .idle {
@@ -52,8 +50,6 @@ final class AppMigrationCoordinator: ObservableObject {
             self.exportStartedHere = startedHere
         case .handedOff:
             self.exportState = .handedOff
-        case .erased:
-            self.exportState = .erased
         case nil:
             break
         }
@@ -81,7 +77,7 @@ final class AppMigrationCoordinator: ObservableObject {
     /// The previous app once its setup has left: nothing of its own may reach the server any more.
     var hasHandedOff: Bool {
         switch handoffPhase {
-        case .handedOff, .erased: true
+        case .handedOff: true
         case .requested, nil: false
         }
     }
@@ -121,26 +117,15 @@ final class AppMigrationCoordinator: ObservableObject {
             } else {
                 receivePayload(sessionID: sessionID)
             }
-        case let (.newApp, .declined(sessionID, reason)):
+        case let (.newApp, .declined(sessionID)):
             guard currentSession()?.id == sessionID else { return false }
-            let error: AppMigrationError = reason == .previousAppErased ? .previousAppErased : .declined
-            importState = .failed(message: error.localizedDescription)
+            importState = .failed(message: AppMigrationError.declined.localizedDescription)
         case let (.newApp, .restart(sessionID)):
             guard sessionID == AppMigrationSessionStore.loadCompleted() else { return false }
             restartImport()
-        case let (.newApp, .erased(sessionID)):
-            guard sessionID == AppMigrationSessionStore.loadCompleted() else { return false }
-            previousAppErased = true
         case let (.previousApp, .request(requested)):
-            if case .erased = handoffPhase {
-                let declined = AppMigrationLink.declined(sessionID: requested.id, reason: .previousAppErased)
-                Task { _ = await dependencies.open(declined.url(to: .newApp)) }
-            } else {
-                enterTakeover(with: requested, startedHere: false)
-            }
-        case let (.previousApp, .erase(sessionID)):
-            eraseAfterHandoff(sessionID: sessionID)
-        case let (.previousApp, .declined(sessionID, _)):
+            enterTakeover(with: requested, startedHere: false)
+        case let (.previousApp, .declined(sessionID)):
             guard case .handedOff(sessionID) = handoffPhase else { return false }
             leaveTakeover()
             dependencies.restorePushRegistration()
@@ -157,7 +142,6 @@ final class AppMigrationCoordinator: ObservableObject {
         self.session = session
         AppMigrationSessionStore.save(session)
         completedSummary = nil
-        previousAppErased = false
         importState = .openingPreviousApp
         openPreviousApp()
     }
@@ -201,21 +185,13 @@ final class AppMigrationCoordinator: ObservableObject {
         guard let session = currentSession(), importState?.isConfirmingReplacement == true else { return }
         cancelImport()
         Task {
-            _ = await dependencies
-                .open(AppMigrationLink.declined(sessionID: session.id, reason: nil).url(to: .previousApp))
+            _ = await dependencies.open(AppMigrationLink.declined(sessionID: session.id).url(to: .previousApp))
         }
     }
 
     func finishImport() {
         completedSummary = nil
-        previousAppErased = false
         cancelImport()
-    }
-
-    /// Sends the user over to the previous app so it wipes what it still holds; it comes straight back.
-    func erasePreviousApp() {
-        guard let sessionID = AppMigrationSessionStore.loadCompleted() else { return }
-        Task { _ = await dependencies.open(AppMigrationLink.erase(sessionID: sessionID).url(to: .previousApp)) }
     }
 
     private func currentSession() -> AppMigrationSession? {
@@ -354,20 +330,6 @@ final class AppMigrationCoordinator: ObservableObject {
         Task { _ = await dependencies.open(AppMigrationRole.newApp.baseURL) }
     }
 
-    /// The new app has the setup from this very session and asked for this one to be emptied: wipe
-    /// everything, remember that across relaunches, and hand the user back.
-    private func eraseAfterHandoff(sessionID: UUID) {
-        guard case .handedOff(sessionID) = handoffPhase else { return }
-        wipeLocalData()
-        dependencies.refreshLocalPushManagers()
-        exportState = .erased
-        setHandoffPhase(.erased(sessionID: sessionID))
-        Task {
-            try? await Task.sleep(for: .seconds(dependencies.erasedReadDuration))
-            _ = await dependencies.open(AppMigrationLink.erased(sessionID: sessionID).url(to: .newApp))
-        }
-    }
-
     func transferAgain() {
         guard case let .handedOff(sessionID) = handoffPhase else { return }
         Task { _ = await dependencies.open(AppMigrationLink.restart(sessionID: sessionID).url(to: .newApp)) }
@@ -377,8 +339,7 @@ final class AppMigrationCoordinator: ObservableObject {
     func declineExport() {
         if let request = exportRequest, !exportStartedHere {
             Task {
-                _ = await dependencies
-                    .open(AppMigrationLink.declined(sessionID: request.id, reason: nil).url(to: .newApp))
+                _ = await dependencies.open(AppMigrationLink.declined(sessionID: request.id).url(to: .newApp))
             }
         }
         leaveTakeover()

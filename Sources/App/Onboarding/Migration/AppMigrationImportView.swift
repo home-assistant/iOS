@@ -10,9 +10,10 @@ struct AppMigrationImportView: View {
     let keepAction: () -> Void
     let cancelAction: () -> Void
 
-    /// Server names as a sentence, or a placeholder when a side has none.
-    static func serversDescription(_ names: [String]) -> String {
-        names.isEmpty ? L10n.AppMigration.Import.Replace.noServers : ListFormatter.localizedString(byJoining: names)
+    static func replacementOutcome(incomingServerNames names: [String]) -> String {
+        names.isEmpty
+            ? L10n.AppMigration.Import.Replace.outcomeNoServers
+            : L10n.AppMigration.Import.Replace.outcome(ListFormatter.localizedString(byJoining: names))
     }
 
     var body: some View {
@@ -24,7 +25,7 @@ struct AppMigrationImportView: View {
                         .foregroundStyle(.haPrimary)
                         .padding(.top, DesignSystem.Spaces.two)
                 },
-                title: L10n.AppMigration.Import.OpenCheck.title,
+                title: L10n.AppMigration.Import.OpenCheck.continueTitle,
                 primaryDescription: L10n.AppMigration.Import.OpenCheck.body,
                 primaryActionTitle: L10n.AppMigration.Import.OpenCheck.retryButton,
                 primaryAction: {
@@ -44,10 +45,16 @@ struct AppMigrationImportView: View {
                         .padding(.top, DesignSystem.Spaces.two)
                 },
                 title: L10n.AppMigration.Import.Replace.title,
-                primaryDescription: L10n.AppMigration.Import.Replace.body(Self.serversDescription(existingServerNames)),
-                secondaryDescription: L10n.AppMigration.Import.Replace
-                    .incoming(Self.serversDescription(incomingServerNames)),
-                primaryActionTitle: L10n.AppMigration.Import.Replace.replaceButton,
+                primaryDescription: L10n.AppMigration.Import.Replace
+                    .alreadySetUp(ListFormatter.localizedString(byJoining: existingServerNames)),
+                secondaryDescription: Self.replacementOutcome(incomingServerNames: incomingServerNames),
+                content: {
+                    Text(L10n.AppMigration.Import.Replace.noUndo)
+                        .font(DesignSystem.Font.body)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                },
+                primaryActionTitle: L10n.AppMigration.Import.Replace.transferButton,
                 primaryAction: {
                     AppMigrationHaptics.warning()
                     replaceAction()
@@ -69,6 +76,7 @@ struct AppMigrationImportView: View {
                 },
                 title: L10n.AppMigration.Import.Failed.title,
                 primaryDescription: message,
+                secondaryDescription: L10n.AppMigration.Import.Failed.nothingRemoved,
                 primaryActionTitle: L10n.AppMigration.Import.Failed.retryButton,
                 primaryAction: retryAction,
                 primaryActionIdentifier: AccessibilityIdentifier.migrationImportRetry.rawValue,
@@ -77,7 +85,7 @@ struct AppMigrationImportView: View {
                 secondaryActionIdentifier: AccessibilityIdentifier.migrationImportManual.rawValue,
                 secondaryActionConfirmation: BaseOnboardingConfirmation(
                     title: L10n.AppMigration.Import.Failed.ManualConfirmation.title,
-                    message: L10n.AppMigration.Import.Failed.ManualConfirmation.body,
+                    message: L10n.AppMigration.Import.Failed.ManualConfirmation.deleteBody,
                     confirmTitle: L10n.AppMigration.Import.Failed.ManualConfirmation.confirmButton,
                     confirmRole: .destructive,
                     confirmIdentifier: AccessibilityIdentifier.migrationImportManualConfirm.rawValue,
@@ -126,7 +134,7 @@ struct AppMigrationImportView: View {
 
 #Preview("Failed") {
     AppMigrationImportView(
-        state: .failed(message: "Your old app sent an incomplete transfer."),
+        state: .failed(message: L10n.AppMigration.Error.noPayloadAllowPaste),
         openPreviousAppAction: {},
         retryAction: {},
         replaceAction: {},

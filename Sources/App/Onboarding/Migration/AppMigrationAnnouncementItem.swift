@@ -30,7 +30,7 @@ enum AppMigrationAnnouncementItem: CaseIterable, Identifiable {
     var explanation: String {
         switch self {
         case .newApp: L10n.AppMigration.Announcement.Item.NewApp.explanation
-        case .easyTransfer: L10n.AppMigration.Announcement.Item.EasyTransfer.explanation
+        case .easyTransfer: L10n.AppMigration.Announcement.Item.EasyTransfer.shortStepsExplanation
         case .setup: L10n.AppMigration.Announcement.Item.Setup.explanation
         }
     }

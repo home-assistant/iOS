@@ -9,8 +9,6 @@ import UIKit
 /// Every screen of the transfer, on both sides of the handoff, in every state it can land in.
 @Suite(.sharedState)
 struct AppMigrationScreensTests {
-    private static let failure = "Your old app sent an incomplete transfer."
-
     // MARK: - New app
 
     @MainActor @Test func welcomeWithTransfer() {
@@ -43,25 +41,16 @@ struct AppMigrationScreensTests {
     }
 
     @MainActor @Test func importFailed() {
-        assertLightDarkSnapshots(of: importView(.failed(message: Self.failure)), named: "new-06-failed")
+        assertLightDarkSnapshots(
+            of: importView(.failed(message: AppMigrationError.noPayload.localizedDescription)),
+            named: "new-06-failed"
+        )
     }
 
     @MainActor @Test func complete() {
         assertLightDarkSnapshots(
-            of: AppMigrationCompleteView(summary: .preview, eraseAction: {}, continueAction: {}),
+            of: AppMigrationCompleteView(summary: .preview, continueAction: {}),
             named: "new-07-complete"
-        )
-    }
-
-    @MainActor @Test func completeWithPreviousAppErased() {
-        assertLightDarkSnapshots(
-            of: AppMigrationCompleteView(
-                summary: .preview,
-                previousAppErased: true,
-                eraseAction: {},
-                continueAction: {}
-            ),
-            named: "new-07c-complete-erased"
         )
     }
 
@@ -127,10 +116,6 @@ struct AppMigrationScreensTests {
 
     @MainActor @Test func exportHandedOff() {
         assertLightDarkSnapshots(of: exportView(.handedOff), named: "old-03-handed-off")
-    }
-
-    @MainActor @Test func exportErased() {
-        assertLightDarkSnapshots(of: exportView(.erased), named: "old-05-erased")
     }
 
     @MainActor @Test func exportFailed() {
@@ -210,13 +195,13 @@ struct AppMigrationScreensTests {
     }
 
     @MainActor @Test func migrationLinksReachTheCoordinatorThroughTheURLHandler() {
-        defer { AppMigrationSessionStore.clearCompleted() }
-        let completed = UUID()
-        AppMigrationSessionStore.saveCompleted(completed)
-        let handler = IncomingURLHandler(coordinator: MockAppCoordinator())
-        #expect(handler.handle(url: AppMigrationLink.erased(sessionID: completed).url(to: .newApp)))
-        #expect(!handler.handle(url: AppMigrationLink.erased(sessionID: UUID()).url(to: .newApp)))
         AppMigrationCoordinator.shared.finishImport()
+        defer { AppMigrationCoordinator.shared.finishImport() }
+        let session = AppMigrationSession.make()
+        AppMigrationSessionStore.save(session)
+        let handler = IncomingURLHandler(coordinator: MockAppCoordinator())
+        #expect(handler.handle(url: AppMigrationLink.declined(sessionID: session.id).url(to: .newApp)))
+        #expect(!handler.handle(url: AppMigrationLink.declined(sessionID: UUID()).url(to: .newApp)))
     }
 
     // MARK: - Helpers
@@ -243,8 +228,7 @@ struct AppMigrationScreensTests {
             transferAction: {},
             openNewAppAction: {},
             transferAgainAction: {},
-            cancelAction: {},
-            animatesErasedCheckmark: false
+            cancelAction: {}
         )
     }
 }

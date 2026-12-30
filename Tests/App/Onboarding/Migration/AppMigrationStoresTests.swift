@@ -92,10 +92,4 @@ struct AppMigrationStoresTests {
         #expect(Set(pending).isSubset(of: [.notification, .location, .camera]))
         #expect(AppMigrationFlowView.permissionsStillToAsk(from: []).isEmpty)
     }
-
-    @Test func theDeclineReasonSurvivesItsLink() {
-        let id = UUID()
-        let url = AppMigrationLink.declined(sessionID: id, reason: .previousAppErased).url(to: .newApp)
-        #expect(AppMigrationLink(url: url) == .declined(sessionID: id, reason: .previousAppErased))
-    }
 }

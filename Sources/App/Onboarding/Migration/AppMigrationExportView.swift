@@ -11,8 +11,6 @@ struct AppMigrationExportView: View {
     let openNewAppAction: () -> Void
     let transferAgainAction: () -> Void
     let cancelAction: () -> Void
-    /// The erased screen draws its checkmark on; snapshots want it already drawn.
-    var animatesErasedCheckmark = true
 
     var body: some View {
         switch state {
@@ -20,6 +18,7 @@ struct AppMigrationExportView: View {
             AppMigrationProgressView(script: .export)
         case .idle:
             AppMigrationOverviewView(
+                title: startedHere ? L10n.AppMigration.Overview.newAppTitle : L10n.AppMigration.Overview.title,
                 subtitle: startedHere ? nil : L10n.AppMigration.Export.body,
                 serversCaption: summary.serversDescription,
                 actions: .transfer(state: .idle, transfer: transferAction, later: cancelAction)
@@ -34,7 +33,7 @@ struct AppMigrationExportView: View {
                         .foregroundStyle(.haErrorColor)
                         .padding(.top, DesignSystem.Spaces.two)
                 },
-                title: L10n.AppMigration.Export.Failed.title,
+                title: L10n.AppMigration.Export.Failed.notTransferredTitle,
                 primaryDescription: message,
                 content: {
                     Link(
@@ -59,7 +58,7 @@ struct AppMigrationExportView: View {
             .onAppear {
                 AppMigrationHaptics.error()
             }
-        case .handedOff, .erased:
+        case .handedOff:
             afterHandoff
         }
     }
@@ -67,26 +66,15 @@ struct AppMigrationExportView: View {
     private var afterHandoff: some View {
         BaseOnboardingView(
             illustration: {
-                CheckmarkDrawOnView(
-                    size: 96,
-                    tint: .haSuccessColor,
-                    animated: state == .erased && animatesErasedCheckmark
-                )
-                .padding(.top, DesignSystem.Spaces.two)
+                CheckmarkDrawOnView(size: 96, tint: .haSuccessColor, animated: false)
+                    .padding(.top, DesignSystem.Spaces.two)
             },
-            title: state == .erased
-                ? L10n.AppMigration.Export.Erased.title
-                : L10n.AppMigration.Export.HandedOff.title,
-            primaryDescription: state == .erased
-                ? L10n.AppMigration.Export.Erased.body
-                : L10n.AppMigration.Export.HandedOff.verifyBody,
-            secondaryDescription: state == .erased ? L10n.AppMigration.Export.Erased.setupMoved : nil,
-            primaryActionTitle: state == .erased
-                ? L10n.AppMigration.Export.Erased.openButton
-                : L10n.AppMigration.Export.HandedOff.openButton,
+            title: L10n.AppMigration.Export.HandedOff.title,
+            primaryDescription: L10n.AppMigration.Export.HandedOff.checkBody,
+            primaryActionTitle: L10n.AppMigration.Export.HandedOff.openButton,
             primaryAction: openNewAppAction,
             primaryActionIdentifier: AccessibilityIdentifier.migrationExportOpenNewApp.rawValue,
-            secondaryActionTitle: state == .erased ? nil : L10n.AppMigration.Export.HandedOff.transferAgainButton,
+            secondaryActionTitle: L10n.AppMigration.Export.HandedOff.transferAgainButton,
             secondaryAction: {},
             secondaryActionIdentifier: AccessibilityIdentifier.migrationExportTransferAgain.rawValue,
             secondaryActionConfirmation: BaseOnboardingConfirmation(
@@ -150,20 +138,9 @@ struct AppMigrationExportView: View {
     )
 }
 
-#Preview("Erased") {
-    AppMigrationExportView(
-        state: .erased,
-        summary: .preview,
-        transferAction: {},
-        openNewAppAction: {},
-        transferAgainAction: {},
-        cancelAction: {}
-    )
-}
-
 #Preview("Failed") {
     AppMigrationExportView(
-        state: .failed(message: L10n.AppMigration.Error.newAppUnavailable),
+        state: .failed(message: L10n.AppMigration.Error.transferNotReceived),
         summary: .preview,
         transferAction: {},
         openNewAppAction: {},

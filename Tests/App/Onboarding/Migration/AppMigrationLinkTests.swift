@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 @testable import HomeAssistant
+@testable import Shared
 import SharedTesting
 import Testing
 
@@ -14,7 +15,7 @@ struct AppMigrationLinkTests {
     @Test func aRepeatedQueryParameterIsRejectedInsteadOfTrapping() {
         let url =
             URL(
-                string: "homeassistant-ohf://migration/erase?session=\(session.id.uuidString)&session=\(UUID().uuidString)"
+                string: "homeassistant-ohf://migration/restart?session=\(session.id.uuidString)&session=\(UUID().uuidString)"
             )!
         #expect(AppMigrationLink(url: url) == nil)
     }
@@ -33,11 +34,8 @@ struct AppMigrationLinkTests {
             .request(session),
             .payloadReady(sessionID: session.id, key: session.keyString),
             .payloadReady(sessionID: session.id, key: nil),
-            .declined(sessionID: session.id, reason: nil),
-            .declined(sessionID: session.id, reason: .previousAppErased),
+            .declined(sessionID: session.id),
             .restart(sessionID: session.id),
-            .erase(sessionID: session.id),
-            .erased(sessionID: session.id),
         ]
         for link in links {
             for role in [AppMigrationRole.newApp, .previousApp] {
@@ -51,7 +49,7 @@ struct AppMigrationLinkTests {
     @Test func rejectsForeignHostsAndLinksWithoutASession() throws {
         let foreign = try #require(URL(string: "homeassistant-ohf-dev://navigate/lovelace/0"))
         #expect(AppMigrationLink(url: foreign) == nil)
-        for path in ["restart", "erase", "erased", "declined", "payload"] {
+        for path in ["restart", "declined", "payload"] {
             let url = try #require(URL(string: "homeassistant-ohf-dev://migration/\(path)"))
             #expect(AppMigrationLink(url: url) == nil, "\(path) must not be accepted without a session")
         }
@@ -87,7 +85,6 @@ struct AppMigrationLinkTests {
             .requested(session, startedHere: true),
             .requested(session, startedHere: false),
             .handedOff(sessionID: session.id),
-            .erased(sessionID: session.id),
         ]
         for phase in phases {
             AppMigrationHandoffStore.save(phase)
@@ -95,6 +92,41 @@ struct AppMigrationLinkTests {
             #expect(AppMigrationHandoffStore.isActive)
         }
         AppMigrationHandoffStore.save(nil)
+        #expect(AppMigrationHandoffStore.load() == nil)
+        #expect(!AppMigrationHandoffStore.isActive)
+    }
+
+    private func dropDefaultsAsADeletedAppWould() {
+        for key in AppMigrationHandoffStore.defaultsKeys {
+            UserDefaults(suiteName: AppConstants.AppGroupID)?.removeObject(forKey: key)
+        }
+    }
+
+    @Test func aReinstalledAppStaysHandedOff() {
+        defer { AppMigrationHandoffStore.save(nil) }
+        AppMigrationHandoffStore.save(.handedOff(sessionID: session.id))
+        dropDefaultsAsADeletedAppWould()
+        #expect(!AppMigrationHandoffStore.isActive)
+
+        AppMigrationHandoff.restoreAfterReinstall()
+        #expect(AppMigrationHandoffStore.load() == .handedOff(sessionID: session.id))
+        #expect(HomeAssistantAPI.connectionsSuspended)
+    }
+
+    @Test func aReinstalledAppStartsFreshWhenTheHandoffDidNotStand() {
+        defer { AppMigrationHandoffStore.save(nil) }
+        for phase in [nil, AppMigrationHandoffPhase.requested(session, startedHere: true)] {
+            AppMigrationHandoffStore.save(.handedOff(sessionID: session.id))
+            AppMigrationHandoffStore.save(phase)
+            dropDefaultsAsADeletedAppWould()
+            AppMigrationHandoff.restoreAfterReinstall()
+            #expect(AppMigrationHandoffStore.load() == nil)
+        }
+    }
+
+    @Test func aPhaseFromABuildThatErasedItselfIsDropped() {
+        defer { AppMigrationHandoffStore.save(nil) }
+        UserDefaults(suiteName: AppConstants.AppGroupID)?.set("erased", forKey: AppMigrationHandoff.phaseDefaultsKey)
         #expect(AppMigrationHandoffStore.load() == nil)
         #expect(!AppMigrationHandoffStore.isActive)
     }

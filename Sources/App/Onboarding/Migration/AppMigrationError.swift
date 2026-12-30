@@ -9,7 +9,6 @@ enum AppMigrationError: LocalizedError, CaseIterable {
     case unsupportedVersion
     case previousAppUnavailable
     case newAppUnavailable
-    case previousAppErased
 
     var errorDescription: String? {
         switch self {
@@ -19,8 +18,7 @@ enum AppMigrationError: LocalizedError, CaseIterable {
         case .invalidPayload: L10n.AppMigration.Error.invalidPayload
         case .unsupportedVersion: L10n.AppMigration.Error.unsupportedVersion
         case .previousAppUnavailable: L10n.AppMigration.Error.previousAppUnavailable
-        case .newAppUnavailable: L10n.AppMigration.Error.newAppUnavailable
-        case .previousAppErased: L10n.AppMigration.Error.previousAppErased
+        case .newAppUnavailable: L10n.AppMigration.Error.transferNotReceived
         }
     }
 }

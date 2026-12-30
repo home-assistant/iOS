@@ -24,34 +24,18 @@ struct AppMigrationScreenActionsTests {
         return AppMigrationCoordinator(dependencies: dependencies)
     }
 
-    @Test func theCompleteScreenErasesFirstAndContinuesOnceTheNextStepsShow() {
-        var erased = 0
+    @Test func theCompleteScreenContinues() {
         var continued = 0
-        let beforeNextSteps = AppMigrationCompleteView(
-            summary: .preview,
-            eraseAction: { erased += 1 },
-            continueAction: { continued += 1 }
-        )
-        beforeNextSteps.primaryTapped()
-        #expect(erased == 1)
-        beforeNextSteps.secondaryTapped()
-        #expect(continued == 0)
-
-        let withNextSteps = AppMigrationCompleteView(
-            summary: .preview,
-            previousAppErased: true,
-            eraseAction: { erased += 1 },
-            continueAction: { continued += 1 }
-        )
-        withNextSteps.primaryTapped()
+        AppMigrationCompleteView(summary: .preview, continueAction: { continued += 1 }).primaryTapped()
         #expect(continued == 1)
-        withNextSteps.secondaryTapped()
-        #expect(erased == 2)
+    }
 
-        let withoutPreviousApp = AppMigrationCompleteView(summary: .preview, continueAction: { continued += 1 })
-        withoutPreviousApp.primaryTapped()
-        withoutPreviousApp.secondaryTapped()
-        #expect(continued == 2)
+    @Test func theReplacementQuestionNamesTheIncomingServersWhenThereAreAny() {
+        #expect(AppMigrationImportView.replacementOutcome(incomingServerNames: ["Cabin"]).contains("Cabin"))
+        #expect(
+            AppMigrationImportView.replacementOutcome(incomingServerNames: [])
+                == L10n.AppMigration.Import.Replace.outcomeNoServers
+        )
     }
 
     @Test func theAnnouncementStartsTheTransferOrSendsToTheStore() {

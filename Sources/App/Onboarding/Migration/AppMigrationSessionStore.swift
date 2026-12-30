@@ -27,7 +27,7 @@ enum AppMigrationSessionStore {
         try? AppConstants.Keychain.remove(keychainKey)
     }
 
-    /// The session whose payload was applied: the only one a later restart or erase may quote.
+    /// The session whose payload was applied: the only one a later restart may quote.
     static func saveCompleted(_ sessionID: UUID) {
         try? AppConstants.Keychain.set(sessionID.uuidString, key: completedKey)
     }

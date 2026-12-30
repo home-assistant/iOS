@@ -16,7 +16,8 @@ struct AppMigrationNoServersView: View {
                     .padding(.top, DesignSystem.Spaces.two)
             },
             title: L10n.AppMigration.NoServers.movedTitle,
-            primaryDescription: L10n.AppMigration.NoServers.movedBody,
+            primaryDescription: L10n.AppMigration.NoServers.publishedBody,
+            secondaryDescription: L10n.AppMigration.NoServers.installBody,
             primaryActionTitle: coordinator.isNewAppInstalled
                 ? L10n.AppMigration.Export.HandedOff.openButton
                 : L10n.AppMigration.GetNewApp.storeButton,

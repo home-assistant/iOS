@@ -10,24 +10,7 @@ struct AppMigrationCompleteView: View {
     /// only marks where it lands; once settled the checkmark is drawn here for good.
     var checkmarkNamespace: Namespace.ID?
     var checkmarkSettled = true
-    /// Set once the previous app reports it wiped itself.
-    var previousAppErased = false
-    /// Asks the previous app to wipe itself; absent when it is not installed any more.
-    var eraseAction: (() -> Void)?
     let continueAction: () -> Void
-
-    /// Set when the user chose to keep the previous app for now; the next steps show from then on.
-    @State private var keepsPreviousApp = false
-
-    /// Erasing the previous app comes first; the next steps only once it is gone, kept on purpose, or
-    /// not installed.
-    private var showsNextSteps: Bool {
-        previousAppErased || keepsPreviousApp || eraseAction == nil
-    }
-
-    private var offersErase: Bool {
-        eraseAction != nil && !previousAppErased
-    }
 
     var body: some View {
         BaseOnboardingView(
@@ -46,51 +29,17 @@ struct AppMigrationCompleteView: View {
             primaryDescription: summary.completionBody,
             secondaryDescription: summary.serverCount == 0 ? nil : summary.serversDescription,
             content: {
-                if showsNextSteps {
-                    nextSteps
-                }
+                nextSteps
             },
-            primaryActionTitle: showsNextSteps ? L10n.AppMigration.Complete.continueButton : L10n.AppMigration.Complete
-                .eraseButton,
+            primaryActionTitle: L10n.AppMigration.Complete.continueButton,
             primaryAction: primaryTapped,
-            primaryActionIdentifier: showsNextSteps
-                ? AccessibilityIdentifier.migrationCompleteContinue.rawValue
-                : AccessibilityIdentifier.migrationCompleteErase.rawValue,
-            secondaryActionTitle: secondaryActionTitle,
-            secondaryAction: secondaryTapped,
-            secondaryActionIdentifier: showsNextSteps
-                ? AccessibilityIdentifier.migrationCompleteErase.rawValue
-                : AccessibilityIdentifier.migrationCompleteKeep.rawValue
+            primaryActionIdentifier: AccessibilityIdentifier.migrationCompleteContinue.rawValue
         )
     }
 
     func primaryTapped() {
-        if showsNextSteps {
-            AppMigrationHaptics.tap()
-            continueAction()
-        } else {
-            AppMigrationHaptics.warning()
-            eraseAction?()
-        }
-    }
-
-    func secondaryTapped() {
-        if showsNextSteps {
-            AppMigrationHaptics.warning()
-            eraseAction?()
-        } else {
-            AppMigrationHaptics.tap()
-            withAnimation(DesignSystem.Animation.default) {
-                keepsPreviousApp = true
-            }
-        }
-    }
-
-    private var secondaryActionTitle: String? {
-        if showsNextSteps {
-            return offersErase ? L10n.AppMigration.Complete.eraseButton : nil
-        }
-        return L10n.AppMigration.Complete.keepPreviousAppButton
+        AppMigrationHaptics.tap()
+        continueAction()
     }
 
     private var nextSteps: some View {
@@ -114,9 +63,5 @@ struct AppMigrationCompleteView: View {
 }
 
 #Preview {
-    AppMigrationCompleteView(summary: .preview, eraseAction: {}, continueAction: {})
-}
-
-#Preview("Previous app erased") {
-    AppMigrationCompleteView(summary: .preview, previousAppErased: true, eraseAction: {}, continueAction: {})
+    AppMigrationCompleteView(summary: .preview, continueAction: {})
 }

@@ -12,6 +12,7 @@ struct AppMigrationOverviewView: View {
         case transfer(state: HAProgressButtonState, transfer: () -> Void, later: () -> Void)
     }
 
+    let title: String
     /// A line under the title; the previous app says who is asking.
     var subtitle: String?
     /// Replaces the generic servers caption with the real count.
@@ -21,20 +22,14 @@ struct AppMigrationOverviewView: View {
     @State private var showsPasteNotice = false
 
     init(startAction: @escaping () -> Void) {
-        self.init(actions: .startTransfer(startAction))
+        self.init(title: L10n.AppMigration.Overview.newAppTitle, actions: .startTransfer(startAction))
     }
 
-    init(subtitle: String? = nil, serversCaption: String? = nil, actions: Actions) {
+    init(title: String, subtitle: String? = nil, serversCaption: String? = nil, actions: Actions) {
+        self.title = title
         self.subtitle = subtitle
         self.serversCaption = serversCaption
         self.actions = actions
-    }
-
-    private var title: String {
-        switch actions {
-        case .startTransfer: L10n.AppMigration.Overview.newAppTitle
-        case .transfer: L10n.AppMigration.Overview.title
-        }
     }
 
     var body: some View {
@@ -74,7 +69,7 @@ struct AppMigrationOverviewView: View {
                 }
 
                 HASectionPill(
-                    L10n.AppMigration.Overview.Section.followUp,
+                    L10n.AppMigration.Overview.Section.setUpAgain,
                     icon: .arrowUturnBackwardCircleFill,
                     tint: .haWarningColor
                 )
@@ -164,6 +159,7 @@ private extension View {
 
 #Preview("Previous app") {
     AppMigrationOverviewView(
+        title: L10n.AppMigration.Overview.title,
         subtitle: L10n.AppMigration.Export.body,
         serversCaption: AppMigrationSummary.preview.serversDescription,
         actions: .transfer(state: .idle, transfer: {}, later: {})

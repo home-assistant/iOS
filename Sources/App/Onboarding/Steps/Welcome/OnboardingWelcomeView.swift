@@ -111,7 +111,8 @@ struct OnboardingWelcomeView: View {
                     alertType: .warning,
                     narrow: true
                 ) {
-                    Text(verbatim: L10n.Onboarding.Welcome.TransferNotice.body)
+                    Text(verbatim: L10n.Onboarding.Welcome.TransferNotice.shortBody)
+                        .padding(.vertical, DesignSystem.Spaces.one)
                 } action: {
                     Button(L10n.Onboarding.Welcome.TransferNotice.startButton, action: transferAction)
                         .font(DesignSystem.Font.body.bold())

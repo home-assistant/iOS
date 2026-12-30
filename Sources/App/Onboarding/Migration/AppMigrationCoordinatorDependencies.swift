@@ -8,7 +8,6 @@ import UIKit
 struct AppMigrationCoordinatorDependencies {
     var role = AppMigrationRole.current
     var pacing = AppMigrationProgressScript.totalDuration
-    var erasedReadDuration = AppMigrationProgressScript.erasedReadDuration
 
     var canOpen: @MainActor (URL) -> Bool = { UIApplication.shared.canOpenURL($0) }
 

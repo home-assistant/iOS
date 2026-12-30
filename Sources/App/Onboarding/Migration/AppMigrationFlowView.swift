@@ -20,12 +20,6 @@ struct AppMigrationFlowView: View {
         }
     }
 
-    /// Offered while the previous app is still around to be wiped.
-    private var eraseAction: (() -> Void)? {
-        guard coordinator.isPreviousAppInstalled else { return nil }
-        return { coordinator.erasePreviousApp() }
-    }
-
     /// Leaves the success screen: straight out when nothing is left to ask, otherwise through the
     /// permissions screen.
     func finishAfterSuccess(_ summary: AppMigrationSummary) {
@@ -51,11 +45,7 @@ struct AppMigrationFlowView: View {
                 }
             }
         } else if let summary = coordinator.completedSummary {
-            AppMigrationSuccessView(
-                summary: summary,
-                previousAppErased: coordinator.previousAppErased,
-                eraseAction: eraseAction
-            ) {
+            AppMigrationSuccessView(summary: summary) {
                 finishAfterSuccess(summary)
             }
             .navigationBarBackButtonHidden(true)

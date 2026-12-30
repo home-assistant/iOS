@@ -45,7 +45,7 @@ enum AppMigrationFollowUpItem: CaseIterable, Identifiable {
         case .watchApp: L10n.AppMigration.FollowUp.WatchApp.reinstallExplanation
         case .permissions: L10n.AppMigration.FollowUp.Permissions.explanation
         case .shortcuts: L10n.AppMigration.FollowUp.Shortcuts.explanation
-        case .deletePreviousApp: L10n.AppMigration.FollowUp.DeletePreviousApp.explanation
+        case .deletePreviousApp: L10n.AppMigration.FollowUp.DeletePreviousApp.optionalExplanation
         }
     }
 }

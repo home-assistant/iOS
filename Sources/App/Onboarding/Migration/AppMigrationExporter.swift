@@ -66,7 +66,7 @@ struct AppMigrationExporter {
     }
 
     /// A server's identity that cannot be exported fails the whole transfer: the new app would have
-    /// the server without a way to authenticate, and the user would be offered to erase the only
+    /// the server without a way to authenticate, and the user would be told to delete the only
     /// copy of the key.
     private func clientCertificates() throws -> [AppMigrationPayload.ClientCertificateItem] {
         let manager = ClientCertificateManager.shared
