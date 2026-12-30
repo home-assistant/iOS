@@ -18,7 +18,8 @@ public enum StatePrecision {
         }() {
             return adjustPrecision(
                 stateValue: stateValue,
-                decimalPlaces: decimalPlacesForEntityId
+                decimalPlaces: decimalPlacesForEntityId,
+                locale: Current.locale()
             )
         } else {
             return stateValue
