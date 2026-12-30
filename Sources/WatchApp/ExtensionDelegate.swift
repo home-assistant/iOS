@@ -711,6 +711,7 @@ struct ComplicationRefreshRecord: Codable {
     let date: Date
     let status: ComplicationRefreshOutcome.Status
     let reason: String?
+    var lastLiveDate: Date?
 }
 
 enum WatchWidgetComplicationSnapshotStore {
@@ -861,43 +862,30 @@ enum WatchWidgetComplicationSnapshotStore {
             duration: TimeInterval
         )
         let gatherDeadline: TimeInterval = 8
+        let maxConcurrentBuilds = 4
         let refreshOrder = WatchComplicationRefreshOrder.sorted(
             configs.map(\.id),
-            lastAttempts: readRecords(defaults).mapValues { .init(wasLive: $0.status == .live, date: $0.date) }
+            lastLive: readRecords(defaults).compactMapValues(\.lastLiveDate)
         )
         let indexById = Dictionary(
             configs.enumerated().map { ($1.id, $0) },
             uniquingKeysWith: { first, _ in first }
         )
+        let rankedIndexes = refreshOrder.compactMap { indexById[$0] }
         let refreshPass = ComplicationStateFetcher.RefreshPass()
         let builds: [Int: Build] = await ComplicationStateFetcher.$refreshPass.withValue(refreshPass) {
-            await withTaskGroup(of: Build?.self) { group in
-                for index in refreshOrder.compactMap({ indexById[$0] }) {
-                    let config = configs[index]
-                    group.addTask {
-                        let started = Date()
-                        let result = await WatchWidgetComplicationSnapshot.make(config: config)
-                        let duration = Date().timeIntervalSince(started)
-                        return (index, result.snapshot, result.isLive, result.failureReason, duration)
-                    }
-                }
-                // Sentinel that returns nil once the budget is spent, so a stalled build can't hold the
-                // gather open; cancelling the group then drops the stragglers' in-flight requests.
-                group.addTask {
-                    try? await Task.sleep(nanoseconds: UInt64(gatherDeadline * 1_000_000_000))
-                    return nil
-                }
-                var collected: [Int: Build] = [:]
-                for await build in group {
-                    guard let build else { break }
-                    collected[build.index] = build
-                    if collected.count == configs.count {
-                        break
-                    }
-                }
-                group.cancelAll()
-                return collected
+            let ranked = await OrderedBoundedTasks.run(
+                count: rankedIndexes.count,
+                maxConcurrent: maxConcurrentBuilds,
+                deadline: gatherDeadline
+            ) { rank -> Build in
+                let index = rankedIndexes[rank]
+                let started = Date()
+                let result = await WatchWidgetComplicationSnapshot.make(config: configs[index])
+                let duration = Date().timeIntervalSince(started)
+                return (index, result.snapshot, result.isLive, result.failureReason, duration)
             }
+            return Dictionary(ranked.values.map { ($0.index, $0) }, uniquingKeysWith: { first, _ in first })
         }
 
         var configSnapshots: [WatchWidgetComplicationSnapshot] = []
@@ -1075,7 +1063,8 @@ enum WatchWidgetComplicationSnapshotStore {
                 name: outcome.name,
                 date: now,
                 status: outcome.status,
-                reason: outcome.reason
+                reason: outcome.reason,
+                lastLiveDate: outcome.status == .live ? now : stored[outcome.id]?.lastLiveDate
             )
         }
         stored = stored.filter { keepingIds.contains($0.key) }

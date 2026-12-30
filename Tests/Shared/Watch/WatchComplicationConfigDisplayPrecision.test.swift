@@ -5,7 +5,7 @@ import Testing
 
 struct WatchComplicationConfigDisplayPrecisionTests {
     private func database(registry: [EntityRegistryListForDisplay.Entity]) throws -> DatabaseQueue {
-        let database = try DatabaseQueue(path: ":memory:")
+        let database = try DatabaseQueue()
         try DisplayEntityRegistryTable().createIfNeeded(database: database)
         try database.write { db in
             for entity in registry {

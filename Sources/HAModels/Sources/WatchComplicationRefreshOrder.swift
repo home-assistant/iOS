@@ -1,26 +1,9 @@
 import Foundation
 
 public enum WatchComplicationRefreshOrder {
-    public struct LastAttempt: Equatable {
-        public let wasLive: Bool
-        public let date: Date
-
-        public init(wasLive: Bool, date: Date) {
-            self.wasLive = wasLive
-            self.date = date
-        }
-    }
-
-    public static func sorted(_ ids: [String], lastAttempts: [String: LastAttempt]) -> [String] {
+    public static func sorted(_ ids: [String], lastLive: [String: Date]) -> [String] {
         ids.enumerated().sorted { lhs, rhs in
-            let left = lastAttempts[lhs.element]
-            let right = lastAttempts[rhs.element]
-            let leftMissedOut = left?.wasLive != true
-            let rightMissedOut = right?.wasLive != true
-            if leftMissedOut != rightMissedOut {
-                return leftMissedOut
-            }
-            switch (left?.date, right?.date) {
+            switch (lastLive[lhs.element], lastLive[rhs.element]) {
             case let (leftDate?, rightDate?) where leftDate != rightDate:
                 return leftDate < rightDate
             case (nil, _?):
