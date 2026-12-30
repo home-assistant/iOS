@@ -104,7 +104,12 @@ struct NativeHomeView<BarItems: ToolbarContent>: View {
         // The app moved from outside the stack, by a tab, a link or a notification: follow it.
         .onChange(of: viewPath) { viewPath in
             // Behind another tab, it is shown when this one comes back on screen.
-            if isOnScreen {
+            guard isOnScreen else {
+                return
+            }
+            // A turn later, as when it comes on screen: pushed in the pass that tells of the change, the
+            // screen is on the stack but not drawn until something else on the page changes.
+            DispatchQueue.main.async {
                 viewModel.router.show(viewPath: viewPath)
             }
         }
