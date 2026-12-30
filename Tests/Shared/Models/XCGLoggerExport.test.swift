@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 @testable import Shared
 import SharedTesting
 import Testing
@@ -49,6 +50,52 @@ struct XCGLoggerExportTests {
 
         let archive = try Archive(url: url, accessMode: .read, pathEncoding: nil)
         #expect(archive["xcglogger-export-test.log"] != nil)
+    }
+
+    /// The database goes into the archive as a copy with what is personal replaced.
+    @Test func theArchivesDatabaseHoldsNothingPersonal() throws {
+        Current.isCatalyst = false
+        try FileManager.default.createDirectory(at: AppConstants.LogsDirectory, withIntermediateDirectories: true)
+        let database = try DatabaseQueue()
+        try LocationHistoryTable().createIfNeeded(database: database)
+        try database.write { db in
+            try db.execute(sql: """
+            INSERT INTO locationHistory (id, "trigger", latitude, longitude, accuracy, payload, createdAt)
+            VALUES ('one', 'Manual', 52.359998, 4.885219, 5, '{"gps":[52.359998,4.885219]}', '2026-12-30 15:25:08')
+            """)
+        }
+        Current.database = { database }
+        // A log from a version without the rule for it, next to what the watch sent over.
+        let oldLog = AppConstants.LogsDirectory.appendingPathComponent("xcglogger-export-old-version.txt")
+        let watchLogs = AppConstants.LogsDirectory.appendingPathComponent("xcglogger-export-test.watch-logs.zip")
+        try Data(#"payload: ["gps": [52.359998, 4.885219]]"#.utf8).write(to: oldLog)
+        try Data("gps 52.359998".utf8).write(to: watchLogs)
+        defer {
+            try? FileManager.default.removeItem(at: oldLog)
+            try? FileManager.default.removeItem(at: watchLogs)
+        }
+
+        let url = try #require(Current.Log.archiveURL(sanitized: true))
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let archive = try Archive(url: url, accessMode: .read, pathEncoding: nil)
+        let entry = try #require(archive[AppConstants.appGRDBFile.lastPathComponent])
+        let extracted = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).sqlite")
+        defer { try? FileManager.default.removeItem(at: extracted) }
+        _ = try archive.extract(entry, to: extracted)
+        let copy = try DatabaseQueue(path: extracted.path)
+        let values = try copy.read { try String.fetchAll($0, sql: "SELECT latitude FROM locationHistory") }
+        let payloads = try copy.read { try String.fetchAll($0, sql: "SELECT payload FROM locationHistory") }
+        #expect(values == ["<latitude>"])
+        #expect(payloads == [#"{"gps":"<coordinates>"}"#])
+
+        var log = Data()
+        var archived = Data()
+        _ = try archive.extract(#require(archive[oldLog.lastPathComponent])) { log.append($0) }
+        _ = try archive.extract(#require(archive[watchLogs.lastPathComponent])) { archived.append($0) }
+        #expect(String(decoding: log, as: UTF8.self) == #"payload: ["gps": <coordinates>]"#)
+        // What is not a log goes in as it is.
+        #expect(String(decoding: archived, as: UTF8.self) == "gps 52.359998")
     }
 
     @Test func catalystHandsTheLogsDirectoryToFinder() {

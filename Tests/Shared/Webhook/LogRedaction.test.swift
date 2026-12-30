@@ -142,16 +142,25 @@ struct LogRedactionTests {
         )
     }
 
-    @Test func redactsExternalHostsOfObservedServers() {
+    /// One test for both kinds of address: the hosts are held in one place, which two tests running
+    /// at once would take from each other.
+    @Test func redactsHostsOfObservedServers() {
         let servers = FakeServerManager()
         var info = ServerInfo.fake()
         info.connection.set(address: URL(string: "https://observed-home.example.net:8123"), for: .external)
+        info.connection.set(address: URL(string: "http://192.168.50.16:8123"), for: .internal)
         servers.add(identifier: "observed", serverInfo: info)
+        var same = ServerInfo.fake()
+        same.connection.set(address: URL(string: "https://both-ways.example.net"), for: .external)
+        same.connection.set(address: URL(string: "https://both-ways.example.net"), for: .internal)
+        servers.add(identifier: "same", serverInfo: same)
         let observer = LogRedactionServerObserver()
         let line = "Evaluating server trust for: observed-home.example.net, https://observed-home.example.net:8123/api"
+        let local = "Requesting webView navigation to http://192.168.50.16:8123, or https://both-ways.example.net"
 
         observer.start(observing: servers, isEnabled: false)
         #expect(LogRedaction.scrub(line) == line)
+        #expect(LogRedaction.scrub(local) == local)
 
         observer.start(observing: servers, isEnabled: true)
         #expect(
@@ -159,10 +168,23 @@ struct LogRedactionTests {
                 "Evaluating server trust for: <external URL>, https://<external URL>:8123/api"
         )
         #expect(LogRedaction.scrub("https://not-observed-home.example.net") == "https://not-observed-home.example.net")
+        // An address used both ways is named as the one that tells more.
+        #expect(
+            LogRedaction.scrub(local) ==
+                "Requesting webView navigation to http://<internal URL>:8123, or https://<external URL>"
+        )
+        // Another device of the same network is not the server.
+        #expect(LogRedaction.scrub("http://192.168.50.160:8123") == "http://192.168.50.160:8123")
+        // An address already named is not named again as that of a server being added.
+        #expect(
+            LogRedaction.scrub("connecting using HAConnectionInfo(url: http://192.168.50.16:8123)") ==
+                "connecting using HAConnectionInfo(url: http://<internal URL>:8123)"
+        )
 
         servers.removeAll()
         servers.notify()
         #expect(LogRedaction.scrub(line) == line)
+        #expect(LogRedaction.scrub(local) == local)
     }
 
     @Test func fileFormatterRedactsWrittenLines() {

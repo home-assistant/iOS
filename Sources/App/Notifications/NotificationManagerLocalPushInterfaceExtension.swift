@@ -173,14 +173,14 @@ final class NotificationManagerLocalPushInterfaceExtension: NSObject, Notificati
 
         // update or create managers for the servers we have
         for (ssid, servers) in serversBySSID() {
-            Current.Log.info("configuring push for \(ssid): \(servers)")
+            Current.Log.info("configuring push for \(LogRedaction.redact(ssid, as: .ssid)): \(servers)")
 
             let existing = managers?.first(where: { $0.matchSSIDs == [ssid] })
             if let existing {
                 usedManagers.insert(existing)
             }
             if let existing, shouldRecreate(existing, ssid: ssid, reason: reason, currentSSID: currentSSID) {
-                Current.Log.info("recreating inactive push manager for \(ssid)")
+                Current.Log.info("recreating inactive push manager for \(LogRedaction.redact(ssid, as: .ssid))")
                 staleManagers.append(existing)
                 recreations.append((ssid: ssid, servers: servers))
                 hasDirtyManagers = true
@@ -370,7 +370,9 @@ final class NotificationManagerLocalPushInterfaceExtension: NSObject, Notificati
         managers = configureManagers.reduce(into: [Identifier<Server>: [NEAppPushManager]]()) { result, value in
             // notify on active state changes
             tokens.append(value.manager.observe(\.isActive) { [weak self, servers = value.servers] manager, _ in
-                Current.Log.info("manager \(value.ssid) is active: \(manager.isActive)")
+                Current.Log.info(
+                    "manager \(LogRedaction.redact(value.ssid, as: .ssid)) is active: \(manager.isActive)"
+                )
                 self?.notifyObservers(for: servers)
             })
 

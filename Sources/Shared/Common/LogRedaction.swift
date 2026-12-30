@@ -1,9 +1,7 @@
 import Foundation
 
 public enum LogRedaction {
-    public static let placeholder = "<redacted>"
-    static let externalURLPlaceholder = "<external URL>"
-    static let remoteUIURLPlaceholder = "<remote UI URL>"
+    public static let placeholder = LogRedactionPlaceholder.redacted.rawValue
 
     #if DEBUG
     public static let isEnabled = false
@@ -38,6 +36,56 @@ public enum LogRedaction {
         "password",
         "psk",
     ]
+
+    /// Fields that tell where the person is, what their network is or what they named a device,
+    /// and what stands in for each: a log says the value was there, not what it was.
+    static let personalKeys: [String: LogRedactionPlaceholder] = [
+        "assistPrompt": .assistRequest,
+        "bssid": .bssid,
+        "device_name": .deviceName,
+        "externalURL": .externalURL,
+        "gps": .coordinates,
+        "internalHardwareAddresses": .hardwareAddress,
+        "internalSSIDs": .ssid,
+        "internalURL": .internalURL,
+        "latitude": .latitude,
+        "longitude": .longitude,
+        "override_device_name": .deviceName,
+        "raw_gps": .coordinates,
+        "registered_device_name": .deviceName,
+        "remoteUIURL": .remoteUIURL,
+        "reply_text": .replyText,
+        "response_info": .replyText,
+        "sourceDeviceName": .deviceName,
+        "ssid": .ssid,
+        "start_ssid": .ssid,
+        "textInput": .replyText,
+    ]
+
+    /// Sensors whose state is personal. The others are logged as they are sent.
+    static let personalSensors: [String: LogRedactionPlaceholder] = [
+        WebhookSensorId.connectivityBSID.rawValue: .bssid,
+        WebhookSensorId.connectivityIPAddress.rawValue: .ipAddress,
+        WebhookSensorId.connectivitySSID.rawValue: .ssid,
+        WebhookSensorId.focusName.rawValue: .focusName,
+        WebhookSensorId.frontmostApp.rawValue: .appName,
+        WebhookSensorId.geocodedLocation.rawValue: .address,
+    ]
+
+    /// What the IDs of the Apple Health sensors start with.
+    static let healthSensorPrefix = "health_"
+
+    /// States that say a sensor has no value, which is worth reading in a log.
+    static let sensorStatesWithoutValue: Set<String> = ["unavailable", "unknown"]
+
+    /// Data the person wrote themselves, in an automation, a shortcut or a link, and what a
+    /// notification carries of it under `homeassistant`: a log keeps its names, and of its values
+    /// only what it acts on and the command it gives the app.
+    static let freeFormKeys: Set<String> = ["action_data", "event_data", "homeassistant", "service_data"]
+    static let keptFreeFormKeys: Set<String> = ["command", "entity_id"]
+
+    /// The text of a notification, as APNs carries it.
+    static let notificationAlertKey = "alert"
 
     private struct Rule {
         let expression: NSRegularExpression
@@ -117,11 +165,63 @@ public enum LogRedaction {
             Rule(pattern: #"[A-Za-z0-9_\-]+:APA91[A-Za-z0-9_\-]+"#, template: placeholder, anchors: ["APA91"]),
             Rule(
                 pattern: #"(?<![A-Za-z0-9.\-])[A-Za-z0-9\-]+\.ui\.nabu\.casa\b"#,
-                template: remoteUIURLPlaceholder,
+                template: LogRedactionPlaceholder.remoteUIURL.rawValue,
                 anchors: [".ui.nabu.casa"]
             ),
-        ].compactMap { $0 }
+            // A token or a signature in the query of a path, as a camera's picture has.
+            Rule(
+                pattern: #"([?&](?:authSig|token)=)[^&"'\s\\;)]+"#,
+                template: secret,
+                anchors: ["authSig=", "token="]
+            ),
+            // A position the way Core Location prints it, in a location or a region.
+            Rule(
+                pattern: #"<[+-]\d+\.\d+,[+-]\d+\.\d+>"#,
+                template: LogRedactionPlaceholder.coordinates.rawValue,
+                anchors: ["<+", "<-"]
+            ),
+            // What was typed or said to Assist, in the message that starts the pipeline.
+            Rule(
+                pattern: #"("input":\{"text":")(?:[^"\\]|\\.)*"#,
+                template: "$1\(LogRedactionPlaceholder.assistRequest.rawValue)",
+                anchors: [#""input":{"text":""#]
+            ),
+            // What a scanned code holds, in the message that hands it to the frontend.
+            Rule(
+                pattern: #"("rawValue":")(?:[^"\\]|\\.)*"#,
+                template: "$1\(LogRedactionPlaceholder.barcode.rawValue)",
+                anchors: [#""rawValue":""#]
+            ),
+        ].compactMap { $0 } + personalRules
     }()
+
+    /// One rule for each placeholder, for the fields it stands in for: a quoted text up to its
+    /// closing quote, a list as a whole, anything else up to the next separator. A field without a
+    /// value is left to say so.
+    private static let personalRules: [Rule] = {
+        let value = #"(?:(\\?")(?:[^"\\]|\\.)*|\[[^\]]*\]|(?:\\/|[^"\\\s,;\]\)\}&])+)"#
+        return Dictionary(grouping: personalKeys.keys.sorted(), by: { personalKeys[$0] ?? .redacted })
+            .sorted { $0.key.rawValue < $1.key.rawValue }
+            .compactMap { group in
+                Rule(
+                    pattern: #"(\b(?:"# + group.value.map(NSRegularExpression.escapedPattern(for:))
+                        .joined(separator: "|")
+                        + #")\b\\?"?\)?\s*[:=]\s*(?:Optional\()?)(?!nil\b|null\b|<null>|\[\]|""|\\"\\")"# + value,
+                    template: "$1$2\(group.key.rawValue)",
+                    anchors: group.value
+                )
+            }
+    }()
+
+    /// Applied after the hosts of the app's servers: the address a connection is opened to while
+    /// a server is being added, which is not one of them yet.
+    private static let fallbackRules: [Rule] = [
+        Rule(
+            pattern: #"(HAConnectionInfo\(url: [A-Za-z]+://)(?:\[[^\]<]+\]|[^<:/,)\s\[]+)"#,
+            template: "$1\(LogRedactionPlaceholder.serverURL.rawValue)",
+            anchors: ["HAConnectionInfo(url: "]
+        ),
+    ].compactMap { $0 }
 
     private static let credentialRule: Rule? = {
         let keyPattern = credentialKeys.sorted().map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
@@ -194,7 +294,7 @@ public enum LogRedaction {
             return redactMessage(text)
         }
         if text.hasPrefix(sendingPrefix) {
-            return apply([actionCodeRule], to: redactCredentials(text))
+            return redactFreeForm(inSent: apply([actionCodeRule], to: redactCredentials(text)))
         }
         guard text.hasPrefix("Received: result failure"), let refusedValueExpression else {
             return redactCredentials(text)
@@ -208,6 +308,23 @@ public enum LogRedaction {
     }
 
     private static let sendingPrefix = "Sending: "
+
+    /// What the person wrote in an action or an event the WebSocket sends, when logs are redacted.
+    static func redactFreeForm(inSent text: String) -> String {
+        isEnabled ? scrubFreeForm(inSent: text) : text
+    }
+
+    /// The message with its fields replaced as `scrubValues` does, when it holds data the person
+    /// wrote. Any other message is left to the rules every line goes through.
+    static func scrubFreeForm(inSent text: String) -> String {
+        let json = Data(text.dropFirst(sendingPrefix.count).utf8)
+        guard freeFormKeys.contains(where: text.contains),
+              let message = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
+              let data = try? JSONSerialization.data(withJSONObject: scrubValues(in: message), options: .sortedKeys) else {
+            return text
+        }
+        return sendingPrefix + String(decoding: data, as: UTF8.self)
+    }
 
     /// Leaves only the number and the name of a message whose command is not to be logged, and what
     /// it asks the Supervisor for.
@@ -227,7 +344,7 @@ public enum LogRedaction {
     }
 
     private static let matcherLock = NSLock()
-    private static var matcher = Matcher(rules: builtInRules)
+    private static var matcher = Matcher(rules: builtInRules + fallbackRules)
 
     public static func redact(_ text: String) -> String {
         isEnabled ? scrub(text) : text
@@ -245,20 +362,71 @@ public enum LogRedaction {
         isEnabled ? scrubValues(in: value) : value
     }
 
-    static func updateExternalHosts(_ hosts: [String]) {
-        let hosts = Set(hosts.filter { !$0.isEmpty }).sorted { $0.count > $1.count }
-        let hostsRule = hosts.isEmpty ? nil : Rule(
-            pattern: #"(?<![A-Za-z0-9.\-])(?:"# +
-                hosts.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|") +
-                #")(?![A-Za-z0-9\-])"#,
-            template: externalURLPlaceholder,
-            anchors: hosts
-        )
-        let updated = Matcher(rules: builtInRules + [hostsRule].compactMap { $0 })
+    /// A value of which a log only needs to know that it was there.
+    public static func redact(_ value: String?, as placeholder: LogRedactionPlaceholder) -> String {
+        guard let value else { return "nil" }
+        return isEnabled ? placeholder.rawValue : value
+    }
+
+    /// The address of a server the app does not hold yet, whose host no rule knows to take out.
+    public static func redactHost(of url: URL) -> String {
+        isEnabled ? withoutHost(url) : url.absoluteString
+    }
+
+    /// A link that opened the app, without what its query carries: the names tell what was asked.
+    public static func redactQuery(of url: URL) -> String {
+        isEnabled ? withoutQueryValues(url) : url.absoluteString
+    }
+
+    static func withoutHost(_ url: URL) -> String {
+        let text = url.absoluteString
+        // Only where the host stands: a path can hold the same letters.
+        guard let host = url.host, let scheme = text.range(of: "://"),
+              let range = text.range(of: host, range: scheme.upperBound ..< text.endIndex) else {
+            return text
+        }
+        return text.replacingCharacters(in: range, with: LogRedactionPlaceholder.serverURL.rawValue)
+    }
+
+    static func withoutQueryValues(_ url: URL) -> String {
+        let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        let items = components?.queryItems ?? []
+        var text = String(url.absoluteString.prefix { $0 != "?" && $0 != "#" })
+        if !items.isEmpty {
+            text += "?" + items.map { "\($0.name)=\(placeholder)" }.joined(separator: "&")
+        }
+        // An invitation carries the address of its server after the `#`.
+        if components?.fragment != nil {
+            text += "#" + placeholder
+        }
+        return text
+    }
+
+    /// Takes the hosts of the servers' own addresses out of every line: an external one tells where
+    /// the home is reached, an internal one what its network looks like.
+    static func updateServerHosts(external: [String], internal: [String]) {
+        let external = Set(external.filter { !$0.isEmpty })
+        let hostRules = [
+            hostsRule(for: external, placeholder: .externalURL),
+            hostsRule(for: Set(`internal`.filter { !$0.isEmpty }).subtracting(external), placeholder: .internalURL),
+        ]
+        let updated = Matcher(rules: builtInRules + hostRules.compactMap { $0 } + fallbackRules)
 
         matcherLock.lock()
         matcher = updated
         matcherLock.unlock()
+    }
+
+    private static func hostsRule(for hosts: Set<String>, placeholder: LogRedactionPlaceholder) -> Rule? {
+        let hosts = hosts.sorted { $0.count > $1.count }
+        guard !hosts.isEmpty else { return nil }
+        return Rule(
+            pattern: #"(?<![A-Za-z0-9.\-])(?:"# +
+                hosts.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|") +
+                #")(?![A-Za-z0-9\-])"#,
+            template: placeholder.rawValue,
+            anchors: hosts
+        )
     }
 
     static func scrub(_ text: String) -> String {
@@ -288,15 +456,15 @@ public enum LogRedaction {
     static func scrubValues(in value: Any) -> Any {
         switch value {
         case let dictionary as [String: Any]:
+            let sensor = sensorPlaceholder(of: dictionary)
             return dictionary.reduce(into: [String: Any]()) { result, element in
-                result[element.key] = sensitiveKeys.contains(element.key)
-                    ? placeholder
-                    : scrubValues(in: element.value)
+                result[element.key] = scrubValue(element.value, forKey: element.key, sensor: sensor)
             }
         case let dictionary as [AnyHashable: Any]:
             return dictionary.reduce(into: [AnyHashable: Any]()) { result, element in
-                let isSensitive = (element.key.base as? String).map(sensitiveKeys.contains) ?? false
-                result[element.key] = isSensitive ? placeholder : scrubValues(in: element.value)
+                let key = element.key.base as? String
+                result[element.key] = key.map { scrubValue(element.value, forKey: $0, sensor: nil) }
+                    ?? scrubValues(in: element.value)
             }
         case let array as [Any]:
             return array.map(scrubValues(in:))
@@ -305,5 +473,49 @@ public enum LogRedaction {
         default:
             return value
         }
+    }
+
+    /// What stands in for the state of the sensor a dictionary describes, when it is a personal one.
+    private static func sensorPlaceholder(of dictionary: [String: Any]) -> LogRedactionPlaceholder? {
+        guard let uniqueID = dictionary["unique_id"] as? String else { return nil }
+        return uniqueID.hasPrefix(healthSensorPrefix) ? .healthData : personalSensors[uniqueID]
+    }
+
+    private static func scrubValue(_ value: Any, forKey key: String, sensor: LogRedactionPlaceholder?) -> Any {
+        if sensitiveKeys.contains(key) {
+            return placeholder
+        }
+        if value is NSNull {
+            return value
+        }
+        if let personal = personalKeys[key] {
+            // A list keeps its length, and a field left empty still says so.
+            if let list = value as? [String] {
+                return list.map { _ in personal.rawValue }
+            }
+            return (value as? String)?.isEmpty == true ? value : personal.rawValue
+        }
+        if key == notificationAlertKey {
+            // Its fields stay, to tell whether it had a title, a subtitle or only a body.
+            let text = LogRedactionPlaceholder.notificationText.rawValue
+            if let alert = value as? [String: Any] {
+                return alert.mapValues { _ in text }
+            }
+            return text
+        }
+        if let sensor, key == "state" {
+            return (value as? String).map(sensorStatesWithoutValue.contains) == true ? value : sensor.rawValue
+        }
+        if sensor != nil, key == "attributes" {
+            return placeholder
+        }
+        if freeFormKeys.contains(key) {
+            // A text or a list on its own has no names to keep.
+            guard let data = value as? [String: Any] else { return placeholder }
+            return data.reduce(into: [String: Any]()) { result, element in
+                result[element.key] = keptFreeFormKeys.contains(element.key) ? element.value : placeholder
+            }
+        }
+        return scrubValues(in: value)
     }
 }

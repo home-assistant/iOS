@@ -45,6 +45,13 @@ public extension XCGLogger {
     }
 
     func archiveURL() -> URL? {
+        // Decided here and not in a default argument, which is compiled into the caller's module.
+        archiveURL(sanitized: LogRedaction.isEnabled)
+    }
+
+    /// - Parameter sanitized: whether the database and the client events go in as copies with what
+    ///   is personal replaced, as the logs' own lines are written.
+    func archiveURL(sanitized: Bool) -> URL? {
         Current.Log.verbose("Logs directory is: \(Shared.AppConstants.LogsDirectory)")
 
         guard !Current.isCatalyst else {
@@ -66,12 +73,19 @@ public extension XCGLogger {
             return nil
         }
 
+        // Where the sanitized copies are written, until they are in the archive.
+        let copies = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try? fileManager.createDirectory(at: copies, withIntermediateDirectories: true)
+        defer { try? fileManager.removeItem(at: copies) }
+
         do {
             // In case App config does not exist it can safely fail
             do {
                 try archive.addEntry(
                     with: AppConstants.appGRDBFile.lastPathComponent,
-                    fileURL: AppConstants.appGRDBFile
+                    fileURL: sanitized
+                        ? LogExportSanitizer.sanitizedCopy(ofDatabase: Current.database(), in: copies)
+                        : AppConstants.appGRDBFile
                 )
             } catch {
                 Current.Log
@@ -82,7 +96,9 @@ public extension XCGLogger {
             do {
                 try archive.addEntry(
                     with: AppConstants.clientEventsFile.lastPathComponent,
-                    fileURL: AppConstants.clientEventsFile
+                    fileURL: sanitized
+                        ? LogExportSanitizer.sanitizedCopy(ofClientEvents: AppConstants.clientEventsFile, in: copies)
+                        : AppConstants.clientEventsFile
                 )
             } catch {
                 Current.Log
@@ -93,9 +109,12 @@ public extension XCGLogger {
                 at: Shared.AppConstants.LogsDirectory,
                 includingPropertiesForKeys: nil
             ) {
+                // A log is text; what the watch sent over is an archive of its own.
                 try archive.addEntry(
                     with: logFile.lastPathComponent,
-                    relativeTo: logFile.deletingLastPathComponent()
+                    fileURL: sanitized && logFile.pathExtension == "txt"
+                        ? LogExportSanitizer.sanitizedCopy(ofLog: logFile, in: copies)
+                        : logFile
                 )
             }
             return archiveURL

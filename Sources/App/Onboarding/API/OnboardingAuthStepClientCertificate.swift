@@ -42,7 +42,7 @@ final class OnboardingAuthStepClientCertificate: OnboardingAuthPreStep {
                 return
             }
 
-            Current.Log.info("[mTLS] Testing connection to: \(baseURL.absoluteString)")
+            Current.Log.info("[mTLS] Testing connection to: \(LogRedaction.redactHost(of: baseURL))")
 
             var request = URLRequest(url: baseURL)
             request.httpMethod = "GET"

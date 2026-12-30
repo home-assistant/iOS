@@ -77,6 +77,29 @@ public struct AssistResponse: HADataDecodable {
             self.message = try? data.decode("message")
         }
 
+        /// What the event carried, for a log: what was said and what was answered are named, not
+        /// written out.
+        var loggedDescription: String {
+            let fields: [String?] = [
+                pipeline.map { "pipeline: \($0)" },
+                language.map { "language: \($0)" },
+                runnerData.map { "runnerData: \($0)" },
+                sttOutput.map { _ in "sttOutput: \(LogRedactionPlaceholder.assistRequest.rawValue)" },
+                intentOutput.map {
+                    "intentOutput: \(LogRedactionPlaceholder.assistResponse.rawValue), " +
+                        "continueConversation: \($0.continueConversation)"
+                },
+                chatLogDelta.map { _ in "chatLogDelta: \(LogRedactionPlaceholder.assistResponse.rawValue)" },
+                ttsOutput.map {
+                    "ttsOutput: \(LogRedactionPlaceholder.audioURL.rawValue), streamResponse: \($0.streamResponse)"
+                },
+                ttsStartStreaming ? "ttsStartStreaming: true" : nil,
+                code.map { "code: \($0)" },
+                message.map { "message: \($0)" },
+            ]
+            return fields.compactMap { $0 }.joined(separator: ", ")
+        }
+
         public struct ChatLogDelta: HADataDecodable {
             /// Set on the first delta of each chat log message, nil on the deltas that continue it.
             public let role: Role?

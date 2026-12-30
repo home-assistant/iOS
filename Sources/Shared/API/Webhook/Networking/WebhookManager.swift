@@ -343,7 +343,7 @@ public class WebhookManager: NSObject {
             }
 
             Current.clientEventStore.addEvent(ClientEvent(
-                text: "Retrying with active URL - \(activeURL.absoluteString)",
+                text: "Retrying with active URL - \(LogRedaction.redactHost(of: activeURL))",
                 type: .networkRequest
             ))
 

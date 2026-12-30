@@ -18,7 +18,7 @@ class OnboardingAuthLoginImpl: OnboardingAuthLogin {
         authDetails: OnboardingAuthDetails,
         presenter: OnboardingAuthPresenter
     ) -> Promise<OnboardingAuthLoginResult> {
-        Current.Log.verbose(authDetails.url)
+        Current.Log.verbose(LogRedaction.redactHost(of: authDetails.url))
 
         let viewModel = OnboardingAuthLoginViewModel(authDetails: authDetails)
         presenter.push(.login(viewModel))

@@ -250,6 +250,28 @@ final class NotificationManagerLocalPushInterfaceExtensionTests: XCTestCase {
         }
     }
 
+    /// A manager that starts or stops running tells the observers of its servers, at once.
+    func testAManagerChangingItsActiveStateNotifiesItsServersObservers() throws {
+        let server = makeLocalPushServer()
+        let saved = try makeSavedManager(for: server)
+        let interface = NotificationManagerLocalPushInterfaceExtension(loadManagers: { completion in
+            completion([saved], nil)
+        })
+        var notified = 0
+        let token = interface.addObserver(for: server) { _ in notified += 1 }
+        defer { token.cancel() }
+        // Observers hear of the managers once they are configured, which is when each is watched.
+        interface.serversDidChange(servers)
+        waitUntil { notified >= 1 }
+        let notifiedBefore = notified
+
+        // The system changes the value itself; here the change is only announced.
+        saved.willChangeValue(forKey: #keyPath(NEAppPushManager.isActive))
+        saved.didChangeValue(forKey: #keyPath(NEAppPushManager.isActive))
+
+        XCTAssertEqual(notified, notifiedBefore + 1)
+    }
+
     func testARunningManagerReportsWhatThePushProviderSynced() throws {
         let settings = PrivateSettingsStore()
         defer { settings.restore() }

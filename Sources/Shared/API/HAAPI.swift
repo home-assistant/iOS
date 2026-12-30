@@ -1051,7 +1051,9 @@ public class HomeAssistantAPI {
         ]
 
         return when(resolved: actions.map { action -> Promise<Void> in
-            Current.Log.verbose("Sending action: \(action.eventType) payload: \(action.eventData)")
+            Current.Log.verbose(
+                "Sending action: \(action.eventType) payload: \(LogRedaction.redactValues(in: action.eventData))"
+            )
             return CreateEvent(eventType: action.eventType, eventData: action.eventData)
         }).map { results in
             for case let .rejected(error) in results {
