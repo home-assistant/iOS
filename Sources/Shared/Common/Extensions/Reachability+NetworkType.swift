@@ -113,6 +113,13 @@ public final class NetworkReachability {
         case cellular
     }
 
+    /// What the system reports about one network interface, copied out of `NWInterface`, which can't be built
+    /// in a test.
+    struct InterfaceSnapshot: Equatable {
+        var name: String
+        var type: NWInterface.InterfaceType
+    }
+
     private let monitor = NWPathMonitor()
     private let queue = DispatchQueue(label: "io.home-assistant.reachability")
 
@@ -154,6 +161,18 @@ public final class NetworkReachability {
         case .cellular:
             return .cellular
         }
+    }
+
+    /// The name of the Wi-Fi interface the system reports, for example `en0`; `nil` when Wi-Fi isn't connected.
+    public func getWiFiInterfaceName() -> String? {
+        Self.wifiInterfaceName(in: monitor.currentPath.availableInterfaces.map {
+            InterfaceSnapshot(name: $0.name, type: $0.type)
+        })
+    }
+
+    /// The name of the first Wi-Fi interface among `interfaces`; `nil` when there is none.
+    static func wifiInterfaceName(in interfaces: [InterfaceSnapshot]) -> String? {
+        interfaces.first { $0.type == .wifi }?.name
     }
 
     public func getNetworkType() -> NetworkType {

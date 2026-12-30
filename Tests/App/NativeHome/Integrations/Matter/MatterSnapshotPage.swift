@@ -10,6 +10,7 @@ enum MatterSnapshotPage: String, CaseIterable {
     case dashboard
     case options
     case addDevice = "add-device"
+    case addDeviceController = "add-device-controller"
     case visualization
     case pingNode = "ping-node"
     case reinterviewNode = "reinterview-node"
@@ -25,6 +26,7 @@ enum MatterSnapshotPage: String, CaseIterable {
             case .dashboard: MatterDashboardPage(host: host)
             case .options: MatterOptionsPage(host: host)
             case .addDevice: MatterAddDeviceSheet(host: host)
+            case .addDeviceController: MatterAddDeviceSheet(host: host, model: Self.askingForTheController(host))
             case .visualization: MatterVisualizationPage(host: host)
             case .pingNode: MatterPingNodeSheet(host: host, deviceId: "matter-1")
             case .reinterviewNode: MatterReinterviewNodeSheet(host: host, deviceId: "matter-1")
@@ -35,5 +37,13 @@ enum MatterSnapshotPage: String, CaseIterable {
         .integrationsDestination(host: host)
         .environmentObject(host.context)
         .environment(\.haProgressBarFixedPhase, 0.375)
+    }
+
+    /// A step after the first, with the way back.
+    @MainActor
+    private static func askingForTheController(_ host: DashboardPanelsPreviewHost) -> MatterAddDeviceModel {
+        let model = MatterAddDeviceModel(host: host)
+        model.go(to: .existing)
+        return model
     }
 }

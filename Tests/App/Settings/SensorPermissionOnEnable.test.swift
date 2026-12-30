@@ -69,6 +69,8 @@ class SensorPermissionOnEnableTests: XCTestCase {
     func testSensorsThatNeedNoPermissionAreMappedToNothing() {
         XCTAssertNil(SensorPermission.required(forSensorUniqueID: WebhookSensorId.storage.rawValue))
         XCTAssertNil(SensorPermission.required(forSensorUniqueID: WebhookSensorId.appVersion.rawValue))
+        // Addresses are read from the interface itself, which needs no permission, unlike the SSID.
+        XCTAssertNil(SensorPermission.required(forSensorUniqueID: WebhookSensorId.connectivityIPAddress.rawValue))
         // Apple Health asks per data type, from its own screen.
         XCTAssertNil(SensorPermission.required(forSensorUniqueID: HealthKitMetric.restingHeartRate.uniqueID))
     }

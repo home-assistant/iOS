@@ -58,13 +58,9 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
                     if isRoot, view.isSubview {
                         // The app opened on a subview: its way back is the view it names.
                         ToolbarItem(placement: .topBarLeading) {
-                            Button {
+                            NativeBackButton {
                                 viewModel.router.move(to: view.backPath ?? "/\(urlPath)/\(tabs.first?.id ?? "0")")
-                            } label: {
-                                Image(systemSymbol: .chevronBackward)
                             }
-                            .tint(.primary)
-                            .accessibilityLabel(FrontendStrings.uiCommonBack)
                         }
                     }
                     barItems

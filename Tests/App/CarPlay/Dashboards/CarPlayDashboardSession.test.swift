@@ -144,6 +144,26 @@ struct CarPlayDashboardSessionTests {
         }
     }
 
+    @Test func theHomeShowsOnlyItsFirstFavorites() async throws {
+        try await withSession { stub, session in
+            try await start(stub, session)
+            let favorites = (1 ... 6).map { "light.favorite_\($0)" }
+            stub.sendStates(NativeHomeServerStub.defaultStates.merging(favorites.map { entityId in
+                (entityId, ["s": "on", "a": ["friendly_name": entityId], "c": "c", "lc": 1_700_000_000.0])
+            }) { current, _ in current })
+            stub.connection.emit(
+                HAData(value: ["value": ["favorite_entities": favorites]]),
+                to: "frontend/subscribe_system_data"
+            )
+            let title = session.context.strings.home.favorites
+            let shown = Array(favorites.prefix(CarPlayDashboardContentBuilder.maximumFavorites))
+            let isCutShort = await carPlayEventually {
+                session.sections(of: home).first { $0.title == title }?.items.compactMap(\.entityId) == shown
+            }
+            #expect(isCutShort)
+        }
+    }
+
     @Test func aServerThatCannotBeReadIsAskedAgain() async throws {
         try await withSession({ $0.failing = ["config/area_registry/list"] }) { stub, session in
             session.start()

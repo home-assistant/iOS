@@ -35,7 +35,7 @@ final class AddIntegrationModel: ObservableObject {
         var translations: [String: String] = [:]
         let translated = IntegrationDescriptions.translatedDomains(value)
         if !translated.isEmpty, case let .success(words) = await host.dataEntryFlow(
-            .translations(category: "title", integrations: translated)
+            .translations(category: .title, integrations: translated)
         ) {
             translations = (words["resources"]?.objectValue ?? [:]).compactMapValues(\.stringValue)
         }

@@ -75,8 +75,8 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
         .navigationBarBackButtonHidden(isPushed && model.step.back != nil)
         .toolbar {
             if model.step.back != nil {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(FrontendStrings.uiCommonBack) {
+                ToolbarItem(placement: .topBarLeading) {
+                    NativeBackButton {
                         model.goBack()
                     }
                 }
@@ -137,7 +137,7 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
             }
         case .new:
             if host.canAddMatterDevices {
-                HAProgressBar(label: FrontendStrings.uiDialogsMatterAddDeviceMainHeader)
+                HAProgressBar(label: FrontendStrings.uiDialogsMatterAddDeviceNewHeader)
             } else {
                 Text(FrontendStrings.uiDialogsMatterAddDeviceNewNote)
                 Text(FrontendStrings.uiDialogsMatterAddDeviceNewDownloadApp)
@@ -181,18 +181,19 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
             .buttonStyle(.haCompact(appearance: .plain))
         case .googleHomeFallback:
             steps([
-                FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeStep1,
+                FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeFallbackStep1,
                 FrontendStrings.format(
-                    FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeStep2,
+                    FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeFallbackStep2,
                     [
                         "linked_matter_apps_services": FrontendStrings
-                            .uiDialogsMatterAddDeviceGoogleHomeLinkedMatterAppsServices,
+                            .uiDialogsMatterAddDeviceGoogleHomeFallbackLinkedMatterAppsServices,
                     ]
                 ),
                 FrontendStrings.format(
                     FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeFallbackStep3,
                     [
-                        "link_apps_services": FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeLinkAppsServices,
+                        "link_apps_services": FrontendStrings
+                            .uiDialogsMatterAddDeviceGoogleHomeFallbackLinkAppsServices,
                         "use_pairing_code": FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeFallbackUsePairingCode,
                     ]
                 ),
@@ -248,8 +249,8 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
     private var title: String {
         switch model.step {
         case .main: FrontendStrings.uiDialogsMatterAddDeviceMainHeader
-        case .new: FrontendStrings.uiDialogsMatterAddDeviceMainHeader
-        case .existing: FrontendStrings.uiDialogsMatterAddDeviceMainHeader
+        case .new: FrontendStrings.uiDialogsMatterAddDeviceNewHeader
+        case .existing: FrontendStrings.uiDialogsMatterAddDeviceExistingHeader
         case .googleHome: FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeHeader
         case .googleHomeFallback: FrontendStrings.uiDialogsMatterAddDeviceGoogleHomeFallbackHeader
         case .appleHome: FrontendStrings.uiDialogsMatterAddDeviceAppleHomeHeader
