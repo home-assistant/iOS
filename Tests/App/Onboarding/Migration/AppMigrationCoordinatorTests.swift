@@ -406,6 +406,7 @@ struct AppMigrationCoordinatorTests {
         }
         defer { Self.wipe(service: serversService) }
 
+        defer { resetStores() }
         let previousVendor = Current.device.identifierForVendor
         let vendorID = "ohf-app-vendor"
         Current.device.identifierForVendor = { vendorID }
