@@ -38,6 +38,7 @@ public enum LogRedaction {
     /// Fields that tell where the person is, what their network is or what they named a device,
     /// and what stands in for each: a log says the value was there, not what it was.
     static let personalKeys: [String: LogRedactionPlaceholder] = [
+        "assistPrompt": .assistRequest,
         "bssid": .bssid,
         "device_name": .deviceName,
         "externalURL": .externalURL,
@@ -75,10 +76,11 @@ public enum LogRedaction {
     /// States that say a sensor has no value, which is worth reading in a log.
     static let sensorStatesWithoutValue: Set<String> = ["unavailable", "unknown"]
 
-    /// Data the person wrote themselves, in an automation, a shortcut or a link: a log keeps its
-    /// names, and of its values only what it acts on.
-    static let freeFormKeys: Set<String> = ["action_data", "event_data", "service_data"]
-    static let keptFreeFormKeys: Set<String> = ["entity_id"]
+    /// Data the person wrote themselves, in an automation, a shortcut or a link, and what a
+    /// notification carries of it under `homeassistant`: a log keeps its names, and of its values
+    /// only what it acts on and the command it gives the app.
+    static let freeFormKeys: Set<String> = ["action_data", "event_data", "homeassistant", "service_data"]
+    static let keptFreeFormKeys: Set<String> = ["command", "entity_id"]
 
     /// The text of a notification, as APNs carries it.
     static let notificationAlertKey = "alert"
@@ -202,7 +204,7 @@ public enum LogRedaction {
                 Rule(
                     pattern: #"(\b(?:"# + group.value.map(NSRegularExpression.escapedPattern(for:))
                         .joined(separator: "|")
-                        + #")\b\\?"?\)?\s*[:=]\s*(?:Optional\()?)(?!nil\b|null\b|<null>|\[\]|\\?"\\?")"# + value,
+                        + #")\b\\?"?\)?\s*[:=]\s*(?:Optional\()?)(?!nil\b|null\b|<null>|\[\]|""|\\"\\")"# + value,
                     template: "$1$2\(group.key.rawValue)",
                     anchors: group.value
                 )
@@ -213,7 +215,7 @@ public enum LogRedaction {
     /// a server is being added, which is not one of them yet.
     private static let fallbackRules: [Rule] = [
         Rule(
-            pattern: #"(HAConnectionInfo\(url: [A-Za-z]+://)[^<:/,)\s]+"#,
+            pattern: #"(HAConnectionInfo\(url: [A-Za-z]+://)(?:\[[^\]<]+\]|[^<:/,)\s\[]+)"#,
             template: "$1\(LogRedactionPlaceholder.serverURL.rawValue)",
             anchors: ["HAConnectionInfo(url: "]
         ),
@@ -290,7 +292,7 @@ public enum LogRedaction {
             return redactMessage(text)
         }
         if text.hasPrefix(sendingPrefix) {
-            return apply([actionCodeRule], to: redactCredentials(text))
+            return redactFreeForm(inSent: apply([actionCodeRule], to: redactCredentials(text)))
         }
         guard text.hasPrefix("Received: result failure"), let refusedValueExpression else {
             return redactCredentials(text)
@@ -304,6 +306,23 @@ public enum LogRedaction {
     }
 
     private static let sendingPrefix = "Sending: "
+
+    /// What the person wrote in an action or an event the WebSocket sends, when logs are redacted.
+    static func redactFreeForm(inSent text: String) -> String {
+        isEnabled ? scrubFreeForm(inSent: text) : text
+    }
+
+    /// The message with its fields replaced as `scrubValues` does, when it holds data the person
+    /// wrote. Any other message is left to the rules every line goes through.
+    static func scrubFreeForm(inSent text: String) -> String {
+        let json = Data(text.dropFirst(sendingPrefix.count).utf8)
+        guard freeFormKeys.contains(where: text.contains),
+              let message = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
+              let data = try? JSONSerialization.data(withJSONObject: scrubValues(in: message), options: .sortedKeys) else {
+            return text
+        }
+        return sendingPrefix + String(decoding: data, as: UTF8.self)
+    }
 
     /// Leaves only the number and the name of a message whose command is not to be logged, and what
     /// it asks the Supervisor for.
@@ -368,11 +387,17 @@ public enum LogRedaction {
     }
 
     static func withoutQueryValues(_ url: URL) -> String {
-        guard let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems, !items.isEmpty else {
-            return url.absoluteString
+        let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        let items = components?.queryItems ?? []
+        var text = String(url.absoluteString.prefix { $0 != "?" && $0 != "#" })
+        if !items.isEmpty {
+            text += "?" + items.map { "\($0.name)=\(placeholder)" }.joined(separator: "&")
         }
-        let query = items.map { "\($0.name)=\(placeholder)" }.joined(separator: "&")
-        return String(url.absoluteString.prefix { $0 != "?" }) + "?" + query
+        // An invitation carries the address of its server after the `#`.
+        if components?.fragment != nil {
+            text += "#" + placeholder
+        }
+        return text
     }
 
     /// Takes the hosts of the servers' own addresses out of every line: an external one tells where
@@ -482,7 +507,9 @@ public enum LogRedaction {
         if sensor != nil, key == "attributes" {
             return placeholder
         }
-        if freeFormKeys.contains(key), let data = value as? [String: Any] {
+        if freeFormKeys.contains(key) {
+            // A text or a list on its own has no names to keep.
+            guard let data = value as? [String: Any] else { return placeholder }
             return data.reduce(into: [String: Any]()) { result, element in
                 result[element.key] = keptFreeFormKeys.contains(element.key) ? element.value : placeholder
             }

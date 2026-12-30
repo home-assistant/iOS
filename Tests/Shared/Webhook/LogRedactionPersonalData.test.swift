@@ -43,6 +43,7 @@ struct LogRedactionPersonalDataTests {
         let line = #"["device_name": "Alex Morgan iPhone", "os_version": "27.3"]"#
         let json = #"{"registered_device_name":"Alex \"M\" iPhone","sortOrder":0}"#
         let optional = #"sourceDeviceName: Optional("Alex Morgan iPhone"), sourceDeviceID: phone"#
+        let quoted = #"{"device_name":"\"Alex\" iPhone"}"#
 
         #expect(LogRedaction.scrub(line) == #"["device_name": "<device name>", "os_version": "27.3"]"#)
         #expect(LogRedaction.scrub(json) == #"{"registered_device_name":"<device name>","sortOrder":0}"#)
@@ -50,6 +51,8 @@ struct LogRedactionPersonalDataTests {
             LogRedaction.scrub(optional) ==
                 #"sourceDeviceName: Optional("<device name>"), sourceDeviceID: phone"#
         )
+        // A name that starts with a quote is not an empty one.
+        #expect(LogRedaction.scrub(quoted) == #"{"device_name":"<device name>"}"#)
     }
 
     @Test func theNetworksNameIsReplaced() {
@@ -62,6 +65,7 @@ struct LogRedactionPersonalDataTests {
         "latitude: nil, longitude: nil",
         #"{"internalSSIDs":[],"internalURL":null,"override_device_name":""}"#,
         #"["gps_accuracy": 5.0, "connectivity_ssid": 1, "device_name_set": true]"#,
+        #"payload = "{\"override_device_name\":\"\",\"sortOrder\":0}";"#,
     ])
     func aFieldWithoutAValueAndAFieldOfAnotherNameAreLeftAlone(line: String) {
         #expect(LogRedaction.scrub(line) == line)
@@ -108,12 +112,17 @@ struct LogRedactionPersonalDataTests {
     @Test func theAddressAConnectionIsOpenedToIsReplaced() {
         let line = #"WebSocket: connecting using HAConnectionInfo(url: http://192.168.77.12:8123, userAgent: nil)"#
         let known = "WebSocket: connecting using HAConnectionInfo(url: https://<remote UI URL>, userAgent: nil)"
+        let ipv6 = "WebSocket: connecting using HAConnectionInfo(url: http://[2001:db8::1]:8123, userAgent: nil)"
 
         #expect(
             LogRedaction.scrub(line) ==
                 "WebSocket: connecting using HAConnectionInfo(url: http://<server URL>:8123, userAgent: nil)"
         )
         #expect(LogRedaction.scrub(known) == known)
+        #expect(
+            LogRedaction.scrub(ipv6) ==
+                "WebSocket: connecting using HAConnectionInfo(url: http://<server URL>:8123, userAgent: nil)"
+        )
     }
 
     @Test func personalFieldsAreReplacedInWhatIsSentAndAnswered() throws {
@@ -168,6 +177,7 @@ struct LogRedactionPersonalDataTests {
             "textInput": "On my way",
             "response_info": "On my way",
             "action_data": ["entity_id": "lock.front_door", "note": "for the plumber"],
+            "assistPrompt": "call the plumber",
         ]
 
         let redacted = try #require(LogRedaction.scrubValues(in: eventData) as? [String: Any])
@@ -180,6 +190,44 @@ struct LogRedactionPersonalDataTests {
             "entity_id": "lock.front_door",
             "note": "<redacted>",
         ])
+        #expect(redacted["assistPrompt"] as? String == "<Assist request>")
+    }
+
+    /// What a notification carries for the app sits under `homeassistant`: an action's data, a Live
+    /// Activity's title and message. The command it gives is not what the person wrote.
+    @Test func whatANotificationCarriesForTheAppIsReplaced() throws {
+        let userInfo: [String: Any] = [
+            "homeassistant": ["command": "live_activity", "title": "Alex is home", "action_data": ["code": 4321]],
+            "action_data": "door code 4321",
+            "event_data": ["door code 4321"],
+        ]
+
+        let redacted = try #require(LogRedaction.scrubValues(in: userInfo) as? [String: Any])
+
+        #expect(redacted["homeassistant"] as? [String: String] == [
+            "command": "live_activity",
+            "title": "<redacted>",
+            "action_data": "<redacted>",
+        ])
+        // A text or a list on its own has no names to keep.
+        #expect(redacted["action_data"] as? String == "<redacted>")
+        #expect(redacted["event_data"] as? String == "<redacted>")
+    }
+
+    /// The WebSocket logs every message it sends: what the person wrote in one is replaced too.
+    @Test func whatThePersonWroteInASentMessageIsReplaced() {
+        let action = #"Sending: {"domain":"notify","id":7,"service":"mobile_app","service_data":"#
+            + #"{"entity_id":"notify.phone","message":"Garage code is 9876"},"type":"call_service"}"#
+        let other = #"Sending: {"id":3,"type":"get_states"}"#
+        let unreadable = #"Sending: {"service_data":{"message":"Garage code"#
+
+        #expect(
+            LogRedaction.scrubFreeForm(inSent: action) ==
+                #"Sending: {"domain":"notify","id":7,"service":"mobile_app","service_data":"#
+                + #"{"entity_id":"notify.phone","message":"<redacted>"},"type":"call_service"}"#
+        )
+        #expect(LogRedaction.scrubFreeForm(inSent: other) == other)
+        #expect(LogRedaction.scrubFreeForm(inSent: unreadable) == unreadable)
     }
 
     /// An event and an action carry what the person wrote: their names stay, and what they act on.
@@ -233,12 +281,20 @@ struct LogRedactionPersonalDataTests {
             URL(string: "homeassistant://fire_event/door_code_entered?door_code=4321&person=alex%40example.com")
         )
         let plain = try #require(URL(string: "homeassistant://navigate/lovelace/security"))
+        let invitation = try #require(URL(string: "homeassistant://invite#url=http%3A%2F%2Fhome.example.org%3A8123"))
+        let both = try #require(URL(string: "https://www.home-assistant.io/tag/5f0ba733?name=door#url=secret"))
 
         #expect(
             LogRedaction.withoutQueryValues(link) ==
                 "homeassistant://fire_event/door_code_entered?door_code=<redacted>&person=<redacted>"
         )
         #expect(LogRedaction.withoutQueryValues(plain) == "homeassistant://navigate/lovelace/security")
+        // An invitation carries the address of its server after the `#`.
+        #expect(LogRedaction.withoutQueryValues(invitation) == "homeassistant://invite#<redacted>")
+        #expect(
+            LogRedaction.withoutQueryValues(both) ==
+                "https://www.home-assistant.io/tag/5f0ba733?name=<redacted>#<redacted>"
+        )
     }
 
     @Test func theHostOfAServerNotYetAddedIsReplaced() throws {
@@ -265,6 +321,8 @@ struct LogRedactionPersonalDataTests {
         #expect(LogRedaction.redact("Morgan Family", as: .ssid) == "Morgan Family")
         #expect(LogRedaction.redactHost(of: url) == url.absoluteString)
         #expect(LogRedaction.redactQuery(of: url) == url.absoluteString)
+        let sent = #"Sending: {"id":7,"service_data":{"message":"Garage code is 9876"},"type":"call_service"}"#
+        #expect(LogRedaction.redactWebSocket(sent) == sent)
     }
     #endif
 

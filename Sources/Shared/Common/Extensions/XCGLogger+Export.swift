@@ -109,9 +109,12 @@ public extension XCGLogger {
                 at: Shared.AppConstants.LogsDirectory,
                 includingPropertiesForKeys: nil
             ) {
+                // A log is text; what the watch sent over is an archive of its own.
                 try archive.addEntry(
                     with: logFile.lastPathComponent,
-                    relativeTo: logFile.deletingLastPathComponent()
+                    fileURL: sanitized && logFile.pathExtension == "txt"
+                        ? LogExportSanitizer.sanitizedCopy(ofLog: logFile, in: copies)
+                        : logFile
                 )
             }
             return archiveURL

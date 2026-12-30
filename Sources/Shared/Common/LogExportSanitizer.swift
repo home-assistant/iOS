@@ -30,52 +30,87 @@ public enum LogExportSanitizer {
             DatabaseTables.RemindersSyncItemLink.lastKnownTitle.rawValue: .reminder,
             DatabaseTables.RemindersSyncItemLink.lastKnownNotes.rawValue: .reminder,
         ],
+        .remindersSyncHistoryEntry: [
+            DatabaseTables.RemindersSyncHistoryEntry.details.rawValue: .reminder,
+        ],
+        .focusName: [
+            DatabaseTables.FocusName.name.rawValue: .focusName,
+        ],
     ]
 
     /// Columns that hold JSON, of which only the personal fields are replaced.
+    /// The lists of items are among them: an item can hold what the person asks of Assist.
     static let jsonColumns: [GRDBDatabaseTable: [String]] = [
         .locationHistory: [DatabaseTables.LocationHistory.payload.rawValue],
         .serverInfoMirror: [DatabaseTables.ServerInfoMirror.serverInfoJSON.rawValue],
+        .watchConfig: [DatabaseTables.WatchConfig.items.rawValue],
+        .customWidget: [DatabaseTables.CustomWidget.items.rawValue],
+        .carPlayConfig: [
+            DatabaseTables.CarPlayConfig.quickAccessItems.rawValue,
+            DatabaseTables.CarPlayConfig.tabFolders.rawValue,
+        ],
+        .appIconShortcutConfig: [DatabaseTables.AppIconShortcutConfig.items.rawValue],
+        .macToolbarConfig: [DatabaseTables.MacToolbarConfig.items.rawValue],
     ]
 
     /// Writes a copy of `database` into `directory`, under the name of the app's own, with the
-    /// personal columns replaced. A column left empty stays empty.
+    /// personal columns replaced. A column left empty stays empty. A copy that could not be
+    /// sanitized is not left behind, where an archive made of the directory would take it.
     public static func sanitizedCopy(ofDatabase database: DatabaseReader, in directory: URL) throws -> URL {
         let url = directory.appendingPathComponent(AppConstants.appGRDBFile.lastPathComponent)
-        let copy = try DatabaseQueue(path: url.path)
-        try database.backup(to: copy)
-        try copy.write { db in
-            for (table, columns) in personalColumns where try db.tableExists(table.rawValue) {
-                for (column, placeholder) in columns {
-                    try db.execute(
-                        sql: """
-                        UPDATE "\(table.rawValue)" SET "\(column)" = ?
-                        WHERE "\(column)" IS NOT NULL AND "\(column)" NOT IN ('', '[]')
-                        """,
-                        arguments: [placeholder.rawValue]
-                    )
-                }
+        do {
+            let copy = try DatabaseQueue(path: url.path)
+            try database.backup(to: copy)
+            try copy.write(sanitize)
+            // What the replaced values leave behind in pages no longer used goes with them.
+            try copy.vacuum()
+            try copy.close()
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            throw error
+        }
+        return url
+    }
+
+    private static func sanitize(_ db: Database) throws {
+        for (table, columns) in personalColumns where try db.tableExists(table.rawValue) {
+            for (column, placeholder) in columns {
+                try db.execute(
+                    sql: """
+                    UPDATE "\(table.rawValue)" SET "\(column)" = ?
+                    WHERE "\(column)" IS NOT NULL AND "\(column)" NOT IN ('', '[]')
+                    """,
+                    arguments: [placeholder.rawValue]
+                )
             }
-            for (table, columns) in jsonColumns where try db.tableExists(table.rawValue) {
-                for column in columns {
-                    let rows = try Row.fetchAll(
-                        db,
-                        sql: #"SELECT rowid, "\#(column)" FROM "\#(table.rawValue)" WHERE "\#(column)" IS NOT NULL"#
+        }
+        for (table, columns) in jsonColumns where try db.tableExists(table.rawValue) {
+            for column in columns {
+                let rows = try Row.fetchAll(
+                    db,
+                    sql: #"SELECT rowid, "\#(column)" FROM "\#(table.rawValue)" WHERE "\#(column)" IS NOT NULL"#
+                )
+                for row in rows {
+                    let rowID: Int64 = row[0]
+                    let json: String = row[1]
+                    try db.execute(
+                        sql: #"UPDATE "\#(table.rawValue)" SET "\#(column)" = ? WHERE rowid = ?"#,
+                        arguments: [sanitizedJSON(json), rowID]
                     )
-                    for row in rows {
-                        let rowID: Int64 = row[0]
-                        let json: String = row[1]
-                        try db.execute(
-                            sql: #"UPDATE "\#(table.rawValue)" SET "\#(column)" = ? WHERE rowid = ?"#,
-                            arguments: [sanitizedJSON(json), rowID]
-                        )
-                    }
                 }
             }
         }
-        // What the replaced values leave behind in pages no longer used goes with them.
-        try copy.vacuum()
-        try copy.close()
+    }
+
+    /// Writes a copy of the log at `source` into `directory`, each line scrubbed again: a file
+    /// written before a rule existed still holds what the rule takes out.
+    public static func sanitizedCopy(ofLog source: URL, in directory: URL) throws -> URL {
+        let url = directory.appendingPathComponent(source.lastPathComponent)
+        try String(contentsOf: source, encoding: .utf8)
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .map { LogRedaction.scrub(String($0)) }
+            .joined(separator: "\n")
+            .write(to: url, atomically: true, encoding: .utf8)
         return url
     }
 

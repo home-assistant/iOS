@@ -22,6 +22,47 @@ enum WatchDiagnosticsArchive {
         try fileManager.createDirectory(at: contentsURL, withIntermediateDirectories: true)
         defer { try? fileManager.removeItem(at: stagingURL) }
 
+        addFiles(to: contentsURL)
+
+        let formatter = with(DateFormatter()) {
+            $0.dateFormat = "yyyy-MM-dd'_'HH'.'mm'.'ssZ'.watch-logs.zip'"
+            $0.locale = Locale(identifier: "en_US_POSIX")
+        }
+        let fileName = formatter.string(from: Current.date())
+        // Each export gets its own directory so concurrent shares can't clobber each other's archive
+        // while the share sheet is still reading it.
+        let exportURL = fileManager.temporaryDirectory
+            .appendingPathComponent("watch-diagnostics-export-\(UUID().uuidString)", isDirectory: true)
+        try fileManager.createDirectory(at: exportURL, withIntermediateDirectories: true)
+        let archiveURL = exportURL.appendingPathComponent(fileName, isDirectory: false)
+
+        var result: Result<URL, Error> = .failure(ArchiveError.zipConversionFailed)
+        var coordinatorError: NSError?
+        // `.forUploading` makes the coordinator hand back a zipped copy of the directory; that copy
+        // only lives for the duration of the accessor, so move it out before returning.
+        NSFileCoordinator().coordinate(
+            readingItemAt: contentsURL,
+            options: .forUploading,
+            error: &coordinatorError
+        ) { zippedURL in
+            do {
+                try fileManager.moveItem(at: zippedURL, to: archiveURL)
+                result = .success(archiveURL)
+            } catch {
+                result = .failure(error)
+            }
+        }
+        if let coordinatorError {
+            Current.Log.error("Failed to zip watch diagnostics: \(coordinatorError.localizedDescription)")
+            throw coordinatorError
+        }
+        return try result.get()
+    }
+
+    /// Copies the client events, the database and the logs into `contentsURL`. When logs are
+    /// redacted they go in as copies with what is personal replaced.
+    private static func addFiles(to contentsURL: URL) {
+        let fileManager = FileManager.default
         // Each file is best-effort so one missing file doesn't block the export.
         var sources: [URL] = []
         if LogRedaction.isEnabled {
@@ -61,49 +102,20 @@ enum WatchDiagnosticsArchive {
         }
         for source in sources {
             do {
-                try fileManager.copyItem(
-                    at: source,
-                    to: contentsURL.appendingPathComponent(source.lastPathComponent)
-                )
+                if LogRedaction.isEnabled, source.pathExtension == "txt" {
+                    // A log written before a rule existed still holds what the rule takes out.
+                    _ = try LogExportSanitizer.sanitizedCopy(ofLog: source, in: contentsURL)
+                } else {
+                    try fileManager.copyItem(
+                        at: source,
+                        to: contentsURL.appendingPathComponent(source.lastPathComponent)
+                    )
+                }
             } catch {
                 Current.Log.info(
                     "Skipping \(source.lastPathComponent) in watch diagnostics export: \(error.localizedDescription)"
                 )
             }
         }
-
-        let formatter = with(DateFormatter()) {
-            $0.dateFormat = "yyyy-MM-dd'_'HH'.'mm'.'ssZ'.watch-logs.zip'"
-            $0.locale = Locale(identifier: "en_US_POSIX")
-        }
-        let fileName = formatter.string(from: Current.date())
-        // Each export gets its own directory so concurrent shares can't clobber each other's archive
-        // while the share sheet is still reading it.
-        let exportURL = fileManager.temporaryDirectory
-            .appendingPathComponent("watch-diagnostics-export-\(UUID().uuidString)", isDirectory: true)
-        try fileManager.createDirectory(at: exportURL, withIntermediateDirectories: true)
-        let archiveURL = exportURL.appendingPathComponent(fileName, isDirectory: false)
-
-        var result: Result<URL, Error> = .failure(ArchiveError.zipConversionFailed)
-        var coordinatorError: NSError?
-        // `.forUploading` makes the coordinator hand back a zipped copy of the directory; that copy
-        // only lives for the duration of the accessor, so move it out before returning.
-        NSFileCoordinator().coordinate(
-            readingItemAt: contentsURL,
-            options: .forUploading,
-            error: &coordinatorError
-        ) { zippedURL in
-            do {
-                try fileManager.moveItem(at: zippedURL, to: archiveURL)
-                result = .success(archiveURL)
-            } catch {
-                result = .failure(error)
-            }
-        }
-        if let coordinatorError {
-            Current.Log.error("Failed to zip watch diagnostics: \(coordinatorError.localizedDescription)")
-            throw coordinatorError
-        }
-        return try result.get()
     }
 }

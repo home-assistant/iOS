@@ -46,6 +46,12 @@ struct LogExportSanitizerTests {
             INSERT INTO deviceRegistry (serverId, deviceId, name, connections, serialNumber)
             VALUES ('server', 'device', 'Hallway lamp', '[["mac","aa:bb:cc:dd:ee:ff"]]', NULL)
             """)
+            try db.execute(sql: "INSERT INTO focusName (id, name) VALUES ('one', 'Morgan family time')")
+            try db.execute(sql: """
+            INSERT INTO watchConfig (id, assist, items)
+            VALUES ('watch-config', '{}', '[{"id":"prompt","serverId":"server","type":"assistPrompt",
+                "assistPrompt":"is the Morgan garage open"}]')
+            """)
         }
         return database
     }
@@ -98,6 +104,60 @@ struct LogExportSanitizerTests {
         #expect(connections == "<hardware address>")
         #expect(serialNumber == nil)
         #expect(deviceName == "Hallway lamp")
+
+        let focusName = try text("name", of: "focusName", in: copy)
+        let watchItems = try text("items", of: "watchConfig", in: copy)
+        #expect(focusName == "<Focus name>")
+        #expect(
+            watchItems ==
+                #"[{"assistPrompt":"<Assist request>","id":"prompt","serverId":"server","type":"assistPrompt"}]"#
+        )
+    }
+
+    /// A copy that could not be sanitized must not stay where an archive of the directory takes it.
+    @Test func aCopyThatCannotBeSanitizedIsNotLeftBehind() throws {
+        let directory = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let database = try DatabaseQueue()
+        // A table of this name without the columns the sanitizer replaces.
+        try database.write { db in
+            try db.execute(sql: "CREATE TABLE locationHistory (id TEXT, payload TEXT)")
+            try db.execute(sql: #"INSERT INTO locationHistory VALUES ('one', '{"gps":[52.359998,4.885219]}')"#)
+        }
+
+        #expect(throws: (any Error).self) {
+            try LogExportSanitizer.sanitizedCopy(ofDatabase: database, in: directory)
+        }
+        let left = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+        #expect(left.isEmpty)
+    }
+
+    /// A log written by a version without a rule still holds what the rule takes out.
+    @Test func theCopyOfALogIsScrubbedAgain() throws {
+        let directory = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = directory.appendingPathComponent("source", isDirectory: true)
+            .appendingPathComponent("Home Assistant.txt")
+        try FileManager.default.createDirectory(
+            at: source.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        let lines = [
+            #"10:00:00.000 [Info] > Location update payload: ["gps": [52.359998, 4.885219], "battery": 100]"#,
+            "10:00:01.000 [Info] > updating sensors",
+            "",
+        ]
+        try lines.joined(separator: "\n").write(to: source, atomically: true, encoding: .utf8)
+
+        let url = try LogExportSanitizer.sanitizedCopy(ofLog: source, in: directory)
+
+        #expect(url.lastPathComponent == "Home Assistant.txt")
+        let copied = try String(contentsOf: url, encoding: .utf8).components(separatedBy: "\n")
+        #expect(copied == [
+            #"10:00:00.000 [Info] > Location update payload: ["gps": <coordinates>, "battery": 100]"#,
+            "10:00:01.000 [Info] > updating sensors",
+            "",
+        ])
     }
 
     @Test func theAppsOwnDatabaseIsLeftAsItWas() throws {
