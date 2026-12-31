@@ -415,7 +415,6 @@ SHARED_SETTINGS = (
 )
 APP_SETTINGS = (
     "\t\t\tbuildSettings = {\n"
-    "\t\t\t\tCODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;\n"
     "\t\t\t\tCOMBINE_HIDPI_IMAGES = YES;\n"
     "\t\t\t\tENABLE_HARDENED_RUNTIME = YES;\n"
     "\t\t\t\tINFOPLIST_FILE = Sources/App/macOS/Info.plist;\n"
@@ -427,8 +426,13 @@ APP_SETTINGS = (
     "\t\t\t\tPRODUCT_NAME = \"Home Assistant\";\n"
     "\t\t\t\tPROVISIONING_SUFFIX = .Mac;\n"
     "\t\t\t\tSDKROOT = macosx;\n"
+    "\t\t\t\tSKIP_INSTALL = NO;\n"
     "\t\t\t\tSUPPORTED_PLATFORMS = macosx;\n"
     "\t\t\t};\n"
+)
+# The debugger needs the entitlement Xcode adds, which must not ship.
+APP_RELEASE_SETTINGS = APP_SETTINGS.replace(
+    "{\n", "{\n\t\t\t\tCODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;\n", 1
 )
 configs = ""
 lists = ""
@@ -436,7 +440,8 @@ for prefix, settings, name in ((SHARED, SHARED_SETTINGS, "Shared-macOS"), (APP, 
     entries = ""
     for cfg in config_names():
         u = uuid()
-        configs += f"\t\t{u} /* {cfg} */ = {{\n\t\t\tisa = XCBuildConfiguration;\n{settings}\t\t\tname = {cfg};\n\t\t}};\n"
+        cfg_settings = APP_RELEASE_SETTINGS if prefix is APP and cfg != "Debug" else settings
+        configs += f"\t\t{u} /* {cfg} */ = {{\n\t\t\tisa = XCBuildConfiguration;\n{cfg_settings}\t\t\tname = {cfg};\n\t\t}};\n"
         entries += f"\t\t\t\t{u} /* {cfg} */,\n"
     lists += (
         f"\t\t{prefix['cfg_list']} /* Build configuration list for PBXNativeTarget \"{name}\" */ = {{\n"

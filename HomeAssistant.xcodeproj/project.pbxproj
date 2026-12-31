@@ -7716,7 +7716,6 @@
 		FAB30000000000000000004F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Sources/App/macOS/Info.plist;
@@ -7728,6 +7727,7 @@
 				PRODUCT_NAME = "Home Assistant";
 				PROVISIONING_SUFFIX = .Mac;
 				SDKROOT = macosx;
+				SKIP_INSTALL = NO;
 				SUPPORTED_PLATFORMS = macosx;
 			};
 			name = Debug;
@@ -7747,6 +7747,7 @@
 				PRODUCT_NAME = "Home Assistant";
 				PROVISIONING_SUFFIX = .Mac;
 				SDKROOT = macosx;
+				SKIP_INSTALL = NO;
 				SUPPORTED_PLATFORMS = macosx;
 			};
 			name = Release;

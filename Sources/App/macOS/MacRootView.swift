@@ -12,7 +12,8 @@ struct MacRootView: View {
     @State private var reloadRequests = 0
 
     var body: some View {
-        Group {
+        // Not a `Group`, which would restore the server again each time what it shows changes.
+        ZStack {
             if let loadedURL {
                 MacWebView(url: loadedURL, reloadRequests: reloadRequests)
             } else {
