@@ -550,6 +550,25 @@ public class WebhookManager: NSObject {
         return url
     }
 
+    private func resolveNonCloudhookWebhookURL(
+        for server: Server,
+        excluding skipURL: URL?,
+        on queue: DispatchQueue
+    ) -> Promise<URL?> {
+        Promise<URL?> { seal in
+            Task {
+                await seal.fulfill(server.activeURL())
+            }
+        }.map(on: queue) { activeBase in
+            let activeCandidate = activeBase?.appendingPathComponent(
+                server.info.connection.webhookPath,
+                isDirectory: false
+            )
+            let nonSkipped = activeCandidate != skipURL ? activeCandidate : nil
+            return nonSkipped ?? Self.nonCloudhookRemoteWebhookURL(for: server, excluding: skipURL)
+        }
+    }
+
     private func retryViaActiveURLBypassingCloudhook(
         cloudhookError: Error,
         server: Server,
@@ -560,38 +579,35 @@ public class WebhookManager: NSObject {
         sendBackground: @escaping (URL?) -> Promise<Void>,
         dataQueue: DispatchQueue
     ) -> Promise<Void> {
-        Promise<URL?> { seal in
-            Task {
-                await seal.fulfill(server.activeURL())
-            }
-        }.then(on: dataQueue) { activeBase -> Promise<Void> in
-            guard isStillAllowed() else {
-                throw WebhookError.replaced
-            }
-            let activeCandidate = activeBase?.appendingPathComponent(
-                server.info.connection.webhookPath,
-                isDirectory: false
-            )
-            let fallbackURL = (activeCandidate != skipURL ? activeCandidate : nil)
-                ?? Self.nonCloudhookRemoteWebhookURL(for: server, excluding: skipURL)
-            guard let activeWebhookURL = fallbackURL else {
-                Current.Log.error("Not retrying \(request.type) without the cloudhook, no active URL")
-                throw cloudhookError
-            }
-            Current.clientEventStore.addEvent(ClientEvent(
-                text: "Retrying \(request.type) with active URL - \(activeWebhookURL.host ?? "")",
-                type: .networkRequest
-            ))
-            return sendRegular(activeWebhookURL).recover(on: dataQueue) { activeError -> Promise<Void> in
+        resolveNonCloudhookWebhookURL(for: server, excluding: skipURL, on: dataQueue)
+            .then(on: dataQueue) { [self] fallbackURL -> Promise<Void> in
                 guard isStillAllowed() else {
                     throw WebhookError.replaced
                 }
-                if activeError is HomeAssistantAPI.APIError {
-                    throw activeError
+                guard let activeWebhookURL = fallbackURL else {
+                    Current.Log.error("Not retrying \(request.type) without the cloudhook, no active URL")
+                    throw cloudhookError
                 }
-                return sendBackground(activeWebhookURL)
+                Current.clientEventStore.addEvent(ClientEvent(
+                    text: "Retrying \(request.type) with active URL - \(activeWebhookURL.host ?? "")",
+                    type: .networkRequest
+                ))
+                return sendRegular(activeWebhookURL).recover(on: dataQueue) { [self] activeError -> Promise<Void> in
+                    guard isStillAllowed() else {
+                        throw WebhookError.replaced
+                    }
+                    if activeError is HomeAssistantAPI.APIError {
+                        throw activeError
+                    }
+                    return resolveNonCloudhookWebhookURL(for: server, excluding: nil, on: dataQueue)
+                        .then(on: dataQueue) { refreshedURL in
+                            guard isStillAllowed() else {
+                                throw WebhookError.replaced
+                            }
+                            return sendBackground(refreshedURL ?? activeWebhookURL)
+                        }
+                }
             }
-        }
     }
 
     static let regularSessionTimeout: TimeInterval = 10
@@ -832,20 +848,24 @@ public class WebhookManager: NSObject {
         sessionInfo: WebhookSessionInfo,
         persisted: WebhookPersisted,
         server: Server
-    ) {
+    ) -> Guarantee<Void> {
         #if os(iOS) && !targetEnvironment(macCatalyst)
         guard #available(iOS 17.2, *),
               sessionInfo.isBackground,
               persisted.identifier == .liveActivity,
-              let payload = Self.liveActivityTokenPayload(from: persisted.request) else { return }
+              let payload = Self.liveActivityTokenPayload(from: persisted.request) else {
+            return .value(())
+        }
         let isCurrent = persisted.generation.map { isLiveActivityGenerationCurrent($0, forTag: payload.tag) } ?? true
-        LiveActivityRegistry.reconcileBackgroundTokenDelivery(
+        return LiveActivityRegistry.reconcileBackgroundTokenDelivery(
             tag: payload.tag,
             tokenHex: payload.tokenHex,
             activityID: persisted.activityID,
             isCurrentGeneration: isCurrent,
             server: server
         )
+        #else
+        return .value(())
         #endif
     }
 
@@ -1236,6 +1256,35 @@ extension WebhookManager: URLSessionDataDelegate, URLSessionTaskDelegate {
         pendingDataForTask[taskKey, default: Data()].append(data)
     }
 
+    private func responseData(for taskKey: TaskKey, statusCode: Int?) -> Data? {
+        let data = pendingDataForTask.removeValue(forKey: taskKey)
+        if let data {
+            return data
+        }
+        return (statusCode ?? 0) >= 400 ? Data() : nil
+    }
+
+    private func scheduleBackgroundReconciliationIfNeeded(
+        sessionInfo: WebhookSessionInfo,
+        persisted: WebhookPersisted,
+        server: Server,
+        result: Promise<Any>
+    ) {
+        guard sessionInfo.isBackground, persisted.identifier == .liveActivity else { return }
+        sessionInfo.eventGroup.enter()
+        result.done(on: dataQueue) { [self] _ in
+            // Persist acknowledgement / pending dismissal synchronously before leaving `eventGroup`
+            // without holding the background URLSession completion handler open for dismissal retries.
+            _ = reconcileBackgroundLiveActivityCompletion(
+                sessionInfo: sessionInfo,
+                persisted: persisted,
+                server: server
+            )
+        }.ensure {
+            sessionInfo.eventGroup.leave()
+        }.cauterize()
+    }
+
     public func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         let sessionInfo = sessionInfo(for: session)
         let taskKey = TaskKey(sessionInfo: sessionInfo, task: task)
@@ -1254,9 +1303,7 @@ extension WebhookManager: URLSessionDataDelegate, URLSessionTaskDelegate {
         if let (handlerType, persisted) = responseInfo(from: task),
            let server = server(for: persisted) {
             let result = Promise<Data?> { seal in
-                let data = self.pendingDataForTask[taskKey]
-                self.pendingDataForTask.removeValue(forKey: taskKey)
-                seal.resolve(error, data)
+                seal.resolve(error, self.responseData(for: taskKey, statusCode: statusCode))
             }.webhookJson(
                 on: DispatchQueue.global(qos: .utility),
                 server: server,
@@ -1268,7 +1315,7 @@ extension WebhookManager: URLSessionDataDelegate, URLSessionTaskDelegate {
             untrackLiveActivityTask(task, persisted: persisted)
 
             // logging
-            result.done(on: dataQueue) { [self] body in
+            result.done(on: dataQueue) { body in
                 Current.Log.info {
                     let values = [
                         "\(taskKey)",
@@ -1281,14 +1328,16 @@ extension WebhookManager: URLSessionDataDelegate, URLSessionTaskDelegate {
 
                     return "got response: " + values.joined(separator: ", ")
                 }
-                reconcileBackgroundLiveActivityCompletion(
-                    sessionInfo: sessionInfo,
-                    persisted: persisted,
-                    server: server
-                )
             }.catch { error in
                 Current.Log.error("failed request to \(server.identifier) for \(handlerType): \(error)")
             }
+
+            scheduleBackgroundReconciliationIfNeeded(
+                sessionInfo: sessionInfo,
+                persisted: persisted,
+                server: server,
+                result: result
+            )
 
             invoke(
                 sessionInfo: sessionInfo,

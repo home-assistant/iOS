@@ -346,6 +346,7 @@ struct LiveActivityRegistryActivityKitTests {
         fixture.addServer(webhookID: "token-fail")
         fixture.webhooks.sendError = URLError(.notConnectedToInternet)
         let tag = fixture.tag("fail")
+        let otherTag = fixture.tag("other-keep")
         let registry = fixture.registry()
         try await fixture.run {
             try await registry.startOrUpdate(
@@ -353,6 +354,14 @@ struct LiveActivityRegistryActivityKitTests {
                 title: "Timer",
                 serverWebhookId: "token-fail",
                 state: .init(message: "Running"),
+                relevanceScore: nil,
+                alert: false
+            )
+            try await registry.startOrUpdate(
+                tag: otherTag,
+                title: "Oven",
+                serverWebhookId: "token-fail",
+                state: .init(message: "Baking"),
                 relevanceScore: nil,
                 alert: false
             )
@@ -364,7 +373,8 @@ struct LiveActivityRegistryActivityKitTests {
 
             await registry.end(tag: tag, dismissalPolicy: .immediate)
             #expect(fixture.webhooks.cancelledLiveActivityUploads.contains { $0.tag == tag })
-            #expect(!fixture.webhooks.cancelledLiveActivityUploads.contains { $0.tag == "unrelated-tag" })
+            #expect(!fixture.webhooks.cancelledLiveActivityUploads.contains { $0.tag == otherTag })
+            #expect(Fixture.activities(otherTag).count == 1)
         }
     }
 
@@ -405,14 +415,14 @@ struct LiveActivityRegistryActivityKitTests {
             // Token rotates to a new value; hold the first report pending (as if awaiting a background
             // fallback) and verify a subsequent `reattach()` replaces it immediately (`forceRetry`).
             tokenBox.value = Data([0xEF, 0x01])
-            let (enteredPending, markEnteredPending) = AsyncStream.makeStream(of: Void.self)
             let (pendingPromise, pendingSeal) = Promise<Void>.pending()
-            fixture.webhooks.sendHandler = { _, _, _, _ in
-                markEnteredPending.finish()
-                return pendingPromise
-            }
+            defer { pendingSeal.reject(WebhookError.replaced) }
+            fixture.webhooks.sendHandler = { _, _, _, _ in pendingPromise }
             await registry.reattach()
-            for await _ in enteredPending {}
+            let pendingEntered = await fixture.waitUntil {
+                fixture.webhooks.sent.contains { $0.pushToken == "ef01" && $0.server == server.identifier }
+            }
+            #expect(pendingEntered)
 
             fixture.webhooks.sendHandler = nil
             await registry.reattach()
@@ -425,6 +435,17 @@ struct LiveActivityRegistryActivityKitTests {
             }
             #expect(rotatedReported)
             #expect(fixture.webhooks.cancelledLiveActivityUploads.contains { $0.tag == tag })
+
+            // Re-registering the same Server with a new webhookID invalidates its earlier
+            // acknowledgement so `reattach()` reports the token to the new registration.
+            server.info.connection.webhookID = "token-reattach-reregistered"
+            await registry.reattach()
+            let reregisteredReported = await fixture.waitUntil {
+                fixture.webhooks.sent.filter {
+                    $0.pushToken == "ef01" && $0.server == server.identifier
+                }.count == 3
+            }
+            #expect(reregisteredReported)
         }
     }
 
@@ -554,17 +575,20 @@ struct LiveActivityRegistryActivityKitTests {
 
             // Hold the first upload mid-flight, then end the activity so the older upload is cancelled
             // and never marks the tag reported even if its underlying promise later resolves.
-            let (enteredSend, markEntered) = AsyncStream.makeStream(of: Void.self)
             let (firstPromise, firstSeal) = Promise<Void>.pending()
-            fixture.webhooks.sendHandler = { _, _, _, _ in
-                markEntered.finish()
-                return firstPromise
-            }
+            fixture.webhooks.sendHandler = { _, _, _, _ in firstPromise }
 
             let inFlight = Task {
                 await registry.reportPushToken("1234", for: activity)
             }
-            for await _ in enteredSend {}
+            defer {
+                inFlight.cancel()
+                firstSeal.reject(WebhookError.replaced)
+            }
+            let firstEntered = await fixture.waitUntil {
+                fixture.webhooks.sent.contains { $0.pushToken == "1234" }
+            }
+            #expect(firstEntered)
             await registry.end(tag: tag, dismissalPolicy: .immediate)
             firstSeal.fulfill(())
             let firstResult = await inFlight.value
@@ -584,16 +608,19 @@ struct LiveActivityRegistryActivityKitTests {
             )
             let restarted = try #require(Fixture.activities(tag).first)
 
-            let (enteredCancel, markEnteredCancel) = AsyncStream.makeStream(of: Void.self)
             let (cancelPromise, cancelSeal) = Promise<Void>.pending()
-            fixture.webhooks.sendHandler = { _, _, _, _ in
-                markEnteredCancel.finish()
-                return cancelPromise
-            }
+            fixture.webhooks.sendHandler = { _, _, _, _ in cancelPromise }
             let cancellableCaller = Task {
                 await registry.reportPushToken("9999", for: restarted)
             }
-            for await _ in enteredCancel {}
+            defer {
+                cancellableCaller.cancel()
+                cancelSeal.reject(WebhookError.replaced)
+            }
+            let cancelEntered = await fixture.waitUntil {
+                fixture.webhooks.sent.contains { $0.pushToken == "9999" }
+            }
+            #expect(cancelEntered)
             let cancellationsBefore = fixture.webhooks.cancelledLiveActivityUploads.count
             cancellableCaller.cancel()
             cancelSeal.fulfill(())

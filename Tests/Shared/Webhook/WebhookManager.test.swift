@@ -960,12 +960,14 @@ class WebhookManagerTests: XCTestCase {
 
         let cloudhookURL = try XCTUnwrap(URL(string: "https://hooks.nabu.casa/la-cloudhook"))
         api1.server.info.connection.cloudhookURL = cloudhookURL
+        let urls = try useInternalURLAtHome()
         useNetworkAwayFromHome()
 
         let request = WebhookRequest(type: "live_activity_token", data: ["tag": "cloud-bypass", "push_token": "abcd"])
         let countLock = NSLock()
         var cloudhookAttempts = 0
         var activeAttempts = 0
+        var rejoinedInternalAttempts = 0
         stub(condition: { req in req.url == cloudhookURL }, response: { _ in
             countLock.lock()
             cloudhookAttempts += 1
@@ -975,12 +977,17 @@ class WebhookManagerTests: XCTestCase {
         stub(condition: { [webhookURL1] req in req.url == webhookURL1 }, response: { _ in
             countLock.lock()
             activeAttempts += 1
-            let attempt = activeAttempts
             countLock.unlock()
-            if attempt == 1 {
-                // Transient error on regular active URL triggers background fallback on active URL (not cloudhook).
-                return HTTPStubsResponse(error: URLError(.timedOut))
-            }
+            // Simulate joining home Wi-Fi while the external attempt times out so background fallback
+            // re-evaluates endpoint selection and uses the internal URL instead of staying pinned.
+            Current.connectivity.currentNetworkState = { NetworkState(ssid: "MyWifi") }
+            Current.connectivity.lastKnownNetworkState = { NetworkState(ssid: "MyWifi") }
+            return HTTPStubsResponse(error: URLError(.timedOut))
+        })
+        stub(condition: { req in req.url == urls.internal }, response: { _ in
+            countLock.lock()
+            rejoinedInternalAttempts += 1
+            countLock.unlock()
             return HTTPStubsResponse(jsonObject: [:], statusCode: 200, headers: nil)
         })
 
@@ -992,15 +999,20 @@ class WebhookManagerTests: XCTestCase {
             generation: gen,
             activityID: "activity-cloud"
         )))
-        XCTAssertEqual(cloudhookAttempts, 1)
-        XCTAssertEqual(activeAttempts, 2)
+        countLock.lock()
+        let firstCounts = (cloudhookAttempts, activeAttempts, rejoinedInternalAttempts)
+        countLock.unlock()
+        XCTAssertEqual(firstCounts.0, 1)
+        XCTAssertEqual(firstCounts.1, 1)
+        XCTAssertEqual(firstCounts.2, 1)
         if let reconciledDismissExpectation {
             wait(for: [reconciledDismissExpectation], timeout: 5.0)
         }
 
         // Internal URL unreachable -> remote cloudhook 503 -> bypasses both to external URL.
         HTTPStubs.removeAllStubs()
-        let urls = try useInternalURLAtHome()
+        _ = try useInternalURLAtHome()
+        Current.connectivity.lastKnownNetworkState = { NetworkState(ssid: "MyWifi") }
         var internalAttempts = 0
         var remoteCloudAttempts = 0
         var externalAttempts = 0

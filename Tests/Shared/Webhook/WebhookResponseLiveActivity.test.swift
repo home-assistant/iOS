@@ -171,42 +171,52 @@ class WebhookResponseLiveActivityTests: XCTestCase {
             )
 
             // 2. Stale generation, mismatched survivor activity, or nil live token with newer stored
-            // token neither overwrites nor dismisses.
-            LiveActivityRegistry.reconcileBackgroundTokenDelivery(
+            // token does not overwrite the survivor's token or dismiss it, and instead invalidates
+            // that server's acknowledgement and triggers a repair report.
+            var repairedTags: [String] = []
+            let mismatched = LiveActivityRegistry.reconcileBackgroundTokenDelivery(
                 tag: "reconcile-active",
                 tokenHex: "old0",
                 activityID: "activity-41",
                 isCurrentGeneration: true,
                 server: api.server,
                 defaults: defaults,
-                runningActivities: [(id: "activity-42", tag: "reconcile-active", pushTokenHex: "beef")]
+                runningActivities: [(id: "activity-42", tag: "reconcile-active", pushTokenHex: "beef")],
+                onRepairNeeded: { repairedTags.append($0) }
             )
-            LiveActivityRegistry.reconcileBackgroundTokenDelivery(
+            try hang(Promise(mismatched))
+            let staleGen = LiveActivityRegistry.reconcileBackgroundTokenDelivery(
                 tag: "reconcile-active",
                 tokenHex: "old1",
                 activityID: "activity-42",
                 isCurrentGeneration: false,
                 server: api.server,
                 defaults: defaults,
-                runningActivities: [(id: "activity-42", tag: "reconcile-active", pushTokenHex: "beef")]
+                runningActivities: [(id: "activity-42", tag: "reconcile-active", pushTokenHex: "beef")],
+                onRepairNeeded: { repairedTags.append($0) }
             )
-            LiveActivityRegistry.reconcileBackgroundTokenDelivery(
+            try hang(Promise(staleGen))
+            let nilLiveConflict = LiveActivityRegistry.reconcileBackgroundTokenDelivery(
                 tag: "reconcile-active",
                 tokenHex: "old2",
                 activityID: "activity-42",
                 isCurrentGeneration: true,
                 server: api.server,
                 defaults: defaults,
-                runningActivities: [(id: "activity-42", tag: "reconcile-active", pushTokenHex: nil)]
+                runningActivities: [(id: "activity-42", tag: "reconcile-active", pushTokenHex: nil)],
+                onRepairNeeded: { repairedTags.append($0) }
             )
+            try hang(Promise(nilLiveConflict))
             let records = defaults?.dictionary(forKey: LiveActivityRegistry.reportedTokenRecordsKey)
             let activeRecord = records?["reconcile-active"] as? [String: Any]
             XCTAssertEqual(activeRecord?["tokenHex"] as? String, "beef")
+            XCTAssertEqual(activeRecord?["serverIDs"] as? [String], [])
+            XCTAssertEqual(repairedTags, ["reconcile-active", "reconcile-active", "reconcile-active"])
             XCTAssertTrue(recordingWebhooks.recorded.isEmpty)
 
             // 3. Ended activity with failing dismiss keeps tag persisted for next launch retry.
             recordingWebhooks.sendEphemeralError = TestError.any
-            LiveActivityRegistry.reconcileBackgroundTokenDelivery(
+            let failedEnded = LiveActivityRegistry.reconcileBackgroundTokenDelivery(
                 tag: "reconcile-ended",
                 tokenHex: "dead",
                 activityID: "activity-99",
@@ -215,19 +225,17 @@ class WebhookResponseLiveActivityTests: XCTestCase {
                 defaults: defaults,
                 runningActivities: []
             )
-            let failedSent = expectation(for: NSPredicate { [recordingWebhooks] _, _ in
-                recordingWebhooks?.recorded.contains {
-                    $0.type == LiveActivityRegistry.webhookTypeDismissed && $0.tag == "reconcile-ended"
-                } == true
-            }, evaluatedWith: nil)
-            wait(for: [failedSent], timeout: 5.0)
+            try hang(Promise(failedEnded))
+            XCTAssertTrue(recordingWebhooks.recorded.contains {
+                $0.type == LiveActivityRegistry.webhookTypeDismissed && $0.tag == "reconcile-ended"
+            })
             let persistedTags = Set(defaults?.stringArray(forKey: LiveActivityRegistry.reportedTokenTagsKey) ?? [])
             XCTAssertTrue(persistedTags.contains("reconcile-ended"))
 
             // 4. Multi-server pending dismissal: Server B fails, Server A succeeds -> tag stays persisted
-            // for Server B, while single-server succeeding dismiss clears its tag.
+            // for Server B's registration key, while single-server succeeding dismiss clears its tag.
             let secondServer = Server.fake()
-            LiveActivityRegistry.reconcileBackgroundTokenDelivery(
+            let failedMulti = LiveActivityRegistry.reconcileBackgroundTokenDelivery(
                 tag: "reconcile-multi",
                 tokenHex: "cafe",
                 activityID: "activity-7",
@@ -236,15 +244,10 @@ class WebhookResponseLiveActivityTests: XCTestCase {
                 defaults: defaults,
                 runningActivities: []
             )
-            let multiFailedSent = expectation(for: NSPredicate { [recordingWebhooks] _, _ in
-                recordingWebhooks?.recorded.contains {
-                    $0.type == LiveActivityRegistry.webhookTypeDismissed && $0.tag == "reconcile-multi"
-                } == true
-            }, evaluatedWith: nil)
-            wait(for: [multiFailedSent], timeout: 5.0)
+            try hang(Promise(failedMulti))
 
             recordingWebhooks.sendEphemeralError = nil
-            LiveActivityRegistry.reconcileBackgroundTokenDelivery(
+            let succeededEnded = LiveActivityRegistry.reconcileBackgroundTokenDelivery(
                 tag: "reconcile-ended",
                 tokenHex: "dead",
                 activityID: "activity-99",
@@ -253,7 +256,7 @@ class WebhookResponseLiveActivityTests: XCTestCase {
                 defaults: defaults,
                 runningActivities: []
             )
-            LiveActivityRegistry.reconcileBackgroundTokenDelivery(
+            let succeededMulti = LiveActivityRegistry.reconcileBackgroundTokenDelivery(
                 tag: "reconcile-multi",
                 tokenHex: "cafe",
                 activityID: "activity-7",
@@ -262,16 +265,14 @@ class WebhookResponseLiveActivityTests: XCTestCase {
                 defaults: defaults,
                 runningActivities: []
             )
-            let cleared = expectation(for: NSPredicate { _, _ in
-                let tags = Set(defaults?.stringArray(forKey: LiveActivityRegistry.reportedTokenTagsKey) ?? [])
-                let recs = defaults?.dictionary(forKey: LiveActivityRegistry.reportedTokenRecordsKey)
-                let multiIDs = (recs?["reconcile-multi"] as? [String: Any])?["serverIDs"] as? [String]
-                return !tags.contains("reconcile-ended") && multiIDs == [secondServer.identifier.rawValue]
-            }, evaluatedWith: nil)
-            wait(for: [cleared], timeout: 5.0)
+            try hang(Promise(succeededEnded))
+            try hang(Promise(succeededMulti))
             let remainingTags = Set(defaults?.stringArray(forKey: LiveActivityRegistry.reportedTokenTagsKey) ?? [])
+            let updatedRecords = defaults?.dictionary(forKey: LiveActivityRegistry.reportedTokenRecordsKey)
+            let multiIDs = (updatedRecords?["reconcile-multi"] as? [String: Any])?["serverIDs"] as? [String]
             XCTAssertFalse(remainingTags.contains("reconcile-ended"))
             XCTAssertTrue(remainingTags.contains("reconcile-multi"))
+            XCTAssertEqual(multiIDs, [LiveActivityRegistry.acknowledgementKey(for: secondServer)])
         }
         #endif
     }

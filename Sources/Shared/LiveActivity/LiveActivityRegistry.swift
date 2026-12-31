@@ -1,5 +1,6 @@
 #if os(iOS) && !targetEnvironment(macCatalyst)
 import ActivityKit
+import CryptoKit
 import Foundation
 import HAKit
 import PromiseKit
@@ -354,6 +355,19 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         }
         await releaseStaleTokens(runningTags: runningTags)
         syncPushToStartToken()
+    }
+
+    /// Forces a generation-coordinated re-report for the newest running activity carrying `tag`
+    /// (for example, after an obsolete background upload may have overwritten Core's token slot).
+    func repairTokenDelivery(forTag tag: String) {
+        if let entry = entries[tag] {
+            retryUnreportedTokenIfNeeded(for: entry.activity)
+            return
+        }
+        let matching = Activity<HALiveActivityAttributes>.activities.filter { $0.attributes.tag == tag }
+        if let newest = matching.max(by: { ($0.attributes.startedAt ?? 0) < ($1.attributes.startedAt ?? 0) }) {
+            entries[tag] = Entry(activity: newest, observationTask: makeObservationTask(for: newest))
+        }
     }
 
     /// Retry reporting the current push token through the per-activity coordinated reporter when
@@ -822,11 +836,12 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     ) async -> Bool {
         let tag = activity.attributes.tag
         let acknowledged = acknowledgedServerIDs(forTag: tag, activityID: activity.id, tokenHex: tokenHex)
-        let pendingTargets = targetServers.filter { !acknowledged.contains($0.identifier.rawValue) }
+        let pendingTargets = targetServers.filter { !acknowledged.contains(Self.acknowledgementKey(for: $0)) }
         guard !pendingTargets.isEmpty else {
             return true
         }
         let reachableServers = await Self.serversWithResolvableWebhookURL(pendingTargets)
+        await Self.awaitInFlightReconciledDismissals(forTag: tag)
         guard isStillCurrent(activity: activity, generation: generation) else {
             Current.Log.info("LiveActivityRegistry: skipping token report for superseded duplicate, tag \(tag)")
             return false
@@ -874,6 +889,7 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         let activityID = activity.id
         return await withTaskGroup(of: Bool.self) { group in
             for server in servers {
+                let serverKey = Self.acknowledgementKey(for: server)
                 group.addTask {
                     let ok = await Self.deliverTokenRequest(
                         request,
@@ -886,7 +902,7 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
                     return await self.markTokenDelivered(
                         tokenHex,
                         for: activity,
-                        serverID: server.identifier.rawValue,
+                        serverKey: serverKey,
                         generation: generation
                     )
                 }
@@ -902,13 +918,13 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     private func markTokenDelivered(
         _ tokenHex: String,
         for activity: Activity<HALiveActivityAttributes>,
-        serverID: String,
+        serverKey: String,
         generation: UInt64
     ) -> Bool {
         guard isStillCurrent(activity: activity, generation: generation) else { return false }
         let tag = activity.attributes.tag
         unreachableWarnedTags.remove(tag)
-        rememberReportedToken(tag: tag, activityID: activity.id, tokenHex: tokenHex, serverID: serverID)
+        rememberReportedToken(tag: tag, activityID: activity.id, tokenHex: tokenHex, serverKey: serverKey)
         return true
     }
 
@@ -957,9 +973,10 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     /// Reconciles a background-session `live_activity_token` completion that arrives after the
     /// original `reportPushToken` task (or app process) has ended. Records the token only if the
     /// generation is current and the matching activity is still running with a non-conflicting token;
-    /// if no activity for `tag` remains running, persists the tag before dismissing asynchronously
-    /// off the caller queue so `releaseStaleTokens` retries if dismissal fails; if a newer survivor
-    /// activity is running, avoids corrupting its record or dismissing it.
+    /// if an obsolete upload overwrote a live survivor on Core, invalidates that server's local
+    /// acknowledgement and triggers a coordinated repair report; if no activity for `tag` remains
+    /// running, persists pending cleanup and sends a coordinated dismissal off the caller queue.
+    @discardableResult
     static func reconcileBackgroundTokenDelivery(
         tag: String,
         tokenHex: String,
@@ -967,52 +984,211 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         isCurrentGeneration: Bool,
         server: Server,
         defaults: UserDefaults? = UserDefaults(suiteName: AppConstants.AppGroupID),
-        runningActivities: [(id: String, tag: String, pushTokenHex: String?)]? = nil
-    ) {
-        let activities = runningActivities ?? Activity<HALiveActivityAttributes>.activities.map {
-            (id: $0.id, tag: $0.attributes.tag, pushTokenHex: $0.pushToken.map(hexString))
-        }
+        runningActivities: [(id: String, tag: String, pushTokenHex: String?)]? = nil,
+        onRepairNeeded: ((String) -> Void)? = nil
+    ) -> Guarantee<Void> {
+        let activities = runningActivities ?? liveActivitySnapshots()
         let endingIDs = currentEndingActivityIDs()
         let matchingForTag = activities.filter { $0.tag == tag && !endingIDs.contains($0.id) }
+        let serverKey = acknowledgementKey(for: server)
 
         if isCurrentGeneration,
            let matched = matchingForTag.first(where: {
                matchesReconciledActivity($0, activityID: activityID, tokenHex: tokenHex)
            }) {
-            persistReportedToken(
+            let recorded = persistReportedToken(
                 tag: tag,
                 activityID: matched.id,
                 tokenHex: tokenHex,
-                serverID: server.identifier.rawValue,
+                serverKey: serverKey,
                 allowOverwriteSameActivity: matched.pushTokenHex != nil,
                 in: defaults
             )
-            return
+            if !recorded {
+                invalidateServerAcknowledgement(tag: tag, serverKey: serverKey, in: defaults)
+                triggerSurvivorRepair(forTag: tag, onRepairNeeded: onRepairNeeded)
+            }
+            return .value(())
         }
 
-        // Only dismiss when no activity for `tag` is running; never dismiss a live survivor activity.
-        guard matchingForTag.isEmpty else { return }
+        if !matchingForTag.isEmpty {
+            // An obsolete upload landed while a survivor activity is running and may have overwritten
+            // Core's tag slot; clear this server's acknowledgement and trigger a coordinated repair
+            // unless every running activity for `tag` already carries this exact token.
+            if !matchingForTag.allSatisfy({ $0.pushTokenHex == tokenHex }) {
+                invalidateServerAcknowledgement(tag: tag, serverKey: serverKey, in: defaults)
+                triggerSurvivorRepair(forTag: tag, onRepairNeeded: onRepairNeeded)
+            }
+            return .value(())
+        }
 
-        let serverID = server.identifier.rawValue
+        return dispatchReconciledDismissal(
+            tag: tag,
+            server: server,
+            serverKey: serverKey,
+            expectedActivityID: activityID,
+            hasInjectedActivities: runningActivities != nil,
+            defaults: defaults
+        )
+    }
+
+    private static func liveActivitySnapshots() -> [(id: String, tag: String, pushTokenHex: String?)] {
+        Activity<HALiveActivityAttributes>.activities.map {
+            (id: $0.id, tag: $0.attributes.tag, pushTokenHex: $0.pushToken.map(hexString))
+        }
+    }
+
+    private static func triggerSurvivorRepair(forTag tag: String, onRepairNeeded: ((String) -> Void)?) {
+        if let onRepairNeeded {
+            onRepairNeeded(tag)
+            return
+        }
+        Task {
+            await (Current.liveActivityRegistry as? LiveActivityRegistry)?.repairTokenDelivery(forTag: tag)
+        }
+    }
+
+    private static func dispatchReconciledDismissal(
+        tag: String,
+        server: Server,
+        serverKey: String,
+        expectedActivityID: String?,
+        hasInjectedActivities: Bool,
+        defaults: UserDefaults?
+    ) -> Guarantee<Void> {
         guard persistTagForPendingDismissal(
             tag: tag,
-            serverID: serverID,
-            expectedActivityID: activityID,
+            serverKey: serverKey,
+            expectedActivityID: expectedActivityID,
             in: defaults
-        ) else { return }
+        ) else { return .value(()) }
+
+        let (guarantee, seal) = Guarantee<Void>.pending()
+        let dismissalID = UUID()
+        registerReconciledDismissal(id: dismissalID, guarantee: guarantee, forTag: tag)
         let dismiss = WebhookRequest(type: webhookTypeDismissed, data: ["tag": tag])
         let webhooks = Current.webhooks
+
         // Dispatch off `WebhookManager.dataQueue` so `sendEphemeral` -> `backgroundTask` (`main.sync`)
         // cannot AB-BA deadlock with main-thread calls to `advanceLiveActivityGeneration`.
         DispatchQueue.global(qos: .utility).async {
+            guard shouldSendReconciledDismissal(
+                tag: tag,
+                expectedActivityID: expectedActivityID,
+                hasInjectedActivities: hasInjectedActivities,
+                defaults: defaults
+            ) else {
+                finishReconciledDismissal(id: dismissalID, forTag: tag, seal: seal)
+                return
+            }
             webhooks.sendEphemeral(server: server, request: dismiss).done {
-                clearReportedToken(tag: tag, serverID: serverID, expectedActivityID: activityID, in: defaults)
+                clearReportedToken(
+                    tag: tag,
+                    serverKey: serverKey,
+                    expectedActivityID: expectedActivityID,
+                    in: defaults
+                )
             }.catch { error in
                 Current.Log.verbose(
                     "LiveActivityRegistry: reconciled dismiss failed for tag \(tag), will retry: \(error)"
                 )
+            }.finally {
+                finishReconciledDismissal(id: dismissalID, forTag: tag, seal: seal)
             }
         }
+        return guarantee
+    }
+
+    private static func shouldSendReconciledDismissal(
+        tag: String,
+        expectedActivityID: String?,
+        hasInjectedActivities: Bool,
+        defaults: UserDefaults?
+    ) -> Bool {
+        if !hasInjectedActivities {
+            let endingIDs = currentEndingActivityIDs()
+            let hasReplacement = liveActivitySnapshots().contains { $0.tag == tag && !endingIDs.contains($0.id) }
+            if hasReplacement {
+                return false
+            }
+        }
+        guard let defaults else { return true }
+        reportedTokenDefaultsLock.lock()
+        defer { reportedTokenDefaultsLock.unlock() }
+        let records = defaults.dictionary(forKey: reportedTokenRecordsKey) ?? [:]
+        guard let record = records[tag] as? [String: Any] else { return true }
+        return !isDifferentActivity(record: record, expectedActivityID: expectedActivityID)
+    }
+
+    private static func registerReconciledDismissal(id: UUID, guarantee: Guarantee<Void>, forTag tag: String) {
+        reportedTokenDefaultsLock.lock()
+        inFlightReconciledDismissals[tag, default: [:]][id] = guarantee
+        reportedTokenDefaultsLock.unlock()
+    }
+
+    private static func finishReconciledDismissal(id: UUID, forTag tag: String, seal: (Void) -> Void) {
+        reportedTokenDefaultsLock.lock()
+        inFlightReconciledDismissals[tag]?.removeValue(forKey: id)
+        if inFlightReconciledDismissals[tag]?.isEmpty == true {
+            inFlightReconciledDismissals.removeValue(forKey: tag)
+        }
+        reportedTokenDefaultsLock.unlock()
+        seal(())
+    }
+
+    private final class CancellableWaitBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var continuation: CheckedContinuation<Void, Never>?
+        private var finished = false
+
+        func wait(_ cont: CheckedContinuation<Void, Never>, cancelled: Bool, onReady: () -> Void) {
+            lock.lock()
+            if finished || cancelled {
+                finished = true
+                lock.unlock()
+                cont.resume()
+                return
+            }
+            continuation = cont
+            lock.unlock()
+            onReady()
+        }
+
+        func finish() {
+            lock.lock()
+            guard !finished else {
+                lock.unlock()
+                return
+            }
+            finished = true
+            let pending = continuation
+            continuation = nil
+            lock.unlock()
+            pending?.resume()
+        }
+    }
+
+    static func awaitInFlightReconciledDismissals(forTag tag: String) async {
+        let pending = currentReconciledDismissals(forTag: tag)
+        for dismissal in pending {
+            guard !Task.isCancelled else { return }
+            let box = CancellableWaitBox()
+            await withTaskCancellationHandler {
+                await withCheckedContinuation { continuation in
+                    box.wait(continuation, cancelled: Task.isCancelled) {
+                        dismissal.done { box.finish() }
+                    }
+                }
+            } onCancel: {
+                box.finish()
+            }
+        }
+    }
+
+    private static func currentReconciledDismissals(forTag tag: String) -> [Guarantee<Void>] {
+        reportedTokenDefaultsLock.lock()
+        defer { reportedTokenDefaultsLock.unlock() }
+        return inFlightReconciledDismissals[tag].map { Array($0.values) } ?? []
     }
 
     private static func currentEndingActivityIDs() -> Set<String> {
@@ -1112,6 +1288,15 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
     static let reportedTokenRecordsKey = "liveActivityReportedTokenRecords"
     private static let reportedTokenDefaultsLock = NSLock()
     private static var endingActivityIDs: Set<String> = []
+    private static var inFlightReconciledDismissals: [String: [UUID: Guarantee<Void>]] = [:]
+
+    /// Identifies a server's current webhook registration without writing raw `webhookID` values
+    /// into plain UserDefaults, so re-registering a server invalidates earlier acknowledgements.
+    static func acknowledgementKey(for server: Server) -> String {
+        let digest = SHA256.hash(data: Data(server.info.connection.webhookID.utf8))
+        let hash = digest.map { String(format: "%02x", $0) }.joined()
+        return "\(server.identifier.rawValue):\(hash)"
+    }
 
     /// Whether Core holds a push token for the Live Activity with `tag`, so an end it re-sends
     /// through APNs reaches the activity while the app is suspended. Readable from the extensions.
@@ -1153,7 +1338,7 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
             activityID: activity.id,
             tokenHex: tokenHex
         )
-        return Set(targetServers.map(\.identifier.rawValue)).isSubset(of: acknowledged)
+        return Set(targetServers.map(Self.acknowledgementKey(for:))).isSubset(of: acknowledged)
     }
 
     private func reportedTokenTags() -> Set<String> {
@@ -1163,12 +1348,12 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         return Set(defaults.stringArray(forKey: Self.reportedTokenTagsKey) ?? [])
     }
 
-    private func rememberReportedToken(tag: String, activityID: String, tokenHex: String, serverID: String) {
+    private func rememberReportedToken(tag: String, activityID: String, tokenHex: String, serverKey: String) {
         Self.persistReportedToken(
             tag: tag,
             activityID: activityID,
             tokenHex: tokenHex,
-            serverID: serverID,
+            serverKey: serverKey,
             in: reportedTokenDefaults
         )
     }
@@ -1187,39 +1372,60 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         return existingToken != tokenHex
     }
 
+    @discardableResult
     private static func persistReportedToken(
         tag: String,
         activityID: String,
         tokenHex: String,
-        serverID: String,
+        serverKey: String,
         allowOverwriteSameActivity: Bool = true,
         in defaults: UserDefaults?
-    ) {
-        guard let defaults else { return }
+    ) -> Bool {
+        guard let defaults else { return true }
         reportedTokenDefaultsLock.lock()
         defer { reportedTokenDefaultsLock.unlock() }
         var records = defaults.dictionary(forKey: reportedTokenRecordsKey) ?? [:]
         if !allowOverwriteSameActivity,
            hasConflictingRecordedToken(in: records, tag: tag, activityID: activityID, tokenHex: tokenHex) {
-            return
+            return false
         }
         var tags = Set(defaults.stringArray(forKey: reportedTokenTagsKey) ?? [])
         if tags.insert(tag).inserted {
             defaults.set(Array(tags), forKey: reportedTokenTagsKey)
         }
-        var serverIDs = existingAcknowledgedServerIDs(in: records, tag: tag, activityID: activityID, tokenHex: tokenHex)
-        serverIDs.insert(serverID)
+        var serverKeys = existingAcknowledgedServerIDs(
+            in: records,
+            tag: tag,
+            activityID: activityID,
+            tokenHex: tokenHex
+        )
+        serverKeys.insert(serverKey)
         records[tag] = [
             "activityID": activityID,
             "tokenHex": tokenHex,
-            "serverIDs": Array(serverIDs).sorted(),
+            "serverIDs": Array(serverKeys).sorted(),
         ]
+        defaults.set(records, forKey: reportedTokenRecordsKey)
+        return true
+    }
+
+    private static func invalidateServerAcknowledgement(tag: String, serverKey: String, in defaults: UserDefaults?) {
+        guard let defaults else { return }
+        reportedTokenDefaultsLock.lock()
+        defer { reportedTokenDefaultsLock.unlock() }
+        guard var records = defaults.dictionary(forKey: reportedTokenRecordsKey),
+              var record = records[tag] as? [String: Any],
+              var serverKeys = record["serverIDs"] as? [String] else {
+            return
+        }
+        serverKeys.removeAll { $0 == serverKey }
+        record["serverIDs"] = serverKeys
+        records[tag] = record
         defaults.set(records, forKey: reportedTokenRecordsKey)
     }
 
     private static func isDifferentActivity(record: [String: Any], expectedActivityID: String?) -> Bool {
-        guard let expectedActivityID,
-              let recordedActivityID = record["activityID"] as? String else {
+        guard let recordedActivityID = record["activityID"] as? String else {
             return false
         }
         return recordedActivityID != expectedActivityID
@@ -1227,7 +1433,7 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
 
     private static func persistTagForPendingDismissal(
         tag: String,
-        serverID: String,
+        serverKey: String,
         expectedActivityID: String?,
         in defaults: UserDefaults?
     ) -> Bool {
@@ -1243,9 +1449,9 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         if tags.insert(tag).inserted {
             defaults.set(Array(tags), forKey: reportedTokenTagsKey)
         }
-        var serverIDs = Set(record["serverIDs"] as? [String] ?? [])
-        serverIDs.insert(serverID)
-        record["serverIDs"] = Array(serverIDs).sorted()
+        var serverKeys = Set(record["serverIDs"] as? [String] ?? [])
+        serverKeys.insert(serverKey)
+        record["serverIDs"] = Array(serverKeys).sorted()
         records[tag] = record
         defaults.set(records, forKey: reportedTokenRecordsKey)
         return true
@@ -1253,16 +1459,16 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
 
     private static func clearReportedToken(
         tag: String,
-        serverID: String? = nil,
+        serverKey: String? = nil,
         expectedActivityID: String? = nil,
         in defaults: UserDefaults?
     ) {
         guard let defaults else { return }
         reportedTokenDefaultsLock.lock()
         defer { reportedTokenDefaultsLock.unlock() }
-        if let serverID, keepTagIfOtherServersRemain(
+        if let serverKey, keepTagIfOtherServersRemain(
             tag: tag,
-            removingServerID: serverID,
+            removingServerKey: serverKey,
             expectedActivityID: expectedActivityID,
             in: defaults
         ) {
@@ -1280,7 +1486,7 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
 
     private static func keepTagIfOtherServersRemain(
         tag: String,
-        removingServerID serverID: String,
+        removingServerKey serverKey: String,
         expectedActivityID: String?,
         in defaults: UserDefaults
     ) -> Bool {
@@ -1291,14 +1497,14 @@ public actor LiveActivityRegistry: LiveActivityRegistryProtocol {
         if isDifferentActivity(record: record, expectedActivityID: expectedActivityID) {
             return true
         }
-        guard var serverIDs = record["serverIDs"] as? [String] else {
+        guard var serverKeys = record["serverIDs"] as? [String] else {
             return false
         }
-        serverIDs.removeAll { $0 == serverID }
-        guard !serverIDs.isEmpty else {
+        serverKeys.removeAll { $0 == serverKey }
+        guard !serverKeys.isEmpty else {
             return false
         }
-        record["serverIDs"] = serverIDs
+        record["serverIDs"] = serverKeys
         records[tag] = record
         defaults.set(records, forKey: reportedTokenRecordsKey)
         return true
