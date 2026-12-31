@@ -3,6 +3,7 @@ import PackageDescription
 
 /// What draws a dashboard, one library per kind of screen:
 ///
+/// - `HADashboardTVKit` draws a dashboard on an Apple TV, for a remote instead of a finger.
 /// - `HADashboardWatchKit` draws a dashboard on an Apple Watch.
 ///
 /// They draw what [HADashboardKit](https://github.com/bgoncal/HADashboardKit) reads and keeps up to date, and know
@@ -17,6 +18,7 @@ let package = Package(
         .watchOS(.v9),
     ],
     products: [
+        .library(name: "HADashboardTVKit", targets: ["HADashboardTVKit"]),
         .library(name: "HADashboardWatchKit", targets: ["HADashboardWatchKit"]),
     ],
     dependencies: [
@@ -25,6 +27,15 @@ let package = Package(
         .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols", .upToNextMajor(from: "7.0.0")),
     ],
     targets: [
+        // Its files are empty anywhere but on tvOS, so that the package still builds for the other platforms.
+        .target(
+            name: "HADashboardTVKit",
+            dependencies: [
+                .product(name: "HADashboardRuntimeKit", package: "HADashboardKit"),
+                "SFSafeSymbols",
+            ]
+        ),
+
         // Its files are empty anywhere but on watchOS.
         .target(
             name: "HADashboardWatchKit",
