@@ -9,7 +9,8 @@ struct EntityAddToDestinationAppEnumTests {
     @Test("The watch takes the domains its home screen can render")
     func watchSupportsWatchAddableDomains() {
         #expect(EntityAddToDestinationAppEnum.appleWatch.supports(entityId: "light.kitchen"))
-        #expect(!EntityAddToDestinationAppEnum.appleWatch.supports(entityId: "camera.porch"))
+        #expect(EntityAddToDestinationAppEnum.appleWatch.supports(entityId: "media_player.kitchen"))
+        #expect(!EntityAddToDestinationAppEnum.appleWatch.supports(entityId: "calendar.family"))
     }
 
     @Test("CarPlay takes the domains quick access can render")

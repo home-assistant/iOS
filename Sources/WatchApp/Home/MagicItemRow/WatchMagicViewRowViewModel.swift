@@ -81,28 +81,19 @@ final class WatchMagicViewRowViewModel: ObservableObject {
 
     /// Whether every tap on the row (icon included) opens the entity's screen. Locks never toggle
     /// from the home screen — they're security-sensitive, so the action is an explicit one on their
-    /// own screen. Climate and vacuums have no single tap action at all. Unlike `hasControls` this
-    /// doesn't wait for the polled state: the screen handles an unknown state itself.
+    /// own screen. Thermostats, media players, alarms, numbers and the like have no single tap action
+    /// at all. Unlike `hasControls` this doesn't wait for the polled state: the screen handles an
+    /// unknown state itself.
     var opensScreenOnTap: Bool {
-        guard item.type == .entity, let domain = item.domain else { return false }
-        return [.lock, .climate, .vacuum].contains(domain)
+        item.opensWatchScreen
     }
 
     /// Whether the row's body opens the entity's screen, once the polled state proves the entity can
     /// do more than toggle (dim a light, position a cover, set a fan's speed…). False until the first
     /// snapshot arrives — or for entities without adjustable capabilities — so a tap just toggles.
     var hasControls: Bool {
-        guard item.type == .entity, let liveEntity, let domain = item.domain else { return false }
-        switch domain {
-        case .light:
-            return LightCapabilities(entity: liveEntity).hasAdjustableControls
-        case .cover:
-            return CoverCapabilities(entity: liveEntity).hasAdjustableControls
-        case .fan:
-            return FanCapabilities(entity: liveEntity).hasAdjustableControls
-        default:
-            return false
-        }
+        guard item.type == .entity, let liveEntity else { return false }
+        return liveEntity.hasWatchControls
     }
 
     // MARK: - Entity state
