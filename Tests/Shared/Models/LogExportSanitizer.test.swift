@@ -114,6 +114,17 @@ struct LogExportSanitizerTests {
         )
     }
 
+    @Test func theAppsOwnDatabaseIsLeftAsItWas() throws {
+        let directory = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let database = try makeDatabase()
+
+        _ = try LogExportSanitizer.sanitizedCopy(ofDatabase: database, in: directory)
+
+        let latitude = try database.read { try Double.fetchOne($0, sql: "SELECT latitude FROM locationHistory") }
+        #expect(latitude == 52.359998)
+    }
+
     /// A copy that could not be sanitized must not stay where an archive of the directory takes it.
     @Test func aCopyThatCannotBeSanitizedIsNotLeftBehind() throws {
         let directory = try makeDirectory()

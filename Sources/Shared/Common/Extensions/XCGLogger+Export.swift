@@ -52,9 +52,14 @@ public extension XCGLogger {
     /// Builds the archive away from the calling thread: copying the database and zipping every log
     /// is too much for the main one.
     func makeArchive() async -> URL? {
+        await Self.makeArchive { self.archiveURL() }
+    }
+
+    /// Runs `build` on a queue of its own and hands back what it built.
+    internal static func makeArchive(building build: @escaping () -> URL?) async -> URL? {
         await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
-                continuation.resume(returning: self.archiveURL())
+                continuation.resume(returning: build())
             }
         }
     }
@@ -71,7 +76,8 @@ public extension XCGLogger {
         let fileManager = FileManager.default
 
         let fileName = DateFormatter(
-            withFormat: "yyyy-MM-dd'_'HH'.'mm'.'ssZ'.logs.zip'",
+            // To the millisecond: two archives built in the same second must not be one file.
+            withFormat: "yyyy-MM-dd'_'HH'.'mm'.'ss'.'SSSZ'.logs.zip'",
             locale: "en_US_POSIX"
         ).string(from: Date())
 

@@ -171,6 +171,8 @@ struct DebugView: View {
                         )
                     }
                 }
+                // One archive at a time: a second tap would build another and share it over the first.
+                .disabled(loadingLogs)
             }
         }
         .shareSheet(item: $logsShare) {

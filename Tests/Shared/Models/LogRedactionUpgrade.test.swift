@@ -85,6 +85,23 @@ struct LogRedactionUpgradeTests {
         #expect(fixture.files == everyFile)
     }
 
+    /// What could not be removed, or even looked for, is not noted as removed: the next start
+    /// tries again.
+    @Test(arguments: [0o555, 0o000])
+    func whatCannotBeRemovedIsTriedAgainAtTheNextStart(permissions: Int) throws {
+        let fixture = try Fixture()
+        try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: fixture.logs.path)
+
+        fixture.upgrade()
+
+        #expect(fixture.defaults.object(forKey: LogRedactionUpgrade.versionKey) == nil)
+
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: fixture.logs.path)
+        fixture.upgrade()
+        #expect(fixture.files.isEmpty)
+        #expect(fixture.defaults.integer(forKey: LogRedactionUpgrade.versionKey) == LogRedactionUpgrade.version)
+    }
+
     /// A first install has nothing to remove, and nothing to trip over.
     @Test func aFirstInstallOnlyNotesTheVersion() throws {
         let fixture = try Fixture()
