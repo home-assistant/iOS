@@ -279,7 +279,7 @@ jobs:
             ~/Library/Developer/Xcode/DerivedData/HomeAssistant-*/Logs/Test
             ~/Library/Logs/scan
 
-  # A pull request has to test the code it brings: at least 90% of the lines it adds
+  # A pull request has to test the code it brings: at least 95% of the lines it adds
   # or changes, and that the unit tests are able to run at all, must actually be run
   # by them. This job measures the number and fails below the bar; the result is
   # uploaded for the "Patch coverage review" workflow, which runs with a token that
@@ -299,7 +299,7 @@ jobs:
       actions: read
       contents: read
     env:
-      COVERAGE_THRESHOLD: "90"
+      COVERAGE_THRESHOLD: "95"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
