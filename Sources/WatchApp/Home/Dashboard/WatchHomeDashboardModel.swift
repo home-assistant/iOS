@@ -33,6 +33,8 @@ final class WatchHomeDashboardModel: ObservableObject {
     private static let staleInterval: TimeInterval = 90
     /// How long the server has to answer once a page is opened, before anything is said of it.
     private static let answerTimeout: TimeInterval = 30
+    /// How long the states saved for the next launch are kept before they are saved again.
+    private static let savedStatesInterval: TimeInterval = 600
     /// How long after an action the states are read again, for the server to have carried it out.
     private static let actionDelay: TimeInterval = 1
     private static let defaultLanguage = "en"
@@ -55,6 +57,8 @@ final class WatchHomeDashboardModel: ObservableObject {
     @Published private(set) var isReady = false
     /// Whether there is nothing to show because the server doesn't answer.
     @Published private(set) var isUnreachable = false
+    /// Whether what is shown was saved the last time, with the server still to answer.
+    @Published private(set) var isShowingSavedStates = false
     /// Opens what a tap leads to. Set by the page on screen.
     var open: ((Request) -> Void)?
     let entityPollers: WatchHomeDashboardEntityPollers
@@ -77,6 +81,7 @@ final class WatchHomeDashboardModel: ObservableObject {
         abandonInterval: WatchHomeDashboardModel.abandonInterval
     )
     private var lastUpdate: Date?
+    private var lastSavedStatesAt: Date?
     private var hasFailed = false
     private var startedAt = Current.date()
     private var pagesOnScreen = 0
@@ -88,6 +93,7 @@ final class WatchHomeDashboardModel: ObservableObject {
         self.serverId = serverId
         self.context = DashboardContext(strings: .app, describer: .app(icons: icons))
         self.entityPollers = WatchHomeDashboardEntityPollers(serverId: serverId, states: context.states)
+        entityPollers.onAnswer = { [weak self] in self?.serverDidAnswer() }
         context.perform = { [weak self] in self?.handle($0) }
         // Whether the server was starting is only known from when the phone last asked. What it has shows
         // in its states.
@@ -100,23 +106,35 @@ final class WatchHomeDashboardModel: ObservableObject {
 
     // MARK: - What the home is made of
 
-    /// Reads what the phone last sent, when it is any different from what is shown.
+    /// Reads what the phone last sent, when it is any different from what is shown, and the states saved
+    /// the last time until the server has answered with its own.
     func load() async {
         latestLoad += 1
         let load = latestLoad
         let serverId = serverId
         let shown = contents
-        let (contents, answers) = await Task.detached(priority: .userInitiated) {
+        let needsSavedStates = entityIds == nil
+        let (contents, answers, saved) = await Task.detached(priority: .userInitiated) {
             let contents = WatchHomeDashboardStore.load(serverId: serverId)
             // Reading what they say takes far longer than comparing them.
-            return (contents, contents == shown ? nil : contents.flatMap(DashboardCacheContents.init(data:)))
+            let answers = contents == shown ? nil : contents.flatMap(DashboardCacheContents.init(data:))
+            let states = needsSavedStates ? WatchHomeStatesCache.load(serverId: serverId) : nil
+            let saved = states.flatMap { try? WatchEntityStateFetcher.entities(from: $0) }
+            return (contents, answers, saved)
         }.value
         // A later load read the same or something newer.
-        guard load == latestLoad, let answers else { return }
-        self.contents = contents
-        icons.map = WatchHomeDashboardIcons.icons(in: answers.responses)
-        data.applyWatchHome(answers.responses)
-        regenerate()
+        guard load == latestLoad else { return }
+        if let answers {
+            self.contents = contents
+            icons.map = WatchHomeDashboardIcons.icons(in: answers.responses)
+            data.applyWatchHome(answers.responses)
+        }
+        if entityIds == nil, let saved, !saved.isEmpty {
+            isShowingSavedStates = true
+            apply(saved)
+        } else if answers != nil {
+            regenerate()
+        }
     }
 
     private func regenerate() {
@@ -213,7 +231,7 @@ final class WatchHomeDashboardModel: ObservableObject {
         if self.isUnreachable != isUnreachable {
             self.isUnreachable = isUnreachable
         }
-        let isOld = lastUpdate.map { now.timeIntervalSince($0) >= Self.staleInterval } ?? false
+        let isOld = lastUpdate.map { now.timeIntervalSince($0) >= Self.staleInterval } ?? (entityIds != nil)
         let isStale = isOld && !isWaiting
         if context.states.isStale != isStale {
             context.states.isStale = isStale
@@ -234,6 +252,10 @@ final class WatchHomeDashboardModel: ObservableObject {
                     hasFailed = false
                     lastUpdate = now
                     apply(entities)
+                    serverDidAnswer()
+                    if let data {
+                        keepForNextLaunch(data, at: now)
+                    }
                 } else if entities == nil {
                     hasFailed = allStates.hasFailed
                 }
@@ -256,12 +278,33 @@ final class WatchHomeDashboardModel: ObservableObject {
             if isComplete {
                 lastUpdate = now
             }
+            serverDidAnswer()
             for (entityId, digest) in digests {
                 if let entity = context.states.entity(entityId)?.applying(digest) {
                     context.states.update(entity)
                 }
             }
             updateStaleness()
+        }
+    }
+
+    private func serverDidAnswer() {
+        guard isShowingSavedStates else { return }
+        isShowingSavedStates = false
+    }
+
+    private func keepForNextLaunch(_ states: Data, at now: Date) {
+        if let lastSavedStatesAt, now.timeIntervalSince(lastSavedStatesAt) < Self.savedStatesInterval {
+            return
+        }
+        lastSavedStatesAt = now
+        let serverId = serverId
+        Task.detached(priority: .utility) {
+            do {
+                try WatchHomeStatesCache.save(states, serverId: serverId)
+            } catch {
+                Current.Log.error("The states of the home could not be saved for the next launch: \(error)")
+            }
         }
     }
 

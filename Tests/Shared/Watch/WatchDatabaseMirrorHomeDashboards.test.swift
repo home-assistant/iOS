@@ -17,8 +17,14 @@ struct WatchDatabaseMirrorHomeDashboardsTests {
         Current.database = { database }
 
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        try WatchHomeDashboardStore.$directoryOverride.withValue(directory, operation: body)
+        let states = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            try? FileManager.default.removeItem(at: directory)
+            try? FileManager.default.removeItem(at: states)
+        }
+        try WatchHomeDashboardStore.$directoryOverride.withValue(directory) {
+            try WatchHomeStatesCache.$directoryOverride.withValue(states, operation: body)
+        }
     }
 
     private func mirror(_ homeDashboards: [String: Data]?) -> WatchDatabaseMirror {
@@ -94,6 +100,17 @@ struct WatchDatabaseMirrorHomeDashboardsTests {
 
             try WatchHomeDashboardStore.save(Data("other".utf8), serverId: "s2")
             #expect(WatchDatabaseMirror.localHomeDashboardsDigest() != sent.tableDigests()[Self.digestKey])
+        }
+    }
+
+    @Test func applyingForgetsTheStatesSavedForTheServersThatAreGone() throws {
+        try withStore {
+            try WatchHomeStatesCache.save(Data("[]".utf8), serverId: "s1")
+            try WatchHomeStatesCache.save(Data("[]".utf8), serverId: "s2")
+
+            try mirror(["s1": Data("a".utf8)]).apply()
+
+            #expect(WatchHomeStatesCache.serverIds == ["s1"])
         }
     }
 

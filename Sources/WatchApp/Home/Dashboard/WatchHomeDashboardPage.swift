@@ -37,6 +37,7 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
         Group {
             if let view = model.view(atPath: viewPath), view.hasContentOnWatch {
                 WatchDashboardView(view: view, header: { header }, footer: { footer })
+                    .environment(\.watchDashboardIsWaiting, model.isShowingSavedStates)
             } else {
                 ScrollView {
                     header
@@ -49,9 +50,7 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
                             .multilineTextAlignment(.center)
                             .padding()
                     } else {
-                        ProgressView()
-                            .progressViewStyle(.circular)
-                            .padding()
+                        WatchDashboardSkeletonView(label: FrontendStrings.uiCommonLoading)
                     }
                     footer
                 }
