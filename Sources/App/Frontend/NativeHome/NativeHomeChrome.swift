@@ -56,7 +56,11 @@ struct NativeHomeChrome: ViewModifier {
                 get: { presents ? viewModel.router.areaSheet : nil },
                 set: { viewModel.router.areaSheet = $0 }
             )) { sheet in
-                NativeHomeSheetView(viewModel: viewModel, sheet: sheet, sourceNamespace: transitionNamespace)
+                NativeHomeSheetView(
+                    viewModel: viewModel,
+                    sheet: sheet,
+                    sourceNamespace: viewModel.router.cardNamespace(in: transitionNamespace)
+                )
             }
             // Word that the server is out of reach, above the pages and their bars.
             .modifier(NativeHomeConnectionBannerModifier(viewModel: viewModel))

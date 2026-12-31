@@ -517,6 +517,108 @@ struct NativeHomePageRenderTests {
         }
     }
 
+    /// A swipe that ends on another view's page moves the app to it, and picking a view from the
+    /// menu turns to its page.
+    @Test func swipingADashboardGoesBetweenItsViews() async throws {
+        try await withPickerStyle(.titleMenu) {
+            try await withPage(address: "/rooms", preloading: ["rooms"]) { _, _, driver, address in
+                await driver.settle()
+                let pager = try #require(pager(in: driver))
+                // The subview has no page.
+                #expect(pager.numberOfItems(inSection: 0) == 2)
+
+                await swipe(pager, toPage: 1, in: driver)
+                let moved = await driver.waitUntil { address.value == "/rooms/second" }
+                #expect(moved)
+
+                let viewPicked = await selectMenuItem("Main", besides: "Second", in: driver)
+                #expect(viewPicked)
+                #expect(address.value == "/rooms/main")
+                let turned = await driver.waitUntil { pager.contentOffset.x < 1 }
+                #expect(turned)
+            }
+        }
+    }
+
+    /// A swipe on a pushed dashboard changes view in its place on the stack.
+    @Test func swipingAPushedDashboardTakesItsPlace() async throws {
+        try await withPage(address: "/home", preloading: ["rooms"]) { _, viewModel, driver, address in
+            viewModel.router.path = [NativeHomePath.route(urlPath: "rooms", viewId: "main")]
+            let pushed = await driver.waitUntil { driver.depth == 2 && pager(in: driver) != nil }
+            try #require(pushed)
+            await driver.settle()
+
+            try await swipe(#require(pager(in: driver)), toPage: 1, in: driver)
+            let moved = await driver.waitUntil {
+                viewModel.router.path == [NativeHomePath.route(urlPath: "rooms", viewId: "second")]
+            }
+            #expect(moved)
+            #expect(address.value == "/home")
+        }
+    }
+
+    /// Cards of two views can go by the same name: what a tap presents grows out of the one on the
+    /// page that is on screen.
+    @Test func detailsGrowOutOfACardOfThePageOnScreen() async throws {
+        try await withPage(address: "/rooms", preloading: ["rooms"]) { _, viewModel, driver, address in
+            await driver.settle()
+            let (level, sources) = try #require(viewModel.router.pageSources.first)
+            let first = try #require(sources.current)
+            #expect(first != level)
+            #expect(viewModel.router.cardNamespace(in: level) == first)
+
+            try await swipe(#require(pager(in: driver)), toPage: 1, in: driver)
+            let moved = await driver.waitUntil { address.value == "/rooms/second" && sources.current != first }
+            #expect(moved)
+            #expect(viewModel.router.cardNamespace(in: level) == sources.current)
+
+            viewModel.context.lastTapSource = "card"
+            viewModel.router.presentMoreInfo(entityId: "light.kitchen")
+            let shown = await driver.waitUntil { driver.presented != nil }
+            #expect(shown)
+            #expect(viewModel.router.moreInfo?.sourceID == "card")
+            viewModel.router.moreInfo = nil
+            let closed = await driver.waitUntil { driver.presented == nil }
+            #expect(closed)
+
+            viewModel.context.lastTapSource = "card"
+            viewModel.router.presentCamera(entityId: "camera.door")
+            let cameraShown = await driver.waitUntil { driver.presented != nil }
+            #expect(cameraShown)
+        }
+    }
+
+    /// Switched off in the experiment's configuration, a dashboard is one view at a time.
+    @Test func aDashboardDoesNotSwipeWhenThatIsSwitchedOff() async throws {
+        let configuration = NativeHomeConfiguration.shared
+        let previous = configuration.swipesBetweenViews
+        configuration.swipesBetweenViews = false
+        defer { configuration.swipesBetweenViews = previous }
+        try await withPage(address: "/rooms", preloading: ["rooms"]) { _, viewModel, driver, _ in
+            await driver.settle()
+            #expect(viewModel.isDashboardLoaded(urlPath: "rooms"))
+            #expect(pager(in: driver) == nil)
+        }
+    }
+
+    /// There is nothing to swipe to from a subview, nor in a dashboard with one view the app draws.
+    @Test(arguments: ["/rooms/hidden", "/rooms/main"])
+    func aViewWithNoneBesideItDoesNotSwipe(address: String) async throws {
+        try await withPage(address: address, preloading: ["rooms"], configure: { stub in
+            guard address == "/rooms/main" else {
+                return
+            }
+            stub.dashboards["rooms"] = HAData(value: ["title": "Rooms", "views": [
+                ["title": "Main", "path": "main", "cards": [["type": "markdown", "content": "Hello"]]],
+                ["title": "Generated", "path": "generated", "strategy": ["type": "custom:made-up"]],
+            ]])
+        }) { _, viewModel, driver, _ in
+            await driver.settle()
+            #expect(viewModel.isDashboardLoaded(urlPath: "rooms"))
+            #expect(pager(in: driver) == nil)
+        }
+    }
+
     @Test func aDashboardOpenedOnASubviewLeadsBackToTheViewItNames() async throws {
         try await withPage(address: "/rooms/hidden", preloading: ["rooms"]) { _, viewModel, driver, address in
             let drawn = await driver.waitUntil { viewModel.isDashboardLoaded(urlPath: "rooms") }
@@ -872,6 +974,20 @@ struct NativeHomePageRenderTests {
         }
         await print("Not on screen: \(label), only \(driver.accessibilityLabels())")
         return false
+    }
+
+    /// What the pages of a dashboard's views are swiped in, where there are several.
+    private func pager(in driver: SwiftUIScreenDriver) -> UICollectionView? {
+        driver.views(of: UICollectionView.self).first(where: \.isPagingEnabled)
+    }
+
+    /// Leaves the pager on a page, as a finger does.
+    private func swipe(_ pager: UICollectionView, toPage page: Int, in driver: SwiftUIScreenDriver) async {
+        pager.delegate?.scrollViewWillBeginDragging?(pager)
+        pager.contentOffset.x = pager.bounds.width * CGFloat(page)
+        pager.delegate?.scrollViewDidEndDragging?(pager, willDecelerate: false)
+        pager.delegate?.scrollViewDidEndDecelerating?(pager)
+        await driver.settle()
     }
 
     private func withPickerStyle(_ style: NativeHomeViewPickerStyle, _ body: () async throws -> Void) async throws {

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 @testable import HomeAssistant
 @testable import Shared
@@ -46,6 +47,20 @@ struct NativeHomeRouterStackTests {
         // Nothing of a dashboard's on the stack: it is left as it is.
         fixture.router.popDashboardRoutes()
         #expect(fixture.router.path == ["areas-kitchen"])
+    }
+
+    /// Everything on every page is checked again when the router says it changed, which a swipe from
+    /// one view of a dashboard to the next is felt by.
+    @Test func goingToAnotherViewTellsNobodyThatSomethingChanged() {
+        let fixture = makeFixture(address: "/lovelace/rooms")
+        var changes = 0
+        let observation = fixture.router.objectWillChange.sink { changes += 1 }
+        defer { observation.cancel() }
+
+        fixture.router.move(to: "/lovelace/lights")
+
+        #expect(fixture.router.address == "/lovelace/lights")
+        #expect(changes == 0)
     }
 
     @Test func aViewShownFromOutsideReplacesTheStack() {

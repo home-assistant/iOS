@@ -4128,6 +4128,12 @@ public enum L10n {
         /// Segmented picker at the top
         public static var topSegmented: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.top_segmented") }
       }
+      public enum ViewSwipe {
+        /// Swipe left or right on a dashboard to go to the view beside it.
+        public static var footer: String { return L10n.tr("Localizable", "native_home.configuration.view_swipe.footer") }
+        /// Swipe between views
+        public static var title: String { return L10n.tr("Localizable", "native_home.configuration.view_swipe.title") }
+      }
     }
     public enum Connection {
       /// Not connected to %@. Reconnecting…

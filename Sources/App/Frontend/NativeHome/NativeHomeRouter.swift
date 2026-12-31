@@ -137,6 +137,17 @@ final class NativeHomeRouter: ObservableObject {
         self.context = context
     }
 
+    /// The pages of the dashboards that are swiped between, by the namespace of what they are in:
+    /// the tabs, or a sheet over them.
+    var pageSources: [Namespace.ID: NativeDashboardPageSources] = [:]
+
+    /// The namespace the card that was tapped is a transition source in.
+    ///
+    /// - Parameter namespace: that of what the card is in: the tabs, or a sheet over them.
+    func cardNamespace(in namespace: Namespace.ID) -> Namespace.ID {
+        pageSources[namespace]?.current ?? namespace
+    }
+
     /// A binding to a part of where the user is, for the stack or sheet that shows it.
     func binding<Value>(_ keyPath: ReferenceWritableKeyPath<NativeHomeRouter, Value>) -> Binding<Value> {
         Binding(
@@ -317,7 +328,9 @@ final class NativeHomeRouter: ObservableObject {
     /// (a tab, a link, a notification), the sheet goes. An editor goes with whatever page it was
     /// opened from.
     func didMove(to address: String?) {
-        if let previous = self.address, let address, previous != address {
+        // Only when there is one: setting it says that something changed, to everything drawn from
+        // the router, and the app moves on every swipe between the views of a dashboard.
+        if editor != nil, let previous = self.address, let address, previous != address {
             editor = nil
         }
         self.address = address

@@ -26,6 +26,11 @@ struct NativeHomeConfigurationView: View {
                 Text(L10n.NativeHome.Configuration.ViewPicker.footer)
             }
             Section {
+                Toggle(L10n.NativeHome.Configuration.ViewSwipe.title, isOn: $configuration.swipesBetweenViews)
+            } footer: {
+                Text(L10n.NativeHome.Configuration.ViewSwipe.footer)
+            }
+            Section {
                 Picker(
                     L10n.NativeHome.Configuration.Disconnected.header,
                     selection: $configuration.disconnectedStyle
