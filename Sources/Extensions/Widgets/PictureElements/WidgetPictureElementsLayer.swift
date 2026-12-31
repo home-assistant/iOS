@@ -1,0 +1,23 @@
+import CoreGraphics
+import Foundation
+
+/// A picture drawn on top of the background, such as the lit version of one room.
+struct WidgetPictureElementsLayer: Codable, Equatable {
+    /// The entity whose state picks the picture, `nil` for one that never changes.
+    var entityId: String?
+    /// The picture for each state. States that are not listed use `defaultImagePath`.
+    var imagePaths: [String: String]
+    var defaultImagePath: String?
+    /// The point `anchor` is placed on, in fractions of the background.
+    var position: CGPoint
+    /// The point of the layer that lands on `position`, in fractions of the layer.
+    var anchor: CGPoint
+    /// Fraction of the background's width. The height follows from the picture.
+    var width: Double
+    /// The CSS `mix-blend-mode`, when the element sets one.
+    var blendMode: String?
+
+    func imagePath(state: String?) -> String? {
+        state.flatMap { imagePaths[$0] } ?? defaultImagePath
+    }
+}
