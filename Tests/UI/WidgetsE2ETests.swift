@@ -463,6 +463,66 @@ final class WidgetsE2ETests: XCTestCase {
         XCTAssertNotEqual(app.state, .runningForeground, "The tile opened the app")
     }
 
+    /// The card is the fixture's own (`.github/e2e/homeassistant/e2e_plan.yaml`): an icon for the
+    /// light, the switch and the cover, each told by the card to toggle on a tap.
+    func test15PictureElements() {
+        turnOff(Entity.light)
+        turnOff(Entity.switch)
+        server.callService("cover", "close_cover", ["entity_id": Entity.cover])
+
+        let widget = system.addWidget("Picture elements", size: .medium)
+        wait(for: widget.staticTexts["Edit the widget to choose a picture elements card."], "request for a card")
+        system.editWidget()
+        // The menu names a card with the dashboard it is on after its title.
+        system.choose("Ground floor, E2E Plan", for: "Card")
+        system.closeWidgetEditor()
+        let light = icon("E2E Light", in: widget)
+        wait(for: light, "light's icon")
+
+        // Lights and switches are toggled where they are, each by its own icon.
+        tap(light, until: { self.server.state(of: Entity.light) == "on" }, "The light is not on")
+        XCTAssertEqual(server.state(of: Entity.switch), "off")
+        waitForRedraw()
+        tap(
+            icon("E2E Switch", in: widget),
+            until: { self.server.state(of: Entity.switch) == "on" },
+            "The switch is not on"
+        )
+        XCTAssertEqual(server.state(of: Entity.light), "on")
+        waitForRedraw()
+        tap(
+            icon("E2E Light", in: widget),
+            until: { self.server.state(of: Entity.light) == "off" },
+            "The light is not off"
+        )
+        XCTAssertNotEqual(app.state, .runningForeground, "Toggling opened the app")
+
+        // A light switched somewhere else is not on the picture until the widget reads the states
+        // again, which the time in its corner has it do at once.
+        waitForRedraw()
+        server.callService("light", "turn_on", ["entity_id": Entity.light])
+        tap(
+            widget.buttons["Refresh widget"],
+            until: { self.icon("E2E Light", in: widget).value as? String == "On" },
+            "Reloading did not show the light on"
+        )
+        XCTAssertNotEqual(app.state, .runningForeground, "Reloading opened the app")
+
+        // An icon asks for the opposite of what the widget shows. A light switched off somewhere else
+        // is still shown on, so its icon asks for it to be off: it stays off, and the widget follows.
+        waitForRedraw()
+        turnOff(Entity.light)
+        icon("E2E Light", in: widget).tap()
+        waitForValue("Off", of: icon("E2E Light", in: widget), "light's icon after a tap on a state out of date")
+        XCTAssertEqual(server.state(of: Entity.light), "off")
+
+        // Anything else opens in the app instead, whatever the card does with it in the frontend.
+        waitForRedraw()
+        widget.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "E2E Cover")).firstMatch.tap()
+        wait(for: moreInfoDialog("E2E Cover"), "cover's more info dialog")
+        XCTAssertEqual(server.state(of: Entity.cover), "closed")
+    }
+
     // MARK: - Lock Screen
 
     func test20LockScreenWidgetsThatRun() {

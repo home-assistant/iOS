@@ -82,3 +82,14 @@ template:
         unique_id: e2e_sensor
         state: "42.5"
         unit_of_measurement: "%"
+
+# The dashboard whose picture elements card the widgets flow puts on the Home Screen. Its pictures are
+# in `www/`.
+lovelace:
+  dashboards:
+    e2e-plan:
+      mode: yaml
+      title: E2E Plan
+      icon: mdi:floor-plan
+      show_in_sidebar: true
+      filename: e2e_plan.yaml
