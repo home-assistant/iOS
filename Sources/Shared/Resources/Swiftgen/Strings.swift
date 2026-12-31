@@ -9427,6 +9427,14 @@ public enum L10n {
       /// Couldn't refresh from the server. This value may be out of date.
       public static var stale: String { return L10n.tr("Localizable", "watch.entity_details.stale") }
     }
+    public enum EntityScreen {
+      /// Hold to unlock
+      public static var holdToUnlock: String { return L10n.tr("Localizable", "watch.entity_screen.hold_to_unlock") }
+      /// Source
+      public static var source: String { return L10n.tr("Localizable", "watch.entity_screen.source") }
+      /// Couldn't refresh
+      public static var stale: String { return L10n.tr("Localizable", "watch.entity_screen.stale") }
+    }
     public enum FanControls {
       /// Power
       public static var power: String { return L10n.tr("Localizable", "watch.fan_controls.power") }
