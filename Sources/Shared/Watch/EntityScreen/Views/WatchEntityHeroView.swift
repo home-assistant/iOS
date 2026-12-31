@@ -4,7 +4,7 @@ import SwiftUI
 struct WatchEntityHeroView: View {
     let fill: WatchEntityFill
     /// The screen's width over the width the sizes were drawn for, so smaller watches fit the same.
-    var scale: CGFloat = 1
+    let scale: CGFloat
 
     /// Whether the value is one number, which is drawn larger than a word: "43", "21.5", "52:34".
     /// A version or a time with hours is read like a word.
@@ -85,7 +85,7 @@ struct WatchEntityHeroView: View {
 }
 
 #Preview {
-    WatchEntityHeroView(fill: .init(icon: .lightbulbIcon, value: "43", unit: "%"))
+    WatchEntityHeroView(fill: .init(icon: .lightbulbIcon, value: "43", unit: "%"), scale: 1)
         .foregroundStyle(.white)
         .frame(width: 208, height: 248)
         .background(.black)

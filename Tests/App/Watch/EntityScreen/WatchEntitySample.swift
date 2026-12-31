@@ -195,8 +195,8 @@ struct WatchEntitySample {
             "current_temperature": 20.4, "temperature": 21.5, "hvac_action": "heating", "supported_features": 441,
         ]) { $1 }),
         .init(name: "climate-cool", entityId: "climate.bedroom", state: "cool", attributes: climateModes.merging([
-            "current_temperature": 25.1, "temperature": 23, "hvac_action": "cooling", "supported_features": 409,
-            "target_temp_step": 1,
+            "current_temperature": 25.1, "temperature": 23, "hvac_action": "cooling", "supported_features": 953,
+            "target_temp_step": 1, "swing_horizontal_modes": ["off", "on"], "swing_horizontal_mode": "on",
         ]) { $1 }),
         .init(
             name: "climate-range-low",

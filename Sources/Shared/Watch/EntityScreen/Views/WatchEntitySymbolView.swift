@@ -4,7 +4,7 @@ import SwiftUI
 /// The picture on a button: a system symbol or the entity's icon.
 struct WatchEntitySymbolView: View {
     let symbol: WatchEntitySymbol
-    var size: CGFloat = 18
+    let size: CGFloat
 
     var body: some View {
         switch symbol {
@@ -18,7 +18,7 @@ struct WatchEntitySymbolView: View {
 
 #Preview {
     HStack {
-        WatchEntitySymbolView(symbol: .system(.playFill))
-        WatchEntitySymbolView(symbol: .icon(.doorOpenIcon))
+        WatchEntitySymbolView(symbol: .system(.playFill), size: 18)
+        WatchEntitySymbolView(symbol: .icon(.doorOpenIcon), size: 18)
     }
 }

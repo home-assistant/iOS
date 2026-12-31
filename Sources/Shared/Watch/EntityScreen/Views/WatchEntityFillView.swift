@@ -5,9 +5,9 @@ import SwiftUI
 struct WatchEntityFillView: View {
     let fill: WatchEntityFill
     /// Whether the bottom corners hold buttons, which moves the text up a little.
-    var hasBottomButtons = false
+    let hasBottomButtons: Bool
     /// 0...1 while the screen is held: how far the hold's colour has risen.
-    var holdProgress: Double = 0
+    let holdProgress: Double
     let onAction: (WatchEntityAction) -> Void
     /// Called when the light's colour button is pressed.
     let onColors: () -> Void
@@ -122,6 +122,8 @@ struct WatchEntityFillView: View {
 #Preview {
     WatchEntityFillView(
         fill: .init(icon: .lightbulbIcon, value: "43", unit: "%", level: 0.43, color: .orange, swatch: .orange),
+        hasBottomButtons: false,
+        holdProgress: 0,
         onAction: { _ in },
         onColors: {}
     )

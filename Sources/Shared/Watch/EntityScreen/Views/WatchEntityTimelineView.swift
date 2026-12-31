@@ -6,7 +6,7 @@ struct WatchEntityTimelineView: View {
     let periods: [ClosedRange<Double>]
     let color: Color
     /// Whether it is drawn over the entity's colour, where it has to be dark to show.
-    var isOnColor = false
+    let isOnColor: Bool
 
     var body: some View {
         GeometryReader { proxy in
@@ -30,7 +30,7 @@ struct WatchEntityTimelineView: View {
 }
 
 #Preview {
-    WatchEntityTimelineView(periods: [0.1 ... 0.2, 0.6 ... 0.62, 0.9 ... 1], color: .orange)
+    WatchEntityTimelineView(periods: [0.1 ... 0.2, 0.6 ... 0.62, 0.9 ... 1], color: .orange, isOnColor: false)
         .padding()
         .background(.black)
 }

@@ -84,7 +84,13 @@ struct WatchEntityScreenSnapshotTests {
             return
         }
         assertWatch(
-            WatchEntityFillView(fill: fill, holdProgress: 0.5, onAction: { _ in }, onColors: {}),
+            WatchEntityFillView(
+                fill: fill,
+                hasBottomButtons: false,
+                holdProgress: 0.5,
+                onAction: { _ in },
+                onColors: {}
+            ),
             named: "lock-held"
         )
     }

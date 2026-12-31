@@ -290,6 +290,10 @@ struct WatchEntityScreenBuilderControlsTests {
             L10n.Climate.Control.SwingMode.title,
         ])
         #expect(more?.items.first?.value == ClimateControlState.displayName(forMode: "home"))
+        // A unit that also swings sideways offers that too.
+        let sideways = menu(self.screen("climate-cool").top?.action)?.items.last
+        #expect(sideways?.title == L10n.Climate.Control.SwingHorizontalMode.title)
+        #expect(command(menu(sideways?.action)?.items.first?.action)?.data == ["swing_horizontal_mode": "off"])
     }
 
     @Test func aThermostatThatKeepsARangeShowsOneEndAtATime() throws {
