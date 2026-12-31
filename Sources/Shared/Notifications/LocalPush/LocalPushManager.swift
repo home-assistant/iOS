@@ -155,6 +155,7 @@ public class LocalPushManager {
     }
 
     public func invalidate() {
+        cancelSubscriptionRetry()
         if let subscription {
             Current.Log.info("cancelling")
             subscription.cancel()
@@ -190,6 +191,12 @@ public class LocalPushManager {
 
     private var subscription: SubscriptionInstance?
 
+    /// How long to wait before each new attempt at a subscription the server didn't know yet; the last
+    /// one repeats. Replaceable in tests.
+    var subscriptionRetryDelays: [TimeInterval] = [5, 10, 30, 60, 300]
+    private var subscriptionRetryCount = 0
+    private var subscriptionRetryTask: Task<Void, Never>?
+
     private func updateSubscription() {
         // Subscribing takes the channel over from the registration's device, so it waits until it is this device's.
         guard !RegistrationOwnership().isRegisteredByAnotherDevice(server) else {
@@ -207,6 +214,7 @@ public class LocalPushManager {
             return
         }
         subscription?.cancel()
+        cancelSubscriptionRetry()
 
         guard let connection = Current.api(for: server)?.connection else {
             Current.Log.error("No API available to update subscription")
@@ -243,10 +251,43 @@ public class LocalPushManager {
             Current.Log.error("failed to subscribe to notifications: \(error)")
             pendingTransitionReason = String(describing: error)
             state = .unavailable
+            if Self.isCommandNotLoadedYet(error) {
+                scheduleSubscriptionRetry()
+            }
         case .success:
             Current.Log.info("started")
+            cancelSubscriptionRetry()
+            subscriptionRetryCount = 0
             state = .available(received: receivedCountAcrossReconnects)
         }
+    }
+
+    /// While Home Assistant starts it accepts connections before `mobile_app` has loaded, and until then
+    /// it answers the subscription with this error. The connection stays up, so nothing else would
+    /// bring the subscription back.
+    private static func isCommandNotLoadedYet(_ error: HAError) -> Bool {
+        guard case let .external(externalError) = error else { return false }
+        return externalError.code == "unknown_command"
+    }
+
+    private func scheduleSubscriptionRetry() {
+        cancelSubscriptionRetry()
+        guard let lastDelay = subscriptionRetryDelays.last else { return }
+        let delay = subscriptionRetryCount < subscriptionRetryDelays.count
+            ? subscriptionRetryDelays[subscriptionRetryCount]
+            : lastDelay
+        subscriptionRetryCount += 1
+        Current.Log.info("retrying local push subscription in \(delay)s")
+        subscriptionRetryTask = Task { @MainActor [weak self] in
+            guard await (try? Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))) != nil,
+                  !Task.isCancelled else { return }
+            self?.reopenSubscription()
+        }
+    }
+
+    private func cancelSubscriptionRetry() {
+        subscriptionRetryTask?.cancel()
+        subscriptionRetryTask = nil
     }
 
     private func observeConnectionState(of connection: HAConnection) {

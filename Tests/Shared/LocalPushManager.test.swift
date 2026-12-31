@@ -117,6 +117,63 @@ class LocalPushManagerTests: XCTestCase {
         XCTAssertEqual(manager.state, .available(received: 1))
     }
 
+    private func waitForSubscriptions(count: Int) {
+        let predicate = NSPredicate { [apiConnection] _, _ in
+            (apiConnection?.pendingSubscriptions.count ?? 0) >= count
+        }
+        wait(for: [expectation(for: predicate, evaluatedWith: nil)], timeout: 30)
+    }
+
+    /// After a restart the server can answer before `mobile_app` has loaded, on a connection that stays up
+    func testRetriesWhileTheServerDoesNotKnowTheCommandYet() throws {
+        setUpManager(webhookID: "webhook1")
+        manager.subscriptionRetryDelays = [0.01]
+        let unknownCommand = HAError.external(.init(code: "unknown_command", message: "Unknown command."))
+
+        for attempt in 1 ... 2 {
+            let sub = try XCTUnwrap(apiConnection.pendingSubscriptions.last)
+            sub.initiated(.failure(unknownCommand))
+            XCTAssertEqual(manager.state, .unavailable)
+            waitForSubscriptions(count: attempt + 1)
+            XCTAssertTrue(sub.cancellable.wasCancelled)
+        }
+
+        let sub = try XCTUnwrap(apiConnection.pendingSubscriptions.last)
+        XCTAssertEqual(sub.request.type, "mobile_app/push_notification_channel")
+        sub.initiated(.success(.empty))
+        XCTAssertEqual(manager.state, .available(received: 0))
+        manager.invalidate()
+    }
+
+    func testDoesNotRetryAfterOtherErrors() throws {
+        setUpManager(webhookID: "webhook1")
+        manager.subscriptionRetryDelays = [0.01]
+        let sub = try XCTUnwrap(apiConnection.pendingSubscriptions.first)
+
+        sub.initiated(.failure(.external(.init(code: "unauthorized", message: "Unauthorized"))))
+
+        assertNoFurtherSubscription()
+    }
+
+    func testDoesNotRetryOnceInvalidated() throws {
+        setUpManager(webhookID: "webhook1")
+        manager.subscriptionRetryDelays = [0.01]
+        let sub = try XCTUnwrap(apiConnection.pendingSubscriptions.first)
+
+        sub.initiated(.failure(.external(.init(code: "unknown_command", message: "Unknown command."))))
+        manager.invalidate()
+
+        assertNoFurtherSubscription()
+    }
+
+    private func assertNoFurtherSubscription() {
+        let retried = expectation(for: NSPredicate { [apiConnection] _, _ in
+            (apiConnection?.pendingSubscriptions.count ?? 0) > 1
+        }, evaluatedWith: nil)
+        retried.isInverted = true
+        wait(for: [retried], timeout: 1.5)
+    }
+
     /// Subscribing takes the channel over from the device the registration belongs to, so a restored device waits
     func testNoSubscriptionWhileTheRegistrationIsAnotherDevices() throws {
         let prefs = Current.settingsStore.prefs
