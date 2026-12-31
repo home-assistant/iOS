@@ -389,17 +389,19 @@ struct WatchRequestRelayTests {
         let oversized = WatchRelayOversizedRequests()
         let deliveries = StepsBox()
         for _ in 0 ..< 2 {
-            _ = try? await WatchRequestRelay.perform(
-                request(),
-                server: ServerFixture.standard,
-                budget: 30,
-                isAvailable: true,
-                oversized: oversized,
-                deliver: { payload, _, _ in
-                    deliveries.value.append(payload.method)
-                    return .answered(.failure(.tooLarge, reason: "too large"))
-                }
-            )
+            await #expect(throws: WatchRelayError(reason: "too large")) {
+                try await WatchRequestRelay.perform(
+                    request(),
+                    server: ServerFixture.standard,
+                    budget: 30,
+                    isAvailable: true,
+                    oversized: oversized,
+                    deliver: { payload, _, _ in
+                        deliveries.value.append(payload.method)
+                        return .answered(.failure(.tooLarge, reason: "too large"))
+                    }
+                )
+            }
         }
 
         #expect(deliveries.value == ["POST", "POST"])
@@ -409,17 +411,19 @@ struct WatchRequestRelayTests {
         let oversized = WatchRelayOversizedRequests()
         let deliveries = StepsBox()
         for _ in 0 ..< 2 {
-            _ = try? await WatchRequestRelay.perform(
-                statesRequest(),
-                server: ServerFixture.standard,
-                budget: 12,
-                isAvailable: true,
-                oversized: oversized,
-                deliver: { payload, _, _ in
-                    deliveries.value.append(payload.method)
-                    return .answered(.failure(.transport, reason: "connection refused"))
-                }
-            )
+            await #expect(throws: WatchRelayError(reason: "connection refused")) {
+                try await WatchRequestRelay.perform(
+                    statesRequest(),
+                    server: ServerFixture.standard,
+                    budget: 12,
+                    isAvailable: true,
+                    oversized: oversized,
+                    deliver: { payload, _, _ in
+                        deliveries.value.append(payload.method)
+                        return .answered(.failure(.transport, reason: "connection refused"))
+                    }
+                )
+            }
         }
 
         #expect(deliveries.value.count == 2)

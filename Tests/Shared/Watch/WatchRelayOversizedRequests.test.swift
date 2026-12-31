@@ -51,11 +51,23 @@ struct WatchRelayOversizedRequestsTests {
         #expect(requests.contains(payload(stateEntityIds: ["light.kitchen"]), at: now) == false)
     }
 
-    @Test func aDigestThatDidNotFitIsRememberedWhicheverEntitiesItIsOf() {
+    @Test func aDigestThatDidNotFitIsRememberedForTheSameEntitiesAlone() {
         let requests = WatchRelayOversizedRequests()
-        requests.insert(payload(stateEntityIds: ["light.kitchen"]), at: now)
+        requests.insert(payload(stateEntityIds: ["light.kitchen", "light.hall"]), at: now)
 
-        #expect(requests.contains(payload(stateEntityIds: ["light.hall"]), at: now))
+        #expect(requests.contains(payload(stateEntityIds: ["light.hall", "light.kitchen"]), at: now))
+        #expect(requests.contains(payload(stateEntityIds: ["light.hall"]), at: now) == false)
         #expect(requests.contains(payload(), at: now) == false)
+    }
+
+    @Test func rememberingAnotherRequestForgetsTheOnesThatAreOld() {
+        let requests = WatchRelayOversizedRequests()
+        requests.insert(payload(), at: now)
+
+        let later = now.addingTimeInterval(WatchRelayOversizedRequests.memoryInterval)
+        requests.insert(payload(serverId: "server-2"), at: later)
+
+        #expect(requests.contains(payload(), at: now) == false)
+        #expect(requests.contains(payload(serverId: "server-2"), at: later))
     }
 }

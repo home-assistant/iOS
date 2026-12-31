@@ -38,10 +38,10 @@ public enum WatchEntityStateFetcher {
     /// Fetches the states of every entity, as the server sent them, for a screen that shows many.
     /// Calls `completion` on the main queue, with `nil` on any failure.
     public static func fetchStates(server: Server, completion: @escaping (Data?) -> Void) {
-        fetch(path: ["api", "states"], timeout: 12, server: server, completion: completion)
+        fetch(path: ["api", "states"], timeout: allStatesTimeout, server: server, completion: completion)
     }
 
-    private static let digestTimeout: TimeInterval = 8
+    private static let allStatesTimeout: TimeInterval = 12
 
     /// Fetches the states of these entities alone, through the iPhone, which cuts the list of all of them
     /// down to what fits back. Calls `completion` on the main queue, with `nil` when the iPhone can't.
@@ -54,18 +54,35 @@ public enum WatchEntityStateFetcher {
             DispatchQueue.main.async { completion(nil) }
             return
         }
-        let timeout = digestTimeout
-        fetch(path: ["api", "states"], timeout: timeout, server: server, perform: { request in
-            try await WatchRequestRelay.perform(
-                request,
-                server: server,
-                budget: timeout,
-                stateEntityIds: entityIds,
-                isAvailable: WatchRequestRelay.digestsStates
-            )
-        }, completion: { data in
-            completion(data.flatMap(WatchStateDigest.digests(from:)))
-        })
+        Task {
+            var digests: [String: WatchStateDigest] = [:]
+            for batch in WatchStateDigest.batches(of: entityIds) {
+                guard let answered = await stateDigests(of: batch, server: server) else {
+                    DispatchQueue.main.async { completion(nil) }
+                    return
+                }
+                digests.merge(answered) { _, latest in latest }
+            }
+            let merged = digests
+            DispatchQueue.main.async { completion(merged) }
+        }
+    }
+
+    private static func stateDigests(of entityIds: [String], server: Server) async -> [String: WatchStateDigest]? {
+        let timeout = allStatesTimeout
+        return await withCheckedContinuation { continuation in
+            fetch(path: ["api", "states"], timeout: timeout, server: server, perform: { request in
+                try await WatchRequestRelay.perform(
+                    request,
+                    server: server,
+                    budget: timeout,
+                    stateEntityIds: entityIds,
+                    isAvailable: WatchRequestRelay.digestsStates
+                )
+            }, completion: { data in
+                continuation.resume(returning: data.flatMap(WatchStateDigest.digests(from:)))
+            })
+        }
     }
 
     private static func fetch(

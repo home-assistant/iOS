@@ -22,6 +22,7 @@ final class WatchRelayOversizedRequests: @unchecked Sendable {
     func insert(_ payload: WatchHTTPRequestPayload, at now: Date = Current.date()) {
         lock.lock()
         defer { lock.unlock() }
+        forgetDates = forgetDates.filter { now < $0.value }
         forgetDates[Self.key(for: payload)] = now.addingTimeInterval(Self.memoryInterval)
     }
 
@@ -30,7 +31,7 @@ final class WatchRelayOversizedRequests: @unchecked Sendable {
             payload.serverId,
             payload.method.uppercased(),
             payload.url.absoluteString,
-            payload.stateEntityIds == nil ? "" : "digest",
+            payload.stateEntityIds.map { "digest " + $0.sorted().joined(separator: ",") } ?? "",
         ].joined(separator: " ")
     }
 }

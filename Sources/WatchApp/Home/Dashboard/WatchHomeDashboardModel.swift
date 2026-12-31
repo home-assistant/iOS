@@ -29,7 +29,6 @@ final class WatchHomeDashboardModel: ObservableObject {
     private static let retryInterval: TimeInterval = 15
     /// How long an answer is waited for before another is asked for.
     private static let abandonInterval: TimeInterval = 30
-    private static let summaryAbandonInterval: TimeInterval = 15
     /// How old they can get before that is said of what goes by them.
     private static let staleInterval: TimeInterval = 90
     /// How long the server has to answer once a page is opened, before anything is said of it.
@@ -75,7 +74,7 @@ final class WatchHomeDashboardModel: ObservableObject {
     private var summaryStates = WatchRefreshPacer(
         interval: WatchStatePolling.interval,
         retryInterval: WatchStatePolling.interval,
-        abandonInterval: WatchHomeDashboardModel.summaryAbandonInterval
+        abandonInterval: WatchHomeDashboardModel.abandonInterval
     )
     private var lastUpdate: Date?
     private var hasFailed = false
@@ -253,7 +252,10 @@ final class WatchHomeDashboardModel: ObservableObject {
             guard let self else { return }
             let now = Current.date()
             guard summaryStates.finish(request, succeeded: digests != nil, at: now), let digests else { return }
-            lastUpdate = now
+            let isComplete = counted.allSatisfy { digests[$0] != nil || self.context.states.entity($0) == nil }
+            if isComplete {
+                lastUpdate = now
+            }
             for (entityId, digest) in digests {
                 if let entity = context.states.entity(entityId)?.applying(digest) {
                     context.states.update(entity)

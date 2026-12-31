@@ -16,6 +16,20 @@ struct WatchStateDigestTests {
         """
     }
 
+    @Test func asksForManyEntitiesAFewAtATime() {
+        let entityIds = (0 ... WatchStateDigest.batchSize).map { "light.lamp_\($0)" }
+
+        let batches = WatchStateDigest.batches(of: entityIds)
+
+        #expect(batches.map(\.count) == [WatchStateDigest.batchSize, 1])
+        #expect(batches.flatMap { $0 } == entityIds)
+    }
+
+    @Test func asksForAFewEntitiesAtOnce() {
+        #expect(WatchStateDigest.batches(of: ["light.kitchen", "light.hall"]) == [["light.kitchen", "light.hall"]])
+        #expect(WatchStateDigest.batches(of: []).isEmpty)
+    }
+
     @Test func keepsOnlyTheEntitiesAskedFor() throws {
         let states = Data("[\(state("light.kitchen", "on")), \(state("light.hall", "off")), {}]".utf8)
 

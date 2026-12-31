@@ -32,9 +32,27 @@ struct HAEntityWatchStateDigestTests {
         #expect(updated.attributes.friendlyName == "Kitchen")
     }
 
-    @Test func leavesTheSameStateAlone() throws {
+    @Test func theSameStateHeardOfLaterKeepsWhenItChanged() throws {
         let entity = try makeEntity()
-        #expect(entity.applying(digest("off", secondsLater: 5)) == nil)
+        let updated = try #require(entity.applying(digest("off", secondsLater: 5)))
+
+        #expect(updated.state == "off")
+        #expect(updated.lastUpdated == known.addingTimeInterval(5))
+        #expect(updated.lastChanged == known)
+    }
+
+    @Test func anOlderAnswerThatComesLateIsNotNewerThanTheSameStateHeardOfSince() throws {
+        let entity = try makeEntity()
+        let confirmed = try #require(entity.applying(digest("off", secondsLater: 10)))
+        let late = try #require(entity.applying(digest("on", secondsLater: 5)))
+
+        #expect(confirmed.lastUpdated > late.lastUpdated)
+        #expect(confirmed.applying(digest("on", secondsLater: 5)) == nil)
+    }
+
+    @Test func leavesAloneWhatIsNoNewer() throws {
+        let entity = try makeEntity()
+        #expect(entity.applying(digest("off", secondsLater: 0)) == nil)
     }
 
     @Test func leavesOutAStateOlderThanWhatIsKnown() throws {

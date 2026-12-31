@@ -51,6 +51,37 @@ struct HomeSummaryCalculatorReadEntitiesTests {
         #expect(asked == ["sensor.kitchen_temperature"])
     }
 
+    @Test func namesTheChargerOfABatteryThatIsNotLowYet() {
+        let calculator = HomeSummaryCalculator(hass: HomeAssistantSnapshot(
+            states: [
+                DashboardEntityState(
+                    entityId: "sensor.remote_battery",
+                    state: "80",
+                    attributes: ["device_class": "battery"]
+                ),
+                DashboardEntityState(
+                    entityId: "binary_sensor.remote_charging",
+                    state: "off",
+                    attributes: ["device_class": "battery_charging"]
+                ),
+            ],
+            entities: [
+                DashboardEntityRegistryEntry(entityId: "sensor.remote_battery", deviceId: "remote", platform: "zha"),
+                DashboardEntityRegistryEntry(
+                    entityId: "binary_sensor.remote_charging",
+                    deviceId: "remote",
+                    platform: "zha"
+                ),
+            ]
+        ))
+
+        let entityIds = calculator.entityIds(readBy: [card("maintenance")]) { entityId in
+            entityId == "sensor.remote_battery" ? "80" : "off"
+        }
+
+        #expect(entityIds == ["sensor.remote_battery", "binary_sensor.remote_charging"])
+    }
+
     @Test func noSummariesCountNothing() {
         #expect(calculator().entityIds(readBy: [], state: { _ in "on" }).isEmpty)
     }
