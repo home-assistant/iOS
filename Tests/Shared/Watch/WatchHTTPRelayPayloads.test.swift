@@ -39,6 +39,30 @@ struct WatchHTTPRelayPayloadsTests {
         #expect(WatchHTTPRequestPayload(content: content)?.body == nil)
     }
 
+    @Test func requestWithoutStateEntitiesOmitsTheKey() throws {
+        let content = requestPayload().content
+
+        #expect(content.keys.contains("stateEntityIds") == false)
+        #expect(WatchHTTPRequestPayload(content: content)?.stateEntityIds == nil)
+    }
+
+    @Test func stateEntitiesSurviveTheRoundTrip() throws {
+        let payload = WatchHTTPRequestPayload(
+            serverId: "server-1",
+            url: url("https://ha.example.com/api/states"),
+            method: "GET",
+            headers: [:],
+            body: nil,
+            timeout: 6,
+            stateEntityIds: ["light.kitchen", "lock.front_door"]
+        )
+
+        let decoded = try #require(WatchHTTPRequestPayload(content: payload.content))
+
+        #expect(decoded.stateEntityIds == ["light.kitchen", "lock.front_door"])
+        #expect(WatchConnectivityManager.estimatePayloadSize(of: payload.content) != nil)
+    }
+
     @Test func requestRejectsContentMissingItsURL() {
         var content = requestPayload().content
         content["url"] = nil

@@ -357,9 +357,6 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ s'ha actualitzat a %2$@ en %3$@";
 "watch.debug.complication_refresh.started.body" = "S'estan tornant a carregar %1$li complicacions: %2$@";
 "watch.debug.complication_refresh.started.title" = "S'ha començat a tornar a carregar les complicacions";
-"watch.entity_details.attributes" = "Atributs";
-"watch.entity_details.last_changed" = "Últim canvi";
-"watch.entity_details.last_updated" = "Última actualització";
 "watch.entity_details.loading" = "S'està llegint l'estat actual…";
 "watch.home.areas.empty" = "No hi ha cap entitat compatible en aquesta àrea.";
 "watch.home.areas.section.controls.title" = "Controls";

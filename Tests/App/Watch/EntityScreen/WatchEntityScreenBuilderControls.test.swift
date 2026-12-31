@@ -167,6 +167,7 @@ struct WatchEntityScreenBuilderControlsTests {
         let fill = fillOf("cover-tilt")
         #expect(fill.value == "25")
         #expect(fill.label == FrontendStrings.uiCardCoverTiltPosition)
+        #expect(fill.icon == nil)
         #expect(fill.origin == .bottom)
         #expect(screen.level?.kind == .coverTilt)
         #expect(screen.top?.isOn == true)

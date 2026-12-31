@@ -28,6 +28,7 @@ struct NativeHomeNotificationsRenderTests {
         let labels = await driver.accessibilityLabels()
         #expect(labels.contains(FrontendStrings.uiNotificationDrawerEmpty))
         #expect(!labels.contains(FrontendStrings.uiNotificationDrawerDismissAll))
+        #expect(!labels.contains(L10n.NativeHome.Notifications.swipeToDismiss))
     }
 
     @Test func theNotificationsAreListedAndDismissedOneOrAllAtOnce() async throws {
@@ -43,6 +44,9 @@ struct NativeHomeNotificationsRenderTests {
         let labels = await driver.accessibilityLabels()
         #expect(labels.contains("Login attempt failed"))
         #expect(driver.rows.count == 2)
+        // Under the list, how one is dismissed.
+        #expect(labels.contains(L10n.NativeHome.Notifications.swipeToDismiss))
+        #expect(!labels.contains(L10n.NativeHome.Notifications.swipeToDismissRightToLeft))
 
         await #expect(driver.swipeToDelete(IndexPath(item: 0, section: 0)))
         let dismissed = await driver.waitUntil { !calls(stub, service: "dismiss").isEmpty }
@@ -109,6 +113,23 @@ struct NativeHomeNotificationsRenderTests {
             area = area?.union(pixel) ?? pixel
         }
         return area
+    }
+
+    /// A row is swiped from its trailing edge: to the right where text runs from the right.
+    @Test func whereTextRunsFromTheRightTheListSaysToSwipeRight() async throws {
+        let (_, viewModel) = try await notifiedViewModel()
+        defer { viewModel.stop() }
+        let driver = await SwiftUIScreenDriver.show(
+            NativeHomeNotificationsView(viewModel: viewModel)
+                .environment(\.layoutDirection, .rightToLeft),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        let labels = await driver.accessibilityLabels()
+        #expect(labels.contains(L10n.NativeHome.Notifications.swipeToDismissRightToLeft))
+        #expect(!labels.contains(L10n.NativeHome.Notifications.swipeToDismiss))
     }
 
     /// On a wide screen each action is a button of the bar's own, called by its name.

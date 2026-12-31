@@ -357,9 +357,6 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ güncellendi %2$@ içinde %3$@";
 "watch.debug.complication_refresh.started.body" = "Yeniden Yükleme %1$li komplikasyon(lar): %2$@";
 "watch.debug.complication_refresh.started.title" = "Komplikasyonlar yeniden yüklenmeye başladı";
-"watch.entity_details.attributes" = "Öznitelikler";
-"watch.entity_details.last_changed" = "Değiştirildi";
-"watch.entity_details.last_updated" = "Güncellendi";
 "watch.entity_details.loading" = "Mevcut durum okunuyor…";
 "watch.home.areas.empty" = "Bu alanda uyumlu varlık bulunmamaktadır.";
 "watch.home.areas.section.controls.title" = "Kontroller";

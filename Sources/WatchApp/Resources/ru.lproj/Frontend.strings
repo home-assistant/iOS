@@ -118,6 +118,7 @@
 "ui::card::valve::stop_valve" = "Остановить клапан";
 "ui::card::weather::attributes::humidity" = "Влажность";
 "ui::card::weather::attributes::temperature" = "Температура";
+"ui::common::loading" = "Загрузка";
 "ui::common::refresh" = "Обновить";
 "ui::components::device-picker::unnamed_device" = "Устройство без названия";
 "ui::components::target-picker::area_not_found" = "Пространство не найдено";

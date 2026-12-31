@@ -31,11 +31,7 @@ struct WatchEntityFillView: View {
                 }
                 hero(size: size, scale: scale).foregroundStyle(fill.base == .black ? Color.white : ink)
                 hero(size: size, scale: scale).foregroundStyle(ink).mask(shape)
-                // Keeps the clock readable over a bright colour.
-                LinearGradient(colors: [.black.opacity(0.4), .clear], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 64 * scale)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .allowsHitTesting(false)
+                WatchEntityTopFade(scale: scale)
                 bottom
                     .frame(width: size.width, height: size.height, alignment: .bottom)
             }
@@ -51,10 +47,18 @@ struct WatchEntityFillView: View {
         return fill.timeline != nil ? 14 : (hasBottomButtons ? 6 : 0)
     }
 
+    /// Where the top of what the screen says goes, given how tall it is: in the middle, and never
+    /// under the entity's name, which the watch shows below the clock.
+    static func heroTop(height: CGFloat, in screenHeight: CGFloat, lift: CGFloat, scale: CGFloat) -> CGFloat {
+        max(50 * scale, screenHeight / 2 - lift * scale - height / 2)
+    }
+
     private func hero(size: CGSize, scale: CGFloat) -> some View {
         WatchEntityHeroView(fill: fill, scale: scale)
-            .offset(y: -lift * scale)
-            .frame(width: size.width, height: size.height)
+            .alignmentGuide(.top) { hero in
+                -Self.heroTop(height: hero.height, in: size.height, lift: lift, scale: scale)
+            }
+            .frame(width: size.width, height: size.height, alignment: .top)
     }
 
     @ViewBuilder

@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Stop klep";
 "ui::card::weather::attributes::humidity" = "Vochtigheid";
 "ui::card::weather::attributes::temperature" = "Temperatuur";
+"ui::common::loading" = "Laden";
 "ui::common::refresh" = "Opnieuw laden";
 "ui::components::device-picker::unnamed_device" = "Naamloos apparaat";
 "ui::components::target-picker::area_not_found" = "Ruimte niet gevonden";

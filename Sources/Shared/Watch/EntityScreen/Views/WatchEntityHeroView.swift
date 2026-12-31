@@ -31,6 +31,8 @@ struct WatchEntityHeroView: View {
                     .font(.system(size: 24 * scale, weight: .semibold))
                     .frame(width: 46 * scale, height: 46 * scale)
                     .background(.black.opacity(0.18), in: Circle())
+                    // An icon has this much air around its drawing; the circle fills its frame.
+                    .padding(.top, 8 * scale)
                     .padding(.bottom, 4 * scale)
             } else if let icon = fill.icon {
                 WatchEntityIcon(icon: icon, size: 46 * scale)

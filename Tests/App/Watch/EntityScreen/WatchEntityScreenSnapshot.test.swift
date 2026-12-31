@@ -123,14 +123,6 @@ struct WatchEntityScreenSnapshotTests {
         _ = entry.press(.digit(1))
         _ = entry.press(.digit(2))
         assertWatch(WatchEntityKeypadView(entry: entry, onKey: { _ in }), named: "keypad")
-        assertWatch(
-            WatchEntityDetailsList(
-                details: .init(entity: WatchEntitySample.named("sensor-temperature").entity),
-                now: WatchEntitySample.now
-            ),
-            named: "details",
-            drawHierarchyInKeyWindow: true
-        )
     }
 
     private func assertScreens(
