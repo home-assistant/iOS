@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Chế độ lặp lại";
 "ui::card::media_player::shuffle" = "Trộn bài";
 "ui::card::media_player::sound_mode" = "Chế độ âm thanh";
+"ui::card::media_player::source" = "Nguồn";
 "ui::card::media_player::turn_off" = "Tắt";
 "ui::card::media_player::turn_on" = "Bật";
 "ui::card::media_player::volume" = "Âm lượng";

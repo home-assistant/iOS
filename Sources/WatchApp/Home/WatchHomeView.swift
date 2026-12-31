@@ -81,11 +81,14 @@ struct WatchHomeView: View {
                         WatchHomeDashboardPage(model: model, viewPath: viewPath)
                             .navigationTitle(model.title(ofPage: viewPath))
                             .watchNativeNavigationBar()
+                            .onReceive(model.$version) { _ in
+                                showEntitiesOfAreaWithoutPage(destination, model: model)
+                            }
                     }
                 }
         }
         .environment(\.watchNavigate, WatchNavigateAction { destination in
-            navigationPath.append(destination)
+            navigationPath.append(resolved(destination))
         })
         .environment(\.watchPresentAssist, WatchPresentAssistAction { presentation in
             presentAssist(presentation)
@@ -301,6 +304,33 @@ struct WatchHomeView: View {
             // not worth alarming users about.
             iPhoneNotReachable = WatchUserDefaults.shared.showIPhoneUnreachableIcon
                 && reachability == .notReachable
+        }
+    }
+
+    private func resolved(_ destination: WatchHomeNavigation) -> WatchHomeNavigation {
+        guard case let .areaEntities(areaId, serverId) = destination,
+              viewModel.homeDashboardServerIds.contains(serverId) else {
+            return destination
+        }
+        let viewPath = NativeHomePath.areaViewPrefix + areaId
+        let model = WatchHomeDashboardModel.model(serverId: serverId)
+        if model.isReady, !model.canOpen(viewPath) {
+            return destination
+        }
+        return .homeDashboard(serverId: serverId, viewPath: viewPath)
+    }
+
+    private func showEntitiesOfAreaWithoutPage(_ destination: WatchHomeNavigation, model: WatchHomeDashboardModel) {
+        guard case let .homeDashboard(serverId, viewPath) = destination,
+              let areaId = NativeHomePath.areaId(forViewPath: viewPath),
+              model.isReady, !model.canOpen(viewPath),
+              navigationPath.last == destination else {
+            return
+        }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            navigationPath[navigationPath.count - 1] = .areaEntities(areaId: areaId, serverId: serverId)
         }
     }
 

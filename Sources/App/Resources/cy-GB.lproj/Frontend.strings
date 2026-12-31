@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Repeat mode";
 "ui::card::media_player::shuffle" = "Shuffle";
 "ui::card::media_player::sound_mode" = "Modd sain";
+"ui::card::media_player::source" = "Ffynhonnell";
 "ui::card::media_player::turn_off" = "Diffodd";
 "ui::card::media_player::turn_on" = "Troi ymlaen";
 "ui::card::media_player::volume" = "Volume";

@@ -227,6 +227,8 @@ public enum FrontendStrings {
   public static var uiCardMediaPlayerShuffle: String { return FrontendStrings.tr("Frontend", "ui::card::media_player::shuffle") }
   /// Sound mode
   public static var uiCardMediaPlayerSoundMode: String { return FrontendStrings.tr("Frontend", "ui::card::media_player::sound_mode") }
+  /// Source
+  public static var uiCardMediaPlayerSource: String { return FrontendStrings.tr("Frontend", "ui::card::media_player::source") }
   /// Turn off
   public static var uiCardMediaPlayerTurnOff: String { return FrontendStrings.tr("Frontend", "ui::card::media_player::turn_off") }
   /// Turn on

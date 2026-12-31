@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Tekrar modu";
 "ui::card::media_player::shuffle" = "Karıştır";
 "ui::card::media_player::sound_mode" = "Ses modu";
+"ui::card::media_player::source" = "Kaynak";
 "ui::card::media_player::turn_off" = "Kapat";
 "ui::card::media_player::turn_on" = "Aç";
 "ui::card::media_player::volume" = "Seviye";

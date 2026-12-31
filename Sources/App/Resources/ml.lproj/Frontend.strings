@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "ആവർത്തിക്കുന്ന മോഡ്";
 "ui::card::media_player::shuffle" = "ഷഫിൾ ചെയ്യുക";
 "ui::card::media_player::sound_mode" = "ശബ്ദ മോഡ്";
+"ui::card::media_player::source" = "ഉറവിടം";
 "ui::card::media_player::turn_off" = "ഓഫാക്കുക";
 "ui::card::media_player::turn_on" = "ഓണാക്കുക";
 "ui::card::media_player::volume" = "Volume";

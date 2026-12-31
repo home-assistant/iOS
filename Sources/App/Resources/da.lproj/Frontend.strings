@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Gentagelsestilstand";
 "ui::card::media_player::shuffle" = "Bland";
 "ui::card::media_player::sound_mode" = "Lydtilstand";
+"ui::card::media_player::source" = "Kilde";
 "ui::card::media_player::turn_off" = "Sluk";
 "ui::card::media_player::turn_on" = "Tænd";
 "ui::card::media_player::volume" = "Lydstyrke";
