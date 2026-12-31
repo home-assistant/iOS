@@ -368,6 +368,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         config.mediaTypesRequiringUserActionForPlayback = Current.settingsStore
             .mediaTypesRequiringUserActionForPlayback
             .wkMediaTypes
+        config.ignoresViewportScaleLimits = !Current.isCatalyst && Current.settingsStore.pinchToZoom
         return config
     }
 

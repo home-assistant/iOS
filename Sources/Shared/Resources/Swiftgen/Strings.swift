@@ -7573,6 +7573,8 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "settings_details.general.page_zoom.title") }
       }
       public enum PinchToZoom {
+        /// Changes to Pinch to Zoom take effect the next time the app starts.
+        public static var footer: String { return L10n.tr("Localizable", "settings_details.general.pinch_to_zoom.footer") }
         /// Pinch to Zoom
         public static var title: String { return L10n.tr("Localizable", "settings_details.general.pinch_to_zoom.title") }
       }
