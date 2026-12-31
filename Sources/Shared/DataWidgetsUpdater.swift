@@ -13,6 +13,7 @@ public enum DataWidgetsUpdater {
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetsKind.entities.rawValue)
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetsKind.todoList.rawValue)
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetsKind.areas.rawValue)
+        WidgetCenter.shared.reloadTimelines(ofKind: WidgetsKind.pictureElements.rawValue)
         DataWidgetsUpdater.updateControlCenterControls()
     }
 

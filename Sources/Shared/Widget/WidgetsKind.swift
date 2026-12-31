@@ -15,6 +15,7 @@ public enum WidgetsKind: String, CaseIterable {
     case controlAutomation
     case todoList
     case calendar
+    case pictureElements
     case controlScript
     case controlScene
     case controlAssist

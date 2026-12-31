@@ -1,0 +1,35 @@
+import AppIntents
+import Foundation
+
+@available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
+struct WidgetPictureElementsAppIntent: AppIntent, WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = .init(
+        "widgets.picture_elements.title",
+        defaultValue: "Picture elements"
+    )
+    static var isDiscoverable: Bool = false
+
+    @Parameter(title: .init("widgets.picture_elements.parameter.card", defaultValue: "Card"))
+    var card: WidgetPictureElementsCardAppEntity?
+
+    // On unless turned off: a picture does not look like something that can be out of date.
+    @Parameter(
+        title: .init("widgets.custom.show_last_update_time.param.title", defaultValue: "Show last update time"),
+        default: true
+    )
+    var showLastUpdateTime: Bool
+
+    @Parameter(
+        title: .init("widgets.picture_elements.parameter.background", defaultValue: "Background"),
+        default: .picture
+    )
+    var background: WidgetPictureElementsBackground
+
+    static var parameterSummary: some ParameterSummary {
+        Summary()
+    }
+
+    func perform() async throws -> some IntentResult {
+        .result()
+    }
+}

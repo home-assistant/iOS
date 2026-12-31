@@ -1,0 +1,161 @@
+import AppIntents
+import Foundation
+import Shared
+import UIKit
+import WidgetKit
+
+@available(iOS 17, *)
+struct WidgetPictureElementsTimelineProvider: WidgetSingleEntryTimelineProvider {
+    typealias Entry = WidgetPictureElementsEntry
+    typealias Intent = WidgetPictureElementsAppIntent
+
+    var store = WidgetPictureElementsStore()
+
+    var expiration: Measurement<UnitDuration> {
+        .init(value: 15, unit: .minutes)
+    }
+
+    func makePreviewEntry(in context: some WidgetTimelineContext) -> WidgetPictureElementsEntry {
+        WidgetPictureElementsSample.entry(size: Self.size(of: context))
+    }
+
+    func makeSnapshotEntry(
+        for configuration: WidgetPictureElementsAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> WidgetPictureElementsEntry {
+        await makeTimelineEntry(for: configuration, in: context)
+    }
+
+    func makeTimelineEntry(
+        for configuration: WidgetPictureElementsAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> WidgetPictureElementsEntry {
+        guard let card = configuration.card.flatMap({ WidgetPictureElementsCardReference(id: $0.id) }) else {
+            return .init()
+        }
+        guard let server = Current.servers.all.first(where: { $0.identifier.rawValue == card.serverId }) else {
+            return .init(card: card)
+        }
+        let layout: WidgetPictureElementsLayout
+        switch await store.layout(server: server, card: card) {
+        case let .found(found):
+            layout = found
+        case .gone:
+            return .init(card: card, isCardGone: true)
+        case .unavailable:
+            return .init(card: card)
+        }
+        let states = await states(of: layout, card: card)
+        var entry = await Self.entry(
+            card: card,
+            layout: named(layout, card: card),
+            states: states,
+            size: Self.size(of: context),
+            scale: Self.scale
+        ) { path in
+            await store.picture(server: server, path: path)
+        }
+        entry.statesDate = store.statesDate(card: card)
+        entry.background = configuration.background
+        // A picture without entities has nothing that can be read again.
+        entry.showLastUpdateTime = configuration.showLastUpdateTime && !layout.entityIds.isEmpty
+        return entry
+    }
+
+    /// Everything after the server has answered, so that it can be drawn from any source of pictures.
+    static func entry(
+        card: WidgetPictureElementsCardReference?,
+        layout: WidgetPictureElementsLayout,
+        states: [String: WidgetEntityState],
+        size: CGSize,
+        scale: CGFloat,
+        picture: (String) async -> Data?
+    ) async -> WidgetPictureElementsEntry {
+        // The picture is decoded at the size it is shown at, which its shape gives: an extension
+        // has little memory, and the widget is often much larger than its picture one way.
+        guard let data = await picture(layout.imagePath),
+              let pixelSize = WidgetPictureElementsRenderer.pixelSize(of: data) else {
+            return .init(card: card)
+        }
+        let geometry = WidgetPictureElementsGeometry(size: size, aspectRatio: pixelSize.width / pixelSize.height)
+        let drawnSize = geometry.pictureSize
+        var layers: [(layer: WidgetPictureElementsLayer, data: Data)] = []
+        for layer in layout.layers {
+            let state = layer.entityId.flatMap { states[$0]?.rawState }
+            guard let path = layer.imagePath(state: state), let data = await picture(path) else { continue }
+            layers.append((layer, data))
+        }
+        guard let rendered = WidgetPictureElementsRenderer.image(
+            background: data,
+            layers: layers,
+            size: drawnSize,
+            scale: WidgetPictureElementsRenderer.scale(for: drawnSize, displayScale: scale)
+        ) else {
+            return .init(card: card)
+        }
+        return .init(
+            card: card,
+            picture: rendered,
+            edgeColors: WidgetPictureElementsRenderer.edgeColors(of: rendered),
+            geometry: geometry,
+            controls: layout.controls,
+            states: states
+        )
+    }
+
+    /// The card rarely names its icons, so VoiceOver reads the names the app has stored for the entities.
+    private func named(
+        _ layout: WidgetPictureElementsLayout,
+        card: WidgetPictureElementsCardReference
+    ) async -> WidgetPictureElementsLayout {
+        let names = await WidgetMagicItemInfoProvider.load()
+        var layout = layout
+        layout.controls = layout.controls.map { control in
+            var control = control
+            control.name = control.name
+                ?? names.getInfo(for: MagicItem(id: control.entityId, serverId: card.serverId, type: .entity))?.name
+            return control
+        }
+        return layout
+    }
+
+    private func states(
+        of layout: WidgetPictureElementsLayout,
+        card: WidgetPictureElementsCardReference
+    ) async -> [String: WidgetEntityState] {
+        let states = await WidgetEntityStateProvider(
+            logPrefix: "Picture elements",
+            cacheValiditySeconds: 1,
+            cacheURL: {
+                AppConstants.widgetCachedStates(widgetId: "picture-elements-\(card.fileName)")
+            },
+            shouldFetchStates: { true },
+            skipFetchLogMessage: nil,
+            itemFilter: { _ in true },
+            stateValueFormatter: { state, _, _ in state.value },
+            // One answer is enough to know the server was there. Asking for all of them would stop
+            // the time for good on a card that still has an entity which was deleted.
+            didFetch: { [store] fetched in
+                if !fetched.isEmpty {
+                    store.statesWereRead(card: card)
+                }
+            }
+        ).states(
+            showStates: true,
+            items: layout.entityIds.map { MagicItem(id: $0, serverId: card.serverId, type: .entity) }
+        )
+        return Dictionary(states.map { ($0.key.id, $0.value) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private static func size(of context: some WidgetTimelineContext) -> CGSize {
+        if let context = context as? TimelineProviderContext {
+            return context.displaySize
+        }
+        // Only tests get here: the size of a medium widget on most iPhones.
+        return CGSize(width: 364, height: 170)
+    }
+
+    private static var scale: CGFloat {
+        min(max(UITraitCollection.current.displayScale, 2), 3)
+    }
+}

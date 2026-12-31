@@ -32,6 +32,7 @@ final class WidgetsKindTests: XCTestCase {
         XCTAssertEqual(WidgetsKind.controlOpenHomeAssistant.rawValue, "controlOpenHomeAssistant")
         XCTAssertEqual(WidgetsKind.todoList.rawValue, "todoList")
         XCTAssertEqual(WidgetsKind.calendar.rawValue, "calendar")
-        XCTAssertEqual(WidgetsKind.allCases.count, 26)
+        XCTAssertEqual(WidgetsKind.pictureElements.rawValue, "pictureElements")
+        XCTAssertEqual(WidgetsKind.allCases.count, 27)
     }
 }
