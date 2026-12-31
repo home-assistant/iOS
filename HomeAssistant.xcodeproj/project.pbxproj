@@ -7197,7 +7197,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = 865412eb28281e04818de5a12e1522d73524e81b;
+				revision = 793caca630a6c07e69bd749ddd5bc7484e5b2c90;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {

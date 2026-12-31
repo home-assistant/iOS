@@ -4,7 +4,10 @@ import SwiftUI
 /// A page of a server's home dashboard, with what its taps lead to.
 struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
     @Environment(\.watchNavigate) private var navigate
+    @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var model: WatchHomeDashboardModel
+    @State private var hasAppeared = false
+    @State private var isOnScreen = false
     @State private var details: Details?
     @State private var confirmation: DashboardConfirmationRequest?
     @State private var message: String?
@@ -60,6 +63,10 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
             start: model.entityPollers.start,
             stop: model.entityPollers.stop
         ))
+        .environment(\.watchDashboardSummaryUpdates, WatchDashboardSummaryUpdates(
+            start: { model.summaryDidAppear($0) },
+            stop: { model.summaryDidDisappear($0) }
+        ))
         .sheet(item: $details) { details in
             WatchEntityScreenHost(entityId: details.id, serverId: model.serverId)
         }
@@ -85,13 +92,31 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
         }
         .onAppear {
             model.open = open
-            model.pageDidAppear()
+            hasAppeared = true
+            setOnScreen(scenePhase == .active && details == nil)
         }
         .onDisappear {
-            model.pageDidDisappear()
+            hasAppeared = false
+            setOnScreen(false)
+        }
+        .onChange(of: scenePhase) { phase in
+            setOnScreen(hasAppeared && phase == .active && details == nil)
+        }
+        .onChange(of: details?.id) { detailsId in
+            setOnScreen(hasAppeared && scenePhase == .active && detailsId == nil)
         }
         .onReceive(NotificationCenter.default.publisher(for: WatchHomeDashboardStore.didChangeNotification)) { _ in
             Task { await model.load() }
+        }
+    }
+
+    private func setOnScreen(_ newValue: Bool) {
+        guard newValue != isOnScreen else { return }
+        isOnScreen = newValue
+        if newValue {
+            model.pageDidAppear()
+        } else {
+            model.pageDidDisappear()
         }
     }
 

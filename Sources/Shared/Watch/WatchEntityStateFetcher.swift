@@ -30,21 +30,66 @@ public enum WatchEntityStateFetcher {
         completion: @escaping (HAEntity?) -> Void
     ) {
         // Bounded below the poll interval so overlapping requests don't pile up.
-        fetch(path: ["api", "states", entityId], timeout: 4, server: server) { data in
+        fetch(path: ["api", "states", entityId], timeout: 4, server: server, completion: { data in
             completion(data.flatMap { try? entity(from: $0) })
-        }
+        })
     }
 
     /// Fetches the states of every entity, as the server sent them, for a screen that shows many.
     /// Calls `completion` on the main queue, with `nil` on any failure.
     public static func fetchStates(server: Server, completion: @escaping (Data?) -> Void) {
-        fetch(path: ["api", "states"], timeout: 12, server: server, completion: completion)
+        fetch(path: ["api", "states"], timeout: allStatesTimeout, server: server, completion: completion)
+    }
+
+    private static let allStatesTimeout: TimeInterval = 12
+
+    /// Fetches the states of these entities alone, through the iPhone, which cuts the list of all of them
+    /// down to what fits back. Calls `completion` on the main queue, with `nil` when the iPhone can't.
+    public static func fetchStateDigests(
+        of entityIds: [String],
+        server: Server,
+        completion: @escaping ([String: WatchStateDigest]?) -> Void
+    ) {
+        guard WatchRequestRelay.digestsStates else {
+            DispatchQueue.main.async { completion(nil) }
+            return
+        }
+        Task {
+            var digests: [String: WatchStateDigest] = [:]
+            for batch in WatchStateDigest.batches(of: entityIds) {
+                guard let answered = await stateDigests(of: batch, server: server) else {
+                    DispatchQueue.main.async { completion(nil) }
+                    return
+                }
+                digests.merge(answered) { _, latest in latest }
+            }
+            let merged = digests
+            DispatchQueue.main.async { completion(merged) }
+        }
+    }
+
+    private static func stateDigests(of entityIds: [String], server: Server) async -> [String: WatchStateDigest]? {
+        let timeout = allStatesTimeout
+        return await withCheckedContinuation { continuation in
+            fetch(path: ["api", "states"], timeout: timeout, server: server, perform: { request in
+                try await WatchRequestRelay.perform(
+                    request,
+                    server: server,
+                    budget: timeout,
+                    stateEntityIds: entityIds,
+                    isAvailable: WatchRequestRelay.digestsStates
+                )
+            }, completion: { data in
+                continuation.resume(returning: data.flatMap(WatchStateDigest.digests(from:)))
+            })
+        }
     }
 
     private static func fetch(
         path: [String],
         timeout: TimeInterval,
         server: Server,
+        perform: ((URLRequest) async throws -> (Data, HTTPURLResponse)?)? = nil,
         completion: @escaping (Data?) -> Void
     ) {
         let finish: (Data?) -> Void = { data in
@@ -63,7 +108,16 @@ public enum WatchEntityStateFetcher {
             request.setValue(HomeAssistantAPI.userAgent, forHTTPHeaderField: "User-Agent")
             Task {
                 do {
-                    let (data, http) = try await ServerRequestPerformer.perform(request, server: server)
+                    let performed: (Data, HTTPURLResponse)?
+                    if let perform {
+                        performed = try await perform(request)
+                    } else {
+                        performed = try await ServerRequestPerformer.perform(request, server: server)
+                    }
+                    guard let (data, http) = performed else {
+                        finish(nil)
+                        return
+                    }
                     guard (200 ..< 300).contains(http.statusCode) else {
                         // The server rejected a token the client still considered valid; stop polling
                         // with it, or every cycle logs invalid auth server-side until an IP ban.
