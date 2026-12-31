@@ -67,7 +67,7 @@ struct AppMigrationImportView: View {
                 },
                 secondaryActionIdentifier: AccessibilityIdentifier.migrationImportKeep.rawValue
             )
-        case let .failed(message):
+        case .failed:
             BaseOnboardingView(
                 illustration: {
                     MaterialDesignIconsImage(icon: .alertCircleOutlineIcon, size: 96)
@@ -75,8 +75,7 @@ struct AppMigrationImportView: View {
                         .padding(.top, DesignSystem.Spaces.two)
                 },
                 title: L10n.AppMigration.Import.Failed.title,
-                primaryDescription: message,
-                secondaryDescription: L10n.AppMigration.Import.Failed.nothingRemoved,
+                primaryDescription: L10n.AppMigration.Import.Failed.body,
                 primaryActionTitle: L10n.AppMigration.Import.Failed.retryButton,
                 primaryAction: retryAction,
                 primaryActionIdentifier: AccessibilityIdentifier.migrationImportRetry.rawValue,

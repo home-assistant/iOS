@@ -291,6 +291,32 @@ struct AppMigrationCoordinatorTests {
         previousApp.declineExport()
     }
 
+    @Test func aSecondFailureInARowOffersTroubleshooting() async {
+        reset()
+        defer { reset() }
+        let opener = Opener()
+        opener.answer = { _ in false }
+        let previousApp = Self.make(role: .previousApp, opener: opener, canOpen: false)
+        let failed = AppMigrationExportState.failed(message: AppMigrationError.newAppUnavailable.localizedDescription)
+        let request = AppMigrationLink.request(.make()).url(to: .previousApp)
+        #expect(previousApp.handle(url: request))
+
+        previousApp.transfer()
+        await expectEventually { previousApp.exportState == failed }
+        previousApp.transfer()
+        await expectEventually { previousApp.exportState == .failedAgain }
+        previousApp.transfer()
+        #expect(previousApp.exportState == .preparing)
+        await expectEventually { previousApp.exportState == .failedAgain }
+
+        previousApp.declineExport()
+        #expect(previousApp.exportState == .idle)
+        #expect(previousApp.handle(url: request))
+        previousApp.transfer()
+        await expectEventually { previousApp.exportState == failed }
+        previousApp.declineExport()
+    }
+
     @Test func aRelaunchRestoresThePersistedPhase() {
         reset()
         defer { reset() }

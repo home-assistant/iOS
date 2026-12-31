@@ -6,4 +6,5 @@ enum AppMigrationExportState: Equatable {
     case preparing
     case handedOff
     case failed(message: String)
+    case failedAgain
 }

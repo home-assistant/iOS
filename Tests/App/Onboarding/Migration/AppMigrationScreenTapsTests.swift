@@ -134,6 +134,15 @@ struct AppMigrationScreenTapsTests {
         }
     }
 
+    @Test func aRepeatedFailureCanBeRetriedOrLeftForLater() async throws {
+        let taps = Taps()
+        try await withScreen(exportView(.failedAgain, taps: taps)) { driver in
+            await #expect(driver.tapButton(titled: L10n.AppMigration.Export.Failed.retryButton))
+            await #expect(driver.tapButton(titled: L10n.AppMigration.Export.laterButton))
+            #expect(taps.names == ["transfer", "cancel"])
+        }
+    }
+
     @Test func transferringAgainAsksFirst() async throws {
         let taps = Taps()
         try await withScreen(exportView(.handedOff, taps: taps)) { driver in

@@ -32,6 +32,8 @@ final class AppMigrationCoordinator: ObservableObject {
         didSet { updateScreenLock() }
     }
 
+    private var hasFailedExport = false
+
     @Published private(set) var handoffPhase: AppMigrationHandoffPhase? {
         didSet { updateScreenLock() }
     }
@@ -119,7 +121,7 @@ final class AppMigrationCoordinator: ObservableObject {
             }
         case let (.newApp, .declined(sessionID)):
             guard currentSession()?.id == sessionID else { return false }
-            importState = .failed(message: AppMigrationError.declined.localizedDescription)
+            failImport(AppMigrationError.declined)
         case let (.newApp, .restart(sessionID)):
             guard sessionID == AppMigrationSessionStore.loadCompleted() else { return false }
             restartImport()
@@ -150,7 +152,7 @@ final class AppMigrationCoordinator: ObservableObject {
         guard let session = currentSession() else { return }
         Task {
             if await !dependencies.open(AppMigrationLink.request(session).url(to: .previousApp)) {
-                importState = .failed(message: AppMigrationError.previousAppUnavailable.localizedDescription)
+                failImport(AppMigrationError.previousAppUnavailable)
             }
         }
     }
@@ -173,8 +175,7 @@ final class AppMigrationCoordinator: ObservableObject {
             do {
                 try await apply(payload, started: started)
             } catch {
-                Current.Log.error("App migration import failed: \(error)")
-                importState = .failed(message: error.localizedDescription)
+                failImport(error)
             }
         }
     }
@@ -194,6 +195,11 @@ final class AppMigrationCoordinator: ObservableObject {
         cancelImport()
     }
 
+    private func failImport(_ error: Error) {
+        Current.Log.error("App migration import failed: \(error)")
+        importState = .failed(message: error.localizedDescription)
+    }
+
     private func currentSession() -> AppMigrationSession? {
         if session == nil {
             session = AppMigrationSessionStore.load()
@@ -205,7 +211,7 @@ final class AppMigrationCoordinator: ObservableObject {
     /// app already holds gives way: the user chose the transfer over there, on the setup that matters.
     private func receiveTransferStartedByPreviousApp(sessionID: UUID, keyString: String) {
         guard let session = AppMigrationSession(id: sessionID, keyString: keyString) else {
-            importState = .failed(message: AppMigrationError.wrongSession.localizedDescription)
+            failImport(AppMigrationError.wrongSession)
             return
         }
         self.session = session
@@ -218,14 +224,14 @@ final class AppMigrationCoordinator: ObservableObject {
     /// to the session: a stray link must not be able to wipe a configured app.
     private func receivePayload(sessionID: UUID, replacingExistingSetup: Bool = false) {
         guard let session = currentSession(), session.id == sessionID else {
-            importState = .failed(message: AppMigrationError.wrongSession.localizedDescription)
+            failImport(AppMigrationError.wrongSession)
             return
         }
         let started = Current.date()
         importState = .receiving
         Current.Log.info("App migration import: reading the payload for session \(sessionID)")
         guard let sealed = AppMigrationPasteboard.take() else {
-            importState = .failed(message: AppMigrationError.noPayload.localizedDescription)
+            failImport(AppMigrationError.noPayload)
             return
         }
         Task {
@@ -245,8 +251,7 @@ final class AppMigrationCoordinator: ObservableObject {
                 }
                 try await apply(payload, started: started)
             } catch {
-                Current.Log.error("App migration import failed: \(error)")
-                importState = .failed(message: error.localizedDescription)
+                failImport(error)
             }
         }
     }
@@ -317,13 +322,18 @@ final class AppMigrationCoordinator: ObservableObject {
                     dependencies.releasePushRegistration()
                 } else {
                     AppMigrationPasteboard.clear()
-                    exportState = .failed(message: AppMigrationError.newAppUnavailable.localizedDescription)
+                    failExport(message: AppMigrationError.newAppUnavailable.localizedDescription)
                 }
             } catch {
                 Current.Log.error("App migration export failed: \(error)")
-                exportState = .failed(message: error.localizedDescription)
+                failExport(message: error.localizedDescription)
             }
         }
+    }
+
+    private func failExport(message: String) {
+        exportState = hasFailedExport ? .failedAgain : .failed(message: message)
+        hasFailedExport = true
     }
 
     func openNewApp() {
@@ -349,6 +359,7 @@ final class AppMigrationCoordinator: ObservableObject {
         exportRequest = nil
         exportStartedHere = false
         exportState = .idle
+        hasFailedExport = false
         setHandoffPhase(nil)
         resumeConnections()
     }
@@ -357,6 +368,7 @@ final class AppMigrationCoordinator: ObservableObject {
         exportRequest = request
         exportStartedHere = startedHere
         exportState = .idle
+        hasFailedExport = false
         suspendConnections()
         closeOtherWindows()
         dependencies.dismissPresentedContent()

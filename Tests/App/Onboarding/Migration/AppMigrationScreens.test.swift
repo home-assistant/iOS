@@ -125,6 +125,10 @@ struct AppMigrationScreensTests {
         )
     }
 
+    @MainActor @Test func exportFailedAgain() {
+        assertLightDarkSnapshots(of: exportView(.failedAgain), named: "old-05-failed-again")
+    }
+
     // MARK: - Containers
 
     @MainActor @Test func flowStartsWithTheOverviewAndThenAsksThePreviousApp() {

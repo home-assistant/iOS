@@ -1300,12 +1300,26 @@ public enum L10n {
       /// Transfer
       public static var transferButton: String { return L10n.tr("Localizable", "app_migration.export.transfer_button") }
       public enum Failed {
-        /// Get help with the transfer
-        public static var docsLink: String { return L10n.tr("Localizable", "app_migration.export.failed.docs_link") }
         /// Your setup did not transfer
         public static var notTransferredTitle: String { return L10n.tr("Localizable", "app_migration.export.failed.not_transferred_title") }
         /// Try again
         public static var retryButton: String { return L10n.tr("Localizable", "app_migration.export.failed.retry_button") }
+      }
+      public enum FailedAgain {
+        /// Something is blocking the transfer. Try these steps:
+        public static var body: String { return L10n.tr("Localizable", "app_migration.export.failed_again.body") }
+        /// Didn't work? Get help.
+        public static var helpLink: String { return L10n.tr("Localizable", "app_migration.export.failed_again.help_link") }
+        /// Your setup did not transfer again
+        public static var title: String { return L10n.tr("Localizable", "app_migration.export.failed_again.title") }
+        public enum Step {
+          /// Check that the new app is installed and up to date.
+          public static var checkNewApp: String { return L10n.tr("Localizable", "app_migration.export.failed_again.step.check_new_app") }
+          /// Try again. If iOS asks to open the new app, choose Open.
+          public static var openNewApp: String { return L10n.tr("Localizable", "app_migration.export.failed_again.step.open_new_app") }
+          /// Restart this device.
+          public static var restartDevice: String { return L10n.tr("Localizable", "app_migration.export.failed_again.step.restart_device") }
+        }
       }
       public enum HandedOff {
         /// Go to the new app and check that your servers and settings are there. When everything works, you can delete this app from your device.
@@ -1380,10 +1394,10 @@ public enum L10n {
       /// Cancel
       public static var cancelButton: String { return L10n.tr("Localizable", "app_migration.import.cancel_button") }
       public enum Failed {
+        /// Some of your setup didn't come across. Nothing was removed from your old app. Please try again.
+        public static var body: String { return L10n.tr("Localizable", "app_migration.import.failed.body") }
         /// Set up manually
         public static var manualButton: String { return L10n.tr("Localizable", "app_migration.import.failed.manual_button") }
-        /// Nothing was removed from your old app.
-        public static var nothingRemoved: String { return L10n.tr("Localizable", "app_migration.import.failed.nothing_removed") }
         /// Try again
         public static var retryButton: String { return L10n.tr("Localizable", "app_migration.import.failed.retry_button") }
         /// The transfer did not complete
@@ -1459,8 +1473,8 @@ public enum L10n {
       }
     }
     public enum NoServers {
-      /// Install the new app from the App Store to begin setting up your smart home.
-      public static var installBody: String { return L10n.tr("Localizable", "app_migration.no_servers.install_body") }
+      /// Install the new app from the App Store to connect to your Home Assistant.
+      public static var connectBody: String { return L10n.tr("Localizable", "app_migration.no_servers.connect_body") }
       /// The Home Assistant Companion app has a new home
       public static var movedTitle: String { return L10n.tr("Localizable", "app_migration.no_servers.moved_title") }
       /// The Home Assistant Companion app is now published by the Open Home Foundation on the App Store. This app no longer connects to a Home Assistant server.
