@@ -59,14 +59,34 @@ struct SVGImageRendererTests {
         #expect(image.cgImage?.width == 135)
     }
 
-    @Test func aPictureIsNeverDrawnLargerThanTheLimit() throws {
-        let image = try #require(image(
+    @Test(arguments: [
+        (
             #"<svg width="4000" height="2000"><rect width="4000" height="2000"/></svg>"#,
-            scale: 3
-        ))
+            CGSize(width: 4000, height: 2000)
+        ),
+        // More than the limit in points too: less than a pixel a point.
+        (
+            #"<svg width="10000" height="10000"><rect width="10" height="10"/></svg>"#,
+            CGSize(width: 10000, height: 10000)
+        ),
+    ])
+    func aPictureIsNeverDrawnLargerThanTheLimit(svg: String, size: CGSize) throws {
+        let image = try #require(image(svg, scale: 3))
 
-        #expect(image.size == CGSize(width: 4000, height: 2000))
+        #expect(image.size == size)
         #expect(CGFloat(image.cgImage?.width ?? 0) <= SVGImageRenderer.maximumPixelSide)
+        #expect(CGFloat(image.cgImage?.height ?? 0) <= SVGImageRenderer.maximumPixelSide)
+        #expect(CGFloat(image.cgImage?.width ?? 0) > SVGImageRenderer.maximumPixelSide - 2)
+    }
+
+    /// A view box fitted whole and centred is the only way one is drawn: said so or not.
+    @Test(arguments: ["xMidYMid", "xMidYMid meet"])
+    func theDefaultFitMayBeWrittenOut(preserveAspectRatio: String) {
+        let svg = """
+        <svg width="40" height="20" viewBox="0 0 10 10" preserveAspectRatio="\(preserveAspectRatio)">\
+        <rect width="10" height="10"/></svg>
+        """
+        #expect(image(svg)?.size == CGSize(width: 40, height: 20))
     }
 
     /// Without a width and a height the picture is as large as its view box, which is fitted into
@@ -114,6 +134,9 @@ struct SVGImageRendererTests {
         #"<svg width="10" height="10"><clipPath id="c"><rect width="5" height="5"/></clipPath><rect width="10" height="10" clip-path="url(#c)"/></svg>"#,
         #"<svg width="10" height="10"><style>#a {animation: s 1s} @keyframes s {0% {opacity: 0} 100% {opacity: 1}}</style><rect id="a" width="10" height="10"/></svg>"#,
         #"<svg width="0.5" height="0.5"><rect width="1" height="1"/></svg>"#,
+        #"<svg width="40" height="20" viewBox="0 0 10 10" preserveAspectRatio="none"><rect width="10" height="10"/></svg>"#,
+        #"<svg width="40" height="20" viewBox="0 0 10 10" preserveAspectRatio="xMidYMid slice"><rect width="10" height="10"/></svg>"#,
+        #"<svg width="40" height="20" viewBox="0 0 10 10" preserveAspectRatio="xMinYMin meet"><rect width="10" height="10"/></svg>"#,
     ])
     func whatCannotBeDrawnExactlyGivesNoPicture(svg: String) {
         #expect(image(svg) == nil)

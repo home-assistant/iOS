@@ -19,12 +19,6 @@ struct PersistentNotificationsMessage: HADataDecodable, Equatable {
     /// The event as the server sent it, for whoever lists the notifications and not only counts them.
     var content: HADashboardValue
 
-    init(type: ChangeType, notificationIds: Set<String>, content: HADashboardValue = .null) {
-        self.type = type
-        self.notificationIds = notificationIds
-        self.content = content
-    }
-
     init(data: HAData) throws {
         let rawType: String = try data.decode("type")
         self.type = ChangeType(rawValue: rawType) ?? .unknown

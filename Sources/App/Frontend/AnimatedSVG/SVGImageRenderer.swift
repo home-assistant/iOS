@@ -6,7 +6,7 @@ import UIKit
 ///
 /// It draws what `SVGParser` reads, so a file outside that subset gives no picture, never a wrong
 /// one. So does one with a mask, a clip path or an animation, which a still picture drawn straight
-/// with Core Graphics would leave out.
+/// with Core Graphics would leave out, and one that asks for its view box to be stretched or cut.
 enum SVGImageRenderer {
     /// A larger file is not read: this is for small pictures in a text, drawn while it is on screen.
     static let maximumDataSize = 2 * 1024 * 1024
@@ -17,7 +17,7 @@ enum SVGImageRenderer {
     /// cannot be drawn exactly.
     static func image(from data: Data, scale: CGFloat = 3) -> UIImage? {
         guard data.count <= maximumDataSize, let document = try? SVGParser.parse(data: data),
-              document.masks.isEmpty, isStill(document.root) else {
+              document.masks.isEmpty, document.fitsItsViewBoxWhole, isStill(document.root) else {
             return nil
         }
         let size = document.size
@@ -26,7 +26,8 @@ enum SVGImageRenderer {
             return nil
         }
         let format = UIGraphicsImageRendererFormat()
-        format.scale = max(1, min(scale, maximumPixelSide / max(size.width, size.height)))
+        // Below one pixel a point for a picture that asks for more than the limit on a side.
+        format.scale = min(scale, maximumPixelSide / max(size.width, size.height))
         format.opaque = false
         return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
             let context = renderer.cgContext

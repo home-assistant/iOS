@@ -87,10 +87,25 @@ struct NativeTabBarNotificationsTests {
         let dismissed = await driver.waitUntil { !calls(on: connection, service: "dismiss").isEmpty }
         #expect(dismissed)
         #expect(calls(on: connection, service: "dismiss").first?["notification_id"] as? String == "b")
+        await answerCalls(on: connection)
 
         await #expect(driver.tapButton(titled: FrontendStrings.uiNotificationDrawerDismissAll))
         let dismissedAll = await driver.waitUntil { !calls(on: connection, service: "dismiss_all").isEmpty }
         #expect(dismissedAll)
+        await answerCalls(on: connection)
+    }
+
+    /// Answers the actions sent so far, so that nothing still waits for the server once the test is over.
+    private func answerCalls(on connection: HAMockConnection) async {
+        let sent = connection.pendingRequests.filter { $0.request.type.command == "call_service" }
+        connection.pendingRequests.removeAll { $0.request.type.command == "call_service" }
+        for request in sent {
+            request.completion(.success(.empty))
+        }
+        // What waited for the answers ends on the turns after them.
+        for _ in sent {
+            await Task.yield()
+        }
     }
 
     /// The service data of the notification actions sent so far named `service`.

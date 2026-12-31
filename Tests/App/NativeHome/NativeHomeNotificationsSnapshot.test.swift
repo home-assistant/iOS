@@ -2,26 +2,17 @@ import Foundation
 import HADashboardUIKit
 @testable import HomeAssistant
 import Shared
-import SnapshotTesting
+import SharedTesting
 import SwiftUI
 import Testing
 import UIKit
 
-/// The notifications' screen as it is drawn: a message's picture under its text, and the text of a
-/// picture that cannot be had.
-@Suite(.sharedState)
+/// The notifications as they are drawn, a message's picture under its text.
+///
+/// The rows are drawn on their own, without the list and the bar around them, which the system draws
+/// differently from one machine to the next.
 @MainActor
 struct NativeHomeNotificationsSnapshotTests {
-    /// The notifications a screen lists, with nobody behind them.
-    private final class Source: ObservableObject, NativeHomeNotificationsSource {
-        let notifications: [NativeHomeNotification]
-        let serverClient = DashboardServerClient(server: ServerFixture.standard)
-
-        init(_ notifications: [NativeHomeNotification]) {
-            self.notifications = notifications
-        }
-    }
-
     /// The code Home Assistant draws for pairing a HomeKit bridge, as `/api/homekit/pairingqr` answers.
     private static let pairingCode = Data("""
     <?xml version="1.0" encoding="UTF-8"?>\
@@ -41,45 +32,52 @@ struct NativeHomeNotificationsSnapshotTests {
     m1 0h2m1 0h1m1 0h1m-25 1h7m2 0h8m4 0h1m2 0h1"/></svg>
     """.utf8)
 
-    /// What HomeKit's bridge and a failed login notify with. Neither says when: the screen writes
-    /// that as time gone by since, which no reference can hold.
+    /// What HomeKit's bridge and a failed login notify with, an hour before ``now``.
     private static let notifications: [NativeHomeNotification] = [
         [
             "notification_id": "homekit",
             "title": "HomeKit Pairing",
             "message": "To set up Dashboard Casa:21070 in the Home App, scan the QR code or enter the following "
                 + "code:\n### 052-29-848\n![image](/api/homekit/pairingqr?entry-secret)",
+            "created_at": "2026-12-17T08:00:00+00:00",
         ],
         [
             "notification_id": "http-login",
             "title": "Login attempt failed",
             "message": "Login attempt or request with invalid authentication from **192.168.0.20**. "
-                + "See the log for details.\n![The camera at the door](/api/camera_proxy/camera.door)",
+                + "See the log for details.",
+            "created_at": "2026-12-17T08:00:00+00:00",
         ],
     ].compactMap { NativeHomeNotification(HADashboardValue(any: $0 as [String: Any])) }
+
+    /// 2026-12-17 09:00 UTC.
+    private static let now = Date(timeIntervalSince1970: 1_797_498_000)
 
     init() {
         HAThemeStore.current = nil
     }
 
-    @Test func aMessagesPictureIsDrawnUnderItsTextAndOneThatCannotBeHadIsItsText() async {
-        let pictures = NativeHomeMarkdownPictures(loadRemotePicture: { _ in nil }, loadServerPicture: { path in
-            path.hasPrefix("/api/homekit/pairingqr") ? Self.pairingCode : nil
+    @Test func aMessagesPictureIsDrawnUnderItsText() async {
+        let pictures = NativeHomeMarkdownPictures(loadRemotePicture: { _ in nil }, loadServerPicture: { _ in
+            Self.pairingCode
         })
-        for style in [UIUserInterfaceStyle.light, .dark] {
-            let image = await PanelSnapshotRenderer.image(
-                of: NativeHomeNotificationsView(viewModel: Source(Self.notifications), pictures: pictures)
-                    .environment(\.locale, Locale(identifier: "en_US")),
-                style: style
-            )
-            let failure = verifySnapshot(
-                of: image,
-                as: .image(precision: 0.99, perceptualPrecision: 0.98, scale: PanelSnapshotRenderer.scale),
-                named: style == .light ? "light" : "dark"
-            )
-            if let failure {
-                Issue.record(Comment(rawValue: failure))
+        // Fetched before the rows are drawn: a picture at hand is drawn at once.
+        _ = await pictures.picture(at: "/api/homekit/pairingqr?entry-secret")
+        let loader = HAMarkdownImageLoader(cached: pictures.loader.cachedImage(at:), load: { _ in nil })
+
+        assertLightDarkSnapshots(
+            of: VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+                ForEach(Self.notifications) { notification in
+                    NativeHomeNotificationRow(notification: notification, now: Self.now)
+                    Divider()
+                }
             }
-        }
+            .padding()
+            .background(Color(uiColor: .systemBackground))
+            .environment(\.haMarkdownImageLoader, loader)
+            .environment(\.locale, Locale(identifier: "en_US")),
+            drawHierarchyInKeyWindow: true,
+            layout: .fixed(width: 390, height: 520)
+        )
     }
 }

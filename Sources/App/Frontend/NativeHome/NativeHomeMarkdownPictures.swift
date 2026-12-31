@@ -15,7 +15,8 @@ final class NativeHomeMarkdownPictures {
 
     /// - Parameters:
     ///   - loadRemotePicture: fetches a picture from another host, with nothing of the user's along.
-    ///   - loadServerPicture: fetches a picture from a path of the server, signed in.
+    ///   - loadServerPicture: fetches a picture from an address read against the server's own: a
+    ///     path of the server, signed in, or another host that leaves the scheme to the server's.
     init(
         loadRemotePicture: @escaping (_ url: URL) async -> Data? = RemoteImageLoader.shared.data(from:),
         loadServerPicture: @escaping (_ path: String) async -> Data?
@@ -44,8 +45,9 @@ final class NativeHomeMarkdownPictures {
 
     private func data(at address: String) async -> Data? {
         if address.hasPrefix("//") {
-            // "The page's own scheme", which for the frontend should be this one.
-            return await data(at: "https:" + address)
+            // "The page's own scheme", which is the server's: its address is what such a host is
+            // read against, and only the server's own is fetched signed in.
+            return await loadServerPicture(address)
         }
         if let url = URL(string: address), let scheme = url.scheme?.lowercased() {
             guard ["http", "https"].contains(scheme) else {

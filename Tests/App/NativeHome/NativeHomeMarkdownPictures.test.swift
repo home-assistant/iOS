@@ -44,6 +44,8 @@ struct NativeHomeMarkdownPicturesTests {
     @Test(arguments: [
         ("/api/homekit/pairingqr?entry-secret", "/api/homekit/pairingqr?entry-secret"),
         ("local/house.png", "/local/house.png"),
+        // A host that leaves the scheme to the page's is read against the server's address.
+        ("//example.com/cat.png", "//example.com/cat.png"),
     ])
     func aPathIsFetchedFromTheServer(address: String, path: String) async {
         let requests = Requests()
@@ -58,7 +60,6 @@ struct NativeHomeMarkdownPicturesTests {
     @Test(arguments: [
         ("https://example.com/cat.png", "https://example.com/cat.png"),
         ("HTTP://example.com/cat.png", "HTTP://example.com/cat.png"),
-        ("//example.com/cat.png", "https://example.com/cat.png"),
     ])
     func anotherHostsPictureIsFetchedFromItWithoutTheServer(address: String, url: String) async {
         let requests = Requests()
