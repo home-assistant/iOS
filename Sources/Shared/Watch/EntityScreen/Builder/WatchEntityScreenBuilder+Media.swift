@@ -118,8 +118,7 @@ extension WatchEntityScreenBuilder {
                 icon: icon,
                 color: Self.restingColor
             )),
-            trailing: button(.arrowClockwise, FrontendStrings.uiCommonRefresh, .refresh),
-            showsDetails: true
+            trailing: button(.arrowClockwise, FrontendStrings.uiCommonRefresh, .refresh)
         )
     }
 

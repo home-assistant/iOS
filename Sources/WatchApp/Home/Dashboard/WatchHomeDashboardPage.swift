@@ -67,7 +67,11 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
             stop: { model.summaryDidDisappear($0) }
         ))
         .sheet(item: $details) { details in
-            WatchEntityScreenHost(entityId: details.id, serverId: model.serverId)
+            WatchEntityScreenHost(
+                entityId: details.id,
+                serverId: model.serverId,
+                name: model.context.entityName(details.id)
+            )
         }
         .confirmationDialog(
             confirmation.map(model.context.confirmationText) ?? "",
