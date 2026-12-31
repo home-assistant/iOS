@@ -1,4 +1,5 @@
 import Foundation
+import HADashboardUIKit
 import HAKit
 import Shared
 
@@ -15,10 +16,13 @@ struct PersistentNotificationsMessage: HADataDecodable, Equatable {
 
     var type: ChangeType
     var notificationIds: Set<String>
+    /// The event as the server sent it, for whoever lists the notifications and not only counts them.
+    var content: HADashboardValue
 
-    init(type: ChangeType, notificationIds: Set<String>) {
+    init(type: ChangeType, notificationIds: Set<String>, content: HADashboardValue = .null) {
         self.type = type
         self.notificationIds = notificationIds
+        self.content = content
     }
 
     init(data: HAData) throws {
@@ -26,6 +30,7 @@ struct PersistentNotificationsMessage: HADataDecodable, Equatable {
         self.type = ChangeType(rawValue: rawType) ?? .unknown
         let notifications: [String: Any] = data.decode("notifications", fallback: [:])
         self.notificationIds = Set(notifications.keys)
+        self.content = HADashboardValue(data: data)
     }
 
     func apply(to current: Set<String>) -> Set<String> {

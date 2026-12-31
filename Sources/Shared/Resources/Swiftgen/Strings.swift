@@ -4474,6 +4474,12 @@ public enum L10n {
       /// My Home Assistant
       public static var title: String { return L10n.tr("Localizable", "native_home.my_link.title") }
     }
+    public enum Notifications {
+      /// Swipe left on a notification to dismiss it.
+      public static var swipeToDismiss: String { return L10n.tr("Localizable", "native_home.notifications.swipe_to_dismiss") }
+      /// Swipe right on a notification to dismiss it.
+      public static var swipeToDismissRightToLeft: String { return L10n.tr("Localizable", "native_home.notifications.swipe_to_dismiss_right_to_left") }
+    }
     public enum Profile {
       /// Server settings
       public static var serverSettings: String { return L10n.tr("Localizable", "native_home.profile.server_settings") }

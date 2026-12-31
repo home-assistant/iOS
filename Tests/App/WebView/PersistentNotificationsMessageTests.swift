@@ -28,6 +28,18 @@ struct PersistentNotificationsMessageTests {
         #expect(ids == ["b", "c"])
     }
 
+    @Test("A decoded change keeps the notifications themselves, for the screen that lists them")
+    func decodedChangeKeepsItsContent() throws {
+        let added = try PersistentNotificationsMessage(data: .dictionary([
+            "type": "added",
+            "notifications": ["a": ["notification_id": "a", "title": "Backup", "message": "Done"]],
+        ]))
+
+        #expect(added.content["type"]?.stringValue == "added")
+        #expect(added.content["notifications"]?["a"]?["message"]?.stringValue == "Done")
+        #expect(PersistentNotificationsMessage(type: .removed, notificationIds: ["a"]).content == .null)
+    }
+
     @Test("A change built in place applies like a decoded one")
     func changeBuiltInPlace() {
         let removed = PersistentNotificationsMessage(type: .removed, notificationIds: ["a"])

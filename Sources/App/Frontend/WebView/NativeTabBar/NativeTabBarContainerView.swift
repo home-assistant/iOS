@@ -189,6 +189,11 @@ struct NativeTabBarContainerView: View {
         .onChange(of: hasVerticalBar, initial: true) { _, hasVerticalBar in
             viewModel.usesVerticalBar = hasVerticalBar
         }
+        // The server's notifications, in the app's own screen where the frontend has its drawer. The
+        // native home presents them from its pages.
+        .sheet(isPresented: $viewModel.showsNotifications) {
+            NativeHomeNotificationsView(viewModel: viewModel.notifications)
+        }
         .sheet(isPresented: $viewModel.showsCustomize) {
             NavigationStack {
                 NativeTabBarCustomizeView(viewModel: viewModel)

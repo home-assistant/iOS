@@ -11,6 +11,9 @@ import Foundation
 struct SVGDocument {
     /// The `viewBox` of the root `<svg>`: the user-space rectangle that is fitted into the view.
     var viewBox: CGRect
+    /// The size the document asks to be drawn at: the root's `width` and `height`, and without
+    /// them its `viewBox`'s.
+    var size: CGSize
     var root: SVGNode
     /// Masks and clip paths by id, referenced from `SVGNode.maskID` / `SVGNode.clipPathID`.
     var masks: [String: SVGMask]
