@@ -5,10 +5,19 @@ import Shared
 /// Fetches live data for watch-rendered complications directly from Home Assistant over REST,
 /// reusing the server's active URL and bearer token.
 enum ComplicationStateFetcher {
-    struct EntityState {
+    struct EntityState: @unchecked Sendable {
         let state: String
         let attributes: [String: Any]
     }
+
+    typealias StateResult = (state: EntityState?, failure: String?)
+
+    struct RefreshPass: Sendable {
+        let states = InFlightRequestCoalescer<StateResult>()
+        let templates = InFlightRequestCoalescer<String?>()
+    }
+
+    @TaskLocal static var refreshPass: RefreshPass?
 
     private static func tokenManager(for server: Server) -> TokenManager {
         Current.api(for: server)?.tokenManager ?? TokenManager(server: server)
@@ -72,7 +81,16 @@ enum ComplicationStateFetcher {
         }
     }
 
-    static func fetchState(entityId: String, server: Server) async -> (state: EntityState?, failure: String?) {
+    static func fetchState(entityId: String, server: Server) async -> StateResult {
+        guard let refreshPass else {
+            return await performFetchState(entityId: entityId, server: server)
+        }
+        return await refreshPass.states.value(for: "\(server.identifier.rawValue)|\(entityId)") {
+            await performFetchState(entityId: entityId, server: server)
+        }
+    }
+
+    private static func performFetchState(entityId: String, server: Server) async -> StateResult {
         guard let baseURL = await server.activeURL() else {
             Current.Log.error("[Complication] no active URL for server \(server.identifier.rawValue)")
             return (nil, "no server URL reachable from the watch")
@@ -121,6 +139,15 @@ enum ComplicationStateFetcher {
     }
 
     static func renderTemplate(_ template: String, server: Server) async -> String? {
+        guard let refreshPass else {
+            return await performRenderTemplate(template, server: server)
+        }
+        return await refreshPass.templates.value(for: "\(server.identifier.rawValue)|\(template)") {
+            await performRenderTemplate(template, server: server)
+        }
+    }
+
+    private static func performRenderTemplate(_ template: String, server: Server) async -> String? {
         guard !template.isEmpty, let baseURL = await server.activeURL(),
               let token = await bearerToken(for: server) else {
             return nil
