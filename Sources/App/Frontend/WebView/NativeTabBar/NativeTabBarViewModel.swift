@@ -31,6 +31,11 @@ final class NativeTabBarViewModel: ObservableObject {
     /// The bar steps aside while the frontend's more-info dialog is up, until it closes or the frontend navigates.
     @Published private(set) var isTabBarHidden = false
     @Published var showsCustomize = false
+    /// Whether the server's notifications are up, in the app's own screen over the tabs. The native
+    /// home presents them itself.
+    @Published var showsNotifications = false
+    /// The notifications that screen lists: the ones the bell counts.
+    private(set) lazy var notifications = NativeTabBarNotificationsModel(sidebar: sidebar)
     private(set) var customizeZoomsFromButton = true
     @Published private(set) var accentColor: Color = .haPrimary
     /// What the bar and the pages' own controls are tinted with. The native home's follow the theme
@@ -432,11 +437,13 @@ final class NativeTabBarViewModel: ObservableObject {
         }
         switch item.kind {
         case .notifications:
-            // The frontend opens its drawer over a page; the native home has a screen of its own.
-            if !isNativeHome {
-                revealFrontend()
+            // The app's own screen, over whichever tab is on screen: the native home presents it
+            // from its pages, and over the web frontend it is the tab bar's to present.
+            if isNativeHome {
+                sidebar.select(itemId: item.id)
+            } else {
+                showsNotifications = true
             }
-            sidebar.select(itemId: item.id)
         case .panel, .profile:
             selection = .more
             moreShowsFrontend = true

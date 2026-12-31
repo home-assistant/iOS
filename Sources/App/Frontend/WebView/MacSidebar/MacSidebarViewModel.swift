@@ -49,6 +49,10 @@ final class MacSidebarViewModel: ObservableObject {
     private var isAdmin = false
     private var userName: String?
     private var notificationIds: Set<String> = []
+    /// The server's notifications themselves, the newest first: the ones the bell counts, for the
+    /// app's own screen that lists them.
+    @Published private(set) var notifications: [NativeHomeNotification] = []
+    private var notificationStream = NativeHomeNotificationStream()
     private var tokens: [HACancellable] = []
     private var subscribedConnection: ObjectIdentifier?
     /// Set between `start()` and `stop()`, so a start that found no API yet can subscribe once one connects.
@@ -184,6 +188,10 @@ final class MacSidebarViewModel: ObservableObject {
                 Self.onMain { [weak self] in
                     guard let self else { return }
                     notificationIds = message.apply(to: notificationIds)
+                    let listed = notificationStream.apply(message.content)
+                    if listed != notifications {
+                        notifications = listed
+                    }
                     rebuild()
                 }
             }
