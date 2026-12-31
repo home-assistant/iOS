@@ -46,12 +46,7 @@ final class NativeHomeWebFrameModel: NSObject, ObservableObject {
         configuration.allowsInlineMediaPlayback = true
         // An add-on's copy buttons, as in the frontend's web view: on a plain-HTTP connection WebKit
         // gives its interface no clipboard of its own.
-        configuration.userContentController.addScriptMessageHandler(
-            ClipboardWriteMessageHandler(server: server),
-            contentWorld: .page,
-            name: ClipboardWriteMessageHandler.messageName
-        )
-        configuration.userContentController.addUserScript(ClipboardWriteMessageHandler.userScript)
+        ClipboardWriteMessageHandler(server: server).install(in: configuration.userContentController)
         self.webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
         webView.navigationDelegate = self
