@@ -41,12 +41,18 @@ struct GeneralSettingsView: View {
                 confirmBeforeOpenURL
             }
 
-            Section(L10n.SettingsDetails.General.Page.title) {
+            Section {
                 pageZoomPicker
                 pinchZoom
                 fullScreen
                 refreshAfterInactive
                 rememberLastPage
+            } header: {
+                Text(L10n.SettingsDetails.General.Page.title)
+            } footer: {
+                if !Current.isCatalyst {
+                    Text(L10n.SettingsDetails.General.PinchToZoom.footer)
+                }
             }
 
             EnhancedWebSecuritySettingsRow(viewModel: .init())

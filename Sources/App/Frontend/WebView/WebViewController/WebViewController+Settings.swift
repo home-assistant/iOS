@@ -45,11 +45,6 @@ extension WebViewController {
         Current.Log.info("setting view scale to \(viewScale)")
         webView.setValue(viewScale, forKey: "viewScale")
 
-        if !Current.isCatalyst {
-            let zoomValue = Current.settingsStore.pinchToZoom ? "true" : "false"
-            webView.evaluateJavaScript("setOverrideZoomEnabled(\(zoomValue))", completionHandler: nil)
-        }
-
         if reason == .settingChange {
             setNeedsUpdateOfHomeIndicatorAutoHidden()
             setNeedsStatusBarAppearanceUpdate()
