@@ -61,14 +61,7 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
             stop: model.entityPollers.stop
         ))
         .sheet(item: $details) { details in
-            WatchEntityDetailsView(viewModel: .init(
-                item: item(entityId: details.id),
-                itemInfo: .init(
-                    id: item(entityId: details.id).serverUniqueId,
-                    name: model.context.entityName(details.id),
-                    iconName: model.iconName(ofEntity: details.id)
-                )
-            ))
+            WatchEntityScreenHost(entityId: details.id, serverId: model.serverId)
         }
         .confirmationDialog(
             confirmation.map(model.context.confirmationText) ?? "",
@@ -107,7 +100,7 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
         case let .page(viewPath):
             navigate(.homeDashboard(serverId: model.serverId, viewPath: viewPath))
         case let .details(entityId):
-            openDetails(entityId)
+            details = Details(id: entityId)
         case .assist:
             // The home screen opens it as the user set it up, as it does for the complication.
             NotificationCenter.default.post(name: AssistDefaultComplication.launchNotification, object: nil)
@@ -116,24 +109,6 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
         case let .message(text):
             message = text
         }
-    }
-
-    /// An entity's controls, for the kinds that have a screen of their own, or else what it says.
-    private func openDetails(_ entityId: String) {
-        let item = item(entityId: entityId)
-        switch item.domain {
-        case .lock: navigate(.lockControls(item))
-        case .climate: navigate(.climateControls(item))
-        case .vacuum: navigate(.vacuumControls(item))
-        case .light: navigate(.lightControls(item))
-        case .cover: navigate(.coverControls(item))
-        case .fan: navigate(.fanControls(item))
-        default: details = Details(id: entityId)
-        }
-    }
-
-    private func item(entityId: String) -> MagicItem {
-        MagicItem(id: entityId, serverId: model.serverId, type: .entity)
     }
 }
 
