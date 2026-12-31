@@ -114,6 +114,45 @@ struct WidgetPictureElementsSnapshotTests {
         assertSnapshots(of: entry, size: Self.large)
     }
 
+    /// The other way to lay it out: a number on each icon, and a button for each number in the room
+    /// under the picture, with the time under the buttons.
+    @available(iOS 18, *)
+    @MainActor @Test func numberedButtonsSnapshot() {
+        var entry = WidgetPictureElementsSample.entry(size: Self.large)
+        entry.showNumberedButtons = true
+        entry.statesDate = Date(timeIntervalSince1970: 1_700_000_000)
+        entry.showLastUpdateTime = true
+        assertSnapshots(of: entry, size: Self.large)
+    }
+
+    /// Icons that are on top of each other on the picture, each with a button of its own.
+    @available(iOS 18, *)
+    @MainActor @Test func manyNumberedButtonsSnapshot() {
+        var entry = WidgetPictureElementsSample.entry(size: Self.large)
+        entry.showNumberedButtons = true
+        entry.controls = []
+        entry.states = [:]
+        for index in 0 ..< 26 {
+            let entityId = index % 5 == 4 ? "cover.blind_\(index)" : "light.lamp_\(index)"
+            let position = CGPoint(x: 0.08 + CGFloat(index % 9) * 0.1, y: 0.2 + CGFloat(index / 9) * 0.3)
+            let state: Domain.State = index % 3 == 0 ? .on : .off
+            entry.controls.append(.init(id: "\(index)", entityId: entityId, position: position, action: .toggle))
+            entry.states[entityId] = WidgetEntityState(
+                value: state.rawValue, domainState: state, rawState: state.rawValue,
+                deviceClass: nil, liveColorHex: nil, groupMemberDomain: nil
+            )
+        }
+        assertSnapshots(of: entry, size: Self.large)
+    }
+
+    /// A medium widget has no room for the buttons, so the icons stay where they can be tapped.
+    @available(iOS 18, *)
+    @MainActor @Test func numberedButtonsWithoutRoomSnapshot() {
+        var entry = WidgetPictureElementsSample.entry(size: Self.medium)
+        entry.showNumberedButtons = true
+        assertSnapshots(of: entry, size: Self.medium, testName: "systemMediumSnapshot()")
+    }
+
     /// Before the server has ever given the states there is no time to show, only the control.
     @available(iOS 18, *)
     @MainActor @Test func reloadControlWithoutATimeSnapshot() {

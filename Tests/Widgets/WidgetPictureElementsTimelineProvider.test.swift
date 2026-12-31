@@ -172,6 +172,13 @@ struct WidgetPictureElementsTimelineProviderTests {
         let onWhite = await provider.snapshot(for: white, in: WidgetTestTimelineContext())
         #expect(onWhite.background == .white)
 
+        // So are the numbered buttons, which are off unless they are turned on.
+        #expect(!first.showNumberedButtons)
+        let numbered = configuration()
+        numbered.showNumberedButtons = true
+        let withButtons = await provider.snapshot(for: numbered, in: WidgetTestTimelineContext())
+        #expect(withButtons.showNumberedButtons)
+
         // And the way up of the picture: the fixture's is twice as wide as it is high.
         #expect(first.geometry?.pictureSize == CGSize(width: 340, height: 170))
         let turned = configuration()

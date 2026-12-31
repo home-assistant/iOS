@@ -21,4 +21,7 @@ struct WidgetPictureElementsEntry: TimelineEntry {
     var statesDate: Date?
     /// Whether the widget shows `statesDate`, with the control that reads the states again.
     var showLastUpdateTime = false
+    /// Whether the icons get numbers, and a button each beside the picture, where the widget has
+    /// the room for them.
+    var showNumberedButtons = false
 }

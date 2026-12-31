@@ -10990,6 +10990,8 @@ public enum L10n {
         public static var background: String { return L10n.tr("Localizable", "widgets.picture_elements.parameter.background") }
         /// Card
         public static var card: String { return L10n.tr("Localizable", "widgets.picture_elements.parameter.card") }
+        /// Numbered buttons
+        public static var numberedButtons: String { return L10n.tr("Localizable", "widgets.picture_elements.parameter.numbered_buttons") }
         /// Rotation
         public static var rotation: String { return L10n.tr("Localizable", "widgets.picture_elements.parameter.rotation") }
       }

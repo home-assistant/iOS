@@ -18,8 +18,16 @@ struct WidgetPictureElementsView: View {
             // Laid out in the size the widget really has: it is not always the one the timeline was made for.
             GeometryReader { proxy in
                 let centered = entryGeometry.resized(to: proxy.size)
+                let buttons = entry.showNumberedButtons ? centered.numberedButtons(
+                    count: entry.controls.count,
+                    hasReloadControl: entry.showLastUpdateTime
+                ) : nil
                 ZStack(alignment: .topLeading) {
-                    controlsOnThePicture(picture, centered)
+                    if let buttons {
+                        numbered(picture, buttons)
+                    } else {
+                        controlsOnThePicture(picture, centered)
+                    }
                 }
                 // Everything is placed by its distance from the left of the picture, which a
                 // right-to-left language does not mirror.
@@ -61,6 +69,58 @@ struct WidgetPictureElementsView: View {
         if let reloadCorner, let reloadFrame {
             WidgetPictureElementsReloadControl(date: entry.statesDate, frame: reloadFrame, corner: reloadCorner)
         }
+    }
+
+    /// A number where the card has each icon, and beside the picture a button for each number:
+    /// icons that are too close together to tap are easy to tell apart and to tap this way.
+    @ViewBuilder
+    private func numbered(_ picture: UIImage, _ buttons: WidgetPictureElementsNumberedButtons) -> some View {
+        let geometry = buttons.geometry
+        let order = WidgetPictureElementsGeometry.readingOrder(of: entry.controls.map(\.position))
+        let isOnLight = WidgetPictureElementsEdgeColors.isLight(
+            colorBehindButtons(beside: geometry),
+            over: UIColor(entry.background.color)
+        )
+        self.picture(picture, geometry)
+        ForEach(Array(order.enumerated()), id: \.element) { place, index in
+            let control = entry.controls[index]
+            let state = entry.states[control.entityId]
+            let point = geometry.point(for: control.position)
+            let domain = Domain(entityId: control.entityId)
+            let isActive = state.map { EntityStateActive.isActive(domain: domain, state: $0.rawState) } ?? false
+            WidgetPictureElementsNumberView(
+                number: place + 1,
+                activeColor: isActive ? state?.iconColor(domain: domain) : nil
+            )
+            .position(x: point.x, y: point.y)
+            // The button says what it is.
+            .accessibilityHidden(true)
+            WidgetPictureElementsControlView(
+                control: control,
+                state: state,
+                serverId: entry.card?.serverId ?? "",
+                center: point,
+                tapArea: buttons.frames[place],
+                number: place + 1,
+                isOnLightBackground: isOnLight
+            )
+        }
+        if entry.showLastUpdateTime {
+            WidgetPictureElementsReloadControl(
+                date: entry.statesDate,
+                frame: geometry.reloadControlFrame(in: .bottomRight),
+                corner: .bottomRight
+            )
+        }
+    }
+
+    /// What the numbered buttons are on: the color of the edge of the picture they are next to,
+    /// where the edges are drawn.
+    private func colorBehindButtons(beside geometry: WidgetPictureElementsGeometry) -> UIColor {
+        guard entry.background == .picture, renderingMode == .fullColor, let colors = entry.edgeColors else {
+            return UIColor(entry.background.color)
+        }
+        return geometry.pictureSize.height < geometry.size.height ? colors.bottom : colors.right
     }
 
     /// The picture, and around it the colors of its edges.

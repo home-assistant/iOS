@@ -7,6 +7,14 @@ struct WidgetPictureElementsGeometry: Equatable {
     static let maximumTapRadius: CGFloat = 32
     /// The room the reload control takes in its corner: its label, and enough around it for a finger.
     static let reloadControlSize = CGSize(width: 100, height: 34)
+    /// The smallest a numbered button may be for a finger, and the highest it is made.
+    static let minimumButtonSide: CGFloat = 40
+    static let maximumButtonHeight: CGFloat = 60
+    /// Kept free around the numbered buttons: between them and the picture, and along the edges of
+    /// the widget.
+    static let buttonsMargin: CGFloat = 6
+    /// How far apart in height, in fractions of the picture, icons still read as one row.
+    static let numberingRowHeight: CGFloat = 0.15
 
     let size: CGSize
     /// The size of the picture as it is shown: as large as fits the widget without cropping it.
@@ -116,6 +124,65 @@ struct WidgetPictureElementsGeometry: Equatable {
         }
         // The first of those with the most room: `max` only replaces what it has with more.
         return WidgetPictureElementsCorner.allCases.max { room($0) < room($1) } ?? .bottomRight
+    }
+
+    // MARK: Numbered buttons
+
+    /// The picture against the top or the left of the widget, and a button for each of `count`
+    /// icons in the room that leaves, as large as they all fit. The reload control is under them,
+    /// in the bottom right. `nil` when the room is not enough for buttons a finger can tap.
+    func numberedButtons(count: Int, hasReloadControl: Bool) -> WidgetPictureElementsNumberedButtons? {
+        guard count > 0 else { return nil }
+        var room = pictureSize.height < size.height
+            ? CGRect(x: 0, y: pictureSize.height, width: size.width, height: size.height - pictureSize.height)
+            : CGRect(x: pictureSize.width, y: 0, width: size.width - pictureSize.width, height: size.height)
+        room = room.insetBy(dx: Self.buttonsMargin, dy: Self.buttonsMargin)
+        if hasReloadControl {
+            // The reload control is in the margin as well.
+            room.size.height -= Self.reloadControlSize.height - Self.buttonsMargin
+        }
+        guard room.width > 0, room.height > 0 else { return nil }
+        var best: (columns: Int, size: CGSize)?
+        // From the most columns down, so that of two ways that are as good the flatter one is taken.
+        for columns in stride(from: count, through: 1, by: -1) {
+            let rows = (count + columns - 1) / columns
+            let button = CGSize(
+                width: room.width / CGFloat(columns),
+                height: min(room.height / CGFloat(rows), Self.maximumButtonHeight)
+            )
+            let side = min(button.width, button.height)
+            let bestSide = best.map { min($0.size.width, $0.size.height) } ?? 0
+            if side >= Self.minimumButtonSide, side > bestSide {
+                best = (columns, button)
+            }
+        }
+        guard let best else { return nil }
+        return .init(
+            geometry: .init(size: size, pictureSize: pictureSize, pictureOrigin: .zero),
+            frames: (0 ..< count).map { index in
+                CGRect(
+                    x: room.minX + CGFloat(index % best.columns) * best.size.width,
+                    y: room.minY + CGFloat(index / best.columns) * best.size.height,
+                    width: best.size.width,
+                    height: best.size.height
+                )
+            }
+        )
+    }
+
+    /// The order the icons are numbered in: row by row from the top, each row from the left, the
+    /// way the picture is read. Icons about as high as the first of a row are in that row.
+    static func readingOrder(of positions: [CGPoint]) -> [Int] {
+        let fromTheTop = positions.indices.sorted { (positions[$0].y, $0) < (positions[$1].y, $1) }
+        var rows: [[Int]] = []
+        for index in fromTheTop {
+            if let first = rows.last?.first, positions[index].y - positions[first].y < numberingRowHeight {
+                rows[rows.count - 1].append(index)
+            } else {
+                rows.append([index])
+            }
+        }
+        return rows.flatMap { row in row.sorted { (positions[$0].x, $0) < (positions[$1].x, $1) } }
     }
 
     // MARK: Tap areas

@@ -3467,6 +3467,7 @@ Right-click your desktop, choose Edit Widgets, search for Home Assistant, and ch
 "widgets.picture_elements.not_configured" = "Edit the widget to choose a picture elements card.";
 "widgets.picture_elements.parameter.background" = "Background";
 "widgets.picture_elements.parameter.card" = "Card";
+"widgets.picture_elements.parameter.numbered_buttons" = "Numbered buttons";
 "widgets.picture_elements.parameter.rotation" = "Rotation";
 "widgets.picture_elements.rotation.left" = "Turned left";
 "widgets.picture_elements.rotation.none" = "None";

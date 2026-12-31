@@ -222,6 +222,22 @@ struct WidgetPictureElementsRendererTests {
         #expect(small.height == 200)
     }
 
+    @Test func whatIsOnALightColorIsDark() {
+        #expect(WidgetPictureElementsEdgeColors.isLight(.white, over: .black))
+        #expect(!WidgetPictureElementsEdgeColors.isLight(.black, over: .white))
+        #expect(!WidgetPictureElementsEdgeColors.isLight(
+            UIColor(red: 0.05, green: 0.06, blue: 0.12, alpha: 1),
+            over: .black
+        ))
+        #expect(WidgetPictureElementsEdgeColors.isLight(
+            UIColor(red: 0.9, green: 0.88, blue: 0.8, alpha: 1),
+            over: .black
+        ))
+        // A see-through edge shows what is behind it.
+        #expect(WidgetPictureElementsEdgeColors.isLight(.clear, over: .white))
+        #expect(!WidgetPictureElementsEdgeColors.isLight(.clear, over: .black))
+    }
+
     @Test func aLayerKeepsItsShapeAroundItsAnchor() {
         let layer = WidgetPictureElementsLayer(
             entityId: nil, imagePaths: [:], defaultImagePath: nil,

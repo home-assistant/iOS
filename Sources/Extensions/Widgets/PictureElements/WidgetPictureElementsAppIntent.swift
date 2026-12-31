@@ -31,6 +31,13 @@ struct WidgetPictureElementsAppIntent: AppIntent, WidgetConfigurationIntent {
     )
     var rotation: WidgetPictureElementsRotation
 
+    // For pictures whose icons are too close together to tap.
+    @Parameter(
+        title: .init("widgets.picture_elements.parameter.numbered_buttons", defaultValue: "Numbered buttons"),
+        default: false
+    )
+    var showNumberedButtons: Bool
+
     static var parameterSummary: some ParameterSummary {
         Summary()
     }

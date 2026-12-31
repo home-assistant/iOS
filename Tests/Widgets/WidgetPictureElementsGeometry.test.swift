@@ -70,6 +70,74 @@ struct WidgetPictureElementsGeometryTests {
         #expect(same[0].width == 64)
     }
 
+    // MARK: - Numbered buttons
+
+    @Test func numberedButtonsFillTheRoomThePictureLeaves() throws {
+        // A wide picture in a large widget: 242 pt are left under it. 6 pt of them stay free under
+        // the picture, and 34 pt at the bottom are for the time.
+        let large = WidgetPictureElementsGeometry(size: .init(width: 364, height: 382), aspectRatio: 2.6)
+        let few = try #require(large.numberedButtons(count: 3, hasReloadControl: true))
+        #expect(few.geometry.pictureFrame == CGRect(x: 0, y: 0, width: 364, height: 140))
+        // One row, no higher than a button is made, and clear of the edges of the widget.
+        #expect(few.frames.map(\.minY) == [146, 146, 146])
+        #expect(few.frames.map(\.height) == [60, 60, 60])
+        #expect(few.frames[0].minX == 6)
+        #expect(abs(few.frames[2].maxX - 358) < 0.01)
+
+        // 31 icons: 8 in a row are larger than 7 or 9 in a row would be.
+        let many = try #require(large.numberedButtons(count: 31, hasReloadControl: true))
+        #expect(many.frames.count == 31)
+        #expect(many.frames[0] == CGRect(x: 6, y: 146, width: 44, height: 50.5))
+        #expect(many.frames[8] == CGRect(x: 6, y: 196.5, width: 44, height: 50.5))
+        #expect(many.frames[30] == CGRect(x: 270, y: 297.5, width: 44, height: 50.5))
+        let reload = large.reloadControlFrame(in: .bottomRight)
+        let margin = WidgetPictureElementsGeometry.buttonsMargin
+        for (index, frame) in many.frames.enumerated() {
+            #expect(CGRect(origin: .zero, size: large.size).insetBy(dx: margin - 0.01, dy: 0).contains(frame))
+            #expect(!frame.intersects(many.geometry.pictureFrame.insetBy(dx: 0, dy: -margin + 0.01)))
+            #expect(!frame.intersects(reload.insetBy(dx: 0.01, dy: 0.01)))
+            for other in many.frames[(index + 1)...] {
+                #expect(!frame.intersects(other.insetBy(dx: 0.01, dy: 0.01)))
+            }
+        }
+        // Without the time, the buttons have its room as well.
+        let withoutTime = try #require(large.numberedButtons(count: 31, hasReloadControl: false))
+        #expect(abs(withoutTime.frames[0].width - 352.0 / 7) < 0.01)
+        #expect(withoutTime.frames[0].height == 46)
+        #expect(abs(withoutTime.frames[30].maxY - 376) < 0.01)
+
+        // Beside a picture that is not as wide as the widget.
+        let wide = WidgetPictureElementsGeometry(size: .init(width: 795, height: 378.5), aspectRatio: 1)
+        let beside = try #require(wide.numberedButtons(count: 31, hasReloadControl: true))
+        #expect(beside.geometry.pictureFrame == CGRect(x: 0, y: 0, width: 378.5, height: 378.5))
+        #expect(beside.frames[0].origin == CGPoint(x: 384.5, y: 6))
+        #expect(beside.frames[0].height == 60)
+        #expect(abs(beside.frames[6].maxX - 789) < 0.01)
+    }
+
+    @Test func numberedButtonsNeedRoomForAFinger() {
+        // 30 pt under the picture of a medium widget are not enough for a button.
+        let medium = WidgetPictureElementsGeometry(size: .init(width: 364, height: 170), aspectRatio: 2.6)
+        #expect(medium.numberedButtons(count: 3, hasReloadControl: true) == nil)
+        #expect(medium.numberedButtons(count: 3, hasReloadControl: false) == nil)
+        // Nor is the room of a large widget for a hundred of them.
+        let large = WidgetPictureElementsGeometry(size: .init(width: 364, height: 382), aspectRatio: 2.6)
+        #expect(large.numberedButtons(count: 100, hasReloadControl: true) == nil)
+        #expect(large.numberedButtons(count: 0, hasReloadControl: true) == nil)
+    }
+
+    @Test func iconsAreNumberedTheWayThePictureIsRead() {
+        let positions = [
+            CGPoint(x: 0.8, y: 0.1), CGPoint(x: 0.2, y: 0.12), CGPoint(x: 0.5, y: 0.5),
+            CGPoint(x: 0.1, y: 0.55), CGPoint(x: 0.3, y: 0.9),
+        ]
+        // Two rows of two, each from the left though its right icon is a little higher, then the last.
+        #expect(WidgetPictureElementsGeometry.readingOrder(of: positions) == [1, 0, 3, 2, 4])
+        #expect(WidgetPictureElementsGeometry.readingOrder(of: []).isEmpty)
+        // Two icons in the same place keep the order of the card.
+        #expect(WidgetPictureElementsGeometry.readingOrder(of: [.zero, .zero]) == [0, 1])
+    }
+
     // MARK: - Reload control
 
     @Test func theReloadControlGoesToTheCornerWithTheMostRoom() {

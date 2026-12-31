@@ -58,6 +58,7 @@ struct WidgetPictureElementsTimelineProvider: WidgetSingleEntryTimelineProvider 
         }
         entry.statesDate = store.statesDate(card: card)
         entry.background = configuration.background
+        entry.showNumberedButtons = configuration.showNumberedButtons
         // A picture without entities has nothing that can be read again.
         entry.showLastUpdateTime = configuration.showLastUpdateTime && !layout.entityIds.isEmpty
         return entry
