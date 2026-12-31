@@ -60,7 +60,6 @@ public struct WatchEntityScreenBuilder {
         guard state != Domain.State.unavailable.rawValue else {
             return WatchEntityScreen(
                 content: .fill(.init(icon: icon, value: stateText, caption: since)),
-                showsDetails: true,
                 isUnavailable: true
             )
         }
@@ -312,7 +311,8 @@ public struct WatchEntityScreenBuilder {
         return button(.ellipsis, L10n.Component.moreInformation, .menu(.init(title: name, items: items)))
     }
 
-    var name: String {
+    /// What the entity is called: the name the server gives it, or its ID when it has none.
+    public var name: String {
         entity.attributes.friendlyName ?? entity.entityId
     }
 
@@ -321,7 +321,7 @@ public struct WatchEntityScreenBuilder {
     /// The state, large, in the domain's colour when the frontend gives it one.
     func other() -> WatchEntityScreen {
         let colored = isActive && EntityStateColor.stateColoredDomains.contains(entity.domain)
-        return WatchEntityScreen(content: .fill(stateFill(active: colored)), showsDetails: true)
+        return WatchEntityScreen(content: .fill(stateFill(active: colored)))
     }
 
     /// An event's state is when it last happened; what happened is its type.
@@ -329,8 +329,7 @@ public struct WatchEntityScreenBuilder {
         let type = string("event_type").map { ClimateControlState.displayName(forMode: $0) }
         let last = Self.date(from: state).map(relative)
         return WatchEntityScreen(
-            content: .fill(stateFill(value: type, caption: last, active: false)),
-            showsDetails: true
+            content: .fill(stateFill(value: type, caption: last, active: false))
         )
     }
 

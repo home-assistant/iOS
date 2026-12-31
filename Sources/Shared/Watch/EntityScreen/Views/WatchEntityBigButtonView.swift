@@ -17,9 +17,7 @@ struct WatchEntityBigButtonView: View {
             let usesDarkText = WatchEntityScreenBuilder.usesDarkText(on: model.color)
             ZStack {
                 model.color
-                LinearGradient(colors: [.black.opacity(0.4), .clear], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 64 * scale)
-                    .frame(maxHeight: .infinity, alignment: .top)
+                WatchEntityTopFade(scale: scale)
                 VStack(spacing: 8 * scale) {
                     Button(action: act) {
                         ZStack {

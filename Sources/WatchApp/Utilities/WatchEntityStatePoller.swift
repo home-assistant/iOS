@@ -6,8 +6,8 @@ import Shared
 ///
 /// The watch can't hold a WebSocket subscription (see `MagicItem.execute`), so every screen showing
 /// live state polls `WatchEntityStateFetcher` instead. This owns that timer, the staleness
-/// bookkeeping and the server lookup, so the home rows (`WatchMagicViewRowViewModel`) and the sensor
-/// details screen (`WatchEntityDetailsViewModel`) share one implementation.
+/// bookkeeping and the server lookup, so the home rows (`WatchMagicViewRowViewModel`) and the entity
+/// screens (`WatchEntityScreenViewModel`) share one implementation.
 final class WatchEntityStatePoller {
     /// What the poller knows right now: the last snapshot it managed to fetch (nil until the first
     /// success) and whether that snapshot is too old to be trusted.

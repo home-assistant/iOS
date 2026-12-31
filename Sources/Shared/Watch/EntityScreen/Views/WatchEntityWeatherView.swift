@@ -15,9 +15,7 @@ struct WatchEntityWeatherView: View {
                     endPoint: .bottom
                 )
                 .background(.black)
-                LinearGradient(colors: [.black.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 64 * scale)
-                    .frame(maxHeight: .infinity, alignment: .top)
+                WatchEntityTopFade(scale: scale)
                 if !weather.hours.isEmpty {
                     HStack(spacing: 0) {
                         ForEach(weather.hours) { hour in
