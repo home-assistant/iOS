@@ -15,8 +15,6 @@ struct AppMigrationOverviewView: View {
     let title: String
     /// A line under the title; the previous app says who is asking.
     var subtitle: String?
-    /// Replaces the generic servers caption with the real count.
-    var serversCaption: String?
     let actions: Actions
 
     @State private var showsPasteNotice = false
@@ -25,10 +23,9 @@ struct AppMigrationOverviewView: View {
         self.init(title: L10n.AppMigration.Overview.newAppTitle, actions: .startTransfer(startAction))
     }
 
-    init(title: String, subtitle: String? = nil, serversCaption: String? = nil, actions: Actions) {
+    init(title: String, subtitle: String? = nil, actions: Actions) {
         self.title = title
         self.subtitle = subtitle
-        self.serversCaption = serversCaption
         self.actions = actions
     }
 
@@ -62,7 +59,7 @@ struct AppMigrationOverviewView: View {
                                 icon: item.icon,
                                 tint: .haSuccessColor,
                                 title: item.title,
-                                caption: item == .servers ? serversCaption ?? item.explanation : item.explanation
+                                caption: item.explanation
                             )
                         }
                     }
@@ -161,7 +158,6 @@ private extension View {
     AppMigrationOverviewView(
         title: L10n.AppMigration.Overview.title,
         subtitle: L10n.AppMigration.Export.body,
-        serversCaption: AppMigrationSummary.preview.serversDescription,
         actions: .transfer(state: .idle, transfer: {}, later: {})
     )
 }

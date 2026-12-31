@@ -5,7 +5,6 @@ import SwiftUI
 /// until the user has checked the new app and deleted this one.
 struct AppMigrationExportView: View {
     let state: AppMigrationExportState
-    let summary: AppMigrationSummary
     var startedHere = false
     let transferAction: () -> Void
     let openNewAppAction: () -> Void
@@ -20,7 +19,6 @@ struct AppMigrationExportView: View {
             AppMigrationOverviewView(
                 title: startedHere ? L10n.AppMigration.Overview.newAppTitle : L10n.AppMigration.Overview.title,
                 subtitle: startedHere ? nil : L10n.AppMigration.Export.body,
-                serversCaption: summary.serversDescription,
                 actions: .transfer(state: .idle, transfer: transferAction, later: cancelAction)
             )
             .onAppear {
@@ -141,7 +139,6 @@ struct AppMigrationExportView: View {
 #Preview("Ready") {
     AppMigrationExportView(
         state: .idle,
-        summary: .preview,
         transferAction: {},
         openNewAppAction: {},
         transferAgainAction: {},
@@ -152,7 +149,6 @@ struct AppMigrationExportView: View {
 #Preview("Ready, started here") {
     AppMigrationExportView(
         state: .idle,
-        summary: .preview,
         startedHere: true,
         transferAction: {},
         openNewAppAction: {},
@@ -164,7 +160,6 @@ struct AppMigrationExportView: View {
 #Preview("Preparing") {
     AppMigrationExportView(
         state: .preparing,
-        summary: .preview,
         transferAction: {},
         openNewAppAction: {},
         transferAgainAction: {},
@@ -175,7 +170,6 @@ struct AppMigrationExportView: View {
 #Preview("Handed off") {
     AppMigrationExportView(
         state: .handedOff,
-        summary: .preview,
         transferAction: {},
         openNewAppAction: {},
         transferAgainAction: {},
@@ -186,7 +180,6 @@ struct AppMigrationExportView: View {
 #Preview("Failed") {
     AppMigrationExportView(
         state: .failed(message: L10n.AppMigration.Error.transferNotReceived),
-        summary: .preview,
         transferAction: {},
         openNewAppAction: {},
         transferAgainAction: {},
@@ -197,7 +190,6 @@ struct AppMigrationExportView: View {
 #Preview("Failed again") {
     AppMigrationExportView(
         state: .failedAgain,
-        summary: .preview,
         transferAction: {},
         openNewAppAction: {},
         transferAgainAction: {},

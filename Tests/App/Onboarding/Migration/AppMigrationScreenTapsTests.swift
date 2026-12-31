@@ -431,7 +431,6 @@ struct AppMigrationScreenTapsTests {
     private func exportView(_ state: AppMigrationExportState, taps: Taps) -> AppMigrationExportView {
         AppMigrationExportView(
             state: state,
-            summary: .preview,
             transferAction: taps.action("transfer"),
             openNewAppAction: taps.action("openNewApp"),
             transferAgainAction: taps.action("again"),

@@ -92,10 +92,6 @@ final class AppMigrationCoordinator: ObservableObject {
         role == .previousApp && dependencies.canOpen(AppMigrationRole.newApp.baseURL)
     }
 
-    var exportSummary: AppMigrationSummary {
-        AppMigrationSummary(serverNames: Current.servers.all.map(\.info.name))
-    }
-
     /// Runs before anything connects at launch, so a relaunch during or after a handoff stays silent.
     func restoreHandoffIfNeeded() {
         guard role == .previousApp, handoffPhase != nil else { return }

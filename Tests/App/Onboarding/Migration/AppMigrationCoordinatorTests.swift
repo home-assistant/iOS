@@ -256,7 +256,6 @@ struct AppMigrationCoordinatorTests {
         #expect(HomeAssistantAPI.connectionsSuspended)
         #expect(previousApp.keepsScreenOn)
         #expect(!previousApp.hasHandedOff)
-        #expect(previousApp.exportSummary.serverCount == Current.servers.all.count)
         previousApp.restoreHandoffIfNeeded()
         previousApp.releasePushRegistrationIfHandedOff()
         #expect(released == 0)

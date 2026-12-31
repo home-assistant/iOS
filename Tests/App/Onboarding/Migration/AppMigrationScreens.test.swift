@@ -227,7 +227,6 @@ struct AppMigrationScreensTests {
     ) -> AppMigrationExportView {
         AppMigrationExportView(
             state: state,
-            summary: .preview,
             startedHere: startedHere,
             transferAction: {},
             openNewAppAction: {},
