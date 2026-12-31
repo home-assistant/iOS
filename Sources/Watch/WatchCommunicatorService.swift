@@ -647,7 +647,8 @@ final class WatchCommunicatorService {
     ///   `watchConfigAvailableItems` message and response cases.
     private func watchConfigAvailableItems(message: HAWatchConnectivity.InteractiveImmediateMessage) {
         let responseIdentifier = InteractiveImmediateResponses.watchConfigAvailableItemsResponse.rawValue
-        let allowedDomains = Set(Domain.watchAddable.map(\.rawValue))
+        // Only a watch build from before the mirror asks this, and it has no row for the newer domains.
+        let allowedDomains = Set(Domain.watchLegacyAddable.map(\.rawValue))
         let magicItemProvider = Current.magicItemProvider()
         magicItemProvider.loadInformation { entitiesPerServer in
             let groups: [WatchConfigAvailableItems.ServerGroup] = Current.servers.all.map { server in

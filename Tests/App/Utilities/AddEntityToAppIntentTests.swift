@@ -65,14 +65,14 @@ struct AddEntityToAppIntentTests {
         }
     }
 
-    /// A camera has no row on the watch's home screen, so asking for one has to fail rather than
+    /// A calendar has no row on the watch's home screen, so asking for one has to fail rather than
     /// write an item the watch would then skip.
     @Test("A domain the destination cannot show is refused, and nothing is written")
     func refusesUnsupportedDomain() async throws {
         guard #available(iOS 17.0, *) else { return }
         try await withConfigDatabase(isCatalyst: false) {
             let intent = AddEntityToAppIntent()
-            intent.entity = Self.entity(entityId: "camera.porch", displayString: "Porch")
+            intent.entity = Self.entity(entityId: "calendar.family", displayString: "Family")
             intent.destination = .appleWatch
 
             await #expect(throws: ShortcutAppIntentError.self) {

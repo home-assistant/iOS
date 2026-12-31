@@ -162,11 +162,11 @@ public struct WatchDatabaseMirror: WatchCodable {
             .flatMap { $0 }
     }
 
-    /// Domains the legacy (v1) mirror carries (mirrors the iPhone watch picker), including the
-    /// display-only sensor domains — the watch resolves their names and icons from these rows too.
-    /// The full-reference (v2) mirror carries every domain instead.
+    /// Domains the legacy (v1) mirror carries: what the watch builds that read it have a row for,
+    /// including the display-only sensor domains — the watch resolves their names and icons from these
+    /// rows too. The full-reference (v2) mirror carries every domain instead.
     private static var mirroredDomains: Set<String> {
-        Set(Domain.watchAddable.map(\.rawValue))
+        Set(Domain.watchLegacyAddable.map(\.rawValue))
     }
 
     /// A reference table that reads back empty is carried as `nil` (retain) rather than as an

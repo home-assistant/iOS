@@ -487,6 +487,12 @@ public extension Domain {
         Domain.watchDisplayOnly.contains(self)
     }
 
+    /// Whether a watch row of this domain opens the entity's screen with every tap instead of running
+    /// something: the domains in `watchScreenDomains`, and locks, which are never changed from a list.
+    var opensWatchScreen: Bool {
+        Domain.watchScreenDomains.contains(self) || hasBuiltInConfirmation
+    }
+
     /// Whether tapping an entity of this domain performs an action: its main action, or the
     /// state-aware lock handling (lock has no single main action).
     var isActionable: Bool {
@@ -567,6 +573,7 @@ public extension Domain {
         .button,
         .cover,
         .fan,
+        .group,
         .humidifier,
         .inputBoolean,
         .inputButton,
@@ -578,11 +585,41 @@ public extension Domain {
         .valve,
     ]
 
-    /// Sensor domains the watch can display but never run: tapping one opens its details screen
-    /// (state, last update, attributes) instead of performing an action.
+    /// Domains the watch can display but never run: tapping one opens its screen (the state and how
+    /// it changed over the day, a picture, a forecast) instead of performing an action.
     static let watchDisplayOnly: [Domain] = [
         .sensor,
         .binarySensor,
+        .person,
+        .deviceTracker,
+        .weather,
+        .camera,
+        .image,
+        .event,
+    ]
+
+    /// Domains whose watch row opens the entity's screen, where it is controlled, as they have no
+    /// single thing a tap could do: a thermostat, a media player, an alarm, a number, a timer.
+    static let watchScreenDomains: [Domain] = controlScreenDomains + [
+        .alarmControlPanel,
+        .counter,
+        .date,
+        .dateTime,
+        .inputDatetime,
+        .inputNumber,
+        .inputSelect,
+        .inputText,
+        .lawnMower,
+        .mediaPlayer,
+        .number,
+        .remote,
+        .select,
+        .siren,
+        .text,
+        .time,
+        .timer,
+        .update,
+        .waterHeater,
     ]
 
     /// Domains whose entities are controlled through a dedicated control screen (pushed on CarPlay,
@@ -643,11 +680,34 @@ public extension Domain {
         .lock,
     ]
 
+    /// What a watch build from before the entity screens has a row for. Such a build still asks the
+    /// iPhone which entities it may add and gets the older, smaller mirror, and both keep to this
+    /// list: it could neither open nor run anything else.
+    static let watchLegacyAddable: [Domain] = [
+        .automation,
+        .button,
+        .cover,
+        .fan,
+        .humidifier,
+        .inputBoolean,
+        .inputButton,
+        .light,
+        .lock,
+        .scene,
+        .script,
+        .switch,
+        .valve,
+        .sensor,
+        .binarySensor,
+        .climate,
+        .vacuum,
+    ]
+
     /// Everything the user can put on the watch home screen: the runnable domains, the display-only
-    /// sensor ones, and the domains that open a control screen. This is the filter every watch
+    /// ones, and the domains whose row opens the entity's screen. This is the filter every watch
     /// picker and the watch database mirror use; `watchSupported` alone stays the list of domains
     /// the watch can execute with a single tap.
-    static let watchAddable: [Domain] = watchSupported + watchDisplayOnly + controlScreenDomains
+    static let watchAddable: [Domain] = watchSupported + watchDisplayOnly + watchScreenDomains
 
     /// Display order of the watch area screens' controllable entities, most commonly used domains
     /// first, covering every watch-runnable domain. Domains not listed sort last.
@@ -659,11 +719,31 @@ public extension Domain {
         .climate,
         .fan,
         .vacuum,
+        .mediaPlayer,
+        .alarmControlPanel,
         .scene,
         .script,
         .humidifier,
+        .waterHeater,
         .valve,
+        .lawnMower,
         .inputBoolean,
+        .group,
+        .siren,
+        .remote,
+        .number,
+        .inputNumber,
+        .select,
+        .inputSelect,
+        .timer,
+        .counter,
+        .text,
+        .inputText,
+        .date,
+        .time,
+        .dateTime,
+        .inputDatetime,
+        .update,
         .button,
         .inputButton,
         .automation,

@@ -92,7 +92,9 @@ struct WatchDatabaseMirrorFullReferenceTests {
                 try Self.entity(entityId: "light.visible", domain: "light").insert(db)
                 try Self.entity(entityId: "light.hidden", domain: "light", isHidden: true).insert(db)
                 // A domain the legacy mirror never carries.
-                try Self.entity(entityId: "camera.garage", domain: "camera").insert(db)
+                try Self.entity(entityId: "calendar.garage", domain: "calendar").insert(db)
+                // A domain only newer watch builds have a row for, and those read the full mirror.
+                try Self.entity(entityId: "media_player.tv", domain: "media_player").insert(db)
                 try EntityRegistryListForDisplay.Entity(serverId: "1", entityId: "light.hidden", hidden: true)
                     .insert(db)
                 try EntityRegistryListForDisplay.Entity(serverId: "1", entityId: "light.visible").insert(db)
@@ -107,7 +109,12 @@ struct WatchDatabaseMirrorFullReferenceTests {
             #expect(legacy.tableDigests()["devices"] == nil)
 
             let full = try WatchDatabaseMirror.snapshot(version: WatchDatabaseMirror.fullReferenceVersion)
-            #expect(full.entities?.map(\.entityId).sorted() == ["camera.garage", "light.hidden", "light.visible"])
+            #expect(full.entities?.map(\.entityId).sorted() == [
+                "calendar.garage",
+                "light.hidden",
+                "light.visible",
+                "media_player.tv",
+            ])
             #expect(full.registry?.map(\.entityId).sorted() == ["light.hidden", "light.visible"])
             #expect(full.devices?.map(\.deviceId) == ["d1"])
         }
