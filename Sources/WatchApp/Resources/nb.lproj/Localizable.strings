@@ -361,6 +361,8 @@
 "watch.entity_details.last_changed" = "Endret";
 "watch.entity_details.last_updated" = "Oppdatert";
 "watch.entity_details.loading" = "Leser gjeldende tilstand…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "There are no compatible entities in this area.";
 "watch.home.areas.section.controls.title" = "Controls";
 "watch.home.areas.section.sensors.title" = "Sensors";

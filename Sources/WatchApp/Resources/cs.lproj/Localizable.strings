@@ -361,6 +361,8 @@
 "watch.entity_details.last_changed" = "Změněno";
 "watch.entity_details.last_updated" = "Aktualizováno";
 "watch.entity_details.loading" = "Načítání aktuálního stavu…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "V této oblasti nejsou žádné kompatibilní entity.";
 "watch.home.areas.section.controls.title" = "Ovládací prvky";
 "watch.home.areas.section.sensors.title" = "Senzory";

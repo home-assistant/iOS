@@ -361,6 +361,8 @@
 "watch.entity_details.last_changed" = "Changed";
 "watch.entity_details.last_updated" = "Updated";
 "watch.entity_details.loading" = "Reading current state…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "Selles piirkonnas pole ühilduvaid üksusi.";
 "watch.home.areas.section.controls.title" = "Controls";
 "watch.home.areas.section.sensors.title" = "Sensors";

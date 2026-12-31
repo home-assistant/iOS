@@ -361,6 +361,8 @@
 "watch.entity_details.last_changed" = "Değiştirildi";
 "watch.entity_details.last_updated" = "Güncellendi";
 "watch.entity_details.loading" = "Mevcut durum okunuyor…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "Bu alanda uyumlu varlık bulunmamaktadır.";
 "watch.home.areas.section.controls.title" = "Kontroller";
 "watch.home.areas.section.sensors.title" = "Sensörler";

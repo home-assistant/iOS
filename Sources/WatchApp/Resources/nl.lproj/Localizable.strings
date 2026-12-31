@@ -361,6 +361,8 @@
 "watch.entity_details.last_changed" = "Gewijzigd";
 "watch.entity_details.last_updated" = "Bijgewerkt";
 "watch.entity_details.loading" = "Huidige status lezen…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "Er zijn geen geschikte entiteiten in deze ruimte.";
 "watch.home.areas.section.controls.title" = "Bediening";
 "watch.home.areas.section.sensors.title" = "Sensoren";

@@ -361,6 +361,8 @@
 "watch.entity_details.last_changed" = "Geändert";
 "watch.entity_details.last_updated" = "Aktualisiert";
 "watch.entity_details.loading" = "Aktueller Zustand wird gelesen …";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "In diesem Bereich gibt es keine kompatiblen Entitäten.";
 "watch.home.areas.section.controls.title" = "Steuerung";
 "watch.home.areas.section.sensors.title" = "Sensoren";

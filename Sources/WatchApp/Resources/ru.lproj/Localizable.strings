@@ -361,6 +361,8 @@
 "watch.entity_details.last_changed" = "Изменено";
 "watch.entity_details.last_updated" = "Обновлено";
 "watch.entity_details.loading" = "Чтение текущего состояния…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "В этом пространстве нет совместимых объектов.";
 "watch.home.areas.section.controls.title" = "Управление";
 "watch.home.areas.section.sensors.title" = "Датчики";

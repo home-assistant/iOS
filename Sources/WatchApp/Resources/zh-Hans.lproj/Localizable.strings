@@ -361,6 +361,8 @@
 "watch.entity_details.last_changed" = "已更改";
 "watch.entity_details.last_updated" = "已更新";
 "watch.entity_details.loading" = "正在读取当前状态……";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "There are no compatible entities in this area.";
 "watch.home.areas.section.controls.title" = "控制";
 "watch.home.areas.section.sensors.title" = "传感器";

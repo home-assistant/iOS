@@ -361,6 +361,8 @@
 "watch.entity_details.last_changed" = "変更しました";
 "watch.entity_details.last_updated" = "更新しました";
 "watch.entity_details.loading" = "現在の状態を読み込み中…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "このエリアには、互換性のあるエンティティはありません。";
 "watch.home.areas.section.controls.title" = "コントロール";
 "watch.home.areas.section.sensors.title" = "センサー";

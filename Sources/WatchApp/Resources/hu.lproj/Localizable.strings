@@ -361,6 +361,8 @@
 "watch.entity_details.last_changed" = "Módosítva";
 "watch.entity_details.last_updated" = "Frissítve";
 "watch.entity_details.loading" = "Aktuális állapot lekérdezése…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "Ebben a területben nincsenek kompatibilis entitások.";
 "watch.home.areas.section.controls.title" = "Vezérlők";
 "watch.home.areas.section.sensors.title" = "Érzékelők";

@@ -2333,6 +2333,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings_details.general.page.title" = "頁面";
 "settings_details.general.page_zoom.default" = "%@（預設）";
 "settings_details.general.page_zoom.title" = "頁面縮放";
+"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
 "settings_details.general.pinch_to_zoom.title" = "手指拖拉縮放";
 "settings_details.general.refresh_after_inactive.title" = "閒置 5 分鐘後重新整理";
 "settings_details.general.restoration.title" = "記住最後頁面";
@@ -2944,6 +2945,8 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "watch.entity_details.last_updated" = "已更新";
 "watch.entity_details.loading" = "讀取目前狀態…";
 "watch.entity_details.stale" = "無法從伺服器重新整理。此數值可能已過期。";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.fan_controls.power" = "功率";
 "watch.fan_controls.speed" = "速度";
 "watch.home.areas.empty" = "此分區沒有相容的實體。";

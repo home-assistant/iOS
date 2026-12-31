@@ -5003,6 +5003,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "ഉപയോഗിച്ച കുറവു-കാർബൺ ഊർജ്ജം";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "കുറവു-കാർബൺ ഊർജ്ജ ഉപഭോഗം കണക്കാക്കാൻ കഴിഞ്ഞില്ല";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "You are comparing the period {start} with the period {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Other";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Over-reported consumption";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "അറിയപ്പെടുത്താത്ത ഉപഭോഗം";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "സൂചിപത്രത്തിന്റെ തരം മാറ്റുക";
@@ -5039,6 +5040,8 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "ആകെ ഗ്രിഡിലേക്ക് മടക്കിയത്";
 "ui::panel::lovelace::cards::energy::no_data" = "കാണിക്കാൻ ഡാറ്റയൊന്നുമില്ല. നിങ്ങളുടെ എനർജി ഡാഷ്‌ബോർഡ് കോൺഫിഗർ ചെയ്‌തതിന് ശേഷം പുതിയ ഡാറ്റ വരാൻ 2 മണിക്കൂർ വരെ എടുത്തേക്കാം.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "ഈ കാലയളവിനുള്ള ഡാറ്റകളൊന്നുമില്ല.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "ഉപയോഗിച്ചു";
+"ui::panel::lovelace::cards::energy::power_total_title" = "വിദ്യുച്ഛക്തി ഉപയോഗം";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "നിങ്ങളുടെ വീട്ടിൽ ഉപയോഗിക്കുന്ന വൈദ്യുതിയുടെ എത്ര ഭാഗം ഓൺ-സൈറ്റ് സ്രോതസ്സുകളിൽ നിന്നാണ് (സോളാർ പാനലുകൾ അല്ലെങ്കിൽ ബാറ്ററികൾ പോലുള്ളവ) വന്നതെന്ന് ഈ കാർഡ് സൂചിപ്പിക്കുന്നു.";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "സ്വയം-പര്യാപ്തത കണക്കാക്കാൻ കഴിഞ്ഞില്ല";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "സ്വയം-പര്യാപ്തത";
