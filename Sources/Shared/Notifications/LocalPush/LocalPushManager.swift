@@ -253,6 +253,8 @@ public class LocalPushManager {
             state = .unavailable
             if Self.isCommandNotLoadedYet(error) {
                 scheduleSubscriptionRetry()
+            } else {
+                cancelSubscriptionRetry()
             }
         case .success:
             Current.Log.info("started")

@@ -155,6 +155,18 @@ class LocalPushManagerTests: XCTestCase {
         assertNoFurtherSubscription()
     }
 
+    /// HAKit subscribes again by itself after a reconnect, so another answer can come while a retry is pending
+    func testAnotherErrorCancelsAPendingRetry() throws {
+        setUpManager(webhookID: "webhook1")
+        manager.subscriptionRetryDelays = [0.5]
+        let sub = try XCTUnwrap(apiConnection.pendingSubscriptions.first)
+
+        sub.initiated(.failure(.external(.init(code: "unknown_command", message: "Unknown command."))))
+        sub.initiated(.failure(.external(.init(code: "unauthorized", message: "Unauthorized"))))
+
+        assertNoFurtherSubscription()
+    }
+
     func testDoesNotRetryOnceInvalidated() throws {
         setUpManager(webhookID: "webhook1")
         manager.subscriptionRetryDelays = [0.01]
