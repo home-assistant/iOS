@@ -7173,7 +7173,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
 			requirement = {
 				kind = revision;
-				revision = 19bc9a8cbc63c0640d2c67c5e9ec78d70f48f413;
+				revision = 4c58de8f95cb66b572d5b98c9831a39b9764fa77;
 			};
 		};
 		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */ = {
@@ -7197,7 +7197,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = 865412eb28281e04818de5a12e1522d73524e81b;
+				revision = 19bde919eab5b68b5833af85e1dfe0da766cd57b;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {

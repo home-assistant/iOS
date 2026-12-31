@@ -9738,6 +9738,8 @@ public enum FrontendStrings {
   public static var uiPanelLovelaceCardsEnergyCarbonConsumedGaugeLowCarbonEnergyNotCalculated: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated") }
   /// You are comparing the period {start} with the period {end}
   public static var uiPanelLovelaceCardsEnergyEnergyCompareInfo: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::energy_compare::info") }
+  /// Other
+  public static var uiPanelLovelaceCardsEnergyEnergyDevicesDetailGraphOther: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other") }
   /// Over-reported consumption
   public static var uiPanelLovelaceCardsEnergyEnergyDevicesDetailGraphOverReportedConsumption: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption") }
   /// Untracked consumption
@@ -9810,6 +9812,10 @@ public enum FrontendStrings {
   public static var uiPanelLovelaceCardsEnergyNoData: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::no_data") }
   /// There is no data for this period.
   public static var uiPanelLovelaceCardsEnergyNoDataPeriod: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::no_data_period") }
+  /// Consumption
+  public static var uiPanelLovelaceCardsEnergyPowerGraphUsage: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::power_graph::usage") }
+  /// Power usage
+  public static var uiPanelLovelaceCardsEnergyPowerTotalTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::power_total_title") }
   /// This card indicates how much of the electricity consumed by your home came from on-site sources (such as solar panels or batteries).
   public static var uiPanelLovelaceCardsEnergySelfSufficiencyGaugeCardIndicatesSelfSufficiencyQuota: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota") }
   /// Self-sufficiency couldn't be calculated

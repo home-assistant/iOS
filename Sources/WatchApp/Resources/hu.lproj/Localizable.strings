@@ -357,10 +357,9 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ frissítve erre: %2$@, ennyi idő alatt: %3$@";
 "watch.debug.complication_refresh.started.body" = "%1$li komplikáció újratöltése: %2$@";
 "watch.debug.complication_refresh.started.title" = "A komplikációk újratöltése elindult";
-"watch.entity_details.attributes" = "Attribútumok";
-"watch.entity_details.last_changed" = "Módosítva";
-"watch.entity_details.last_updated" = "Frissítve";
 "watch.entity_details.loading" = "Aktuális állapot lekérdezése…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "Ebben a területben nincsenek kompatibilis entitások.";
 "watch.home.areas.section.controls.title" = "Vezérlők";
 "watch.home.areas.section.sensors.title" = "Érzékelők";

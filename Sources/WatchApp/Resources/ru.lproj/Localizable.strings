@@ -357,10 +357,9 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ updated to %2$@ in %3$@";
 "watch.debug.complication_refresh.started.body" = "Reloading %1$li complication(s): %2$@";
 "watch.debug.complication_refresh.started.title" = "Complications reload started";
-"watch.entity_details.attributes" = "Атрибуты";
-"watch.entity_details.last_changed" = "Изменено";
-"watch.entity_details.last_updated" = "Обновлено";
 "watch.entity_details.loading" = "Чтение текущего состояния…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "В этом пространстве нет совместимых объектов.";
 "watch.home.areas.section.controls.title" = "Управление";
 "watch.home.areas.section.sensors.title" = "Датчики";

@@ -38,8 +38,9 @@ extension WatchEntityScreenBuilder {
         )
         if isAlternate, canTilt {
             let tilt = double("current_tilt_position") ?? 0
+            // No icon, as on a thermostat: the label says what the number is, and between the name
+            // above and the buttons below there is no room for both.
             let fill = WatchEntityFill(
-                icon: icon,
                 label: FrontendStrings.uiCardCoverTiltPosition,
                 value: format(tilt, fractionDigits: 0),
                 unit: "%",

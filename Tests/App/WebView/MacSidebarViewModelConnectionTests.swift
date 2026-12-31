@@ -359,6 +359,34 @@ struct MacSidebarViewModelConnectionTests {
         }
     }
 
+    @Test("The notifications the badge counts are listed themselves, the newest first")
+    func notificationsAreListedAsTheyComeAndGo() async throws {
+        try await withViewModel { context in
+            context.viewModel.start()
+            let subscription = try #require(context.connection.pendingSubscriptions.first {
+                $0.request.type.command == "persistent_notification/subscribe"
+            })
+            func send(_ type: String, _ notifications: [String: [String: Any]]) {
+                subscription.handler(
+                    subscription.cancellable,
+                    .dictionary(["type": type, "notifications": notifications])
+                )
+            }
+            func notification(_ id: String, hour: Int) -> [String: Any] {
+                ["notification_id": id, "message": "Message \(id)", "created_at": "2026-12-17T0\(hour):00:00+00:00"]
+            }
+
+            #expect(context.viewModel.notifications.isEmpty)
+            send("current", ["a": notification("a", hour: 8), "b": notification("b", hour: 9)])
+            #expect(context.viewModel.notifications.map(\.id) == ["b", "a"])
+            #expect(context.viewModel.notifications.first?.message == "Message b")
+            send("removed", ["b": [:]])
+            #expect(context.viewModel.notifications.map(\.id) == ["a"])
+            send("current", [:])
+            #expect(context.viewModel.notifications.isEmpty)
+        }
+    }
+
     @Test("A change delivered off the main thread still reaches the badge")
     func notificationChangesFromABackgroundThreadReachTheBadge() async throws {
         try await withViewModel { context in

@@ -12,7 +12,8 @@ import WatchKit
 final class WatchEntityScreenViewModel: ObservableObject {
     /// Nil until the first state arrives.
     @Published private(set) var screen: WatchEntityScreen?
-    @Published private(set) var details: WatchEntityDetails?
+    /// The entity's own name, once its state is read.
+    @Published private(set) var name: String?
     /// The picture of a media player or a camera, once read.
     @Published private(set) var image: UIImage?
 
@@ -150,7 +151,9 @@ final class WatchEntityScreenViewModel: ObservableObject {
         if built != screen {
             screen = built
         }
-        details = WatchEntityDetails(entity: builder.entity, serverId: serverId)
+        if builder.name != name {
+            name = builder.name
+        }
         if case let .picture(picture) = built.content, picture.path != imagePath {
             imagePath = picture.path
             fetchImage()

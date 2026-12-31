@@ -5007,6 +5007,7 @@ Tip: Abonnér på en mere specifik hændelsestype, eller brug filteret til at in
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Lav-CO2-energi forbrugt";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Forbruget af lav-CO2-energi kunne ikke udregnes";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Du sammenligner {start} med {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Andre";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Overrapporteret forbrug";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Usporet forbrug";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Skift diagramtype";
@@ -5043,6 +5044,8 @@ Tip: Abonnér på en mere specifik hændelsestype, eller brug filteret til at in
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Nettolevering til elnettet";
 "ui::panel::lovelace::cards::energy::no_data" = "Der er ingen data at vise. Når du har konfigureret betjeningspanelet Energi, kan der gå op til 2 timer, før der kommer nye data.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Der er ingen data for denne periode.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Forbrug";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Aktuelt effektforbrug";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Kortet viser, hvor stor en del af dit elforbrug der er dækket af lokale kilder som solceller eller batterier.";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Selvforsyningsgraden kunne ikke beregnes";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Selvforsyningsgrad";

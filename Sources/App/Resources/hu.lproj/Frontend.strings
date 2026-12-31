@@ -5004,6 +5004,7 @@ other {entitás}  \
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Kis szén-dioxid-kibocsátású villamosenergia-fogyasztás";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "A kis szén-dioxid-kibocsátású villamosenergia-fogyasztás nem számítható ki.";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "A(z) {start} időszakot hasonlítja össze a(z) {end} időszakkal";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Egyéb";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Túljelentett fogyasztás";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Nem követett fogyasztás";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Diagramtípus módosítása";
@@ -5040,6 +5041,8 @@ other {entitás}  \
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Nettó hálózatba visszatáplálás";
 "ui::panel::lovelace::cards::energy::no_data" = "Nincs megjeleníthető adat. Akár 2 órát is igénybe vehet, amíg az új adatok megjelennek az energia irányítópulton.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Erre az időszakra vonatkozóan nincs adat.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Fogyasztás";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Teljesítményfelvétel";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Ez a kártya azt jelzi, hogy az otthonában elfogyasztott villamos energia mekkora része származott helyi forrásokból (például napelemekből vagy akkumulátorokból).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Az önellátás mértékét nem lehet kiszámítani";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Önellátás";

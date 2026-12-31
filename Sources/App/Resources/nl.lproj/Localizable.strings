@@ -2333,6 +2333,7 @@ De server reageert alleen zolang de app geopend is en stopt zodra je de app afsl
 "settings_details.general.page.title" = "Pagina";
 "settings_details.general.page_zoom.default" = "%@ (Standaard)";
 "settings_details.general.page_zoom.title" = "Paginazoom";
+"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
 "settings_details.general.pinch_to_zoom.title" = "Knijpen om te zoomen";
 "settings_details.general.refresh_after_inactive.title" = "Vernieuw na 5 minuten inactiviteit";
 "settings_details.general.restoration.title" = "Onthoud de laatste pagina";
@@ -2944,6 +2945,8 @@ De server reageert alleen zolang de app geopend is en stopt zodra je de app afsl
 "watch.entity_details.last_updated" = "Bijgewerkt";
 "watch.entity_details.loading" = "Huidige status lezen…";
 "watch.entity_details.stale" = "Kon niet vernieuwen vanaf de server. Deze waarde is mogelijk verouderd.";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.fan_controls.power" = "Aan/uit";
 "watch.fan_controls.speed" = "Snelheid";
 "watch.home.areas.empty" = "Er zijn geen geschikte entiteiten in deze ruimte.";

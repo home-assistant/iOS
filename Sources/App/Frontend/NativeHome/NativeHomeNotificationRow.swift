@@ -5,6 +5,10 @@ import SwiftUI
 /// One of the server's notifications: its title, its message and when it came. The app's side
 /// of the frontend's `persistent-notification-item`. It is dismissed by swiping its row away,
 /// which is the list's to offer.
+///
+/// Its title and its message can be copied, as the frontend's can be selected: a code to type
+/// somewhere else is often what a notification is for. A picture in the message is fetched by the
+/// `haMarkdownImageLoader` of the environment.
 struct NativeHomeNotificationRow: View {
     let notification: NativeHomeNotification
     let now: Date
@@ -25,8 +29,10 @@ struct NativeHomeNotificationRow: View {
             if let title = notification.title {
                 Text(title)
                     .font(.headline)
+                    .textSelection(.enabled)
             }
             HAMarkdownText(notification.message)
+                .textSelection(.enabled)
             if let createdText {
                 Text(createdText)
                     .font(.footnote)
