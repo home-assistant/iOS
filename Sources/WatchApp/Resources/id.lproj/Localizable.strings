@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "This Assist pipeline has no speech-to-text engine. Choose a pipeline that has one, or enable on-device Speech-to-Text in Assist settings.";
 "assist.watch.mic_button.tap_or_hold.title" = "Tap or hold to";
 "assist.watch.not_reachable.title" = "Assist memerlukan konektivitas iPhone. iPhone Anda saat ini tidak dapat dijangkau.";
+"camera_player.errors.no_stream_available" = "Tidak ada aliran yang tersedia";
 "cancel_label" = "Batalkan";
 "cl_error.description.deferred_accuracy_too_low" = "Mode ditangguhkan tidak didukung untuk akurasi yang diminta.";
 "cl_error.description.deferred_canceled" = "Permintaan untuk pembaruan yang ditangguhkan telah dibatalkan oleh aplikasi Anda atau oleh pengelola lokasi.";
@@ -210,6 +211,15 @@
 "done_label" = "Selesai";
 "edit_label" = "Edit";
 "entity_picker.filter.area.all.title" = "Semua area";
+"extensions.notification_content.error.request.auth_failed" = "Autentikasi gagal!";
+"extensions.notification_content.error.request.entity_not_found" = "Entitas '%@' tidak ditemukan!";
+"extensions.notification_content.error.request.hls_unavailable" = "Aliran HLS tidak tersedia";
+"extensions.notification_content.error.request.other" = "Diterima kode status bernilai bukan 200 (%li)";
+"extensions.notification_content.error_state.hide_details" = "Hide details";
+"extensions.notification_content.error_state.message" = "The stream or file could not be loaded. Check that it is reachable and try again.";
+"extensions.notification_content.error_state.retry" = "Try again";
+"extensions.notification_content.error_state.show_details" = "Show details";
+"extensions.notification_content.error_state.title" = "Media unavailable";
 "ha_api.api_error.cant_build_url" = "Tidak dapat membangun URL API";
 "ha_api.api_error.invalid_response" = "Menerima respons yang tidak valid dari Home Assistant";
 "ha_api.api_error.manager_not_available" = "Manajer API Home Assistant tidak tersedia";

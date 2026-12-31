@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "Det här Assist-röstflödet saknar en motor för taligenkänning. Välj ett röstflöde som har en sådan eller aktivera taligenkänning på enheten i Assist-inställningarna.";
 "assist.watch.mic_button.tap_or_hold.title" = "Tryck eller håll för att";
 "assist.watch.not_reachable.title" = "Assist kräver kontakt med din iPhone. Din iPhone går inte att nå just nu.";
+"camera_player.errors.no_stream_available" = "Ingen videoström tillgänglig";
 "cancel_label" = "Avbryt";
 "cl_error.description.deferred_accuracy_too_low" = "Fördröjningsläge stöds inte för begärd noggrannhet.";
 "cl_error.description.deferred_canceled" = "Begäran om uppskjutna uppdateringar avbröts av din app eller av platshanteraren.";
@@ -210,6 +211,15 @@
 "done_label" = "Klar";
 "edit_label" = "Redigera";
 "entity_picker.filter.area.all.title" = "Alla områden";
+"extensions.notification_content.error.request.auth_failed" = "Autentiseringen misslyckades!";
+"extensions.notification_content.error.request.entity_not_found" = "Entitet '%@' hittades inte!";
+"extensions.notification_content.error.request.hls_unavailable" = "HLS-strömmen är inte tillgänglig";
+"extensions.notification_content.error.request.other" = "Fick statuskod %li i stället för 200";
+"extensions.notification_content.error_state.hide_details" = "Dölj detaljer";
+"extensions.notification_content.error_state.message" = "Det gick inte att läsa in strömmen eller filen. Kontrollera att den går att nå och försök igen.";
+"extensions.notification_content.error_state.retry" = "Försök igen";
+"extensions.notification_content.error_state.show_details" = "Visa detaljer";
+"extensions.notification_content.error_state.title" = "Mediet är inte tillgängligt";
 "ha_api.api_error.cant_build_url" = "Kan inte skapa API-URL";
 "ha_api.api_error.invalid_response" = "Mottog ogiltigt svar från Home Assistant";
 "ha_api.api_error.manager_not_available" = "Hanteraren för HA-API:t är inte tillgänglig";

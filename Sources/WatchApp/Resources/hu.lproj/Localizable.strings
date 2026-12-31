@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "Ez az Assist-folyamat nem tartalmaz beszédfelismerő motort. Válasszon olyan folyamatot, amely rendelkezik ilyennel, vagy engedélyezze az eszközön futó beszédfelismerést az Assist beállításaiban.";
 "assist.watch.mic_button.tap_or_hold.title" = "Koppintson vagy tartsa nyomva:";
 "assist.watch.not_reachable.title" = "Az Assist használatához iPhone csatlakozás szükséges. Az Ön iPhone-ja jelenleg nem elérhető.";
+"camera_player.errors.no_stream_available" = "Nincs elérhető stream";
 "cancel_label" = "Mégse";
 "cl_error.description.deferred_accuracy_too_low" = "A késleltetett mód nem támogatott a kért pontossághoz.";
 "cl_error.description.deferred_canceled" = "A halasztott frissítésekre vonatkozó kérést az Ön alkalmazása vagy a helykezelő törölte.";
@@ -210,6 +211,15 @@
 "done_label" = "Kész";
 "edit_label" = "Szerkesztés";
 "entity_picker.filter.area.all.title" = "Minden területet";
+"extensions.notification_content.error.request.auth_failed" = "A hitelesítés sikertelen!";
+"extensions.notification_content.error.request.entity_not_found" = "'%@' entitás nem található!";
+"extensions.notification_content.error.request.hls_unavailable" = "HLS stream nem elérhető";
+"extensions.notification_content.error.request.other" = "Nem 200-as állapotkód (%li)";
+"extensions.notification_content.error_state.hide_details" = "Részletek elrejtése";
+"extensions.notification_content.error_state.message" = "Az adatfolyamot vagy a fájlt nem sikerült betölteni. Ellenőrizze, hogy elérhető-e, majd próbálja újra.";
+"extensions.notification_content.error_state.retry" = "Újrapróbálás";
+"extensions.notification_content.error_state.show_details" = "Részletek megjelenítése";
+"extensions.notification_content.error_state.title" = "A média nem elérhető";
 "ha_api.api_error.cant_build_url" = "Nem lehet API URL-t létrehozni";
 "ha_api.api_error.invalid_response" = "Érvénytelen válasz érkezett a Home Assistanttól";
 "ha_api.api_error.manager_not_available" = "A HA API Manager nem elérhető";

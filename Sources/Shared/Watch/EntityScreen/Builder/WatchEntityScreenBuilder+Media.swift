@@ -111,14 +111,17 @@ extension WatchEntityScreenBuilder {
     }
 
     func picture() -> WatchEntityScreen {
-        let proxy = entity.domain == Domain.camera.rawValue ? "camera_proxy" : "image_proxy"
+        let isCamera = entity.domain == Domain.camera.rawValue
+        let proxy = isCamera ? "camera_proxy" : "image_proxy"
         return WatchEntityScreen(
             content: .picture(.init(
                 path: string("entity_picture") ?? "/api/\(proxy)/\(entity.entityId)",
                 icon: icon,
-                color: Self.restingColor
+                color: Self.restingColor,
+                isLive: isCamera
             )),
-            trailing: button(.arrowClockwise, FrontendStrings.uiCommonRefresh, .refresh)
+            // The watch plays a camera's stream over its picture, which leaves nothing to refresh.
+            trailing: isCamera ? nil : button(.arrowClockwise, FrontendStrings.uiCommonRefresh, .refresh)
         )
     }
 
