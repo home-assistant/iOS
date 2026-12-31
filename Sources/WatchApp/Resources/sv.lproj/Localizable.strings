@@ -358,6 +358,8 @@
 "watch.debug.complication_refresh.started.body" = "Laddar om %1$li komplikationer: %2$@";
 "watch.debug.complication_refresh.started.title" = "Uppdateringen av komplikationerna har startat";
 "watch.entity_details.loading" = "Läser av aktuellt tillstånd…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "Det finns inga kompatibla entiteter i detta område.";
 "watch.home.areas.section.controls.title" = "Kontroller";
 "watch.home.areas.section.sensors.title" = "Sensorer";

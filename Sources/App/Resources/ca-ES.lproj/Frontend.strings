@@ -5006,6 +5006,7 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Electricitat consumida baixa en carboni";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "No s'ha pogut calcular l'electricitat consumida amb baixes emissions de carboni";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Estàs comparant el període {start} amb el període {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Altres";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Consum sobre-reportat";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Consum sense seguiment";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Canvia el tipus de gràfic";
@@ -5042,6 +5043,8 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Producció neta exportada a la xarxa";
 "ui::panel::lovelace::cards::energy::no_data" = "No hi ha dades per mostrar. Les noves dades poden tardar fins a dues hores a aparèixer després de configurar un panell d'energia.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "No hi ha dades per a aquest període.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Consum";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Ús de potència";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Aquesta targeta indica com és d'autosuficient la teva llar, és a dir, quanta electricitat ha consumit de fonts in situ (com ara plaques fotovoltaiques o bateries).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "No s'ha pogut calcular l'autosuficiència";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Autosuficiència";

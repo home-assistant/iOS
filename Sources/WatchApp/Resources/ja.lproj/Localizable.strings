@@ -358,6 +358,8 @@
 "watch.debug.complication_refresh.started.body" = "%1$li個のコンプリケーションを再読み込み中：%2$@";
 "watch.debug.complication_refresh.started.title" = "コンプリケーションのリロードが開始されました";
 "watch.entity_details.loading" = "現在の状態を読み込み中…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "このエリアには、互換性のあるエンティティはありません。";
 "watch.home.areas.section.controls.title" = "コントロール";
 "watch.home.areas.section.sensors.title" = "センサー";

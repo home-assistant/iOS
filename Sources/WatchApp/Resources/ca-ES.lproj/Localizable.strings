@@ -358,6 +358,8 @@
 "watch.debug.complication_refresh.started.body" = "S'estan tornant a carregar %1$li complicacions: %2$@";
 "watch.debug.complication_refresh.started.title" = "S'ha començat a tornar a carregar les complicacions";
 "watch.entity_details.loading" = "S'està llegint l'estat actual…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "No hi ha cap entitat compatible en aquesta àrea.";
 "watch.home.areas.section.controls.title" = "Controls";
 "watch.home.areas.section.sensors.title" = "Sensors";

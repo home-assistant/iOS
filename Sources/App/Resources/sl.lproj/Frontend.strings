@@ -5065,6 +5065,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Nizkoogljična poraba energije";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Porabljene nizkoogljične energije ni bilo mogoče izračunati";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Primerjate periodo {start} s periodo {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Drugo";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Precenjena poraba";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Nerazčlenjena poraba";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Spremeni vrsto grafikona";
@@ -5101,6 +5102,8 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Neto vrnjena v omrežje";
 "ui::panel::lovelace::cards::energy::no_data" = "Ni podatkov za prikaz. Lahko traja tudi do dve uri, preden se novi podatki pojavijo na nadzormi plošči.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Za to obdobje ni podatkov.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Poraba";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Poraba energije";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Ta kartica kaže, kako samozadosten je vaš dom.";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Razmerja za samooskrbo ni bilo mogoče izračunati";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Samooskrbno razmerje";

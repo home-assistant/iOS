@@ -2332,6 +2332,7 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings_details.general.page.title" = "ページ";
 "settings_details.general.page_zoom.default" = "%@(デフォルト)";
 "settings_details.general.page_zoom.title" = "ページズーム";
+"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
 "settings_details.general.pinch_to_zoom.title" = "ピンチしてズーム";
 "settings_details.general.refresh_after_inactive.title" = "5分間操作がないと更新します";
 "settings_details.general.restoration.title" = "最後のページを記憶する";
@@ -2943,6 +2944,8 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "watch.entity_details.last_updated" = "更新しました";
 "watch.entity_details.loading" = "現在の状態を読み込み中…";
 "watch.entity_details.stale" = "サーバーからの更新に失敗しました。この値は古い可能性があります。";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.fan_controls.power" = "電源";
 "watch.fan_controls.speed" = "スピード";
 "watch.home.areas.empty" = "このエリアには、互換性のあるエンティティはありません。";

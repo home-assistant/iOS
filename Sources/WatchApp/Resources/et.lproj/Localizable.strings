@@ -358,6 +358,8 @@
 "watch.debug.complication_refresh.started.body" = "Reloading %1$li complication(s): %2$@";
 "watch.debug.complication_refresh.started.title" = "Complications reload started";
 "watch.entity_details.loading" = "Reading current state…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "Selles piirkonnas pole ühilduvaid üksusi.";
 "watch.home.areas.section.controls.title" = "Controls";
 "watch.home.areas.section.sensors.title" = "Sensors";

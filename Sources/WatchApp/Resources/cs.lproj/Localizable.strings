@@ -358,6 +358,8 @@
 "watch.debug.complication_refresh.started.body" = "Opětovné načítání %1$li komplikací: %2$@";
 "watch.debug.complication_refresh.started.title" = "Opětovné načtení komplikací zahájeno";
 "watch.entity_details.loading" = "Načítání aktuálního stavu…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "V této oblasti nejsou žádné kompatibilní entity.";
 "watch.home.areas.section.controls.title" = "Ovládací prvky";
 "watch.home.areas.section.sensors.title" = "Senzory";

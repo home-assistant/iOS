@@ -2333,6 +2333,7 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "settings_details.general.page.title" = "Seite";
 "settings_details.general.page_zoom.default" = "%@ (Standard)";
 "settings_details.general.page_zoom.title" = "Seitenzoom";
+"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
 "settings_details.general.pinch_to_zoom.title" = "2-Finger-Zoom";
 "settings_details.general.refresh_after_inactive.title" = "Nach 5 min Inaktivität aktualisieren";
 "settings_details.general.restoration.title" = "Letzte Seite merken";
@@ -2945,6 +2946,8 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "watch.entity_details.last_updated" = "Aktualisiert";
 "watch.entity_details.loading" = "Aktueller Zustand wird gelesen …";
 "watch.entity_details.stale" = "Aktualisierung vom Server war nicht möglich. Dieser Wert ist möglicherweise veraltet.";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.fan_controls.power" = "Ein/Aus";
 "watch.fan_controls.speed" = "Geschwindigkeit";
 "watch.home.areas.empty" = "In diesem Bereich gibt es keine kompatiblen Entitäten.";

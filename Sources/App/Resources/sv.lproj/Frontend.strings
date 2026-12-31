@@ -5006,6 +5006,7 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Förbrukad el med låga koldioxidutsläpp";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Det gick inte att beräkna förbrukningen av el med låga koldioxidutsläpp";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Du jämför perioden {start} med perioden {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Övrigt";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Överrapporterad förbrukning";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Ej spårad förbrukning";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Ändra diagramtyp";
@@ -5042,6 +5043,8 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Nettoexport till elnätet";
 "ui::panel::lovelace::cards::energy::no_data" = "Det finns ingen data att visa. Det kan ta upp till 2 timmar för ny data att komma in efter att du konfigurerat din energikontrollpanel.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Data saknas för denna period.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Förbrukning";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Effektförbrukning";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Det här kortet visar hur mycket av elen som används i ditt hem som kommer från lokala källor, till exempel solpaneler eller batterier.";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Självförsörjning kunde inte beräknas";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Självförsörjning";
