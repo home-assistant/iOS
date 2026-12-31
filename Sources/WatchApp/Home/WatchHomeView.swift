@@ -85,7 +85,7 @@ struct WatchHomeView: View {
                 }
         }
         .environment(\.watchNavigate, WatchNavigateAction { destination in
-            navigationPath.append(destination)
+            navigationPath.append(resolved(destination))
         })
         .environment(\.watchPresentAssist, WatchPresentAssistAction { presentation in
             presentAssist(presentation)
@@ -302,6 +302,19 @@ struct WatchHomeView: View {
             iPhoneNotReachable = WatchUserDefaults.shared.showIPhoneUnreachableIcon
                 && reachability == .notReachable
         }
+    }
+
+    private func resolved(_ destination: WatchHomeNavigation) -> WatchHomeNavigation {
+        guard case let .areaEntities(areaId, serverId) = destination,
+              viewModel.homeDashboardServerIds.contains(serverId) else {
+            return destination
+        }
+        let viewPath = NativeHomePath.areaViewPrefix + areaId
+        let model = WatchHomeDashboardModel.model(serverId: serverId)
+        if model.isReady, !model.canOpen(viewPath) {
+            return destination
+        }
+        return .homeDashboard(serverId: serverId, viewPath: viewPath)
     }
 
     /// The screens that draw a header of their own have their buttons where the clock goes.

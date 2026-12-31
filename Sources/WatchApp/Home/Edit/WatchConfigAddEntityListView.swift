@@ -13,6 +13,7 @@ struct WatchConfigAddEntityListView: View {
 
     @State private var searchTerm = ""
     @State private var selectedDomain: Domain?
+    @Namespace private var listFocusScope
 
     var body: some View {
         List {
@@ -41,6 +42,13 @@ struct WatchConfigAddEntityListView: View {
                 .watchHomeItemRowStyle(tint: nil)
             }
         }
+        .modify { list in
+            if #available(watchOS 11.0, *) {
+                list.focusScope(listFocusScope)
+            } else {
+                list
+            }
+        }
         .navigationTitle(Text(verbatim: areaFilter ?? group.serverName))
     }
 
@@ -57,6 +65,7 @@ struct WatchConfigAddEntityListView: View {
                 }
             }
         }
+        .modifier(WatchCrownReturnsToListModifier(listFocusScope: listFocusScope))
     }
 
     private var candidatesInArea: [WatchConfigAvailableItems.Candidate] {
