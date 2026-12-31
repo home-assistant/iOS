@@ -52,8 +52,8 @@ struct NativeTabBarNotificationsToolbarItem: ToolbarContent {
                     NativeTabBarNotificationsToolbarItem(
                         viewModel: viewModel,
                         notifications: notifications,
-                        badgeColor: viewModel.badgeColor,
-                        badgeTextColor: viewModel.badgeTextColor
+                        badgeColor: viewModel.pageBadgeColor,
+                        badgeTextColor: viewModel.pageBadgeTextColor
                     )
                 }
             }
