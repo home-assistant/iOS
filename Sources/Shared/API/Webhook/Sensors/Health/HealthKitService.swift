@@ -63,6 +63,20 @@ public struct HealthKitService {
         try await healthStore.requestAuthorization(toShare: Set<HKSampleType>(), read: types)
     }
 
+    /// Frozen calendar snapshot bound for the duration of a `HealthKitSensor` update so activity-summary
+    /// and sleep queries use the exact same non-autoupdating calendar and time zone as the sensor window.
+    @TaskLocal static var queryCalendar: Calendar?
+
+    /// Returns a non-autoupdating copy of `calendar` with its time zone frozen at `date`.
+    static func fixedCalendarSnapshot(from calendar: Calendar, at date: Date) -> Calendar {
+        var snapshot = Calendar(identifier: calendar.identifier)
+        let timeZone = calendar.timeZone
+        snapshot.timeZone = TimeZone(identifier: timeZone.identifier)
+            ?? TimeZone(secondsFromGMT: timeZone.secondsFromGMT(for: date))
+            ?? timeZone
+        return snapshot
+    }
+
     /// Reads a single metric over the given window, returning `nil` when the running OS doesn't know the
     /// metric, when it isn't authorized, or when there simply are no samples. An activity summary metric
     /// reads the latest summary of the local calendar days from `start` to `end`: the window is a single
@@ -78,7 +92,8 @@ public struct HealthKitService {
             guard let unit = metric.queryUnit.hkUnit else {
                 return nil
             }
-            let calendar = Current.calendar()
+            let calendar = HealthKitService.queryCalendar
+                ?? HealthKitService.fixedCalendarSnapshot(from: Current.calendar(), at: end)
             let summaries = try await Current.healthKitService.activitySummaries(
                 HealthKitService.activitySummaryDay(containing: start, calendar: calendar),
                 HealthKitService.activitySummaryDay(containing: end, calendar: calendar)
@@ -283,7 +298,7 @@ public struct HealthKitService {
         }
 
         return HealthKitSleepSummary
-            .latestNight(in: sleepSamples, calendar: Current.calendar())?
+            .latestNight(in: sleepSamples, calendar: HealthKitService.queryCalendar ?? Current.calendar())?
             .minutes(in: stages)
     }
 

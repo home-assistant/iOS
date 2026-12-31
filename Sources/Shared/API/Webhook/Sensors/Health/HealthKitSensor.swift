@@ -10,6 +10,27 @@ public final class HealthKitSensor: SensorProvider {
     private static let reportedMetricsKey = "healthSensorsReported"
     private static let dailyMaximaKey = "healthSensorsDailyMaxima"
     private static let dailyMaximaLock = NSLock()
+    /// In-process request generations and per-metric availability for overlapping reads (protected by
+    /// `dailyMaximaLock`). Kept separate from persisted day/maxima so a backward system-clock correction
+    /// or relaunch never makes new reads look stale.
+    private static var nextRequestGeneration: UInt64 = 0
+    private static var latestCommittedGeneration: UInt64 = 0
+    private static var latestCommittedStates: [String: Double?] = [:]
+
+    static func resetRuntimeStateForTesting() {
+        dailyMaximaLock.lock()
+        nextRequestGeneration = 0
+        latestCommittedGeneration = 0
+        latestCommittedStates = [:]
+        dailyMaximaLock.unlock()
+    }
+
+    private static func allocateGeneration() -> UInt64 {
+        dailyMaximaLock.lock()
+        defer { dailyMaximaLock.unlock() }
+        nextRequestGeneration += 1
+        return nextRequestGeneration
+    }
 
     public let request: SensorProviderRequest
 
@@ -40,11 +61,14 @@ public final class HealthKitSensor: SensorProvider {
         signaler.observe(metrics: metrics.filter { Current.sensors.isEnabledForAnyServer(uniqueID: $0.uniqueID) })
 
         let now = Current.date()
-        let calendar = Current.calendar()
+        let calendar = HealthKitService.fixedCalendarSnapshot(from: Current.calendar(), at: now)
+        let generation = Self.allocateGeneration()
         let (promise, seal) = Promise<[WebhookSensor]>.pending()
 
         Task {
-            let values = await Self.values(for: metrics, now: now, calendar: calendar)
+            let values = await HealthKitService.$queryCalendar.withValue(calendar) {
+                await Self.values(for: metrics, now: now, calendar: calendar)
+            }
             let rawStates = values.reduce(into: [String: Double]()) { result, value in
                 if let number = value.value {
                     result[value.metric.uniqueID] = number
@@ -55,17 +79,44 @@ public final class HealthKitSensor: SensorProvider {
             // lands while the device is locked, so those keep their state instead of going unavailable.
             let unreadable = Set(values.filter(\.isUnreadable).map(\.metric.uniqueID))
             let reported = reportsUnreadableMetrics ? metrics : metrics.filter { !unreadable.contains($0.uniqueID) }
-
             // Hold the lock through promise fulfillment so overlapping updates publish in the exact
             // order they clamp and persist their daily high-water marks.
-            Self.dailyMaximaLock.lock()
-            let states = Self.clampDailyTotalsLocked(rawStates, metrics: metrics, now: now, calendar: calendar)
-            let sensors = reported.map { Self.sensor(metric: $0, value: states[$0.uniqueID]) }
-            seal.fulfill(sensors)
-            Self.dailyMaximaLock.unlock()
+            Self.fulfillClampedSensors(
+                rawStates: rawStates,
+                metrics: metrics,
+                reported: reported,
+                generation: generation,
+                now: now,
+                calendar: calendar,
+                seal: seal
+            )
         }
 
         return promise
+    }
+
+    private static func fulfillClampedSensors(
+        rawStates: [String: Double],
+        metrics: [HealthKitMetric],
+        reported: [HealthKitMetric],
+        generation: UInt64,
+        now: Date,
+        calendar: Calendar,
+        seal: Resolver<[WebhookSensor]>
+    ) {
+        let reportedIDs = Set(reported.map(\.uniqueID))
+        dailyMaximaLock.lock()
+        let states = clampDailyTotalsLocked(
+            rawStates,
+            metrics: metrics,
+            reportedIDs: reportedIDs,
+            generation: generation,
+            now: now,
+            calendar: calendar
+        )
+        let sensors = reported.map { sensor(metric: $0, value: states[$0.uniqueID]) }
+        seal.fulfill(sensors)
+        dailyMaximaLock.unlock()
     }
 
     /// The metrics worth putting on the wire: everything currently enabled, plus anything that was
@@ -157,6 +208,8 @@ public final class HealthKitSensor: SensorProvider {
     private static func clampDailyTotalsLocked(
         _ states: [String: Double],
         metrics: [HealthKitMetric],
+        reportedIDs: Set<String>,
+        generation: UInt64,
         now: Date,
         calendar: Calendar
     ) -> [String: Double] {
@@ -165,36 +218,59 @@ public final class HealthKitSensor: SensorProvider {
             return states
         }
 
-        let currentDay = dayKey(for: now, calendar: calendar)
-        let currentTimestamp = now.timeIntervalSince1970
         let prefs = Current.settingsStore.prefs
-
         let stored = prefs.dictionary(forKey: dailyMaximaKey)
         let storedValues = stored?["values"] as? [String: Double] ?? [:]
 
-        // Track request freshness by UTC epoch independently of local calendar day, so a westward
-        // time-zone change moving the local date backward is treated as a fresh day window while a
-        // genuinely older query finishing late carries the newer stored values instead of regressing.
-        if let storedUpdatedAt = stored?["updatedAt"] as? TimeInterval, currentTimestamp < storedUpdatedAt {
-            var preserved = states
-            for uniqueID in totalIncreasingIDs {
-                preserved[uniqueID] = storedValues[uniqueID]
-            }
-            return preserved
-        }
-
-        let isSameDay = stored?["day"] as? String == currentDay
-        var maxima = isSameDay ? storedValues : [:]
-        let (clamped, updated) = applyDailyMaxima(states, totalIncreasingIDs: totalIncreasingIDs, maxima: &maxima)
-
-        if !isSameDay || updated || stored?["updatedAt"] as? TimeInterval != currentTimestamp {
-            prefs.set(
-                ["day": currentDay, "updatedAt": currentTimestamp, "values": maxima],
-                forKey: dailyMaximaKey
+        // Order overlapping reads by in-process generation rather than wall-clock timestamps, so a
+        // backward clock adjustment or relaunch never marks fresh reads stale while delayed older
+        // reads carry the newer committed states without restoring unavailable or refused metrics.
+        if generation < latestCommittedGeneration {
+            return staleReplacementStatesLocked(
+                states,
+                totalIncreasingIDs: totalIncreasingIDs,
+                storedValues: storedValues
             )
         }
 
+        latestCommittedGeneration = generation
+        let currentDay = dayKey(for: now, calendar: calendar)
+        let isSameDay = stored?["day"] as? String == currentDay
+        var maxima = isSameDay ? storedValues : [:]
+        let (clamped, updated) = applyDailyMaxima(states, totalIncreasingIDs: totalIncreasingIDs, maxima: &maxima)
+        recordCommittedStatesLocked(clamped, totalIncreasingIDs: totalIncreasingIDs, reportedIDs: reportedIDs)
+
+        if !isSameDay || updated {
+            prefs.set(["day": currentDay, "values": maxima], forKey: dailyMaximaKey)
+        }
+
         return clamped
+    }
+
+    private static func recordCommittedStatesLocked(
+        _ clamped: [String: Double],
+        totalIncreasingIDs: Set<String>,
+        reportedIDs: Set<String>
+    ) {
+        for uniqueID in totalIncreasingIDs where reportedIDs.contains(uniqueID) {
+            latestCommittedStates[uniqueID] = clamped[uniqueID]
+        }
+    }
+
+    private static func staleReplacementStatesLocked(
+        _ states: [String: Double],
+        totalIncreasingIDs: Set<String>,
+        storedValues: [String: Double]
+    ) -> [String: Double] {
+        var preserved = states
+        for uniqueID in totalIncreasingIDs where states[uniqueID] != nil {
+            if let committed = latestCommittedStates[uniqueID] {
+                preserved[uniqueID] = committed
+            } else {
+                preserved[uniqueID] = storedValues[uniqueID]
+            }
+        }
+        return preserved
     }
 
     private static func applyDailyMaxima(
