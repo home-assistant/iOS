@@ -111,7 +111,11 @@ struct WatchMagicViewRow: View {
         }
         // The entity's own screen: what a sensor says, or the controls of a light, a lock, a thermostat.
         .sheet(isPresented: $viewModel.showDetails) {
-            WatchEntityScreenHost(entityId: viewModel.item.id, serverId: viewModel.item.serverId)
+            WatchEntityScreenHost(
+                entityId: viewModel.item.id,
+                serverId: viewModel.item.serverId,
+                name: viewModel.item.name(info: viewModel.itemInfo)
+            )
         }
         // Developer "Verbose item execution": a live log of the run, dismissed explicitly so the
         // steps stay readable after the execution finishes.

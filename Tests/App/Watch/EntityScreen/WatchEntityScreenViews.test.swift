@@ -130,6 +130,16 @@ struct WatchEntityScreenViewsTests {
         #expect(WatchEntityScreenView.scale(forWidth: 1000) == 1.4)
     }
 
+    @Test func whatTheScreenSaysStaysUnderTheName() {
+        // In the middle, and a little higher when something is under it.
+        #expect(WatchEntityFillView.heroTop(height: 100, in: 248, lift: 0, scale: 1) == 74)
+        #expect(WatchEntityFillView.heroTop(height: 100, in: 248, lift: 6, scale: 1) == 68)
+        // Too tall for that: it starts under the name instead of behind it.
+        #expect(WatchEntityFillView.heroTop(height: 160, in: 248, lift: 6, scale: 1) == 50)
+        // On a smaller watch the name is as much smaller as everything else.
+        #expect(WatchEntityFillView.heroTop(height: 140, in: 198, lift: 6, scale: 0.8) == 40)
+    }
+
     // MARK: - Geometry
 
     @Test func theColorCoversTheScreenFromWhereItComes() {

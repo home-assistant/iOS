@@ -357,9 +357,6 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@이(가) %3$@ 안에 %2$@(으)로 업데이트됨";
 "watch.debug.complication_refresh.started.body" = "%1$li개 컴플리케이션 새로고침 중: %2$@";
 "watch.debug.complication_refresh.started.title" = "컴플리케이션 새로고침 시작됨";
-"watch.entity_details.attributes" = "속성";
-"watch.entity_details.last_changed" = "변경됨";
-"watch.entity_details.last_updated" = "업데이트됨";
 "watch.entity_details.loading" = "현재 상태를 읽는 중…";
 "watch.home.areas.empty" = "이 영역에는 호환되는 엔티티가 없습니다.";
 "watch.home.areas.section.controls.title" = "조작 항목";

@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "停止閥門";
 "ui::card::weather::attributes::humidity" = "濕度";
 "ui::card::weather::attributes::temperature" = "溫度";
+"ui::common::loading" = "讀取中";
 "ui::common::refresh" = "更新";
 "ui::components::device-picker::unnamed_device" = "未命名的裝置";
 "ui::components::target-picker::area_not_found" = "找不到分區";

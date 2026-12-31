@@ -6,7 +6,7 @@ import SwiftUI
 extension WatchEntityScreenBuilder {
     func number() -> WatchEntityScreen {
         guard let value = Double(state) else {
-            return WatchEntityScreen(content: .fill(stateFill(active: false)), showsDetails: true)
+            return WatchEntityScreen(content: .fill(stateFill(active: false)))
         }
         let low = double("min") ?? 0
         let high = max(double("max") ?? 100, low + 1)
@@ -66,7 +66,7 @@ extension WatchEntityScreenBuilder {
         let hasDate = domain == .inputDatetime ? (attributes["has_date"] as? Bool) ?? false : domain != .time
         let hasTime = domain == .inputDatetime ? (attributes["has_time"] as? Bool) ?? false : domain != .date
         guard let date = Self.date(fromState: state, timeZone: timeZone) else {
-            return WatchEntityScreen(content: .fill(stateFill(active: false)), showsDetails: true)
+            return WatchEntityScreen(content: .fill(stateFill(active: false)))
         }
         let formatter = DateFormatter()
         formatter.locale = locale
@@ -185,8 +185,7 @@ extension WatchEntityScreenBuilder {
         }
         guard isOn, let latest else {
             return WatchEntityScreen(
-                content: .fill(stateFill(value: installed, active: false)),
-                showsDetails: true
+                content: .fill(stateFill(value: installed, active: false))
             )
         }
         var fill = stateFill(value: latest, caption: installed, active: true)

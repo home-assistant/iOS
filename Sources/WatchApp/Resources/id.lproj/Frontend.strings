@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Hentikan katup";
 "ui::card::weather::attributes::humidity" = "Kelembaban";
 "ui::card::weather::attributes::temperature" = "Suhu";
+"ui::common::loading" = "Memuat";
 "ui::common::refresh" = "Segarkan";
 "ui::components::device-picker::unnamed_device" = "Perangkat tanpa nama";
 "ui::components::target-picker::area_not_found" = "Area tidak ditemukan";

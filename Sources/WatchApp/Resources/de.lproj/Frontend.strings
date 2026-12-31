@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Ventil stoppen";
 "ui::card::weather::attributes::humidity" = "Luftfeuchtigkeit";
 "ui::card::weather::attributes::temperature" = "Temperatur";
+"ui::common::loading" = "Wird geladen";
 "ui::common::refresh" = "Aktualisieren";
 "ui::components::device-picker::unnamed_device" = "Unbenanntes Gerät";
 "ui::components::target-picker::area_not_found" = "Bereich nicht gefunden";

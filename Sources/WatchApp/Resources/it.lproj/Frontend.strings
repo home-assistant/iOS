@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Interrompi valvola";
 "ui::card::weather::attributes::humidity" = "Umidità";
 "ui::card::weather::attributes::temperature" = "Temperatura";
+"ui::common::loading" = "Caricamento";
 "ui::common::refresh" = "Aggiorna";
 "ui::components::device-picker::unnamed_device" = "Dispositivo senza nome";
 "ui::components::target-picker::area_not_found" = "Area non trovata";

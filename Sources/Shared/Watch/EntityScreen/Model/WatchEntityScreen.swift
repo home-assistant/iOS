@@ -36,8 +36,6 @@ public struct WatchEntityScreen: Equatable {
     public var level: WatchEntityLevel?
     /// The colours the light's colour button opens.
     public var colors: WatchEntityColors?
-    /// Whether a second page with the entity's details is offered below this one.
-    public var showsDetails: Bool
     /// Whether the entity can't be reached: the screen is dimmed and nothing on it acts.
     public var isUnavailable: Bool
 
@@ -51,7 +49,6 @@ public struct WatchEntityScreen: Equatable {
         hold: WatchEntityAction? = nil,
         level: WatchEntityLevel? = nil,
         colors: WatchEntityColors? = nil,
-        showsDetails: Bool = false,
         isUnavailable: Bool = false
     ) {
         self.content = content
@@ -63,7 +60,6 @@ public struct WatchEntityScreen: Equatable {
         self.hold = hold
         self.level = level
         self.colors = colors
-        self.showsDetails = showsDetails
         self.isUnavailable = isUnavailable
     }
 

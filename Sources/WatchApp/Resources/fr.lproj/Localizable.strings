@@ -357,9 +357,6 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ mis à jour vers %2$@ en %3$@";
 "watch.debug.complication_refresh.started.body" = "Rechargement de %1$li complication(s) : %2$@";
 "watch.debug.complication_refresh.started.title" = "Rechargement des complications démarré";
-"watch.entity_details.attributes" = "Attributes";
-"watch.entity_details.last_changed" = "Changed";
-"watch.entity_details.last_updated" = "Updated";
 "watch.entity_details.loading" = "Reading current state…";
 "watch.home.areas.empty" = "There are no compatible entities in this area.";
 "watch.home.areas.section.controls.title" = "Controls";

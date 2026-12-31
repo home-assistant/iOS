@@ -357,9 +357,6 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ 已於 %3$@ 更新為 %2$@";
 "watch.debug.complication_refresh.started.body" = "正在重新載入 %1$li 個複雜功能：%2$@";
 "watch.debug.complication_refresh.started.title" = "已開始重新載入複雜功能";
-"watch.entity_details.attributes" = "屬性";
-"watch.entity_details.last_changed" = "已變更";
-"watch.entity_details.last_updated" = "已更新";
 "watch.entity_details.loading" = "讀取目前狀態…";
 "watch.home.areas.empty" = "此分區沒有相容的實體。";
 "watch.home.areas.section.controls.title" = "控制";

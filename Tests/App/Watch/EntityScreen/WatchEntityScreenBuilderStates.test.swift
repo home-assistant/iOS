@@ -188,7 +188,6 @@ struct WatchEntityScreenBuilderStatesTests {
         #expect(picture("camera")?.path == "/api/camera_proxy/camera.driveway")
         #expect(picture("image")?.path == "/api/image_proxy/image.doorbell")
         #expect(screen("camera").trailing?.action == .refresh)
-        #expect(screen("camera").showsDetails)
     }
 
     // MARK: - Alarm
@@ -250,7 +249,6 @@ struct WatchEntityScreenBuilderStatesTests {
         #expect(chart?.high == "22.6")
         #expect(chart?.isTotal == false)
         #expect(chart?.span == WatchEntityScreenBuilder.hours(24, locale: WatchEntitySample.locale))
-        #expect(screen("sensor-temperature").showsDetails)
         // Until the history is read there is only the value.
         #expect(self.chart("sensor-power-no-history")?.series.isEmpty == true)
         #expect(self.chart("sensor-power-no-history")?.low == nil)
@@ -290,7 +288,6 @@ struct WatchEntityScreenBuilderStatesTests {
         #expect(closed.level == 0)
         #expect(closed.timeline?.count == 1)
         #expect(fillOf("binary-motion").timeline == nil)
-        #expect(screen("binary-smoke").showsDetails)
         #expect(screen("binary-smoke").tap == nil)
     }
 
@@ -437,18 +434,27 @@ struct WatchEntityScreenBuilderStatesTests {
         let screen = screen("unavailable")
         #expect(screen.isUnavailable)
         #expect(screen.tap == nil)
-        #expect(screen.showsDetails)
     }
 
     @Test func otherDomainsShowTheirStateInTheirColor() {
         #expect(fillOf("sun").level == 1)
-        #expect(screen("sun").showsDetails)
         #expect(fillOf("event").level == 0)
         #expect(fillOf("event").value == "Ring")
         #expect(fillOf("event").caption == "12m ago")
         #expect(fillOf("event").icon == .doorbellIcon)
         #expect(fillOf("binary-door-open").icon == .doorOpenIcon)
         #expect(WatchEntityScreenBuilder.clock(59) == "0:59")
+    }
+
+    @Test func anEntityIsCalledWhatTheServerCallsIt() {
+        let named = WatchEntitySample(
+            name: "named",
+            entityId: "light.desk",
+            state: "on",
+            attributes: ["friendly_name": "Desk lamp"]
+        )
+        #expect(named.builder.name == "Desk lamp")
+        #expect(WatchEntitySample(name: "unnamed", entityId: "light.desk", state: "on").builder.name == "light.desk")
     }
 
     // MARK: - Text on a colour
