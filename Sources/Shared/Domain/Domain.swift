@@ -680,6 +680,29 @@ public extension Domain {
         .lock,
     ]
 
+    /// What a watch build from before the entity screens has a row for. Such a build still asks the
+    /// iPhone which entities it may add and gets the older, smaller mirror, and both keep to this
+    /// list: it could neither open nor run anything else.
+    static let watchLegacyAddable: [Domain] = [
+        .automation,
+        .button,
+        .cover,
+        .fan,
+        .humidifier,
+        .inputBoolean,
+        .inputButton,
+        .light,
+        .lock,
+        .scene,
+        .script,
+        .switch,
+        .valve,
+        .sensor,
+        .binarySensor,
+        .climate,
+        .vacuum,
+    ]
+
     /// Everything the user can put on the watch home screen: the runnable domains, the display-only
     /// ones, and the domains whose row opens the entity's screen. This is the filter every watch
     /// picker and the watch database mirror use; `watchSupported` alone stays the list of domains

@@ -603,6 +603,15 @@ struct DomainFeatureSupportTests {
         }
     }
 
+    @Test func olderWatchBuildsKeepTheDomainsTheyHaveARowFor() {
+        let expected: Set<Domain> = [
+            .automation, .button, .cover, .fan, .humidifier, .inputBoolean, .inputButton, .light, .lock, .scene,
+            .script, .switch, .valve, .sensor, .binarySensor, .climate, .vacuum,
+        ]
+        #expect(Set(Domain.watchLegacyAddable) == expected, "Domain.watchLegacyAddable membership changed")
+        #expect(Set(Domain.watchLegacyAddable).isSubset(of: Set(Domain.watchAddable)))
+    }
+
     @Test func watchAddableIsRunnablePlusDisplayOnlyPlusScreen() {
         #expect(Domain.watchAddable == Domain.watchSupported + Domain.watchDisplayOnly + Domain.watchScreenDomains)
         #expect(Set(Domain.watchSupported).isDisjoint(with: Set(Domain.watchDisplayOnly)))
@@ -633,6 +642,7 @@ struct DomainFeatureSupportTests {
             ("watchDisplayOnly", Domain.watchDisplayOnly),
             ("watchAddable", Domain.watchAddable),
             ("watchScreenDomains", Domain.watchScreenDomains),
+            ("watchLegacyAddable", Domain.watchLegacyAddable),
             ("controlScreenDomains", Domain.controlScreenDomains),
             ("sensorWidgetSupported", Domain.sensorWidgetSupported),
         ]
