@@ -2134,7 +2134,7 @@ En importar-lo, se substitueixen totes les categories que apareixen en aquesta p
 "settings.debugging.title" = "Depuració";
 "settings.debugging.web_view_empty_state_timeout.title" = "Temps d'espera de l'estat buit de la vista web";
 "settings.details_section.apple_watch_row.title" = "Apple Watch";
-"settings.details_section.car_play_row.title" = "CarPlay & HomeView";
+"settings.details_section.car_play_row.title" = "CarPlay i HomeView";
 "settings.details_section.location_settings_row.title" = "Ubicació";
 "settings.details_section.notification_settings_row.title" = "Notificacions";
 "settings.details_section.watch_row_complications.title" = "Complicacions";
@@ -2201,7 +2201,7 @@ En importar-lo, se substitueixen totes les categories que apareixen en aquesta p
 "settings.search_keywords.voice_tools_server" = "wyoming, parla, veu, assist, veu a text, text a veu, stt, tts, micròfon, dictat";
 "settings.search_keywords.watch" = "apple watch, watchos, configuració";
 "settings.search_keywords.widgets" = "pantalla d'inici, pantalla de bloqueig, ginys personalitzats";
-"settings.sections.apple_ecosystem.header" = "Apple ecosystem";
+"settings.sections.apple_ecosystem.header" = "Ecosistema d'Apple";
 "settings.sections.customize_experience.header" = "Personalitza l'experiència";
 "settings.sections.help_support.header" = "Ajuda i assistència";
 "settings.sections.privacy_security.header" = "Privadesa i seguretat";

@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Ismétlési mód";
 "ui::card::media_player::shuffle" = "Véletlenszerű lejátszás";
 "ui::card::media_player::sound_mode" = "Hangzás";
+"ui::card::media_player::source" = "Forrás";
 "ui::card::media_player::turn_off" = "Kikapcsolás";
 "ui::card::media_player::turn_on" = "Bekapcsolás";
 "ui::card::media_player::volume" = "Hangerő";
@@ -4417,7 +4418,7 @@ other {entitás}  \
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} erős";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} gyenge";
-"ui::panel::config::zha::network_health::snapshot" = "Pillanatkép a Zigbee-hálózatról. A jelerősség gyakran változik, ezért egyetlen gyenge érték még nem jelent problémát.";
+"ui::panel::config::zha::network_health::snapshot" = "Ez egy pillanatkép a Zigbee-hálózatáról. A jelerősség gyakran változik, ezért egy most gyenge jelű eszköz később rendben lehet. Csak akkor érdemes utánajárni, ha a jel tartósan gyenge marad.";
 "ui::panel::config::zha::network_health::title" = "Hálózat állapota";
 "ui::panel::config::zha::network_health::updated" = "Frissítve: {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "{router} útján";
@@ -4975,7 +4976,7 @@ other {entitás}  \
 "ui::panel::home::editor::shortcut::path" = "Navigációs útvonal";
 "ui::panel::home::editor::suggested_entities" = "Javasolt entitások";
 "ui::panel::home::editor::suggested_entities_description" = "Mutassa a gyakran használt entitásokat a kedvencek mellett.";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "A kedvencei már kitöltik a szakaszt. Távolítson el egy kedvencet, hogy helyet csináljon a javaslatoknak.";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "A kedvencei már kitöltik a szakaszt. Távolítson el egyet vagy többet, hogy helyet csináljon a javaslatoknak.";
 "ui::panel::home::editor::summaries" = "Összefoglalók";
 "ui::panel::home::editor::summaries_description" = "Az áttekintő oldal összefoglalóinak testreszabása.";
 "ui::panel::home::editor::title" = "Áttekintés oldal szerkesztése";

@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Repetering";
 "ui::card::media_player::shuffle" = "Bland";
 "ui::card::media_player::sound_mode" = "Lydmodus";
+"ui::card::media_player::source" = "Kilde";
 "ui::card::media_player::turn_off" = "Slå av";
 "ui::card::media_player::turn_on" = "Slå på";
 "ui::card::media_player::volume" = "Volume";

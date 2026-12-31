@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Kordusrežiim";
 "ui::card::media_player::shuffle" = "Juhuesitus";
 "ui::card::media_player::sound_mode" = "Heli režiim";
+"ui::card::media_player::source" = "Allikas";
 "ui::card::media_player::turn_off" = "Lülita välja";
 "ui::card::media_player::turn_on" = "Lülita sisse";
 "ui::card::media_player::volume" = "Helitugevus";

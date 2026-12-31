@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Modalità di ripetizione";
 "ui::card::media_player::shuffle" = "Casuale";
 "ui::card::media_player::sound_mode" = "Modalità audio";
+"ui::card::media_player::source" = "Fonte";
 "ui::card::media_player::turn_off" = "Spegni";
 "ui::card::media_player::turn_on" = "Accendi";
 "ui::card::media_player::volume" = "Volume";
@@ -5102,7 +5103,7 @@ other {dispositivi}\
 "ui::panel::lovelace::editor::card::picture::name" = "Immagine";
 "ui::panel::lovelace::editor::card::statistic::periods::today" = "Oggi";
 "ui::panel::lovelace::editor::card::tile::name" = "Mosaico";
-"ui::panel::lovelace::editor::card::tile::sections::more::name" = "More";
+"ui::panel::lovelace::editor::card::tile::sections::more::name" = "Altro";
 "ui::panel::lovelace::editor::change_position::text" = "In quale posizione vuoi spostare la tua scheda?";
 "ui::panel::lovelace::editor::common::edit" = "Modifica";
 "ui::panel::lovelace::editor::create_section::manual" = "Sezione manuale";

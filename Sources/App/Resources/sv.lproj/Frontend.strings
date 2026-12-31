@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Upprepningsläge";
 "ui::card::media_player::shuffle" = "Blanda";
 "ui::card::media_player::sound_mode" = "Ljudläge";
+"ui::card::media_player::source" = "Källa";
 "ui::card::media_player::turn_off" = "Stäng av";
 "ui::card::media_player::turn_on" = "Slå på";
 "ui::card::media_player::volume" = "Volym";

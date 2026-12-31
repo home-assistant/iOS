@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "リピートモード";
 "ui::card::media_player::shuffle" = "シャッフル";
 "ui::card::media_player::sound_mode" = "サウンドモード";
+"ui::card::media_player::source" = "ソース:";
 "ui::card::media_player::turn_off" = "オフにする";
 "ui::card::media_player::turn_on" = "オンにする";
 "ui::card::media_player::volume" = "音量";
