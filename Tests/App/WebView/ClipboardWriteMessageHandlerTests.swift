@@ -1,8 +1,10 @@
 @testable import HomeAssistant
 import Shared
+import SharedTesting
 import Testing
 import WebKit
 
+@Suite(.isolatedEnvironment)
 struct ClipboardWriteMessageHandlerTests {
     @Test func writesTextAndRepliesSuccessfullyForIngressFromConfiguredOrigin() {
         ServerFixture.reset()
@@ -147,8 +149,52 @@ struct ClipboardWriteMessageHandlerTests {
         #expect(script.injectionTime == .atDocumentStart)
         #expect(!script.isForMainFrameOnly)
         #expect(script.source.contains("window.location.pathname.startsWith(\"/api/hassio_ingress/\")"))
+        #expect(script.source.contains("isPatchedMainFrame = false"))
         #expect(script.source.contains("navigator.userActivation.isActive"))
         #expect(script.source.contains("text: String(text)"))
         #expect(script.source.contains("writable: true"))
+    }
+
+    // MARK: - Mac
+
+    @Test(arguments: [
+        (isCatalyst: true, isMainFrame: true, host: "external.example.com", writes: true),
+        (isCatalyst: true, isMainFrame: false, host: "external.example.com", writes: false),
+        (isCatalyst: true, isMainFrame: true, host: "evil.example.com", writes: false),
+        (isCatalyst: false, isMainFrame: true, host: "external.example.com", writes: false),
+    ])
+    func writesFromTheFrontendOnlyInTheMainFrameOnTheMac(
+        isCatalyst: Bool,
+        isMainFrame: Bool,
+        host: String,
+        writes: Bool
+    ) {
+        ServerFixture.reset()
+        Current.isCatalyst = isCatalyst
+        var writtenText: String?
+        var replyError: String?
+        let handler = ClipboardWriteMessageHandler(
+            server: ServerFixture.withRemoteConnection,
+            writeToPasteboard: { writtenText = $0 }
+        )
+
+        handler.handleMessage(
+            body: ["text": "long-lived token"],
+            requestURL: URL(string: "https://\(host)/profile/security"),
+            isMainFrame: isMainFrame,
+            scheme: "https",
+            host: host,
+            port: 443,
+            replyHandler: { _, error in replyError = error }
+        )
+
+        #expect(writtenText == (writes ? "long-lived token" : nil))
+        #expect((replyError == nil) == writes)
+    }
+
+    @Test @MainActor func userScriptPatchesTheMainFrameOnTheMac() {
+        Current.isCatalyst = true
+
+        #expect(ClipboardWriteMessageHandler.userScript.source.contains("isPatchedMainFrame = true"))
     }
 }

@@ -2,22 +2,26 @@ import Shared
 import UIKit
 @preconcurrency import WebKit
 
-/// WKWebView silently no-ops `navigator.clipboard.writeText` from ingress iframes, so this bridge
-/// performs the actual pasteboard write and replies afterwards. Deliberately scoped to the ingress
-/// path only — ordinary frontend and third-party frames keep WebKit's native clipboard behavior.
+/// WKWebView silently no-ops `navigator.clipboard.writeText` from ingress iframes, and on the Mac from
+/// the frontend itself, so this bridge performs the actual pasteboard write and replies afterwards.
+/// Deliberately scoped to those — the frontend on iOS and third-party frames keep WebKit's native
+/// clipboard behavior.
 final class ClipboardWriteMessageHandler: NSObject, WKScriptMessageHandlerWithReply {
     static let messageName = "clipboardWrite"
     static let ingressPathPrefix = "/api/hassio_ingress/"
 
-    /// Patches `navigator.clipboard.writeText` only in ingress documents and falls back to WebKit's
-    /// implementation when the native write is refused. In insecure contexts without a Clipboard
-    /// API, installs a write-only `navigator.clipboard` so ingress pages can still request a write.
+    /// Patches `navigator.clipboard.writeText` in ingress documents, and in the main frame on the Mac,
+    /// and falls back to WebKit's implementation when the native write is refused. In insecure contexts
+    /// without a Clipboard API, installs a write-only `navigator.clipboard` so ingress pages can still
+    /// request a write; the frontend has a fallback of its own there.
     static var userScript: WKUserScript {
         WKUserScript(
             source: """
             (function() {
                 "use strict";
-                if (!window.location.pathname.startsWith("\(ingressPathPrefix)")) { return; }
+                const isIngress = window.location.pathname.startsWith("\(ingressPathPrefix)");
+                const isPatchedMainFrame = \(Current.isCatalyst) && window === window.top;
+                if (!isIngress && !isPatchedMainFrame) { return; }
                 const handler = window.webkit && window.webkit.messageHandlers
                     && window.webkit.messageHandlers.\(messageName);
                 if (!handler) { return; }
@@ -43,7 +47,7 @@ final class ClipboardWriteMessageHandler: NSObject, WKScriptMessageHandlerWithRe
                             writable: true,
                         });
                     } catch (error) { /* keep WebKit's implementation */ }
-                } else {
+                } else if (isIngress) {
                     try {
                         Object.defineProperty(navigator, "clipboard", {
                             value: { writeText: nativeWrite },
@@ -75,6 +79,7 @@ final class ClipboardWriteMessageHandler: NSObject, WKScriptMessageHandlerWithRe
         handleMessage(
             body: message.body,
             requestURL: message.frameInfo.request.url,
+            isMainFrame: message.frameInfo.isMainFrame,
             scheme: message.frameInfo.securityOrigin.protocol,
             host: message.frameInfo.securityOrigin.host,
             port: message.frameInfo.securityOrigin.port,
@@ -85,12 +90,14 @@ final class ClipboardWriteMessageHandler: NSObject, WKScriptMessageHandlerWithRe
     func handleMessage(
         body: Any,
         requestURL: URL?,
+        isMainFrame: Bool = false,
         scheme: String,
         host: String,
         port: Int,
         replyHandler: @escaping (Any?, String?) -> Void
     ) {
-        guard Self.isIngressURL(requestURL), shouldAllowMessage(scheme: scheme, host: host, port: port) else {
+        guard Self.isIngressURL(requestURL) || (Current.isCatalyst && isMainFrame),
+              shouldAllowMessage(scheme: scheme, host: host, port: port) else {
             replyHandler(nil, "Origin or path is not allowed to write to the clipboard")
             return
         }
