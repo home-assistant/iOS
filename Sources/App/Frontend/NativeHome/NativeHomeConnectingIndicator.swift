@@ -15,7 +15,8 @@ struct NativeHomeConnectingIndicator: ViewModifier {
         ZStack {
             if let message {
                 ProgressView()
-                    .progressViewStyle(.circular)
+                    // A style of its own here would let the tabs' tint through.
+                    .haSystemSpinners()
                     .accessibilityLabel(message)
                     .transition(.opacity.combined(with: .scale(scale: 0.8)))
             } else {
