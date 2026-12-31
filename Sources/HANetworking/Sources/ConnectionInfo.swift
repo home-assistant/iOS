@@ -385,16 +385,21 @@ public struct ConnectionInfo: Codable, Equatable {
         }
     }
 
-    /// Returns true if the current SSID (or hardware address) is marked for internal URL use,
+    /// Returns true if the current SSID, BSSID or hardware address is marked for internal URL use,
     /// fetching fresh network information before evaluating.
     public func isOnInternalNetwork() async -> Bool {
         await isOnInternalNetwork(using: HANetworkingEnvironment.current.connectivity.currentNetworkState())
     }
 
-    /// Returns true if the given network state's SSID (or hardware address) is marked for internal
+    /// Returns true if the given network state's SSID, BSSID or hardware address is marked for internal
     /// URL use.
     func isOnInternalNetwork(using networkState: NetworkState) -> Bool {
         if let ssid = networkState.ssid, internalSSIDs?.contains(ssid) == true {
+            return true
+        }
+
+        if let bssid = networkState.bssid,
+           internalSSIDs?.contains(where: { Self.entry($0, matchesBSSID: bssid) }) == true {
             return true
         }
 
@@ -404,6 +409,22 @@ public struct ConnectionInfo: Codable, Equatable {
         }
 
         return false
+    }
+
+    /// Whether an entry of `internalSSIDs` names an access point instead of a network, written like on
+    /// Android as `BSSID:` followed by the address, and `bssid` is that access point.
+    private static func entry(_ entry: String, matchesBSSID bssid: String) -> Bool {
+        let prefix = "BSSID:"
+        guard entry.lowercased().hasPrefix(prefix.lowercased()),
+              let listed = normalizedBSSID(String(entry.dropFirst(prefix.count))) else { return false }
+        return listed == normalizedBSSID(bssid)
+    }
+
+    /// iOS leaves out the leading zero of each part (`a:b:c:d:e:f`), so parts are compared by value.
+    private static func normalizedBSSID(_ bssid: String) -> [UInt8]? {
+        let parts = bssid.trimmingCharacters(in: .whitespaces).components(separatedBy: ":")
+        let bytes = parts.compactMap { UInt8($0, radix: 16) }
+        return parts.count == 6 && bytes.count == 6 ? bytes : nil
     }
 
     /// `isOnInternalNetwork(using:)` evaluated against the cached network information, which may be

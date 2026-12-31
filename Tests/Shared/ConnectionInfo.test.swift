@@ -995,6 +995,47 @@ class ConnectionInfoTests: XCTestCase {
         XCTAssertFalse(isOnInternalNetwork)
     }
 
+    func testAccessPointListedByBSSIDIsInternalNetwork() async {
+        let internalURL = URL(string: "http://internal.example.com:8123")
+        let externalURL = URL(string: "https://external.example.com")
+        var info = ConnectionInfo(
+            externalURL: externalURL,
+            internalURL: internalURL,
+            cloudhookURL: nil,
+            remoteUIURL: nil,
+            webhookID: "webhook_id1",
+            webhookSecret: nil,
+            internalSSIDs: ["BSSID:0A:2B:3C:4D:5E:06"],
+            internalHardwareAddresses: nil,
+            isLocalPushEnabled: false,
+            securityExceptions: .init(),
+            connectionAccessSecurityLevel: .mostSecure
+        )
+
+        // iOS reports lowercase parts without their leading zero
+        setNetworkState(NetworkState(ssid: "shared_name", bssid: "a:2b:3c:4d:5e:6"))
+        var active = await info.activeURL()
+        XCTAssertEqual(active, internalURL)
+
+        // another access point of a network with the same name
+        setNetworkState(NetworkState(ssid: "shared_name", bssid: "a:2b:3c:4d:5e:7"))
+        active = await info.activeURL()
+        XCTAssertEqual(active, externalURL)
+
+        info.internalSSIDs = ["bssid: 0a:2b:3c:4d:5e:07"]
+        active = await info.activeURL()
+        XCTAssertEqual(active, internalURL)
+
+        for entry in ["BSSID:", "BSSID:0A:2B:3C", "BSSID:0A:2B:3C:4D:5E:ZZ", "0A:2B:3C:4D:5E:07"] {
+            info.internalSSIDs = [entry]
+            for bssid in ["a:2b:3c:4d:5e:7", "", "not an address"] {
+                setNetworkState(NetworkState(ssid: "shared_name", bssid: bssid))
+                active = await info.activeURL()
+                XCTAssertEqual(active, externalURL, "\(entry) \(bssid)")
+            }
+        }
+    }
+
     func testHostAndPortIdentitiesCoverInternalAndExternalButNotRemoteUI() {
         var info = ConnectionInfo(
             externalURL: URL(string: "https://home.example.com"),
