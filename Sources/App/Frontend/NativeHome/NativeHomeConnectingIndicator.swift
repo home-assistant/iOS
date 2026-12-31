@@ -1,4 +1,5 @@
 import SFSafeSymbols
+import Shared
 import SwiftUI
 
 /// Stands a spinner in a bar item's place while what a dashboard draws was saved from the last
