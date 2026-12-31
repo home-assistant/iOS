@@ -5,6 +5,7 @@ import SwiftUI
 struct ConnectionErrorDetailsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var logsShare: ShareWrapper?
+    @State private var isExportingLogs = false
     @StateObject private var connectivityState = ConnectivityCheckState()
 
     private let feedbackGenerator = UINotificationFeedbackGenerator()
@@ -281,13 +282,17 @@ struct ConnectionErrorDetailsView: View {
             title: Current.Log.exportTitle,
             tint: .haPrimary
         ) {
-            if Current.isCatalyst, let logsURL = Current.Log.archiveURL() {
-                URLOpener.shared.open(logsURL, options: [:], completionHandler: nil)
-            } else if let logsURL = Current.Log.archiveURL() {
-                logsShare = ShareWrapper(url: logsURL)
-                feedbackGenerator.notificationOccurred(.success)
+            isExportingLogs = true
+            Task {
+                if let share = await LogsExporter.export() {
+                    logsShare = share
+                    feedbackGenerator.notificationOccurred(.success)
+                }
+                isExportingLogs = false
             }
         }
+        // One archive at a time: a second tap would build another and share it over the first.
+        .disabled(isExportingLogs)
     }
 
     private var documentationLink: some View {

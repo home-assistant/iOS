@@ -161,10 +161,13 @@ extension WebViewController: WebViewControllerProtocol {
         // Every load of a server URL ends up here, so a retired controller refuses once rather than in
         // each caller; `reload()` is the one other way back into the page and refuses on its own.
         guard !isRetired else {
-            Current.Log.info("not loading \(request.url?.absoluteString ?? "nil"), retired")
+            Current.Log.info("not loading \(request.url.map { LogRedaction.redactQuery(of: $0) } ?? "nil"), retired")
             return
         }
-        Current.Log.verbose("Requesting webView navigation to \(String(describing: request.url?.absoluteString))")
+        // A link that opened the app hands its query on to the page it leads to.
+        Current.Log.verbose(
+            "Requesting webView navigation to \(request.url.map { LogRedaction.redactQuery(of: $0) } ?? "nil")"
+        )
         webView.load(request)
     }
 

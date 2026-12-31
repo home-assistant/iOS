@@ -756,6 +756,14 @@ public class AppEnvironment {
         })
         #endif
 
+        // Before the file is opened: what an earlier version wrote into it goes with it.
+        LogRedactionUpgrade.removeEarlierDiagnostics(
+            isEnabled: LogRedaction.isEnabled,
+            defaults: UserDefaults(suiteName: AppConstants.AppGroupID),
+            logsDirectory: AppConstants.LogsDirectory,
+            clientEventsFile: AppConstants.clientEventsFile
+        )
+
         let logPath = AppConstants.LogsDirectory.appendingPathComponent(
             ProcessInfo.processInfo.processName + ".txt",
             isDirectory: false

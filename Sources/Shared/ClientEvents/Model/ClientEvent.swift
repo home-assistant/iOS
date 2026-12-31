@@ -34,6 +34,17 @@ public struct ClientEvent: Codable, FetchableRecord, PersistableRecord {
         self.jsonPayload = ClientEvent.convertToAnyCodable(payload ?? [:])
     }
 
+    /// The event as it is stored when logs are redacted: what is personal in its text and in its
+    /// payload is replaced, as it is in a line of a log.
+    func redacted() -> ClientEvent {
+        var event = self
+        event.text = LogRedaction.scrub(text)
+        event.jsonPayload = ClientEvent.convertToAnyCodable(
+            LogRedaction.scrubValues(in: jsonPayloadJSONObject()) as? [String: Any] ?? [:]
+        )
+        return event
+    }
+
     private func jsonData() -> Data? {
         do {
             let writeOptions: JSONSerialization.WritingOptions = [.prettyPrinted, .withoutEscapingSlashes]
