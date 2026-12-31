@@ -81,6 +81,9 @@ struct WatchHomeView: View {
                         WatchHomeDashboardPage(model: model, viewPath: viewPath)
                             .navigationTitle(model.title(ofPage: viewPath))
                             .watchNativeNavigationBar()
+                            .onReceive(model.$version) { _ in
+                                showEntitiesOfAreaWithoutPage(destination, model: model)
+                            }
                     }
                 }
         }
@@ -315,6 +318,20 @@ struct WatchHomeView: View {
             return destination
         }
         return .homeDashboard(serverId: serverId, viewPath: viewPath)
+    }
+
+    private func showEntitiesOfAreaWithoutPage(_ destination: WatchHomeNavigation, model: WatchHomeDashboardModel) {
+        guard case let .homeDashboard(serverId, viewPath) = destination,
+              let areaId = NativeHomePath.areaId(forViewPath: viewPath),
+              model.isReady, !model.canOpen(viewPath),
+              navigationPath.last == destination else {
+            return
+        }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            navigationPath[navigationPath.count - 1] = .areaEntities(areaId: areaId, serverId: serverId)
+        }
     }
 
     /// The screens that draw a header of their own have their buttons where the clock goes.
