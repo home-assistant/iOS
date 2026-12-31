@@ -20,11 +20,13 @@ enum WidgetPictureElementsRenderer {
         return displayScale * (maximumPixelCount / pixelCount).squareRoot()
     }
 
+    /// `size` is the size before rotation.
     /// `nil` when the background is not a picture.
     static func image(
         background: Data,
         layers: [(layer: WidgetPictureElementsLayer, data: Data)],
         size: CGSize,
+        rotation: WidgetPictureElementsRotation,
         scale: CGFloat
     ) -> UIImage? {
         // Decode before allocating the canvas: decoding is the memory peak.
@@ -34,7 +36,14 @@ enum WidgetPictureElementsRenderer {
         format.scale = scale
         // Extended range would double the memory on wide-color screens.
         format.preferredRange = .standard
-        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+        let turnedSize = rotation == .none ? size : CGSize(width: size.height, height: size.width)
+        return UIGraphicsImageRenderer(size: turnedSize, format: format).image { context in
+            if rotation != .none {
+                context.cgContext.translateBy(x: turnedSize.width / 2, y: turnedSize.height / 2)
+                // Positive is clockwise: the origin is top-left.
+                context.cgContext.rotate(by: rotation == .right ? .pi / 2 : -.pi / 2)
+                context.cgContext.translateBy(x: -size.width / 2, y: -size.height / 2)
+            }
             autoreleasepool {
                 if let decoded {
                     UIImage(cgImage: decoded).draw(in: CGRect(origin: .zero, size: size))

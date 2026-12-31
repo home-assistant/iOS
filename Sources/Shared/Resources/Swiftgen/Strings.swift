@@ -10990,6 +10990,16 @@ public enum L10n {
         public static var background: String { return L10n.tr("Localizable", "widgets.picture_elements.parameter.background") }
         /// Card
         public static var card: String { return L10n.tr("Localizable", "widgets.picture_elements.parameter.card") }
+        /// Rotation
+        public static var rotation: String { return L10n.tr("Localizable", "widgets.picture_elements.parameter.rotation") }
+      }
+      public enum Rotation {
+        /// Turned left
+        public static var `left`: String { return L10n.tr("Localizable", "widgets.picture_elements.rotation.left") }
+        /// None
+        public static var `none`: String { return L10n.tr("Localizable", "widgets.picture_elements.rotation.none") }
+        /// Turned right
+        public static var `right`: String { return L10n.tr("Localizable", "widgets.picture_elements.rotation.right") }
       }
     }
     public enum Preview {

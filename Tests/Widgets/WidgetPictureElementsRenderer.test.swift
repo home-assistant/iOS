@@ -233,6 +233,58 @@ struct WidgetPictureElementsRendererTests {
         #expect(frame == CGRect(x: 50, y: 37.5, width: 100, height: 25))
     }
 
+    /// A wide picture turned on its side fills a tall widget, with its icons still on their rooms.
+    @available(iOS 17, *)
+    @Test func aTurnedPictureTakesItsIconsWithIt() async throws {
+        let size = CGSize(width: 100, height: 200)
+        func entry(_ rotation: WidgetPictureElementsRotation) async -> WidgetPictureElementsEntry {
+            await WidgetPictureElementsTimelineProvider.entry(
+                card: nil,
+                layout: .init(
+                    imagePath: "plan",
+                    // Red on the left quarter of the picture, where the icon is.
+                    layers: [.init(
+                        entityId: nil, imagePaths: [:], defaultImagePath: "lit",
+                        position: .init(x: 0.125, y: 0.5), anchor: .init(x: 0.5, y: 0.5), width: 0.25, blendMode: nil
+                    )],
+                    controls: [.init(
+                        id: "1",
+                        entityId: "light.kitchen",
+                        position: .init(x: 0.125, y: 0.25),
+                        action: .toggle
+                    )]
+                ),
+                states: [:],
+                size: size,
+                scale: 1,
+                rotation: rotation
+            ) { path in
+                path == "plan" ? Self.png(.blue, width: 400, height: 200) : Self.png(.red, width: 100, height: 200)
+            }
+        }
+        // Upright, the picture is as wide as the widget and a quarter of its height.
+        let upright = await entry(.none)
+        #expect(upright.picture?.size == CGSize(width: 100, height: 50))
+        #expect(upright.controls.first?.position == CGPoint(x: 0.125, y: 0.25))
+
+        // Turned left, it fills the widget, and its left is at the bottom.
+        let left = await entry(.left)
+        let leftPicture = try #require(left.picture)
+        #expect(leftPicture.size == CGSize(width: 100, height: 200))
+        #expect(left.geometry?.pictureFrame == CGRect(x: 0, y: 0, width: 100, height: 200))
+        #expect(Self.color(of: leftPicture, at: .init(x: 50, y: 190)) == [255, 0, 0])
+        #expect(Self.color(of: leftPicture, at: .init(x: 50, y: 10)) == [0, 0, 255])
+        #expect(left.controls.first?.position == CGPoint(x: 0.25, y: 0.875))
+
+        // Turned right, its left is at the top.
+        let right = await entry(.right)
+        let rightPicture = try #require(right.picture)
+        #expect(Self.color(of: rightPicture, at: .init(x: 50, y: 10)) == [255, 0, 0])
+        #expect(Self.color(of: rightPicture, at: .init(x: 50, y: 190)) == [0, 0, 255])
+        #expect(right.controls.first?.position == CGPoint(x: 0.75, y: 0.125))
+        #expect(WidgetPictureElementsRotation.caseDisplayRepresentations.count == 3)
+    }
+
     @Test func theSmallSizeIsNotOffered() {
         let families = WidgetPictureElementsSupportedFamilies.families
         #expect(!families.contains(.systemSmall))

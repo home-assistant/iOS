@@ -3467,6 +3467,10 @@ Right-click your desktop, choose Edit Widgets, search for Home Assistant, and ch
 "widgets.picture_elements.not_configured" = "Edit the widget to choose a picture elements card.";
 "widgets.picture_elements.parameter.background" = "Background";
 "widgets.picture_elements.parameter.card" = "Card";
+"widgets.picture_elements.parameter.rotation" = "Rotation";
+"widgets.picture_elements.rotation.left" = "Turned left";
+"widgets.picture_elements.rotation.none" = "None";
+"widgets.picture_elements.rotation.right" = "Turned right";
 "widgets.picture_elements.title" = "Picture elements";
 "widgets.picture_elements.unavailable" = "The picture could not be loaded.";
 "widgets.preview.custom.description" = "Create your own widget inside the App and then display it here.";

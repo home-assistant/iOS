@@ -171,6 +171,13 @@ struct WidgetPictureElementsTimelineProviderTests {
         white.background = .white
         let onWhite = await provider.snapshot(for: white, in: WidgetTestTimelineContext())
         #expect(onWhite.background == .white)
+
+        // And the way up of the picture: the fixture's is twice as wide as it is high.
+        #expect(first.geometry?.pictureSize == CGSize(width: 340, height: 170))
+        let turned = configuration()
+        turned.rotation = .left
+        let onItsSide = await provider.snapshot(for: turned, in: WidgetTestTimelineContext())
+        #expect(onItsSide.geometry?.pictureSize == CGSize(width: 85, height: 170))
     }
 
     /// A picture without entities has nothing to read again, so it gets no reload control.

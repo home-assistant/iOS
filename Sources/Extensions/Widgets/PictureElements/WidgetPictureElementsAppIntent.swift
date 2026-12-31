@@ -25,6 +25,12 @@ struct WidgetPictureElementsAppIntent: AppIntent, WidgetConfigurationIntent {
     )
     var background: WidgetPictureElementsBackground
 
+    @Parameter(
+        title: .init("widgets.picture_elements.parameter.rotation", defaultValue: "Rotation"),
+        default: WidgetPictureElementsRotation.none
+    )
+    var rotation: WidgetPictureElementsRotation
+
     static var parameterSummary: some ParameterSummary {
         Summary()
     }

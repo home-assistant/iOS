@@ -51,7 +51,8 @@ struct WidgetPictureElementsTimelineProvider: WidgetSingleEntryTimelineProvider 
             layout: named(layout, card: card),
             states: states,
             size: Self.size(of: context),
-            scale: Self.scale
+            scale: Self.scale,
+            rotation: configuration.rotation
         ) { path in
             await store.picture(server: server, path: path)
         }
@@ -69,6 +70,7 @@ struct WidgetPictureElementsTimelineProvider: WidgetSingleEntryTimelineProvider 
         states: [String: WidgetEntityState],
         size: CGSize,
         scale: CGFloat,
+        rotation: WidgetPictureElementsRotation = .none,
         picture: (String) async -> Data?
     ) async -> WidgetPictureElementsEntry {
         // The picture is decoded at the size it is shown at, which its shape gives: an extension
@@ -77,8 +79,14 @@ struct WidgetPictureElementsTimelineProvider: WidgetSingleEntryTimelineProvider 
               let pixelSize = WidgetPictureElementsRenderer.pixelSize(of: data) else {
             return .init(card: card)
         }
-        let geometry = WidgetPictureElementsGeometry(size: size, aspectRatio: pixelSize.width / pixelSize.height)
-        let drawnSize = geometry.pictureSize
+        let aspectRatio = pixelSize.width / pixelSize.height
+        let geometry = WidgetPictureElementsGeometry(
+            size: size,
+            aspectRatio: rotation == .none ? aspectRatio : 1 / aspectRatio
+        )
+        let drawnSize = rotation == .none
+            ? geometry.pictureSize
+            : CGSize(width: geometry.pictureSize.height, height: geometry.pictureSize.width)
         var layers: [(layer: WidgetPictureElementsLayer, data: Data)] = []
         for layer in layout.layers {
             let state = layer.entityId.flatMap { states[$0]?.rawState }
@@ -89,6 +97,7 @@ struct WidgetPictureElementsTimelineProvider: WidgetSingleEntryTimelineProvider 
             background: data,
             layers: layers,
             size: drawnSize,
+            rotation: rotation,
             scale: WidgetPictureElementsRenderer.scale(for: drawnSize, displayScale: scale)
         ) else {
             return .init(card: card)
@@ -98,7 +107,11 @@ struct WidgetPictureElementsTimelineProvider: WidgetSingleEntryTimelineProvider 
             picture: rendered,
             edgeColors: WidgetPictureElementsRenderer.edgeColors(of: rendered),
             geometry: geometry,
-            controls: layout.controls,
+            controls: layout.controls.map { control in
+                var control = control
+                control.position = rotation.turned(control.position)
+                return control
+            },
             states: states
         )
     }

@@ -1129,6 +1129,7 @@
 				Widgets/PictureElements/WidgetPictureElementsLayout.swift,
 				Widgets/PictureElements/WidgetPictureElementsReloadControl.swift,
 				Widgets/PictureElements/WidgetPictureElementsRenderer.swift,
+				Widgets/PictureElements/WidgetPictureElementsRotation.swift,
 				Widgets/PictureElements/WidgetPictureElementsSample.swift,
 				Widgets/PictureElements/WidgetPictureElementsStore.swift,
 				Widgets/PictureElements/WidgetPictureElementsSupportedFamilies.swift,
