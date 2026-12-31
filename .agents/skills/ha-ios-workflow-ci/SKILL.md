@@ -22,7 +22,7 @@ Each item below caught real review comments or follow-up PRs. Go through all of 
 
 - [ ] Every target that builds a touched file still builds: the app for iOS and for **Mac Catalyst**, the native macOS **MacBridge** bundle, the widget and watch targets, and every test target that covers the change (`Tests-App`, `Tests-Shared`, `Tests-UI`, `HomeAssistant-WatchAppTests`). The Mac archive uses an older SDK than the iPhone build, so an API new in this year's SDK may need `#if os(iOS) && !targetEnvironment(macCatalyst)` or an availability check. New files are in the right targets.
 - [ ] Every API newer than the deployment target, or missing on one of the target's platforms, is guarded with the right mechanism: `if #available` at the call, `@available` on the declaration, or `#if os(...)` / `canImport` for platform-only APIs.
-- [ ] Patch coverage is at least 90%, checked locally with `Tools/diff_coverage.py` (see below).
+- [ ] Patch coverage is at least 95%, checked locally with `Tools/diff_coverage.py` (see below).
 - [ ] Every new test fails without the change (see the `ha-ios-testing` skill).
 - [ ] Snapshot references of every changed view are re-recorded and committed.
 - [ ] Screens and sheets are checked on iPhone Duo, iPad, Mac, at an accessibility text size and right-to-left (see the `ha-ios-ui` skill).
@@ -100,7 +100,7 @@ CI runs on GitHub Actions (`.github/workflows/ci.yml`):
 - **Linting**: SwiftFormat, SwiftLint, Rubocop, YamlLint
 - **Unit Tests**: Runs the `Tests-Unit` scheme
 - **Build Verification**: Ensures the app builds cleanly
-- **Patch coverage**: At least 90% of the lines a PR changes must be covered by the unit tests
+- **Patch coverage**: At least 95% of the lines a PR changes must be covered by the unit tests
 
 All lint checks and tests must pass before a PR can be merged.
 
@@ -116,11 +116,11 @@ The `Persistence changes` workflow (`.github/workflows/persistence_changes.yml`)
 - A `pull_request` run from a fork has a read-only token and no secrets.
 - The GitHub API pages its lists; read every page instead of the first 100 items.
 
-### The 90% patch coverage gate
+### The 95% patch coverage gate
 
 The `patch-coverage` job measures how much of a pull request's *own* diff the unit tests
 execute — not the coverage of the project as a whole, which is tracked separately by the
-Codecov statuses in `codecov.yaml`. Below 90%, the job fails and `github-actions[bot]`
+Codecov statuses in `codecov.yaml`. Below 95%, the job fails and `github-actions[bot]`
 submits a **changes-requested review** naming the shortfall; the per-file breakdown and the
 list of changed lines no test runs are in the run's job summary.
 

@@ -15,7 +15,7 @@ coverage:
         # which requests changes on a pull request whose changed lines fall below
         # this bar. Codecov reports the same number so its comment and status agree
         # with the gate, but stays informational rather than blocking merges twice.
-        target: 90%
+        target: 95%
         informational: true
 
 # Report coverage on every pull request, updating one comment in place rather
