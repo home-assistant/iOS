@@ -230,7 +230,7 @@ final class WatchHomeDashboardModel: ObservableObject {
                 }.value
                 guard let self else { return }
                 let now = Current.date()
-                if allStates.finish(request, succeeded: entities != nil, at: now), let entities {
+                if allStates.finish(request, succeeded: entities != nil), let entities {
                     hasFailed = false
                     lastUpdate = now
                     apply(entities)
@@ -251,7 +251,7 @@ final class WatchHomeDashboardModel: ObservableObject {
         WatchEntityStateFetcher.fetchStateDigests(of: counted, server: server) { [weak self] digests in
             guard let self else { return }
             let now = Current.date()
-            guard summaryStates.finish(request, succeeded: digests != nil, at: now), let digests else { return }
+            guard summaryStates.finish(request, succeeded: digests != nil), let digests else { return }
             let isComplete = counted.allSatisfy { digests[$0] != nil || self.context.states.entity($0) == nil }
             if isComplete {
                 lastUpdate = now

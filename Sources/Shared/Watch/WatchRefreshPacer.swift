@@ -6,7 +6,6 @@ public struct WatchRefreshPacer {
     public let interval: TimeInterval
     public let retryInterval: TimeInterval
     public let abandonInterval: TimeInterval
-    public private(set) var lastSuccess: Date?
     public private(set) var hasFailed = false
 
     private var latestRequest = 0
@@ -40,7 +39,7 @@ public struct WatchRefreshPacer {
         return latestRequest
     }
 
-    public mutating func finish(_ request: Int, succeeded: Bool, at now: Date) -> Bool {
+    public mutating func finish(_ request: Int, succeeded: Bool) -> Bool {
         if requestInFlight == request {
             requestInFlight = nil
         }
@@ -53,7 +52,6 @@ public struct WatchRefreshPacer {
         }
         appliedRequest = request
         hasFailed = false
-        lastSuccess = now
         return true
     }
 }
