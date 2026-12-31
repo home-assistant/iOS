@@ -14,6 +14,8 @@ final class WatchHomeDashboardEntityPollers {
     private let serverId: String
     private let states: DashboardStateStore
     private var followed: [String: Followed] = [:]
+    /// Told each time the server answered about one of them.
+    var onAnswer: (() -> Void)?
 
     init(serverId: String, states: DashboardStateStore) {
         self.serverId = serverId
@@ -28,9 +30,10 @@ final class WatchHomeDashboardEntityPollers {
             }
             let poller = WatchEntityStatePoller(entityId: entityId, serverId: serverId)
             followed[entityId] = Followed(poller: poller)
-            poller.start { [states] snapshot in
+            poller.start { [weak self, states] snapshot in
                 if let entity = snapshot.entity {
                     states.update(entity)
+                    self?.onAnswer?()
                 }
                 states.setStale(snapshot.isStale, entityId: entityId)
             }

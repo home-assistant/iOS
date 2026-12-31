@@ -423,6 +423,7 @@ public struct WatchDatabaseMirror: WatchCodable {
         guard let homeDashboards else { return }
         do {
             try WatchHomeDashboardStore.replaceAll(with: homeDashboards)
+            WatchHomeStatesCache.removeAll(except: Array(homeDashboards.keys))
         } catch {
             Current.Log.error("Failed to keep the mirrored home dashboards: \(error)")
         }
