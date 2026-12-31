@@ -7,7 +7,7 @@ struct WatchEntityWeatherView: View {
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
-            let scale = min(size.width / 208, 1.4)
+            let scale = WatchEntityScreenView.scale(forWidth: size.width)
             ZStack(alignment: .bottom) {
                 LinearGradient(
                     colors: [weather.color, weather.color.opacity(0.55)],

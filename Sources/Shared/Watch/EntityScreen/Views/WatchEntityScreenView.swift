@@ -12,6 +12,13 @@ public struct WatchEntityScreenView: View {
     let onColors: () -> Void
     @State private var holdProgress: Double = 0
 
+    /// How much larger or smaller than on a 46 mm watch, which the sizes are given for, things are
+    /// drawn on a screen of the given width. Never nothing: a screen is laid out once before it has a
+    /// size, and an icon can't be drawn at no size at all.
+    public static func scale(forWidth width: CGFloat) -> CGFloat {
+        min(max(width / 208, 0.5), 1.4)
+    }
+
     /// How long the screen is held before it acts.
     public static let holdDuration: TimeInterval = 0.8
 

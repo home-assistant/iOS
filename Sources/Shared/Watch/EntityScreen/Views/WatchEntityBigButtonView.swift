@@ -13,7 +13,7 @@ struct WatchEntityBigButtonView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let scale = min(proxy.size.width / 208, 1.4)
+            let scale = WatchEntityScreenView.scale(forWidth: proxy.size.width)
             let usesDarkText = WatchEntityScreenBuilder.usesDarkText(on: model.color)
             ZStack {
                 model.color

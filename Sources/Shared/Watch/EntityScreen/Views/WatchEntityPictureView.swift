@@ -9,7 +9,7 @@ struct WatchEntityPictureView: View {
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
-            let scale = min(size.width / 208, 1.4)
+            let scale = WatchEntityScreenView.scale(forWidth: size.width)
             ZStack(alignment: .bottomLeading) {
                 if let image {
                     Image(uiImage: image)
@@ -47,7 +47,16 @@ struct WatchEntityPictureView: View {
                             .lineLimit(1)
                     }
                     if let progress = picture.progress {
-                        ProgressView(value: progress).tint(.white).padding(.top, 8 * scale)
+                        Capsule()
+                            .fill(.white.opacity(0.3))
+                            .frame(height: 4)
+                            .overlay(alignment: .leading) {
+                                GeometryReader { bar in
+                                    Capsule().fill(.white).frame(width: bar.size.width * progress)
+                                }
+                            }
+                            .padding(.top, 8 * scale)
+                            .accessibilityHidden(true)
                     }
                 }
                 .foregroundStyle(.white)

@@ -21,7 +21,7 @@ public struct WatchEntityColorPresetsView: View {
 
     public var body: some View {
         GeometryReader { proxy in
-            let scale = min(proxy.size.width / 208, 1.4)
+            let scale = WatchEntityScreenView.scale(forWidth: proxy.size.width)
             let slots = slots
             let center = CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2)
             let diameter = (slots.count > 6 ? 40 : 52) * scale

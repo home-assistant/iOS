@@ -101,6 +101,14 @@ struct WatchEntityScreenViewsTests {
         #expect(!WatchEntityHeroView.isNumber(""))
     }
 
+    @Test func aScreenIsNeverScaledToNothing() {
+        // A screen is laid out once before it has a size.
+        #expect(WatchEntityScreenView.scale(forWidth: 0) == 0.5)
+        #expect(WatchEntityScreenView.scale(forWidth: 208) == 1)
+        #expect(WatchEntityScreenView.scale(forWidth: 162) < 1)
+        #expect(WatchEntityScreenView.scale(forWidth: 1000) == 1.4)
+    }
+
     // MARK: - Geometry
 
     @Test func theColorCoversTheScreenFromWhereItComes() {

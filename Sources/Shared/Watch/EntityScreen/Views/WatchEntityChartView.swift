@@ -7,7 +7,7 @@ struct WatchEntityChartView: View {
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
-            let scale = min(size.width / 208, 1.4)
+            let scale = WatchEntityScreenView.scale(forWidth: size.width)
             ZStack(alignment: .bottom) {
                 Color.black
                 if chart.isTotal {

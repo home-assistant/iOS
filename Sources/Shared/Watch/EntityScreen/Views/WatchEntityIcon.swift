@@ -6,7 +6,7 @@ struct WatchEntityIcon: View {
     var size: CGFloat = 24
 
     var body: some View {
-        Image(uiImage: icon.image(ofSize: CGSize(width: size, height: size), color: .white))
+        Image(uiImage: icon.image(ofSize: CGSize(width: max(size, 1), height: max(size, 1)), color: .white))
             .renderingMode(.template)
             .accessibilityHidden(true)
     }

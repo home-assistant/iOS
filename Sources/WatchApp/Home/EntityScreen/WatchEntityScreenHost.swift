@@ -24,6 +24,8 @@ struct WatchEntityScreenHost: View {
                 page(route)
             }
         }
+        // The app's tint would fill the close button and the corner buttons with its blue.
+        .tint(nil)
         .onAppear { viewModel.start() }
         .onDisappear { viewModel.stop() }
     }
