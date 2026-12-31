@@ -60,7 +60,7 @@ struct WatchHomeView: View {
     }
 
     var body: some View {
-        // Standard path-driven navigation: every pushable screen (folders, a light's controls) is
+        // Standard path-driven navigation: every pushable screen (folders, areas, the home dashboard) is
         // registered once here at the root, and rows push by appending to the path through the
         // `watchNavigate` environment action. The folder screens, and the home before watchOS 10, hide
         // the navigation bar themselves; the entity screens keep the system bar, and ask for it
@@ -72,18 +72,6 @@ struct WatchHomeView: View {
                     switch destination {
                     case let .folder(folderId):
                         WatchFolderContentView(folderId: folderId, viewModel: viewModel)
-                    case let .lightControls(item):
-                        WatchLightControlsView(item: item, itemInfo: viewModel.info(for: item))
-                    case let .coverControls(item):
-                        WatchCoverControlsView(item: item, itemInfo: viewModel.info(for: item))
-                    case let .fanControls(item):
-                        WatchFanControlsView(item: item, itemInfo: viewModel.info(for: item))
-                    case let .lockControls(item):
-                        WatchLockControlsView(item: item, itemInfo: viewModel.info(for: item))
-                    case let .climateControls(item):
-                        WatchClimateControlView(item: item, itemInfo: viewModel.info(for: item))
-                    case let .vacuumControls(item):
-                        WatchVacuumControlsView(item: item, itemInfo: viewModel.info(for: item))
                     case let .areaEntities(areaId, serverId):
                         WatchAreaEntitiesView(areaId: areaId, serverId: serverId)
                     case let .deviceEntities(deviceId, serverId, name):
