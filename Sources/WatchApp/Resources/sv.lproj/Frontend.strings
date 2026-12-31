@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Stoppa ventilen";
 "ui::card::weather::attributes::humidity" = "Luftfuktighet";
 "ui::card::weather::attributes::temperature" = "Temperatur";
+"ui::common::loading" = "Läser in";
 "ui::common::refresh" = "Uppdatera";
 "ui::components::device-picker::unnamed_device" = "Namnlös enhet";
 "ui::components::target-picker::area_not_found" = "Område hittades inte";

@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Arrêter la vanne";
 "ui::card::weather::attributes::humidity" = "Humidité";
 "ui::card::weather::attributes::temperature" = "Température";
+"ui::common::loading" = "Chargement";
 "ui::common::refresh" = "Actualiser";
 "ui::components::device-picker::unnamed_device" = "Appareil sans nom";
 "ui::components::target-picker::area_not_found" = "Pièce non trouvée";

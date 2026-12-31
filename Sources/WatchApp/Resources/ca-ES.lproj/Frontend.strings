@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Atura vàlvula";
 "ui::card::weather::attributes::humidity" = "Humitat";
 "ui::card::weather::attributes::temperature" = "Temperatura";
+"ui::common::loading" = "Carregant";
 "ui::common::refresh" = "Actualitza";
 "ui::components::device-picker::unnamed_device" = "Dispositiu sense nom";
 "ui::components::target-picker::area_not_found" = "Àrea no trobada";
