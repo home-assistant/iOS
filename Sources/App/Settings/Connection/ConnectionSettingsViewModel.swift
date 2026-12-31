@@ -351,7 +351,7 @@ final class ConnectionSettingsViewModel: ObservableObject {
     }
 
     func activateServer(on coordinator: AppCoordinator?) {
-        if Current.isCatalyst, Current.settingsStore.macNativeFeaturesOnly {
+        if Current.isMac, Current.settingsStore.macNativeFeaturesOnly {
             Task { [weak self] in
                 guard let self, let url = await server.activeURL() else { return }
                 URLOpener.shared.open(url, options: [:], completionHandler: nil)

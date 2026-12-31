@@ -101,7 +101,7 @@ class SensorListViewModel: ObservableObject {
     }
 
     var showsLocalPushPeriodicUpdateWarning: Bool {
-        guard !Current.isCatalyst, periodicUpdateInterval != nil else { return false }
+        guard !Current.isMac, periodicUpdateInterval != nil else { return false }
         return servers.contains { server in
             let connection = server.info.connection
             return connection.isLocalPushEnabled

@@ -11,7 +11,7 @@ import UserNotifications
 @MainActor
 struct NotificationCategoryRegistrarTests {
     @Test func dynamicCategoryShowsALoadingActionUntilTheExtensionLoads() throws {
-        let categories = NotificationCategoryRegistrar.categories(isCatalyst: false, appConfiguration: .release)
+        let categories = NotificationCategoryRegistrar.categories(isMac: false, appConfiguration: .release)
 
         #expect(categories.map(\.identifier) == ["DYNAMIC"])
         let dynamic = try #require(categories.first)
@@ -20,7 +20,7 @@ struct NotificationCategoryRegistrarTests {
     }
 
     @Test func dynamicCategoryHasNoPlaceholderOnMac() throws {
-        let categories = NotificationCategoryRegistrar.categories(isCatalyst: true, appConfiguration: .release)
+        let categories = NotificationCategoryRegistrar.categories(isMac: true, appConfiguration: .release)
 
         let dynamic = try #require(categories.first { $0.identifier == "DYNAMIC" })
         #expect(dynamic.actions.isEmpty)
@@ -28,7 +28,7 @@ struct NotificationCategoryRegistrarTests {
 
     @Test func fastlaneScreenshotsAlsoGetTheCameraAndMapCategories() {
         let categories = NotificationCategoryRegistrar.categories(
-            isCatalyst: false,
+            isMac: false,
             appConfiguration: .fastlaneSnapshot
         )
 

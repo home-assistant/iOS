@@ -35,7 +35,7 @@ extension WebViewController {
         webView.bottomAnchor.constraint(equalTo: view.bottomAnchor).isActive = true
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 
-        if Current.isCatalyst {
+        if Current.isMac {
             // Catalyst always shows the native status-bar buttons; pin the web view below them.
             webViewTopConstraint = webView.topAnchor.constraint(equalTo: statusBarView.bottomAnchor)
         } else {

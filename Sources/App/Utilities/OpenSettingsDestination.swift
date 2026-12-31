@@ -15,7 +15,7 @@ enum OpenSettingsDestination {
     case localNetwork
 
     var url: URL? {
-        if Current.isCatalyst {
+        if Current.isMac {
             let query: String?
             let bundleIdentifier: String?
 

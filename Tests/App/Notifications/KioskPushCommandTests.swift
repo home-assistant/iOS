@@ -58,13 +58,13 @@ final class KioskPushCommandTests: XCTestCase {
 
     func testPlatformSupportGuardsHardwareOnlyCommandsOnMac() {
         for command in KioskPushCommand.allCases {
-            XCTAssertTrue(command.isSupported(isCatalyst: false), "\(command) should be supported on iOS")
+            XCTAssertTrue(command.isSupported(isMac: false), "\(command) should be supported on iOS")
         }
 
-        XCTAssertFalse(KioskPushCommand.setBrightness.isSupported(isCatalyst: true))
-        XCTAssertFalse(KioskPushCommand.setVolume.isSupported(isCatalyst: true))
+        XCTAssertFalse(KioskPushCommand.setBrightness.isSupported(isMac: true))
+        XCTAssertFalse(KioskPushCommand.setVolume.isSupported(isMac: true))
         for command in KioskPushCommand.allCases where command != .setBrightness && command != .setVolume {
-            XCTAssertTrue(command.isSupported(isCatalyst: true), "\(command) should be supported on macOS")
+            XCTAssertTrue(command.isSupported(isMac: true), "\(command) should be supported on macOS")
         }
     }
 

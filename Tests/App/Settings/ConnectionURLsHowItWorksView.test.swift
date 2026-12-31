@@ -318,9 +318,9 @@ struct ConnectionURLsHowItWorksViewModelTests {
             internalHardwareAddresses: ["aa:bb:cc:dd:ee:ff"]
         )
 
-        let previousIsCatalyst = Current.isCatalyst
-        defer { Current.isCatalyst = previousIsCatalyst }
-        Current.isCatalyst = true
+        let previousIsCatalyst = Current.isMac
+        defer { Current.isMac = previousIsCatalyst }
+        Current.isMac = true
 
         withEnvironment(
             permissionState: .denied,
@@ -343,9 +343,9 @@ struct ConnectionURLsHowItWorksViewModelTests {
             internalHardwareAddresses: ["aa:bb:cc:dd:ee:ff"]
         )
 
-        let previousIsCatalyst = Current.isCatalyst
-        defer { Current.isCatalyst = previousIsCatalyst }
-        Current.isCatalyst = true
+        let previousIsCatalyst = Current.isMac
+        defer { Current.isMac = previousIsCatalyst }
+        Current.isMac = true
 
         withEnvironment(
             permissionState: .denied,

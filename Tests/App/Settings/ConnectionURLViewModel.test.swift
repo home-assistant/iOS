@@ -368,9 +368,9 @@ struct ConnectionURLViewModelTests {
     }
 
     @Test func clientCertificateImportIsAFormSheetOnMacCatalyst() {
-        let previousIsCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousIsCatalyst }
+        let previousIsCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousIsCatalyst }
         let viewModel = ConnectionURLViewModel(server: makeServer(internalURL: nil), urlType: .internal)
         let request = OnboardingClientCertificateRequest(onImport: { _ in }, onCancel: {})
         viewModel.clientCertificateRequest = request

@@ -16,7 +16,7 @@ struct KioskScreensaverView: View {
                 content
             }
 
-            if Current.isCatalyst {
+            if Current.isMac {
                 MacInputWakeOverlay(onWake: onWake)
             }
         }

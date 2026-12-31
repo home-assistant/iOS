@@ -183,19 +183,19 @@ struct ServerReauthenticationModelTests {
     }
 
     @Test func theCertificateImportIsAFormSheetOnlyOnCatalyst() async {
-        let previousIsCatalyst = Current.isCatalyst
-        defer { Current.isCatalyst = previousIsCatalyst }
+        let previousIsCatalyst = Current.isMac
+        defer { Current.isMac = previousIsCatalyst }
         let model = makeModel(requiresCertificate: true)
         let server = makeServer()
 
         model.reauthenticate(server, using: .external)
         await expectEventually { model.clientCertificateRequest != nil }
 
-        Current.isCatalyst = false
+        Current.isMac = false
         #expect(model.certificateRequestBinding(for: server).wrappedValue != nil)
         #expect(model.certificateFormSheetRequest(for: server) == nil)
 
-        Current.isCatalyst = true
+        Current.isMac = true
         #expect(model.certificateRequestBinding(for: server).wrappedValue == nil)
         #expect(model.certificateFormSheetRequest(for: server) != nil)
         #expect(model.certificateFormSheetRequest(for: makeServer(identifier: "other-server")) == nil)

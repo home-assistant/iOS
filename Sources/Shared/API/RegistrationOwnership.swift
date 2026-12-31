@@ -101,14 +101,14 @@ public struct RegistrationOwnership {
     }
 
     public func belongsToAnotherDevice(_ identity: RegistrationIdentity) -> Bool {
-        guard !Current.isCatalyst, let vendorID = Current.device.identifierForVendor() else { return false }
+        guard !Current.isMac, let vendorID = Current.device.identifierForVendor() else { return false }
         Self.adoptEarlierRegistrations()
         return identity.ownerVendorID != nil && identity.ownerVendorID != vendorID
     }
 
     /// Whoever moved devices before ownership was recorded already settled it, so only later restores ask.
     static func adoptEarlierRegistrations() {
-        guard !Current.isCatalyst, let vendorID = Current.device.identifierForVendor() else { return }
+        guard !Current.isMac, let vendorID = Current.device.identifierForVendor() else { return }
         let settings = Current.settingsStore
         adoptionLock.withLock {
             guard !settings.prefs.bool(forKey: earlierRegistrationsAdoptedKey) else { return }

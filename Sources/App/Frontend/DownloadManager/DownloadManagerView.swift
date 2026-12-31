@@ -22,12 +22,12 @@ struct DownloadManagerView: View {
                 viewModel.cancelDownload()
 
                 // For mac the file should remain in the download folder to keep expected behavior
-                if !Current.isCatalyst {
+                if !Current.isMac {
                     viewModel.deleteFile()
                 }
             }
             .onChange(of: viewModel.finished) { _, newValue in
-                if newValue, Current.isCatalyst {
+                if newValue, Current.isMac {
                     URLOpener.shared.open(AppConstants.DownloadsDirectory, options: [:], completionHandler: nil)
                 }
             }
@@ -82,7 +82,7 @@ struct DownloadManagerView: View {
             Text(verbatim: L10n.DownloadManager.Finished.title)
                 .font(.title.bold())
             if let url = viewModel.lastURLCreated {
-                if Current.isCatalyst {
+                if Current.isMac {
                     Button {
                         URLOpener.shared.open(AppConstants.DownloadsDirectory, options: [:], completionHandler: nil)
                     } label: {

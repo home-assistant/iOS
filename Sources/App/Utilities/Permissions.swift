@@ -274,7 +274,7 @@ public enum PermissionType {
                 }
             }
 
-            if Current.isCatalyst {
+            if Current.isMac {
                 // we likely will not get a completion until the user responds to the notification
                 // but we don't wanna delay onboarding for this
                 completionHandler(status == .authorized, status)
@@ -291,7 +291,7 @@ public extension UNAuthorizationOptions {
     static var defaultOptions: UNAuthorizationOptions {
         var opts: UNAuthorizationOptions = [.alert, .badge, .sound, .providesAppNotificationSettings]
 
-        if !Current.isCatalyst {
+        if !Current.isMac {
             // we don't have provisioning for critical alerts in catalyst yet, and asking for permission errors
             opts.insert(.criticalAlert)
         }

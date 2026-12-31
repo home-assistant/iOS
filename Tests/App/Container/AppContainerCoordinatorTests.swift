@@ -42,9 +42,9 @@ final class AppContainerCoordinatorTests: XCTestCase {
     }
 
     func testMacFrontendReplacementRetainsWindowCameraPresenterAcrossRebuilds() {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         let original = WebViewController(server: server)
         coordinator.setFrontend(original)

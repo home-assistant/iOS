@@ -3,7 +3,7 @@
 import XCTest
 
 final class MacBrowserSceneLauncherTests: XCTestCase {
-    private let originalIsCatalyst = Current.isCatalyst
+    private let originalIsCatalyst = Current.isMac
     private let originalMacNativeFeaturesOnly = Current.settingsStore.macNativeFeaturesOnly
 
     override func setUpWithError() throws {
@@ -12,7 +12,7 @@ final class MacBrowserSceneLauncherTests: XCTestCase {
     }
 
     override func tearDownWithError() throws {
-        Current.isCatalyst = originalIsCatalyst
+        Current.isMac = originalIsCatalyst
         Current.settingsStore.macNativeFeaturesOnly = originalMacNativeFeaturesOnly
         MacBrowserSceneLauncher.resetInitialSceneConnectionForTesting()
         try super.tearDownWithError()
@@ -31,25 +31,25 @@ final class MacBrowserSceneLauncherTests: XCTestCase {
     }
 
     func testBrowserLaunchEnabledRequiresCatalystAndPreference() {
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.settingsStore.macNativeFeaturesOnly = true
         XCTAssertTrue(MacBrowserSceneLauncher.isBrowserLaunchEnabled)
     }
 
     func testBrowserLaunchDisabledWhenPreferenceOff() {
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.settingsStore.macNativeFeaturesOnly = false
         XCTAssertFalse(MacBrowserSceneLauncher.isBrowserLaunchEnabled)
     }
 
     func testBrowserLaunchDisabledWhenNotCatalyst() {
-        Current.isCatalyst = false
+        Current.isMac = false
         Current.settingsStore.macNativeFeaturesOnly = true
         XCTAssertFalse(MacBrowserSceneLauncher.isBrowserLaunchEnabled)
     }
 
     func testActionsOnInitialConnectionOpenBrowserAndDestroyWindow() {
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.settingsStore.macNativeFeaturesOnly = true
         let actions = MacBrowserSceneLauncher.actions(isInitialConnection: true)
         XCTAssertTrue(actions.opensBrowser)
@@ -57,7 +57,7 @@ final class MacBrowserSceneLauncherTests: XCTestCase {
     }
 
     func testActionsOnReconnectionDestroyWindowWithoutReopeningBrowser() {
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.settingsStore.macNativeFeaturesOnly = true
         let actions = MacBrowserSceneLauncher.actions(isInitialConnection: false)
         XCTAssertFalse(actions.opensBrowser)
@@ -65,7 +65,7 @@ final class MacBrowserSceneLauncherTests: XCTestCase {
     }
 
     func testActionsAfterUpdateRelaunchDestroyWindowWithoutOpeningBrowser() {
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.settingsStore.macNativeFeaturesOnly = true
         let actions = MacBrowserSceneLauncher.actions(isInitialConnection: true, isUpdateRelaunch: true)
         XCTAssertFalse(actions.opensBrowser)
@@ -73,7 +73,7 @@ final class MacBrowserSceneLauncherTests: XCTestCase {
     }
 
     func testActionsAreNoOpWhenPreferenceOff() {
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.settingsStore.macNativeFeaturesOnly = false
         let initial = MacBrowserSceneLauncher.actions(isInitialConnection: true)
         XCTAssertFalse(initial.opensBrowser)
@@ -84,7 +84,7 @@ final class MacBrowserSceneLauncherTests: XCTestCase {
     }
 
     func testActionsAreNoOpWhenNotCatalyst() {
-        Current.isCatalyst = false
+        Current.isMac = false
         Current.settingsStore.macNativeFeaturesOnly = true
         let actions = MacBrowserSceneLauncher.actions(isInitialConnection: true)
         XCTAssertFalse(actions.opensBrowser)

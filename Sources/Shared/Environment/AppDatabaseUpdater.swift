@@ -4,7 +4,11 @@ import HADesignSystemKit
 import HAKit
 import SFSafeSymbols
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 // MARK: - AppDatabaseUpdater
 
@@ -199,6 +203,10 @@ final class AppDatabaseUpdater: AppDatabaseUpdaterProtocol {
     static var shared = AppDatabaseUpdater()
 
     init() {
+        #if os(macOS)
+        // A Mac app keeps running behind other windows, so it always counts as foreground.
+        setForeground(true)
+        #else
         let center = NotificationCenter.default
         center.addObserver(
             self,
@@ -232,6 +240,7 @@ final class AppDatabaseUpdater: AppDatabaseUpdaterProtocol {
             let state = Current.application?().applicationState
             self?.setForeground(state != nil && state != .background)
         }
+        #endif
     }
 
     @objc private func enterBackground() {

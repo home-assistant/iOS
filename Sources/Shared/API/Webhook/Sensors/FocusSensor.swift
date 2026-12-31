@@ -25,6 +25,9 @@ final class FocusSensorUpdateSignaler: BaseSensorUpdateSignaler, SensorProviderU
         cancellable = Current.focusStatus.pushes.observe { [weak self] _ in
             #if os(watchOS)
             self?.signal()
+            #elseif os(macOS)
+            // isForegroundApp is unavailable on macOS; always propagate the update
+            self?.signal()
             #else
             // The Intents extension that received the push reports it itself, so this only keeps
             // the sensor on screen current. In the background it would be a whole extra update.

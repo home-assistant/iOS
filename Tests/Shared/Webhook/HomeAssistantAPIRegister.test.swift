@@ -187,9 +187,9 @@ final class HomeAssistantAPIRegisterTests: XCTestCase {
     }
 
     func testARegistrationAnotherDeviceOwnsIsNotUpdated() async {
-        let previousIsCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
-        defer { Current.isCatalyst = previousIsCatalyst }
+        let previousIsCatalyst = Current.isMac
+        Current.isMac = false
+        defer { Current.isMac = previousIsCatalyst }
         let server = Server.fake()
         Current.settingsStore.setRegistrationRecord(RegistrationRecord(
             current: RegistrationIdentity(deviceID: "old-device-id", ownerVendorID: "other-device")

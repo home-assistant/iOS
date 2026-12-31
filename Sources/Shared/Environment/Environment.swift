@@ -164,7 +164,7 @@ public class AppEnvironment {
             debug: { Current.Log.debug($0) }
         )
         HANetworkingEnvironment.current.date = { Current.date() }
-        HANetworkingEnvironment.current.isCatalyst = Current.isCatalyst
+        HANetworkingEnvironment.current.isMac = Current.isMac
         HANetworkingEnvironment.current.isAppExtension = { Current.isAppExtension }
         HANetworkingEnvironment.current.connectivity = .init(
             refreshNetworkInformation: { await Current.connectivity.refreshNetworkInformation() },
@@ -429,6 +429,12 @@ public class AppEnvironment {
     public lazy var isForegroundApp = {
         self.application?().applicationState == .active
     }
+
+    #elseif os(macOS)
+    public var appDatabaseUpdater: AppDatabaseUpdaterProtocol = AppDatabaseUpdater.shared
+
+    /// macOS apps keep running while inactive, so they are always considered foreground.
+    public lazy var isForegroundApp = { true }
     #endif
 
     public var style: Style = .init()
@@ -564,9 +570,11 @@ public class AppEnvironment {
     public var backgroundRefreshScheduler = WatchBackgroundRefreshScheduler()
     #endif
 
+    #if !os(macOS)
     /// The watch's own `mobile_app` registrations, one per server. Compiled everywhere so the
     /// reporting built on it stays testable from the iOS unit-test target.
     public var watchDeviceRegistrations: WatchDeviceRegistrationStore = KeychainWatchDeviceRegistrationStore()
+    #endif
 
     #if targetEnvironment(macCatalyst)
     public var macBridge: MacBridge = {
@@ -641,6 +649,8 @@ public class AppEnvironment {
     public var isAppExtension = AppConstants.BundleID != Bundle.main.bundleIdentifier
     #elseif os(watchOS)
     public var isAppExtension = false
+    #elseif os(macOS)
+    public var isAppExtension = AppConstants.BundleID != Bundle.main.bundleIdentifier
     #endif
     public var isAppStore: Bool = {
         do {
@@ -657,8 +667,9 @@ public class AppEnvironment {
         }
     }()
 
-    public var isCatalyst: Bool = {
-        #if targetEnvironment(macCatalyst)
+    /// Whether the app runs on a Mac, as the Catalyst app or as the native one.
+    public var isMac: Bool = {
+        #if targetEnvironment(macCatalyst) || os(macOS)
         return true
         #else
         return false
@@ -804,11 +815,12 @@ public class AppEnvironment {
         return log
     }
 
+    #if !os(macOS)
     /// Wrapper around CMMotionActivityManager
     public struct Motion {
         private let underlyingManager = CMMotionActivityManager()
         public var isAuthorized: () -> Bool = {
-            guard !Current.isCatalyst else { return false }
+            guard !Current.isMac else { return false }
             return CMMotionActivityManager.authorizationStatus() == .authorized
         }
 
@@ -828,13 +840,18 @@ public class AppEnvironment {
     }
 
     public var motion = Motion()
+    #endif
 
     /// Wrapper around CMPedometeer
     public struct Pedometer {
         private let underlyingPedometer = CMPedometer()
         public var isAuthorized: () -> Bool = {
-            guard !Current.isCatalyst else { return false }
+            #if os(macOS)
+            return false
+            #else
+            guard !Current.isMac else { return false }
             return CMPedometer.authorizationStatus() == .authorized
+            #endif
         }
 
         public var isStepCountingAvailable: () -> Bool = CMPedometer.isStepCountingAvailable
@@ -851,6 +868,7 @@ public class AppEnvironment {
     public var healthKitService = HealthKitService()
     #endif
 
+    #if !os(macOS)
     /// Wrapper around CMAltimeter for barometric pressure readings
     public struct Barometer {
         private let underlyingAltimeter = CMAltimeter()
@@ -858,7 +876,7 @@ public class AppEnvironment {
         // both relative altitude and barometric pressure via startRelativeAltitudeUpdates.
         public var isAvailable: () -> Bool = CMAltimeter.isRelativeAltitudeAvailable
         public var isAuthorized: () -> Bool = {
-            guard !Current.isCatalyst else { return false }
+            guard !Current.isMac else { return false }
             return CMAltimeter.authorizationStatus() == .authorized
         }
 
@@ -878,6 +896,7 @@ public class AppEnvironment {
     /// Multiplexes the single altimeter session `Barometer` exposes, so more than one consumer can
     /// read pressure at a time.
     public var barometerObserver = BarometerObserver()
+    #endif
 
     public var device = DeviceWrapper()
 

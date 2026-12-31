@@ -20,14 +20,14 @@ struct NotificationRateLimitView: View {
         }
         .navigationTitle(L10n.SettingsDetails.Notifications.RateLimits.header)
         .navigationBarTitleDisplayMode(.inline)
-        .modifier(ConditionalRefreshableModifier(enabled: !Current.isCatalyst) {
+        .modifier(ConditionalRefreshableModifier(enabled: !Current.isMac) {
             await viewModel.refresh()
         })
         .toolbar {
             // `if` directly inside `.toolbar` requires iOS 16+ ToolbarContentBuilder.
             // Move the conditional inside the item so it works on iOS 15 too.
             ToolbarItem(placement: .primaryAction) {
-                if Current.isCatalyst {
+                if Current.isMac {
                     Button {
                         Task { await viewModel.refresh() }
                     } label: {

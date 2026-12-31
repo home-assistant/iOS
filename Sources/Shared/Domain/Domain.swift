@@ -1,6 +1,10 @@
 import Foundation
 import HAKit
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 public extension Domain {
     var states: [State] {

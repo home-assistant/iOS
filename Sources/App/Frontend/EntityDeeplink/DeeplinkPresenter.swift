@@ -32,7 +32,7 @@ enum DeeplinkPresenter {
     }
 
     private static func configurePresentation(of controller: UIViewController) {
-        if Current.isCatalyst {
+        if Current.isMac {
             controller.modalPresentationStyle = .formSheet
         } else if let sheet = controller.sheetPresentationController {
             let detent = UISheetPresentationController.Detent.custom(identifier: detentIdentifier) { context in

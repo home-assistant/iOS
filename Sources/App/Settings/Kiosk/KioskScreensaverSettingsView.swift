@@ -49,7 +49,7 @@ struct KioskScreensaverSettingsView: View {
                     }
                 }
 
-                if !Current.isCatalyst || screensaver.wrappedValue.mode == .dim {
+                if !Current.isMac || screensaver.wrappedValue.mode == .dim {
                     NavigationLink {
                         KioskScreensaverDimmingSettingsView(viewModel: viewModel)
                     } label: {
@@ -155,7 +155,7 @@ struct KioskScreensaverDimmingSettingsView: View {
     var body: some View {
         List {
             Section {
-                if Current.isCatalyst {
+                if Current.isMac {
                     KioskRow.slider(
                         L10n.Kiosk.Screensaver.dimmingLevel,
                         icon: .brightness6Icon,

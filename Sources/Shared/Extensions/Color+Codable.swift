@@ -20,13 +20,9 @@ private extension Color {
         var b: CGFloat = 0
         var a: CGFloat = 0
 
-        #if os(macOS)
-        SystemColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
-        #else
         guard SystemColor(self).getRed(&r, green: &g, blue: &b, alpha: &a) else {
             return nil
         }
-        #endif
 
         return (r, g, b, a)
     }

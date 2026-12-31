@@ -33,7 +33,7 @@ final class EntityAddToHandler {
 
                 // CarPlay is available on iPhone only (not iPad) for supported domains
                 #if !targetEnvironment(macCatalyst)
-                if !Current.isCatalyst, UIDevice.current.userInterfaceIdiom == .phone {
+                if !Current.isMac, UIDevice.current.userInterfaceIdiom == .phone {
                     let isCarPlaySupported = domain.map { Domain.carPlaySupported.contains($0) } ?? false
                     if isCarPlaySupported {
                         actions.append(CarPlayQuickAccessAction())
@@ -43,7 +43,7 @@ final class EntityAddToHandler {
 
                 // Watch is available on iPhone for supported domains
                 #if os(iOS)
-                if !Current.isCatalyst {
+                if !Current.isMac {
                     let isWatchSupported = domain.map { Domain.watchAddable.contains($0) } ?? false
                     if isWatchSupported {
                         actions.append(WatchItemAction())
@@ -60,7 +60,7 @@ final class EntityAddToHandler {
                 actions.append(CustomWidgetAction())
 
                 // Mac titlebar/toolbar is available on Mac Catalyst for any entity
-                if Current.isCatalyst, domain != nil {
+                if Current.isMac, domain != nil {
                     actions.append(MacToolbarItemAction())
                 }
 
@@ -275,7 +275,7 @@ final class EntityAddToHandler {
             )
         }
         .modify { view in
-            if Current.isCatalyst {
+            if Current.isMac {
                 view.toolbar(content: {
                     ToolbarItem(placement: .topBarLeading) {
                         CloseButton {
@@ -290,7 +290,7 @@ final class EntityAddToHandler {
 
         let hostingController = selectionView.embeddedInHostingController()
 
-        if Current.isCatalyst {
+        if Current.isMac {
             let navigationController = UINavigationController(rootViewController: hostingController)
             webViewController.presentOverlayController(controller: navigationController, animated: true)
         } else {

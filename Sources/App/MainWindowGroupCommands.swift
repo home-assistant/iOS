@@ -48,7 +48,7 @@ struct MainWindowGroupCommands: Commands {
     /// The Entities menu only appears where a menu bar exists. On iPhone it would never be shown,
     /// but UIKit would still build the whole tree during keyboard-shortcut lookup on every key
     /// event, hanging the main thread on large setups.
-    private static let showsEntitiesMenu: Bool = Current.isCatalyst || UIDevice.current.userInterfaceIdiom == .pad
+    private static let showsEntitiesMenu: Bool = Current.isMac || UIDevice.current.userInterfaceIdiom == .pad
 
     @StateObject private var dataSource: DataSource
 

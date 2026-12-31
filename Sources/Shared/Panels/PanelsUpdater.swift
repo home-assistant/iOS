@@ -2,7 +2,11 @@ import Foundation
 import GRDB
 import HAKit
 import PromiseKit
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 public protocol PanelsUpdaterProtocol {
     func update()
@@ -17,12 +21,14 @@ final class PanelsUpdater: PanelsUpdaterProtocol {
     private var inForeground = true
 
     init() {
+        #if canImport(UIKit)
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(enterBackground),
             name: UIApplication.didEnterBackgroundNotification,
             object: nil
         )
+        #endif
     }
 
     public func update() {

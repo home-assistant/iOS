@@ -22,7 +22,7 @@ enum AppIconShortcutItemsUpdater {
 
     /// `.inactive` counts as not active: launches, background ones included, start there.
     static var isAppActive: () -> Bool = {
-        Current.isCatalyst || UIApplication.shared.applicationState == .active
+        Current.isMac || UIApplication.shared.applicationState == .active
     }
 
     /// Publishes the configured items now and again each time the database updater finishes a
@@ -143,7 +143,7 @@ enum AppIconShortcutItemsUpdater {
     }
 
     private static var forcedShortcutItems: [UIApplicationShortcutItem] {
-        guard Current.isCatalyst else { return [] }
+        guard Current.isMac else { return [] }
         return [
             .init(
                 type: HAApplicationShortcutItem.openSettings.rawValue,

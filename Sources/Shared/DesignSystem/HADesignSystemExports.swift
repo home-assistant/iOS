@@ -28,6 +28,9 @@
 @_exported import HADashboardUIKit
 @_exported import HADesignSystemGallery
 @_exported import HAUtilities
+#elseif os(macOS)
+@_exported import HAAuthKitUI
+@_exported import HAUtilities
 #elseif os(watchOS)
 @_exported import HADashboardWatchKit
 #endif

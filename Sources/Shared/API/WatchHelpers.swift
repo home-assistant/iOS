@@ -6,6 +6,7 @@ import ClockKit
 #endif
 
 public extension HomeAssistantAPI {
+    #if !os(macOS)
     // Be mindful of 262.1kb maximum size for context - https://stackoverflow.com/a/35076706/486182
     private static func watchContext() async -> HAWatchConnectivity.Content {
         // Each side sends only the keys it owns (see WatchContext). The sent and received
@@ -62,7 +63,7 @@ public extension HomeAssistantAPI {
     /// only keys are the complication tables, which the database mirror also carries — and
     /// `transferFile` has no size cap — so an oversized context is delivered through a mirror push
     /// instead of failing.
-    internal static func syncRespectingSizeLimit(_ context: HAWatchConnectivity.Context) throws {
+    static func syncRespectingSizeLimit(_ context: HAWatchConnectivity.Context) throws {
         #if os(iOS)
         if let size = WatchConnectivityManager.estimatePayloadSize(of: context.content),
            size > WatchMessageSizeLimits.applicationContext {
@@ -96,14 +97,14 @@ public extension HomeAssistantAPI {
     }
 
     /// `SyncWatchContext()` with its inputs explicit, so tests can drive it.
-    internal static func syncWatchContextAndWait(hasWatch: Bool, on queue: WatchContextSyncQueue) async -> NSError? {
+    static func syncWatchContextAndWait(hasWatch: Bool, on queue: WatchContextSyncQueue) async -> NSError? {
         guard hasWatch else { return nil }
         let context = await HAWatchConnectivity.Context(content: watchContext())
         return await queue.sync(context, timeout: watchContextSyncTimeout).map { $0 as NSError }
     }
 
     /// `syncWatchContext()` with its inputs explicit, so tests can drive it.
-    internal static func syncWatchContextInBackground(hasWatch: Bool, on queue: WatchContextSyncQueue) async {
+    static func syncWatchContextInBackground(hasWatch: Bool, on queue: WatchContextSyncQueue) async {
         guard hasWatch else { return }
         let context = await HAWatchConnectivity.Context(content: watchContext())
         queue.enqueue(context)
@@ -128,7 +129,7 @@ public extension HomeAssistantAPI {
     /// Dedicated home for the blocking `updateApplicationContext` call. Its private serial queue runs
     /// on GCD's overcommit band, so a call stuck inside WCSession costs one extra thread without
     /// draining the worker budget the rest of the app depends on.
-    internal static let watchContextSyncQueue = WatchContextSyncQueue(label: "watch-context-sync") { context in
+    static let watchContextSyncQueue = WatchContextSyncQueue(label: "watch-context-sync") { context in
         try syncWatchContextNow(context)
     }
 
@@ -161,7 +162,7 @@ public extension HomeAssistantAPI {
     }
 
     /// The reload itself, once the caller has checked a watch is there; split out so tests can drive it.
-    internal static func reloadWatchComplications(on queue: WatchContextSyncQueue) async -> WatchReloadOutcome {
+    static func reloadWatchComplications(on queue: WatchContextSyncQueue) async -> WatchReloadOutcome {
         // Current watch builds read complications from the database mirror and ignore the context
         // keys below, so the reload has to travel that way too — and, once the rows land, ask the
         // watch to fetch their values and re-render. Without this the button only refreshed watches
@@ -224,6 +225,12 @@ public extension HomeAssistantAPI {
             return Current.webhooks.send(identifier: .updateComplications, server: server, request: request)
         }
     }
+    #else
+    func updateComplications(passively: Bool) -> Promise<Void> {
+        // Watch complications do not exist on native macOS
+        .value(())
+    }
+    #endif
 }
 
 #if os(iOS)

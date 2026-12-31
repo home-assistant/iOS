@@ -75,7 +75,7 @@ final class ConnectionURLsHowItWorksViewModel: ObservableObject {
             ),
         ]
 
-        if Current.isCatalyst {
+        if Current.isMac {
             // A Mac matches its home network by the hardware address of the active interface, so
             // none of the location requirements apply there.
             resolved.append(Requirement(

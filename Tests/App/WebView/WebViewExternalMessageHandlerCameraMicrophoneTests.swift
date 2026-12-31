@@ -159,7 +159,7 @@ final class WebViewExternalMessageHandlerCameraMicrophoneTests: XCTestCase {
         let result = try XCTUnwrap(reply["result"] as? [String: Any])
         let webRTC = try XCTUnwrap(result["webrtc"] as? [String: Any])
         XCTAssertNil(result["hasCameraMicrophoneStream"])
-        XCTAssertEqual(webRTC["hasCameraMicrophoneStream"] as? Bool, !Current.isCatalyst)
+        XCTAssertEqual(webRTC["hasCameraMicrophoneStream"] as? Bool, !Current.isMac)
     }
 
     // MARK: - Helpers

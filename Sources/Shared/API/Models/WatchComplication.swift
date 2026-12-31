@@ -1,6 +1,10 @@
 import Foundation
 import GRDB
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// A legacy (ClockKit-era) watch complication configuration.
 ///

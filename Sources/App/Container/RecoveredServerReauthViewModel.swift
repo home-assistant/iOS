@@ -60,11 +60,11 @@ final class RecoveredServerReauthViewModel: ObservableObject {
     }
 
     var presentsCertificateImportAsPage: Bool {
-        Current.isCatalyst && clientCertificateRequest != nil
+        Current.isMac && clientCertificateRequest != nil
     }
 
     var certificateImportSheetRequest: OnboardingClientCertificateRequest? {
-        Current.isCatalyst ? nil : clientCertificateRequest
+        Current.isMac ? nil : clientCertificateRequest
     }
 
     var certificateImportPageBinding: Binding<Bool> {

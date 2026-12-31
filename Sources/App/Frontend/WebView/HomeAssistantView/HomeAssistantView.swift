@@ -11,7 +11,7 @@ struct HomeAssistantView: View, WebFrontendView {
     @StateObject private var launchMessages = LaunchMessagesState()
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var nativeTabBar = NativeTabBarState.shared
-    @State private var hidesMacTitleBar = Current.isCatalyst
+    @State private var hidesMacTitleBar = Current.isMac
         && Current.kioskSettings.enabled
         && Current.kioskSettings.removeHeaderAndSidebar
 
@@ -75,7 +75,7 @@ struct HomeAssistantView: View, WebFrontendView {
         }
         .onReceive(
             Current.kiosk.settingsPublisher
-                .map { Current.isCatalyst && $0.enabled && $0.removeHeaderAndSidebar }
+                .map { Current.isMac && $0.enabled && $0.removeHeaderAndSidebar }
                 .removeDuplicates()
                 .receive(on: DispatchQueue.main)
         ) { hidesMacTitleBar = $0 }
@@ -187,7 +187,7 @@ struct HomeAssistantView: View, WebFrontendView {
 
     @ViewBuilder
     private var macTitleBar: some View {
-        if Current.isCatalyst, !hidesMacTitleBar {
+        if Current.isMac, !hidesMacTitleBar {
             MacWebViewTitleBar(
                 server: viewModel.server,
                 webViewController: viewModel.webViewController

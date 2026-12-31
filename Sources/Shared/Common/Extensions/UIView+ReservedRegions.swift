@@ -1,6 +1,5 @@
-import UIKit
-
 #if os(iOS)
+import UIKit
 
 public extension UIView {
     internal static let reservedRegionKindClassName = "UIViewReservedRegionKind"

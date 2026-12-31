@@ -9,7 +9,7 @@ import UIKit
 /// address of the router: that field appears once an address is known, and either value is enough
 /// to move on.
 ///
-/// `.sharedState`: the tests switch the process-wide `Current.isCatalyst` and
+/// `.sharedState`: the tests switch the process-wide `Current.isMac` and
 /// `Current.connectivity`, which the screen reads as it renders and appears.
 @Suite(.sharedState)
 @MainActor
@@ -22,12 +22,12 @@ struct HomeNetworkInputViewCatalystTests {
         network: NetworkState = NetworkState(hardwareAddress: "aa:bb:cc:dd:ee:ff"),
         _ body: (SwiftUIScreenDriver, Submissions) async throws -> Void
     ) async throws {
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         let previousNetwork = Current.connectivity.currentNetworkState
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.connectivity.currentNetworkState = { network }
         defer {
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
             Current.connectivity.currentNetworkState = previousNetwork
         }
 

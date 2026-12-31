@@ -356,12 +356,12 @@ struct WebViewExternalMessageHandlerBusTests {
             let spy = SpySceneSessionActivator()
             spy.connectedScenes = []
             let previousApplication = Current.sceneManager.application
-            let previousIsCatalyst = Current.isCatalyst
+            let previousIsCatalyst = Current.isMac
             Current.sceneManager.application = { spy }
-            Current.isCatalyst = true
+            Current.isMac = true
             defer {
                 Current.sceneManager.application = previousApplication
-                Current.isCatalyst = previousIsCatalyst
+                Current.isMac = previousIsCatalyst
             }
 
             context.handler.showAssist(server: context.webViewController.server, pipeline: "pipeline")

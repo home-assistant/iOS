@@ -4,7 +4,7 @@ import UIKit
 
 struct KioskView: View {
     @StateObject private var screensaver = KioskScreensaverController(
-        observeAggregateCameraOverlayWhenUnscoped: !Current.isCatalyst
+        observeAggregateCameraOverlayWhenUnscoped: !Current.isMac
     )
     @StateObject private var kiosk = Current.kiosk
     /// This scene's Settings presenter, passed through to the container it wraps.
@@ -14,7 +14,7 @@ struct KioskView: View {
     var body: some View {
         ContainerView(
             appSettings: appSettings,
-            onCameraOverlaySourceChange: Current.isCatalyst ? { screensaver.setCameraOverlaySource($0) } : nil
+            onCameraOverlaySourceChange: Current.isMac ? { screensaver.setCameraOverlaySource($0) } : nil
         )
         .background(KioskActivityDetector { screensaver.recordActivity() })
         .overlay(alignment: .bottomLeading) {
@@ -53,10 +53,10 @@ struct KioskView: View {
     }
 
     static func shouldOpenSettingsInSeparateWindow(
-        isCatalyst: Bool = Current.isCatalyst,
+        isMac: Bool = Current.isMac,
         supportsMultipleScenes: Bool = Current.sceneManager.supportsMultipleScenes
     ) -> Bool {
-        isCatalyst && supportsMultipleScenes
+        isMac && supportsMultipleScenes
     }
 
     private var settingsEntryButton: some View {

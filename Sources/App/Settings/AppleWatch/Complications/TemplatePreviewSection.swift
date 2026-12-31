@@ -42,7 +42,7 @@ final class TemplateRenderer: ObservableObject {
 
     init(
         server: Server,
-        debounceInterval: TimeInterval = Current.isCatalyst ? 0.5 : 1.0,
+        debounceInterval: TimeInterval = Current.isMac ? 0.5 : 1.0,
         displayResult: @escaping (Any) throws -> String = { String(describing: $0) }
     ) {
         self.server = server

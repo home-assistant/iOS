@@ -12,9 +12,9 @@ import UIKit
 @MainActor
 struct OnboardingErrorViewLogsExportTests {
     @Test func theLogsCanBeShared() async {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = false
+        defer { Current.isMac = previousCatalyst }
         let driver = await SwiftUIScreenDriver.show(
             OnboardingErrorView(error: URLError(.timedOut)),
             size: CGSize(width: 390, height: 1200),
