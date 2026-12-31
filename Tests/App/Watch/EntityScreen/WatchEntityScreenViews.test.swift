@@ -80,12 +80,33 @@ struct WatchEntityScreenViewsTests {
         #expect(recorder.actions == [.call(command), .call(command), .rooms, .refresh, .alternate])
     }
 
+    @Test func aButtonThatAsksFirstOnlyCallsOnceConfirmed() {
+        let recorder = Recorder()
+        let open = WatchEntityCommand(domain: "lock", service: "open")
+        let button = WatchEntityCornerButton(
+            button: .init(symbol: .icon(.doorOpenIcon), title: "Open door", action: .confirm(title: "Open?", open)),
+            onAction: { recorder.actions.append($0) }
+        )
+        #expect(button.confirmation?.title == "Open?")
+        button.act()
+        #expect(recorder.actions.isEmpty)
+        button.confirmed()
+        #expect(recorder.actions == [.call(open)])
+        // A button that doesn't ask has nothing to confirm.
+        let plain = WatchEntityCornerButton(
+            button: .init(symbol: .system(.plus), title: "More", action: .refresh),
+            onAction: { recorder.actions.append($0) }
+        )
+        plain.confirmed()
+        #expect(recorder.actions.count == 1)
+    }
+
     @Test func aKeyAndAPresetReportThemselves() {
         var keys: [WatchEntityCodeEntry.Key] = []
         WatchEntityKeypadKey(key: .digit(7), isEnabled: true, onKey: { keys.append($0) }).act()
         #expect(keys == [.digit(7)])
         var presets: [Int] = []
-        let preset = WatchEntityColors.Preset(id: 3, color: .red, command: command)
+        let preset = WatchEntityColors.Preset(id: 3, name: "Red", color: .red, command: command)
         WatchEntityColorPresetButton(preset: preset, onPreset: { presets.append($0.id) }).act()
         #expect(presets == [3])
     }
@@ -139,9 +160,17 @@ struct WatchEntityScreenViewsTests {
         let size = CGSize(width: 200, height: 100)
         #expect(WatchEntityFillShape.level(at: CGPoint(x: 10, y: 25), in: size, origin: .bottom) == 0.75)
         #expect(WatchEntityFillShape.level(at: CGPoint(x: 10, y: 25), in: size, origin: .top) == 0.25)
-        #expect(WatchEntityFillShape.level(at: CGPoint(x: 50, y: 25), in: size, origin: .side) == 0.25)
         #expect(WatchEntityFillShape.level(at: CGPoint(x: 100, y: 25), in: size, origin: .sides) == 1)
         #expect(WatchEntityFillShape.level(at: CGPoint(x: 0, y: 25), in: size, origin: .sides) == 0)
+        // A touch on the edge of a panel asks for the level the panel is at.
+        let rect = CGRect(origin: .zero, size: size)
+        let side = WatchEntityFillShape(origin: .side, level: 0.5).path(in: rect).boundingRect.maxX
+        #expect(abs(WatchEntityFillShape.level(at: CGPoint(x: side, y: 25), in: size, origin: .side) - 0.5) < 0.0001)
+        // Half closed curtains each cover 55 of the 100 points of their side.
+        let edge = CGPoint(x: 55, y: 25)
+        #expect(abs(WatchEntityFillShape.level(at: edge, in: size, origin: .sides) - 0.5) < 0.0001)
+        // The part of a panel that never leaves the screen asks for nothing.
+        #expect(WatchEntityFillShape.level(at: CGPoint(x: 10, y: 25), in: size, origin: .side) == 0)
         #expect(WatchEntityFillShape.level(at: CGPoint(x: 10, y: 500), in: size, origin: .top) == 1)
         #expect(WatchEntityFillShape.level(at: .zero, in: .zero, origin: .top) == 0)
     }

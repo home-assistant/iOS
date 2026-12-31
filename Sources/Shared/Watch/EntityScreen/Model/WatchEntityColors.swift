@@ -5,12 +5,15 @@ import SwiftUI
 public struct WatchEntityColors: Equatable {
     public struct Preset: Equatable, Identifiable {
         public var id: Int
+        /// What VoiceOver calls it: its temperature, or its place among the colours.
+        public var name: String
         public var color: Color
         public var isSelected: Bool
         public var command: WatchEntityCommand
 
-        public init(id: Int, color: Color, isSelected: Bool = false, command: WatchEntityCommand) {
+        public init(id: Int, name: String, color: Color, isSelected: Bool = false, command: WatchEntityCommand) {
             self.id = id
+            self.name = name
             self.color = color
             self.isSelected = isSelected
             self.command = command

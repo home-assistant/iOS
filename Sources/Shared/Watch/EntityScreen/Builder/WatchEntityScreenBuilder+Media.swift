@@ -23,14 +23,6 @@ extension WatchEntityScreenBuilder {
             isOn: muted,
             call(.volumeMute, data: ["is_volume_muted": !muted], expectedAttributes: ["is_volume_muted": !muted])
         ) : nil
-        let sources = can(.selectSource) && !strings("source_list").isEmpty ? optionsMenu(
-            title: L10n.Watch.EntityScreen.source,
-            options: strings("source_list"),
-            selected: string("source"),
-            service: .selectSource,
-            key: "source",
-            name: { $0 }
-        ) : nil
         let soundModes = can(.selectSoundMode) && !strings("sound_mode_list").isEmpty ? optionsMenu(
             title: FrontendStrings.uiCardMediaPlayerSoundMode,
             options: strings("sound_mode_list"),
@@ -58,7 +50,6 @@ extension WatchEntityScreenBuilder {
             return WatchEntityScreen(
                 content: .fill(fill),
                 top: moreButton([
-                    sources.map { settingItem($0, icon: .importIcon) },
                     soundModes.map { settingItem($0) },
                 ]),
                 leading: power,
@@ -87,7 +78,6 @@ extension WatchEntityScreenBuilder {
         return WatchEntityScreen(
             content: .picture(picture),
             top: moreButton([
-                sources.map { settingItem($0, icon: .importIcon) },
                 soundModes.map { settingItem($0, icon: .musicNoteIcon) },
                 can(.shuffleSet) ? .init(
                     id: "shuffle",
@@ -134,15 +124,20 @@ extension WatchEntityScreenBuilder {
     }
 
     func alarm() -> WatchEntityScreen {
-        let needsCode = string("code_format") != nil
+        // A code is digits typed on a keypad, or any text typed with the system's input.
+        let format = string("code_format")
+        let needsCode = format != nil
         let armNeedsCode = needsCode && (attributes["code_arm_required"] as? Bool) ?? true
+        func asking(_ command: WatchEntityCommand) -> WatchEntityAction {
+            format == "number" ? .code(command) : .text(current: "", key: "code", isSecret: true, command)
+        }
         guard state == "disarmed" else {
             var fill = stateFill(active: true)
             let disarm = command(.alarmDisarm, expectedState: "disarmed")
             fill.footer = WatchEntityButton(
                 symbol: .icon(.shieldOffIcon),
                 title: FrontendStrings.uiCardAlarmControlPanelDisarm,
-                action: needsCode ? .code(disarm) : .call(disarm)
+                action: needsCode ? asking(disarm) : .call(disarm)
             )
             return WatchEntityScreen(content: .fill(fill))
         }
@@ -165,7 +160,7 @@ extension WatchEntityScreenBuilder {
                 id: mode.2,
                 icon: mode.3,
                 title: mode.4,
-                action: armNeedsCode ? .code(arm) : .call(arm)
+                action: armNeedsCode ? asking(arm) : .call(arm)
             )
         }
         return WatchEntityScreen(content: .tiles(.init(

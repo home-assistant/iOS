@@ -64,6 +64,8 @@ struct WatchEntityScreenBuilderControlsTests {
         #expect(colors.temperature == 3500)
         #expect(colors.presets.filter(\.isSelected).map(\.id) == [1])
         #expect(colors.presets[0].command.data == ["color_temp_kelvin": 2000])
+        #expect(colors.presets[0].name == "\(L10n.Component.Light.colorTemperature) 2,000 K")
+        #expect(colors.presets[4].name == "\(L10n.Component.Light.color) 1")
         #expect(colors.presets[4].command.data == ["rgb_color": [127, 172, 255]])
         #expect(abs((colors.hue ?? 0) - 32.0 / 360) < 0.001)
         #expect(colors.saturation == 0.46)

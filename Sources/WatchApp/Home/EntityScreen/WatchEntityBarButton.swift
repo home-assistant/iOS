@@ -21,6 +21,7 @@ struct WatchEntityBarButton: View {
         .disabled(!button.isEnabled)
         .tint(button.isOn ? .white : nil)
         .accessibilityLabel(Text(verbatim: button.title))
+        .accessibilityAddTraits(button.isOn ? .isSelected : [])
         .confirmationDialog(
             confirmation?.title ?? "",
             isPresented: $showsConfirmation,

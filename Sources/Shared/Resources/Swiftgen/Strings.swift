@@ -9430,8 +9430,6 @@ public enum L10n {
     public enum EntityScreen {
       /// Hold to unlock
       public static var holdToUnlock: String { return L10n.tr("Localizable", "watch.entity_screen.hold_to_unlock") }
-      /// Source
-      public static var source: String { return L10n.tr("Localizable", "watch.entity_screen.source") }
       /// Couldn't refresh
       public static var stale: String { return L10n.tr("Localizable", "watch.entity_screen.stale") }
     }

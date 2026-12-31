@@ -148,11 +148,9 @@ struct WatchEntityScreenBuilderStatesTests {
             isDraggable: false
         ))
         let more = menu(screen.top?.action)
-        #expect(more?.items.map(\.id) == [
-            L10n.Watch.EntityScreen.source, FrontendStrings.uiCardMediaPlayerSoundMode, "shuffle", "off",
-        ])
-        #expect(command(more?.items[2].action)?.data == ["shuffle": true])
-        #expect(command(menu(more?.items[0].action)?.items.last?.action)?.data == ["source": "TV"])
+        #expect(more?.items.map(\.id) == [FrontendStrings.uiCardMediaPlayerSoundMode, "shuffle", "off"])
+        #expect(command(more?.items[1].action)?.data == ["shuffle": true])
+        #expect(command(menu(more?.items[0].action)?.items.last?.action)?.data == ["sound_mode": "Movie"])
         let volume = WatchEntitySample.named("media-speaker").builder.command(
             for: .init(kind: .volume, value: 40, range: 0 ... 100, step: 1),
             value: 55
@@ -183,7 +181,7 @@ struct WatchEntityScreenBuilderStatesTests {
         #expect(screen.level?.isDraggable == true)
         #expect(command(screen.leading?.action)?.service == "turn_off")
         #expect(command(screen.trailing?.action)?.service == "volume_mute")
-        #expect(menu(screen.top?.action)?.items.count == 2)
+        #expect(menu(screen.top?.action)?.items.count == 1)
     }
 
     @Test func aCameraIsItsPicture() {
@@ -232,6 +230,13 @@ struct WatchEntityScreenBuilderStatesTests {
         )))
         // Without a code it disarms at once.
         #expect(command(fillOf("alarm-triggered").footer?.action)?.service == "alarm_disarm")
+        // A code that isn't only digits is typed with the system's input, hidden.
+        #expect(fillOf("alarm-text-code").footer?.action == .text(
+            current: "",
+            key: "code",
+            isSecret: true,
+            .init(domain: "alarm_control_panel", service: "alarm_disarm", expectedState: "disarmed")
+        ))
     }
 
     // MARK: - Sensors
@@ -325,6 +330,7 @@ struct WatchEntityScreenBuilderStatesTests {
         #expect(screen("text").trailing?.action == .text(
             current: "Back at six",
             key: "value",
+            isSecret: false,
             .init(domain: "input_text", service: "set_value")
         ))
         #expect(fillOf("text").value == "Back at six")
@@ -342,6 +348,10 @@ struct WatchEntityScreenBuilderStatesTests {
         #expect(plain(fillOf("datetime").value) == "8:00 PM")
         #expect(fillOf("datetime").caption == "Jan 2")
         #expect(screen("datetime-unknown").trailing == nil)
+        // Before watchOS 10 there is no picker to open.
+        var builder = WatchEntitySample.named("time").builder
+        builder.canEditDates = false
+        #expect(builder.screen().trailing == nil)
         let zone = WatchEntitySample.timeZone
         #expect(WatchEntityScreenBuilder.date(fromState: "2027-01-02T20:00:00+00:00", timeZone: zone) != nil)
         #expect(WatchEntityScreenBuilder.date(fromState: "soon", timeZone: zone) == nil)

@@ -85,10 +85,17 @@ struct WatchEntitySample {
 
     static var all: [WatchEntitySample] {
         lights + toggles + covers + locks + climates + machines + media + alarms + sensors + binarySensors
-            + helpers + others
+            + helpers + others + undrawn
     }
 
     // MARK: - Samples
+
+    /// Samples whose screen looks like another one's, so they have no picture of their own.
+    static let undrawn: [WatchEntitySample] = [
+        .init(name: "alarm-text-code", entityId: "alarm_control_panel.home", state: "armed_home", attributes: [
+            "supported_features": 3, "code_format": "text",
+        ]),
+    ]
 
     static let lights: [WatchEntitySample] = [
         .init(name: "light", entityId: "light.living_room", state: "on", attributes: [

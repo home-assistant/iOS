@@ -4,9 +4,28 @@ import SwiftUI
 struct WatchEntityCornerButton: View {
     let button: WatchEntityButton
     let onAction: (WatchEntityAction) -> Void
+    @State private var showsConfirmation = false
+
+    /// The call a button that asks first makes once the answer is yes.
+    var confirmation: (title: String, command: WatchEntityCommand)? {
+        if case let .confirm(title, command) = button.action {
+            return (title, command)
+        }
+        return nil
+    }
 
     func act() {
-        onAction(button.action)
+        if confirmation != nil {
+            showsConfirmation = true
+        } else {
+            onAction(button.action)
+        }
+    }
+
+    func confirmed() {
+        if let confirmation {
+            onAction(.call(confirmation.command))
+        }
     }
 
     var body: some View {
@@ -23,6 +42,16 @@ struct WatchEntityCornerButton: View {
         .disabled(!button.isEnabled)
         .opacity(button.isEnabled ? 1 : 0.4)
         .accessibilityLabel(Text(verbatim: button.title))
+        .accessibilityAddTraits(button.isOn ? .isSelected : [])
+        // On the button itself, so the question is asked where it was pressed.
+        .confirmationDialog(confirmation?.title ?? "", isPresented: $showsConfirmation, titleVisibility: .visible) {
+            Button(role: .destructive, action: confirmed) {
+                Text(verbatim: button.title)
+            }
+            Button(role: .cancel, action: {}) {
+                Text(verbatim: L10n.cancelLabel)
+            }
+        }
     }
 }
 

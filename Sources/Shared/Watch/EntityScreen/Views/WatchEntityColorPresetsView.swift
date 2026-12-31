@@ -81,9 +81,15 @@ public struct WatchEntityColorPresetsView: View {
     WatchEntityColorPresetsView(
         colors: .init(
             presets: [
-                .init(id: 0, color: .orange, command: WatchEntityColors.command(kelvin: 2000)),
-                .init(id: 1, color: .white, isSelected: true, command: WatchEntityColors.command(kelvin: 4000)),
-                .init(id: 2, color: .blue, command: WatchEntityColors.command(kelvin: 6500)),
+                .init(id: 0, name: "2000 K", color: .orange, command: WatchEntityColors.command(kelvin: 2000)),
+                .init(
+                    id: 1,
+                    name: "4000 K",
+                    color: .white,
+                    isSelected: true,
+                    command: WatchEntityColors.command(kelvin: 4000)
+                ),
+                .init(id: 2, name: "6500 K", color: .blue, command: WatchEntityColors.command(kelvin: 6500)),
             ],
             supportsWheel: true,
             temperatureRange: 2000 ... 6500

@@ -43,6 +43,7 @@ extension WatchEntityScreenBuilder {
                 let kelvin = (range.lowerBound + (range.upperBound - range.lowerBound) * Double(index) / 3).rounded()
                 presets.append(.init(
                     id: presets.count,
+                    name: "\(L10n.Component.Light.colorTemperature) \(format(kelvin, fractionDigits: 0)) K",
                     color: Self.color(kelvin: kelvin),
                     isSelected: isOn && capabilities.colorTempKelvin.map { abs($0 - kelvin) < 50 } == true,
                     command: WatchEntityColors.command(kelvin: kelvin)
@@ -51,9 +52,10 @@ extension WatchEntityScreenBuilder {
         }
         if capabilities.supportsColor {
             let current = attributes["rgb_color"] as? [Int]
-            for rgb in Self.defaultColors {
+            for (index, rgb) in Self.defaultColors.enumerated() {
                 presets.append(.init(
                     id: presets.count,
+                    name: "\(L10n.Component.Light.color) \(index + 1)",
                     color: Color(
                         .sRGB,
                         red: Double(rgb[0]) / 255,

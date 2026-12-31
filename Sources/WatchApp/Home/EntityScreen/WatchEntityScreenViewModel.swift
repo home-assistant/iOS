@@ -138,7 +138,8 @@ final class WatchEntityScreenViewModel: ObservableObject {
                 isStale: isStale,
                 isAlternate: isAlternate,
                 forecast: forecast,
-                componentIcons: componentIcons
+                componentIcons: componentIcons,
+                canEditDates: WatchEntityBars.isAvailable
             )
         }
     }

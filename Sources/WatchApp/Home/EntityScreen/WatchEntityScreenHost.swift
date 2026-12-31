@@ -11,6 +11,7 @@ struct WatchEntityScreenHost: View {
     @State private var codeCommand: WatchEntityCommand?
     @State private var textCommand: WatchEntityCommand?
     @State private var textKey = ""
+    @State private var textIsSecret = false
     @State private var text = ""
     @State private var dateEdit: WatchEntityDateEdit?
 
@@ -84,19 +85,23 @@ struct WatchEntityScreenHost: View {
 
     private func handle(_ action: WatchEntityAction) {
         switch action {
-        case let .call(command), let .confirm(_, command):
+        case let .call(command):
             viewModel.send(command)
             // A choice made in a list returns to the screen it changes.
             path.removeAll()
+        case .confirm:
+            // The button that holds the question asks it, and reports the call once the answer is yes.
+            break
         case let .menu(menu):
             menus.append(menu)
             path.append(.menu(menus.count - 1))
         case let .code(command):
             codeCommand = command
             path.append(.code)
-        case let .text(current, key, command):
+        case let .text(current, key, isSecret, command):
             text = current
             textKey = key
+            textIsSecret = isSecret
             textCommand = command
             path.append(.text)
         case let .editDate(edit):
@@ -157,7 +162,7 @@ struct WatchEntityScreenHost: View {
                 path.removeAll()
             }
         case .text:
-            WatchEntityTextPage(text: text) { edited in
+            WatchEntityTextPage(text: text, isSecret: textIsSecret) { edited in
                 if let textCommand {
                     viewModel.send(textCommand.adding(textKey, edited))
                 }

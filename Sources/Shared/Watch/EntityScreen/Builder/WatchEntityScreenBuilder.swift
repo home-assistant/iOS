@@ -26,6 +26,9 @@ public struct WatchEntityScreenBuilder {
     /// The server's icons by domain and device class, when the watch has them. Without them an
     /// entity that has no icon of its own gets the one the app knows for its domain.
     public var componentIcons: EntityComponentIconsMap?
+    /// Whether the system has a picker for dates and times, which it has from watchOS 10. Without
+    /// one they are only shown.
+    public var canEditDates: Bool
 
     public init(
         entity: HAEntity,
@@ -37,7 +40,8 @@ public struct WatchEntityScreenBuilder {
         isStale: Bool = false,
         isAlternate: Bool = false,
         forecast: [WatchEntityForecast] = [],
-        componentIcons: EntityComponentIconsMap? = nil
+        componentIcons: EntityComponentIconsMap? = nil,
+        canEditDates: Bool = true
     ) {
         self.entity = entity
         self.serverId = serverId
@@ -49,6 +53,7 @@ public struct WatchEntityScreenBuilder {
         self.isAlternate = isAlternate
         self.forecast = forecast
         self.componentIcons = componentIcons
+        self.canEditDates = canEditDates
     }
 
     public func screen() -> WatchEntityScreen {

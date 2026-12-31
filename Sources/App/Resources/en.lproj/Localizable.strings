@@ -2945,7 +2945,6 @@ The server only answers while the app is open, and stops when you leave it.";
 "watch.entity_details.loading" = "Reading current state…";
 "watch.entity_details.stale" = "Couldn't refresh from the server. This value may be out of date.";
 "watch.entity_screen.hold_to_unlock" = "Hold to unlock";
-"watch.entity_screen.source" = "Source";
 "watch.entity_screen.stale" = "Couldn't refresh";
 "watch.fan_controls.power" = "Power";
 "watch.fan_controls.speed" = "Speed";

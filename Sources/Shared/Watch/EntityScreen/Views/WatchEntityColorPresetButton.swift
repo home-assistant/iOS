@@ -21,13 +21,20 @@ struct WatchEntityColorPresetButton: View {
                 }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: L10n.Component.Light.color))
+        .accessibilityLabel(Text(verbatim: preset.name))
+        .accessibilityAddTraits(preset.isSelected ? .isSelected : [])
     }
 }
 
 #Preview {
     WatchEntityColorPresetButton(
-        preset: .init(id: 0, color: .orange, isSelected: true, command: WatchEntityColors.command(kelvin: 2700)),
+        preset: .init(
+            id: 0,
+            name: "2700 K",
+            color: .orange,
+            isSelected: true,
+            command: WatchEntityColors.command(kelvin: 2700)
+        ),
         onPreset: { _ in }
     )
     .frame(width: 52, height: 52)

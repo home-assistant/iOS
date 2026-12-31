@@ -52,7 +52,11 @@ extension WatchEntityScreenBuilder {
     func text() -> WatchEntityScreen {
         WatchEntityScreen(
             content: .fill(stateFill(active: false)),
-            trailing: button(.pencil, L10n.editLabel, .text(current: state, key: "value", command(.setValue)))
+            trailing: button(
+                .pencil,
+                L10n.editLabel,
+                .text(current: state, key: "value", isSecret: false, command(.setValue))
+            )
         )
     }
 
@@ -82,9 +86,9 @@ extension WatchEntityScreenBuilder {
         }
         return WatchEntityScreen(
             content: .fill(fill),
-            trailing: button(.pencil, L10n.editLabel, .editDate(.init(
+            trailing: canEditDates ? button(.pencil, L10n.editLabel, .editDate(.init(
                 date: date, hasDate: hasDate, hasTime: hasTime, domain: entity.domain
-            )))
+            ))) : nil
         )
     }
 

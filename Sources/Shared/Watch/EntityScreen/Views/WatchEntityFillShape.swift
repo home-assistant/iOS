@@ -39,6 +39,12 @@ public struct WatchEntityFillShape: Shape {
         return path
     }
 
+    /// The level of a panel that covers a share of its way: the reverse of the part that stays in
+    /// view when it is open.
+    private static func panelLevel(covered: CGFloat) -> CGFloat {
+        (covered - CGFloat(restingPanel)) / CGFloat(1 - restingPanel)
+    }
+
     /// The level a touch at a point asks for: how far the colour has to come to reach it.
     public static func level(at point: CGPoint, in size: CGSize, origin: WatchEntityFill.Origin) -> Double {
         guard size.width > 0, size.height > 0 else { return 0 }
@@ -46,8 +52,8 @@ public struct WatchEntityFillShape: Shape {
         switch origin {
         case .bottom: raw = 1 - point.y / size.height
         case .top: raw = point.y / size.height
-        case .sides: raw = 1 - abs(point.x - size.width / 2) / (size.width / 2)
-        case .side: raw = point.x / size.width
+        case .sides: raw = panelLevel(covered: 1 - abs(point.x - size.width / 2) / (size.width / 2))
+        case .side: raw = panelLevel(covered: point.x / size.width)
         }
         return Double(min(max(raw, 0), 1))
     }

@@ -6,6 +6,7 @@ import Testing
 /// Draws the watch's screen for every kind of entity, at the size of a 46 mm watch, with the corner
 /// buttons the screen draws itself where the system has no bars for them.
 @MainActor
+@Suite(.sharedState)
 struct WatchEntityScreenSnapshotTests {
     init() {
         MaterialDesignIcons.register()
