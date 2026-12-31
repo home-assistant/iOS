@@ -54,6 +54,63 @@ struct NativeHomeNotificationsRenderTests {
         #expect(dismissedAll)
     }
 
+    /// The count is drawn over the bell, at its top on the far side, in the accent colour of the theme.
+    @Test func theCountIsDrawnOverTheBellInTheAccentColour() async throws {
+        let (_, notified) = try await notifiedViewModel()
+        defer { notified.stop() }
+        let quiet = await NativeHomeStubServer.install().loadedViewModel()
+        defer { quiet.stop() }
+        // Once they are loaded, which draws them in the server's theme.
+        let previous = HAThemeStore.current
+        HAThemeStore.current = HAThemePalette(
+            id: "picked",
+            light: ["accent-color": HAThemeRGBA(red: 0, green: 255, blue: 0)],
+            dark: [:]
+        )
+        defer { HAThemeStore.current = previous }
+
+        let badge = try #require(greenArea(of: notified))
+        #expect(badge.minX > 0.4)
+        #expect(badge.maxY < 0.6)
+        #expect(greenArea(of: quiet) == nil)
+    }
+
+    /// Where the bell is green, as parts of its picture; `nil` where it is not.
+    private func greenArea(of viewModel: NativeHomeViewModel) -> CGRect? {
+        let renderer = ImageRenderer(
+            content: NativeHomeNotificationsButton(viewModel: viewModel)
+                .padding(16)
+                .environment(\.colorScheme, .light)
+        )
+        guard let image = renderer.cgImage else {
+            return nil
+        }
+        let width = image.width, height = image.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let context = CGContext(
+            data: &pixels,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )
+        context?.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var area: CGRect?
+        for index in 0 ..< width * height
+            where pixels[index * 4] < 60 && pixels[index * 4 + 1] > 200 && pixels[index * 4 + 2] < 60 {
+            let pixel = CGRect(
+                x: CGFloat(index % width) / CGFloat(width),
+                y: CGFloat(index / width) / CGFloat(height),
+                width: 1 / CGFloat(width),
+                height: 1 / CGFloat(height)
+            )
+            area = area?.union(pixel) ?? pixel
+        }
+        return area
+    }
+
     /// On a wide screen each action is a button of the bar's own, called by its name.
     @Test(arguments: [true, false])
     func theBellOpensTheNotificationsAndTheBarsButtonsTheirScreens(usesLegacyItems: Bool) async throws {
