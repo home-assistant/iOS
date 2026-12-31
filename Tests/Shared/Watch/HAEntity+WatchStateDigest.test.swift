@@ -29,7 +29,7 @@ struct HAEntityWatchStateDigestTests {
         #expect(updated.state == "on")
         #expect(updated.lastUpdated == known.addingTimeInterval(5))
         #expect(updated.lastChanged == known.addingTimeInterval(5))
-        #expect(updated.attributes.friendlyName == "Kitchen")
+        #expect(updated.attributes["friendly_name"] as? String == "Kitchen")
     }
 
     @Test func theSameStateHeardOfLaterKeepsWhenItChanged() throws {

@@ -13,11 +13,17 @@ struct WatchRefreshPacerTests {
         start.addingTimeInterval(seconds)
     }
 
+    private func begin(_ pacer: inout WatchRefreshPacer, at date: Date) throws -> Int {
+        let request = pacer.begin(at: date)
+        return try #require(request)
+    }
+
     @Test func theFirstRefreshIsDueAtOnce() {
         var pacer = makePacer()
 
         #expect(pacer.isDue(at: start))
-        #expect(pacer.begin(at: start) == 1)
+        let request = pacer.begin(at: start)
+        #expect(request == 1)
     }
 
     @Test func asksForOneAnswerAtATime() {
@@ -25,22 +31,25 @@ struct WatchRefreshPacerTests {
         _ = pacer.begin(at: start)
 
         #expect(pacer.isInFlight(at: after(20)))
-        #expect(pacer.begin(at: after(20)) == nil)
-        #expect(pacer.begin(at: after(20), isForced: true) == nil)
+        let second = pacer.begin(at: after(20))
+        let forced = pacer.begin(at: after(20), isForced: true)
+        #expect(second == nil)
+        #expect(forced == nil)
     }
 
     @Test func anAnswerThatTookLongIsStillTaken() throws {
         var pacer = makePacer()
-        let request = try #require(pacer.begin(at: start))
+        let request = try begin(&pacer, at: start)
 
-        #expect(pacer.finish(request, succeeded: true, at: after(25)))
+        let isTaken = pacer.finish(request, succeeded: true, at: after(25))
+        #expect(isTaken)
         #expect(pacer.lastSuccess == after(25))
         #expect(pacer.hasFailed == false)
     }
 
     @Test func isDueAgainAnIntervalAfterItStarted() throws {
         var pacer = makePacer()
-        let request = try #require(pacer.begin(at: start))
+        let request = try begin(&pacer, at: start)
         _ = pacer.finish(request, succeeded: true, at: after(2))
 
         #expect(pacer.isDue(at: after(30)) == false)
@@ -49,7 +58,7 @@ struct WatchRefreshPacerTests {
 
     @Test func aTimerThatFiresALittleEarlyStillRefreshes() throws {
         var pacer = WatchRefreshPacer(interval: 5, retryInterval: 5, abandonInterval: 15)
-        let request = try #require(pacer.begin(at: start))
+        let request = try begin(&pacer, at: start)
         _ = pacer.finish(request, succeeded: true, at: after(1))
 
         #expect(pacer.isDue(at: after(4)) == false)
@@ -58,9 +67,10 @@ struct WatchRefreshPacerTests {
 
     @Test func retriesSoonerAfterAFailure() throws {
         var pacer = makePacer()
-        let request = try #require(pacer.begin(at: start))
+        let request = try begin(&pacer, at: start)
 
-        #expect(pacer.finish(request, succeeded: false, at: after(2)) == false)
+        let isTaken = pacer.finish(request, succeeded: false, at: after(2))
+        #expect(isTaken == false)
         #expect(pacer.hasFailed)
         #expect(pacer.lastSuccess == nil)
         #expect(pacer.isDue(at: after(10)) == false)
@@ -69,11 +79,13 @@ struct WatchRefreshPacerTests {
 
     @Test func aForcedRefreshDoesNotWaitForTheInterval() throws {
         var pacer = makePacer()
-        let request = try #require(pacer.begin(at: start))
+        let request = try begin(&pacer, at: start)
         _ = pacer.finish(request, succeeded: true, at: after(1))
 
-        #expect(pacer.begin(at: after(2)) == nil)
-        #expect(pacer.begin(at: after(2), isForced: true) == 2)
+        let second = pacer.begin(at: after(2))
+        let forced = pacer.begin(at: after(2), isForced: true)
+        #expect(second == nil)
+        #expect(forced == 2)
     }
 
     @Test func givesUpWaitingForAnAnswerThatNeverComes() throws {
@@ -81,46 +93,53 @@ struct WatchRefreshPacerTests {
         _ = pacer.begin(at: start)
 
         #expect(pacer.isInFlight(at: after(30)) == false)
-        #expect(pacer.begin(at: after(30), isForced: true) == 2)
+        let forced = pacer.begin(at: after(30), isForced: true)
+        #expect(forced == 2)
     }
 
     @Test func anOlderAnswerDoesNotReplaceANewerOne() throws {
         var pacer = makePacer()
-        let abandoned = try #require(pacer.begin(at: start))
-        let later = try #require(pacer.begin(at: after(60)))
+        let abandoned = try begin(&pacer, at: start)
+        let later = try begin(&pacer, at: after(60))
 
-        #expect(pacer.finish(later, succeeded: true, at: after(61)))
-        #expect(pacer.finish(abandoned, succeeded: true, at: after(62)) == false)
+        let isLaterTaken = pacer.finish(later, succeeded: true, at: after(61))
+        let isAbandonedTaken = pacer.finish(abandoned, succeeded: true, at: after(62))
+        #expect(isLaterTaken)
+        #expect(isAbandonedTaken == false)
         #expect(pacer.lastSuccess == after(61))
     }
 
     @Test func anAbandonedAnswerIsTakenWhileNothingNewerCame() throws {
         var pacer = makePacer()
-        let abandoned = try #require(pacer.begin(at: start))
-        let later = try #require(pacer.begin(at: after(60)))
+        let abandoned = try begin(&pacer, at: start)
+        let later = try begin(&pacer, at: after(60))
 
-        #expect(pacer.finish(abandoned, succeeded: true, at: after(61)))
+        let isAbandonedTaken = pacer.finish(abandoned, succeeded: true, at: after(61))
+        #expect(isAbandonedTaken)
         #expect(pacer.isInFlight(at: after(61)))
-        #expect(pacer.finish(later, succeeded: true, at: after(62)))
+        let isLaterTaken = pacer.finish(later, succeeded: true, at: after(62))
+        #expect(isLaterTaken)
         #expect(pacer.isInFlight(at: after(62)) == false)
     }
 
     @Test func anOlderFailureDoesNotCountAgainstANewerRequest() throws {
         var pacer = makePacer()
-        let abandoned = try #require(pacer.begin(at: start))
-        _ = try #require(pacer.begin(at: after(60)))
+        let abandoned = try begin(&pacer, at: start)
+        _ = try begin(&pacer, at: after(60))
 
-        #expect(pacer.finish(abandoned, succeeded: false, at: after(61)) == false)
+        let isTaken = pacer.finish(abandoned, succeeded: false, at: after(61))
+        #expect(isTaken == false)
         #expect(pacer.hasFailed == false)
     }
 
     @Test func aSuccessClearsAFailure() throws {
         var pacer = makePacer()
-        let failed = try #require(pacer.begin(at: start))
+        let failed = try begin(&pacer, at: start)
         _ = pacer.finish(failed, succeeded: false, at: after(1))
-        let retried = try #require(pacer.begin(at: after(15)))
+        let retried = try begin(&pacer, at: after(15))
 
-        #expect(pacer.finish(retried, succeeded: true, at: after(16)))
+        let isTaken = pacer.finish(retried, succeeded: true, at: after(16))
+        #expect(isTaken)
         #expect(pacer.hasFailed == false)
     }
 }
