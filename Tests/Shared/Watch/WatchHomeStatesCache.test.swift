@@ -1,7 +1,9 @@
 import Foundation
 @testable import Shared
+import SharedTesting
 import Testing
 
+@Suite(.isolatedEnvironment)
 struct WatchHomeStatesCacheTests {
     private let states = Data("""
     [{

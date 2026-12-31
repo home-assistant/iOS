@@ -231,7 +231,7 @@ final class WatchHomeDashboardModel: ObservableObject {
         if self.isUnreachable != isUnreachable {
             self.isUnreachable = isUnreachable
         }
-        let isOld = lastUpdate.map { now.timeIntervalSince($0) >= Self.staleInterval } ?? isShowingSavedStates
+        let isOld = lastUpdate.map { now.timeIntervalSince($0) >= Self.staleInterval } ?? (entityIds != nil)
         let isStale = isOld && !isWaiting
         if context.states.isStale != isStale {
             context.states.isStale = isStale
