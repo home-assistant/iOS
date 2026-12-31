@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Λειτουργία επανάληψης";
 "ui::card::media_player::shuffle" = "Τυχαία σειρά";
 "ui::card::media_player::sound_mode" = "Λειτουργία ήχου";
+"ui::card::media_player::source" = "Πηγή";
 "ui::card::media_player::turn_off" = "Απενεργοποίηση";
 "ui::card::media_player::turn_on" = "Ενεργοποίηση";
 "ui::card::media_player::volume" = "Volume";

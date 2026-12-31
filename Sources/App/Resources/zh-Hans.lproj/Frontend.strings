@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "重复模式";
 "ui::card::media_player::shuffle" = "随机";
 "ui::card::media_player::sound_mode" = "声音模式";
+"ui::card::media_player::source" = "来源";
 "ui::card::media_player::turn_off" = "关闭";
 "ui::card::media_player::turn_on" = "打开";
 "ui::card::media_player::volume" = "Volume";

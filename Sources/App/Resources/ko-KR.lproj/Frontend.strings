@@ -123,6 +123,7 @@ other {있음}\
 "ui::card::media_player::repeat_set" = "반복 모드";
 "ui::card::media_player::shuffle" = "셔플";
 "ui::card::media_player::sound_mode" = "사운드 모드";
+"ui::card::media_player::source" = "입력 소스";
 "ui::card::media_player::turn_off" = "끄기";
 "ui::card::media_player::turn_on" = "켜기";
 "ui::card::media_player::volume" = "볼륨";

@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Mode repetició";
 "ui::card::media_player::shuffle" = "Aleatori";
 "ui::card::media_player::sound_mode" = "Mode de so";
+"ui::card::media_player::source" = "Entrada";
 "ui::card::media_player::turn_off" = "Apaga";
 "ui::card::media_player::turn_on" = "Engega";
 "ui::card::media_player::volume" = "Volum";

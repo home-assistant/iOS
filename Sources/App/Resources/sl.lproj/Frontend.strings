@@ -131,6 +131,7 @@
 "ui::card::media_player::repeat_set" = "Ponavljajoči način";
 "ui::card::media_player::shuffle" = "Shuffle";
 "ui::card::media_player::sound_mode" = "Zvočni način";
+"ui::card::media_player::source" = "Vir";
 "ui::card::media_player::turn_off" = "Izklopi";
 "ui::card::media_player::turn_on" = "Vklopi";
 "ui::card::media_player::volume" = "Volume";

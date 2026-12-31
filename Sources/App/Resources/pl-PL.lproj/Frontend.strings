@@ -143,6 +143,7 @@
 "ui::card::media_player::repeat_set" = "Tryb powtarzania";
 "ui::card::media_player::shuffle" = "Losowo";
 "ui::card::media_player::sound_mode" = "Tryb dźwięku";
+"ui::card::media_player::source" = "Źródło";
 "ui::card::media_player::turn_off" = "Wyłącz";
 "ui::card::media_player::turn_on" = "Włącz";
 "ui::card::media_player::volume" = "Volume";
