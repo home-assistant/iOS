@@ -16,34 +16,10 @@ public struct WatchEntityHistory: Equatable {
     public var start: Date
     public var end: Date
 
-    public init(entries: [Entry], start: Date, end: Date) {
-        self.entries = entries
-        self.start = start
-        self.end = end
-    }
-
     /// How far back a screen looks.
     public static let span: TimeInterval = 24 * 60 * 60
 
-    /// Reads the body of `GET /api/history/period/<start>?filter_entity_id=…&minimal_response&no_attributes`:
-    /// a list with one list of states for the entity. Throws when it is not that.
-    public init(data: Data, start: Date, end: Date) throws {
-        guard let lists = try JSONSerialization.jsonObject(with: data) as? [[[String: Any]]] else {
-            throw CocoaError(.coderReadCorrupt)
-        }
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let plain = ISO8601DateFormatter()
-        self.start = start
-        self.end = end
-        self.entries = (lists.first ?? []).compactMap { item in
-            guard let state = item["state"] as? String, let changed = item["last_changed"] as? String,
-                  let date = formatter.date(from: changed) ?? plain.date(from: changed) else { return nil }
-            return Entry(state: state, date: date)
-        }
-    }
-
-    /// The query of the request above.
+    /// The query of the request for an entity's history up to a moment.
     public static func queryItems(entityId: String, end: Date) -> [URLQueryItem] {
         [
             URLQueryItem(name: "filter_entity_id", value: entityId),
@@ -98,5 +74,25 @@ public struct WatchEntityHistory: Equatable {
             }
         }
         return result
+    }
+}
+
+public extension WatchEntityHistory {
+    /// Reads the body of `GET /api/history/period/<start>?filter_entity_id=…&minimal_response&no_attributes`:
+    /// a list with one list of states for the entity. Throws when it is not that.
+    init(data: Data, start: Date, end: Date) throws {
+        guard let lists = try JSONSerialization.jsonObject(with: data) as? [[[String: Any]]] else {
+            throw CocoaError(.coderReadCorrupt)
+        }
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        self.start = start
+        self.end = end
+        self.entries = (lists.first ?? []).compactMap { item in
+            guard let state = item["state"] as? String, let changed = item["last_changed"] as? String,
+                  let date = formatter.date(from: changed) ?? plain.date(from: changed) else { return nil }
+            return Entry(state: state, date: date)
+        }
     }
 }

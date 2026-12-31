@@ -36,7 +36,7 @@ struct WatchEntityFillView: View {
                     .frame(height: 64 * scale)
                     .frame(maxHeight: .infinity, alignment: .top)
                     .allowsHitTesting(false)
-                bottom(scale: scale)
+                bottom
                     .frame(width: size.width, height: size.height, alignment: .bottom)
             }
         }
@@ -97,7 +97,7 @@ struct WatchEntityFillView: View {
     }
 
     @ViewBuilder
-    private func bottom(scale: CGFloat) -> some View {
+    private var bottom: some View {
         if let footer = fill.footer {
             WatchEntityFooterButton(button: footer, onAction: onAction)
                 .padding(.horizontal, 14)
