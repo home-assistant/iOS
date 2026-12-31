@@ -46,6 +46,14 @@ final class NativeTabBarViewModel: ObservableObject {
 
     @Published private(set) var badgeColor: Color = .haPrimary
     @Published private(set) var badgeTextColor: Color = .white
+    /// What the bell's count is drawn in: with the native home on, the theme that draws in.
+    var pageBadgeColor: Color {
+        isNativeHome ? NativeHomeBadgeColors.background : badgeColor
+    }
+
+    var pageBadgeTextColor: Color {
+        isNativeHome ? NativeHomeBadgeColors.text : badgeTextColor
+    }
 
     let sidebar: MacSidebarViewModel
     /// What the frontend reports about itself, for what is layered over it inside a tab.
