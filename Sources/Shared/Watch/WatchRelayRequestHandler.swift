@@ -65,6 +65,10 @@ public enum WatchRelayRequestHandler {
             Current.Log.info(
                 "Relayed \(payload.method) \(LogRedaction.redact(url)) for the watch: \(response.statusCode)"
             )
+            if let entityIds = payload.stateEntityIds, (200 ..< 300).contains(response.statusCode),
+               let digest = WatchStateDigest.body(fromStates: data, entityIds: Set(entityIds)) {
+                return envelope(statusCode: response.statusCode, headers: [:], body: digest)
+            }
             return envelope(for: response, body: data)
         } catch {
             Current.Log.error("Relayed \(payload.method) \(LogRedaction.redact(url)) for the watch failed: \(error)")
@@ -125,11 +129,11 @@ public enum WatchRelayRequestHandler {
                 result[field] = value
             }
         }
-        let envelope = WatchHTTPResponsePayload.response(
-            statusCode: response.statusCode,
-            headers: headers,
-            body: body
-        )
+        return envelope(statusCode: response.statusCode, headers: headers, body: body)
+    }
+
+    static func envelope(statusCode: Int, headers: [String: String], body: Data) -> WatchHTTPResponsePayload {
+        let envelope = WatchHTTPResponsePayload.response(statusCode: statusCode, headers: headers, body: body)
 
         let ceiling = WatchMessageSizeLimits.interactiveMessage - WatchMessageSizeLimits.envelopeOverhead
         guard let size = WatchConnectivityManager.estimatePayloadSize(of: envelope.content), size <= ceiling else {

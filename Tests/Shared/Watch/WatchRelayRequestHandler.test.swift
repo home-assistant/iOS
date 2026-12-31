@@ -234,6 +234,102 @@ struct WatchRelayRequestHandlerTests {
         #expect(failure == .tooLarge)
     }
 
+    // MARK: - States of some entities
+
+    private func statesPayload(entityIds: [String]?) -> WatchHTTPRequestPayload {
+        WatchHTTPRequestPayload(
+            serverId: "123",
+            url: url("https://ha.example.com/api/states"),
+            method: "GET",
+            headers: ["Authorization": "Bearer token"],
+            body: nil,
+            timeout: 6,
+            stateEntityIds: entityIds
+        )
+    }
+
+    private func states(count: Int) -> Data {
+        let states = (0 ..< count).map { index in
+            """
+            {"entity_id": "light.lamp_\(index)", "state": "on", "attributes": {"friendly_name": "Lamp \(index)"},
+            "last_changed": "2026-07-28T10:00:00+00:00", "last_updated": "2026-07-28T10:00:00+00:00",
+            "context": {"id": "context", "parent_id": null, "user_id": null}}
+            """
+        }
+        return Data("[\(states.joined(separator: ","))]".utf8)
+    }
+
+    @Test func cutsAListOfStatesDownToTheEntitiesTheWatchNames() async throws {
+        let everything = states(count: 500)
+        #expect(everything.count > WatchMessageSizeLimits.interactiveMessage)
+
+        let response = await WatchRelayRequestHandler.response(
+            to: statesPayload(entityIds: ["light.lamp_7", "light.lamp_42", "light.gone"]).content,
+            servers: [server()],
+            resolveActiveURL: { _ in nil },
+            perform: { _, _, _ in (everything, http(200, headers: ["Content-Length": "\(everything.count)"])) }
+        )
+
+        guard case let .response(statusCode, headers, body) = response else {
+            Issue.record("expected a response")
+            return
+        }
+        #expect(statusCode == 200)
+        #expect(headers.isEmpty)
+        let digests = try #require(WatchStateDigest.digests(from: body))
+        #expect(digests.keys.sorted() == ["light.lamp_42", "light.lamp_7"])
+    }
+
+    @Test func aListOfStatesNoEntityIsNamedOfDoesNotFit() async {
+        let everything = states(count: 500)
+        let response = await WatchRelayRequestHandler.response(
+            to: statesPayload(entityIds: nil).content,
+            servers: [server()],
+            resolveActiveURL: { _ in nil },
+            perform: { _, _, _ in (everything, http(200)) }
+        )
+
+        guard case let .failure(failure, _) = response else {
+            Issue.record("expected a failure")
+            return
+        }
+        #expect(failure == .tooLarge)
+    }
+
+    @Test func aRefusalIsHandedBackAsItIs() async {
+        let refusal = Data("401: Unauthorized".utf8)
+        let response = await WatchRelayRequestHandler.response(
+            to: statesPayload(entityIds: ["light.lamp_7"]).content,
+            servers: [server()],
+            resolveActiveURL: { _ in nil },
+            perform: { _, _, _ in (refusal, http(401, headers: ["Content-Type": "text/plain"])) }
+        )
+
+        guard case let .response(statusCode, headers, body) = response else {
+            Issue.record("expected a response")
+            return
+        }
+        #expect(statusCode == 401)
+        #expect(headers["Content-Type"] == "text/plain")
+        #expect(body == refusal)
+    }
+
+    @Test func whatIsNotAListOfStatesIsHandedBackAsItIs() async {
+        let page = Data("<html></html>".utf8)
+        let response = await WatchRelayRequestHandler.response(
+            to: statesPayload(entityIds: ["light.lamp_7"]).content,
+            servers: [server()],
+            resolveActiveURL: { _ in nil },
+            perform: { _, _, _ in (page, http(200)) }
+        )
+
+        guard case let .response(_, _, body) = response else {
+            Issue.record("expected a response")
+            return
+        }
+        #expect(body == page)
+    }
+
     // MARK: - Pieces
 
     @Test func keepsTheWatchsURLWhenThereIsNothingToRebaseOnto() async {
