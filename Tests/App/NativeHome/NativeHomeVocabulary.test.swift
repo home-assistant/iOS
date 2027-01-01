@@ -446,6 +446,7 @@ struct NativeHomeVocabularyTests {
             "zwave_js/subscribe_log_updates", "matter/subscribe_network_topology", "thread/discover_routers",
             "bluetooth/subscribe_advertisements", "bluetooth/subscribe_scanner_details",
             "bluetooth/subscribe_connection_allocations", "bluetooth/subscribe_scanner_state", "mqtt/subscribe",
+            "lorawan/devices/subscribe",
             // What the Apps pages follow.
             "supervisor/subscribe",
             // What the Marketplace's pages follow.

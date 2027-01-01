@@ -3,7 +3,7 @@ import Foundation
 import Shared
 
 /// Reads what the connectivity list and the integrations' panels show (Zigbee, Z-Wave, Matter,
-/// Thread, Bluetooth, MQTT, radio frequency, Modbus, Serial), or asks the server to do what they offer.
+/// Thread, Bluetooth, MQTT, LoRaWAN, radio frequency, Modbus, Serial), or asks the server to do what they offer.
 /// Hands back the server's reply as JSON.
 ///
 /// What cannot be taken back (a controller reset, a device removed, a network moved to another
@@ -36,8 +36,8 @@ struct IntegrationsAppIntent: AppIntent, DashboardServerAppIntent {
         self.dataJSON = dataJSON
     }
 
-    /// What several panels read that is no protocol's own, and what the Bluetooth and Modbus panels
-    /// read of the registries: an integration's entries, the devices, a device named once it was
+    /// What several panels read that is no protocol's own, and what the Bluetooth, LoRaWAN and Modbus
+    /// panels read of the registries: an integration's entries, the devices, a device named once it was
     /// added, an adapter's entry enabled again.
     static let commonCommands: Set<DashboardServerCommand> = [
         .configEntries, .deviceRegistry, .updateDevice, .disableConfigEntry,

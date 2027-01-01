@@ -15,7 +15,7 @@ extension DashboardServerClient {
         .zwaveFirmwareUpdateStatus, .zwaveLogUpdates,
         .matterNetworkTopology, .threadRouters,
         .bluetoothAdvertisements, .bluetoothScannerDetails, .bluetoothConnectionAllocations, .bluetoothScannerState,
-        .mqttTopic,
+        .mqttTopic, .lorawanDevices,
     ]
 
     /// What a request of the panels is sent as through their hidden App Intent: a command with its
