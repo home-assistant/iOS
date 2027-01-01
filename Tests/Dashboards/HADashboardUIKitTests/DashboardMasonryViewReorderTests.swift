@@ -23,10 +23,10 @@ struct DashboardMasonryViewReorderTests {
         let stored = Self.view(["a", "b", "c", "d", "e"])
         let arrangement = DashboardMasonryView.arrangement(of: HADashboardParser.view(from: stored).cards)
         let cards = try #require(arrangement.cards[DashboardMasonryView.collection])
-        guard dragged != onto,
-              let preview = arrangement.moving(cards[dragged].id, toPlaceOf: cards[onto].id) else {
+        guard dragged != onto else {
             return
         }
+        let preview = try #require(arrangement.moving(cards[dragged].id, toPlaceOf: cards[onto].id))
         let place = try #require(preview.position(of: cards[dragged].id))
         let move = try #require(arrangement.move(
             cards[dragged].id,

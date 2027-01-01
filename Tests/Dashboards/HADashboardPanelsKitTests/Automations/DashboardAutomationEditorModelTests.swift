@@ -306,7 +306,7 @@ struct DashboardAutomationEditorModelTests {
         #expect(await unsaved.delete() == false)
     }
 
-    @Test func aBlueprintsAutomationReadsItsBlueprintsAndCanBeTakenControlOf() async {
+    @Test func aBlueprintsAutomationReadsItsBlueprintsAndCanBeTakenControlOf() async throws {
         let server = Server()
         let model = model(.automation, .stored(id: "1700000000003"), server: server)
         await model.load()
@@ -321,22 +321,19 @@ struct DashboardAutomationEditorModelTests {
             path: "homeassistant/motion_light.yaml",
             input: ["motion_entity": "binary_sensor.motion", "light_target": ["entity_id": "light.ceiling"]]
         ))
-        if model.blueprintConfig != nil {
-            // The preview keeps the automation's own id and name, and is not saved by itself.
-            #expect(model.isReadOnly)
-            #expect(model.config.blueprint == nil)
-            #expect(model.config.id == "1700000000003")
-            #expect(model.config.alias == "Low battery alert")
-            model.cancelTakeControl()
-            #expect(model.config.blueprint?.path == "homeassistant/motion_light.yaml")
-            #expect(!model.isReadOnly)
-            await model.takeControl()
-            model.confirmTakeControl()
-            #expect(!model.isReadOnly)
-            #expect(model.isDirty)
-            #expect(model.config.blueprint == nil)
-        } else {
-            #expect(model.error != nil)
-        }
+        try #require(model.blueprintConfig != nil)
+        // The preview keeps the automation's own id and name, and is not saved by itself.
+        #expect(model.isReadOnly)
+        #expect(model.config.blueprint == nil)
+        #expect(model.config.id == "1700000000003")
+        #expect(model.config.alias == "Low battery alert")
+        model.cancelTakeControl()
+        #expect(model.config.blueprint?.path == "homeassistant/motion_light.yaml")
+        #expect(!model.isReadOnly)
+        await model.takeControl()
+        model.confirmTakeControl()
+        #expect(!model.isReadOnly)
+        #expect(model.isDirty)
+        #expect(model.config.blueprint == nil)
     }
 }
