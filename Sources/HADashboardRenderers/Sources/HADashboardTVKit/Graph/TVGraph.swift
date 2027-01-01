@@ -94,10 +94,23 @@ struct TVGraph {
     let step: TimeInterval
     /// The moment read before the remote has moved. `nil` for the end.
     var latest: Date?
+    /// For a graph with a bar for each month, which are not all as long: the calendar they are of. A press
+    /// then goes from the middle of one to the middle of the next.
+    var months: Calendar?
 
     /// Where reading starts.
     var start: Date {
         latest ?? interval.end
+    }
+
+    /// What tells the graph from another to someone who does not see it: the legend with what it says, or
+    /// the names of what is drawn.
+    var spokenNames: [String] {
+        let legend = plots.flatMap(\.legend).map { [$0.name, $0.value].compactMap { $0 }.joined(separator: " ") }
+        let lines = legend.isEmpty ? plots.flatMap(\.series).map(\.name) : legend
+        return lines + timelines.map { timeline in
+            [timeline.name, timeline.stretches.last?.label].compactMap { $0 }.joined(separator: " ")
+        }
     }
 
     var isEmpty: Bool {
@@ -106,7 +119,13 @@ struct TVGraph {
 
     /// A moment moved by a number of presses, kept on the graph.
     func moment(_ date: Date, movedBy steps: Int) -> Date {
-        min(max(date.addingTimeInterval(Double(steps) * step), interval.start), interval.end)
+        if let months, let month = months.dateInterval(of: .month, for: date)?.start,
+           let moved = months.date(byAdding: .month, value: steps, to: month),
+           let last = months.date(byAdding: .month, value: -1, to: interval.end),
+           let bar = months.dateInterval(of: .month, for: min(max(moved, interval.start), last)) {
+            return bar.start.addingTimeInterval(bar.duration / 2)
+        }
+        return min(max(date.addingTimeInterval(Double(steps) * step), interval.start), interval.end)
     }
 }
 

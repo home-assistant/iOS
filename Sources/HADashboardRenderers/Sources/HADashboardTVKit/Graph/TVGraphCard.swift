@@ -81,8 +81,7 @@ struct TVGraphCard: View {
     }
 
     private var accessibilityLabel: String {
-        let values = graph?.plots.flatMap(\.legend).map { [$0.name, $0.value].compactMap { $0 }.joined(separator: " ") }
-        return ([title].compactMap { $0 } + (values ?? [])).joined(separator: ", ")
+        ([title].compactMap { $0 } + (graph?.spokenNames ?? [])).joined(separator: ", ")
     }
 }
 #endif

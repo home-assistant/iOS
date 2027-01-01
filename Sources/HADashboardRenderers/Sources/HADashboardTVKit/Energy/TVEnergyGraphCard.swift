@@ -68,10 +68,7 @@ struct TVEnergyGraphCard: View {
     }
 
     private var accessibilityLabel: String {
-        let legend = content.graph.plots.flatMap(\.legend).map {
-            [$0.name, $0.value].compactMap { $0 }.joined(separator: " ")
-        }
-        return ([content.title, content.summary].compactMap { $0 } + legend).joined(separator: ", ")
+        ([content.title, content.summary].compactMap { $0 } + content.graph.spokenNames).joined(separator: ", ")
     }
 }
 #endif

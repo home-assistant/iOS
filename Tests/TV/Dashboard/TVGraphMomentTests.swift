@@ -9,7 +9,12 @@ struct TVGraphMomentTests {
     private let date = Date(timeIntervalSince1970: 1_781_524_800)
 
     private func text(step: TimeInterval) -> String {
-        TVGraphMoment.text(date, step: step, presenter: TVDashboardPreviewFixtures.context.presenter)
+        // In the server's zone, whatever the one the tests run in: further east it is the 16th.
+        let context = DashboardContext(wording: DashboardWording(
+            userData: ["language": "en", "time_zone": "server"],
+            timeZone: "UTC"
+        ))
+        return TVGraphMoment.text(date, step: step, presenter: context.presenter)
     }
 
     @Test func aMonthlyGraphNamesTheMonth() {

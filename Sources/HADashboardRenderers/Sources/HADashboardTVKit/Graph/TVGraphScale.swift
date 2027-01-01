@@ -20,6 +20,8 @@ enum TVGraphScale {
             }
             (low, high) = (min(drawn.min() ?? 0, 0), max(drawn.max() ?? 0, 0))
         }
+        // As high as it is drawn, piles included, and with no room around it yet.
+        let drawn = (low: low, high: high)
         let room = (high - low) * headroom
         if high > low {
             low = low == 0 ? 0 : low - room
@@ -30,13 +32,19 @@ enum TVGraphScale {
         }
         let bounds = plot.bounds
         if let minimum = bounds.minimum {
-            low = bounds.fitsValues ? min(minimum, values.min() ?? minimum) : minimum
+            low = bounds.fitsValues && !values.isEmpty ? min(minimum, drawn.low) : minimum
         }
         if let maximum = bounds.maximum {
-            high = bounds.fitsValues ? max(maximum, values.max() ?? maximum) : maximum
+            high = bounds.fitsValues && !values.isEmpty ? max(maximum, drawn.high) : maximum
         }
         if usesLogarithm(plot) {
-            low = values.filter { $0 > 0 }.min() ?? 1
+            // What the card sets stays, unless it has no place on the scale. Nothing, where bars start, has none.
+            let lowest = values.filter { $0 > 0 }.min() ?? 1
+            low = if let minimum = bounds.minimum, minimum > 0 {
+                bounds.fitsValues ? min(minimum, lowest) : minimum
+            } else {
+                lowest
+            }
         }
         return low < high ? low ... high : low ... (low + 1)
     }

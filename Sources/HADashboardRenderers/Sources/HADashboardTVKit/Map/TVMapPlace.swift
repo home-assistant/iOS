@@ -17,6 +17,7 @@ struct TVMapPlace: Identifiable, Equatable {
         lhs.id == rhs.id && lhs.name == rhs.name && lhs.label == rhs.label && lhs.radius == rhs.radius
             && lhs.coordinate.latitude == rhs.coordinate.latitude
             && lhs.coordinate.longitude == rhs.coordinate.longitude && lhs.color == rhs.color
+            && lhs.isZone == rhs.isZone && lhs.icon == rhs.icon
     }
 
     init(_ place: MapPlace, card: HADashboardMapCard, theme: ResolvedTheme) {

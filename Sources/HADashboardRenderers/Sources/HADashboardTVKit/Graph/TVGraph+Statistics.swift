@@ -16,6 +16,9 @@ extension TVGraph {
         theme: ResolvedTheme
     ) -> TVGraph {
         let presenter = context.presenter
+        // The recorder's periods start at the server's midnight, whatever zone dates are written in.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = presenter.wording.timeZone.flatMap(TimeZone.init(identifier:)) ?? presenter.timeZone
         let statisticIds = card.entities.map(\.entity)
         let ordered = statisticIds.compactMap { id in statistics[id].map { (statisticId: id, points: $0) } }
         let kind = kind(of: card, period: period)
@@ -78,7 +81,7 @@ extension TVGraph {
                 )
             }
         )
-        guard case .bars = kind, let whole = wholePeriods(of: series, period: period) else {
+        guard case .bars = kind, let whole = wholePeriods(of: series, period: period, calendar: calendar) else {
             return TVGraph(
                 interval: interval,
                 plots: series.isEmpty ? [] : [plot],
@@ -86,24 +89,32 @@ extension TVGraph {
             )
         }
         // From the middle of one bar to the middle of the next.
-        return TVGraph(
+        var graph = TVGraph(
             interval: whole,
             plots: [plot],
             step: period.duration,
             latest: whole.end.addingTimeInterval(-period.duration / 2)
         )
+        if period == .month {
+            graph.months = calendar
+            graph.latest = graph.moment(whole.end, movedBy: 0)
+        }
+        return graph
     }
 
     /// From the start of the first bar to the end of the last, so that neither is cut.
     private static func wholePeriods(
         of series: [Series],
-        period: HADashboardStatisticsGraphPeriod
+        period: HADashboardStatisticsGraphPeriod,
+        calendar: Calendar
     ) -> DateInterval? {
         let dates = series.flatMap { $0.points.map(\.date) }
         guard let first = dates.min(), let last = dates.max() else {
             return nil
         }
-        return DateInterval(start: first, end: last.addingTimeInterval(period.duration))
+        // Months are not all as long.
+        let end = period == .month ? calendar.date(byAdding: .month, value: 1, to: last) : nil
+        return DateInterval(start: first, end: end ?? last.addingTimeInterval(period.duration))
     }
 
     private static func kind(

@@ -92,8 +92,20 @@ struct TVEntityControlsTests {
     }
 
     @Test func aCoverOpensStopsAndCloses() {
-        let controls = controls(entity("cover.a", "open", ["current_position": 60]))
+        let controls = controls(entity("cover.a", "open", ["current_position": 60, "supported_features": 15]))
         #expect(controls.map(\.id) == ["open", "stop", "close", "position"])
+    }
+
+    /// The server refuses what a cover or a valve does not say it can do.
+    @Test func onlyWhatACoverOrAValveCanDoIsOffered() {
+        func ids(_ id: String, _ features: Int) -> [String] {
+            controls(entity(id, "open", ["current_position": 60, "supported_features": features])).map(\.id)
+        }
+        #expect(ids("cover.a", 1 | 2) == ["open", "close"])
+        #expect(ids("cover.a", 8) == ["stop"])
+        #expect(ids("cover.a", 0).isEmpty)
+        #expect(ids("valve.a", 1 | 2 | 8) == ["open", "stop", "close"])
+        #expect(ids("valve.a", 2) == ["close"])
     }
 
     @Test func aSelectMarksItsChoice() {
@@ -102,7 +114,7 @@ struct TVEntityControlsTests {
     }
 
     @Test func buttonsThatFollowOneAnotherMakeARow() {
-        let controls = controls(entity("cover.a", "open", ["current_position": 60]))
+        let controls = controls(entity("cover.a", "open", ["current_position": 60, "supported_features": 15]))
         let groups = TVEntityControlGroup.groups(of: controls)
         #expect(groups.map { $0.controls.map(\.id) } == [["open", "stop", "close"], ["position"]])
         #expect(TVEntityDetailsView.level(of: controls) == 0.6)

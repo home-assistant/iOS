@@ -11,7 +11,14 @@ final class TVEnergyCollection: ObservableObject {
     /// How often the statistics are read again: the recorder adds to them every five minutes.
     private static let refreshInterval: Duration = .seconds(300)
 
-    @Published private(set) var range: EnergyDateRange
+    @Published private(set) var range: EnergyDateRange {
+        didSet {
+            if range != oldValue {
+                forget()
+            }
+        }
+    }
+
     @Published var isComparing = false
     /// The date selection's switch. `nil` until one was used.
     @Published var combinesSources: Bool?
@@ -19,6 +26,8 @@ final class TVEnergyCollection: ObservableObject {
     @Published private(set) var hasFailed = false
     /// The means of the live meters in kW, by statistic, once a card has asked for them.
     @Published private(set) var power: [String: [DashboardStatisticsPoint]]?
+    /// Whether the meters' means could not be read, and there are none from before.
+    @Published private(set) var hasPowerFailed = false
 
     private let timeZone: TimeZone
     /// Whether the period is the one today is in, which it then stays after midnight.
@@ -76,6 +85,18 @@ final class TVEnergyCollection: ObservableObject {
     }
 
     // MARK: - Reading
+
+    /// What was read of another period is not this one's, nor is what is being read.
+    private func forget() {
+        loading?.task.cancel()
+        loading = nil
+        loadingPower?.task.cancel()
+        loadingPower = nil
+        data = nil
+        power = nil
+        hasFailed = false
+        hasPowerFailed = false
+    }
 
     /// What the cards read again for.
     var loadKey: String {
@@ -183,9 +204,11 @@ final class TVEnergyCollection: ObservableObject {
             } else {
                 [:]
             }
-            if !Task.isCancelled, let read {
-                power = read
+            guard !Task.isCancelled else {
+                return
             }
+            power = read ?? power
+            hasPowerFailed = power == nil
         }
         loadingPower = (key, task)
         await task.value
