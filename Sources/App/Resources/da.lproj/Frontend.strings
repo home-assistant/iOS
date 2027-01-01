@@ -5492,7 +5492,6 @@ Tip: Abonnér på en mere specifik hændelsestype, eller brug filteret til at in
 "ui::panel::marketplace::repository_status::default" = "Tilgængeligt";
 "ui::panel::marketplace::repository_status::installed" = "Installeret";
 "ui::panel::marketplace::repository_status::new" = "Nyt";
-"ui::panel::marketplace::repository_status::pending-restart" = "Genstart nødvendig";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Opdatering tilgængelig";
 "ui::panel::marketplace::repository_status::update_skipped" = "Opdatering sprunget over";
 "ui::panel::marketplace::tabs::add_from_link" = "Tilføj fra link";

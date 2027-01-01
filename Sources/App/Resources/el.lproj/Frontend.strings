@@ -5486,7 +5486,6 @@
 "ui::panel::marketplace::repository_status::default" = "Διαθέσιμο";
 "ui::panel::marketplace::repository_status::installed" = "Εγκατεστημένο";
 "ui::panel::marketplace::repository_status::new" = "Νέο";
-"ui::panel::marketplace::repository_status::pending-restart" = "Απαιτείται επανεκκίνηση";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Διαθέσιμη ενημέρωση";
 "ui::panel::marketplace::repository_status::update_skipped" = "Η ενημέρωση παραλείφθηκε";
 "ui::panel::marketplace::tabs::add_from_link" = "Προσθήκη από σύνδεσμο";

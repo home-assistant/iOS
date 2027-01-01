@@ -5494,7 +5494,6 @@ Ajoutez un élément qui n'est pas encore disponible sur la Marketplace, directe
 "ui::panel::marketplace::repository_status::default" = "Disponible";
 "ui::panel::marketplace::repository_status::installed" = "Installé";
 "ui::panel::marketplace::repository_status::new" = "Nouveau";
-"ui::panel::marketplace::repository_status::pending-restart" = "Redémarrage requis";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Mise à jour disponible";
 "ui::panel::marketplace::repository_status::update_skipped" = "Update skipped";
 "ui::panel::marketplace::tabs::add_from_link" = "Ajouter grâce à un lien";

@@ -5491,7 +5491,6 @@ other {dispositivi}\
 "ui::panel::marketplace::repository_status::default" = "Disponibili";
 "ui::panel::marketplace::repository_status::installed" = "Installati";
 "ui::panel::marketplace::repository_status::new" = "Nuovi";
-"ui::panel::marketplace::repository_status::pending-restart" = "Riavvio richiesto";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Aggiornamento disponibile";
 "ui::panel::marketplace::repository_status::update_skipped" = "Aggiornamento saltato";
 "ui::panel::marketplace::tabs::add_from_link" = "Aggiungi dal collegamento";

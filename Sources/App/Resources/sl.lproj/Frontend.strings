@@ -5558,7 +5558,6 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::marketplace::repository_status::default" = "Na voljo";
 "ui::panel::marketplace::repository_status::installed" = "Nameščen";
 "ui::panel::marketplace::repository_status::new" = "Nov";
-"ui::panel::marketplace::repository_status::pending-restart" = "Potreben je ponovni zagon";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Na voljo je posodobitev";
 "ui::panel::marketplace::repository_status::update_skipped" = "Posodobitev je bila preskočena";
 "ui::panel::marketplace::tabs::add_from_link" = "Dodaj preko povezave";

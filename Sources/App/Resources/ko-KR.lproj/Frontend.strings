@@ -5488,7 +5488,6 @@ other {프로비저닝된 기기}\
 "ui::panel::marketplace::repository_status::default" = "사용 가능";
 "ui::panel::marketplace::repository_status::installed" = "설치됨";
 "ui::panel::marketplace::repository_status::new" = "새 항목";
-"ui::panel::marketplace::repository_status::pending-restart" = "다시 시작 필요";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "업데이트 있음";
 "ui::panel::marketplace::repository_status::update_skipped" = "업데이트 건너뜀";
 "ui::panel::marketplace::tabs::add_from_link" = "링크로 추가";

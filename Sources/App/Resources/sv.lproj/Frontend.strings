@@ -5491,7 +5491,6 @@ Tips: Prenumerera på en mer specifik händelsetyp eller använd filtret för at
 "ui::panel::marketplace::repository_status::default" = "Tillgänglig";
 "ui::panel::marketplace::repository_status::installed" = "Installerad";
 "ui::panel::marketplace::repository_status::new" = "Ny";
-"ui::panel::marketplace::repository_status::pending-restart" = "Omstart krävs";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Uppdatering tillgänglig";
 "ui::panel::marketplace::repository_status::update_skipped" = "Uppdatering hoppades över";
 "ui::panel::marketplace::tabs::add_from_link" = "Lägg till från länk";

@@ -5491,7 +5491,6 @@ Sugerencia: suscríbete a un tipo de evento más específico o utiliza el filtro
 "ui::panel::marketplace::repository_status::default" = "Disponible";
 "ui::panel::marketplace::repository_status::installed" = "Instalado";
 "ui::panel::marketplace::repository_status::new" = "Nuevo";
-"ui::panel::marketplace::repository_status::pending-restart" = "Reinicio necesario";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Actualización disponible";
 "ui::panel::marketplace::repository_status::update_skipped" = "Actualización omitida";
 "ui::panel::marketplace::tabs::add_from_link" = "Añadir desde enlace";

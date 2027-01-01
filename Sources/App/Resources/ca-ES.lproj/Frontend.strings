@@ -5491,7 +5491,6 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::marketplace::repository_status::default" = "Disponible";
 "ui::panel::marketplace::repository_status::installed" = "Instal·lat";
 "ui::panel::marketplace::repository_status::new" = "Nou";
-"ui::panel::marketplace::repository_status::pending-restart" = "Cal reiniciar";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Actualització disponible";
 "ui::panel::marketplace::repository_status::update_skipped" = "Actualització omesa";
 "ui::panel::marketplace::tabs::add_from_link" = "Afegeix des d'un enllaç";

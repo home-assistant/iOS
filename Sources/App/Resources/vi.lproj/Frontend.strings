@@ -5491,7 +5491,6 @@ Mẹo: Đăng ký theo dõi loại sự kiện cụ thể hơn, hoặc sử dụ
 "ui::panel::marketplace::repository_status::default" = "Có sẵn";
 "ui::panel::marketplace::repository_status::installed" = "Đã cài đặt";
 "ui::panel::marketplace::repository_status::new" = "Mới";
-"ui::panel::marketplace::repository_status::pending-restart" = "Cần khởi động lại";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Có bản cập nhật";
 "ui::panel::marketplace::repository_status::update_skipped" = "Đã bỏ qua quá trình cập nhật";
 "ui::panel::marketplace::tabs::add_from_link" = "Thêm từ liên kết";

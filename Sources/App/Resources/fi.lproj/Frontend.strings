@@ -5489,7 +5489,6 @@
 "ui::panel::marketplace::repository_status::default" = "Saatavilla";
 "ui::panel::marketplace::repository_status::installed" = "Asennettu";
 "ui::panel::marketplace::repository_status::new" = "Uusi";
-"ui::panel::marketplace::repository_status::pending-restart" = "Uudelleenkäynnistys vaaditaan";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Päivitys saatavilla";
 "ui::panel::marketplace::repository_status::update_skipped" = "Update skipped";
 "ui::panel::marketplace::tabs::add_from_link" = "Lisää linkistä";

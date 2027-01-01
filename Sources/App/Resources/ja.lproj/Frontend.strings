@@ -5483,7 +5483,6 @@
 "ui::panel::marketplace::repository_status::default" = "利用可能";
 "ui::panel::marketplace::repository_status::installed" = "インストール済み";
 "ui::panel::marketplace::repository_status::new" = "新着";
-"ui::panel::marketplace::repository_status::pending-restart" = "再起動が必要です";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "アップデートが利用可能";
 "ui::panel::marketplace::repository_status::update_skipped" = "更新をスキップしました";
 "ui::panel::marketplace::tabs::add_from_link" = "リンクから追加";

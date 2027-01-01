@@ -5641,7 +5641,6 @@
 "ui::panel::marketplace::repository_status::default" = "Доступно";
 "ui::panel::marketplace::repository_status::installed" = "Установлено";
 "ui::panel::marketplace::repository_status::new" = "Новое";
-"ui::panel::marketplace::repository_status::pending-restart" = "Требуется перезапуск";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Доступно обновление";
 "ui::panel::marketplace::repository_status::update_skipped" = "Обновление пропущено";
 "ui::panel::marketplace::tabs::add_from_link" = "Добавить по ссылке";

@@ -5491,7 +5491,6 @@ Dica: Inscreva-se em um tipo de evento mais específico ou use o filtro para res
 "ui::panel::marketplace::repository_status::default" = "Disponível";
 "ui::panel::marketplace::repository_status::installed" = "Instalado";
 "ui::panel::marketplace::repository_status::new" = "Novo";
-"ui::panel::marketplace::repository_status::pending-restart" = "Reinicialização necessária";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Atualização disponível";
 "ui::panel::marketplace::repository_status::update_skipped" = "Atualização ignorada";
 "ui::panel::marketplace::tabs::add_from_link" = "Adicionar a partir de link";

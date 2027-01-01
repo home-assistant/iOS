@@ -5491,7 +5491,6 @@
 "ui::panel::marketplace::repository_status::default" = "זמין";
 "ui::panel::marketplace::repository_status::installed" = "מותקן";
 "ui::panel::marketplace::repository_status::new" = "חדש";
-"ui::panel::marketplace::repository_status::pending-restart" = "נדרשת הפעלה מחדש";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "עדכון זמין";
 "ui::panel::marketplace::repository_status::update_skipped" = "עדכון דולג";
 "ui::panel::marketplace::tabs::add_from_link" = "הוספה מקישור";

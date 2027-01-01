@@ -10681,8 +10681,6 @@ public enum FrontendStrings {
   public static var uiPanelMarketplaceRepositoryStatusInstalled: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_status::installed") }
   /// New
   public static var uiPanelMarketplaceRepositoryStatusNew: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_status::new") }
-  /// Restart required
-  public static var uiPanelMarketplaceRepositoryStatusPendingRestart: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_status::pending-restart") }
   /// Update available
   public static var uiPanelMarketplaceRepositoryStatusPendingUpgrade: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_status::pending-upgrade") }
   /// Update skipped

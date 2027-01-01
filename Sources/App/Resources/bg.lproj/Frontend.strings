@@ -5488,7 +5488,6 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::marketplace::repository_status::default" = "Налично";
 "ui::panel::marketplace::repository_status::installed" = "Инсталирано";
 "ui::panel::marketplace::repository_status::new" = "Ново";
-"ui::panel::marketplace::repository_status::pending-restart" = "Необходимо е рестартиране";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Налична е актуализация";
 "ui::panel::marketplace::repository_status::update_skipped" = "Актуализацията е пропусната";
 "ui::panel::marketplace::tabs::add_from_link" = "Добавяне от линк";

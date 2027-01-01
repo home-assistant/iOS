@@ -5499,7 +5499,6 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::marketplace::repository_status::default" = "Dostupné";
 "ui::panel::marketplace::repository_status::installed" = "Nainstalováno";
 "ui::panel::marketplace::repository_status::new" = "Nový";
-"ui::panel::marketplace::repository_status::pending-restart" = "Je vyžadován restart";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Je dostupná aktualizace";
 "ui::panel::marketplace::repository_status::update_skipped" = "Aktualizace byla přeskočena";
 "ui::panel::marketplace::tabs::add_from_link" = "Přidat z odkazu";

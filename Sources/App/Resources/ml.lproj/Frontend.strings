@@ -5488,7 +5488,6 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::marketplace::repository_status::default" = "Available";
 "ui::panel::marketplace::repository_status::installed" = "Installed";
 "ui::panel::marketplace::repository_status::new" = "New";
-"ui::panel::marketplace::repository_status::pending-restart" = "Restart required";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Update available";
 "ui::panel::marketplace::repository_status::update_skipped" = "Update skipped";
 "ui::panel::marketplace::tabs::add_from_link" = "Add from link";

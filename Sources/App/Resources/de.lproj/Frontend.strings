@@ -5491,7 +5491,6 @@ Tipp: Abonniere einen spezifischeren Ereignistyp oder verwende den Filter, um di
 "ui::panel::marketplace::repository_status::default" = "Verfügbar";
 "ui::panel::marketplace::repository_status::installed" = "Installiert";
 "ui::panel::marketplace::repository_status::new" = "Neu";
-"ui::panel::marketplace::repository_status::pending-restart" = "Neustart erforderlich";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Update verfügbar";
 "ui::panel::marketplace::repository_status::update_skipped" = "Update übersprungen";
 "ui::panel::marketplace::tabs::add_from_link" = "Über Link hinzufügen";

@@ -5491,7 +5491,6 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::marketplace::repository_status::default" = "Tilgjengelig";
 "ui::panel::marketplace::repository_status::installed" = "Installert";
 "ui::panel::marketplace::repository_status::new" = "Ny";
-"ui::panel::marketplace::repository_status::pending-restart" = "Omstart kreves";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Oppdatering tilgjengelig";
 "ui::panel::marketplace::repository_status::update_skipped" = "Oppdatering hoppet over";
 "ui::panel::marketplace::tabs::add_from_link" = "Legg til fra lenke";

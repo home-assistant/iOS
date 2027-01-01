@@ -5491,7 +5491,6 @@
 "ui::panel::marketplace::repository_status::default" = "可用";
 "ui::panel::marketplace::repository_status::installed" = "已安裝";
 "ui::panel::marketplace::repository_status::new" = "新增";
-"ui::panel::marketplace::repository_status::pending-restart" = "需要重啟";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "有更新";
 "ui::panel::marketplace::repository_status::update_skipped" = "已忽略更新";
 "ui::panel::marketplace::tabs::add_from_link" = "從連結新增";

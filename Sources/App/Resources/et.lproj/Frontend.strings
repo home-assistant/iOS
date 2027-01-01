@@ -5491,7 +5491,6 @@ Näpunäide: telli konkreetsem sündmuse tüüp või kasuta filtrit tulemuste ki
 "ui::panel::marketplace::repository_status::default" = "Saadaval";
 "ui::panel::marketplace::repository_status::installed" = "Paigaldatud";
 "ui::panel::marketplace::repository_status::new" = "Uued";
-"ui::panel::marketplace::repository_status::pending-restart" = "Vajalik on  taaskäivitamine";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Saadaval on uuendus";
 "ui::panel::marketplace::repository_status::update_skipped" = "Uuendus vahele jäetud";
 "ui::panel::marketplace::tabs::add_from_link" = "Lisa lingi kaudu";

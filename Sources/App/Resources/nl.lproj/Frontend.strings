@@ -5491,7 +5491,6 @@ Tip: abonneer je op een specifieker gebeurtenistype, of gebruik het filter om de
 "ui::panel::marketplace::repository_status::default" = "Beschikbaar";
 "ui::panel::marketplace::repository_status::installed" = "Geïnstalleerd";
 "ui::panel::marketplace::repository_status::new" = "Nieuw";
-"ui::panel::marketplace::repository_status::pending-restart" = "Opnieuw opstarten vereist";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Update beschikbaar";
 "ui::panel::marketplace::repository_status::update_skipped" = "Update overgeslagen";
 "ui::panel::marketplace::tabs::add_from_link" = "Via link toevoegen";

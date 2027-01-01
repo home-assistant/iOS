@@ -5491,7 +5491,6 @@ other {# cihaz ilgi bekliyor}\
 "ui::panel::marketplace::repository_status::default" = "Mevcut";
 "ui::panel::marketplace::repository_status::installed" = "Yüklendi";
 "ui::panel::marketplace::repository_status::new" = "Yeni";
-"ui::panel::marketplace::repository_status::pending-restart" = "Yeniden başlatma gerekli";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Güncelleme mevcut";
 "ui::panel::marketplace::repository_status::update_skipped" = "Güncelleme atlandı";
 "ui::panel::marketplace::tabs::add_from_link" = "Bağlantıdan ekle";

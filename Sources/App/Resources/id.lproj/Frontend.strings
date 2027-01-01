@@ -5487,7 +5487,6 @@
 "ui::panel::marketplace::repository_status::default" = "Tersedia";
 "ui::panel::marketplace::repository_status::installed" = "Terinstal";
 "ui::panel::marketplace::repository_status::new" = "Baru";
-"ui::panel::marketplace::repository_status::pending-restart" = "Diperlukan mulai ulang";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Pembaruan tersedia";
 "ui::panel::marketplace::repository_status::update_skipped" = "Pembaruan dilewati";
 "ui::panel::marketplace::tabs::add_from_link" = "Tambahkan dari tautan";

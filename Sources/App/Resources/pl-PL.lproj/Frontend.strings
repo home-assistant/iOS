@@ -5636,7 +5636,6 @@ other {{statistic_count} encji}\
 "ui::panel::marketplace::repository_status::default" = "Dostępne";
 "ui::panel::marketplace::repository_status::installed" = "Zainstalowane";
 "ui::panel::marketplace::repository_status::new" = "Nowe";
-"ui::panel::marketplace::repository_status::pending-restart" = "Wymagane ponowne uruchomienie";
 "ui::panel::marketplace::repository_status::pending-upgrade" = "Dostępna aktualizacja";
 "ui::panel::marketplace::repository_status::update_skipped" = "Pominięta aktualizacja";
 "ui::panel::marketplace::tabs::add_from_link" = "Dodaj z linku";
