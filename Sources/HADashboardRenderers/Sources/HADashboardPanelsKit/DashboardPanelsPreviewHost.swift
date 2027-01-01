@@ -17,6 +17,8 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     /// Whether the history and the activity can be read; `false` draws the pages' failure.
     public var canReadHistory = true
     public var energyPreferences = DashboardPanelsPreviewFixtures.energyPreferences
+    /// What happens before the energy pages are answered, for a test to hold an answer back.
+    public var beforeEnergyInfo: (() async -> Void)?
     public var currency: String? = "EUR"
     /// The issues the repairs page lists; `nil` draws its failure.
     public var repairsPage: RepairsPage? = DashboardPanelsPreviewFixtures.repairs
@@ -124,7 +126,8 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     }
 
     public func energyInfo() async -> EnergyInfo {
-        EnergyInfo()
+        await beforeEnergyInfo?()
+        return EnergyInfo()
     }
 
     public func statisticsMetadata(of statisticIds: [String]) async -> [String: (name: String?, unit: String?)] {

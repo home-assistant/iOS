@@ -168,7 +168,10 @@ struct DashboardEnergyCardView: View {
     }
 
     private var startsToday: Bool {
-        Calendar.current.isDateInToday(range.start)
+        // The server's day: the range starts at its midnight, not at the device's.
+        var calendar = Calendar.current
+        calendar.timeZone = presenter.timeZone
+        return calendar.isDateInToday(range.start)
     }
 
     private var noDataText: String {

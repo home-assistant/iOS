@@ -23,6 +23,9 @@ struct DashboardDetailSheet<Host: DashboardDashboardsHost>: View {
     @State private var isSubmitting = false
     @State private var isConfirmingDelete = false
     @State private var error: String?
+    /// The dashboard made by an attempt whose configuration was not saved: trying again changes it
+    /// rather than making another.
+    @State private var created: HADashboardValue?
 
     private var strings: DashboardsManagementStrings {
         allStrings.management
@@ -146,7 +149,8 @@ struct DashboardDetailSheet<Host: DashboardDashboardsHost>: View {
             fields.append(HADashboardFormField(
                 name: "url_path",
                 kind: .selector(.text(HADashboardTextSelector())),
-                isRequired: true
+                isRequired: true,
+                isDisabled: created != nil
             ))
         }
         fields.append(HADashboardFormField(
@@ -204,15 +208,20 @@ struct DashboardDetailSheet<Host: DashboardDashboardsHost>: View {
         isSubmitting = true
         defer { isSubmitting = false }
         let result: Result<HADashboardValue, DashboardPanelError>
-        if let id = request.dashboard?.dashboardId {
+        let createdId = created?["id"]?.stringValue
+        if let id = request.dashboard?.dashboardId ?? createdId {
             result = await host.dashboards(.updateDashboard(id: id, draft))
         } else {
             result = await host.dashboards(.createDashboard(draft))
         }
         switch result {
-        case let .success(created):
+        case let .success(answer):
             if request.dashboard == nil, let config = request.config {
-                let urlPath = created["url_path"]?.stringValue ?? draft.urlPath
+                // Its address was given when it was made, and stays.
+                let made = created ?? answer
+                created = made
+                let urlPath = made["url_path"]?.stringValue ?? draft.urlPath
+                draft.setURLPath(urlPath)
                 let stored = request.duplicateOf.map {
                     DashboardLinkReplacer.replaceLinks(in: config, from: $0, to: urlPath)
                 } ?? config

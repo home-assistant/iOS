@@ -21,6 +21,8 @@ public struct DashboardEnergyPage<
     @State private var data: DashboardEnergyData?
     @State private var hasFailed = false
     @State private var isLoading = false
+    /// How many times the page was read.
+    @State private var loads = 0
     @State private var isComparing = false
     @State private var combinesSources = false
     @State private var isPickingRange = false
@@ -240,8 +242,9 @@ public struct DashboardEnergyPage<
         guard !EnergyDashboardStrategy.needsSetup(preferences) else {
             return
         }
+        loads += 1
+        let load = loads
         isLoading = true
-        defer { isLoading = false }
         let info = await host.energyInfo()
         let statistics = preferences.referencedStatistics(info: info)
         let period = range.suggestedPeriod(calendar: calendar)
@@ -255,14 +258,20 @@ public struct DashboardEnergyPage<
                 period: period
             )
         }
-        guard let loaded = await changes else {
+        let (loaded, loadedMetadata) = await (changes, metadata)
+        // Another period was asked for meanwhile, and is being read.
+        guard load == loads else {
+            return
+        }
+        isLoading = false
+        guard let loaded else {
             hasFailed = data == nil
             return
         }
-        data = await DashboardEnergyData(
+        data = DashboardEnergyData(
             changes: loaded,
             compareChanges: compareChanges,
-            metadata: metadata,
+            metadata: loadedMetadata,
             info: info
         )
         hasFailed = false

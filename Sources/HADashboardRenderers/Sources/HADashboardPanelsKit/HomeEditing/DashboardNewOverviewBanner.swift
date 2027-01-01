@@ -90,10 +90,16 @@ public struct DashboardNewOverviewBanner<Host: DashboardHomeEditingHost>: View {
         guard let home, home["welcome_banner_dismissed"]?.boolValue != true else {
             return
         }
-        let dismissed = HomeNewOverviewNotice.dismissed(home)
-        self.home = dismissed
+        self.home = HomeNewOverviewNotice.dismissed(home)
         host.context.feedback(.tap)
-        _ = await host.homeEditing(.saveSystemData(.home, dismissed))
+        // All of the home's settings are saved at once: what was changed since the banner came is read first.
+        guard case let .success(answer) = await host.homeEditing(.systemData(.home)) else {
+            return
+        }
+        _ = await host.homeEditing(.saveSystemData(
+            .home,
+            HomeNewOverviewNotice.dismissed(answer["value"] ?? .null)
+        ))
     }
 }
 

@@ -213,6 +213,10 @@ struct DashboardEditorViewPickerSheet<Host: DashboardEditorHost>: View {
                 other = document
             }
         } catch {
+            // Another dashboard was chosen meanwhile.
+            guard !Task.isCancelled else {
+                return
+            }
             problem = model.strings.noConfig
         }
     }
