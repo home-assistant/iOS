@@ -136,7 +136,8 @@ public struct DashboardEnergyPage<
             HAEmptyStateView(icon: .lightningBoltIcon, description: strings.energyNotSetUp)
                 .frame(maxHeight: .infinity)
         } else if let view, let data {
-            ScrollView {
+            // Without a bar, as every dashboard.
+            ScrollView(showsIndicators: false) {
                 VStack(spacing: DesignSystem.Spaces.one) {
                     if !view.badges.isEmpty {
                         DashboardEnergyBadges(states: context.states, badges: view.badges, preferences: preferences)

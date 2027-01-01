@@ -14,7 +14,8 @@ struct DashboardEditorViewContent: View {
             let value = model.document.views[viewIndex]
             let view = HADashboardParser.view(from: value)
             GeometryReader { proxy in
-                ScrollView {
+                // Without a bar, as the view is outside the editor.
+                ScrollView(showsIndicators: false) {
                     layout(value, view: view, width: proxy.size.width)
                         .haPageBackgroundContent()
                 }

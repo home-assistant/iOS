@@ -3,7 +3,7 @@ import SwiftUI
 
 /// One of the settings' pages the app draws, for the native home's stack, the app's settings and the
 /// rows of a page that lead to another: a registries', a system's or a dashboards' page, an editor
-/// of the automations', a voice assistants' page, an integration's panel or an Apps page as the kit
+/// of the automations', a voice assistants' page, an integration's panel, an Apps or a Marketplace page as the kit
 /// draws its address, or one of the app's own table.
 struct NativeSettingsPageView: View {
     @ObservedObject var viewModel: NativeHomeViewModel
@@ -35,6 +35,8 @@ struct NativeSettingsPageView: View {
             IntegrationsRouteView(route: route, host: viewModel)
         case let .apps(route):
             AppsRouteView(route: route, host: viewModel)
+        case let .marketplace(route):
+            MarketplaceRouteView(route: route, host: viewModel)
         }
     }
 }

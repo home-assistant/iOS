@@ -29,7 +29,7 @@ let package = Package(
     dependencies: [
         // The Xcode project pins this one to a commit, which is the one used: the version here only names it.
         .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.35.1"),
-        .package(url: "https://github.com/home-assistant/HAKit.git", from: "0.4.21"),
+        .package(url: "https://github.com/home-assistant/HAKit.git", from: "0.4.22"),
         // Pinned to a commit in the Xcode project as well.
         .package(url: "https://github.com/bgoncal/HADesignSystemKit.git", from: "0.20.0"),
         .package(url: "https://github.com/bgoncal/HAIconicKit.git", from: "0.2.0"),
