@@ -74,13 +74,20 @@ struct WatchHomeView: View {
                         WatchFolderContentView(folderId: folderId, viewModel: viewModel)
                     case let .areaEntities(areaId, serverId):
                         WatchAreaEntitiesView(areaId: areaId, serverId: serverId)
+                            .environment(\.watchEntityHoldPrompts, addFavoritePrompts(serverId: serverId))
                     case let .deviceEntities(deviceId, serverId, name):
                         WatchDeviceEntitiesView(deviceId: deviceId, serverId: serverId, name: name)
+                            .environment(\.watchEntityHoldPrompts, addFavoritePrompts(serverId: serverId))
                     case let .homeDashboard(serverId, viewPath):
                         let model = WatchHomeDashboardModel.model(serverId: serverId)
                         WatchHomeDashboardPage(model: model, viewPath: viewPath)
                             .navigationTitle(model.title(ofPage: viewPath))
                             .watchNativeNavigationBar()
+                            .environment(
+                                \.watchEntityHoldPrompts,
+                                NativeHomePath.areaId(forViewPath: viewPath) == nil
+                                    ? nil : addFavoritePrompts(serverId: serverId)
+                            )
                             .onReceive(model.$version) { _ in
                                 showEntitiesOfAreaWithoutPage(destination, model: model)
                             }
@@ -331,6 +338,13 @@ struct WatchHomeView: View {
         transaction.disablesAnimations = true
         withTransaction(transaction) {
             navigationPath[navigationPath.count - 1] = .areaEntities(areaId: areaId, serverId: serverId)
+        }
+    }
+
+    /// Holding an entity of an area offers to add it to the watch's favorites.
+    private func addFavoritePrompts(serverId: String) -> WatchEntityHoldPrompts {
+        .init(label: FrontendStrings.uiPanelLovelaceEditorStrategyHomeAddFavoriteEntity) { [viewModel] entityId in
+            viewModel.addFavoritePrompt(entityId: entityId, serverId: serverId)
         }
     }
 

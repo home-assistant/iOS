@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant 在加载您的配置时遇到了问题，现正在恢复模式下运行。请查看错误日志以查找问题。";
 "ui::panel::lovelace::cards::recovery-mode::header" = "恢复模式已激活";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant 正在启动，请稍候。";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "添加收藏";
 "ui::panel::lovelace::strategy::areas::areas" = "区域";
 "ui::panel::lovelace::strategy::climate::other_devices" = "其它设备";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "依据您的活动，这个地方很快就会填满您最常使用的实体。";

@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant stötte på problem när din konfiguration lästes in och körs nu i återställningsläge. Titta i felloggen för att se vad som gick fel.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Återställningsläge aktiverat";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant startar. Vänta…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Lägg till favorit";
 "ui::panel::lovelace::strategy::areas::areas" = "Områden";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Andra enheter";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Här visas snart de entiteter du använder oftast, utifrån din aktivitet.";
