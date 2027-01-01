@@ -18,6 +18,9 @@ public enum ServerRequestPerformer {
     ///   - configuration: the session configuration; callers bound their own timeouts here.
     ///   - bodyFile: a file to send as the body, read from the disk as it goes out. Such a request is
     ///     never handed to the iPhone.
+    ///   - allowsRelay: false for a request that has to arrive on the watch itself, such as the
+    ///     segments of a camera's stream: megabytes every few seconds, which WatchConnectivity is
+    ///     not made to carry.
     ///   - onStep: progress for the watch's extended (user-facing) request logging.
     public static func perform(
         _ request: URLRequest,
@@ -25,12 +28,13 @@ public enum ServerRequestPerformer {
         configuration: URLSessionConfiguration = .ephemeral,
         priority: HAWatchConnectivity.SendPriority = .normal,
         bodyFile: URL? = nil,
+        allowsRelay: Bool = true,
         onStep: ((String) -> Void)? = nil
     ) async throws -> (Data, HTTPURLResponse) {
         // Inert anywhere but the watch, and on the watch whenever the iPhone can't answer — see
         // `WatchRequestRelay.isAvailable`.
         do {
-            if bodyFile == nil, let relayed = try await WatchRequestRelay.perform(
+            if allowsRelay, bodyFile == nil, let relayed = try await WatchRequestRelay.perform(
                 request,
                 server: server,
                 budget: budget(for: request, configuration: configuration),

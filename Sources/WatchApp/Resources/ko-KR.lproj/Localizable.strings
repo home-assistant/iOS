@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "이 Assist 파이프라인에는 음성 텍스트 변환 엔진이 없습니다. 엔진이 있는 파이프라인을 선택하거나 Assist 설정에서 기기 내 음성 텍스트 변환을 활성화하세요.";
 "assist.watch.mic_button.tap_or_hold.title" = "탭하거나 길게 눌러";
 "assist.watch.not_reachable.title" = "Assist 기능은 아이폰 연결이 필요합니다. 현재 아이폰에 연결할 수 없습니다.";
+"camera_player.errors.no_stream_available" = "사용 가능한 스트림 없음";
 "cancel_label" = "취소";
 "cl_error.description.deferred_accuracy_too_low" = "요청된 정확도에는 지연 모드가 지원되지 않습니다.";
 "cl_error.description.deferred_canceled" = "연기된 업데이트 요청이 앱 또는 위치 관리자에 의해 취소되었습니다.";
@@ -210,6 +211,15 @@
 "done_label" = "완료";
 "edit_label" = "편집";
 "entity_picker.filter.area.all.title" = "모든 영역";
+"extensions.notification_content.error.request.auth_failed" = "인증 실패!";
+"extensions.notification_content.error.request.entity_not_found" = "엔티티 '%@'를 찾을 수 없습니다!";
+"extensions.notification_content.error.request.hls_unavailable" = "HLS 스트림을 사용할 수 없음";
+"extensions.notification_content.error.request.other" = "200이 아닌 상태 코드를 받았습니다(%li)";
+"extensions.notification_content.error_state.hide_details" = "세부 정보 숨기기";
+"extensions.notification_content.error_state.message" = "스트림 또는 파일을 불러오지 못했습니다. 접근할 수 있는지 확인한 후 다시 시도하세요.";
+"extensions.notification_content.error_state.retry" = "다시 시도";
+"extensions.notification_content.error_state.show_details" = "세부 정보 표시";
+"extensions.notification_content.error_state.title" = "미디어를 사용할 수 없음";
 "ha_api.api_error.cant_build_url" = "API URL을 빌드할 수 없습니다.";
 "ha_api.api_error.invalid_response" = "Home Assistant로부터 잘못된 응답을 받았습니다.";
 "ha_api.api_error.manager_not_available" = "HA API Manager를 사용할 수 없습니다.";

@@ -79,6 +79,43 @@ struct WatchEntityScreenSnapshotTests {
         )
     }
 
+    /// What a camera's screen shows when no method could play it, with the reasons closed and open.
+    @Test func cameraThatCannotPlay() {
+        let details = [
+            L10n.Extensions.NotificationContent.Error.Request.hlsUnavailable,
+            L10n.CameraPlayer.Errors.noStreamAvailable,
+        ].joined(separator: "\n\n")
+        assertWatch(
+            WatchCameraStreamErrorView(details: details, onRetry: {}),
+            named: "camera-error",
+            drawHierarchyInKeyWindow: true
+        )
+        assertWatch(
+            WatchCameraStreamErrorView(details: details, showsDetails: true, onRetry: {}),
+            named: "camera-error-details",
+            drawHierarchyInKeyWindow: true
+        )
+        assertWatch(
+            WatchCameraStreamErrorView(details: "", onRetry: {}),
+            named: "camera-error-no-details",
+            drawHierarchyInKeyWindow: true
+        )
+    }
+
+    /// What the watch app plays over a camera's picture goes under the buttons the screen draws.
+    @Test func cameraPlayedOver() {
+        assertWatch(
+            WatchEntityScreenView(
+                screen: WatchEntitySample.named("camera").screen,
+                chrome: .drawn,
+                live: AnyView(LinearGradient(colors: [.teal, .indigo], startPoint: .top, endPoint: .bottom)),
+                onAction: { _ in },
+                onColors: {}
+            ),
+            named: "camera-live"
+        )
+    }
+
     @Test func holdingALockedLock() {
         guard case let .fill(fill) = WatchEntitySample.named("lock-locked").screen.content else {
             Issue.record("A lock is a fill")

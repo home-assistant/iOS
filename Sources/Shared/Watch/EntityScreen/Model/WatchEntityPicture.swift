@@ -13,6 +13,9 @@ public struct WatchEntityPicture: Equatable {
     public var progress: Double?
     /// The colour behind the icon while there is no picture.
     public var color: Color
+    /// Whether the picture is what a camera sees, which the watch plays live over it: the picture is
+    /// what shows until the stream starts.
+    public var isLive: Bool
 
     public init(
         path: String? = nil,
@@ -20,7 +23,8 @@ public struct WatchEntityPicture: Equatable {
         title: String? = nil,
         subtitle: String? = nil,
         progress: Double? = nil,
-        color: Color
+        color: Color,
+        isLive: Bool = false
     ) {
         self.path = path
         self.icon = icon
@@ -28,5 +32,6 @@ public struct WatchEntityPicture: Equatable {
         self.subtitle = subtitle
         self.progress = progress
         self.color = color
+        self.isLive = isLive
     }
 }

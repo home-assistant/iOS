@@ -187,7 +187,16 @@ struct WatchEntityScreenBuilderStatesTests {
     @Test func aCameraIsItsPicture() {
         #expect(picture("camera")?.path == "/api/camera_proxy/camera.driveway")
         #expect(picture("image")?.path == "/api/image_proxy/image.doorbell")
-        #expect(screen("camera").trailing?.action == .refresh)
+        #expect(screen("image").trailing?.action == .refresh)
+    }
+
+    /// The watch plays a camera's stream over its picture, which leaves nothing to refresh. An image
+    /// entity and cover art stay still.
+    @Test func onlyACamerasPictureIsLive() {
+        #expect(picture("camera")?.isLive == true)
+        #expect(screen("camera").trailing == nil)
+        #expect(picture("image")?.isLive == false)
+        #expect(picture("media-speaker")?.isLive == false)
     }
 
     // MARK: - Alarm

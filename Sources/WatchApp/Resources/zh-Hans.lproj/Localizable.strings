@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "此辅助管道没有语音转文本引擎。请选择具有语音转文本引擎的管道，或在辅助设置中启用设备上的语音转文本。";
 "assist.watch.mic_button.tap_or_hold.title" = "Tap or hold to";
 "assist.watch.not_reachable.title" = "“语音助手”功能需要 iPhone 连接。您的 iPhone 当前无法访问。";
+"camera_player.errors.no_stream_available" = "没有流媒体";
 "cancel_label" = "取消";
 "cl_error.description.deferred_accuracy_too_low" = "要求的准确性不支持延迟模式。";
 "cl_error.description.deferred_canceled" = "延迟更新的请求已被应用程序或位置管理器取消。";
@@ -210,6 +211,15 @@
 "done_label" = "完成";
 "edit_label" = "编辑";
 "entity_picker.filter.area.all.title" = "全部区域";
+"extensions.notification_content.error.request.auth_failed" = "认证失败！";
+"extensions.notification_content.error.request.entity_not_found" = "实体“%@”未找到！";
+"extensions.notification_content.error.request.hls_unavailable" = "HLS 流不可用";
+"extensions.notification_content.error.request.other" = "得到了非 200 的状态码（%li）";
+"extensions.notification_content.error_state.hide_details" = "Hide details";
+"extensions.notification_content.error_state.message" = "The stream or file could not be loaded. Check that it is reachable and try again.";
+"extensions.notification_content.error_state.retry" = "Try again";
+"extensions.notification_content.error_state.show_details" = "Show details";
+"extensions.notification_content.error_state.title" = "Media unavailable";
 "ha_api.api_error.cant_build_url" = "无法构建API URL";
 "ha_api.api_error.invalid_response" = "从Home Assistant中收到的反馈无效";
 "ha_api.api_error.manager_not_available" = "Home Assistant API 管理不可用";

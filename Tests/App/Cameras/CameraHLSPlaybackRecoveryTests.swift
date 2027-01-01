@@ -1,5 +1,6 @@
 import AVFoundation
 @testable import HomeAssistant
+@testable import Shared
 import Testing
 
 @MainActor

@@ -8,6 +8,7 @@ public struct WatchEntityScreenView: View {
     let screen: WatchEntityScreen
     let chrome: WatchEntityChrome
     let image: UIImage?
+    let live: AnyView?
     let onAction: (WatchEntityAction) -> Void
     let onColors: () -> Void
     @State private var holdProgress: Double = 0
@@ -22,16 +23,20 @@ public struct WatchEntityScreenView: View {
     /// How long the screen is held before it acts.
     public static let holdDuration: TimeInterval = 0.8
 
+    /// - Parameter live: what the watch app plays over a picture that is live (a camera's stream),
+    ///   under the buttons the screen draws itself. The players are the app's, so it brings them.
     public init(
         screen: WatchEntityScreen,
         chrome: WatchEntityChrome,
         image: UIImage? = nil,
+        live: AnyView? = nil,
         onAction: @escaping (WatchEntityAction) -> Void,
         onColors: @escaping () -> Void
     ) {
         self.screen = screen
         self.chrome = chrome
         self.image = image
+        self.live = live
         self.onAction = onAction
         self.onColors = onColors
     }
@@ -41,6 +46,12 @@ public struct WatchEntityScreenView: View {
     public var dragOrigin: WatchEntityFill.Origin? {
         guard screen.level?.isDraggable == true, case let .fill(fill) = screen.content else { return nil }
         return fill.origin
+    }
+
+    /// Whether the screen is a picture the watch plays live over.
+    public var isLive: Bool {
+        guard case let .picture(picture) = screen.content else { return false }
+        return picture.isLive && !screen.isUnavailable
     }
 
     func tapped() {
@@ -66,6 +77,11 @@ public struct WatchEntityScreenView: View {
 
     public var body: some View {
         content
+            .overlay {
+                if isLive {
+                    live
+                }
+            }
             .opacity(screen.isUnavailable ? 0.6 : 1)
             .overlay {
                 if chrome == .drawn {

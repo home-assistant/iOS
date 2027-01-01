@@ -55,6 +55,59 @@ struct WatchEntityScreenViewsTests {
         #expect(view(picture, recorder).dragOrigin == nil)
     }
 
+    /// What the watch app plays over a screen is only drawn over a camera's picture, and not over
+    /// one that cannot be reached.
+    @Test func onlyALivePictureIsPlayedOver() {
+        let recorder = Recorder()
+        let camera = WatchEntityScreen(content: .picture(.init(color: .black, isLive: true)))
+        #expect(view(camera, recorder).isLive)
+        var unavailable = camera
+        unavailable.isUnavailable = true
+        #expect(!view(unavailable, recorder).isLive)
+        #expect(!view(.init(content: .picture(.init(color: .black))), recorder).isLive)
+        #expect(!view(.init(content: .fill(.init(value: "On"))), recorder).isLive)
+    }
+
+    /// The reasons stay out of the way until they are asked for, and can be put away again.
+    @Test func theCameraErrorStateOpensAndClosesItsDetails() async {
+        let details = "HLS stream unavailable"
+        let driver = await SwiftUIScreenDriver.show(
+            WatchCameraStreamErrorView(details: details, onRetry: {}),
+            size: CGSize(width: 208, height: 248),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+        let strings = L10n.Extensions.NotificationContent.ErrorState.self
+
+        let hiddenAtFirst = await !driver.accessibilityLabels().contains(details)
+        #expect(hiddenAtFirst)
+        let opened = await driver.tapButton(titled: strings.showDetails)
+        #expect(opened)
+        let shown = await driver.accessibilityLabels().contains(details)
+        #expect(shown)
+        let closed = await driver.tapButton(titled: strings.hideDetails)
+        #expect(closed)
+        let hiddenAgain = await !driver.accessibilityLabels().contains(details)
+        #expect(hiddenAgain)
+    }
+
+    @Test func theCameraErrorStateTriesAgain() async {
+        var retries = 0
+        let driver = await SwiftUIScreenDriver.show(
+            WatchCameraStreamErrorView(details: "") { retries += 1 },
+            size: CGSize(width: 208, height: 248),
+            inNavigationStack: false
+        )
+        defer { driver.close() }
+
+        let tapped = await driver.tapButton(titled: L10n.Extensions.NotificationContent.ErrorState.retry)
+        #expect(tapped)
+        #expect(retries == 1)
+        // With nothing to detail there is no row to open.
+        let labels = await driver.accessibilityLabels()
+        #expect(!labels.contains(L10n.Extensions.NotificationContent.ErrorState.showDetails))
+    }
+
     @Test func everyButtonReportsItsAction() {
         let recorder = Recorder()
         let record: (WatchEntityAction) -> Void = { recorder.actions.append($0) }

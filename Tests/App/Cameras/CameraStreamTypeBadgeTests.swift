@@ -1,4 +1,5 @@
 @testable import HomeAssistant
+import Shared
 import SwiftUI
 import Testing
 import UIKit

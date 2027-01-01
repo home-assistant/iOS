@@ -67,6 +67,8 @@ struct WatchEntityScreenHost: View {
             screen: screen,
             chrome: WatchEntityBars.isAvailable ? .system : .drawn,
             image: viewModel.image,
+            // A camera's stream, over its picture.
+            live: AnyView(WatchCameraLiveView(entityId: viewModel.entityId, serverId: viewModel.serverId)),
             onAction: handle,
             onColors: { path.append(.colors) }
         )

@@ -1,4 +1,5 @@
 @testable import HomeAssistant
+@testable import Shared
 import XCTest
 
 /// The cascade the camera player runs: which method is on screen, when the loader covers it, and
