@@ -21,8 +21,8 @@ struct TVGraphDetailsView: View {
     private let ranges: [TVGraphRange]
     private let emptyText: String
     private let load: @MainActor (TVGraphRange) async -> TVGraph
-    /// The range the graph handed over is of, which need not be read again.
-    private let initialRange: TVGraphRange
+    /// The range the graph is of, which need not be read again.
+    @State private var readRange: TVGraphRange
 
     init(
         title: String,
@@ -36,7 +36,7 @@ struct TVGraphDetailsView: View {
         self.ranges = ranges
         self.emptyText = emptyText
         self.load = load
-        self.initialRange = range
+        self._readRange = State(initialValue: range)
         self._range = State(initialValue: range)
         self._graph = State(initialValue: initial)
     }
@@ -77,14 +77,16 @@ struct TVGraphDetailsView: View {
         .background { TVDashboardBackground() }
         .defaultFocus($focus, .graph)
         .task(id: range) {
-            if range == initialRange, graph != nil {
+            if range == readRange, graph != nil {
                 return
             }
-            let loaded = await load(range)
-            guard !Task.isCancelled else {
+            let asked = range
+            let loaded = await load(asked)
+            guard !Task.isCancelled, asked == range else {
                 return
             }
             graph = loaded
+            readRange = asked
             marker = nil
         }
     }

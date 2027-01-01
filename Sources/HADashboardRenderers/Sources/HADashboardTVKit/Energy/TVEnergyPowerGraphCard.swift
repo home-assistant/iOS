@@ -26,7 +26,10 @@ struct TVEnergyPowerGraphCard: View {
                 emptyText: strings.energy.noData
             ))
         } else {
-            TVMessageCardView(title: card.options.title, message: context.strings.statisticsLoading)
+            TVMessageCardView(
+                title: card.options.title,
+                message: collection.hasPowerFailed ? strings.energy.failed : context.strings.statisticsLoading
+            )
         }
     }
 

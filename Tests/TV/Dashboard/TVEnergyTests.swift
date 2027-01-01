@@ -44,6 +44,33 @@ struct TVEnergyTests {
         #expect(collection.range.end < now)
     }
 
+    /// Waits for what the cards bring about, for a while: what is expected of it then says it did not come.
+    private func wait(until isMet: () -> Bool) async {
+        let deadline = ContinuousClock.now + .seconds(20)
+        while !isMet(), ContinuousClock.now < deadline {
+            await Task.yield()
+        }
+    }
+
+    /// What was read of one period is not shown under another.
+    @Test func anotherPeriodStartsWithNothingRead() async throws {
+        let context = DashboardContext()
+        context.energyPreferences = EnergyDashboardPreferences(sources: [
+            .solar(EnergySolarSource(statistic: "solar")),
+        ])
+        context.loadStatisticsDuringPeriod = { request in
+            ["solar": [DashboardStatisticsPoint(start: request.start, end: request.start, change: 1)]]
+        }
+        let collection = TVEnergyCollection(timeZone: zone)
+        let card = Task { await collection.follow(context) }
+        await wait { collection.data != nil }
+        card.cancel()
+        #expect(collection.data != nil)
+        collection.move(forward: false)
+        #expect(collection.data == nil)
+        #expect(!collection.hasFailed)
+    }
+
     /// Many cards ask when a page appears, and again each time it is drawn.
     @Test func cardsThatAskTogetherAreReadForOnce() async throws {
         let context = DashboardContext()
@@ -66,9 +93,7 @@ struct TVEnergyTests {
         }
         let collection = TVEnergyCollection(timeZone: zone)
         let cards = (0 ..< 4).map { _ in Task { await collection.follow(context) } }
-        while collection.data == nil {
-            await Task.yield()
-        }
+        await wait { collection.data != nil }
         cards.forEach { $0.cancel() }
         #expect(requests.count == 1)
         #expect(requests.first?.units == ["energy": "kWh"])
@@ -89,10 +114,9 @@ struct TVEnergyTests {
         ])
         let collection = TVEnergyCollection(timeZone: zone)
         let card = Task { await collection.follow(context) }
-        while !collection.hasFailed {
-            await Task.yield()
-        }
+        await wait { collection.hasFailed }
         card.cancel()
+        #expect(collection.hasFailed)
         #expect(collection.data == nil)
     }
 

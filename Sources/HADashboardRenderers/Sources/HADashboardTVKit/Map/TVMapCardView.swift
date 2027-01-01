@@ -66,7 +66,10 @@ struct TVMapCardView: View {
     }
 
     private var accessibilityLabel: String {
-        ([card.title].compactMap { $0 } + places.filter { !$0.isZone }.map(\.name)).joined(separator: ", ")
+        // The zones of a map with nothing else on it.
+        let others = places.filter { !$0.isZone }
+        return ([card.title].compactMap { $0 } + (others.isEmpty ? places : others).map(\.name))
+            .joined(separator: ", ")
     }
 }
 

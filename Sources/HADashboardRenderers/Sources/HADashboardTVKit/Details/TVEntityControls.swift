@@ -40,10 +40,7 @@ struct TVEntityControls {
             return cover(entity, attributes)
                 + commands(FeatureCommands.coverTilt(entity, strings: dashboardStrings), domain, prefix: "tilt-")
         case .valve:
-            return [
-                button("open", strings.open, .valveOpenIcon, .init(domain: .valve, service: .openValve)),
-                button("close", strings.close, .valveClosedIcon, .init(domain: .valve, service: .closeValve)),
-            ]
+            return valve(attributes)
         case .lock:
             return [
                 button("lock", strings.lock, .lockIcon, .init(domain: .lock, service: .lock)),
@@ -199,13 +196,31 @@ struct TVEntityControls {
         }]
     }
 
+    /// What the valve says it can do: the server refuses the rest.
+    private func valve(_ attributes: DashboardEntityAttributes) -> [TVEntityControl] {
+        let features = Int(attributes.number("supported_features") ?? 0)
+        return [
+            ValveFeature.open.isSupported(by: features)
+                ? button("open", strings.open, .valveOpenIcon, .init(domain: .valve, service: .openValve)) : nil,
+            ValveFeature.stop.isSupported(by: features)
+                ? button("stop", strings.stop, .stopIcon, .init(domain: .valve, service: .stopValve)) : nil,
+            ValveFeature.close.isSupported(by: features)
+                ? button("close", strings.close, .valveClosedIcon, .init(domain: .valve, service: .closeValve)) : nil,
+        ].compactMap(\.self)
+    }
+
+    /// What the cover says it can do: the server refuses the rest.
     private func cover(_ entity: HAEntity, _ attributes: DashboardEntityAttributes) -> [TVEntityControl] {
+        let rules = CoverRules(state: entity.state, attributes: entity.attributes.dictionary)
         var controls = [
-            button("open", strings.open, .arrowUpIcon, .init(domain: .cover, service: .openCover)),
-            button("stop", strings.stop, .stopIcon, .init(domain: .cover, service: .stopCover)),
-            button("close", strings.close, .arrowDownIcon, .init(domain: .cover, service: .closeCover)),
-        ]
-        if let position = attributes.number("current_position") {
+            rules.supports(.open)
+                ? button("open", strings.open, .arrowUpIcon, .init(domain: .cover, service: .openCover)) : nil,
+            rules.supports(.stop)
+                ? button("stop", strings.stop, .stopIcon, .init(domain: .cover, service: .stopCover)) : nil,
+            rules.supports(.close)
+                ? button("close", strings.close, .arrowDownIcon, .init(domain: .cover, service: .closeCover)) : nil,
+        ].compactMap(\.self)
+        if rules.canSetValue(.position), let position = attributes.number("current_position") {
             controls.append(percentageStepper("position", strings.position, position) {
                 .init(domain: .cover, service: .setCoverPosition, data: ["position": .number($0)])
             })

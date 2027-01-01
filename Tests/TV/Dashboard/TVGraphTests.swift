@@ -3,6 +3,8 @@ import Foundation
 @testable import HADashboardTVKit
 import Testing
 
+// swiftformat:disable hoistAwait hoistTry
+
 @MainActor
 struct TVGraphTests {
     private let start = Date(timeIntervalSince1970: 1_780_000_000)
@@ -130,6 +132,53 @@ struct TVGraphTests {
         let fitting = TVGraph.Bounds(minimum: 20, maximum: 40, fitsValues: true)
         #expect(TVGraphScale.domain(of: plot(line, bounds: strict)) == 20 ... 40)
         #expect(TVGraphScale.domain(of: plot(line, bounds: fitting)) == 10 ... 50)
+    }
+
+    @Test func aPileFitsWhatItIsAsHighAs() {
+        let pile = plot(
+            [series([(0, 30)]), series([(0, 30)])],
+            kind: .bars(.day, isStacked: true),
+            bounds: TVGraph.Bounds(maximum: 40, fitsValues: true)
+        )
+        #expect(TVGraphScale.domain(of: pile).upperBound == 60)
+    }
+
+    @Test func aLogarithmicScaleKeepsTheLowestTheCardSets() {
+        let bounds = TVGraph.Bounds(minimum: 20, isLogarithmic: true)
+        #expect(TVGraphScale.domain(of: plot([series([(0, 10), (1, 100)])], bounds: bounds)).lowerBound == 20)
+        let fitting = TVGraph.Bounds(minimum: 20, fitsValues: true, isLogarithmic: true)
+        let bars = plot([series([(0, 30), (1, 100)])], kind: .bars(.day, isStacked: false), bounds: fitting)
+        #expect(TVGraphScale.domain(of: bars).lowerBound == 20)
+    }
+
+    /// February is not as long as the others.
+    @Test func monthsAreReadFromMiddleToMiddle() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        func day(_ month: Int, _ day: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2026, month: month, day: day)))
+        }
+        let graph = try TVGraph(
+            interval: DateInterval(start: day(1, 1), end: day(4, 1)),
+            plots: [],
+            step: 2_629_800,
+            months: calendar
+        )
+        let march = try graph.moment(day(3, 20), movedBy: 0)
+        #expect(try march == day(3, 1).addingTimeInterval(15.5 * 86400))
+        #expect(try graph.moment(march, movedBy: -1) == day(2, 15))
+        #expect(graph.moment(march, movedBy: 1) == march)
+        #expect(try graph.moment(march, movedBy: -9) == day(1, 1).addingTimeInterval(15.5 * 86400))
+    }
+
+    @Test func aGraphWithNoLegendIsNamedAfterItsLines() {
+        let graph = TVGraph(
+            interval: DateInterval(start: date(0), end: date(24)),
+            plots: [plot([series([(0, 1)])])],
+            step: 900
+        )
+        #expect(graph.spokenNames == graph.plots.flatMap(\.series).map(\.name))
+        #expect(!graph.spokenNames.isEmpty)
     }
 
     @Test func zeroHasNoPlaceOnALogarithmicScale() {

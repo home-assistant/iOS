@@ -70,48 +70,4 @@ struct TVEnergyGaugeView: View {
         return context.states.entity(entry.entityId) == nil ? .withoutState : .available
     }
 }
-
-/// A part of a half circle, from the left over the top to the right.
-struct TVGaugeArc: Shape {
-    static let width: CGFloat = 26
-    static let style = StrokeStyle(lineWidth: width)
-
-    /// From 0 on the left to 1 on the right.
-    let from: Double
-    let to: Double
-
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            path.addArc(
-                center: CGPoint(x: rect.midX, y: rect.maxY),
-                radius: min(rect.width / 2, rect.height) - Self.width / 2,
-                startAngle: .degrees(180 + 180 * from),
-                endAngle: .degrees(180 + 180 * to),
-                clockwise: false
-            )
-        }
-    }
-}
-
-/// What points at a place on the arc, from outside the text in its middle.
-struct TVGaugeNeedle: Shape {
-    let share: Double
-
-    func path(in rect: CGRect) -> Path {
-        let centre = CGPoint(x: rect.midX, y: rect.maxY)
-        let radius = min(rect.width / 2, rect.height)
-        let angle = Double.pi * (1 + share)
-        func point(_ distance: CGFloat, _ offset: Double) -> CGPoint {
-            CGPoint(x: centre.x + distance * cos(angle + offset), y: centre.y + distance * sin(angle + offset))
-        }
-        return Path { path in
-            path.addLines([
-                point(radius + 2, 0),
-                point(radius - TVGaugeArc.width - 16, -0.11),
-                point(radius - TVGaugeArc.width - 16, 0.11),
-            ])
-            path.closeSubpath()
-        }
-    }
-}
 #endif
