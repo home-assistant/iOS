@@ -9498,6 +9498,10 @@ public enum L10n {
           return L10n.tr("Localizable", "watch.home.device.part_of", String(describing: p1))
         }
       }
+      public enum Favorite {
+        /// Remove from favorites
+        public static var remove: String { return L10n.tr("Localizable", "watch.home.favorite.remove") }
+      }
       public enum Run {
         public enum Confirmation {
           /// Are you sure you want to run "%@"?

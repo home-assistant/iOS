@@ -23,7 +23,7 @@ struct WatchHoldableButtonStyleModifier: ViewModifier {
 }
 
 public extension View {
-    /// The plain style, for buttons that can also be held inside ``watchHoldPrompt(entityId:)``.
+    /// The plain style, for buttons that can also be held inside a `watchHoldPrompt`.
     func watchHoldableButtonStyle() -> some View {
         modifier(WatchHoldableButtonStyleModifier())
     }

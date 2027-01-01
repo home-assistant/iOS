@@ -14,6 +14,7 @@ struct WatchFolderRow: View {
         } label: {
             label
         }
+        .watchHoldableButtonStyle()
         .modify { view in
             if layout == .grid {
                 view.watchHomeItemGridStyle(tint: backgroundForWatchItem)
