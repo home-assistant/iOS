@@ -9,6 +9,7 @@ public struct DashboardAnalyticsPage<Host: DashboardPanelsHost>: View {
     @ObservedObject private var host: Host
     @State private var state = DashboardSystemLoadState<AnalyticsPreferences>.loading
     @State private var error: String?
+    @StateObject private var saver = DashboardSettingsSaver<AnalyticsPreferences>()
 
     private static var learnMoreURL: URL {
         URL(string: "https://www.home-assistant.io/integrations/analytics/")!
@@ -60,9 +61,7 @@ public struct DashboardAnalyticsPage<Host: DashboardPanelsHost>: View {
                     Toggle(isOn: Binding(
                         get: { preferences[part] },
                         set: { isOn in
-                            Task {
-                                await save(preferences.setting(part, to: isOn))
-                            }
+                            save(part, isOn)
                         }
                     )) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -106,22 +105,29 @@ public struct DashboardAnalyticsPage<Host: DashboardPanelsHost>: View {
     private func load() async {
         switch await host.system(.analytics) {
         case let .success(value):
-            state = .loaded(AnalyticsPreferences(value: value["preferences"]))
+            let preferences = AnalyticsPreferences(value: value["preferences"])
+            saver.read(preferences)
+            state = .loaded(preferences)
         case let .failure(error):
             state = .failed(error.message)
         }
     }
 
-    /// `analytics/preferences`: shown at once, and put back when the server refuses it.
-    private func save(_ preferences: AnalyticsPreferences) async {
-        let previous = state
+    /// `analytics/preferences`: shown at once, and put back to what the server holds when it refuses. One
+    /// save at a time, each with what was changed before it.
+    private func save(_ part: AnalyticsPreferences.Part, _ isOn: Bool) {
+        guard let current = state.value else {
+            return
+        }
+        let preferences = current.setting(part, to: isOn)
         state = .loaded(preferences)
-        switch await host.system(.setAnalytics(preferences)) {
-        case let .success(value):
-            state = .loaded(AnalyticsPreferences(value: value["preferences"]))
-        case let .failure(failure):
-            state = previous
+        saver.save(preferences) { sent in
+            await host.system(.setAnalytics(sent)).mapError { SystemPagesServerError(message: $0.message) }
+        } onFailure: { failure, refused in
             error = failure.message ?? panelStrings.errorLabel
+            if state.value == refused, let saved = saver.saved {
+                state = .loaded(saved)
+            }
         }
     }
 }

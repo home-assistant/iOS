@@ -24,6 +24,8 @@ final class DashboardProfileModel<Host: DashboardPanelsHost>: ObservableObject {
     /// What to say about something the server turned down.
     @Published var failure: DashboardProfileFailure?
 
+    /// What the server last said it holds, for a change it refuses.
+    private var confirmed: [FrontendUserDataKey: HADashboardValue] = [:]
     /// The save in flight for each key; a newer change to the same key replaces it.
     private var saves: [FrontendUserDataKey: Task<Void, Never>] = [:]
 
@@ -79,7 +81,11 @@ final class DashboardProfileModel<Host: DashboardPanelsHost>: ObservableObject {
         async let panelsValue = host.profile(.panels)
         async let dashboardsValue = host.profile(.dashboards)
         for (key, reply) in await [(FrontendUserDataKey.language, language), (.theme, theme), (.core, core)] {
-            userData[key] = try? reply.get()["value"]
+            // What was read before stays when the server does not answer.
+            if case let .success(answer) = reply {
+                userData[key] = answer["value"]
+                confirmed[key] = answer["value"]
+            }
         }
         themes = await (try? themesValue.get()).map(DashboardThemes.init(value:)) ?? themes
         panels = await (try? panelsValue.get()) ?? panels
@@ -113,10 +119,24 @@ final class DashboardProfileModel<Host: DashboardPanelsHost>: ObservableObject {
                     return
                 }
             }
-            if case let .failure(error) = await host.profile(.saveUserData(key, value)) {
-                failure = DashboardProfileFailure(title: failureTitle, message: error.message)
-                userData[key] = try? await host.profile(.userData(key)).get()["value"]
+            // A later change took this one's place: what the server says of it is not news.
+            let result = await host.profile(.saveUserData(key, value))
+            guard !Task.isCancelled else {
+                return
             }
+            guard case let .failure(error) = result else {
+                confirmed[key] = value
+                return
+            }
+            failure = DashboardProfileFailure(title: failureTitle, message: error.message)
+            let held = await host.profile(.userData(key))
+            guard !Task.isCancelled else {
+                return
+            }
+            if case let .success(answer) = held {
+                confirmed[key] = answer["value"]
+            }
+            userData[key] = confirmed[key]
         }
     }
 

@@ -109,7 +109,11 @@ public struct DashboardDevicesPage<Host: DashboardPanelsHost>: View {
 
     private var addButton: some View {
         Button {
-            isAdding = true
+            if addIntegration == nil {
+                host.presentUnavailable(registriesStrings.devices.addDevice)
+            } else {
+                isAdding = true
+            }
         } label: {
             Label(registriesStrings.devices.addDevice, systemSymbol: .plus)
         }

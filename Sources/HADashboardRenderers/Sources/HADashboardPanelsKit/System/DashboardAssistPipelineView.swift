@@ -6,6 +6,7 @@ import SwiftUI
 /// engine. It only shows them: they are changed on the server.
 struct DashboardAssistPipelineView: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
+    @Environment(\.dashboardVoiceStrings) private var voiceStrings
     @Environment(\.locale) private var locale
     @EnvironmentObject private var context: DashboardContext
     let pipeline: AssistPipelineSummary
@@ -38,7 +39,7 @@ struct DashboardAssistPipelineView: View {
                 LabeledContent(strings.voiceSpeechToText, value: engineName(pipeline.speechToTextEngine))
                 LabeledContent(strings.voiceTextToSpeech, value: engineName(pipeline.textToSpeechEngine))
                 if let voice = pipeline.textToSpeechVoice {
-                    LabeledContent("", value: voice)
+                    LabeledContent(voiceStrings.voice, value: voice)
                 }
                 LabeledContent(strings.voiceWakeWord, value: engineName(pipeline.wakeWordEntity))
             }

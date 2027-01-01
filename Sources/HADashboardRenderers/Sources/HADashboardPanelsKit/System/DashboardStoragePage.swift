@@ -122,11 +122,16 @@ public struct DashboardStoragePage<Host: DashboardPanelsHost>: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(isCalculating ? strings.databaseAnalyzing : strings.databaseDescription)
                 if let generatedAt = database?.generatedAt, !isCalculating {
-                    let formatter = RelativeDateTimeFormatter()
-                    Text(strings.databaseAsOf(formatter.localizedString(for: generatedAt, relativeTo: now ?? Date())))
+                    Text(strings.databaseAsOf(age(of: generatedAt)))
                 }
             }
         }
+    }
+
+    private func age(of date: Date) -> String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = locale
+        return formatter.localizedString(for: date, relativeTo: now ?? Date())
     }
 
     private func entityRow(_ entity: DatabaseEntityUsage) -> some View {

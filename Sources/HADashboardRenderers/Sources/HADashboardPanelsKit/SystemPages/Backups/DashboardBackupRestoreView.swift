@@ -147,8 +147,9 @@ struct DashboardBackupRestoreView<Host: DashboardSystemPagesHost>: View {
         }
         step = .progress
         let events = Task {
-            for await event in host.systemPagesEvents(.backupEvents) {
-                follow(event)
+            for await event in host.systemPagesEvents(.backupEvents) where follow(event) {
+                // The subscription goes on for as long as it is listened to.
+                break
             }
         }
         defer { events.cancel() }
@@ -165,16 +166,23 @@ struct DashboardBackupRestoreView<Host: DashboardSystemPagesHost>: View {
         _ = await events.value
     }
 
-    /// `_subscribeBackupEvents`' handler.
-    private func follow(_ event: HADashboardValue) {
+    /// `_subscribeBackupEvents`' handler. Whether the restore is over.
+    private func follow(_ event: HADashboardValue) -> Bool {
         guard let event = BackupManagerEvent(value: event), event.managerState == .restoreBackup else {
-            return
+            return false
         }
         switch event.state {
-        case "completed": dismiss()
-        case "failed": failure = strings.restoreFailed
-        case "in_progress": stage = event.stage
-        default: break
+        case "completed":
+            dismiss()
+            return true
+        case "failed":
+            failure = strings.restoreFailed
+            return true
+        case "in_progress":
+            stage = event.stage
+            return false
+        default:
+            return false
         }
     }
 }

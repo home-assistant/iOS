@@ -132,14 +132,15 @@ extension RegistriesPictureField {
     /// The picture field of a form that keeps the picture's address under `picture`, drawn under
     /// one of the form's fields.
     static func inset(host: Host, after field: String, crop: RegistriesPictureCrop) -> RegistriesFormInset {
-        RegistriesFormInset(after: field) { data in
+        RegistriesFormInset(after: field) { data, isBusy in
             AnyView(RegistriesPictureField(
                 host: host,
                 value: Binding(
                     get: { data.wrappedValue["picture"]?.stringValue },
                     set: { data.wrappedValue["picture"] = $0.map(HADashboardValue.string) }
                 ),
-                crop: crop
+                crop: crop,
+                onUploadingChange: { isBusy.wrappedValue = $0 }
             ))
         }
     }

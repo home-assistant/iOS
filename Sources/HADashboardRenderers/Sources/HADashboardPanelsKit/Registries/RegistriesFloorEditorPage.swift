@@ -6,11 +6,16 @@ import SwiftUI
 /// it, as the areas page does after the dialog.
 struct RegistriesFloorEditorPage<Host: DashboardRegistriesHost>: View {
     @Environment(\.registriesStrings) private var strings
+    @Environment(\.registriesIsPushed) private var isPushed
     @ObservedObject var host: Host
     /// The floor to change, `nil` for a new one.
     let floorId: String?
     var onDone: () -> Void = {}
     @State private var data: [String: HADashboardValue]?
+    /// What went wrong when the entry was read; `nil` while it is.
+    @State private var failure: String??
+    /// The floor made by an attempt whose areas were not all moved.
+    @State private var createdId: String?
 
     var body: some View {
         Group {
@@ -34,12 +39,19 @@ struct RegistriesFloorEditorPage<Host: DashboardRegistriesHost>: View {
                     }
                 )
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                DashboardSystemLoadingView(failure: failure)
+                    .toolbar {
+                        // The form has its own, once there is one.
+                        if !isPushed {
+                            ToolbarItem(placement: .cancellationAction) {
+                                DashboardDismissButton(isNew: false, cancelTitle: strings.cancel)
+                            }
+                        }
+                    }
             }
         }
         .task {
-            data = await load()
+            await load()
         }
     }
 
@@ -52,36 +64,54 @@ struct RegistriesFloorEditorPage<Host: DashboardRegistriesHost>: View {
     }
 
     private func save(_ data: [String: HADashboardValue]) async -> String? {
-        switch await host.registries(RegistriesFloorEditor.request(data, floorId: floorId)) {
+        var areasBefore = areasBefore
+        if let createdId {
+            // Some of its areas may have been moved already, and taken out of the form since.
+            switch await host.config(.areas) {
+            case let .success(areas):
+                areasBefore = (areas.arrayValue ?? []).filter { $0["floor_id"]?.stringValue == createdId }
+                    .compactMap { $0["area_id"]?.stringValue }
+            case let .failure(error):
+                return error.message ?? ""
+            }
+        }
+        // One made by an attempt whose areas were not all moved is changed, rather than made again.
+        switch await host.registries(RegistriesFloorEditor.request(data, floorId: floorId ?? createdId)) {
         case let .failure(error):
             return error.message ?? ""
         case let .success(answer):
-            guard let savedId = floorId ?? answer["floor_id"]?.stringValue else {
+            guard let savedId = floorId ?? createdId ?? answer["floor_id"]?.stringValue else {
                 return nil
             }
+            if floorId == nil {
+                createdId = savedId
+            }
             for request in RegistriesFloorEditor.areaRequests(data, floorId: savedId, areasBefore: areasBefore) {
-                _ = await host.registries(request)
+                if let failure = await host.registriesError(request) {
+                    return failure
+                }
             }
             return nil
         }
     }
 
-    /// The floor's entry as the server lists it, else what the context knows of it.
-    private func load() async -> [String: HADashboardValue] {
+    /// The floor's entry as the server lists it. Nothing less is edited: saving writes all of it, and its
+    /// aliases would be taken from it.
+    private func load() async {
         guard let floorId else {
-            return RegistriesFloorEditor.data(of: nil, areaIds: [])
+            data = RegistriesFloorEditor.data(of: nil, areaIds: [])
+            return
         }
-        if case let .success(floors) = await host.config(.floors),
-           let entry = floors.arrayValue?.first(where: { $0["floor_id"]?.stringValue == floorId }) {
-            return RegistriesFloorEditor.data(of: entry, areaIds: areasBefore)
+        switch await host.config(.floors) {
+        case let .success(floors):
+            guard let entry = floors.arrayValue?.first(where: { $0["floor_id"]?.stringValue == floorId }) else {
+                failure = .some(nil)
+                return
+            }
+            data = RegistriesFloorEditor.data(of: entry, areaIds: areasBefore)
+        case let .failure(error):
+            failure = .some(error.message)
         }
-        guard let floor = host.context.hass.floors.first(where: { $0.floorId == floorId }) else {
-            return RegistriesFloorEditor.data(of: nil, areaIds: areasBefore)
-        }
-        var entry: [String: HADashboardValue] = ["name": .string(floor.name)]
-        entry["icon"] = floor.icon.map(HADashboardValue.string)
-        entry["level"] = floor.level.map { .number(Double($0)) }
-        return RegistriesFloorEditor.data(of: .object(entry), areaIds: areasBefore)
     }
 }
 
