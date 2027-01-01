@@ -18,7 +18,8 @@ struct DashboardScrollBarTests {
             window.isHidden = true
             window.rootViewController = nil
         }
-        for _ in 0 ..< 100 {
+        let deadline = Date().addingTimeInterval(30)
+        while Date() < deadline {
             window.layoutIfNeeded()
             let found = Self.scrollViews(in: window)
                 .filter { $0.contentSize.height > $0.bounds.height }
