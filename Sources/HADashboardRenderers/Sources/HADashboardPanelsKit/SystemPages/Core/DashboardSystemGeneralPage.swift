@@ -223,6 +223,8 @@ public struct DashboardSystemGeneralPage<Host: DashboardSystemPagesHost>: View {
                     Button(core.generalFindCurrencyValue) {
                         openURL(url)
                     }
+                    // Only the button itself: a row of a list is pressed anywhere for a button without a style.
+                    .buttonStyle(.borderless)
                     .haFont(.footnote)
                 }
             }

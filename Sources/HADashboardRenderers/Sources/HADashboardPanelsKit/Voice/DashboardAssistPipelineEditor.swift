@@ -81,6 +81,8 @@ struct DashboardAssistPipelineEditor<Host: DashboardVoiceHost>: View {
                         Button(strings.noCloudAction) {
                             host.context.perform(.navigate(path: VoiceRoute.cloud(.start).address))
                         }
+                        // Only the button itself: a row of a list is pressed anywhere for a button without a style.
+                        .buttonStyle(.borderless)
                     }
                 }
                 speechToTextSection

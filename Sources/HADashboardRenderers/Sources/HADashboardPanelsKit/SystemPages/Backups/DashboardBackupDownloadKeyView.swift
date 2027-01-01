@@ -43,6 +43,8 @@ struct DashboardBackupDownloadKeyView<Host: DashboardSystemPagesHost>: View {
                         await open(password: nil)
                     }
                 }
+                // Only the button itself: a row of a list is pressed anywhere for a button without a style.
+                .buttonStyle(.borderless)
                 .haFont(.footnote)
                 // The words around it are gray in the system's look.
                 .foregroundStyle(.tint)
