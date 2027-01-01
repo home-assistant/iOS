@@ -6,7 +6,7 @@ extension DashboardMarketplaceStrings {
     private static let marketplaceName = "Marketplace"
 
     /// The Marketplace pages' words in the user's language, which are the frontend's. What the server names
-    /// is not among them (``NativeHomeWords/nameMarketplaceFilters(in:)``).
+    /// is not among them (``NativeMarketplaceWords``).
     // swiftlint:disable:next function_body_length
     static func translated() -> DashboardMarketplaceStrings {
         let strings = DashboardMarketplaceStrings()

@@ -13,19 +13,26 @@ extension NativeHomeViewModel: DashboardMarketplaceHost {
         return await serverClient.marketplace(request)
     }
 
-    /// What the server calls the integrations' categories and the ways they connect. The words stay as they
-    /// are when it does not answer.
+    /// What the server calls the integrations' categories and the ways they connect. What it does not answer
+    /// for keeps the names it had.
     func loadMarketplaceWords() async {
-        async let categories = marketplaceWords(.integrationCategory)
-        async let connectivity = marketplaceWords(.integrationConnectivity)
-        await NativeHomeWords.nameMarketplaceFilters(in: categories.merging(connectivity) { category, _ in category })
+        async let categories = marketplaceNames(.integrationCategory)
+        async let connectivity = marketplaceNames(.integrationConnectivity)
+        var answers: [FrontendTranslationCategory: [String: String]] = [:]
+        answers[.integrationCategory] = await categories
+        answers[.integrationConnectivity] = await connectivity
+        if marketplaceWords.name(answers) {
+            // The pages are given the words by what surrounds them, which follows the view model.
+            objectWillChange.send()
+        }
     }
 
-    private func marketplaceWords(_ category: FrontendTranslationCategory) async -> [String: String] {
+    /// `nil` when the server did not answer.
+    private func marketplaceNames(_ category: FrontendTranslationCategory) async -> [String: String]? {
         guard case let .success(answer) = await dataEntryFlow(
             .translations(category: category, integrations: ["homeassistant"])
         ) else {
-            return [:]
+            return nil
         }
         return (answer["resources"]?.objectValue ?? [:]).compactMapValues(\.stringValue)
     }

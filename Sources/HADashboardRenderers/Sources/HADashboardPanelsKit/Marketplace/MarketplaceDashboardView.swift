@@ -38,7 +38,12 @@ struct MarketplaceDashboardView<Host: DashboardMarketplaceHost>: View {
     }
 
     private var request: MarketplaceShownList.Request {
-        .init(tab: tab, arrangement: arrangement.wrappedValue, revision: model.revision)
+        .init(
+            tab: tab,
+            arrangement: arrangement.wrappedValue,
+            revision: model.revision,
+            words: ObjectIdentifier(strings)
+        )
     }
 
     /// The list of the tab, `nil` until it was made: another tab's is none of this one's.

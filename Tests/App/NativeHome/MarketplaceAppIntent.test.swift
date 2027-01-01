@@ -38,6 +38,10 @@ struct MarketplaceAppIntentTests {
             #expect(stub.sentCommands.count == 1)
             let parts = try #require(DashboardServerClient.marketplaceParts(of: request.webSocketMessage))
             #expect(sent == parts.name)
+            // Field for field, as the pages write them.
+            let fields = try #require(parts.fields.anyValue as? [String: Any])
+            let data = try #require(stub.connection.sent.last?.data)
+            #expect(NSDictionary(dictionary: data) == NSDictionary(dictionary: fields), "\(request)")
             let command = try #require(DashboardServerCommand(rawValue: sent))
             #expect(command.changesServer == request.changesServer)
             commands.insert(command)
@@ -95,5 +99,40 @@ struct MarketplaceAppIntentTests {
         }
         #expect(DashboardServerClient.marketplaceParts(of: "text") == nil)
         #expect(DashboardServerClient.marketplaceParts(of: ["signal": "x"]) == nil)
+    }
+
+    // MARK: - What the pages follow
+
+    @Test func whatTheMarketplaceSaysIsFollowedUntilTheStreamIsLetGo() async throws {
+        for subscription in MarketplaceServerSubscription.allCases {
+            let parts = try #require(DashboardServerClient.marketplaceParts(of: subscription.webSocketMessage))
+            let stub = DashboardTestServer.install(
+                respond: { _ in .success(.empty) },
+                events: [parts.name: [["id": "1"]]]
+            )
+            var first: HADashboardValue?
+            for await message in stub.client.marketplaceEvents(subscription) {
+                first = message
+                break
+            }
+            #expect(first == ["id": "1"])
+            let sent = try #require(stub.connection.subscriptions.first { $0.type.command == parts.name })
+            let fields = try #require(parts.fields.anyValue as? [String: Any])
+            #expect(NSDictionary(dictionary: sent.data) == NSDictionary(dictionary: fields), "\(subscription)")
+        }
+    }
+
+    @Test func aServerThatRefusesTheEventsEndsTheStream() async {
+        let stub = DashboardTestServer.install(respond: { _ in .success(.empty) })
+        for await message in stub.client.marketplaceEvents(.config) {
+            Issue.record("A refused subscription says nothing: \(message)")
+        }
+    }
+
+    @Test func nothingIsFollowedOnAServerThatCannotBeReached() async {
+        let client = DashboardServerClient(server: DashboardTestServer.installUnreachable())
+        for await message in client.marketplaceEvents(.config) {
+            Issue.record("There is nobody to hear from: \(message)")
+        }
     }
 }

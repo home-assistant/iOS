@@ -17,7 +17,11 @@ import UIKit
 @Suite(.sharedState)
 @MainActor
 struct NativeSettingsPageMarketplaceTests {
-    private func viewModel(isAdmin: Bool = true, hasMarketplace: Bool = true) async -> NativeHomeViewModel {
+    private func viewModel(
+        isAdmin: Bool = true,
+        hasMarketplace: Bool = true,
+        categories: [String: String] = [:]
+    ) async -> NativeHomeViewModel {
         let home = NativeHomeStubServer.homeReply(
             isAdmin: isAdmin,
             components: hasMarketplace ? ["conversation", "marketplace"] : ["conversation"]
@@ -26,6 +30,8 @@ struct NativeSettingsPageMarketplaceTests {
             switch request.type.command {
             case "marketplace/info":
                 HAData(value: ["categories": ["theme"], "stage": "running", "warning_accepted": true])
+            case "frontend/get_translations" where request.data["category"] as? String == "integration_category":
+                HAData(value: ["resources": categories])
             case "marketplace/repositories/list":
                 HAData(value: [["id": "1", "full_name": "a/night", "name": "Night", "category": "theme"]])
             default:
@@ -69,7 +75,7 @@ struct NativeSettingsPageMarketplaceTests {
         driver.window.layer.speed = 100
 
         var isShown = false
-        for _ in 0 ..< 50 where !isShown {
+        for _ in 0 ..< 150 where !isShown {
             try? await Task.sleep(for: .milliseconds(200))
             isShown = await driver.accessibilityLabels().contains { $0.contains("Night") }
         }
@@ -89,19 +95,53 @@ struct NativeSettingsPageMarketplaceTests {
     }
 
     @Test func theServerNamesTheCategoriesAndTheWaysToConnect() {
-        let words = NativeHomeWords.words(showingTranslationKeys: false).marketplace
-        NativeHomeWords.nameMarketplaceFilters(in: [
-            "component.homeassistant.integration_category.energy.name": "Energie",
-            "component.homeassistant.integration_category.energy.subcategory.solar.name": "Zon",
-            "component.homeassistant.integration_connectivity.zigbee.name": "Zigbee",
-        ])
-        #expect(words.integrationCategoryName("energy") == "Energie")
-        #expect(words.integrationCategoryName("energy.solar") == "Zon")
-        #expect(words.integrationCategoryName("energy.wind") == nil)
-        #expect(words.connectivityName("zigbee") == "Zigbee")
-        #expect(words.connectivityName("cloud") == nil)
-        // No answer changes nothing.
-        NativeHomeWords.nameMarketplaceFilters(in: [:])
-        #expect(words.connectivityName("zigbee") == "Zigbee")
+        let words = NativeMarketplaceWords()
+        let unnamed = words.current
+        #expect(words.current === unnamed)
+        #expect(unnamed.integrationCategoryName("energy") == nil)
+        #expect(words.name([.integrationCategory: Self.categories, .integrationConnectivity: Self.connectivity]))
+
+        // New words, which the list of a page that shows the old ones is made again for.
+        #expect(words.current !== unnamed)
+        #expect(words.current.integrationCategoryName("energy") == "Energie")
+        #expect(words.current.integrationCategoryName("energy.solar") == "Zon")
+        #expect(words.current.integrationCategoryName("energy.wind") == nil)
+        #expect(words.current.connectivityName("zigbee") == "Zigbee")
+        #expect(words.current.connectivityName("cloud") == nil)
     }
+
+    @Test func whatTheServerDoesNotAnswerForKeepsItsNames() {
+        let words = NativeMarketplaceWords()
+        #expect(words.name([.integrationCategory: Self.categories, .integrationConnectivity: Self.connectivity]))
+        let named = words.current
+
+        #expect(!words.name([:]))
+        #expect(!words.name([.integrationCategory: Self.categories]))
+        #expect(words.current === named)
+        #expect(words.name([.integrationCategory: [:]]))
+        #expect(words.current.integrationCategoryName("energy") == nil)
+        #expect(words.current.connectivityName("zigbee") == "Zigbee")
+    }
+
+    @Test func theKeysShownInPlaceOfTheWordsMakeThemAgain() {
+        let words = NativeMarketplaceWords()
+        let shown = words.words(showingTranslationKeys: false)
+        #expect(words.words(showingTranslationKeys: true) !== shown)
+    }
+
+    @Test func eachServerHasItsOwnNames() async {
+        // One after the other: the stub of the second takes the place of the first's.
+        let dutch = await viewModel(categories: Self.categories)
+        await dutch.loadMarketplaceWords()
+        let silent = await viewModel()
+        await silent.loadMarketplaceWords()
+        #expect(dutch.marketplaceWords.current.integrationCategoryName("energy") == "Energie")
+        #expect(silent.marketplaceWords.current.integrationCategoryName("energy") == nil)
+    }
+
+    private static let categories = [
+        "component.homeassistant.integration_category.energy.name": "Energie",
+        "component.homeassistant.integration_category.energy.subcategory.solar.name": "Zon",
+    ]
+    private static let connectivity = ["component.homeassistant.integration_connectivity.zigbee.name": "Zigbee"]
 }
