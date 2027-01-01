@@ -25,6 +25,8 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     public var discoveredFlows = DashboardPanelsPreviewFixtures.discoveredFlows
     /// Whether the registries can be read; `false` draws the settings pages' failure.
     public var canReadRegistries = true
+    /// Answers of the registries that are not the fixtures' own; `nil` for a request leaves it to those.
+    public var configAnswer: ((ConfigServerRequest) -> HADashboardValue?)?
     /// What the profile reads and changes.
     public let profileServer: DashboardProfilePreviewServer
     /// How many times the profile asked to log out.
@@ -160,7 +162,7 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
 
     public func config(_ request: ConfigServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
         canReadRegistries
-            ? .success(DashboardConfigPreviewFixtures.answer(request))
+            ? .success(configAnswer?(request) ?? DashboardConfigPreviewFixtures.answer(request))
             : .failure(DashboardPanelError(message: "The server could not be reached."))
     }
 
