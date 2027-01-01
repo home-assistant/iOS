@@ -257,7 +257,8 @@ struct WidgetPictureElementsTimelineProviderTests {
 
     // MARK: - Picker
 
-    /// The picker lists every picture elements card of every dashboard, named after the card.
+    /// The picker lists every picture elements card a widget can show, of every dashboard, named
+    /// after the card.
     @available(iOS 17, *)
     @Test func thePickerListsTheCardsOfEveryDashboard() async throws {
         let connection = try install(panels: [
@@ -268,6 +269,7 @@ struct WidgetPictureElementsTimelineProviderTests {
                 ? .success(HAData(value: ["views": [["cards": [
                     ["type": "picture-elements", "title": "Ground floor", "image": "/local/a.png"],
                     ["type": "picture-elements", "image": "/local/b.png"],
+                    ["type": "picture-elements", "camera_image": "camera.door"],
                 ]]]]))
                 : .failure(widgetStubUnexpected)
         }

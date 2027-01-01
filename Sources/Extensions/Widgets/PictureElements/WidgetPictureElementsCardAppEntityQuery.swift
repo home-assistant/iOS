@@ -29,8 +29,10 @@ struct WidgetPictureElementsCardAppEntityQuery: EntityQuery {
                     dashboardPath: panel.path,
                     cards: cards
                 )
-                entities += references.enumerated().map { index, card in
-                    .init(
+                entities += references.enumerated().compactMap { index, card in
+                    // A card without a still picture, such as a camera, has nothing for a widget to show.
+                    guard WidgetPictureElementsLayout(card: cards[index]) != nil else { return nil }
+                    return .init(
                         id: card.id,
                         // A card without a title is told from the others by its place.
                         title: card.title ?? (index == 0 ? panel.title : "\(panel.title) (\(index + 1))"),
