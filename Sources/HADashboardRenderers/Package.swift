@@ -3,6 +3,7 @@ import PackageDescription
 
 /// What draws a dashboard, one library per kind of screen:
 ///
+/// - `HADashboardUIKit` draws a dashboard with SwiftUI on an iPhone, an iPad and a Mac.
 /// - `HADashboardPanelsKit` draws the built-in pages beside the dashboards: calendar, to-do lists, energy, history,
 ///   logbook, map, settings.
 /// - `HADashboardTVKit` draws a dashboard on an Apple TV, for a remote instead of a finger.
@@ -20,6 +21,7 @@ let package = Package(
         .watchOS(.v9),
     ],
     products: [
+        .library(name: "HADashboardUIKit", targets: ["HADashboardUIKit"]),
         .library(name: "HADashboardPanelsKit", targets: ["HADashboardPanelsKit"]),
         .library(name: "HADashboardTVKit", targets: ["HADashboardTVKit"]),
         .library(name: "HADashboardWatchKit", targets: ["HADashboardWatchKit"]),
@@ -28,13 +30,32 @@ let package = Package(
         // The Xcode project pins this one to a commit, which is the one used: the version here only names it.
         .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.35.1"),
         .package(url: "https://github.com/home-assistant/HAKit.git", from: "0.4.21"),
+        // Pinned to a commit in the Xcode project as well.
+        .package(url: "https://github.com/bgoncal/HADesignSystemKit.git", from: "0.20.0"),
+        .package(url: "https://github.com/bgoncal/HAIconicKit.git", from: "0.2.0"),
+        .package(url: "https://github.com/bgoncal/HAVocabularyKit.git", from: "0.2.0"),
         .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols", .upToNextMajor(from: "7.0.0")),
     ],
     targets: [
         .target(
+            name: "HADashboardUIKit",
+            dependencies: [
+                .product(name: "HADashboardKit", package: "HADashboardKit"),
+                .product(name: "HADashboardRuntimeKit", package: "HADashboardKit"),
+                .product(name: "HADashboardStrategiesKit", package: "HADashboardKit"),
+                "HADesignSystemKit",
+                .product(name: "HAEntityDisplayKit", package: "HADashboardKit"),
+                .product(name: "HAKit", package: "HAKit"),
+                "HAIconicKit",
+                "HAVocabularyKit",
+                "SFSafeSymbols",
+            ]
+        ),
+
+        .target(
             name: "HADashboardPanelsKit",
             dependencies: [
-                .product(name: "HADashboardUIKit", package: "HADashboardKit"),
+                "HADashboardUIKit",
                 .product(name: "HAKit", package: "HAKit"),
                 "SFSafeSymbols",
             ]
