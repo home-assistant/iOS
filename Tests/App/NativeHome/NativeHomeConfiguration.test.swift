@@ -25,6 +25,7 @@ struct NativeHomeConfigurationTests {
         #expect(configuration.viewPickerStyle == .titleMenu)
         #expect(configuration.automationEditorStyle == .platform)
         #expect(!configuration.usesPlatformComponents)
+        #expect(configuration.swipesBetweenViews)
         #expect(configuration.componentStyle == .frontend)
     }
 
@@ -39,6 +40,17 @@ struct NativeHomeConfigurationTests {
         let kept = NativeHomeConfiguration(defaults: defaults)
         #expect(kept.usesPlatformComponents == isOn)
         #expect(kept.componentStyle == (isOn ? .platform : .frontend))
+    }
+
+    @Test(arguments: [true, false])
+    func whetherASwipeGoesBetweenViewsIsKept(isOn: Bool) throws {
+        let (defaults, name) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set(!isOn, forKey: "nativeHome.swipesBetweenViews")
+
+        NativeHomeConfiguration(defaults: defaults).swipesBetweenViews = isOn
+
+        #expect(NativeHomeConfiguration(defaults: defaults).swipesBetweenViews == isOn)
     }
 
     @Test(arguments: NativeHomeDisconnectedStyle.allCases)

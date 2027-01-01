@@ -83,7 +83,7 @@ final class SpotlightEntityIndexer: ServerObserver {
         }
         // Catalyst is excluded like the rest of its lifecycle handling: it can sit in .background
         // without a foreground transition ever following, which would defer the reindex forever.
-        if !Current.isCatalyst {
+        if !Current.isMac {
             backgroundObserver = notificationCenter.addObserver(
                 forName: UIApplication.didEnterBackgroundNotification,
                 object: nil,
@@ -201,7 +201,7 @@ final class SpotlightEntityIndexer: ServerObserver {
         // A trigger fired while backgrounded (background refresh, servers changing) lands here with
         // the coalescing delay already spent; defer it to the foreground instead of reading the
         // database from an unprotected background process.
-        if !Current.isCatalyst, UIApplication.shared.applicationState == .background {
+        if !Current.isMac, UIApplication.shared.applicationState == .background {
             needsReindexOnForeground = true
             return
         }

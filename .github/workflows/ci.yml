@@ -227,6 +227,34 @@ jobs:
           name: ios-simulator
           path: build/simulator-app
 
+  # What draws the dashboards on iOS, Sources/HADashboardRenderers: hundreds of page snapshots, beside
+  # the unit tests so that they do not add to the time those take.
+  test-dashboards:
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: ./.github/actions/prepare-xcode-tests
+        with:
+          developer-dir: ${{ env.DEVELOPER_DIR }}
+          scheme: Tests-Dashboards
+          # The OS matches the pin in fastlane/lanes/testing.rb, see there.
+          simulators: iOS|iPhone 17|27.2
+
+      - name: Run dashboard tests
+        run: bundle exec fastlane test_dashboards
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        name: "Upload Dashboard Test Logs"
+        if: ${{ always() }}
+        with:
+          name: test-logs-dashboards
+          path: |
+            ~/Library/Logs/DiagnosticReports
+            ~/Library/Logs/scan
+            fastlane/test_output/Tests-Dashboards.xcresult
+
   # The complication snapshot tests render on a watch simulator, whose boot and test runner
   # connection take between seven and fifteen minutes on the runner. Running them beside the iOS
   # tests keeps that off the critical path.

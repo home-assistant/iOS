@@ -66,13 +66,13 @@ struct ConnectionSettingsViewModelTests {
 
     /// On the Mac, with only native features on, activating a server opens it in the browser.
     @Test func activatingOnTheMacWithNativeFeaturesOnlyOpensTheBrowser() async {
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         let previousNativeOnly = Current.settingsStore.macNativeFeaturesOnly
         defer {
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
             Current.settingsStore.macNativeFeaturesOnly = previousNativeOnly
         }
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.settingsStore.macNativeFeaturesOnly = true
 
         await withTestWorld {

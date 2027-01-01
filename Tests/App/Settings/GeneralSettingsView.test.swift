@@ -18,7 +18,7 @@ struct GeneralSettingsViewTests {
     /// where the toggle is not shown.
     @Test func searchIndexesRememberLastPageWhereTheToggleShows() {
         let titles = GeneralSettingsView.settingsSearchEntries.map(\.title)
-        #expect(titles.contains(L10n.SettingsDetails.General.Restoration.title) == !Current.isCatalyst)
+        #expect(titles.contains(L10n.SettingsDetails.General.Restoration.title) == !Current.isMac)
     }
 
     /// Every switch on the screen writes its setting (the screen redraws after each); with a
@@ -36,7 +36,7 @@ struct GeneralSettingsViewTests {
             privateTab: prefs.object(forKey: keys.openInPrivateTab.rawValue),
             confirm: prefs.object(forKey: keys.confirmBeforeOpeningUrl.rawValue)
         )
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         defer {
             store.restoreLastURL = saved.restoreLastURL
             store.pinchToZoom = saved.pinchToZoom
@@ -46,9 +46,9 @@ struct GeneralSettingsViewTests {
             prefs.set(saved.browser, forKey: keys.openInBrowser.rawValue)
             prefs.set(saved.privateTab, forKey: keys.openInPrivateTab.rawValue)
             prefs.set(saved.confirm, forKey: keys.confirmBeforeOpeningUrl.rawValue)
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
         }
-        Current.isCatalyst = false
+        Current.isMac = false
         prefs.set(OpenInBrowser.Firefox.rawValue, forKey: keys.openInBrowser.rawValue)
         prefs.set(false, forKey: keys.openInPrivateTab.rawValue)
 
@@ -76,13 +76,13 @@ struct GeneralSettingsViewTests {
         let browserKey = GeneralSettingsUserDefaultKey.openInBrowser.rawValue
         let savedBrowser = prefs.object(forKey: browserKey)
         let savedZoom = store.pageZoom
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         defer {
             prefs.set(savedBrowser, forKey: browserKey)
             store.pageZoom = savedZoom
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
         }
-        Current.isCatalyst = false
+        Current.isMac = false
         prefs.set(OpenInBrowser.SafariInApp.rawValue, forKey: browserKey)
         let zoom = try #require(SettingsStore.PageZoom.allCases.first { $0 != savedZoom })
 

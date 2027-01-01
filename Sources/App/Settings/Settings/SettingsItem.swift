@@ -227,7 +227,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
             return Self.canShowLiveActivities
         case .macToolbar:
             // Managing toolbar entities only makes sense on macOS, where the toolbar exists.
-            return Current.isCatalyst
+            return Current.isMac
         case .watch:
             return Self.isWatchAvailable
         case .carPlay:

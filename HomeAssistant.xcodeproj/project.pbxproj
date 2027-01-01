@@ -316,6 +316,57 @@
 		7E0A0000000000000000001C /* Shared.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000003 /* Shared.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		7E0A0000000000000000002F /* Shared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000003 /* Shared.framework */; };
 		7E0A00000000000000000053 /* TVTopShelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000052 /* TVTopShelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DE51600000000000000005B3 /* HADashboardWatchKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000005B2 /* HADashboardWatchKit */; };
+		DE5160000000000000000621 /* HADashboardUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE5160000000000000000611 /* HADashboardUIKit */; };
+		DE5160000000000000000622 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = DE5160000000000000000612 /* SnapshotTesting */; };
+		DE5160000000000000000623 /* HADashboardPanelsKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE5160000000000000000613 /* HADashboardPanelsKit */; };
+		FAB300000000000000000001 /* ExternalLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4254C4C92D103ABB00245021 /* ExternalLink.swift */; };
+		FAB300000000000000000002 /* HATypedRequest+App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BB4C362CD26490003E47FD /* HATypedRequest+App.swift */; };
+		FAB300000000000000000003 /* DeviceClassProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C60FA52F081DA90071A6F6 /* DeviceClassProvider.swift */; };
+		FAB300000000000000000004 /* HAEntity+DeviceClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 428EDB672DAFD9B900A271A1 /* HAEntity+DeviceClass.swift */; };
+		FAB300000000000000000005 /* EntityIconColorProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4236229F2F05587800391BD0 /* EntityIconColorProvider.swift */; };
+		FAB300000000000000000006 /* EntityStateColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42AA0004300100010001AAA1 /* EntityStateColor.swift */; };
+		FAB300000000000000000007 /* EntityStateActive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42AA0001300100010001AAA1 /* EntityStateActive.swift */; };
+		FAB300000000000000000008 /* TodoListItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42FF5E962E22E5C100BDF5EF /* TodoListItem.swift */; };
+		FAB300000000000000000009 /* HAEntity+CarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD3BC66629BA003B00B19FBE /* HAEntity+CarPlay.swift */; };
+		FAB30000000000000000000A /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4298587D2EB1025E00E33710 /* LocationManager.swift */; };
+		FAB30000000000000000000B /* ControlEntityProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 426D9C722C9C582F00F278AF /* ControlEntityProvider.swift */; };
+		FAB30000000000000000000C /* HAAppEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424D2D0F2C89DACE00C610F1 /* HAAppEntity.swift */; };
+		FAB30000000000000000000D /* EntityColorAttributesParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42145A652F7F4CC000891E04 /* EntityColorAttributesParser.swift */; };
+		FAB30000000000000000000E /* MaterialDesignIcons+CarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42F1DA732B4FF9F8002729BC /* MaterialDesignIcons+CarPlay.swift */; };
+		FAB30000000000000000000F /* CarPlayDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C0DE512F0A11AA00D15B02 /* CarPlayDisplay.swift */; };
+		FAB300000000000000000010 /* AreasService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4245DC022EBA42C3005E0E04 /* AreasService.swift */; };
+		FAB300000000000000000011 /* AppGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4278CB822D01F09400CFAAC9 /* AppGesture.swift */; };
+		FAB300000000000000000012 /* WebsiteDataStoreHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4206DE582E25045400142E85 /* WebsiteDataStoreHandler.swift */; };
+		FAB300000000000000000013 /* WidgetInteractionType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 427E92BB2D65E3FE0001566B /* WidgetInteractionType.swift */; };
+		FAB300000000000000000014 /* DataWidgetsUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A47D4A2C9AEF10003C597D /* DataWidgetsUpdater.swift */; };
+		FAB300000000000000000015 /* Shared.h in Headers */ = {isa = PBXBuildFile; fileRef = D03D891920E0A85300D4F28D /* Shared.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		FAB300000000000000000017 /* SharedPush in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000016 /* SharedPush */; };
+		FAB300000000000000000019 /* HADesignSystemKit in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000018 /* HADesignSystemKit */; };
+		FAB30000000000000000001B /* HAIconicKit in Frameworks */ = {isa = PBXBuildFile; productRef = FAB30000000000000000001A /* HAIconicKit */; };
+		FAB30000000000000000001D /* HANetworking in Frameworks */ = {isa = PBXBuildFile; productRef = FAB30000000000000000001C /* HANetworking */; };
+		FAB30000000000000000001F /* HAAuthKitUI in Frameworks */ = {isa = PBXBuildFile; productRef = FAB30000000000000000001E /* HAAuthKitUI */; };
+		FAB300000000000000000021 /* HAAuthKit in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000020 /* HAAuthKit */; };
+		FAB300000000000000000023 /* WebhookCrypto in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000022 /* WebhookCrypto */; };
+		FAB300000000000000000025 /* HAModels in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000024 /* HAModels */; };
+		FAB300000000000000000027 /* HAWatchCommunicationMessages in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000026 /* HAWatchCommunicationMessages */; };
+		FAB300000000000000000029 /* HAUtilities in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000028 /* HAUtilities */; };
+		FAB30000000000000000002B /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = FAB30000000000000000002A /* ZIPFoundation */; };
+		FAB30000000000000000002D /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = FAB30000000000000000002C /* GRDB */; };
+		FAB30000000000000000002F /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = FAB30000000000000000002E /* Alamofire */; };
+		FAB300000000000000000031 /* SFSafeSymbols in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000030 /* SFSafeSymbols */; };
+		FAB300000000000000000033 /* SFSafeSymbols in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000032 /* SFSafeSymbols */; };
+		FAB300000000000000000035 /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000034 /* KeychainAccess */; };
+		FAB300000000000000000037 /* ObjectMapper in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000036 /* ObjectMapper */; };
+		FAB300000000000000000039 /* XCGLogger in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000038 /* XCGLogger */; };
+		FAB30000000000000000003B /* Sodium in Frameworks */ = {isa = PBXBuildFile; productRef = FAB30000000000000000003A /* Sodium */; };
+		FAB30000000000000000003D /* HAKit in Frameworks */ = {isa = PBXBuildFile; productRef = FAB30000000000000000003C /* HAKit */; };
+		FAB30000000000000000003F /* PromiseKitDynamic in Frameworks */ = {isa = PBXBuildFile; productRef = FAB30000000000000000003E /* PromiseKitDynamic */; };
+		FAB300000000000000000041 /* Dependencies in Frameworks */ = {isa = PBXBuildFile; productRef = FAB300000000000000000040 /* Dependencies */; };
+		FAB300000000000000000042 /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D0EEF300214D8EAB00D1D360 /* CoreLocation.framework */; };
+		FAB300000000000000000043 /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B627CB081D83C87B0057173E /* UserNotifications.framework */; };
+		FAB500000000000000000001 /* Shared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FAB200000000000000000183 /* Shared.framework */; };
+		FAB500000000000000000002 /* Shared.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = FAB200000000000000000183 /* Shared.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -536,6 +587,20 @@
 			remoteGlobalIDString = 7E0A00000000000000000051;
 			remoteInfo = TVTopShelf;
 		};
+		FAB200000000000000000184 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B657A8DE1CA646EB00121384 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 111711E425B29ACB003C149E;
+			remoteInfo = Codegen;
+		};
+		FAB500000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B657A8DE1CA646EB00121384 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FAB20000000000000000017E;
+			remoteInfo = "Shared-macOS";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -655,6 +720,17 @@
 				7E0A00000000000000000053 /* TVTopShelf.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAB500000000000000000005 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				FAB500000000000000000002 /* Shared.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -823,6 +899,9 @@
 		7E0A00000000000000000052 /* TVTopShelf.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TVTopShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E0A00000000000000000004 /* TVApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TVApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E0A0000000000000000002D /* Tests-TV.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Tests-TV.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		DE5160000000000000000602 /* Tests-Dashboards.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Tests-Dashboards.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		FAB000000000000000000005 /* Home Assistant.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Home Assistant.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		FAB200000000000000000183 /* Shared.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Shared.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -3042,6 +3121,577 @@
 			);
 			target = 7E0A00000000000000000002 /* TVApp */;
 		};
+		FAB300000000000000000044 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AppIntents/Widget/StatePrecision.swift,
+				"EntityProvider+Details.swift",
+			);
+			target = FAB20000000000000000017E /* Shared-macOS */;
+		};
+		FAB300000000000000000045 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				/Localized/Core.strings,
+				/Localized/Frontend.strings,
+				/Localized/Localizable.strings,
+			);
+			target = FAB20000000000000000017E /* Shared-macOS */;
+		};
+		FAB300000000000000000046 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Extensions/NSLayoutConstraint+Additions.swift",
+			);
+			target = FAB20000000000000000017E /* Shared-macOS */;
+		};
+		FAB300000000000000000047 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = FAB20000000000000000017E /* Shared-macOS */;
+		};
+		FAB300000000000000000048 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				API/OnboardingAuth.swift,
+				API/OnboardingAuthDetails.swift,
+				API/OnboardingAuthError.swift,
+				API/OnboardingAuthLogin.swift,
+				API/OnboardingAuthLoginView.swift,
+				API/OnboardingAuthLoginViewModel.swift,
+				API/OnboardingAuthPresenter.swift,
+				API/OnboardingAuthStep.swift,
+				API/OnboardingAuthStepClientCertificate.swift,
+				API/OnboardingAuthTokenExchange.swift,
+				API/OnboardingCertificateTrustRequest.swift,
+				API/OnboardingClientCertificateRequest.swift,
+				API/OnboardingConnectionErrorContext.swift,
+				API/OnboardingDestination.swift,
+				API/OnboardingDeviceNameRequest.swift,
+				API/OnboardingServerIdentity.swift,
+				API/OnboardingServerIdentityRequest.swift,
+				API/Steps/OnboardingAuthStepConfig.swift,
+				API/Steps/OnboardingAuthStepConnectivity.swift,
+				API/Steps/OnboardingAuthStepDeviceNaming.swift,
+				API/Steps/OnboardingAuthStepNotify.swift,
+				API/Steps/OnboardingAuthStepRegister.swift,
+				API/Steps/OnboardingAuthStepSensors.swift,
+				API/Steps/OnboardingAuthStepServerIdentity.swift,
+				API/Steps/OnboardingAuthStepServerURLsClientCertificate.swift,
+				Container/OnboardingNavigationView.swift,
+				Container/OnboardingNavigationViewModel.swift,
+				Migration/AppMigrationAnnouncement.swift,
+				Migration/AppMigrationAnnouncementItem.swift,
+				Migration/AppMigrationAnnouncementView.swift,
+				Migration/AppMigrationCompleteView.swift,
+				Migration/AppMigrationCoordinator.swift,
+				Migration/AppMigrationCrypto.swift,
+				Migration/AppMigrationError.swift,
+				Migration/AppMigrationExportContainerView.swift,
+				Migration/AppMigrationExporter.swift,
+				Migration/AppMigrationExportState.swift,
+				Migration/AppMigrationExportView.swift,
+				Migration/AppMigrationFlowView.swift,
+				Migration/AppMigrationFollowUpItem.swift,
+				Migration/AppMigrationGetNewAppView.swift,
+				Migration/AppMigrationGrantedPermissions.swift,
+				Migration/AppMigrationHandoffPhase.swift,
+				Migration/AppMigrationHandoffStore.swift,
+				Migration/AppMigrationHaptics.swift,
+				Migration/AppMigrationImporter.swift,
+				Migration/AppMigrationImportState.swift,
+				Migration/AppMigrationImportView.swift,
+				Migration/AppMigrationItemRow.swift,
+				Migration/AppMigrationKeychainStore.swift,
+				Migration/AppMigrationLink.swift,
+				Migration/AppMigrationCoordinatorDependencies.swift,
+				Migration/AppMigrationNoServersView.swift,
+				Migration/AppMigrationOverviewView.swift,
+				Migration/AppMigrationPasteboard.swift,
+				Migration/AppMigrationPayload.swift,
+				Migration/AppMigrationPermissionsView.swift,
+				Migration/AppMigrationPermissionsViewModel.swift,
+				Migration/AppMigrationProgressScript.swift,
+				Migration/AppMigrationProgressView.swift,
+				Migration/AppMigrationRole.swift,
+				Migration/AppMigrationSession.swift,
+				Migration/AppMigrationSessionStore.swift,
+				Migration/AppMigrationSuccessView.swift,
+				Migration/AppMigrationSummary.swift,
+				Migration/AppMigrationTransferredItem.swift,
+				Views/BaseOnboardingConfirmation.swift,
+				Steps/DeviceName/DeviceNameView.swift,
+				Steps/Permissions/OnboardingPermissionsNavigationView.swift,
+				Steps/Permissions/OnboardingPermissionsNavigationViewModel.swift,
+				Steps/Permissions/Steps/LocalAccessAndNetworkInput/LocalAccess/LocalAccessPermissionView.swift,
+				Steps/Permissions/Steps/LocalAccessAndNetworkInput/LocalAccess/LocalAccessPermissionViewModel.swift,
+				"Steps/Permissions/Steps/LocalAccessAndNetworkInput/LocalAccess/SelectionOptionView-Usage.md",
+				Steps/Permissions/Steps/LocalAccessAndNetworkInput/LocalAccess/SelectionOptionView.swift,
+				Steps/Permissions/Steps/LocalAccessAndNetworkInput/NetworkInput/HomeNetworkInputView.swift,
+				Steps/Permissions/Steps/LocalAccessAndNetworkInput/NetworkInput/HomeNetworkInputViewModel.swift,
+				Steps/Permissions/Steps/LocalAccessOnlyDisclaimer/LocalAccessOnlyDisclaimerView.swift,
+				Steps/Permissions/Steps/Location/LocationPermissionView.swift,
+				Steps/Permissions/Steps/Privacy/OnboardingPrivacyView.swift,
+				Steps/Permissions/Steps/Privacy/OnboardingPrivacyViewModel.swift,
+				Steps/ServerIdentity/OnboardingServerIdentitySheet.swift,
+				Steps/ServerIdentity/OnboardingServerIdentityView.swift,
+				Steps/ServerIdentity/ServerIdentityConflictingServer.swift,
+				Steps/ServerIdentity/ServerIdentityExplanationView.swift,
+				Steps/Servers/ManualURLEntry/ManualURLEntryView.swift,
+				Steps/Servers/OnboardingAutoConnectView.swift,
+				Steps/Servers/OnboardingScanningInstanceRow.swift,
+				Steps/Servers/OnboardingServersListView.swift,
+				Steps/Servers/OnboardingServersListViewModel.swift,
+				Steps/Welcome/InvitationView.swift,
+				Steps/Welcome/OnboardingWelcomeView.swift,
+				Views/BaseOnboardingView.swift,
+				Views/BaseOnboardingViewModifiers.swift,
+				Views/CheckmarkDrawOnView.swift,
+				Views/ClientCertificateOnboardingView.swift,
+				Views/MacOnboardingSheetFrame.swift,
+				Views/OnboardingErrorView.swift,
+				Views/RecoveredServersImportView.swift,
+				Views/SafariWebView.swift,
+				Views/SearchingServersAnimationView.swift,
+			);
+			target = FAB20000000000000000017E /* Shared-macOS */;
+		};
+		FAB300000000000000000049 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AboutView.swift,
+				AcknowledgementPackage.swift,
+				AcknowledgementsView.swift,
+				Alerts/RecentServerAlertsObserver.swift,
+				Alerts/ServerAlertListItem.swift,
+				Alerts/ServerAlertsView.swift,
+				Alerts/ServerAlertsViewModel.swift,
+				AppIcon.swift,
+				AppIcon/AppIconSelectorView.swift,
+				AppIconShortcuts/AppIconShortcutItemsUpdater.swift,
+				AppIconShortcuts/AppIconShortcutsConfigurationView.swift,
+				AppIconShortcuts/AppIconShortcutsConfigurationViewModel.swift,
+				AppLabs/AppLabsFeature.swift,
+				AppLabs/AppLabsView.swift,
+				AppLabs/AppLabsViewModel.swift,
+				AppLabs/LabsBadge.swift,
+				AppLabs/NativeHomeWarningPoint.swift,
+				AppLabs/NativeHomeWarningView.swift,
+				AppleTV/AppleTVAddressCheck.swift,
+				AppleTV/AppleTVSettingsView.swift,
+				AppleTV/AppleTVSignInError.swift,
+				AppleTV/AppleTVSignInModel.swift,
+				AppleTV/AppleTVSignInView.swift,
+				"AppleTV/PairingOffer+Link.swift",
+				AppleWatch/Complications/ComplicationEditView.swift,
+				AppleWatch/Complications/ComplicationEditViewModel.swift,
+				AppleWatch/Complications/ComplicationFamilySelectView.swift,
+				AppleWatch/Complications/ComplicationListView.swift,
+				AppleWatch/Complications/ComplicationListViewModel.swift,
+				AppleWatch/Complications/ComplicationsRootView.swift,
+				AppleWatch/Complications/ComplicationsRootViewModel.swift,
+				AppleWatch/Complications/IconSearchPicker.swift,
+				AppleWatch/Complications/LoadingButton.swift,
+				AppleWatch/Complications/Preview/AllFamiliesComplicationPreview.swift,
+				AppleWatch/Complications/Preview/CircularComplicationPreview.swift,
+				AppleWatch/Complications/Preview/ComplicationFamilyPreview.swift,
+				AppleWatch/Complications/Preview/CornerComplicationPreview.swift,
+				AppleWatch/Complications/Preview/InlineComplicationPreview.swift,
+				AppleWatch/Complications/Preview/RectangularComplicationPreview.swift,
+				AppleWatch/Complications/Preview/WatchComplicationLivePreview.swift,
+				AppleWatch/Complications/TemplatePreviewSection.swift,
+				AppleWatch/Complications/TemplateRendererGroup.swift,
+				AppleWatch/Complications/WatchComplicationBuilderEditView.swift,
+				AppleWatch/Complications/WatchComplicationBuilderEditViewModel.swift,
+				AppleWatch/Complications/WatchComplicationConfigurationSheet.swift,
+				AppleWatch/HomeCustomization/FolderDetailView.swift,
+				AppleWatch/HomeCustomization/FolderEditView.swift,
+				AppleWatch/HomeCustomization/WatchAddItemDestination.swift,
+				AppleWatch/HomeCustomization/WatchAddItemMenu.swift,
+				AppleWatch/HomeCustomization/WatchConfigurationView.swift,
+				AppleWatch/HomeCustomization/WatchConfigurationViewModel.swift,
+				AppleWatch/Servers/AppleWatchServerSettingsStore.swift,
+				AppleWatch/Servers/AppleWatchServersSection.swift,
+				AppleWatch/Servers/AppleWatchServerView.swift,
+				AppleWatch/SignIn/AppleWatchAuthorization.swift,
+				AppleWatch/SignIn/AppleWatchSignInAnnouncementView.swift,
+				AppleWatch/SignIn/AppleWatchSignInError.swift,
+				AppleWatch/SignIn/AppleWatchSignInFlowModifier.swift,
+				AppleWatch/SignIn/AppleWatchSignInLink.swift,
+				AppleWatch/SignIn/AppleWatchSignInModel.swift,
+				AppleWatch/SignIn/AppleWatchSignInStateLabel.swift,
+				AppleWatch/SignIn/AppleWatchSignInStore.swift,
+				AppleWatch/SignIn/AppleWatchSignInView.swift,
+				"AppleWatch/SignIn/WatchPairingOffer+Link.swift",
+				Calendars/CalendarDebugView.swift,
+				Calendars/CalendarDebugViewModel.swift,
+				Calendars/CalendarEventDeleteScopeAppEnum.swift,
+				Calendars/CalendarEventRepeatAppEnum.swift,
+				Calendars/CalendarsDebugListView.swift,
+				Calendars/CalendarsDebugListViewModel.swift,
+				Calendars/CalendarsDebugServerListView.swift,
+				Calendars/CreateCalendarEventAppIntent.swift,
+				Calendars/DeleteCalendarEventAppIntent.swift,
+				Calendars/GetCalendarEventsAppIntent.swift,
+				Calendars/HACalendarAppEntity.swift,
+				Calendars/HACalendarAppEntityQuery.swift,
+				Calendars/HACalendarEventAppEntity.swift,
+				Calendars/HACalendarEventAppEntityQuery.swift,
+				CarPlay/CarPlayAddItemDestination.swift,
+				CarPlay/CarPlayAddItemMenu.swift,
+				CarPlay/CarPlayConfigurationView.swift,
+				CarPlay/CarPlayConfigurationViewModel.swift,
+				CarPlay/CarPlayDashboardPickerView.swift,
+				CarPlay/CarPlayFolderDetailView.swift,
+				CarPlay/CarPlayTabsSelectionView.swift,
+				CarPlay/CarPlayTroubleshootingSettingsView.swift,
+				ClientEventsLogView/ClientEventsLogView.swift,
+				ClientEventsLogView/ClientEventsLogViewModel.swift,
+				Components/DatabaseResultsObserver.swift,
+				Components/MagicItemConfigurationRow.swift,
+				Components/NotificationIdentifierField.swift,
+				Components/ReorderableSectionHeader.swift,
+				Components/YamlPreviewSection.swift,
+				ConfigurationTransfer/AppConfigurationCategory.swift,
+				ConfigurationTransfer/AppConfigurationTransfer.swift,
+				ConfigurationTransfer/AppSettingsSnapshot.swift,
+				ConfigurationTransfer/ImportExportConfigurationView.swift,
+				ConfigurationTransfer/ImportExportConfigurationViewModel.swift,
+				Connection/ClientCertificateImportFormSheet.swift,
+				Connection/ClientCertificateView.swift,
+				Connection/ConnectionHardwareAddressesView.swift,
+				Connection/ConnectionSettingsView.swift,
+				Connection/ConnectionSettingsViewModel.swift,
+				Connection/ConnectionURLsHowItWorksLink.swift,
+				Connection/ConnectionURLsHowItWorksView.swift,
+				Connection/ConnectionURLsHowItWorksViewModel.swift,
+				Connection/ConnectionURLView.swift,
+				Connection/ConnectionURLViewModel.swift,
+				Connection/ServerDetailsRowView.swift,
+				Connection/ServerEditMenu.swift,
+				Connection/ServerHowItWorksSheet.swift,
+				Connection/ServerReauthenticationModel.swift,
+				Connection/ServerReauthenticationModifier.swift,
+				Connection/ServerSettingsSheet.swift,
+				Connection/ServerURLEditorSheet.swift,
+				Connection/Webhook/WebhookDetailView.swift,
+				Connection/Webhook/WebhookDetailViewModel.swift,
+				Connection/Webhook/WebhookEndpoint.swift,
+				Connection/Webhook/WebhookEndpointSource.swift,
+				Connection/Webhook/WebhookReachabilityResult.swift,
+				Connection/Webhook/WebhookReachabilitySessionDelegate.swift,
+				DatabaseExplorer/DatabaseExplorerView.swift,
+				DatabaseExplorer/DatabaseTableDetailView.swift,
+				DebugDatabaseTransfer.swift,
+				DebugDatabaseTransferSection.swift,
+				DebugView.swift,
+				EntityPicker/EntityFilterPickerView.swift,
+				EntityPicker/EntityPicker.swift,
+				EntityPicker/EntityPickerViewModel.swift,
+				EntityPicker/EntityRowView.swift,
+				Focus/FocusHowItWorksView.swift,
+				Focus/FocusNameAppEntity.swift,
+				Focus/FocusNameAppEntityQuery.swift,
+				Focus/FocusNameFocusFilterAppIntent.swift,
+				Focus/FocusSettingsView.swift,
+				Focus/FocusSettingsViewModel.swift,
+				General/EnhancedWebSecuritySettingsRow.swift,
+				General/EnhancedWebSecuritySettingsViewModel.swift,
+				General/GeneralSettingsTemplateEditor.swift,
+				General/GeneralSettingsView.swift,
+				Gestures/AppleLikeListTopRowHeader.swift,
+				Gestures/GesturesSetupView.swift,
+				Gestures/GesturesSetupViewModel.swift,
+				Gestures/ListPicker.swift,
+				KeychainExplorer/KeychainExplorerView.swift,
+				Kiosk/ActivityDetectingView.swift,
+				Kiosk/ConditionalContainerView.swift,
+				Kiosk/KioskDisplaySleepController.swift,
+				Kiosk/KioskScreensaverSettingsView.swift,
+				Kiosk/KioskScreensaverView.swift,
+				Kiosk/KioskSensorsView.swift,
+				Kiosk/KioskSensorsViewModel.swift,
+				Kiosk/KioskSettingsEntryCustomizationView.swift,
+				Kiosk/KioskSettingsEntryIcon.swift,
+				Kiosk/KioskSettingsView.swift,
+				Kiosk/KioskSettingsViewModel.swift,
+				Kiosk/KioskView.swift,
+				Kiosk/MacInputWakeOverlay.swift,
+				Kiosk/MacInputWakeView.swift,
+				LiveActivity/ActivitySnapshot.swift,
+				LiveActivity/LiveActivitySettingsView.swift,
+				LiveActivity/YAMLSyntaxHighlighter.swift,
+				Location/LocationSettingsView.swift,
+				Location/LocationSettingsViewModel.swift,
+				Location/Zones/ZoneCardView.swift,
+				Location/Zones/ZoneMapSnapshotView.swift,
+				Location/Zones/ZonesListView.swift,
+				MacToolbar/MacToolbarSettingsView.swift,
+				MagicItem/Add/AreaMagicItemAddList.swift,
+				MagicItem/Add/AssistPipelineAddList.swift,
+				MagicItem/Add/AssistPromptMagicItemView.swift,
+				MagicItem/Add/ComplicationMagicItemAddList.swift,
+				MagicItem/Add/MagicItemAddView.swift,
+				MagicItem/Add/MagicItemAddViewModel.swift,
+				MagicItem/AssistPipelinePicker.swift,
+				MagicItem/Edit/IconPicker.swift,
+				MagicItem/Edit/MagicItemActionSelectionView.swift,
+				MagicItem/Edit/MagicItemCustomizationView.swift,
+				MagicItem/Edit/MagicItemCustomizationViewModel.swift,
+				MagicItem/ServerActionPicker.swift,
+				MagicItem/ServerActionPickerList.swift,
+				MagicItem/ServerActionRowView.swift,
+				"MagicItem+ServerSanitizing.swift",
+				ManageStorage/ManageStorageCategory.swift,
+				ManageStorage/ManageStorageCleaner.swift,
+				ManageStorage/ManageStorageFilter.swift,
+				ManageStorage/ManageStorageInventory.swift,
+				ManageStorage/ManageStorageItem.swift,
+				ManageStorage/ManageStorageItemID.swift,
+				ManageStorage/ManageStorageMeasurer.swift,
+				ManageStorage/ManageStoragePaths.swift,
+				ManageStorage/ManageStorageProtection.swift,
+				ManageStorage/ManageStorageProtectionReason.swift,
+				ManageStorage/ManageStorageSampleCleaner.swift,
+				ManageStorage/ManageStorageSampleMeasurer.swift,
+				ManageStorage/ManageStorageSection.swift,
+				ManageStorage/ManageStorageSortOrder.swift,
+				ManageStorage/ManageStorageSource.swift,
+				ManageStorage/ManageStorageView.swift,
+				ManageStorage/ManageStorageViewModel.swift,
+				NFC/AllowedTagsView.swift,
+				NFC/iOSTagManager.swift,
+				NFC/NFCListView.swift,
+				"NFC/NFCNDEFPayload+Additions.swift",
+				NFC/NFCReader.swift,
+				NFC/NFCTagView.swift,
+				NFC/NFCWriter.swift,
+				NFC/SimulatorNFCManager.swift,
+				NFC/TagsView.swift,
+				Notifications/NotificationDebugNotificationsView.swift,
+				Notifications/NotificationDebugView.swift,
+				Notifications/NotificationDebugViewModel.swift,
+				Notifications/NotificationHistoryView.swift,
+				Notifications/NotificationRateLimitsAPI.swift,
+				Notifications/NotificationRateLimitView.swift,
+				Notifications/NotificationSettingsView.swift,
+				Notifications/NotificationSnoozeActionsView.swift,
+				Notifications/NotificationSoundsView.swift,
+				PrivacyView.swift,
+				Sensors/Details/SensorDetailLabelRowView.swift,
+				Sensors/Details/SensorDetailsDecimalStepper.swift,
+				Sensors/Details/SensorDetailView.swift,
+				Sensors/Details/SensorDetailViewModel.swift,
+				Sensors/Health/HealthSensorListView.swift,
+				Sensors/Health/HealthSensorListViewModel.swift,
+				Sensors/Health/HealthSensorRow.swift,
+				Sensors/List/SensorListView.swift,
+				Sensors/List/SensorListViewModel.swift,
+				Sensors/List/SensorNoteBadge.swift,
+				Sensors/List/SensorRow.swift,
+				Sensors/Permissions/BluetoothAuthorizationRequester.swift,
+				Sensors/Permissions/SensorPermission.swift,
+				Sensors/Permissions/SensorPermissionRequester.swift,
+				Sensors/Permissions/SensorPermissionStatus.swift,
+				Sensors/Permissions/SensorPermissionsView.swift,
+				Sensors/Permissions/SensorPermissionsViewModel.swift,
+				Sensors/SensorDeviceAvailability.swift,
+				Sensors/SensorForegroundAvailability.swift,
+				Settings/ClosestServerSourceBadge.swift,
+				Settings/HomeAssistantAccountRowView.swift,
+				Settings/MacSettingsSidebarLabelStyle.swift,
+				Settings/MacSettingsSidebarRowStyle.swift,
+				Settings/MacSettingsSidebarSelection.swift,
+				Settings/OpenInBrowser.swift,
+				Settings/ServersListView.swift,
+				Settings/ServersObserver.swift,
+				Settings/ServerSwitchingHowItWorksView.swift,
+				Settings/ServerSwitchingSettingsView.swift,
+				Settings/ServerSwitchingSettingsViewModel.swift,
+				Settings/SettingsItem.swift,
+				Settings/SettingsListChrome.swift,
+				Settings/SettingsScreenSearchable.swift,
+				Settings/SettingsSearchEntry.swift,
+				Settings/SettingsSection.swift,
+				Settings/SettingsServersView.swift,
+				Settings/SettingsView.swift,
+				Siri/SiriServerConfigurationView.swift,
+				Siri/SiriServerConfigurationViewModel.swift,
+				Siri/SiriSettingsView.swift,
+				Siri/SiriSettingsViewModel.swift,
+				Widgets/Builder/CustomWidgetsListView.swift,
+				Widgets/Builder/WidgetBuilderViewModel.swift,
+				Widgets/Builder/WidgetCreationView.swift,
+				Widgets/Builder/WidgetCreationViewModel.swift,
+				Widgets/Builder/WidgetDocumentationLink.swift,
+				Widgets/TileCard.swift,
+				Widgets/WidgetTileActionDefaultsSection.swift,
+				Widgets/WidgetTileActionDefaultsViewModel.swift,
+				Widgets/WidgetTileActionMenuItems.swift,
+			);
+			target = FAB20000000000000000017E /* Shared-macOS */;
+		};
+		FAB30000000000000000004A /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				WatchUserDefaults.swift,
+			);
+			target = FAB20000000000000000017E /* Shared-macOS */;
+		};
+		FAB30000000000000000004B /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Complications/ComplicationRenderContext.swift",
+				"Connectivity/HAWatchConnectivity.swift",
+				"Connectivity/HAWatchConnectivityBlob.swift",
+				"Connectivity/HAWatchConnectivityComplicationInfo.swift",
+				"Connectivity/HAWatchConnectivityContext.swift",
+				"Connectivity/HAWatchConnectivityError.swift",
+				"Connectivity/HAWatchConnectivityMessages.swift",
+				"Connectivity/HAWatchConnectivityObservable.swift",
+				"Connectivity/HAWatchConnectivitySendPriority.swift",
+				"Connectivity/HAWatchConnectivityState.swift",
+				"Connectivity/WCSessionProtocol.swift",
+				"Connectivity/WatchConnectivityAliases.swift",
+				"Connectivity/WatchConnectivityManager+Delegate.swift",
+				"Connectivity/WatchConnectivityManager+Send.swift",
+				"Connectivity/WatchConnectivityManager+SendQueue.swift",
+				"Connectivity/WatchConnectivityManager.swift",
+				"Connectivity/WatchContextSyncQueue.swift",
+				"DashboardServerData+Watch.swift",
+				"DeviceRegistration/KeychainWatchDeviceRegistrationStore.swift",
+				"DeviceRegistration/WatchDeviceIdentity.swift",
+				"DeviceRegistration/WatchDeviceRegistrar.swift",
+				"DeviceRegistration/WatchDeviceRegistration.swift",
+				"DeviceRegistration/WatchDeviceRegistrationStore.swift",
+				"DeviceRegistration/WatchDeviceReporter.swift",
+				"DeviceRegistration/WatchDeviceReporterError.swift",
+				"DeviceRegistration/WatchDeviceSensors.swift",
+				"DeviceRegistration/WatchSensorEnablementStore.swift",
+				"DeviceRegistration/WatchSensorSettings.swift",
+				"DeviceRegistration/WatchWebhookClient.swift",
+				"EntityScreen/Builder/WatchEntityScreenBuilder+Climate.swift",
+				"EntityScreen/Builder/WatchEntityScreenBuilder+Cover.swift",
+				"EntityScreen/Builder/WatchEntityScreenBuilder+Helpers.swift",
+				"EntityScreen/Builder/WatchEntityScreenBuilder+Light.swift",
+				"EntityScreen/Builder/WatchEntityScreenBuilder+Machines.swift",
+				"EntityScreen/Builder/WatchEntityScreenBuilder+Media.swift",
+				"EntityScreen/Builder/WatchEntityScreenBuilder+Sensor.swift",
+				"EntityScreen/Builder/WatchEntityScreenBuilder.swift",
+				"EntityScreen/HAEntity+WatchControls.swift",
+				"EntityScreen/Model/WatchEntityAction.swift",
+				"EntityScreen/Model/WatchEntityBigButton.swift",
+				"EntityScreen/Model/WatchEntityButton.swift",
+				"EntityScreen/Model/WatchEntityChart.swift",
+				"EntityScreen/Model/WatchEntityCodeEntry.swift",
+				"EntityScreen/Model/WatchEntityColors.swift",
+				"EntityScreen/Model/WatchEntityCommand.swift",
+				"EntityScreen/Model/WatchEntityDateEdit.swift",
+				"EntityScreen/Model/WatchEntityFill.swift",
+				"EntityScreen/Model/WatchEntityForecast.swift",
+				"EntityScreen/Model/WatchEntityHistory.swift",
+				"EntityScreen/Model/WatchEntityLevel.swift",
+				"EntityScreen/Model/WatchEntityMenu.swift",
+				"EntityScreen/Model/WatchEntityPicture.swift",
+				"EntityScreen/Model/WatchEntityScreen.swift",
+				"EntityScreen/Model/WatchEntitySymbol.swift",
+				"EntityScreen/Model/WatchEntityTiles.swift",
+				"EntityScreen/Model/WatchEntityWeather.swift",
+				"EntityScreen/Views/WatchCameraStreamErrorView.swift",
+				"EntityScreen/Views/WatchEntityBarsChart.swift",
+				"EntityScreen/Views/WatchEntityBigButtonView.swift",
+				"EntityScreen/Views/WatchEntityChartView.swift",
+				"EntityScreen/Views/WatchEntityChrome.swift",
+				"EntityScreen/Views/WatchEntityColorPresetButton.swift",
+				"EntityScreen/Views/WatchEntityColorPresetsView.swift",
+				"EntityScreen/Views/WatchEntityColorSwatch.swift",
+				"EntityScreen/Views/WatchEntityColorTemperatureView.swift",
+				"EntityScreen/Views/WatchEntityColorWheel.swift",
+				"EntityScreen/Views/WatchEntityColorWheelView.swift",
+				"EntityScreen/Views/WatchEntityCornerButton.swift",
+				"EntityScreen/Views/WatchEntityCornerButtons.swift",
+				"EntityScreen/Views/WatchEntityFillShape.swift",
+				"EntityScreen/Views/WatchEntityFillView.swift",
+				"EntityScreen/Views/WatchEntityFooterButton.swift",
+				"EntityScreen/Views/WatchEntityHeroView.swift",
+				"EntityScreen/Views/WatchEntityIcon.swift",
+				"EntityScreen/Views/WatchEntityKeypadKey.swift",
+				"EntityScreen/Views/WatchEntityKeypadView.swift",
+				"EntityScreen/Views/WatchEntityMenuRow.swift",
+				"EntityScreen/Views/WatchEntityMenuView.swift",
+				"EntityScreen/Views/WatchEntityPictureView.swift",
+				"EntityScreen/Views/WatchEntityScreenView.swift",
+				"EntityScreen/Views/WatchEntitySparkline.swift",
+				"EntityScreen/Views/WatchEntitySymbolView.swift",
+				"EntityScreen/Views/WatchEntityTileButton.swift",
+				"EntityScreen/Views/WatchEntityTilesView.swift",
+				"EntityScreen/Views/WatchEntityTimelineView.swift",
+				"EntityScreen/Views/WatchEntityTopFade.swift",
+				"EntityScreen/Views/WatchEntityWeatherView.swift",
+				"EntityScreen/WatchEntityContentFetcher.swift",
+				"HAEntity+WatchStateDigest.swift",
+				"HomeSummaryCalculator+ReadEntities.swift",
+				"Location/WatchLocationPrivacyStore.swift",
+				"Location/WatchZoneSync.swift",
+				"MagicItem+Visible.swift",
+				"ServerManager+Watch.swift",
+				"SignIn/Server+WatchSignIn.swift",
+				"SignIn/ServerInfo+WatchSignIn.swift",
+				"SignIn/SignInReminder.swift",
+				"SignIn/WatchAuthTransport.swift",
+				"SignIn/WatchServerSignIn.swift",
+				"VisibleMagicItem.swift",
+				"WatchAddableAreaGroup.swift",
+				"WatchAssistAudioStream.swift",
+				"WatchAssistFollowUp.swift",
+				"WatchCameraHLSPlaylist.swift",
+				"WatchCameraStream.swift",
+				"WatchComplicationRefreshRequest.swift",
+				"WatchConfigAvailableItems.swift",
+				"WatchDatabaseMirror.swift",
+				"WatchDiagnosticsTransfer.swift",
+				"WatchEntityEntry.swift",
+				"WatchEntitySections.swift",
+				"WatchEntityStateFetcher.swift",
+				"WatchGroupedEntities.swift",
+				"WatchHomeDashboardIcons.swift",
+				"WatchHomeDashboardStore.swift",
+				"WatchHomeStatesCache.swift",
+				"WatchRefreshPacer.swift",
+				"WatchRelayError.swift",
+				"WatchRelayOversizedRequests.swift",
+				"WatchRelayReplyGate.swift",
+				"WatchRelayRequestHandler.swift",
+				"WatchRelayURLRebase.swift",
+				"WatchRequestRelay.swift",
+				"WatchServiceCallSender.swift",
+				"WatchStateDigest.swift",
+				"WatchStatePolling.swift",
+				"WatchSummariesOnScreen.swift",
+			);
+			target = FAB20000000000000000017E /* Shared-macOS */;
+		};
+		FAB30000000000000000004C /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"DynamicIslandToast/CatalystToastHostCoordinator.swift",
+				"DynamicIslandToast/CatalystToastHostInstaller.swift",
+				"DynamicIslandToast/ReservedRegions.swift",
+				"DynamicIslandToast/ReservedRegionsReader.swift",
+				"DynamicIslandToast/ToastLayout.swift",
+				"DynamicIslandToast/ToastView.swift",
+			);
+			target = FAB20000000000000000017E /* Shared-macOS */;
+		};
+		FAB000000000000000000012 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = FAB00000000000000000000D /* App-macOS */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -3052,8 +3702,8 @@
 		42196AD92DA5AF7A00BD501E /* Onboarding */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42FD0000001200510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Onboarding; sourceTree = "<group>"; };
 		423FB76F2FFFDFDE000CB8FD /* WatchWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42FD0000001800510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 423FB77E2FFFDFDF000CB8FD /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = WatchWidgets; sourceTree = "<group>"; };
 		42479B4630013FE300F7FCD3 /* WatchApp */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42479B7530013FE400F7FCD3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42479B7630013FE400F7FCD3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = WatchApp; sourceTree = "<group>"; };
-		4283C0A63004CD31004D1061 /* Extensions */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (7E0A00000000000000000019 /* Exceptions for "Extensions" folder in "TVApp" target */, 4283C1A63004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42A11C0130010001000A0001 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1A73004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1A83004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1A93004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1AA3004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1AB3004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1AC3004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1AD3004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1AE3004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1AF3004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Extensions; sourceTree = "<group>"; };
-		4283E0D53004DCF4004D1061 /* Resources */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (7E0A00000000000000000018 /* Exceptions for "Resources" folder in "Shared-tvOS" target */, 4283E1713004DCF5004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283E1733004DCF5004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283E1743004DCF5004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283E1753004DCF5004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283E1763004DCF5004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (gallery.ckcomplication, ); path = Resources; sourceTree = "<group>"; };
+		4283C0A63004CD31004D1061 /* Extensions */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (7E0A00000000000000000019 /* Exceptions for "Extensions" folder in "TVApp" target */, 4283C1A63004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42A11C0130010001000A0001 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1A73004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, FAB300000000000000000044 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1A83004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1A93004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1AA3004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1AB3004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1AC3004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1AD3004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1AE3004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283C1AF3004CD32004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Extensions; sourceTree = "<group>"; };
+		4283E0D53004DCF4004D1061 /* Resources */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (7E0A00000000000000000018 /* Exceptions for "Resources" folder in "Shared-tvOS" target */, 4283E1713004DCF5004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283E1733004DCF5004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, FAB300000000000000000045 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283E1743004DCF5004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283E1753004DCF5004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 4283E1763004DCF5004D1061 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (gallery.ckcomplication, ); path = Resources; sourceTree = "<group>"; };
 		428626002DA5CC8400D58D13 /* DesignSystem */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42FD0000001400510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = DesignSystem; sourceTree = "<group>"; };
 		42A746A22E832FB8005E0332 /* .github */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = .github; sourceTree = "<group>"; };
 		42A7474C2E832FB8005E0332 /* fastlane */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = fastlane; sourceTree = "<group>"; };
@@ -3109,7 +3759,7 @@
 		42EDBC3C3002FBE40051FC9B /* Watch */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Watch; sourceTree = "<group>"; };
 		42EDBE083002FC020051FC9B /* LiveActivity */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = LiveActivity; sourceTree = "<group>"; };
 		42EDBE1F3002FC020051FC9B /* Database */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Database; sourceTree = "<group>"; };
-		42EDBE463002FC020051FC9B /* Toast */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Toast; sourceTree = "<group>"; };
+		42EDBE463002FC020051FC9B /* Toast */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (FAB30000000000000000004C /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Toast; sourceTree = "<group>"; };
 		42EDBE4E3002FC020051FC9B /* Models */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Models; sourceTree = "<group>"; };
 		42EDBE5A3002FC020051FC9B /* ExternalMessageModels */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ExternalMessageModels; sourceTree = "<group>"; };
 		42EDBE603002FC080051FC9B /* Widget */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Widget; sourceTree = "<group>"; };
@@ -3120,15 +3770,15 @@
 		42EDBE883002FC080051FC9B /* Extensions */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42EDC0BD3002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Extensions; sourceTree = "<group>"; };
 		42EDBE983002FC080051FC9B /* ClientEvents */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ClientEvents; sourceTree = "<group>"; };
 		42EDBEFA3002FC080051FC9B /* API */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = API; sourceTree = "<group>"; };
-		42EDBFBC3002FC090051FC9B /* Common */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42EDC0BE3002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42EDC0BF3002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42EDC0C03002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Common; sourceTree = "<group>"; };
-		42EDC0153002FC090051FC9B /* Watch */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Watch; sourceTree = "<group>"; };
+		42EDBFBC3002FC090051FC9B /* Common */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42EDC0BE3002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, FAB300000000000000000046 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42EDC0BF3002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42EDC0C03002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Common; sourceTree = "<group>"; };
+		42EDC0153002FC090051FC9B /* Watch */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (FAB30000000000000000004B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Watch; sourceTree = "<group>"; };
 		42EDC03D3002FC090051FC9B /* MagicItem */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = MagicItem; sourceTree = "<group>"; };
 		42EDC0463002FC090051FC9B /* Panels */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42EDC0C73002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Panels; sourceTree = "<group>"; };
 		42EDC04D3002FC090051FC9B /* Settings */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Settings; sourceTree = "<group>"; };
 		42EDC0543002FC090051FC9B /* Iconic */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Iconic; sourceTree = "<group>"; };
 		42EDC0583002FC090051FC9B /* Location */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Location; sourceTree = "<group>"; };
 		42EDC0723002FC090051FC9B /* Notifications */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42EDC0C13002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Notifications; sourceTree = "<group>"; };
-		42EDC09B3002FC090051FC9B /* Resources */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (7E0A00000000000000000014 /* Exceptions for "Resources" folder in "Shared-tvOS" target */, 42EDC0C23002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42EDC0C33002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Resources; sourceTree = "<group>"; };
+		42EDC09B3002FC090051FC9B /* Resources */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (7E0A00000000000000000014 /* Exceptions for "Resources" folder in "Shared-tvOS" target */, 42EDC0C23002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, FAB300000000000000000047 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42EDC0C33002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Resources; sourceTree = "<group>"; };
 		42EDC0AD3002FC090051FC9B /* Assets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42EDC0C43002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42EDC0C53002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42EDC0C63002FC090051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Assets; sourceTree = "<group>"; };
 		42EDE685300315A50051FC9B /* Assist */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42FD0000000100510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Assist; sourceTree = "<group>"; };
 		42EDE68E300315A50051FC9B /* BarcodeScanner */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = BarcodeScanner; sourceTree = "<group>"; };
@@ -3137,11 +3787,11 @@
 		42EDE6A4300315A50051FC9B /* Container */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Container; sourceTree = "<group>"; };
 		42EDE6E6300315A50051FC9B /* Frontend */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (7E0A0000000000000000001A /* Exceptions for "Frontend" folder in "TVApp" target */, DE51600000000000000004D1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Frontend; sourceTree = "<group>"; };
 		42EDE6ED300315A50051FC9B /* Notifications */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Notifications; sourceTree = "<group>"; };
-		42EDE72C300315A50051FC9B /* Onboarding */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42FD0000000300510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42FD0000000400510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Onboarding; sourceTree = "<group>"; };
+		42EDE72C300315A50051FC9B /* Onboarding */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42FD0000000300510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42FD0000000400510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, FAB300000000000000000048 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Onboarding; sourceTree = "<group>"; };
 		42EDE731300315A50051FC9B /* PermissionScreen */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = PermissionScreen; sourceTree = "<group>"; };
 		42EDE880300315A50051FC9B /* Scenes */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Scenes; sourceTree = "<group>"; };
 		42EDE882300315A50051FC9B /* Servers */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Servers; sourceTree = "<group>"; };
-		42EDE917300315A50051FC9B /* Settings */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42FD0000000500510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42FD0000000600510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42FD0000000700510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Settings; sourceTree = "<group>"; };
+		42EDE917300315A50051FC9B /* Settings */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42FD0000000500510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42FD0000000600510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, FAB300000000000000000049 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42FD0000000700510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Settings; sourceTree = "<group>"; };
 		42EDE91C300315A50051FC9B /* TestFlightCommunication */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = TestFlightCommunication; sourceTree = "<group>"; };
 		42EDE930300315A50051FC9B /* Utilities */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Utilities; sourceTree = "<group>"; };
 		42EDE935300315A50051FC9B /* WhatsNew */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = WhatsNew; sourceTree = "<group>"; };
@@ -3151,7 +3801,7 @@
 		42FD0000009100510051FC9B /* VoiceToolsServer */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = VoiceToolsServer; sourceTree = "<group>"; };
 		46F103242D7214F7002BC586 /* ClientEvents */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42FD0000001100510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = ClientEvents; sourceTree = "<group>"; };
 		8881A40916A3424685660E6B /* LiveActivity */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (42FD0000001500510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = LiveActivity; sourceTree = "<group>"; };
-		D00302BC20D4BEC0004C2CA9 /* Environment */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (7E0A00000000000000000015 /* Exceptions for "Environment" folder in "Shared-tvOS" target */, 42FD0000000F00510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42FD0000001000510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42FD0000000E00510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Environment; sourceTree = "<group>"; };
+		D00302BC20D4BEC0004C2CA9 /* Environment */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (7E0A00000000000000000015 /* Exceptions for "Environment" folder in "Shared-tvOS" target */, 42FD0000000F00510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, FAB30000000000000000004A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42FD0000001000510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 42FD0000000E00510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Environment; sourceTree = "<group>"; };
 		7E0A00000000000000000005 /* TVShared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			explicitFileTypes = {
@@ -3195,6 +3845,16 @@
 			path = TV;
 			sourceTree = "<group>";
 		};
+		DE5160000000000000000603 /* Dashboards */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Dashboards;
+			sourceTree = "<group>";
+		};
+		FAB000000000000000000006 /* macOS */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (FAB000000000000000000012 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = macOS; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -3273,6 +3933,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DE51600000000000000005B3 /* HADashboardWatchKit in Frameworks */,
 				42D14C7B301BBAF50058088E /* HAWatchComplications in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -3496,6 +4157,55 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DE5160000000000000000606 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DE5160000000000000000623 /* HADashboardPanelsKit in Frameworks */,
+				DE5160000000000000000621 /* HADashboardUIKit in Frameworks */,
+				DE5160000000000000000622 /* SnapshotTesting in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAB20000000000000000017B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FAB300000000000000000017 /* SharedPush in Frameworks */,
+				FAB300000000000000000019 /* HADesignSystemKit in Frameworks */,
+				FAB30000000000000000001B /* HAIconicKit in Frameworks */,
+				FAB30000000000000000001D /* HANetworking in Frameworks */,
+				FAB30000000000000000001F /* HAAuthKitUI in Frameworks */,
+				FAB300000000000000000021 /* HAAuthKit in Frameworks */,
+				FAB300000000000000000023 /* WebhookCrypto in Frameworks */,
+				FAB300000000000000000025 /* HAModels in Frameworks */,
+				FAB300000000000000000027 /* HAWatchCommunicationMessages in Frameworks */,
+				FAB300000000000000000029 /* HAUtilities in Frameworks */,
+				FAB30000000000000000002B /* ZIPFoundation in Frameworks */,
+				FAB30000000000000000002D /* GRDB in Frameworks */,
+				FAB30000000000000000002F /* Alamofire in Frameworks */,
+				FAB300000000000000000031 /* SFSafeSymbols in Frameworks */,
+				FAB300000000000000000035 /* KeychainAccess in Frameworks */,
+				FAB300000000000000000037 /* ObjectMapper in Frameworks */,
+				FAB300000000000000000039 /* XCGLogger in Frameworks */,
+				FAB30000000000000000003B /* Sodium in Frameworks */,
+				FAB30000000000000000003D /* HAKit in Frameworks */,
+				FAB30000000000000000003F /* PromiseKitDynamic in Frameworks */,
+				FAB300000000000000000041 /* Dependencies in Frameworks */,
+				FAB300000000000000000042 /* CoreLocation.framework in Frameworks */,
+				FAB300000000000000000043 /* UserNotifications.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAB00000000000000000000B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FAB500000000000000000001 /* Shared.framework in Frameworks */,
+				FAB300000000000000000033 /* SFSafeSymbols in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -3531,6 +4241,7 @@
 				B657A90A1CA646EB00121384 /* UI */,
 				42DF4F8E302CADA700589E49 /* WatchComplications */,
 				42D14C6E301BB6330058088E /* WatchAppTests */,
+				DE5160000000000000000603 /* Dashboards */,
 				7E0A0000000000000000002E /* TV */,
 			);
 			path = Tests;
@@ -3584,6 +4295,7 @@
 				42EDE935300315A50051FC9B /* WhatsNew */,
 				42EDE93F300315A50051FC9B /* ZoneManager */,
 				42EDE940300315A50051FC9B /* AppDelegate.swift */,
+				FAB000000000000000000006 /* macOS */,
 				42EDE941300315A50051FC9B /* HAApp.swift */,
 				42EDE942300315A50051FC9B /* HAApplicationShortcutItem.swift */,
 				42EDE943300315A50051FC9B /* LifecycleManager.swift */,
@@ -3625,6 +4337,8 @@
 		B657A8E71CA646EB00121384 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				FAB000000000000000000005 /* Home Assistant.app */,
+				FAB200000000000000000183 /* Shared.framework */,
 				B657A8E61CA646EB00121384 /* Home Assistant Δ.app */,
 				B657A8FC1CA646EB00121384 /* HomeAssistant-Tests-App.xctest */,
 				B657A9071CA646EB00121384 /* HomeAssistant-Tests-UI.xctest */,
@@ -3648,6 +4362,7 @@
 				7E0A00000000000000000004 /* TVApp.app */,
 				7E0A00000000000000000052 /* TVTopShelf.appex */,
 				7E0A0000000000000000002D /* Tests-TV.xctest */,
+				DE5160000000000000000602 /* Tests-Dashboards.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -3884,6 +4599,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FAB20000000000000000017C /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FAB300000000000000000015 /* Shared.h in Headers */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
@@ -4061,6 +4784,7 @@
 			);
 			name = "HomeAssistant-WatchAppTests";
 			packageProductDependencies = (
+				DE51600000000000000005B2 /* HADashboardWatchKit */,
 				42D14C7A301BBAF50058088E /* HAWatchComplications */,
 			);
 			productName = "HomeAssistant-WatchAppTests";
@@ -4628,6 +5352,127 @@
 			productReference = 7E0A0000000000000000002D /* Tests-TV.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		DE5160000000000000000601 /* Tests-Dashboards */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DE5160000000000000000608 /* Build configuration list for PBXNativeTarget "Tests-Dashboards" */;
+			buildPhases = (
+				DE5160000000000000000605 /* Sources */,
+				DE5160000000000000000606 /* Frameworks */,
+				DE5160000000000000000607 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				DE5160000000000000000603 /* Dashboards */,
+			);
+			name = "Tests-Dashboards";
+			packageProductDependencies = (
+				DE5160000000000000000613 /* HADashboardPanelsKit */,
+				DE5160000000000000000611 /* HADashboardUIKit */,
+				DE5160000000000000000612 /* SnapshotTesting */,
+			);
+			productName = "Tests-Dashboards";
+			productReference = DE5160000000000000000602 /* Tests-Dashboards.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		FAB20000000000000000017E /* Shared-macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FAB20000000000000000017F /* Build configuration list for PBXNativeTarget "Shared-macOS" */;
+			buildPhases = (
+				FAB20000000000000000017A /* Sources */,
+				FAB20000000000000000017B /* Frameworks */,
+				FAB20000000000000000017C /* Headers */,
+				FAB20000000000000000017D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FAB200000000000000000185 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				11B38EE0275C545C00205C7B /* Intents */,
+				42CA28AC2B101D320093B31A /* DesignSystem */,
+				42EDBE083002FC020051FC9B /* LiveActivity */,
+				42EDBE1F3002FC020051FC9B /* Database */,
+				42EDBE463002FC020051FC9B /* Toast */,
+				42EDBE4E3002FC020051FC9B /* Models */,
+				42EDBE5A3002FC020051FC9B /* ExternalMessageModels */,
+				42EDBE603002FC080051FC9B /* Widget */,
+				42EDBE693002FC080051FC9B /* Services */,
+				42EDBE6E3002FC080051FC9B /* AppIconShortcuts */,
+				42EDBE723002FC080051FC9B /* Assist */,
+				42EDBE783002FC080051FC9B /* Domain */,
+				42EDBE883002FC080051FC9B /* Extensions */,
+				42EDBE983002FC080051FC9B /* ClientEvents */,
+				42EDBEFA3002FC080051FC9B /* API */,
+				42EDBFBC3002FC090051FC9B /* Common */,
+				42EDC0153002FC090051FC9B /* Watch */,
+				42EDC03D3002FC090051FC9B /* MagicItem */,
+				42EDC0463002FC090051FC9B /* Panels */,
+				42EDC04D3002FC090051FC9B /* Settings */,
+				42EDC0583002FC090051FC9B /* Location */,
+				42EDC0723002FC090051FC9B /* Notifications */,
+				42EDC09B3002FC090051FC9B /* Resources */,
+				42EDC0AD3002FC090051FC9B /* Assets */,
+				42EDE72C300315A50051FC9B /* Onboarding */,
+				42EDE917300315A50051FC9B /* Settings */,
+				D00302BC20D4BEC0004C2CA9 /* Environment */,
+			);
+			name = "Shared-macOS";
+			packageProductDependencies = (
+				FAB300000000000000000016 /* SharedPush */,
+				FAB300000000000000000018 /* HADesignSystemKit */,
+				FAB30000000000000000001A /* HAIconicKit */,
+				FAB30000000000000000001C /* HANetworking */,
+				FAB30000000000000000001E /* HAAuthKitUI */,
+				FAB300000000000000000020 /* HAAuthKit */,
+				FAB300000000000000000022 /* WebhookCrypto */,
+				FAB300000000000000000024 /* HAModels */,
+				FAB300000000000000000026 /* HAWatchCommunicationMessages */,
+				FAB300000000000000000028 /* HAUtilities */,
+				FAB30000000000000000002A /* ZIPFoundation */,
+				FAB30000000000000000002C /* GRDB */,
+				FAB30000000000000000002E /* Alamofire */,
+				FAB300000000000000000030 /* SFSafeSymbols */,
+				FAB300000000000000000034 /* KeychainAccess */,
+				FAB300000000000000000036 /* ObjectMapper */,
+				FAB300000000000000000038 /* XCGLogger */,
+				FAB30000000000000000003A /* Sodium */,
+				FAB30000000000000000003C /* HAKit */,
+				FAB30000000000000000003E /* PromiseKitDynamic */,
+				FAB300000000000000000040 /* Dependencies */,
+			);
+			productName = Shared;
+			productReference = FAB200000000000000000183 /* Shared.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		FAB00000000000000000000D /* App-macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FAB00000000000000000000E /* Build configuration list for PBXNativeTarget "App-macOS" */;
+			buildPhases = (
+				FAB00000000000000000000A /* Sources */,
+				FAB00000000000000000000B /* Frameworks */,
+				FAB00000000000000000000C /* Resources */,
+				FAB500000000000000000005 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FAB500000000000000000004 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				FAB000000000000000000006 /* macOS */,
+			);
+			name = "App-macOS";
+			packageProductDependencies = (
+				FAB300000000000000000032 /* SFSafeSymbols */,
+			);
+			productName = "App-macOS";
+			productReference = FAB000000000000000000005 /* Home Assistant.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -4855,6 +5700,7 @@
 				CAFEBABE00000000000000A1 /* XCLocalSwiftPackageReference "Sources/HAWatchCommunicationMessages" */,
 				DE51600000000000000000C1 /* XCLocalSwiftPackageReference "Sources/HAUtilities" */,
 				DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */,
+				DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */,
 				4237E6372E5333370023B673 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
 				42B18FD52F38CA2300A1537A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				5C81525C99BE463C89623E8D /* XCRemoteSwiftPackageReference "SFSafeSymbols" */,
@@ -4881,6 +5727,8 @@
 				B657A8E51CA646EB00121384 /* App */,
 				B6CC5D812159D10D00833E5D /* WatchApp */,
 				11DE9D8225B6103C0081C0ED /* Launcher */,
+				FAB20000000000000000017E /* Shared-macOS */,
+				FAB00000000000000000000D /* App-macOS */,
 				D03D891620E0A85200D4F28D /* Shared-iOS */,
 				B67CE82322200D420034C1D0 /* Shared-watchOS */,
 				46C62B872D8A3687002C0001 /* SharedTesting */,
@@ -4901,6 +5749,7 @@
 				7E0A00000000000000000002 /* TVApp */,
 				7E0A00000000000000000051 /* TVTopShelf */,
 				7E0A0000000000000000002C /* Tests-TV */,
+				DE5160000000000000000601 /* Tests-Dashboards */,
 			);
 		};
 /* End PBXProject section */
@@ -5056,6 +5905,27 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		7E0A00000000000000000037 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE5160000000000000000607 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAB20000000000000000017D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAB00000000000000000000C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -5537,6 +6407,47 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DE5160000000000000000605 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAB20000000000000000017A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FAB300000000000000000001 /* ExternalLink.swift in Sources */,
+				FAB300000000000000000002 /* HATypedRequest+App.swift in Sources */,
+				FAB300000000000000000003 /* DeviceClassProvider.swift in Sources */,
+				FAB300000000000000000004 /* HAEntity+DeviceClass.swift in Sources */,
+				FAB300000000000000000005 /* EntityIconColorProvider.swift in Sources */,
+				FAB300000000000000000006 /* EntityStateColor.swift in Sources */,
+				FAB300000000000000000007 /* EntityStateActive.swift in Sources */,
+				FAB300000000000000000008 /* TodoListItem.swift in Sources */,
+				FAB300000000000000000009 /* HAEntity+CarPlay.swift in Sources */,
+				FAB30000000000000000000A /* LocationManager.swift in Sources */,
+				FAB30000000000000000000B /* ControlEntityProvider.swift in Sources */,
+				FAB30000000000000000000C /* HAAppEntity.swift in Sources */,
+				FAB30000000000000000000D /* EntityColorAttributesParser.swift in Sources */,
+				FAB30000000000000000000E /* MaterialDesignIcons+CarPlay.swift in Sources */,
+				FAB30000000000000000000F /* CarPlayDisplay.swift in Sources */,
+				FAB300000000000000000010 /* AreasService.swift in Sources */,
+				FAB300000000000000000011 /* AppGesture.swift in Sources */,
+				FAB300000000000000000012 /* WebsiteDataStoreHandler.swift in Sources */,
+				FAB300000000000000000013 /* WidgetInteractionType.swift in Sources */,
+				FAB300000000000000000014 /* DataWidgetsUpdater.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAB00000000000000000000A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -5699,6 +6610,16 @@
 			isa = PBXTargetDependency;
 			target = 7E0A00000000000000000051 /* TVTopShelf */;
 			targetProxy = 7E0A00000000000000000050 /* PBXContainerItemProxy */;
+		};
+		FAB200000000000000000185 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 111711E425B29ACB003C149E /* Codegen */;
+			targetProxy = FAB200000000000000000184 /* PBXContainerItemProxy */;
+		};
+		FAB500000000000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FAB20000000000000000017E /* Shared-macOS */;
+			targetProxy = FAB500000000000000000003 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -6936,6 +7857,135 @@
 			};
 			name = Release;
 		};
+		DE5160000000000000000609 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				EXCLUDED_SOURCE_FILE_NAMES = "*.png";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_NAME = "Tests-Dashboards";
+				PROVISIONING_SUFFIX = ".Tests-Dashboards";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		DE516000000000000000060A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				EXCLUDED_SOURCE_FILE_NAMES = "*.png";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_NAME = "Tests-Dashboards";
+				PROVISIONING_SUFFIX = ".Tests-Dashboards";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		FAB30000000000000000004D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = NO;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 2;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				INFOPLIST_FILE = Sources/Shared/Resources/Info.plist;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				INTENTS_CODEGEN_LANGUAGE = Swift;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_MODULE_NAME = Shared;
+				PRODUCT_NAME = Shared;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				PROVISIONING_SUFFIX = .Shared;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Debug;
+		};
+		FAB30000000000000000004E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = NO;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 2;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				INFOPLIST_FILE = Sources/Shared/Resources/Info.plist;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				INTENTS_CODEGEN_LANGUAGE = Swift;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_MODULE_NAME = Shared;
+				PRODUCT_NAME = Shared;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				PROVISIONING_SUFFIX = .Shared;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Release;
+		};
+		FAB30000000000000000004F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Sources/App/macOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_NAME = "Home Assistant";
+				PROVISIONING_SUFFIX = .Mac;
+				SDKROOT = macosx;
+				SKIP_INSTALL = NO;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Debug;
+		};
+		FAB300000000000000000050 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Sources/App/macOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_NAME = "Home Assistant";
+				PROVISIONING_SUFFIX = .Mac;
+				SDKROOT = macosx;
+				SKIP_INSTALL = NO;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -7164,6 +8214,33 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		DE5160000000000000000608 /* Build configuration list for PBXNativeTarget "Tests-Dashboards" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DE5160000000000000000609 /* Debug */,
+				DE516000000000000000060A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FAB20000000000000000017F /* Build configuration list for PBXNativeTarget "Shared-macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAB30000000000000000004D /* Debug */,
+				FAB30000000000000000004E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FAB00000000000000000000E /* Build configuration list for PBXNativeTarget "App-macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAB30000000000000000004F /* Debug */,
+				FAB300000000000000000050 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -7202,6 +8279,10 @@
 		7E0A00000000000000000008 /* XCLocalSwiftPackageReference "Sources/HADevicePairing" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/HADevicePairing;
+		};
+		DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Sources/HADashboardRenderers;
 		};
 /* End XCLocalSwiftPackageReference section */
 
@@ -7259,7 +8340,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
 			requirement = {
 				kind = revision;
-				revision = 6d89113ab47fb84931d9ea8d52c8ebc751a667ca;
+				revision = f39b42bfbe4ff5702b885856498f29860c79d995;
 			};
 		};
 		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */ = {
@@ -7267,7 +8348,7 @@
 			repositoryURL = "https://github.com/bgoncal/HAIconicKit.git";
 			requirement = {
 				kind = revision;
-				revision = 3a820f98ac0d0cab37b1dd786334836e52422c06;
+				revision = 7e2f1a8a957ad45a79640dc95dd8bc1f02bb62d8;
 			};
 		};
 		DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */ = {
@@ -7283,7 +8364,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = 760529588b212035f55a1610fded9ad948b567e6;
+				revision = 3896fbaa11e2842963c17cacbadf9930753f777c;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {
@@ -7874,12 +8955,12 @@
 		};
 		DE51600000000000000004C2 /* HADashboardWatchKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
+			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
 			productName = HADashboardWatchKit;
 		};
 		DE51600000000000000002C2 /* HADashboardUIKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
+			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
 			productName = HADashboardUIKit;
 		};
 		DE51600000000000000003A2 /* HADesignSystemGallery */ = {
@@ -7889,7 +8970,7 @@
 		};
 		DE51600000000000000003B2 /* HADashboardPanelsKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
+			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
 			productName = HADashboardPanelsKit;
 		};
 		EBD991757B454B819925F6B9 /* SFSafeSymbols */ = {
@@ -7904,7 +8985,7 @@
 		};
 		7E0A0000000000000000000C /* HADashboardTVKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
+			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
 			productName = HADashboardTVKit;
 		};
 		7E0A0000000000000000000E /* HADevicePairing */ = {
@@ -7926,6 +9007,135 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7E0A00000000000000000008 /* XCLocalSwiftPackageReference "Sources/HADevicePairing" */;
 			productName = HADevicePairing;
+		};
+		DE51600000000000000005B2 /* HADashboardWatchKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
+			productName = HADashboardWatchKit;
+		};
+		DE5160000000000000000611 /* HADashboardUIKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
+			productName = HADashboardUIKit;
+		};
+		DE5160000000000000000612 /* SnapshotTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 420E64BB2D676B2400A31E86 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = SnapshotTesting;
+		};
+		DE5160000000000000000613 /* HADashboardPanelsKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
+			productName = HADashboardPanelsKit;
+		};
+		FAB300000000000000000016 /* SharedPush */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SharedPush;
+		};
+		FAB300000000000000000018 /* HADesignSystemKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000000A1 /* XCRemoteSwiftPackageReference "HADesignSystemKit" */;
+			productName = HADesignSystemKit;
+		};
+		FAB30000000000000000001A /* HAIconicKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */;
+			productName = HAIconicKit;
+		};
+		FAB30000000000000000001C /* HANetworking */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000000F1 /* XCLocalSwiftPackageReference "Sources/HANetworking" */;
+			productName = HANetworking;
+		};
+		FAB30000000000000000001E /* HAAuthKitUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */;
+			productName = HAAuthKitUI;
+		};
+		FAB300000000000000000020 /* HAAuthKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000001A1 /* XCRemoteSwiftPackageReference "HAAuthKit" */;
+			productName = HAAuthKit;
+		};
+		FAB300000000000000000022 /* WebhookCrypto */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000000B1 /* XCLocalSwiftPackageReference "Sources/WebhookCrypto" */;
+			productName = WebhookCrypto;
+		};
+		FAB300000000000000000024 /* HAModels */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000000E1 /* XCLocalSwiftPackageReference "Sources/HAModels" */;
+			productName = HAModels;
+		};
+		FAB300000000000000000026 /* HAWatchCommunicationMessages */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CAFEBABE00000000000000A1 /* XCLocalSwiftPackageReference "Sources/HAWatchCommunicationMessages" */;
+			productName = HAWatchCommunicationMessages;
+		};
+		FAB300000000000000000028 /* HAUtilities */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000000C1 /* XCLocalSwiftPackageReference "Sources/HAUtilities" */;
+			productName = HAUtilities;
+		};
+		FAB30000000000000000002A /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4237E6372E5333370023B673 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
+		FAB30000000000000000002C /* GRDB */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CEF4014BDE11E7E12A6C1F73 /* XCRemoteSwiftPackageReference "GRDB.swift" */;
+			productName = GRDB;
+		};
+		FAB30000000000000000002E /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 42A1F09E2E000000000000A0 /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
+		FAB300000000000000000030 /* SFSafeSymbols */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5C81525C99BE463C89623E8D /* XCRemoteSwiftPackageReference "SFSafeSymbols" */;
+			productName = SFSafeSymbols;
+		};
+		FAB300000000000000000032 /* SFSafeSymbols */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5C81525C99BE463C89623E8D /* XCRemoteSwiftPackageReference "SFSafeSymbols" */;
+			productName = SFSafeSymbols;
+		};
+		FAB300000000000000000034 /* KeychainAccess */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CEA1C4A10000000000000001 /* XCRemoteSwiftPackageReference "KeychainAccess" */;
+			productName = KeychainAccess;
+		};
+		FAB300000000000000000036 /* ObjectMapper */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 425E94862FFD4A8B0067FA73 /* XCRemoteSwiftPackageReference "ObjectMapper" */;
+			productName = ObjectMapper;
+		};
+		FAB300000000000000000038 /* XCGLogger */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 42E1C80E2FFE4B8C008DAEE5 /* XCRemoteSwiftPackageReference "XCGLogger" */;
+			productName = XCGLogger;
+		};
+		FAB30000000000000000003A /* Sodium */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 42886D142FFE5B77004EB33B /* XCRemoteSwiftPackageReference "swift-sodium" */;
+			productName = Sodium;
+		};
+		FAB30000000000000000003C /* HAKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */;
+			productName = HAKit;
+		};
+		FAB30000000000000000003E /* PromiseKitDynamic */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 42886DEE0000000000000010 /* XCLocalSwiftPackageReference "Sources/PromiseKitDynamic" */;
+			productName = PromiseKitDynamic;
+		};
+		FAB300000000000000000040 /* Dependencies */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 42ED095930033A7B0051FC9B /* XCRemoteSwiftPackageReference "swift-dependencies" */;
+			productName = Dependencies;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

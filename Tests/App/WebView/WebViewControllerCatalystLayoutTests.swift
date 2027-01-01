@@ -22,11 +22,11 @@ final class WebViewControllerCatalystLayoutTests: XCTestCase {
     override func setUp() async throws {
         previousServers = Current.servers
         previousCachedApis = Current.cachedApis
-        previousIsCatalyst = Current.isCatalyst
+        previousIsCatalyst = Current.isMac
         servers = FakeServerManager(initial: 0)
         server = servers.addFake()
         Current.servers = servers
-        Current.isCatalyst = true
+        Current.isMac = true
     }
 
     override func tearDown() async throws {
@@ -36,7 +36,7 @@ final class WebViewControllerCatalystLayoutTests: XCTestCase {
         // which every later sensor signal fans out to.
         Current.cachedApis = previousCachedApis
         previousCachedApis = nil
-        Current.isCatalyst = previousIsCatalyst
+        Current.isMac = previousIsCatalyst
         previousServers = nil
         previousIsCatalyst = nil
         servers = nil

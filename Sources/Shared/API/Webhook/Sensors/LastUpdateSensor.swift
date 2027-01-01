@@ -10,7 +10,7 @@ public class LastUpdateSensor: SensorProvider {
     public func sensors() -> Promise<[WebhookSensor]> {
         let icon: String
 
-        if Current.isCatalyst {
+        if Current.isMac {
             // Use laptop icon for all Macs
             icon = "mdi:laptop"
         } else {

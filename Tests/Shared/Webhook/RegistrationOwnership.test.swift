@@ -118,11 +118,11 @@ struct RegistrationOwnershipTests {
         let previousValues = keys.map { prefs.object(forKey: $0) }
         let previousServers = Current.servers
         let previousVendorID = Current.device.identifierForVendor
-        let previousIsCatalyst = Current.isCatalyst
+        let previousIsCatalyst = Current.isMac
         defer {
             Current.servers = previousServers
             Current.device.identifierForVendor = previousVendorID
-            Current.isCatalyst = previousIsCatalyst
+            Current.isMac = previousIsCatalyst
             for (key, value) in zip(keys, previousValues) {
                 prefs.set(value, forKey: key)
             }
@@ -131,7 +131,7 @@ struct RegistrationOwnershipTests {
         let servers = FakeServerManager(initial: 0)
         Current.servers = servers
         Current.device.identifierForVendor = { vendorID }
-        Current.isCatalyst = false
+        Current.isMac = false
         keys.forEach(prefs.removeObject(forKey:))
         prefs.set(true, forKey: RegistrationOwnership.earlierRegistrationsAdoptedKey)
         prefs.set(identifierOwner, forKey: SettingsStore.integrationDeviceIDKey)
@@ -369,7 +369,7 @@ struct RegistrationOwnershipTests {
     @Test func theMacNeverReportsRegistrationsOfAnotherDevice() async {
         await withDevice { servers in
             addServer(to: servers, ownedBy: Self.otherDevice)
-            Current.isCatalyst = true
+            Current.isMac = true
 
             #expect(RegistrationOwnership().serversRegisteredByAnotherDevice().isEmpty)
         }

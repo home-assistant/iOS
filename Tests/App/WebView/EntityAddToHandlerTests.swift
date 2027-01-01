@@ -171,9 +171,9 @@ final class EntityAddToHandlerTests: XCTestCase {
     /// On the Mac an entity can go in the window's toolbar, and the widget picker gets a navigation bar of
     /// its own to close it from.
     func testOnTheMacEntitiesCanGoInTheToolbarAndTheWidgetPickerHasANavigationBar() throws {
-        let previousIsCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousIsCatalyst }
+        let previousIsCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousIsCatalyst }
         let webView = MockWebViewController()
         let sut = EntityAddToHandler(webViewController: webView)
 

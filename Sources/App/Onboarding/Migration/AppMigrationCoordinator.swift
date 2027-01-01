@@ -415,7 +415,7 @@ final class AppMigrationCoordinator: ObservableObject {
 
     /// Mac Catalyst keeps the window showing the transfer and closes every other one.
     private func closeOtherWindows() {
-        guard Current.isCatalyst else { return }
+        guard Current.isMac else { return }
         let windowScenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let webViewScenes = windowScenes.filter {
             SceneActivity(configurationName: $0.session.configuration.name ?? "") == .webView

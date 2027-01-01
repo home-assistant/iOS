@@ -38,7 +38,7 @@ struct ForceCloseWarningManagerTests {
     }
 
     @Test func disabledOnCatalyst() {
-        withForceCloseWorld(isCatalyst: true, toggle: true, permission: .authorizedAlways) {
+        withForceCloseWorld(isMac: true, toggle: true, permission: .authorizedAlways) {
             #expect(ForceCloseWarningManager.isEnabled == false)
         }
     }
@@ -91,20 +91,20 @@ struct ForceCloseWarningManagerTests {
 /// Saves every shared value these tests touch and restores it after, so they never
 /// leak state into each other or into unrelated suites sharing the process.
 private func withForceCloseWorld(
-    isCatalyst: Bool = false,
+    isMac: Bool = false,
     toggle: Bool = false,
     permission: CLAuthorizationStatus = .notDetermined,
     _ body: () throws -> Void
 ) rethrows {
     let previousToggle = Current.settingsStore.forceCloseWarningEnabled
-    let previousCatalyst = Current.isCatalyst
+    let previousCatalyst = Current.isMac
     let previousPermission = Current.location.permissionStatus
     defer {
         Current.settingsStore.forceCloseWarningEnabled = previousToggle
-        Current.isCatalyst = previousCatalyst
+        Current.isMac = previousCatalyst
         Current.location.permissionStatus = previousPermission
     }
-    Current.isCatalyst = isCatalyst
+    Current.isMac = isMac
     Current.settingsStore.forceCloseWarningEnabled = toggle
     Current.location.permissionStatus = { permission }
     try body()
@@ -152,7 +152,7 @@ struct AppDelegateForceCloseTerminationTests {
     }
 
     @Test func applicationWillTerminateKeepsTheLastPageOnCatalyst() {
-        withForceCloseWorld(isCatalyst: true) {
+        withForceCloseWorld(isMac: true) {
             withLastPage(server: "server-1", path: "/config/integrations/integration/hue") {
                 AppDelegate().applicationWillTerminate(UIApplication.shared)
 

@@ -35,7 +35,7 @@ On an ordinary screen, apply `ignoresSafeArea` to the background only, not to th
 
 - Present a screen the way the existing flow does on that platform. If a presenter pushes a page on Catalyst instead of showing a sheet, new screens in that flow do the same.
 - Don't offer what the platform hides or can't do: a settings search entry for a row hidden on Catalyst, an Apple Watch action on iPad.
-- Tests that depend on the platform set `Current.isCatalyst` explicitly instead of relying on the default.
+- Tests that depend on the platform set `Current.isMac` explicitly instead of relying on the default.
 
 ## Accessibility
 

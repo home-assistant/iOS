@@ -2,7 +2,11 @@ import Foundation
 import HAKit
 import PromiseKit
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 public extension HAEntity {
     func onPress(for api: HomeAssistantAPI) -> Promise<Void> {
@@ -35,7 +39,7 @@ public extension HAEntity {
                 domain: domain,
                 state: state.lowercased(),
                 attributes: attributes.dictionary,
-                customColor: customColor.map(Color.init)
+                customColor: customColor.map { Color($0) }
             )
         )
     }

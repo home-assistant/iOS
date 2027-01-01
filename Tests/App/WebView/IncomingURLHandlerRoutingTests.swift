@@ -1108,14 +1108,14 @@ struct IncomingURLHandlerRoutingTests {
         try await withHarness { harness in
             let spy = SpySceneSessionActivator()
             let previousApplication = Current.sceneManager.application
-            let previousIsCatalyst = Current.isCatalyst
+            let previousIsCatalyst = Current.isMac
             let previousNativeOnly = Current.settingsStore.macNativeFeaturesOnly
             Current.sceneManager.application = { spy }
-            Current.isCatalyst = true
+            Current.isMac = true
             Current.settingsStore.macNativeFeaturesOnly = true
             defer {
                 Current.sceneManager.application = previousApplication
-                Current.isCatalyst = previousIsCatalyst
+                Current.isMac = previousIsCatalyst
                 Current.settingsStore.macNativeFeaturesOnly = previousNativeOnly
             }
             let windowScenes = spy.connectedScenes.filter { $0 is UIWindowScene }

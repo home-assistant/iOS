@@ -110,7 +110,7 @@ final class KioskDisplaySleepController {
     }
 
     private func apply() {
-        if Current.isCatalyst {
+        if Current.isMac {
             let shouldHoldActivity = shouldKeepScreenOn && isAppActive && !isScreenLocked
             if shouldHoldActivity {
                 if displaySleepActivity == nil {

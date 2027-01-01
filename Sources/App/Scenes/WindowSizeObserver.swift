@@ -12,7 +12,7 @@ final class WindowSizeObserver: NSObject {
         self.activity = activity
         super.init()
 
-        guard Current.isCatalyst else { return }
+        guard Current.isMac else { return }
         startObserving()
     }
 

@@ -23,9 +23,9 @@ struct LocationSettingsViewRenderTests {
 
     /// The accuracy and background refresh rows send the user to their pages in Settings.
     @Test func permissionRowsOpenTheirSettingsPages() async throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = false
+        defer { Current.isMac = previousCatalyst }
 
         try await withWorld(zones: false) {
             try await RecordingURLOpener.with { opener in

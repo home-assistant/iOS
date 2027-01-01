@@ -356,12 +356,12 @@ struct WebViewExternalMessageHandlerBusTests {
             let spy = SpySceneSessionActivator()
             spy.connectedScenes = []
             let previousApplication = Current.sceneManager.application
-            let previousIsCatalyst = Current.isCatalyst
+            let previousIsCatalyst = Current.isMac
             Current.sceneManager.application = { spy }
-            Current.isCatalyst = true
+            Current.isMac = true
             defer {
                 Current.sceneManager.application = previousApplication
-                Current.isCatalyst = previousIsCatalyst
+                Current.isMac = previousIsCatalyst
             }
 
             context.handler.showAssist(server: context.webViewController.server, pipeline: "pipeline")
@@ -372,6 +372,19 @@ struct WebViewExternalMessageHandlerBusTests {
     }
 
     // MARK: - Improv scanning
+
+    /// A Mac never answers the request, so there the permission screen would lead nowhere.
+    @Test(arguments: [true, false])
+    func bluetoothIsAskedForBeforeTheFirstScanExceptOnAMac(isMac: Bool) async throws {
+        Current.isMac = isMac
+        let improv = SpyImprovManager()
+        try await withHandler(improvManager: improv) { context in
+            context.handler.scanImprov(bluetoothPermission: .notDetermined)
+
+            #expect(improv.scans == 0)
+            #expect(context.webViewController.presentOverlayControllerCalled == !isMac)
+        }
+    }
 
     @Test func scanningForImprovNeedsBluetooth() async throws {
         let improv = SpyImprovManager()

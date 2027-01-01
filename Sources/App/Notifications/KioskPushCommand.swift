@@ -32,8 +32,8 @@ enum KioskPushCommand: String, CaseIterable {
 
     /// Whether this command can run on the current platform. Hardware brightness and system volume
     /// controls are unavailable in Mac Catalyst.
-    func isSupported(isCatalyst: Bool = Current.isCatalyst) -> Bool {
-        guard isCatalyst else { return true }
+    func isSupported(isMac: Bool = Current.isMac) -> Bool {
+        guard isMac else { return true }
         switch self {
         case .setBrightness, .setVolume:
             return false

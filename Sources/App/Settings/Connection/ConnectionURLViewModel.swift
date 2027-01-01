@@ -49,12 +49,12 @@ final class ConnectionURLViewModel: ObservableObject {
     /// mouse events reliably, it is presented as a UIKit form sheet instead (`clientCertificateFormSheetRequest`),
     /// as server re-authentication does. Dismissing the sheet cancels the import.
     var clientCertificateSheetRequest: OnboardingClientCertificateRequest? {
-        get { Current.isCatalyst ? nil : clientCertificateRequest }
+        get { Current.isMac ? nil : clientCertificateRequest }
         set { if newValue == nil { clientCertificateRequest?.cancel() } }
     }
 
     var clientCertificateFormSheetRequest: OnboardingClientCertificateRequest? {
-        Current.isCatalyst ? clientCertificateRequest : nil
+        Current.isMac ? clientCertificateRequest : nil
     }
 
     /// Tells whether the server at a URL asks for a client certificate. Swapped in tests.

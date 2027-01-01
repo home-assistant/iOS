@@ -18,8 +18,8 @@ final class OnboardingAuthStepServerIdentityTests: XCTestCase {
     override func setUp() {
         super.setUp()
         currentSnapshot = CurrentSnapshot()
-        previousIsCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
+        previousIsCatalyst = Current.isMac
+        Current.isMac = false
         Current.servers = FakeServerManager()
         presenter = OnboardingAuthPresenter()
         api = HomeAssistantAPI(server: .fake(identifier: "onboarding-server") {
@@ -31,7 +31,7 @@ final class OnboardingAuthStepServerIdentityTests: XCTestCase {
     }
 
     override func tearDown() {
-        Current.isCatalyst = previousIsCatalyst
+        Current.isMac = previousIsCatalyst
         cancellables.removeAll()
         currentSnapshot.restore()
         // XCTest keeps this test case alive for the whole run, and an API left alive stays registered
@@ -143,7 +143,7 @@ final class OnboardingAuthStepServerIdentityTests: XCTestCase {
 
     /// Mac Catalyst pushes the question as a page, and answering it takes only that page off the stack.
     func testOnMacTheQuestionIsPushedAndPoppedOnceAnswered() throws {
-        Current.isCatalyst = true
+        Current.isMac = true
         presenter.path = [.serversList]
         addExistingServer(internalURL: URL(string: "http://homeassistant.invalid:8123"))
         let pushed = expectation(description: "pushed")

@@ -70,7 +70,7 @@ final class AppContainerCoordinator: AppCoordinator {
         self.frontend = frontend
         // The coordinator is not isolated, but every presentation duty it has already runs on the main queue.
         MainActor.assumeIsolated {
-            if Current.isCatalyst, let controller = frontend as? WebViewController {
+            if Current.isMac, let controller = frontend as? WebViewController {
                 controller.windowCameraOverlayPresenter = windowCameraOverlayPresenter
             }
             themeModeApplier.frontend(for: frontend.server.identifier, showingIn: { [weak self] in
@@ -115,7 +115,7 @@ final class AppContainerCoordinator: AppCoordinator {
     func showSettings() {
         // On Catalyst with multiple scenes, Settings is its own window; otherwise `ContainerView` presents
         // it as a sheet over the web view.
-        if Current.sceneManager.supportsMultipleScenes, Current.isCatalyst {
+        if Current.sceneManager.supportsMultipleScenes, Current.isMac {
             Current.sceneManager.activateAnyScene(for: .settings)
         } else {
             onShowSettings?()

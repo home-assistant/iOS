@@ -17,8 +17,8 @@ public struct HANetworkingEnvironment {
     /// Current date, injectable for tests. HACore wires this to `Current.date`.
     public var date: () -> Date = Date.init
 
-    /// Running under Mac Catalyst. HACore wires this to `Current.isCatalyst`.
-    public var isCatalyst = false
+    /// Running under Mac Catalyst. HACore wires this to `Current.isMac`.
+    public var isMac = false
 
     /// Running inside an app extension. HACore wires this to `Current.isAppExtension`. Read live (a
     /// closure, not a snapshot) so tests that toggle `Current.isAppExtension` after the one-time

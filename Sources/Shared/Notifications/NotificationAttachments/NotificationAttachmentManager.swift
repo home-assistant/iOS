@@ -1,7 +1,11 @@
 import Alamofire
 import Foundation
 import PromiseKit
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 import UniformTypeIdentifiers
 import UserNotifications
 

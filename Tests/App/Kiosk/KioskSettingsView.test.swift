@@ -49,9 +49,9 @@ struct KioskSettingsViewTests {
 
     @MainActor
     @Test func settingsSearchSkipsHideStatusBarOnMac() throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         try withKiosk(settings: KioskSettings(acceptRemoteCommands: true)) {
             let titles = KioskSettingsView.settingsSearchEntries.map(\.title)

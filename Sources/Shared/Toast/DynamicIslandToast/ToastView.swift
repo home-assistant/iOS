@@ -2,6 +2,7 @@ import SFSafeSymbols
 import SwiftUI
 import UIKit
 
+#if !os(macOS)
 public extension View {
     /// Renders the currently presented `ToastPresenter.shared` toast as a top overlay. Attach once at
     /// the app root. Only a toast with an action takes touches, and only on itself, so the overlay never
@@ -150,7 +151,7 @@ struct ToastWindowContent: View {
             onFrameChange: { presenter.toastFrame = $0 },
             onDismiss: isPersistent ? { presenter.hideCurrent() } : nil,
             // A Mac has no swipe to put the toast away with.
-            showsCloseButton: isPersistent && Current.isCatalyst
+            showsCloseButton: isPersistent && Current.isMac
         )
         .offset(y: min(0, dragOffset))
         .onTapGesture {
@@ -402,3 +403,4 @@ public struct ToastView: View {
         }
     }
 }
+#endif

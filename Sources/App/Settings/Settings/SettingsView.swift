@@ -54,7 +54,7 @@ struct SettingsView: View {
 
     var body: some View {
         Group {
-            if Current.isCatalyst {
+            if Current.isMac {
                 macOSView
             } else {
                 iOSView
@@ -521,7 +521,7 @@ struct SettingsView: View {
     /// The native home of the server on screen, while the App Labs native home is on: what Home
     /// Assistant's pages are read through.
     private var nativeHomeViewModel: NativeHomeViewModel? {
-        guard nativeHome.isEnabled, !Current.isCatalyst else {
+        guard nativeHome.isEnabled, !Current.isMac else {
             return nil
         }
         return (appSettingsPresenter?.appCoordinator?.frontend as? NativeHomeFrontend)?.viewModel
@@ -693,7 +693,7 @@ struct SettingsView: View {
 
     private func serverSearchRow(server: Server) -> some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
-            HomeAssistantAccountRowView(server: server, isCompact: Current.isCatalyst)
+            HomeAssistantAccountRowView(server: server, isCompact: Current.isMac)
             if let serverContentSubtitle {
                 Text(serverContentSubtitle)
                     .font(.footnote)
@@ -736,7 +736,7 @@ struct SettingsView: View {
         header: String,
         @ViewBuilder content: () -> some View
     ) -> some View {
-        if Current.isCatalyst {
+        if Current.isMac {
             Section {
                 Text(header)
                     .font(.subheadline.weight(.semibold))
@@ -777,7 +777,7 @@ struct SettingsView: View {
                 }
             }
             .macSettingsSidebarRow()
-        } else if Current.isCatalyst {
+        } else if Current.isMac {
             // The Catalyst sidebar lives in a `NavigationView`, which value-based links don't
             // support, so it keeps the eager destination.
             NavigationLink(destination: item.destinationView) {
@@ -824,9 +824,9 @@ struct SettingsView: View {
                     HStack(spacing: DesignSystem.Spaces.one) {
                         Text(item.title)
                             .fontWeight(
-                                Current.isCatalyst && macSidebarSelection == .item(item) ? .semibold : .regular
+                                Current.isMac && macSidebarSelection == .item(item) ? .semibold : .regular
                             )
-                            .lineLimit(Current.isCatalyst ? 1 : nil)
+                            .lineLimit(Current.isMac ? 1 : nil)
                         if item == .remindersSync {
                             LabsBadge()
                         }
@@ -848,7 +848,7 @@ struct SettingsView: View {
                 }
             }
         } icon: {
-            if Current.isCatalyst {
+            if Current.isMac {
                 item.icon(size: MacSettingsSidebarLabelStyle.iconSize)
             } else {
                 item.icon

@@ -79,7 +79,7 @@ struct KioskSettingsView: View {
                 Toggle(isOn: $viewModel.settings.removeHeaderAndSidebar) {
                     KioskRow.label(L10n.Kiosk.removeHeaderAndSidebar, icon: .dockLeftIcon)
                 }
-                if !Current.isCatalyst {
+                if !Current.isMac {
                     Toggle(isOn: $viewModel.settings.hideStatusBar) {
                         KioskRow.label(L10n.Kiosk.hideStatusBar, systemSymbol: .menubarRectangle)
                     }
@@ -273,7 +273,7 @@ extension KioskSettingsView: SettingsScreenSearchable {
             SettingsSearchEntry(L10n.Kiosk.Display.dashboard),
             SettingsSearchEntry(L10n.Kiosk.keepScreenOn),
             SettingsSearchEntry(L10n.Kiosk.removeHeaderAndSidebar),
-            Current.isCatalyst ? nil : SettingsSearchEntry(L10n.Kiosk.hideStatusBar),
+            Current.isMac ? nil : SettingsSearchEntry(L10n.Kiosk.hideStatusBar),
             SettingsSearchEntry(L10n.Kiosk.HideSettingsEntry.title),
             SettingsSearchEntry(L10n.Kiosk.Screensaver.title),
         ]

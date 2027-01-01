@@ -21,7 +21,7 @@ class PlayerAttachmentViewController: UIViewController, NotificationCategory {
 
         self.needsEndSecurityScoped = attachmentURL.startAccessingSecurityScopedResource()
 
-        if Current.isCatalyst,
+        if Current.isMac,
            attachmentURL.isFileURL,
            !FileManager.default.isReadableFile(atPath: attachmentURL.path) {
             // if it's a file URL, on macOS we may not have access to the attachment on disk, so make sure

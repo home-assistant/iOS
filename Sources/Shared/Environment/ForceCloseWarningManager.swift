@@ -30,7 +30,7 @@ public final class ForceCloseWarningManager {
     }
 
     public static var isEnabled: Bool {
-        guard !Current.isCatalyst else { return false }
+        guard !Current.isMac else { return false }
         guard Current.settingsStore.forceCloseWarningEnabled else { return false }
         return readBackgroundLocationEnabled()
     }

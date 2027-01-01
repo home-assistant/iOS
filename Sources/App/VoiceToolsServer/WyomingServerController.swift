@@ -63,7 +63,7 @@ final class WyomingServerController: ObservableObject {
     }
 
     func applicationDidEnterBackground() {
-        guard !Current.isCatalyst else { return }
+        guard !Current.isMac else { return }
         isForeground = false
         reconcile()
     }

@@ -115,7 +115,7 @@ struct DebugView: View {
                     )
                 }
 
-                if #available(iOS 17, *), !Current.isCatalyst {
+                if #available(iOS 17, *), !Current.isMac {
                     NavigationLink {
                         ThreadCredentialsManagementView()
                     } label: {
@@ -131,7 +131,7 @@ struct DebugView: View {
                     }
                 }
             } footer: {
-                if #available(iOS 17, *), !Current.isCatalyst {
+                if #available(iOS 17, *), !Current.isMac {
                     Text(
                         L10n.Settings.Debugging.Thread.footer
                     )
@@ -166,7 +166,7 @@ struct DebugView: View {
                             .progressViewStyle(.circular)
                     } else {
                         Text(
-                            Current.isCatalyst ? L10n.Settings.Developer.ShowLogFiles.title : L10n.Settings.Developer
+                            Current.isMac ? L10n.Settings.Developer.ShowLogFiles.title : L10n.Settings.Developer
                                 .ExportLogFiles.title
                         )
                     }
@@ -534,7 +534,7 @@ struct DebugView: View {
                 )
             }
 
-            if !Current.isCatalyst {
+            if !Current.isMac {
                 Button(action: { showSimulateRestoredDeviceDialog = true }) {
                     linkContent(
                         image: .init(systemSymbol: .iphoneAndArrowForward),
@@ -595,7 +595,7 @@ struct DebugView: View {
                 content: Self.regionEnterMaximumFuzzDistanceRows
             ).pickerStyle(.menu)
 
-            if !Current.isCatalyst, horizontalSizeClass == .compact {
+            if !Current.isMac, horizontalSizeClass == .compact {
                 Toggle(isOn: .init(get: {
                     Current.settingsStore.webViewAlwaysBelowStatusBar
                 }, set: { newValue in

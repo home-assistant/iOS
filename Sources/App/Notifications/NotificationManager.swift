@@ -23,7 +23,7 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
         #if targetEnvironment(simulator)
         return NotificationManagerLocalPushInterfaceDirect(delegate: self)
         #else
-        if Current.isCatalyst {
+        if Current.isMac {
             return NotificationManagerLocalPushInterfaceDirect(delegate: self)
         } else {
             return NotificationManagerLocalPushInterfaceExtension()
@@ -81,7 +81,7 @@ class NotificationManager: NSObject, LocalPushManagerDelegate {
     private func withKioskFrontend(_ body: @escaping (any WebFrontend) -> Void) {
         Task { @MainActor [weak self] in
             guard let sceneManager = self?.kioskSceneManager() else { return }
-            if Current.isCatalyst {
+            if Current.isMac {
                 guard let controller = sceneManager.preferredWebViewController else {
                     Current.Log.info("Ignoring kiosk command: no live dashboard window")
                     return

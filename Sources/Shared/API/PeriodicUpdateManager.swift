@@ -18,7 +18,7 @@ public class PeriodicUpdateManager {
     }
 
     public static var supportsBackgroundPeriodicUpdates: Bool {
-        Current.isCatalyst || Current.isAppExtension
+        Current.isMac || Current.isAppExtension
     }
 
     public func invalidatePeriodicUpdateTimer(forBackground: Bool = false) {

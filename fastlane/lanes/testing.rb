@@ -160,6 +160,25 @@ lane :test do
   )
 end
 
+desc 'Run the tests of what draws the dashboards on iOS (Sources/HADashboardRenderers)'
+lane :test_dashboards do
+  # Beside the unit tests rather than among them: hundreds of page snapshots, which would take that
+  # job past its time limit. They need no host app. The references are of the same simulator, see there.
+  simulator = pinned_ios_simulator('iPhone 17', '27.2')
+  run_tests(
+    project: 'HomeAssistant.xcodeproj',
+    scheme: 'Tests-Dashboards',
+    result_bundle: true,
+    skip_package_dependencies_resolution: true,
+    skip_detect_devices: true,
+    skip_build: true,
+    xcargs: ci_build_xcargs,
+    parallel_testing: false,
+    number_of_retries: 2,
+    destination: "platform=iOS Simulator,id=#{simulator}"
+  )
+end
+
 desc 'Run the watchOS tests'
 lane :test_watch do
   # The complication snapshot tests render the shared views on watchOS, so they run under the WatchApp

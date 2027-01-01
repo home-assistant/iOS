@@ -61,19 +61,19 @@ struct EntityAddToDestinationOptionsProviderTests {
     @Test("The provider offers the device's destinations")
     func theProviderOffersTheDevicesDestinations() async throws {
         guard #available(iOS 17.0, *) else { return }
-        let previous = Current.isCatalyst
-        defer { Current.isCatalyst = previous }
-        Current.isCatalyst = true
+        let previous = Current.isMac
+        defer { Current.isMac = previous }
+        Current.isMac = true
 
         let destinations = try await EntityAddToDestinationOptionsProvider().results()
 
         #expect(destinations == [.macToolbar])
     }
 
-    private func withCatalyst(_ isCatalyst: Bool, perform work: () -> Void) {
-        let previous = Current.isCatalyst
-        defer { Current.isCatalyst = previous }
-        Current.isCatalyst = isCatalyst
+    private func withCatalyst(_ isMac: Bool, perform work: () -> Void) {
+        let previous = Current.isMac
+        defer { Current.isMac = previous }
+        Current.isMac = isMac
         work()
     }
 }

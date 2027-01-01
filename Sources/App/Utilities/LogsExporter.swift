@@ -9,7 +9,7 @@ enum LogsExporter {
     ///   when the archive could not be built.
     static func export() async -> ShareWrapper? {
         let url = await Current.Log.makeArchive()
-        if let url, Current.isCatalyst {
+        if let url, Current.isMac {
             URLOpener.shared.open(url, options: [:], completionHandler: nil)
             return nil
         }

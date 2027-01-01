@@ -283,9 +283,9 @@ struct NotificationManagerKioskWebViewTests {
     }
 
     @Test func catalystCommandsIgnoreGracefullyWhenNoDashboardWindowIsOpen() async throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         try await withWorld { world in
             let emptySceneManager = SceneManager()
@@ -301,9 +301,9 @@ struct NotificationManagerKioskWebViewTests {
     }
 
     @Test func catalystCommandsRouteToPreferredDashboardWindow() async throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         try await withWorld(kiosk: { _ in
             KioskSettings(enabled: true, acceptRemoteCommands: true, showRemoteCommandConfirmations: false)

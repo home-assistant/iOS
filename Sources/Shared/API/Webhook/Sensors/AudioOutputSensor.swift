@@ -29,6 +29,7 @@ final class iOSAudioOutputSensorUpdateSignaler: BaseSensorUpdateSignaler, Sensor
 
     override func observe() {
         super.observe()
+        #if !os(macOS)
         guard !isObserving else { return }
         notificationCenter.publisher(for: AVAudioSession.routeChangeNotification)
             .debounce(for: Self.routeChangeDebounce, scheduler: DispatchQueue.main)
@@ -37,6 +38,7 @@ final class iOSAudioOutputSensorUpdateSignaler: BaseSensorUpdateSignaler, Sensor
             }
             .store(in: &cancellables)
         isObserving = true
+        #endif
     }
 
     override func stopObserving() {

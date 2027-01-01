@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import UIKit
 
 /// The display CarPlay draws on: a car's, or a HomeView.
@@ -15,3 +16,4 @@ public enum CarPlayDisplay {
         self.scale = scale > 0 ? scale : nil
     }
 }
+#endif

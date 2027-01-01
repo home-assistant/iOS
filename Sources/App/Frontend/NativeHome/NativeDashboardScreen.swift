@@ -6,6 +6,7 @@ import SwiftUI
 /// app is on (the stack's root), or one a tap pushed over it.
 struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
     @ObservedObject private var viewModel: NativeHomeViewModel
+    @ObservedObject private var configuration = NativeHomeConfiguration.shared
 
     private let urlPath: String
     /// The view's path or index; `nil` for the dashboard's first view.
@@ -35,37 +36,58 @@ struct NativeDashboardScreen<BarItems: ToolbarContent>: View {
             // The views the dashboard has a tab for. A subview is reached from a card.
             let tabs = dashboard.views.filter { !$0.isSubview }
             let title = view.title ?? dashboard.title ?? viewModel.dashboardTitle(urlPath: urlPath) ?? ""
-            DashboardViewScreen(view: view, dashboardBackground: dashboard.background)
-                .environment(\.dashboardEditEntry, viewModel.editEntry(
-                    urlPath: urlPath,
-                    viewId: view.id,
-                    viewPath: viewPath
-                ))
-                .environment(\.dashboardCardMover, viewModel.cardMover(urlPath: urlPath, viewId: view.id))
-                .refreshable {
-                    await viewModel.loadDashboard(urlPath: urlPath)
+            // A view the app has no native version of has a tab, and no page to swipe to.
+            let pages = tabs.filter(\.isNativelyDrawable)
+            Group {
+                if configuration.swipesBetweenViews, pages.count > 1, !view.isSubview {
+                    NativeDashboardPager(
+                        router: viewModel.router,
+                        views: pages,
+                        selection: view.id,
+                        dashboardBackground: dashboard.background,
+                        onSelect: { pick(viewId: $0) }
+                    ) { page in
+                        NativeDashboardPage(
+                            viewModel: viewModel,
+                            urlPath: urlPath,
+                            viewPath: page.id == view.id ? viewPath : page.id,
+                            view: page,
+                            dashboardBackground: dashboard.background
+                        )
+                        .equatable()
+                    }
+                } else {
+                    NativeDashboardPage(
+                        viewModel: viewModel,
+                        urlPath: urlPath,
+                        viewPath: viewPath,
+                        view: view,
+                        dashboardBackground: dashboard.background
+                    )
+                    .equatable()
                 }
-                .navigationTitle(title)
-                // A pushed screen goes between the views in its place on the stack: its back button
-                // leads out of the dashboard, not through the views that were looked at.
-                .modifier(NativeDashboardViewPickerModifier(
-                    title: title,
-                    views: !view.isSubview ? tabs.map(DashboardViewChoice.init) : [],
-                    selection: view.id,
-                    onSelect: { pick(viewId: $0) }
-                ))
-                .toolbar {
-                    if isRoot, view.isSubview {
-                        // The app opened on a subview: its way back is the view it names.
-                        ToolbarItem(placement: .topBarLeading) {
-                            NativeBackButton {
-                                viewModel.router.move(to: view.backPath ?? "/\(urlPath)/\(tabs.first?.id ?? "0")")
-                            }
+            }
+            .navigationTitle(title)
+            // A pushed screen goes between the views in its place on the stack: its back button
+            // leads out of the dashboard, not through the views that were looked at.
+            .modifier(NativeDashboardViewPickerModifier(
+                title: title,
+                views: !view.isSubview ? tabs.map(DashboardViewChoice.init) : [],
+                selection: view.id,
+                onSelect: { pick(viewId: $0) }
+            ))
+            .toolbar {
+                if isRoot, view.isSubview {
+                    // The app opened on a subview: its way back is the view it names.
+                    ToolbarItem(placement: .topBarLeading) {
+                        NativeBackButton {
+                            viewModel.router.move(to: view.backPath ?? "/\(urlPath)/\(tabs.first?.id ?? "0")")
                         }
                     }
-                    barItems
-                    menuItem(editing: view.id)
                 }
+                barItems
+                menuItem(editing: view.id)
+            }
         } else if let dashboard, dashboard.views.isEmpty {
             // Nothing to draw yet: the editor is where its first view is added.
             HAEmptyStateView(

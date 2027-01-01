@@ -43,11 +43,11 @@ enum EntityAddToDestinationAppEnum: String, Codable, Sendable, AppEnum {
     var isAvailable: Bool {
         switch self {
         case .appleWatch:
-            !Current.isCatalyst
+            !Current.isMac
         case .carPlay:
-            !Current.isCatalyst && UIDevice.current.userInterfaceIdiom == .phone
+            !Current.isMac && UIDevice.current.userInterfaceIdiom == .phone
         case .macToolbar:
-            Current.isCatalyst
+            Current.isMac
         }
     }
 

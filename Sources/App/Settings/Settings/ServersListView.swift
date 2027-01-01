@@ -17,7 +17,7 @@ struct ServersListView: View {
     var body: some View {
         ForEach(observer.servers, id: \.identifier) { server in
             NavigationLink(destination: ConnectionSettingsView(server: server)) {
-                HomeAssistantAccountRowView(server: server, isCompact: Current.isCatalyst)
+                HomeAssistantAccountRowView(server: server, isCompact: Current.isMac)
             }
             .accessibilityIdentifier(AccessibilityIdentifier.settingsServerRow.rawValue)
             .tag(MacSettingsSidebarSelection.server(server.identifier))

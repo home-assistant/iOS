@@ -248,7 +248,7 @@ struct AssistView: View {
     /// The keyboard pins the bar to its top edge, where the floating insets read as too loose. On Mac
     /// the field keeps focus with no keyboard on screen, so the bar stays as it is.
     private var isKeyboardVisible: Bool {
-        isFirstResponder && softwareKeyboard.isShown && !Current.isCatalyst
+        isFirstResponder && softwareKeyboard.isShown && !Current.isMac
     }
 
     private var barHorizontalPadding: CGFloat {
@@ -264,7 +264,7 @@ struct AssistView: View {
     }
 
     private var barBottomPadding: CGFloat {
-        if Current.isCatalyst {
+        if Current.isMac {
             return Constants.inputRowBottomPaddingMac
         }
         if isKeyboardVisible {
@@ -478,7 +478,7 @@ struct AssistView: View {
             .focused($isFirstResponder)
             .onSubmit {
                 viewModel.assistWithText()
-                if Current.isCatalyst {
+                if Current.isMac {
                     isFirstResponder = true
                 }
             }

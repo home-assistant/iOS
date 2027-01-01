@@ -49,7 +49,7 @@ struct LocationSettingsView: View {
                 URLOpener.shared.openSettings(destination: .location, completionHandler: nil)
             }
 
-            if !Current.isCatalyst {
+            if !Current.isMac {
                 LocationPermissionStatusRow(
                     title: L10n.SettingsDetails.Location.BackgroundRefresh.title,
                     value: viewModel.backgroundRefreshDescription
@@ -93,7 +93,7 @@ struct LocationSettingsView: View {
             Toggle(L10n.SettingsDetails.Location.Updates.Zone.title, isOn: $viewModel.zoneEnabled)
                 .disabled(viewModel.isZoneToggleDisabled)
 
-            if !Current.isCatalyst {
+            if !Current.isMac {
                 Toggle(
                     L10n.SettingsDetails.Location.Updates.Background.title,
                     isOn: $viewModel.backgroundFetchEnabled

@@ -16,7 +16,7 @@ struct MacOnboardingSheetFrameTests {
     }
 
     @Test func onMacTheSheetHasAMinimumSize() {
-        let size = withCurrent(with(AppEnvironment.makeIsolated()) { $0.isCatalyst = true }) {
+        let size = withCurrent(with(AppEnvironment.makeIsolated()) { $0.isMac = true }) {
             fittingSize()
         }
         #expect(size.width >= 500)
@@ -24,7 +24,7 @@ struct MacOnboardingSheetFrameTests {
     }
 
     @Test func oniOSTheSheetKeepsItsContentSize() {
-        let size = withCurrent(with(AppEnvironment.makeIsolated()) { $0.isCatalyst = false }) {
+        let size = withCurrent(with(AppEnvironment.makeIsolated()) { $0.isMac = false }) {
             fittingSize()
         }
         #expect(size.width < 500)

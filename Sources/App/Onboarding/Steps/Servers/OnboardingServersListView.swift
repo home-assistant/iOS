@@ -168,7 +168,7 @@ struct OnboardingServersListView: View {
     }
 
     private func autoConnectPresented(onCatalyst: Bool) -> Binding<Bool> {
-        guard Current.isCatalyst == onCatalyst else { return .constant(false) }
+        guard Current.isMac == onCatalyst else { return .constant(false) }
         return $isAutoConnectPresented
     }
 
@@ -251,7 +251,7 @@ struct OnboardingServersListView: View {
     private var toolbarItems: some ToolbarContent {
         // Cancel for the add-server sheet lives here (not on the onboarding container) so it isn't
         // shown on top of the auth flow's pages, which bring their own chrome.
-        if onboardingStyle.insertsCancelButton, !Current.isCatalyst {
+        if onboardingStyle.insertsCancelButton, !Current.isMac {
             ToolbarItem(placement: .topBarLeading) {
                 Button(L10n.cancelLabel) {
                     dismiss()
@@ -269,7 +269,7 @@ struct OnboardingServersListView: View {
                     .progressViewStyle(.circular)
             } else {
                 Button(action: {
-                    if Current.isCatalyst {
+                    if Current.isMac {
                         URLOpener.shared.open(
                             AppConstants.WebURLs.homeAssistantGetStarted,
                             options: [:],
@@ -444,7 +444,7 @@ struct OnboardingServersListView: View {
 
     private var manualInputButton: some View {
         Button(action: {
-            if Current.isCatalyst {
+            if Current.isMac {
                 showManualInputPage = true
             } else {
                 // Hold back the container's mTLS sheet while ours is up; released in the sheet's

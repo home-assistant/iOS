@@ -65,9 +65,9 @@ struct NotificationSoundsViewRenderTests {
     /// On the Mac the screen explains where to drop sounds instead of offering the importers, and
     /// lists no imported sounds.
     @Test func rendersTheMacLayout() async {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         let driver = await makeDriver()
         defer { driver.close() }
@@ -219,9 +219,9 @@ struct NotificationSoundsViewRenderTests {
 
     /// On the Mac, the open folder button reveals the sounds folder.
     @Test func theMacOpensTheSoundsFolder() async throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         try await RecordingURLOpener.with { opener in
             let driver = await makeDriver()
