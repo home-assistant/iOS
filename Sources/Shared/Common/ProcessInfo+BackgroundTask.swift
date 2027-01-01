@@ -7,14 +7,20 @@ public class ProcessInfoBackgroundTaskRunner: HomeAssistantBackgroundTaskRunner 
         requiringAssertion: Bool,
         wrapping: (TimeInterval?) -> Promise<PromiseValue>
     ) -> Promise<PromiseValue> {
+        #if os(macOS)
+        // A Mac does not suspend the app, so there is nothing to ask for.
+        wrapping(nil)
+        #else
         ProcessInfo.processInfo.backgroundTask(
             withName: name,
             requiringAssertion: requiringAssertion,
             wrapping: wrapping
         )
+        #endif
     }
 }
 
+#if !os(macOS)
 private extension ProcessInfo {
     func backgroundTask<PromiseValue>(
         withName name: String,
@@ -73,3 +79,4 @@ private extension ProcessInfo {
         )
     }
 }
+#endif

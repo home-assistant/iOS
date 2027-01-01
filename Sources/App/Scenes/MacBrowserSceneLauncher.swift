@@ -26,7 +26,7 @@ enum MacBrowserSceneLauncher {
 
     /// Whether the "Open Home Assistant UI in browser" behaviour applies on this platform/configuration.
     static var isBrowserLaunchEnabled: Bool {
-        Current.isCatalyst && Current.settingsStore.macNativeFeaturesOnly
+        Current.isMac && Current.settingsStore.macNativeFeaturesOnly
     }
 
     struct SceneConnectionActions {

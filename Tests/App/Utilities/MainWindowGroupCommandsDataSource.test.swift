@@ -124,7 +124,7 @@ struct MainWindowGroupCommandsDataSourceTests {
 
     @Test func theDataSourceStaysEmptyWithoutAMenuBar() {
         let source = MainWindowGroupCommands.DataSource(notificationCenter: NotificationCenter())
-        if !Current.isCatalyst, UIDevice.current.userInterfaceIdiom != .pad {
+        if !Current.isMac, UIDevice.current.userInterfaceIdiom != .pad {
             #expect(source.servers.isEmpty)
         }
     }

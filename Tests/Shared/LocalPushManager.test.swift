@@ -128,16 +128,16 @@ class LocalPushManagerTests: XCTestCase {
         ]
         let previousValues = keys.map { prefs.object(forKey: $0) }
         let previousVendorID = Current.device.identifierForVendor
-        let previousIsCatalyst = Current.isCatalyst
+        let previousIsCatalyst = Current.isMac
         defer {
             Current.device.identifierForVendor = previousVendorID
-            Current.isCatalyst = previousIsCatalyst
+            Current.isMac = previousIsCatalyst
             for (key, value) in zip(keys, previousValues) {
                 prefs.set(value, forKey: key)
             }
         }
         Current.device.identifierForVendor = { "this-device" }
-        Current.isCatalyst = false
+        Current.isMac = false
         keys.forEach(prefs.removeObject(forKey:))
         prefs.set(true, forKey: RegistrationOwnership.earlierRegistrationsAdoptedKey)
         Current.settingsStore.setRegistrationRecord(

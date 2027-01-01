@@ -29,7 +29,7 @@ class LifecycleManager {
             name: UIApplication.didBecomeActiveNotification,
             object: nil
         )
-        if Current.isCatalyst {
+        if Current.isMac {
             // on macOS, background/foreground is less of a concept
             // on catalina, the app will 'background' and 'foreground' when hidden
             // on big sur and beyond, the background/foreground lifecycle never seems to happen
@@ -68,7 +68,7 @@ class LifecycleManager {
         // database access could be caught holding the app-group SQLite file lock when the process
         // freezes (0xdead10cc). Catalyst is excluded like the rest of its lifecycle handling: it can
         // report .background at launch without a foreground transition ever following to resume.
-        if !Current.isCatalyst, UIApplication.shared.applicationState == .background {
+        if !Current.isMac, UIApplication.shared.applicationState == .background {
             AppDatabaseSuspension.suspendIfIdle()
         }
         Current.backgroundTask(withName: BackgroundTask.lifecycleManagerDidFinishLaunching.rawValue) { _ in
@@ -84,7 +84,7 @@ class LifecycleManager {
         // connects to it whenever it likes, so it has to be up before anything asks for it. A
         // background launch is skipped — the settings it reads live in the database that was just
         // suspended above, and the first foreground starts it anyway.
-        if Current.isCatalyst || UIApplication.shared.applicationState != .background {
+        if Current.isMac || UIApplication.shared.applicationState != .background {
             Task { @MainActor in
                 WyomingServerController.shared.applyConfiguration()
             }

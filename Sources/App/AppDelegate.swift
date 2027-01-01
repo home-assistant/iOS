@@ -92,7 +92,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
 
         Current.isBackgroundRequestsImmediate = { [lifecycleManager] in
-            if Current.isCatalyst {
+            if Current.isMac {
                 return false
             } else {
                 return lifecycleManager.isActive
@@ -260,7 +260,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func applicationWillTerminate(_ application: UIApplication) {
         Current.forceCloseWarningManager.postImmediateWarning()
         // This prevents users from getting stuck on a page without a way to recover
-        if !Current.isCatalyst {
+        if !Current.isMac {
             Current.settingsStore.lastActiveURLPath = nil
         }
     }

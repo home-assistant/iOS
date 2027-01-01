@@ -6,7 +6,7 @@ import ZIPFoundation
 
 public extension XCGLogger {
     var exportTitle: String {
-        if Current.isCatalyst {
+        if Current.isMac {
             return L10n.Settings.Developer.ShowLogFiles.title
         } else {
             return L10n.Settings.Developer.ExportLogFiles.title
@@ -17,7 +17,7 @@ public extension XCGLogger {
         Current.Log.verbose("Logs directory is: \(Shared.AppConstants.LogsDirectory)")
         guard let archiveURL = archiveURL() else { return }
 
-        guard !Current.isCatalyst else {
+        guard !Current.isMac else {
             // on Catalyst we can just open the directory to get to Finder
             openURLHandler(archiveURL)
             return
@@ -69,7 +69,7 @@ public extension XCGLogger {
     func archiveURL(sanitized: Bool) -> URL? {
         Current.Log.verbose("Logs directory is: \(Shared.AppConstants.LogsDirectory)")
 
-        guard !Current.isCatalyst else {
+        guard !Current.isMac else {
             return Shared.AppConstants.LogsDirectory
         }
 

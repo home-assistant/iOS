@@ -200,7 +200,7 @@ public struct ConnectionInfo: Codable, Equatable {
 
         public var isAffectedByHardwareAddress: Bool {
             switch self {
-            case .internal: return HANetworkingEnvironment.current.isCatalyst
+            case .internal: return HANetworkingEnvironment.current.isMac
             case .remoteUI, .external, .none: return false
             }
         }
@@ -208,7 +208,7 @@ public struct ConnectionInfo: Codable, Equatable {
         public var hasLocalPush: Bool {
             switch self {
             case .internal:
-                if HANetworkingEnvironment.current.isCatalyst {
+                if HANetworkingEnvironment.current.isMac {
                     return false
                 }
                 return true

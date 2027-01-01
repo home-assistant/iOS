@@ -7,7 +7,7 @@ public protocol ActiveStateObserver: AnyObject {
 
 public class ActiveStateManager {
     public var canTrackActiveStatus: Bool {
-        Current.isCatalyst
+        Current.isMac
     }
 
     public var isActive: Bool {

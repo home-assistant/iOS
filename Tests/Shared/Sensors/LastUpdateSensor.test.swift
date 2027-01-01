@@ -5,7 +5,7 @@ import XCTest
 
 class LastUpdateSensorTests: XCTestCase {
     func testManualTriggerOnPhone() throws {
-        Current.isCatalyst = false
+        Current.isMac = false
 
         let request: SensorProviderRequest = .init(
             reason: .trigger("Manual"),
@@ -23,7 +23,7 @@ class LastUpdateSensorTests: XCTestCase {
     }
 
     func testManualTriggerOnMacBook() throws {
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.device.systemModel = { "MacBookPro1,1" }
 
         let request: SensorProviderRequest = .init(
@@ -42,7 +42,7 @@ class LastUpdateSensorTests: XCTestCase {
     }
 
     func testManualTriggerOnMacMini() throws {
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.device.systemModel = { "Macmini1,1" }
 
         let request: SensorProviderRequest = .init(
@@ -61,7 +61,7 @@ class LastUpdateSensorTests: XCTestCase {
     }
 
     func testManualTriggerOniMac() throws {
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.device.systemModel = { "iMac1,1" }
 
         let request: SensorProviderRequest = .init(
@@ -80,7 +80,7 @@ class LastUpdateSensorTests: XCTestCase {
     }
 
     func testManualTriggerOnMacBookAirM4() throws {
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.device.systemModel = { "Mac16,12" }
 
         let request: SensorProviderRequest = .init(

@@ -87,7 +87,7 @@ struct ConnectionURLView: View {
         }
         .background {
             // Only Mac Catalyst presents the import from UIKit; elsewhere the host would only take up layout.
-            if Current.isCatalyst {
+            if Current.isMac {
                 ClientCertificateImportFormSheet(request: viewModel.clientCertificateFormSheetRequest)
             }
         }

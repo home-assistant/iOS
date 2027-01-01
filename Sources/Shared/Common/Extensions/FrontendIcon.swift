@@ -1,4 +1,8 @@
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// An icon name the server sent, resolved the way the frontend resolves it: the few brand logos the
 /// frontend bundles itself, and Material Design Icons for everything else.

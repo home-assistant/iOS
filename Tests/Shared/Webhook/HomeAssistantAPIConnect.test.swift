@@ -77,7 +77,7 @@ struct HomeAssistantAPIConnectTests {
         let events = Events()
         Current.isAppExtension = false
         // Registration ownership is never another device's on the Mac, which keeps it out of the way.
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.clientEventStore = MockClientEventStore(onAddEvent: events.add)
 
         let api = ConnectingAPI(server: .fake())
@@ -141,7 +141,7 @@ struct HomeAssistantAPIConnectTests {
         let outcome = await connect(updateRegistrationError: nil) { server in
             Current.settingsStore = SettingsStore(prefs: prefs)
             prefs.set(true, forKey: RegistrationOwnership.earlierRegistrationsAdoptedKey)
-            Current.isCatalyst = false
+            Current.isMac = false
             Current.device.identifierForVendor = { "this-device" }
             let settings = Current.settingsStore
             settings.setRegistrationRecord(

@@ -33,11 +33,11 @@ struct DebugViewTests {
         let previousValues = keys.map { prefs.object(forKey: $0) }
         let previousServers = Current.servers
         let previousVendorID = Current.device.identifierForVendor
-        let previousIsCatalyst = Current.isCatalyst
+        let previousIsCatalyst = Current.isMac
         defer {
             Current.servers = previousServers
             Current.device.identifierForVendor = previousVendorID
-            Current.isCatalyst = previousIsCatalyst
+            Current.isMac = previousIsCatalyst
             for (key, value) in zip(keys, previousValues) {
                 prefs.set(value, forKey: key)
             }
@@ -46,7 +46,7 @@ struct DebugViewTests {
         let servers = FakeServerManager(initial: 0)
         Current.servers = servers
         Current.device.identifierForVendor = { "this-device" }
-        Current.isCatalyst = false
+        Current.isMac = false
         keys.forEach(prefs.removeObject(forKey:))
         prefs.set("this-device", forKey: SettingsStore.integrationDeviceIDKey)
         let server = servers.addFake()
@@ -274,9 +274,9 @@ struct DebugViewTests {
         let saved = SavedDeveloperSettings()
         defer { saved.restore() }
         prefs.set(false, forKey: "showTranslationKeys")
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = false
+        defer { Current.isMac = previousCatalyst }
 
         let driver = await SwiftUIScreenDriver.show(DebugView())
         defer { driver.close() }
@@ -311,9 +311,9 @@ struct DebugViewTests {
     /// Exporting logs zips them and hands the archive to a share sheet, which deletes it once it
     /// closes. The share sheet is recorded on the window's root instead of being presented.
     @Test func exportingLogsSharesAnArchiveAndDeletesItAfterwards() async throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = false
+        defer { Current.isMac = previousCatalyst }
 
         let screen = await RecordingScreen.show(NavigationStack { DebugView() })
         defer { screen.close() }
@@ -332,13 +332,13 @@ struct DebugViewTests {
 
     /// On the Mac, exporting logs opens the archive in Finder instead of sharing it.
     @Test func exportingLogsOnTheMacOpensTheArchive() async throws {
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         let previousOpener = URLOpener.shared
         let opener = MockURLOpener()
-        Current.isCatalyst = true
+        Current.isMac = true
         URLOpener.shared = opener
         defer {
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
             URLOpener.shared = previousOpener
         }
 

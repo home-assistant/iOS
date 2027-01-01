@@ -353,7 +353,7 @@ class IncomingURLHandler {
                     })
                 }.asVoid()
             case HAApplicationShortcutItem.openSettings.rawValue:
-                if Current.isCatalyst, Current.settingsStore.macNativeFeaturesOnly {
+                if Current.isMac, Current.settingsStore.macNativeFeaturesOnly {
                     // Close window to avoid empty window left behind
                     let application = Current.sceneManager.application()
                     for scene in application.connectedScenes where scene is UIWindowScene {

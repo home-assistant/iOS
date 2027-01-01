@@ -18,11 +18,11 @@ final class ManageStorageViewModel: ObservableObject {
 
     init(
         paths: ManageStoragePaths = .live,
-        isCatalyst: Bool = Current.isCatalyst,
+        isMac: Bool = Current.isMac,
         measurer: ManageStorageMeasuring = ManageStorageMeasurer(),
         cleaner: ManageStorageCleaning = ManageStorageCleaner()
     ) {
-        self.items = ManageStorageInventory.items(paths: paths, isCatalyst: isCatalyst)
+        self.items = ManageStorageInventory.items(paths: paths, isMac: isMac)
         self.measurer = measurer
         self.cleaner = cleaner
     }

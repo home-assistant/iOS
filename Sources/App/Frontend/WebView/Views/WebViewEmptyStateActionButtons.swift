@@ -98,7 +98,7 @@ struct WebViewEmptyStateActionButtons: View {
         .padding(.horizontal, DesignSystem.Spaces.two)
         .padding(.top)
         // The Mac window has no bottom safe area to lift the buttons off its edge.
-        .padding(.bottom, Current.isCatalyst ? DesignSystem.Spaces.two : .zero)
+        .padding(.bottom, Current.isMac ? DesignSystem.Spaces.two : .zero)
         .onChange(of: availableReauthURLTypes) { newValue in
             selectedReauthURLType = newValue.first ?? .external
         }

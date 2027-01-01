@@ -29,16 +29,16 @@ struct XCGLoggerExportTests {
     }
 
     @Test func titleDependsOnThePlatform() {
-        Current.isCatalyst = false
+        Current.isMac = false
         let ios = Current.Log.exportTitle
-        Current.isCatalyst = true
+        Current.isMac = true
         let catalyst = Current.Log.exportTitle
         #expect(!ios.isEmpty)
         #expect(ios != catalyst)
     }
 
     @Test func archiveIsAZipOfTheLogs() throws {
-        Current.isCatalyst = false
+        Current.isMac = false
         try FileManager.default.createDirectory(at: AppConstants.LogsDirectory, withIntermediateDirectories: true)
         let marker = AppConstants.LogsDirectory.appendingPathComponent("xcglogger-export-test.log")
         try Data("hello".utf8).write(to: marker)
@@ -54,7 +54,7 @@ struct XCGLoggerExportTests {
 
     /// The database goes into the archive as a copy with what is personal replaced.
     @Test func theArchivesDatabaseHoldsNothingPersonal() throws {
-        Current.isCatalyst = false
+        Current.isMac = false
         try FileManager.default.createDirectory(at: AppConstants.LogsDirectory, withIntermediateDirectories: true)
         let database = try DatabaseQueue()
         try LocationHistoryTable().createIfNeeded(database: database)
@@ -82,7 +82,7 @@ struct XCGLoggerExportTests {
     }
 
     @Test func catalystHandsTheLogsDirectoryToFinder() {
-        Current.isCatalyst = true
+        Current.isMac = true
         #expect(Current.Log.archiveURL() == AppConstants.LogsDirectory)
 
         var opened: [URL] = []
@@ -91,7 +91,7 @@ struct XCGLoggerExportTests {
     }
 
     @Test func iOSPresentsAShareSheetThatCleansUpAfterItself() throws {
-        Current.isCatalyst = false
+        Current.isMac = false
         let before = Set(zipArchives())
         let source = CapturingController()
         Current.Log.export(from: source, sender: UIView(), openURLHandler: { _ in Issue.record("not on iOS") })

@@ -112,16 +112,16 @@ struct KioskViewTests {
     }
 
     @Test func opensKioskSettingsInSeparateWindowOnlyOnMacWithMultipleScenes() {
-        #expect(KioskView.shouldOpenSettingsInSeparateWindow(isCatalyst: true, supportsMultipleScenes: true))
-        #expect(!KioskView.shouldOpenSettingsInSeparateWindow(isCatalyst: true, supportsMultipleScenes: false))
-        #expect(!KioskView.shouldOpenSettingsInSeparateWindow(isCatalyst: false, supportsMultipleScenes: true))
-        #expect(!KioskView.shouldOpenSettingsInSeparateWindow(isCatalyst: false, supportsMultipleScenes: false))
+        #expect(KioskView.shouldOpenSettingsInSeparateWindow(isMac: true, supportsMultipleScenes: true))
+        #expect(!KioskView.shouldOpenSettingsInSeparateWindow(isMac: true, supportsMultipleScenes: false))
+        #expect(!KioskView.shouldOpenSettingsInSeparateWindow(isMac: false, supportsMultipleScenes: true))
+        #expect(!KioskView.shouldOpenSettingsInSeparateWindow(isMac: false, supportsMultipleScenes: false))
     }
 
     @Test func catalystActivityDetectorTracksHoverAndScrollAndCleansUp() async throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         var activity = 0
         let driver = await SwiftUIScreenDriver.show(
@@ -185,9 +185,9 @@ struct KioskViewTests {
     }
 
     @Test func catalystScreensaverWakeOverlayWakesOnKeyPressAndMouseMovement() async throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         var wakes = 0
         var settings = KioskScreensaverSettings()

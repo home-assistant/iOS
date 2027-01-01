@@ -207,7 +207,7 @@ public final class KioskModeManager: ObservableObject {
 
         // On macOS, keep kiosk sensors under explicit per-server Settings -> Sensors controls so
         // toggling kiosk mode does not silently turn sensors on or off for other servers.
-        guard !Current.isCatalyst else { return }
+        guard !Current.isMac else { return }
 
         let servers = Current.servers.all
         for sensorId in [WebhookSensorId.kioskBrightness, .kioskVolume, .kioskScreensaver] {

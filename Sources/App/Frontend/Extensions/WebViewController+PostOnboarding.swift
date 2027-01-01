@@ -24,7 +24,7 @@ extension WebViewController {
     func showNotificationPermissionRequest() {
         let controller = NotificationPermissionRequestView().embeddedInHostingController()
 
-        if Current.isCatalyst {
+        if Current.isMac {
             controller.modalPresentationStyle = .formSheet
         } else if let sheet = controller.sheetPresentationController {
             sheet.detents = [.medium()]

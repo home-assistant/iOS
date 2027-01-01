@@ -53,7 +53,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// Retained by the window coordinator so macOS windows keep independent camera overlays across reloads.
     lazy var windowCameraOverlayPresenter = CameraOverlayPresenter()
     var cameraOverlayPresenter: CameraOverlayPresenter {
-        Current.isCatalyst ? windowCameraOverlayPresenter : .shared
+        Current.isMac ? windowCameraOverlayPresenter : .shared
     }
 
     var latestLoadError: Error?
@@ -368,7 +368,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         config.mediaTypesRequiringUserActionForPlayback = Current.settingsStore
             .mediaTypesRequiringUserActionForPlayback
             .wkMediaTypes
-        config.ignoresViewportScaleLimits = !Current.isCatalyst && Current.settingsStore.pinchToZoom
+        config.ignoresViewportScaleLimits = !Current.isMac && Current.settingsStore.pinchToZoom
         return config
     }
 
@@ -419,7 +419,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
         config.userContentController = userContentController
         config.applicationNameForUserAgent = HomeAssistantAPI.applicationNameForUserAgent
-        config.defaultWebpagePreferences.preferredContentMode = Current.isCatalyst ? .desktop : .mobile
+        config.defaultWebpagePreferences.preferredContentMode = Current.isMac ? .desktop : .mobile
 
         webView = WKWebView(frame: view!.frame, configuration: config)
         webView.isOpaque = false

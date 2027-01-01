@@ -10,13 +10,13 @@ struct ManageStorageViewModelTests {
 
     private func makeViewModel(
         byteCounts: [ManageStorageItemID: Int64] = [:],
-        isCatalyst: Bool = false,
+        isMac: Bool = false,
         cleaner: ManageStorageCleanerMock = ManageStorageCleanerMock()
     ) -> (ManageStorageViewModel, ManageStorageMeasurerMock, ManageStorageCleanerMock) {
         let measurer = ManageStorageMeasurerMock(byteCounts: byteCounts)
         let viewModel = ManageStorageViewModel(
             paths: paths,
-            isCatalyst: isCatalyst,
+            isMac: isMac,
             measurer: measurer,
             cleaner: cleaner
         )
@@ -48,7 +48,7 @@ struct ManageStorageViewModelTests {
         let measurer = ManageStorageMeasurerMock()
         let viewModel = ManageStorageViewModel(
             paths: paths,
-            isCatalyst: false,
+            isMac: false,
             measurer: measurer,
             cleaner: ManageStorageCleanerMock()
         )
@@ -156,7 +156,7 @@ struct ManageStorageViewModelTests {
         let cleaner = ManageStorageCleanerMock()
         let viewModel = ManageStorageViewModel(
             paths: paths,
-            isCatalyst: false,
+            isMac: false,
             measurer: measurer,
             cleaner: cleaner
         )
@@ -203,7 +203,7 @@ struct ManageStorageViewModelTests {
         let cleaner = ManageStorageCleanerMock()
         let viewModel = ManageStorageViewModel(
             paths: paths,
-            isCatalyst: false,
+            isMac: false,
             measurer: measurer,
             cleaner: cleaner
         )
@@ -222,7 +222,7 @@ struct ManageStorageViewModelTests {
         let measurer = ManageStorageMeasurerMock(byteCounts: [.appDatabase: 1000, .cachedEntities: 400])
         let viewModel = ManageStorageViewModel(
             paths: paths,
-            isCatalyst: false,
+            isMac: false,
             measurer: measurer,
             cleaner: ManageStorageCleanerMock()
         )
@@ -243,7 +243,7 @@ struct ManageStorageViewModelTests {
         let cleaner = ManageStorageCleanerMock()
         let viewModel = ManageStorageViewModel(
             paths: paths,
-            isCatalyst: false,
+            isMac: false,
             measurer: measurer,
             cleaner: cleaner
         )

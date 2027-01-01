@@ -75,7 +75,7 @@ final class AppSettingsPresenter: ObservableObject {
 
     /// Whether Settings opens in a window of its own rather than in this presenter's sheet.
     private var opensSettingsScene: Bool {
-        Current.isCatalyst && Current.sceneManager.supportsMultipleScenes
+        Current.isMac && Current.sceneManager.supportsMultipleScenes
     }
 
     /// Opens the sheet on Settings itself.

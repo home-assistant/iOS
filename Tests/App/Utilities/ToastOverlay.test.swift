@@ -372,11 +372,11 @@ struct ToastOverlayTests {
         let presenter = ToastPresenter.shared
         presenter.hideCurrent()
         presenter.toastFrame = .zero
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
+        let previousCatalyst = Current.isMac
+        Current.isMac = false
         defer {
             presenter.hideCurrent()
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
         }
         presenter.show(toast: Toast(
             id: "window-content",

@@ -9,16 +9,16 @@ final class DeeplinkPresenterTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        originalIsCatalyst = Current.isCatalyst
+        originalIsCatalyst = Current.isMac
     }
 
     override func tearDown() {
-        Current.isCatalyst = originalIsCatalyst
+        Current.isMac = originalIsCatalyst
         super.tearDown()
     }
 
     func testPresentShowsDeeplinkViewAsSheetWithCustomDetent() throws {
-        Current.isCatalyst = false
+        Current.isMac = false
         let webView = MockWebViewController()
 
         DeeplinkPresenter.present(target: .page(path: "lovelace/0"), from: webView)
@@ -34,7 +34,7 @@ final class DeeplinkPresenterTests: XCTestCase {
     }
 
     func testPresentUsesFormSheetOnCatalyst() throws {
-        Current.isCatalyst = true
+        Current.isMac = true
         let webView = MockWebViewController()
 
         DeeplinkPresenter.present(target: .entity(id: "light.kitchen"), from: webView)
@@ -44,7 +44,7 @@ final class DeeplinkPresenterTests: XCTestCase {
     }
 
     func testPresentedSheetRendersAndResolvesItsDetent() throws {
-        Current.isCatalyst = false
+        Current.isMac = false
         let webView = MockWebViewController()
         DeeplinkPresenter.present(target: .page(path: "lovelace/0"), from: webView)
         let controller = try XCTUnwrap(webView.overlayedController)

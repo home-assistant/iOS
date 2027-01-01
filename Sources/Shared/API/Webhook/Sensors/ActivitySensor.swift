@@ -14,6 +14,10 @@ public class ActivitySensor: SensorProvider {
     }
 
     public func sensors() -> Promise<[WebhookSensor]> {
+        #if os(macOS)
+        // Motion activity (CMMotionActivityManager) is unavailable on macOS
+        return .init(error: ActivityError.unavailable)
+        #else
         guard Current.motion.isActivityAvailable() else {
             Current.Log.warning("Activity is not available")
             return .init(error: ActivityError.unavailable)
@@ -40,8 +44,10 @@ public class ActivitySensor: SensorProvider {
         }.map {
             [$0]
         }
+        #endif
     }
 
+    #if !os(macOS)
     private static func latestMotionActivity() -> Promise<CMMotionActivity> {
         let (promise, seal) = Promise<CMMotionActivity>.pending()
         let end = Current.date()
@@ -58,4 +64,5 @@ public class ActivitySensor: SensorProvider {
         }
         return promise
     }
+    #endif
 }

@@ -2,7 +2,11 @@ import CoreLocation
 import CoreMotion
 import Foundation
 import KeychainAccess
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 public class SettingsStore {
     let keychain = AppConstants.Keychain
@@ -316,7 +320,7 @@ public class SettingsStore {
             if let value = prefs.object(forKey: "restoreLastURL") as? NSNumber {
                 return value.boolValue
             } else {
-                return Current.isCatalyst
+                return Current.isMac
             }
         }
         set {

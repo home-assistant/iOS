@@ -1477,9 +1477,9 @@ final class WebViewControllerTests: XCTestCase {
 
     /// Mac Catalyst has no sheet detents, so the prompt is a form sheet there.
     func testShowNotificationPermissionRequestIsAFormSheetOnCatalyst() async throws {
-        let wasCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = wasCatalyst }
+        let wasCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = wasCatalyst }
         let sut = makeSUT()
         sut.webView = WKWebView(frame: .zero)
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)

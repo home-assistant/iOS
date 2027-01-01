@@ -57,10 +57,10 @@ struct SettingsViewRenderTests {
     /// The Mac sidebar's warning row opens the explanation in the detail column, listing the
     /// servers that report the same instance ID.
     @Test func rendersTheServerIdentityDetailOnMac() {
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         let previousServers = Current.servers
         defer {
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
             Current.servers = previousServers
         }
         let servers = FakeServerManager()
@@ -71,7 +71,7 @@ struct SettingsViewRenderTests {
             })
         }
         Current.servers = servers
-        Current.isCatalyst = true
+        Current.isMac = true
 
         render(SettingsView(macSidebarSelection: .serverIdentity, recentAlerts: Self.noRecentAlerts()))
 
@@ -137,13 +137,13 @@ struct SettingsViewRenderTests {
     /// and the matching rows of every section; a query nothing matches shows the empty state.
     @Test func searchingListsServersSectionsAndTheEmptyState() async throws {
         let previousServers = Current.servers
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         defer {
             Current.servers = previousServers
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
         }
         Current.servers = twoServers()
-        Current.isCatalyst = false
+        Current.isMac = false
 
         let driver = await SwiftUIScreenDriver.show(
             SettingsView(recentAlerts: Self.noRecentAlerts()).injectingViewControllerProvider(),
@@ -172,15 +172,15 @@ struct SettingsViewRenderTests {
     @Test func theTranslationKeysWarningTurnsDebugStringsOff() async throws {
         let previousKeys = prefs.object(forKey: "showTranslationKeys")
         let previousServers = Current.servers
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         defer {
             prefs.set(previousKeys, forKey: "showTranslationKeys")
             Current.servers = previousServers
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
         }
         prefs.set(true, forKey: "showTranslationKeys")
         Current.servers = FakeServerManager(initial: 1)
-        Current.isCatalyst = false
+        Current.isMac = false
         let previousTestFlight = Current.isTestFlight
         Current.isTestFlight = false
         defer { Current.isTestFlight = previousTestFlight }
@@ -206,15 +206,15 @@ struct SettingsViewRenderTests {
     /// Labs at the very bottom, and Close is offered on the leading side.
     @Test func rowsOpenTheirScreensAndAppLabsSitsLast() async throws {
         let previousServers = Current.servers
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         let previousTestFlight = Current.isTestFlight
         defer {
             Current.servers = previousServers
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
             Current.isTestFlight = previousTestFlight
         }
         Current.servers = FakeServerManager(initial: 1)
-        Current.isCatalyst = false
+        Current.isMac = false
         Current.isTestFlight = true
 
         try await SettingsTestDatabase.with { _ in
@@ -240,15 +240,15 @@ struct SettingsViewRenderTests {
     /// The Help row opens the companion documentation in the browser instead of pushing a screen.
     @Test func helpOpensTheCompanionDocumentation() async throws {
         let previousServers = Current.servers
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         let previousTranslationKeys = prefs.object(forKey: "showTranslationKeys")
         defer {
             Current.servers = previousServers
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
             prefs.set(previousTranslationKeys, forKey: "showTranslationKeys")
         }
         Current.servers = FakeServerManager(initial: 1)
-        Current.isCatalyst = false
+        Current.isMac = false
         prefs.set(false, forKey: "showTranslationKeys")
 
         try await SettingsTestDatabase.with { _ in
@@ -286,15 +286,15 @@ struct SettingsViewRenderTests {
         let selection = selections[selectionIndex]
         let previousKeys = prefs.object(forKey: "showTranslationKeys")
         let previousServers = Current.servers
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         defer {
             prefs.set(previousKeys, forKey: "showTranslationKeys")
             Current.servers = previousServers
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
         }
         prefs.set(true, forKey: "showTranslationKeys")
         Current.servers = twoServers()
-        Current.isCatalyst = true
+        Current.isMac = true
 
         try await SettingsTestDatabase.with { _ in
             let host = UIHostingController(
@@ -337,15 +337,15 @@ struct SettingsViewRenderTests {
     /// in a sheet its close button dismisses.
     @Test func whatsNewAndAboutOpenInSheets() async throws {
         let previousServers = Current.servers
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         let settings = PrivateSettingsStore()
         defer {
             settings.restore()
             Current.servers = previousServers
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
         }
         Current.servers = FakeServerManager(initial: 0)
-        Current.isCatalyst = false
+        Current.isMac = false
         let release = try #require(WhatsNewEngine().latestRelease())
 
         try await SettingsTestDatabase.with { _ in

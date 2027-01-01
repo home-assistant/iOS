@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 import ObjectMapper
 import PromiseKit
@@ -429,4 +430,5 @@ public enum WatchMirrorPushCoordinator {
         ))
     }
 }
+#endif
 #endif

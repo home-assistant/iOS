@@ -8,8 +8,8 @@ import Testing
 struct ManageStorageInventoryTests {
     private let paths = ManageStoragePaths.rooted(at: URL(fileURLWithPath: "/tmp/manage-storage-inventory"))
 
-    private func items(isCatalyst: Bool = false) -> [ManageStorageItem] {
-        ManageStorageInventory.items(paths: paths, isCatalyst: isCatalyst)
+    private func items(isMac: Bool = false) -> [ManageStorageItem] {
+        ManageStorageInventory.items(paths: paths, isMac: isMac)
     }
 
     @Test func everyKnownStorageItemIsListedExactlyOnce() {
@@ -34,8 +34,8 @@ struct ManageStorageInventoryTests {
     }
 
     @Test func theUsersOwnDownloadsFolderIsProtectedOnMac() {
-        let onMac = items(isCatalyst: true).first { $0.id == .downloads }
-        let onPhone = items(isCatalyst: false).first { $0.id == .downloads }
+        let onMac = items(isMac: true).first { $0.id == .downloads }
+        let onPhone = items(isMac: false).first { $0.id == .downloads }
 
         #expect(onMac?.protection == .protected(.outsideAppControl))
         #expect(onPhone?.protection == .deletable)
@@ -101,7 +101,7 @@ struct ManageStorageInventoryTests {
 
         let inventory = ManageStorageInventory.items(
             paths: overlapping,
-            isCatalyst: false
+            isMac: false
         )
 
         #expect(inventory.first { $0.id == .temporaryFiles }?.protection == .protected(.holdsProtectedData))

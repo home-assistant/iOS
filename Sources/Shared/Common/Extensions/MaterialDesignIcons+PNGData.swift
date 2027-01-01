@@ -1,5 +1,9 @@
 import Foundation
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 public extension MaterialDesignIcons {
     /// PNG data for the icon a server-side value names, sized for an App Intents
@@ -46,6 +50,26 @@ public extension MaterialDesignIcons {
         defer { UIGraphicsEndImageContext() }
         icon.image(ofSize: imageRect.size, color: .black).draw(in: imageRect)
         return UIGraphicsGetImageFromCurrentImageContext()?.pngData()
+        #elseif os(macOS)
+        // Twice as many pixels as points, as the icon is drawn for a Retina screen elsewhere.
+        guard let bitmap = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: Int(size.width) * 2,
+            pixelsHigh: Int(size.height) * 2,
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        ) else { return nil }
+        bitmap.size = size
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+        icon.image(ofSize: imageRect.size, color: .black).draw(in: imageRect)
+        return bitmap.representation(using: .png, properties: [:])
         #else
         return UIGraphicsImageRenderer(size: size).pngData { _ in
             icon

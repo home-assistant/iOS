@@ -11,9 +11,9 @@ import Testing
 @MainActor
 struct LogsExporterTests {
     @Test func anArchiveIsOfferedToTheShareSheet() async throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = false
+        defer { Current.isMac = previousCatalyst }
 
         let share = await LogsExporter.export()
 
@@ -24,13 +24,13 @@ struct LogsExporterTests {
     }
 
     @Test func onTheMacTheLogsFolderIsOpenedInstead() async {
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         let previousOpener = URLOpener.shared
         let opener = MockURLOpener()
-        Current.isCatalyst = true
+        Current.isMac = true
         URLOpener.shared = opener
         defer {
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
             URLOpener.shared = previousOpener
         }
 

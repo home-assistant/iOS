@@ -184,7 +184,7 @@ class UpdaterTest: XCTestCase {
 
     func testNotCatalyst() {
         compare(
-            isCatalyst: false,
+            isMac: false,
             versions: .success([
                 .init(hasAsset: true, prerelease: false, version: "2021.5", build: "5"),
             ]),
@@ -194,7 +194,7 @@ class UpdaterTest: XCTestCase {
     }
 
     private func compare(
-        isCatalyst: Bool = true,
+        isMac: Bool = true,
         isAppStore: Bool = false,
         dueToUserInteraction: Bool = false,
         allowUpdates: Bool = true,
@@ -203,7 +203,7 @@ class UpdaterTest: XCTestCase {
         currentVersion: Version,
         expecting: Expected
     ) {
-        Current.isCatalyst = isCatalyst
+        Current.isMac = isMac
         Current.isAppStore = isAppStore
         Current.clientVersion = { currentVersion }
         Current.settingsStore.privacy.updates = allowUpdates

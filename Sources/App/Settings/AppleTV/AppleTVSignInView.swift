@@ -65,7 +65,7 @@ struct AppleTVSignInView: View {
                             .disabled(model.state != .ready)
                         }
                         Button(L10n.Settings.AppleTv.enterAddress) {
-                            if Current.isCatalyst {
+                            if Current.isMac {
                                 isEnteringAddressOnPage = true
                             } else {
                                 isEnteringAddress = true

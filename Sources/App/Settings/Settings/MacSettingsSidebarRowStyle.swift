@@ -12,7 +12,7 @@ struct MacSettingsSidebarRowStyle: ViewModifier {
     @State private var isHovering = false
 
     func body(content: Content) -> some View {
-        if Current.isCatalyst {
+        if Current.isMac {
             content
                 .onHover { isHovering = $0 }
                 .listRowInsets(EdgeInsets(

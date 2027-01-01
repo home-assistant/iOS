@@ -125,7 +125,7 @@ struct OnboardingAuthStepServerURLsClientCertificateTests {
 
     @Test(arguments: [false, true])
     func aURLAskingForACertificatePromptsForOne(viaHomeAssistantLink: Bool) async throws {
-        Current.isCatalyst = false
+        Current.isMac = false
         try await withServer(responding: CannedHTTPResponseServer.clientCertificateRequiredResponse) { url in
             let api = api(connection(
                 internalURL: Self.signedInURL,
@@ -149,7 +149,7 @@ struct OnboardingAuthStepServerURLsClientCertificateTests {
     }
 
     @Test func cancellingThePromptFailsOnboarding() async throws {
-        Current.isCatalyst = false
+        Current.isMac = false
         try await withServer(responding: CannedHTTPResponseServer.clientCertificateRequiredResponse) { url in
             let api = api(connection(externalURL: Self.signedInURL, remoteUIURL: url))
             let presenter = OnboardingAuthPresenter()
