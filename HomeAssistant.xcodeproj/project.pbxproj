@@ -7315,7 +7315,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = 354a231ba3ba79e34b8c0a28d517af4775c51cb3;
+				revision = 04e561041fb5d96f4639593feaf6bbf44ebd0391;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {
@@ -7921,7 +7921,7 @@
 		};
 		DE51600000000000000003B2 /* HADashboardPanelsKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
+			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
 			productName = HADashboardPanelsKit;
 		};
 		EBD991757B454B819925F6B9 /* SFSafeSymbols */ = {
@@ -7976,7 +7976,7 @@
 		};
 		DE5160000000000000000613 /* HADashboardPanelsKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
+			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
 			productName = HADashboardPanelsKit;
 		};
 /* End XCSwiftPackageProductDependency section */

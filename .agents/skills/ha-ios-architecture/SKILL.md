@@ -86,6 +86,7 @@ A dashboard drawn natively goes through seven layers, and each has one home:
 
 **What draws lives here, not in the kit.** HADashboardKit reads dashboards and keeps them up to date; the renderers are the local package `Sources/HADashboardRenderers`, one library for each kind of screen. A card, a page or a component is changed there, in the same pull request as the app; only a new card type's model, or a rule every renderer shares, goes to the kit. The libraries still know nothing of the app: they cannot import `Shared`, and what they need is handed to them. Their tests are in the project's own bundles, since the project's schemes run no test target of a local package (they skip it without a word).
 
+- **`HADashboardPanelsKit`** (linked into `Shared-iOS`) draws the built-in pages beside the dashboards: calendar, to-do lists, energy, history, logbook, map and most settings pages. A host conforms to `DashboardPanelsHost`; `DashboardPanelsPreviewHost` is one with fixtures and no server, for previews and tests. Its tests are in `Tests/Dashboards` and run with `fastlane test_dashboards`.
 - **`HADashboardWatchKit`** (linked into `WatchApp`) is the watchOS renderer. Its tests are in `Tests/WatchAppTests/Dashboard` and run with `fastlane test_watch`.
 
 ### Which version of the kits
