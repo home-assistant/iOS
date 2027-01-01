@@ -33,7 +33,8 @@ class ShareViewController: SLComposeServiceViewController {
             when(fulfilled: entered, url, text)
         }.map { entered, url, text in
             api.shareEvent(
-                entered: entered,
+                // On the Mac a link fills in the text, see `showLink()`; that is nothing someone entered.
+                entered: entered == url?.absoluteString ? "" : entered,
                 url: url,
                 text: text
             )
@@ -97,13 +98,6 @@ class ShareViewController: SLComposeServiceViewController {
         #endif
     }
 
-    #if os(macOS)
-    /// A link can be sent without a word added to it, which the Mac's compose sheet does not allow by itself.
-    override func isContentValid() -> Bool {
-        true
-    }
-    #endif
-
     #if os(iOS)
     override func configurationItems() -> [Any]! {
         []
@@ -113,5 +107,20 @@ class ShareViewController: SLComposeServiceViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         placeholder = L10n.ShareExtension.enteredPlaceholder
+        #if os(macOS)
+        showLink()
+        #endif
     }
+
+    #if os(macOS)
+    /// The Mac's compose sheet cannot be posted while its text is empty, whatever `isContentValid()` says. A link
+    /// shared on its own comes without text, so it is shown as the text.
+    private func showLink() {
+        extensionContext?.inputItemAttachments(for: .url).done { [weak self] (urls: [URL]) in
+            guard let self, let url = urls.first, contentText.isEmpty else { return }
+            textView.string = url.absoluteString
+            validateContent()
+        }
+    }
+    #endif
 }
