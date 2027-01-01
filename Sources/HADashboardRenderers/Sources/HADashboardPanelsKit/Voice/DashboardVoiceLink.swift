@@ -5,7 +5,7 @@ import SwiftUI
 /// screen (``SwiftUICore/EnvironmentValues/dashboardAutomationEditor``), the page it draws for the address
 /// when it draws one (``SwiftUICore/EnvironmentValues/dashboardConfigDestination``), else this
 /// slice's own page for it, else a navigation the host is asked for (which says so when the page
-/// has no native version).
+/// has no native version). These pages are an administrator's: anyone else is told so by the host.
 struct DashboardVoiceLink<Host: DashboardVoiceHost, Label: View>: View {
     @Environment(\.dashboardConfigDestination) private var destination
     @Environment(\.dashboardAutomationEditor) private var openEditor
@@ -28,7 +28,7 @@ struct DashboardVoiceLink<Host: DashboardVoiceHost, Label: View>: View {
                     label()
                 }
             }
-        } else if let route = VoiceRoute(address: address) {
+        } else if host.context.hass.user?.isAdmin == true, let route = VoiceRoute(address: address) {
             NavigationLink {
                 VoiceRouteView(route: route, host: host)
                     .modifier(host.surroundings())

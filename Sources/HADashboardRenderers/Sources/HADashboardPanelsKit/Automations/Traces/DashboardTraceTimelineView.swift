@@ -24,17 +24,7 @@ struct DashboardTraceTimelineView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(entries) { entry in
-                if let path = entry.path, pickablePaths.contains(path) {
-                    Button {
-                        onPick(path)
-                    } label: {
-                        line(entry)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(path == selectedPath ? .isSelected : [])
-                } else {
-                    line(entry)
-                }
+                line(entry)
             }
             if entries.contains(where: { $0.kind == .logbook }) {
                 HAInputHelperText(strings.traces.logbookNote(domain))
@@ -62,14 +52,19 @@ struct DashboardTraceTimelineView: View {
             }
             .frame(width: Constants.iconColumn)
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
-                ForEach(Array(entry.lines.enumerated()), id: \.offset) { index, text in
-                    Text(
-                        index == entry.lines.count - 1 && entry
-                            .isDisabled ? "\(text) \(strings.traces.disabled)" : text
-                    )
-                    .haFont(entry.kind == .timePassed ? .footnote : .body)
-                    .foregroundStyle(lineColor(entry))
-                    .fontWeight(entry.path != nil && entry.path == selectedPath ? .semibold : .regular)
+                // Only what happened picks the step: a button in another's label is not reliably tapped.
+                if let path = entry.path, pickablePaths.contains(path) {
+                    Button {
+                        onPick(path)
+                    } label: {
+                        lines(entry)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(path == selectedPath ? .isSelected : [])
+                } else {
+                    lines(entry)
                 }
                 if !entry.moreLines.isEmpty {
                     if unfolded.contains(entry.id) {
@@ -97,7 +92,17 @@ struct DashboardTraceTimelineView: View {
             .padding(.bottom, DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .contentShape(Rectangle())
+    }
+
+    private func lines(_ entry: AutomationTraceTimelineEntry) -> some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+            ForEach(Array(entry.lines.enumerated()), id: \.offset) { index, text in
+                Text(index == entry.lines.count - 1 && entry.isDisabled ? "\(text) \(strings.traces.disabled)" : text)
+                    .haFont(entry.kind == .timePassed ? .footnote : .body)
+                    .foregroundStyle(lineColor(entry))
+                    .fontWeight(entry.path != nil && entry.path == selectedPath ? .semibold : .regular)
+            }
+        }
     }
 
     private func lineColor(_ entry: AutomationTraceTimelineEntry) -> Color {

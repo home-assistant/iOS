@@ -7,7 +7,8 @@ import SwiftUI
 struct DashboardTextToSpeechTryPage<Host: DashboardVoiceHost>: View {
     @Environment(\.dashboardVoiceStrings) private var strings
     @ObservedObject private var host: Host
-    @State private var message: String
+    /// What was written; the example until then.
+    @State private var written: String?
     @State private var isLoading = false
     @State private var failure: String?
     @State private var player: AVPlayer?
@@ -20,8 +21,11 @@ struct DashboardTextToSpeechTryPage<Host: DashboardVoiceHost>: View {
         self.engine = engine
         self.language = language
         self.voice = voice
-        // The frontend's example sentence, which it has in a few languages; here in the page's.
-        _message = State(initialValue: DashboardVoiceStrings().tryMessageExample)
+    }
+
+    /// The frontend's example sentence, which it has in a few languages; here in the page's.
+    private var message: String {
+        written ?? strings.tryMessageExample
     }
 
     var body: some View {
@@ -30,7 +34,11 @@ struct DashboardTextToSpeechTryPage<Host: DashboardVoiceHost>: View {
                 if let failure {
                     HAAlertView(failure, alertType: .warning)
                 }
-                HATextArea(label: strings.tryMessage, text: $message, placeholder: strings.tryMessagePlaceholder)
+                HATextArea(
+                    label: strings.tryMessage,
+                    text: Binding(get: { message }, set: { written = $0 }),
+                    placeholder: strings.tryMessagePlaceholder
+                )
             }
             .padding(DesignSystem.Spaces.two)
         }

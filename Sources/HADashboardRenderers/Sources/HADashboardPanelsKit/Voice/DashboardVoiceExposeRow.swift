@@ -21,6 +21,21 @@ struct DashboardVoiceExposeRow<Host: DashboardVoiceHost>: View {
     }
 
     var body: some View {
+        HStack(spacing: DesignSystem.Spaces.oneAndHalf) {
+            entity
+            // Beside what opens the entity, not in it: a button in a link's label is not reliably tapped.
+            if isSelected == nil {
+                removeButton
+            }
+        }
+        .padding(.vertical, DesignSystem.Spaces.one)
+        .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .haThemedText()
+        .background(Color.haCardBackground)
+    }
+
+    @ViewBuilder private var entity: some View {
         if isSelected != nil {
             Button(action: onSelect) {
                 label
@@ -72,25 +87,21 @@ struct DashboardVoiceExposeRow<Host: DashboardVoiceHost>: View {
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if isSelected == nil {
-                Button(action: onRemove) {
-                    MaterialDesignIconsImage(icon: .closeCircleOutlineIcon, size: 24)
-                        .haTextStyle(.secondary)
-                        .frame(width: 40, height: 40)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(strings.remove)
-                // The YAML configuration decides what it exposes: nothing here to take back.
-                .disabled(row.assistants.allSatisfy(row.manualAssistants.contains))
-            }
         }
-        .padding(.vertical, DesignSystem.Spaces.one)
-        .padding(.horizontal, DesignSystem.Spaces.oneAndHalf)
-        .frame(maxWidth: .infinity, minHeight: 48)
-        .haThemedText()
-        .background(Color.haCardBackground)
         .contentShape(Rectangle())
+    }
+
+    private var removeButton: some View {
+        Button(action: onRemove) {
+            MaterialDesignIconsImage(icon: .closeCircleOutlineIcon, size: 24)
+                .haTextStyle(.secondary)
+                .frame(width: 40, height: 40)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(strings.remove)
+        // The YAML configuration decides what it exposes: nothing here to take back.
+        .disabled(row.assistants.allSatisfy(row.manualAssistants.contains))
     }
 
     /// The assistants the entity is exposed to, then its aliases: the one it has, or how many.

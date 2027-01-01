@@ -85,8 +85,9 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
                         Button(editor.leave, role: .destructive) {
                             Task {
                                 // The home is put back as it was before the scene was tried on it.
-                                if model.mode == .live {
-                                    await model.exitLive()
+                                // When that fails it is said, and asking again leaves as it is.
+                                if model.mode == .live, await !model.exitLive() {
+                                    return
                                 }
                                 dismiss()
                             }
@@ -117,6 +118,10 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
                 .confirmationDialog(words.deleteTitle, isPresented: $confirmsDelete, titleVisibility: .visible) {
                     Button(editor.delete, role: .destructive) {
                         Task {
+                            // The home first: with the scene gone there is no editor to put it back from.
+                            if !model.storedStates.isEmpty, await !model.exitLive() {
+                                return
+                            }
                             if await model.delete() {
                                 dismiss()
                             }
@@ -161,6 +166,7 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
             Button(isLive ? words.switchToReview : words.liveEdit) {
                 toggleLive()
             }
+            .disabled(model.isSwitching)
             .confirmationDialog(words.liveEdit, isPresented: $confirmsLive, titleVisibility: .visible) {
                 Button(words.saveBeforeLive) {
                     Task {

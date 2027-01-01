@@ -18,6 +18,8 @@ public struct DashboardVoiceExposePage<Host: DashboardVoiceHost>: View {
     @State private var isAdding = false
     /// What the selection is asked to be done with: `true` to expose, `false` to stop exposing.
     @State private var confirming: Bool?
+    /// What the server said of the last change it refused.
+    @State private var refusal: String?
     private let assistants: [String]
 
     /// - Parameter assistants: the assistants the address asks for, as it writes them; empty for all.
@@ -34,6 +36,7 @@ public struct DashboardVoiceExposePage<Host: DashboardVoiceHost>: View {
                 DashboardSystemLoadingView(failure: failure)
             }
         }
+        .systemPagesFailureAlert($refusal)
         .navigationTitle(strings.expose)
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -170,11 +173,14 @@ public struct DashboardVoiceExposePage<Host: DashboardVoiceHost>: View {
         guard let exposure, !entityIds.isEmpty else {
             return
         }
-        _ = await host.voice(.exposeEntities(
+        let result = await host.voice(.exposeEntities(
             assistants: exposure.actionAssistants.map(\.rawValue),
             entityIds: entityIds,
             shouldExpose: shouldExpose
         ))
+        if case let .failure(error) = result {
+            refusal = error.message ?? strings.unknownError
+        }
         await load()
     }
 

@@ -109,7 +109,12 @@ struct DashboardAutomationDeviceForm<Host: DashboardAutomationsHost>: View {
             offered = []
             return
         }
-        offered = await host.automations(.deviceAutomations(kind: kind, deviceId: deviceId)) { $0.arrayValue } ?? []
+        let answer = await host.automations(.deviceAutomations(kind: kind, deviceId: deviceId)) { $0.arrayValue }
+        // Another device was picked meanwhile.
+        guard !Task.isCancelled else {
+            return
+        }
+        offered = answer ?? []
         hasLoaded = true
     }
 
@@ -118,9 +123,13 @@ struct DashboardAutomationDeviceForm<Host: DashboardAutomationsHost>: View {
             extraFields = []
             return
         }
-        extraFields = await host.automations(.deviceAutomationCapabilities(kind: kind, automation: value)) {
+        let answer = await host.automations(.deviceAutomationCapabilities(kind: kind, automation: value)) {
             HADashboardFormField.fields($0["extra_fields"])
-        } ?? []
+        }
+        guard !Task.isCancelled else {
+            return
+        }
+        extraFields = answer ?? []
     }
 
     /// The row's own keys, which another device or another of its automations keeps.
