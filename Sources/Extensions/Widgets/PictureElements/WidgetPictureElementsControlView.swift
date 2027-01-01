@@ -64,7 +64,7 @@ struct WidgetPictureElementsControlView: View {
     /// The frame is the area: WidgetKit goes by the frame of a control, not by its shape.
     @ViewBuilder
     private func label(color: Color, isActive: Bool) -> some View {
-        let fallback = domain?.icon(state: state?.domainState) ?? .gridIcon
+        let fallback = domain?.icon(deviceClass: state?.deviceClass, state: state?.domainState) ?? .gridIcon
         let icon = control.icon.map { MaterialDesignIcons(serversideValueNamed: $0, fallback: fallback) } ?? fallback
         if let number {
             button(number: number, icon: icon, color: color, isActive: isActive)

@@ -249,6 +249,26 @@ struct WidgetPictureElementsRendererTests {
         #expect(frame == CGRect(x: 50, y: 37.5, width: 100, height: 25))
     }
 
+    @Test func aLayerIsAsSeeThroughAsTheCardMakesIt() throws {
+        var layer = WidgetPictureElementsLayer(
+            entityId: nil, imagePaths: [:], defaultImagePath: nil,
+            position: .init(x: 0.5, y: 0.5), anchor: .init(x: 0.5, y: 0.5), width: 1, blendMode: nil
+        )
+        #expect(WidgetPictureElementsRenderer.alpha(of: layer) == 1)
+        layer.opacity = 0.5
+        let picture = try #require(WidgetPictureElementsRenderer.image(
+            background: Self.png(.black, width: 100, height: 100),
+            layers: [(layer, Self.png(.white, width: 100, height: 100))],
+            size: CGSize(width: 100, height: 100),
+            rotation: .none,
+            scale: 1
+        ))
+        let gray = try #require(Self.color(of: picture, at: CGPoint(x: 50, y: 50)))
+        #expect(gray.allSatisfy { (120 ... 135).contains($0) })
+        layer.opacity = 7
+        #expect(WidgetPictureElementsRenderer.alpha(of: layer) == 1)
+    }
+
     /// A wide picture turned on its side fills a tall widget, with its icons still on their rooms.
     @available(iOS 17, *)
     @Test func aTurnedPictureTakesItsIconsWithIt() async throws {

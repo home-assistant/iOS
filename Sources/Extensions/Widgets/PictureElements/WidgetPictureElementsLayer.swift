@@ -6,7 +6,7 @@ struct WidgetPictureElementsLayer: Codable, Equatable {
     /// The entity whose state picks the picture, `nil` for one that never changes.
     var entityId: String?
     /// The picture for each state, `nil` for a state that shows nothing. States that are not listed
-    /// use `defaultImagePath`.
+    /// use `defaultImagePath`. States are in lowercase, the way the widget reads them.
     var imagePaths: [String: String?]
     var defaultImagePath: String?
     /// The point `anchor` is placed on, in fractions of the background.
@@ -17,6 +17,8 @@ struct WidgetPictureElementsLayer: Codable, Equatable {
     var width: Double
     /// The CSS `mix-blend-mode`, when the element sets one.
     var blendMode: String?
+    /// The CSS `opacity`, when the element sets one.
+    var opacity: Double?
 
     func imagePath(state: String?) -> String? {
         guard let state, let path = imagePaths[state] else { return defaultImagePath }

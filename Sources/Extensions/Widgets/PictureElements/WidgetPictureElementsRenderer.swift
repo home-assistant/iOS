@@ -56,7 +56,11 @@ enum WidgetPictureElementsRenderer {
                     guard let pixelSize = pixelSize(of: data) else { return }
                     let frame = frame(of: layer, pixelSize: pixelSize, in: size)
                     guard let image = decode(data, maximumPixelSize: max(frame.width, frame.height) * scale) else { return }
-                    UIImage(cgImage: image).draw(in: frame, blendMode: blendMode(css: layer.blendMode), alpha: 1)
+                    UIImage(cgImage: image).draw(
+                        in: frame,
+                        blendMode: blendMode(css: layer.blendMode),
+                        alpha: alpha(of: layer)
+                    )
                 }
             }
         }
@@ -71,6 +75,10 @@ enum WidgetPictureElementsRenderer {
             width: width,
             height: height
         )
+    }
+
+    static func alpha(of layer: WidgetPictureElementsLayer) -> CGFloat {
+        min(max(layer.opacity ?? 1, 0), 1)
     }
 
     static func blendMode(css: String?) -> CGBlendMode {

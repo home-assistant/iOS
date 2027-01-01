@@ -26,7 +26,7 @@ struct WidgetPictureElementsLayoutTests {
             [
                 "type": "image", "entity": "light.kitchen", "image": "data:image/gif;base64,AAAA",
                 "state_image": ["on": "/local/lit.png", "off": "data:image/gif;base64,AAAA"],
-                "style": ["left": "40%", "top": "60%", "width": "20%", "mix-blend-mode": "lighten"],
+                "style": ["left": "40%", "top": "60%", "width": "20%", "mix-blend-mode": "lighten", "opacity": "0.4"],
             ],
         ]))
         #expect(layout.imagePath == "/local/plan.png")
@@ -37,6 +37,7 @@ struct WidgetPictureElementsLayoutTests {
         #expect(layer.width == 0.2)
         #expect(layer.anchor == CGPoint(x: 0.5, y: 0.5))
         #expect(layer.blendMode == "lighten")
+        #expect(layer.opacity == 0.4)
         #expect(layer.imagePath(state: "on") == "/local/lit.png")
         #expect(layer.imagePath(state: "off") == nil)
         #expect(layer.imagePath(state: nil) == nil)
@@ -85,8 +86,24 @@ struct WidgetPictureElementsLayoutTests {
         #expect(kept == layout)
     }
 
-    @Test func aCardWithoutAPictureHasNoLayout() {
-        #expect(WidgetPictureElementsLayout(card: .init(value: .init(any: ["camera_image": "camera.door"]))) == nil)
+    /// States reach the widget in lowercase, however the card spells them.
+    @Test func aStateIsFoundHoweverTheCardSpellsIt() throws {
+        let layout = try #require(Self.layout(elements: [[
+            "type": "image", "entity": "input_select.mode",
+            "state_image": ["Night": "/local/night.png"],
+            "style": ["left": "40%", "top": "60%", "width": "20%"],
+        ]]))
+        #expect(layout.layers.first?.imagePath(state: "night") == "/local/night.png")
+    }
+
+    /// The dashboard shows a camera or an entity's picture in place of the still one.
+    @Test(arguments: [
+        ["camera_image": "camera.door"],
+        ["camera_image": "camera.door", "image": "/local/plan.png"],
+        ["image_entity": "image.door", "image": "/local/plan.png"],
+    ])
+    func aCardWithoutAStillPictureHasNoLayout(card: [String: String]) {
+        #expect(WidgetPictureElementsLayout(card: .init(value: .init(any: card))) == nil)
     }
 
     @Test func anUnknownStoredActionIsNotAnError() throws {

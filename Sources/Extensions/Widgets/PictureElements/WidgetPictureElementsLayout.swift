@@ -15,9 +15,11 @@ struct WidgetPictureElementsLayout: Codable, Equatable {
 }
 
 extension WidgetPictureElementsLayout {
-    /// `nil` when the card has no still picture as its background, for example a camera.
+    /// `nil` when the card has no still picture as its background. A camera or an entity's picture
+    /// is shown in place of `image` when the card has both.
     init?(card: HADashboardPictureElementsCard) {
-        guard let imagePath = card.image?.source.flatMap(Self.downloadablePath) else { return nil }
+        guard card.cameraImage == nil, card.imageEntity == nil,
+              let imagePath = card.image?.source.flatMap(Self.downloadablePath) else { return nil }
         self.init(
             imagePath: imagePath,
             layers: card.elements.compactMap(Self.layer),
@@ -29,15 +31,20 @@ extension WidgetPictureElementsLayout {
         guard element.kind == .image, let position = position(of: element) else { return nil }
         let style = PictureElementStyle(element.style)
         guard case let .fraction(width)? = style.width, width > 0 else { return nil }
+        let imagePaths = (element.stateImage?.objectValue ?? [:])
+            .compactMapValues { $0.stringValue.map(downloadablePath) }
         let layer = WidgetPictureElementsLayer(
             entityId: element.entity,
-            imagePaths: (element.stateImage?.objectValue ?? [:])
-                .compactMapValues { $0.stringValue.map(downloadablePath) },
+            imagePaths: Dictionary(
+                imagePaths.map { ($0.key.lowercased(), $0.value) },
+                uniquingKeysWith: { first, _ in first }
+            ),
             defaultImagePath: element.image?.source.flatMap(downloadablePath),
             position: position,
             anchor: CGPoint(x: style.anchorX, y: style.anchorY),
             width: width,
-            blendMode: element.style["mix-blend-mode"]
+            blendMode: element.style["mix-blend-mode"],
+            opacity: element.style["opacity"].flatMap { Double($0) }
         )
         let hasPicture = layer.defaultImagePath != nil || layer.imagePaths.values.contains { $0 != nil }
         return hasPicture ? layer : nil
