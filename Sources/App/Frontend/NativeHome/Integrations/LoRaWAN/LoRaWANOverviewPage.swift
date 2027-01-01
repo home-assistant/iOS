@@ -32,7 +32,39 @@ struct LoRaWANOverviewPage<Host: DashboardIntegrationsHost>: View {
                         )
                     }
                     if let network = model.network {
-                        sections(network)
+                        let connectionCount = LoRaWANWords.connections(network.connections.count)
+                        let deviceCount = LoRaWANWords.devices(network.devices.count)
+                        Section {
+                            IntegrationStatusLabel(
+                                level: network.connections.isEmpty ? .offline : .online,
+                                status: connectionCount,
+                                detail: deviceCount,
+                                domain: "lorawan"
+                            )
+                        }
+                        Section(FrontendStrings.uiPanelConfigLorawanOverviewNetwork) {
+                            DashboardConfigNavigationRow(
+                                path: LoRaWANRoute.topology.address,
+                                title: FrontendStrings.uiPanelConfigLorawanOverviewShowMap,
+                                icon: .vectorPolylineIcon
+                            ) {
+                                host.presentUnavailable(FrontendStrings.uiPanelConfigLorawanOverviewShowMap)
+                            }
+                            DashboardConfigNavigationRow(
+                                path: LoRaWANRoute.devices(connection: nil, isGroupedByConnection: true).address,
+                                title: deviceCount,
+                                icon: .devicesIcon
+                            ) {
+                                host.presentUnavailable(deviceCount)
+                            }
+                            DashboardConfigNavigationRow(
+                                path: LoRaWANRoute.connections.address,
+                                title: connectionCount,
+                                icon: .lanConnectIcon
+                            ) {
+                                host.presentUnavailable(connectionCount)
+                            }
+                        }
                     }
                 }
             }
@@ -57,31 +89,6 @@ struct LoRaWANOverviewPage<Host: DashboardIntegrationsHost>: View {
         }
         .task(id: model.attempt) {
             await model.follow(on: host)
-        }
-    }
-
-    @ViewBuilder
-    private func sections(_ network: LoRaWANNetwork) -> some View {
-        let connectionCount = LoRaWANWords.connections(network.connections.count)
-        let deviceCount = LoRaWANWords.devices(network.devices.count)
-        Section {
-            IntegrationStatusLabel(
-                level: network.connections.isEmpty ? .offline : .online,
-                status: connectionCount,
-                detail: deviceCount,
-                domain: "lorawan"
-            )
-        }
-        Section(FrontendStrings.uiPanelConfigLorawanOverviewNetwork) {
-            row(.topology, FrontendStrings.uiPanelConfigLorawanOverviewShowMap, icon: .vectorPolylineIcon)
-            row(.devices(connection: nil, isGroupedByConnection: true), deviceCount, icon: .devicesIcon)
-            row(.connections, connectionCount, icon: .lanConnectIcon)
-        }
-    }
-
-    private func row(_ route: LoRaWANRoute, _ title: String, icon: MaterialDesignIcons) -> some View {
-        DashboardConfigNavigationRow(path: route.address, title: title, icon: icon) {
-            host.presentUnavailable(title)
         }
     }
 }

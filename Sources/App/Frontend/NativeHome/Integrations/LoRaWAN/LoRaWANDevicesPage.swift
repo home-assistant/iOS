@@ -44,7 +44,55 @@ struct LoRaWANDevicesPage<Host: DashboardIntegrationsHost>: View {
                 DashboardSystemLoadingView(failure: nil)
                     .haInsetListPage()
             } else {
-                list
+                // The times say how long ago it was, on a network that may say nothing for hours.
+                TimelineView(.periodic(from: .now, by: 30)) { timeline in
+                    HAInsetList {
+                        if model.hasFailed {
+                            LoRaWANLoadFailure(
+                                message: FrontendStrings.uiPanelConfigLorawanOverviewLoadError,
+                                retry: model.retry
+                            )
+                        }
+                        if let network = model.network {
+                            let labels = network.connectionLabels
+                            if !network.connections.isEmpty {
+                                Picker(FrontendStrings.uiPanelConfigLorawanConnection, selection: $connection) {
+                                    Text(FrontendStrings.uiPanelConfigLorawanAllConnections)
+                                        .tag(String?.none)
+                                    ForEach(network.connections) { connection in
+                                        Text(labels[connection.id] ?? connection.title)
+                                            .tag(Optional(connection.id))
+                                    }
+                                }
+                            }
+                            let groups = groups(of: network, labels: labels)
+                            if groups.isEmpty {
+                                Section {
+                                    Text(FrontendStrings.uiPanelConfigLorawanNoDevices)
+                                        .haTextStyle(.secondary)
+                                }
+                            }
+                            ForEach(groups) { group in
+                                Section {
+                                    ForEach(group.rows) { device in
+                                        LoRaWANDeviceRow(
+                                            device: device,
+                                            domain: model.domains[device],
+                                            description: description(of: device, labels: labels),
+                                            trailing: trailing(device, now: now ?? timeline.date),
+                                            showsPower: true,
+                                            action: { shown = device }
+                                        )
+                                    }
+                                } header: {
+                                    if let title = group.title {
+                                        Text(title)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
         .searchable(text: $search, prompt: FrontendStrings.uiPanelConfigLorawanSearch)
@@ -66,60 +114,6 @@ struct LoRaWANDevicesPage<Host: DashboardIntegrationsHost>: View {
         }
         .task {
             await model.loadDomains(on: host)
-        }
-    }
-
-    private var list: some View {
-        HAInsetList {
-            if model.hasFailed {
-                LoRaWANLoadFailure(
-                    message: FrontendStrings.uiPanelConfigLorawanOverviewLoadError,
-                    retry: model.retry
-                )
-            }
-            if let network = model.network {
-                let labels = network.connectionLabels
-                if !network.connections.isEmpty {
-                    Picker(FrontendStrings.uiPanelConfigLorawanConnection, selection: $connection) {
-                        Text(FrontendStrings.uiPanelConfigLorawanAllConnections)
-                            .tag(String?.none)
-                        ForEach(network.connections) { connection in
-                            Text(labels[connection.id] ?? connection.title)
-                                .tag(Optional(connection.id))
-                        }
-                    }
-                }
-                sections(network, labels: labels)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func sections(_ network: LoRaWANNetwork, labels: [String: String]) -> some View {
-        let groups = groups(of: network, labels: labels)
-        if groups.isEmpty {
-            Section {
-                Text(FrontendStrings.uiPanelConfigLorawanNoDevices)
-                    .haTextStyle(.secondary)
-            }
-        }
-        ForEach(groups) { group in
-            Section {
-                ForEach(group.rows) { device in
-                    LoRaWANDeviceRow(
-                        device: device,
-                        domain: model.domains[device],
-                        description: description(of: device, labels: labels),
-                        trailing: trailing(device),
-                        showsPower: true,
-                        action: { shown = device }
-                    )
-                }
-            } header: {
-                if let title = group.title {
-                    Text(title)
-                }
-            }
         }
     }
 
@@ -162,7 +156,7 @@ struct LoRaWANDevicesPage<Host: DashboardIntegrationsHost>: View {
         return [identity, connection].compactMap { $0 }.joined(separator: "\n")
     }
 
-    private func trailing(_ device: LoRaWANDevice) -> [String] {
+    private func trailing(_ device: LoRaWANDevice, now: Date) -> [String] {
         [
             LoRaWANWords.time(device.lastUplink, now: now, locale: locale),
             device.strongestReception.map { LoRaWANSignalUnit.decibelMilliwatts.text($0.rssi) },

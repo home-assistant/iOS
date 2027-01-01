@@ -28,7 +28,16 @@ struct LoRaWANConnectionsPage<Host: DashboardIntegrationsHost>: View {
                         )
                     }
                     if let network = model.network {
-                        rows(network)
+                        ForEach(network.connections) { connection in
+                            IntegrationBrandLinkRow(
+                                path: LoRaWANRoute.devices(connection: connection.id, isGroupedByConnection: false)
+                                    .address,
+                                title: connection.title,
+                                description: LoRaWANWords.devices(network.devices(of: connection.id).count),
+                                onUnavailable: { host.presentUnavailable(connection.title) },
+                                icon: { DashboardIntegrationIcon(domain: connection.domain, size: 24) }
+                            )
+                        }
                     }
                 }
             }
@@ -37,18 +46,6 @@ struct LoRaWANConnectionsPage<Host: DashboardIntegrationsHost>: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: model.attempt) {
             await model.follow(on: host)
-        }
-    }
-
-    private func rows(_ network: LoRaWANNetwork) -> some View {
-        ForEach(network.connections) { connection in
-            IntegrationBrandLinkRow(
-                path: LoRaWANRoute.devices(connection: connection.id, isGroupedByConnection: false).address,
-                title: connection.title,
-                description: LoRaWANWords.devices(network.devices(of: connection.id).count),
-                onUnavailable: { host.presentUnavailable(connection.title) },
-                icon: { DashboardIntegrationIcon(domain: connection.domain, size: 24) }
-            )
         }
     }
 }

@@ -48,45 +48,37 @@ struct LoRaWANDeviceRow: View {
                         Text(text)
                     }
                     if showsPower {
-                        power
+                        if device.hasExternalPower {
+                            MaterialDesignIconsImage(icon: .powerPlugIcon, size: 16)
+                                .accessibilityLabel(FrontendStrings.uiPanelConfigLorawanExternalPower)
+                        } else if let level = device.batteryLevel {
+                            Text(verbatim: "\(Int(level.rounded()))%")
+                                .accessibilityLabel(Text(
+                                    verbatim: "\(FrontendStrings.uiPanelConfigLorawanBattery), \(Int(level.rounded()))%"
+                                ))
+                        }
                     }
                 }
                 .haFont(.footnote)
                 .haTextStyle(.secondary)
                 .multilineTextAlignment(.trailing)
-                accessory
-                    .padding(.leading, DesignSystem.Spaces.one)
-                    .accessibilityHidden(true)
+                Group {
+                    if device.pageAddress != nil {
+                        Image(systemSymbol: .chevronForward)
+                            .font(.footnote.weight(.semibold))
+                            .haTextStyle(.tertiary)
+                    } else {
+                        Image(systemSymbol: .infoCircle)
+                            .foregroundStyle(Color.accentColor)
+                    }
+                }
+                .padding(.leading, DesignSystem.Spaces.one)
+                .accessibilityHidden(true)
             }
             .haThemedFont()
             .contentShape(Rectangle())
         }
         .haTextTint()
-    }
-
-    @ViewBuilder
-    private var accessory: some View {
-        if device.pageAddress != nil {
-            Image(systemSymbol: .chevronForward)
-                .font(.footnote.weight(.semibold))
-                .haTextStyle(.tertiary)
-        } else {
-            Image(systemSymbol: .infoCircle)
-                .foregroundStyle(Color.accentColor)
-        }
-    }
-
-    @ViewBuilder
-    private var power: some View {
-        if device.hasExternalPower {
-            MaterialDesignIconsImage(icon: .powerPlugIcon, size: 16)
-                .accessibilityLabel(FrontendStrings.uiPanelConfigLorawanExternalPower)
-        } else if let level = device.batteryLevel {
-            Text(verbatim: "\(Int(level.rounded()))%")
-                .accessibilityLabel(Text(
-                    verbatim: "\(FrontendStrings.uiPanelConfigLorawanBattery), \(Int(level.rounded()))%"
-                ))
-        }
     }
 }
 

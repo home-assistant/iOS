@@ -26,16 +26,67 @@ struct LoRaWANTopologyPage<Host: DashboardIntegrationsHost>: View {
             } else if let network = model.network, network.connections.isEmpty, !model.hasFailed {
                 LoRaWANNoConnectionsView()
             } else {
-                HAInsetList {
-                    if model.hasFailed {
-                        LoRaWANLoadFailure(
-                            message: FrontendStrings.uiPanelConfigLorawanTopologyLoadError,
-                            retry: model.retry
-                        )
-                    }
-                    if let network = model.network {
-                        ForEach(LoRaWANTopology(network).branches(matching: search)) { branch in
-                            section(branch)
+                // The times say how long ago it was, on a network that may say nothing for hours.
+                TimelineView(.periodic(from: .now, by: 30)) { timeline in
+                    HAInsetList {
+                        if model.hasFailed {
+                            LoRaWANLoadFailure(
+                                message: FrontendStrings.uiPanelConfigLorawanTopologyLoadError,
+                                retry: model.retry
+                            )
+                        }
+                        if let network = model.network {
+                            ForEach(LoRaWANTopology(network).branches(matching: search)) { branch in
+                                Section {
+                                    switch branch.node.kind {
+                                    case .connection:
+                                        IntegrationBrandLinkRow(
+                                            path: branch.node.connection.entryAddress,
+                                            title: branch.node.name,
+                                            description: FrontendStrings.uiPanelConfigLorawanConnection,
+                                            onUnavailable: { host.presentUnavailable(branch.node.name) },
+                                            icon: { DashboardIntegrationIcon(
+                                                domain: branch.node.connection.domain,
+                                                size: 24
+                                            ) }
+                                        )
+                                    case .gateway:
+                                        HStack(spacing: .zero) {
+                                            MaterialDesignIconsImage(icon: .routerWirelessIcon, size: 24)
+                                                .foregroundStyle(Color.haPrimary)
+                                                .frame(width: 40, alignment: .leading)
+                                                .accessibilityHidden(true)
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(branch.node.name)
+                                                    .haTextStyle(.primary)
+                                                Text(
+                                                    "\(FrontendStrings.uiPanelConfigLorawanGateway) · \(branch.node.connection.title)"
+                                                )
+                                                .haFont(.footnote)
+                                                .haTextStyle(.secondary)
+                                            }
+                                        }
+                                        .haThemedFont()
+                                        .accessibilityElement(children: .combine)
+                                    case .device:
+                                        EmptyView()
+                                    }
+                                    ForEach(branch.leaves) { leaf in
+                                        LoRaWANDeviceRow(
+                                            device: leaf.device,
+                                            domain: model.domains[leaf.device],
+                                            description: leaf.reception?.signal ?? FrontendStrings
+                                                .uiPanelConfigLorawanTopologyUnobserved,
+                                            trailing: [LoRaWANWords.time(
+                                                leaf.device.lastUplink,
+                                                now: now ?? timeline.date,
+                                                locale: locale
+                                            )],
+                                            action: { shown = leaf.device }
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -51,52 +102,6 @@ struct LoRaWANTopologyPage<Host: DashboardIntegrationsHost>: View {
         .task {
             await model.loadDomains(on: host)
         }
-    }
-
-    private func section(_ branch: LoRaWANTopologyBranch) -> some View {
-        Section {
-            switch branch.node.kind {
-            case .connection:
-                IntegrationBrandLinkRow(
-                    path: branch.node.connection.entryAddress,
-                    title: branch.node.name,
-                    description: FrontendStrings.uiPanelConfigLorawanConnection,
-                    onUnavailable: { host.presentUnavailable(branch.node.name) },
-                    icon: { DashboardIntegrationIcon(domain: branch.node.connection.domain, size: 24) }
-                )
-            case .gateway:
-                gateway(branch)
-            case .device:
-                EmptyView()
-            }
-            ForEach(branch.leaves) { leaf in
-                LoRaWANDeviceRow(
-                    device: leaf.device,
-                    domain: model.domains[leaf.device],
-                    description: leaf.reception?.signal ?? FrontendStrings.uiPanelConfigLorawanTopologyUnobserved,
-                    trailing: [LoRaWANWords.time(leaf.device.lastUplink, now: now, locale: locale)],
-                    action: { shown = leaf.device }
-                )
-            }
-        }
-    }
-
-    private func gateway(_ branch: LoRaWANTopologyBranch) -> some View {
-        HStack(spacing: .zero) {
-            MaterialDesignIconsImage(icon: .routerWirelessIcon, size: 24)
-                .foregroundStyle(Color.haPrimary)
-                .frame(width: 40, alignment: .leading)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(branch.node.name)
-                    .haTextStyle(.primary)
-                Text("\(FrontendStrings.uiPanelConfigLorawanGateway) · \(branch.node.connection.title)")
-                    .haFont(.footnote)
-                    .haTextStyle(.secondary)
-            }
-        }
-        .haThemedFont()
-        .accessibilityElement(children: .combine)
     }
 }
 

@@ -37,8 +37,8 @@ enum LoRaWANWords {
     }
 
     /// How long ago something was heard, or that it was not.
-    static func time(_ date: Date?, now: Date?, locale: Locale) -> String {
-        date.map { HARelativeTime.text(for: $0, relativeTo: now ?? Date(), locale: locale) }
+    static func time(_ date: Date?, now: Date, locale: Locale) -> String {
+        date.map { HARelativeTime.text(for: $0, relativeTo: now, locale: locale) }
             ?? FrontendStrings.uiPanelConfigLorawanNotObserved
     }
 }
