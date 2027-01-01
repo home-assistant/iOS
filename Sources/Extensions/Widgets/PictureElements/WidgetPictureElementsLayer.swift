@@ -5,8 +5,9 @@ import Foundation
 struct WidgetPictureElementsLayer: Codable, Equatable {
     /// The entity whose state picks the picture, `nil` for one that never changes.
     var entityId: String?
-    /// The picture for each state. States that are not listed use `defaultImagePath`.
-    var imagePaths: [String: String]
+    /// The picture for each state, `nil` for a state that shows nothing. States that are not listed
+    /// use `defaultImagePath`.
+    var imagePaths: [String: String?]
     var defaultImagePath: String?
     /// The point `anchor` is placed on, in fractions of the background.
     var position: CGPoint
@@ -18,6 +19,7 @@ struct WidgetPictureElementsLayer: Codable, Equatable {
     var blendMode: String?
 
     func imagePath(state: String?) -> String? {
-        state.flatMap { imagePaths[$0] } ?? defaultImagePath
+        guard let state, let path = imagePaths[state] else { return defaultImagePath }
+        return path
     }
 }

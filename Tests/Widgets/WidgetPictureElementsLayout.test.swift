@@ -69,6 +69,22 @@ struct WidgetPictureElementsLayoutTests {
         #expect(layout.layers.isEmpty)
     }
 
+    /// An inline picture for a state shows nothing in that state, whatever the other states show.
+    @Test func aStateWithAnInlinePictureDoesNotShowTheDefault() throws {
+        let layout = try #require(Self.layout(elements: [[
+            "type": "image", "entity": "light.kitchen", "image": "/local/lit.png",
+            "state_image": ["off": "data:image/gif;base64,AAAA"],
+            "style": ["left": "40%", "top": "60%", "width": "20%"],
+        ]]))
+        let layer = try #require(layout.layers.first)
+        #expect(layer.imagePath(state: "off") == nil)
+        #expect(layer.imagePath(state: "on") == "/local/lit.png")
+        #expect(layer.imagePath(state: nil) == "/local/lit.png")
+        // The copy that is kept tells them apart as well.
+        let kept = try JSONDecoder().decode(WidgetPictureElementsLayout.self, from: JSONEncoder().encode(layout))
+        #expect(kept == layout)
+    }
+
     @Test func aCardWithoutAPictureHasNoLayout() {
         #expect(WidgetPictureElementsLayout(card: .init(value: .init(any: ["camera_image": "camera.door"]))) == nil)
     }

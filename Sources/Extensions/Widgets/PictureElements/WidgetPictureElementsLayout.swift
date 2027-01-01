@@ -32,14 +32,15 @@ extension WidgetPictureElementsLayout {
         let layer = WidgetPictureElementsLayer(
             entityId: element.entity,
             imagePaths: (element.stateImage?.objectValue ?? [:])
-                .compactMapValues { $0.stringValue.flatMap(downloadablePath) },
+                .compactMapValues { $0.stringValue.map(downloadablePath) },
             defaultImagePath: element.image?.source.flatMap(downloadablePath),
             position: position,
             anchor: CGPoint(x: style.anchorX, y: style.anchorY),
             width: width,
             blendMode: element.style["mix-blend-mode"]
         )
-        return layer.imagePaths.isEmpty && layer.defaultImagePath == nil ? nil : layer
+        let hasPicture = layer.defaultImagePath != nil || layer.imagePaths.values.contains { $0 != nil }
+        return hasPicture ? layer : nil
     }
 
     private static func control(_ element: HADashboardElement) -> WidgetPictureElementsControl? {
