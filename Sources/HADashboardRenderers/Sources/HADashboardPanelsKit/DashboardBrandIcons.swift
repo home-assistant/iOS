@@ -15,15 +15,24 @@ public final class DashboardBrandIcons {
 
     /// The icon when it was already fetched.
     func cachedIcon(of domain: String, isDark: Bool) -> UIImage? {
-        icons.object(forKey: Self.serverPath(of: domain, isDark: isDark) as NSString)
+        cachedIcon(at: Self.serverPath(of: domain, isDark: isDark))
     }
 
     /// The server's icon. `nil` when it has none to give, as a server older than its brands API.
     func icon(of domain: String, isDark: Bool) async -> UIImage? {
-        if let cached = cachedIcon(of: domain, isDark: isDark) {
+        await icon(at: Self.serverPath(of: domain, isDark: isDark))
+    }
+
+    /// The icon at a path of the server when it was already fetched.
+    func cachedIcon(at path: String) -> UIImage? {
+        icons.object(forKey: path as NSString)
+    }
+
+    /// The icon at a path of the server, for one that keeps icons of its own. `nil` when it has none.
+    func icon(at path: String) async -> UIImage? {
+        if let cached = cachedIcon(at: path) {
             return cached
         }
-        let path = Self.serverPath(of: domain, isDark: isDark)
         guard let icon = await load(.serverPath(path)).flatMap(UIImage.init(data:)) else {
             return nil
         }

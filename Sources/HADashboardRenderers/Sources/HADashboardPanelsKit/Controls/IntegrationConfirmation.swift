@@ -9,6 +9,8 @@ public struct IntegrationConfirmation: Identifiable {
     public var text: String?
     /// The word on the button that goes ahead (`confirmText`).
     public let confirm: String
+    /// The word on the button that drops it (`dismissText`), where it is not "Cancel".
+    public var dismiss: String?
     /// Whether the button is drawn as one that destroys (`destructive`).
     public var isDestructive = true
     /// What going ahead does.
@@ -18,12 +20,14 @@ public struct IntegrationConfirmation: Identifiable {
         title: String,
         text: String? = nil,
         confirm: String,
+        dismiss: String? = nil,
         isDestructive: Bool = true,
         action: @escaping @MainActor () async -> Void
     ) {
         self.title = title
         self.text = text
         self.confirm = confirm
+        self.dismiss = dismiss
         self.isDestructive = isDestructive
         self.action = action
     }

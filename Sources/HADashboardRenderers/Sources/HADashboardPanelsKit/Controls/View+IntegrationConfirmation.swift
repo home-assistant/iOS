@@ -33,7 +33,7 @@ private struct IntegrationConfirmationModifier: ViewModifier {
                     await asked.action()
                 }
             }
-            Button(panelStrings.cancelLabel, role: .cancel) {}
+            Button(asked.dismiss ?? panelStrings.cancelLabel, role: .cancel) {}
         } message: { asked in
             if let text = asked.text {
                 Text(text)

@@ -25,12 +25,16 @@ final class RegistriesConfigEntryActionsModel: ObservableObject {
     @Published var download: URL?
     /// Whether a request is on its way, which keeps the menus from sending another.
     @Published private(set) var isSending = false
+    /// The integration an entry of was deleted, once nothing about that is asked or said any more.
+    @Published var deletedDomain: String?
 
     private let send: (RegistriesServerRequest) async -> Result<HADashboardValue, DashboardPanelError>
     private let sendFlow: (DataEntryFlowServerRequest) async -> Result<HADashboardValue, DashboardPanelError>
     private let serverURL: (String) async -> URL?
     private let read: () async -> [RegistriesConfigEntryDetails]
     private var waiting: [RegistriesConfigEntryAlert] = []
+    /// What ``deletedDomain`` becomes once the alerts are gone.
+    private var untoldDomain: String?
     /// Called after the server changed something, for the page to read it again.
     var onChange: () -> Void = {}
 
@@ -165,13 +169,24 @@ final class RegistriesConfigEntryActionsModel: ObservableObject {
     /// An alert went away: the next one that waited is shown, once the first is off the screen.
     func dismissed() {
         alert = nil
-        guard !waiting.isEmpty else {
+        guard !waiting.isEmpty || untoldDomain != nil else {
             return
         }
-        let next = waiting.removeFirst()
+        let next = waiting.isEmpty ? nil : waiting.removeFirst()
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 400_000_000)
-            self.present(next)
+            if let next {
+                self.present(next)
+            } else {
+                self.tellDeletedDomain()
+            }
+        }
+    }
+
+    private func tellDeletedDomain() {
+        if alert == nil, waiting.isEmpty, let untoldDomain {
+            self.untoldDomain = nil
+            deletedDomain = untoldDomain
         }
     }
 
@@ -261,6 +276,8 @@ final class RegistriesConfigEntryActionsModel: ObservableObject {
                 present(.confirmDeleteCredentials(id: credentialsId))
             }
             await finish()
+            untoldDomain = entry.domain
+            tellDeletedDomain()
         case let .failure(error):
             present(.failure(.other, message: error.message ?? ""))
         }
