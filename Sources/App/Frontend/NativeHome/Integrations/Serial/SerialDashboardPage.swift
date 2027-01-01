@@ -9,9 +9,7 @@ import SwiftUI
 /// information; the bar's button reads everything again.
 struct SerialDashboardPage<Host: DashboardIntegrationsHost>: View {
     @ObservedObject private var host: Host
-    @State private var state = DashboardSystemLoadState<SerialPorts>.loading
-    /// The paths Modbus's serial connections are open on.
-    @State private var modbusDevices: Set<String> = []
+    @StateObject private var model = SerialPortsModel()
     @State private var shown: SerialPort?
     @State private var flow: DataEntryFlowStart?
 
@@ -21,7 +19,7 @@ struct SerialDashboardPage<Host: DashboardIntegrationsHost>: View {
 
     var body: some View {
         Group {
-            switch state {
+            switch model.state {
             case .loading:
                 DashboardSystemLoadingView(failure: nil)
                     .haInsetListPage()
@@ -33,13 +31,13 @@ struct SerialDashboardPage<Host: DashboardIntegrationsHost>: View {
                 ) {}
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .haInsetListPage()
-            case let .loaded(ports):
-                if ports.isEmpty {
+            case let .loaded(reading):
+                if reading.ports.isEmpty {
                     HAEmptyStateView(icon: .cableDataIcon, heading: FrontendStrings.uiPanelConfigSerialNoPorts) {}
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .haInsetListPage()
                 } else {
-                    list(ports)
+                    list(reading)
                 }
             }
         }
@@ -72,8 +70,9 @@ struct SerialDashboardPage<Host: DashboardIntegrationsHost>: View {
         }
     }
 
-    private func list(_ ports: SerialPorts) -> some View {
-        HAInsetList {
+    private func list(_ reading: SerialPortsModel.Reading) -> some View {
+        let ports = reading.ports
+        return HAInsetList {
             Section {
                 IntegrationStatusLabel(
                     level: ports.disconnected.isEmpty ? .online : .warning,
@@ -84,16 +83,19 @@ struct SerialDashboardPage<Host: DashboardIntegrationsHost>: View {
             }
             section(
                 ports.connected,
+                modbusDevices: reading.modbusDevices,
                 title: FrontendStrings.uiPanelConfigSerialConnected,
                 description: FrontendStrings.uiPanelConfigSerialConnectedDescription
             )
             section(
                 ports.available,
+                modbusDevices: reading.modbusDevices,
                 title: FrontendStrings.uiPanelConfigSerialAvailable,
                 description: FrontendStrings.uiPanelConfigSerialAvailableDescription
             )
             section(
                 ports.disconnected,
+                modbusDevices: reading.modbusDevices,
                 title: FrontendStrings.uiPanelConfigSerialDisconnected,
                 description: FrontendStrings.uiPanelConfigSerialDisconnectedDescription
             )
@@ -104,7 +106,12 @@ struct SerialDashboardPage<Host: DashboardIntegrationsHost>: View {
     }
 
     @ViewBuilder
-    private func section(_ ports: [SerialPort], title: String, description: String) -> some View {
+    private func section(
+        _ ports: [SerialPort],
+        modbusDevices: Set<String>,
+        title: String,
+        description: String
+    ) -> some View {
         if !ports.isEmpty {
             Section {
                 ForEach(ports) { port in
@@ -113,7 +120,7 @@ struct SerialDashboardPage<Host: DashboardIntegrationsHost>: View {
                         integrationName: host.context.presenter.integrationName,
                         showInformation: { shown = port }
                     )
-                    uses(of: port)
+                    uses(of: port, modbusDevices: modbusDevices)
                         // Under the port's name, past its icon: they are the port's.
                         .padding(.leading, 40)
                 }
@@ -126,7 +133,7 @@ struct SerialDashboardPage<Host: DashboardIntegrationsHost>: View {
     }
 
     @ViewBuilder
-    private func uses(of port: SerialPort) -> some View {
+    private func uses(of port: SerialPort, modbusDevices: Set<String>) -> some View {
         ForEach(Array(port.consumers.enumerated()), id: \.offset) { _, consumer in
             SerialConsumerRow(host: host, consumer: consumer)
         }
@@ -154,21 +161,8 @@ struct SerialDashboardPage<Host: DashboardIntegrationsHost>: View {
         }
     }
 
-    /// Modbus only says more of the ports: that it cannot be read is no failure of the page.
     private func load() async {
-        async let ports = host.integrations(.serial(.ports))
-        if host.context.hass.components.contains("modbus"),
-           case let .success(value) = await host.integrations(.modbus(.connections)) {
-            modbusDevices = Set(ModbusConnection.list(from: value).compactMap(\.serialDevice))
-        } else {
-            modbusDevices = []
-        }
-        switch await ports {
-        case let .success(value):
-            state = .loaded(SerialPorts(SerialPort.list(from: value)))
-        case let .failure(failure):
-            state = .failed(failure.message)
-        }
+        await model.load(runsModbus: host.context.hass.components.contains("modbus")) { await host.integrations($0) }
     }
 }
 
