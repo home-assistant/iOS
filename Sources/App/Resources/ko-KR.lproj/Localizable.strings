@@ -1212,6 +1212,8 @@
 "native_home.configuration.view_picker.header" = "대시보드 뷰";
 "native_home.configuration.view_picker.title_menu" = "제목에서 여는 메뉴";
 "native_home.configuration.view_picker.top_segmented" = "상단 분할 선택기";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "%@에 연결되어 있지 않습니다. 다시 연결하는 중…";
 "native_home.connection.lost.message" = "%@에 연결할 수 없습니다. 현재 표시된 내용은 서버에서 마지막으로 받은 정보입니다. 다시 연결하는 중…";
 "native_home.connection.lost.reconnecting" = "%@에 다시 연결하는 중…";

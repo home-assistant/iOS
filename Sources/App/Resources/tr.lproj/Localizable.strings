@@ -1212,6 +1212,8 @@
 "native_home.configuration.view_picker.header" = "Gösterge paneli görünümleri";
 "native_home.configuration.view_picker.title_menu" = "Başlıktaki menü";
 "native_home.configuration.view_picker.top_segmented" = "Üst kısımda yer alan segmentli seçim aracı";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "%@ öğesine bağlı değil. Yeniden bağlanılıyor...";
 "native_home.connection.lost.message" = "%@ öğesine ulaşılamıyor. Gördüğünüz veriler en son ilettiği bilgilerdir. Yeniden bağlanılıyor…";
 "native_home.connection.lost.reconnecting" = "%@ öğesine yeniden bağlanılıyor...";

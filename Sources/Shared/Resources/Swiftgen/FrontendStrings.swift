@@ -729,8 +729,16 @@ public enum FrontendStrings {
   public static var uiComponentsMediaBrowserPlay: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::play") }
   /// This device
   public static var uiComponentsMediaBrowserThisDevice: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::this_device") }
+  /// Select
+  public static var uiComponentsMediaBrowserTtsActionPick: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::tts::action_pick") }
+  /// Say
+  public static var uiComponentsMediaBrowserTtsActionPlay: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::tts::action_play") }
   /// Copy voice ID
   public static var uiComponentsMediaBrowserTtsCopyVoiceId: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::tts::copy_voice_id") }
+  /// Hello {name}, you can play any text on any supported media player!
+  public static var uiComponentsMediaBrowserTtsExampleMessage: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::tts::example_message") }
+  /// Message
+  public static var uiComponentsMediaBrowserTtsMessage: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::tts::message") }
   /// Selected voice ID
   public static var uiComponentsMediaBrowserTtsSelectedVoiceId: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::tts::selected_voice_id") }
   /// There was an error loading the locations.
@@ -5913,10 +5921,84 @@ public enum FrontendStrings {
   public static var uiPanelConfigLogsShowFullLogs: String { return FrontendStrings.tr("Frontend", "ui::panel::config::logs::show_full_logs") }
   /// Supervisor logs
   public static var uiPanelConfigLogsSupervisorLogs: String { return FrontendStrings.tr("Frontend", "ui::panel::config::logs::supervisor_logs") }
+  /// Add device
+  public static var uiPanelConfigLorawanAddDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::add_device") }
+  /// Choose a connection
+  public static var uiPanelConfigLorawanAddDeviceDialogChooseConnection: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::add_device_dialog::choose_connection") }
+  /// To add a device to this connection, please visit the management console.
+  public static var uiPanelConfigLorawanAddDeviceDialogInstructions: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::add_device_dialog::instructions") }
+  /// This connection does not provide a management console URL.
+  public static var uiPanelConfigLorawanAddDeviceDialogNoConsole: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::add_device_dialog::no_console") }
+  /// Open management console
+  public static var uiPanelConfigLorawanAddDeviceDialogOpenConsole: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::add_device_dialog::open_console") }
+  /// All connections
+  public static var uiPanelConfigLorawanAllConnections: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::all_connections") }
+  /// Application
+  public static var uiPanelConfigLorawanApplication: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::application") }
+  /// Battery
+  public static var uiPanelConfigLorawanBattery: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::battery") }
+  /// Connection
+  public static var uiPanelConfigLorawanConnection: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::connection") }
+  /// DevEUI
+  public static var uiPanelConfigLorawanDevEui: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::dev_eui") }
   /// Device
   public static var uiPanelConfigLorawanDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::device") }
   /// Devices
   public static var uiPanelConfigLorawanDevices: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::devices") }
+  /// Downlink margin
+  public static var uiPanelConfigLorawanDownlinkMargin: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::downlink_margin") }
+  /// External power
+  public static var uiPanelConfigLorawanExternalPower: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::external_power") }
+  /// Gateway
+  public static var uiPanelConfigLorawanGateway: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::gateway") }
+  /// Gateways on last uplink
+  public static var uiPanelConfigLorawanGateways: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::gateways") }
+  /// Last join
+  public static var uiPanelConfigLorawanLastJoin: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::last_join") }
+  /// Last status report
+  public static var uiPanelConfigLorawanLastStatus: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::last_status") }
+  /// Last uplink
+  public static var uiPanelConfigLorawanLastUplink: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::last_uplink") }
+  /// No LoRaWAN devices found
+  public static var uiPanelConfigLorawanNoDevices: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::no_devices") }
+  /// Not observed
+  public static var uiPanelConfigLorawanNotObserved: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::not_observed") }
+  /// Connections
+  public static var uiPanelConfigLorawanOverviewConnections: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::connections") }
+  /// {count} {count, plural, one {device} other {devices}}
+  public static var uiPanelConfigLorawanOverviewDevicesCount: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::devices_count") }
+  /// Could not load LoRaWAN connections.
+  public static var uiPanelConfigLorawanOverviewLoadError: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::load_error") }
+  /// My network
+  public static var uiPanelConfigLorawanOverviewNetwork: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::network") }
+  /// No LoRaWAN connections available.
+  public static var uiPanelConfigLorawanOverviewNoConnections: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::no_connections") }
+  /// Show map
+  public static var uiPanelConfigLorawanOverviewShowMap: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::show_map") }
+  /// {count} {count, plural, one {connection} other {connections}}
+  public static var uiPanelConfigLorawanOverviewTotalConnections: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::total_connections") }
+  /// RSSI
+  public static var uiPanelConfigLorawanRssi: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::rssi") }
+  /// Search devices or connections
+  public static var uiPanelConfigLorawanSearch: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::search") }
+  /// SNR
+  public static var uiPanelConfigLorawanSnr: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::snr") }
+  /// Set up the device integration to add this device to Home Assistant.
+  public static var uiPanelConfigLorawanSupportIntegrationNotConfigured: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::support::integration_not_configured") }
+  /// The device type could not be identified.
+  public static var uiPanelConfigLorawanSupportMissingIdentity: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::support::missing_identity") }
+  /// This device model is not supported by a configured integration.
+  public static var uiPanelConfigLorawanSupportUnsupportedModel: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::support::unsupported_model") }
+  /// LoRaWAN
+  public static var uiPanelConfigLorawanTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::title") }
+  /// Could not load the LoRaWAN network.
+  public static var uiPanelConfigLorawanTopologyLoadError: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::topology::load_error") }
+  /// Find a device or gateway
+  public static var uiPanelConfigLorawanTopologySearch: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::topology::search") }
+  /// LoRaWAN network
+  public static var uiPanelConfigLorawanTopologyTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::topology::title") }
+  /// No gateway observed
+  public static var uiPanelConfigLorawanTopologyUnobserved: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::topology::unobserved") }
   /// Dashboards created in YAML cannot be edited from the UI. Change them in configuration.yaml.
   public static var uiPanelConfigLovelaceDashboardsCantEditYaml: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lovelace::dashboards::cant_edit_yaml") }
   /// Dashboards
@@ -7204,6 +7286,64 @@ public enum FrontendStrings {
   public static var uiPanelConfigScriptPickerSearch: String { return FrontendStrings.tr("Frontend", "ui::panel::config::script::picker::search") }
   /// Edit script
   public static var uiPanelConfigScriptTraceEditScript: String { return FrontendStrings.tr("Frontend", "ui::panel::config::script::trace::edit_script") }
+  /// Available
+  public static var uiPanelConfigSerialAvailable: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::available") }
+  /// These ports are connected but not used by any integration or app.
+  public static var uiPanelConfigSerialAvailableDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::available_description") }
+  /// Can be used with {integrations}
+  public static var uiPanelConfigSerialCanBeUsedWith: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::can_be_used_with") }
+  /// Connected
+  public static var uiPanelConfigSerialConnected: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::connected") }
+  /// These ports are used by at least one integration or app.
+  public static var uiPanelConfigSerialConnectedDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::connected_description") }
+  /// {name} (not running)
+  public static var uiPanelConfigSerialConsumerNotRunning: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::consumer_not_running") }
+  /// Disconnected
+  public static var uiPanelConfigSerialDisconnected: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::disconnected") }
+  /// These ports are used by an integration or app but are currently not connected.
+  public static var uiPanelConfigSerialDisconnectedDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::disconnected_description") }
+  /// Discovered by {integration}, set it up
+  public static var uiPanelConfigSerialDiscoveredBy: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::discovered_by") }
+  /// Device revision
+  public static var uiPanelConfigSerialFieldsBcdDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::bcd_device") }
+  /// Description
+  public static var uiPanelConfigSerialFieldsDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::description") }
+  /// Device
+  public static var uiPanelConfigSerialFieldsDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::device") }
+  /// Interface description
+  public static var uiPanelConfigSerialFieldsInterfaceDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::interface_description") }
+  /// Interface number
+  public static var uiPanelConfigSerialFieldsInterfaceNumber: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::interface_number") }
+  /// Manufacturer
+  public static var uiPanelConfigSerialFieldsManufacturer: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::manufacturer") }
+  /// Product ID
+  public static var uiPanelConfigSerialFieldsPid: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::pid") }
+  /// Resolved device
+  public static var uiPanelConfigSerialFieldsResolvedDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::resolved_device") }
+  /// Serial number
+  public static var uiPanelConfigSerialFieldsSerialNumber: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::serial_number") }
+  /// Vendor ID
+  public static var uiPanelConfigSerialFieldsVid: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::vid") }
+  /// Failed to load serial ports
+  public static var uiPanelConfigSerialLoadingError: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::loading_error") }
+  /// No serial ports found
+  public static var uiPanelConfigSerialNoPorts: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::no_ports") }
+  /// Port information
+  public static var uiPanelConfigSerialPortInformation: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::port_information") }
+  /// S/N: {serial_number}
+  public static var uiPanelConfigSerialSerialNumber: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::serial_number") }
+  /// Ports disconnected
+  public static var uiPanelConfigSerialStatusDisconnected: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::status_disconnected") }
+  /// All ports connected
+  public static var uiPanelConfigSerialStatusOk: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::status_ok") }
+  /// {in_use}/{total} connected ports in use
+  public static var uiPanelConfigSerialStatusSummary: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::status_summary") }
+  /// {count} disconnected
+  public static var uiPanelConfigSerialStatusSummaryDisconnected: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::status_summary_disconnected") }
+  /// Serial
+  public static var uiPanelConfigSerialTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::title") }
+  /// Used by Modbus
+  public static var uiPanelConfigSerialUsedByModbus: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::used_by_modbus") }
   /// Copy to clipboard
   public static var uiPanelConfigSsdpCopyToClipboard: String { return FrontendStrings.tr("Frontend", "ui::panel::config::ssdp::copy_to_clipboard") }
   /// Discovery information

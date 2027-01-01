@@ -1212,6 +1212,8 @@
 "native_home.configuration.view_picker.header" = "ダッシュボードのビュー";
 "native_home.configuration.view_picker.title_menu" = "タイトルからのメニュー";
 "native_home.configuration.view_picker.top_segmented" = "上部セグメントピッカー";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "%@ に接続されていません。再接続中…";
 "native_home.connection.lost.message" = "%@ に到達できません。表示されているのは最後に取得した状態です。再接続中…";
 "native_home.connection.lost.reconnecting" = "%@ に再接続中…";

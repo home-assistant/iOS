@@ -1212,6 +1212,8 @@ Este servidor requer um certificado de cliente (mTLS), mas a operação foi canc
 "native_home.configuration.view_picker.header" = "Visualizações do dashboard";
 "native_home.configuration.view_picker.title_menu" = "Menu a partir do título";
 "native_home.configuration.view_picker.top_segmented" = "Seletor segmentado na parte superior";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "Não conectado a %@. Reconectando…";
 "native_home.connection.lost.message" = "%@ está fora de alcance. Você está vendo as últimas informações recebidas. Reconectando…";
 "native_home.connection.lost.reconnecting" = "Reconectando a %@…";
