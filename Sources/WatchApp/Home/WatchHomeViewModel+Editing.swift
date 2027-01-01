@@ -1,6 +1,7 @@
 import Foundation
 import Shared
 import SwiftUI
+import WatchKit
 
 // MARK: - On-watch editing
 
@@ -51,6 +52,28 @@ extension WatchHomeViewModel {
     func addItem(_ item: MagicItem, info: MagicItem.Info?) {
         watchConfig.items.append(item)
         seedInfo(info, for: item)
+    }
+
+    /// Asks whether to add an entity the user came across to the favorites, or says that it is one of them
+    /// already. `nil` for an entity the watch has nothing to show of.
+    @MainActor
+    func addFavoritePrompt(entityId: String, serverId: String) -> WatchHoldPrompt? {
+        guard let domain = Domain(entityId: entityId), Domain.watchAddable.contains(domain) else { return nil }
+        let item = MagicItem(id: entityId, serverId: serverId, type: .entity)
+        let info = info(for: item)
+        let name = item.name(info: info)
+        guard !watchConfig.hasItem(forEntityId: entityId, serverId: serverId) else {
+            return .init(title: L10n.Watch.Home.AddFavorite.alreadyAdded(name), cancelLabel: L10n.okLabel)
+        }
+        return .init(
+            title: L10n.Watch.Home.AddFavorite.title(name),
+            confirmLabel: L10n.Watch.Config.Edit.addButton,
+            cancelLabel: L10n.cancelLabel
+        ) { [weak self] in
+            self?.addItem(item, info: info)
+            self?.saveConfig()
+            WKInterfaceDevice.current().play(.success)
+        }
     }
 
     func addFolder(named name: String, iconName: String?) {

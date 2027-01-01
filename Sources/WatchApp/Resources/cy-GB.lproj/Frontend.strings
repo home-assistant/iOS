@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant ran into trouble while loading your configuration and is now running in recovery mode. Take a look at the error log to see what went wrong.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Recovery mode activated";
 "ui::panel::lovelace::cards::starting::description" = "Mae Home Assistant wrthi'n dechrau, arhoswch…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Add favorite";
 "ui::panel::lovelace::strategy::areas::areas" = "Areas";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Other devices";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "This place will soon fill up with the entities you use most often, based on your activity.";

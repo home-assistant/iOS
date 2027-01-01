@@ -38,6 +38,7 @@ struct WatchEntityTileView: View {
             },
             onTap: navigation.isAvailable(tapAction) ? { context.run(tapAction, entityId: tile.entity) } : nil
         )
+        .watchHoldPrompt(entityId: tile.entity)
         .updatesEntities([tile.entity])
     }
 }

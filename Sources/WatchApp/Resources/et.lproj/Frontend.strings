@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant sattus konfiguratsiooni laadimisel hätta ja töötab nüüd taasterežiimis. Heida pilk vealogile, et näha mis valesti läks.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Taasterežiim on aktiveeritud";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant käivitub, palun oota…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Lisa lemmik";
 "ui::panel::lovelace::strategy::areas::areas" = "Alad";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Muud seadmed";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "See koht täitub peagi olemitega, mida sa oma tegevuse põhjal kõige sagedamini kasutad.";

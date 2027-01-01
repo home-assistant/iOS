@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistantは設定をロード中に問題が発生したため、現在リカバリ モードで実行されています。エラー ログを見て、何が問題だったのかを確認してください。";
 "ui::panel::lovelace::cards::recovery-mode::header" = "リカバリーモードが有効になりました";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant を開始しています。しばらくお待ちください…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "お気に入りに追加";
 "ui::panel::lovelace::strategy::areas::areas" = "エリア";
 "ui::panel::lovelace::strategy::climate::other_devices" = "その他のデバイス";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "この場所は、あなたのアクティビティに基づいて、あなたが最も頻繁に使用するエンティティですぐにいっぱいになります。";

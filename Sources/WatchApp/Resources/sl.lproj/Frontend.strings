@@ -125,6 +125,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant je med nalaganjem vaše konfiguracije naletel na težave in zdaj deluje v načinu za obnovitev. Oglejte si dnevnik napak, da vidite, kaj je šlo narobe.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Način za obnovitev aktiviran";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant se zaganja, prosimo počakajte …";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Dodaj priljubljeno entiteto";
 "ui::panel::lovelace::strategy::areas::areas" = "Območja";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Ostale naprave";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Ta prostor se bo kmalu napolnil z entitetami, ki jih najpogosteje uporabljate, glede na vašo dejavnost.";
