@@ -2866,6 +2866,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "このバージョンのHome Assistantでは、ログをストリーミングできません。";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "{integration}からのログメッセージを待機中……";
 "ui::panel::config::integrations::config_entry::manuf" = "by {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "アンインストール";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "保持";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "アンインストールに失敗しました。詳細については、Home Assistantのログを確認してください。";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} は {marketplace} からインストールされたものです。{marketplace} 側でアンインストールするまで、関連ファイルはシステム上に残り、アップデートの確認も継続されます。";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "{name} もアンインストールしますか？";
 "ui::panel::config::integrations::config_entry::no_area" = "エリアなし";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "デバイスやエンティティはありません";
 "ui::panel::config::integrations::config_entry::part_of" = "一部の";
@@ -5281,8 +5286,228 @@
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "このビューは削除されます。";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "このビューとそのすべてのセクションが削除されます。";
 "ui::panel::lovelace::views::unnamed_view" = "名前のないビュー";
+"ui::panel::marketplace::column::available_version" = "利用可能なバージョン";
+"ui::panel::marketplace::column::downloads" = "ダウンロード";
 "ui::panel::marketplace::column::installed_version" = "インストール済みのバージョン";
+"ui::panel::marketplace::column::last_updated" = "アクティビティ";
+"ui::panel::marketplace::column::name" = "リポジトリ名";
+"ui::panel::marketplace::column::source" = "ソース";
+"ui::panel::marketplace::column::stars" = "星評価";
+"ui::panel::marketplace::column::status" = "状態";
+"ui::panel::marketplace::column::type" = "種類";
+"ui::panel::marketplace::common::install" = "インストール";
+"ui::panel::marketplace::common::learn_more" = "もっと詳しく";
+"ui::panel::marketplace::common::reload" = "再読み込み";
+"ui::panel::marketplace::common::repository" = "リポジトリ";
+"ui::panel::marketplace::common::retry" = "リトライ";
+"ui::panel::marketplace::common::show" = "詳細を表示";
+"ui::panel::marketplace::common::type::integration" = "統合";
+"ui::panel::marketplace::common::type::plugin" = "ダッシュボード";
+"ui::panel::marketplace::common::type::template" = "テンプレート";
 "ui::panel::marketplace::common::type::theme" = "テーマ";
+"ui::panel::marketplace::common::uninstall" = "アンインストール";
+"ui::panel::marketplace::common::unknown_error" = "不明なエラーが発生しました。Home Assistantのログを確認してください。";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "まだリンクからリポジトリを追加していません。";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "一部のレポジトリを削除できませんでした";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "削除できませんでした";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "まずアンインストールしてください";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {選択したリポジトリは {marketplace} に表示されなくなります。後から再度追加することもできます。}\
+  other {選択した {count} 件のリポジトリは {marketplace} に表示されなくなります。後から再度追加することもできます。}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "選択したレポジトリを削除しますか？";
+"ui::panel::marketplace::custom_repositories::remove_text" = "{marketplace} には表示されなくなりました。後で再度追加することができます。";
+"ui::panel::marketplace::custom_repositories::remove_title" = "リストから「{name} 」を削除しますか？";
+"ui::panel::marketplace::custom_repositories::title" = "カスタムリポジトリ";
+"ui::panel::marketplace::dashboard::empty_header" = "{marketplace} にはまだ何も掲載されていません";
+"ui::panel::marketplace::dashboard::empty_text" = "{marketplace} は、コミュニティカタログからリストを取得していますが、現時点ではそのカタログにアクセスできません。読み込みが完了次第、ここにリストが表示されます。";
+"ui::panel::marketplace::dashboard::no_data" = "検索条件およびフィルタに一致するリポジトリはありません";
+"ui::panel::marketplace::dashboard::repository_not_found" = "リポジトリが見つかりません";
+"ui::panel::marketplace::dashboard::search" = "{number} {number, plural,\
+  one {リポジトリを検索}\
+  other {リポジトリを検索}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "GitHub との接続が機能しなくなりました。{marketplace} との連携設定を再設定して、GitHub に再度接続してください。";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "GitHub API のレート制限に達しました。制限がリセットされると、{marketplace} は再び利用可能になります。";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "{marketplace} との連携機能が削除されました。";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "{marketplace} が利用できません。詳細については、Home Assistant のログを確認してください。";
+"ui::panel::marketplace::dialog::disabled::title" = "{marketplace} は無効になっています";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "表示を解除";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {新着リポジトリの表示を解除します。}\
+  other {{count} 件の新着リポジトリの表示を解除します。}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "新着リポジトリの表示を解除しますか？";
+"ui::panel::marketplace::dialog::error::title" = "エラー";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "これにより、関連するデバイスおよびエンティティとともに{count, plural, one {1件のエントリー} other {# 件のエントリー}}が削除され、{name} がアンインストールされます。この操作は取り消せません。";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "{name} を削除してアンインストールしますか？";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "削除およびアンインストール";
+"ui::panel::marketplace::dialog::in_use::ignored" = "無視しました";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} は現在もセットアップされた状態であり、その構成は {marketplace} がインストールしたファイルに依存しています。これらのファイルがなくなると読み込みに失敗し、デバイスやエンティティが残ったままになります。先にインテグレーションを削除するか、{marketplace} に削除と {name} のアンインストールを任せてください。";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} 使用中";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "統合を表示";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "含める";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "アップデートには、GitHubでプレリリース版としてマークされているバージョン（ベータ版やリリース候補版など）が含まれます。これらはテスター向けであり、不安定な変更が含まれている可能性があります。後で再度除外設定を行った場合でも、インストール済みのプレリリース版は、より新しい安定版がリリースされるまで残ります。";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "{name} のプレリリース版を含めますか？";
+"ui::panel::marketplace::dialog::reload::confirm" = "今すぐ実行しますか？";
+"ui::panel::marketplace::dialog::reload::description" = "更新されたリソースが反映されるには、ブラウザを再読み込みする必要があります。";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "一部の特定のリポジトリの設定を確認できませんでした。";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "リポジトリを確認できません";
+"ui::panel::marketplace::dialog::uninstall::failed" = "一部のリポジトリをアンインストールできませんでした。";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "アンインストールに失敗しました";
+"ui::panel::marketplace::dialog::uninstall::message" = "これにより、{marketplace} によってインストールされた関連ファイルが削除されます。";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {選択したリポジトリをアンインストールします。これにより、{marketplace} がインストールした関連ファイルが削除されます。}\
+  other {選択した {count} 件のリポジトリをアンインストールします。これにより、{marketplace} がインストールした関連ファイルが削除されます。}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {選択したリポジトリ} other {選択した {count} 件のリポジトリ}}をアンインストールします。{in_use, plural, one {そのうち1件のセットアップ} other {そのうち # 件のセットアップ}}が、関連するデバイスおよびエンティティとともに削除されます。この操作は取り消せません。";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "選択したリポジトリをアンインストールしますか？";
+"ui::panel::marketplace::dialog::uninstall::title" = "{name} をアンインストールしますか？";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "リポジトリを追加するには、GitHubへの接続が必要です。「追加」を選択すると、まずGitHubに接続するよう求められます。";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "{marketplace} にはまだ含まれていない機能を、GitHub上のそのページから直接追加します。{marketplace} 内のすべての機能と同様に、これはコミュニティによって作成されたものであり、Home Assistantプロジェクトによるテストやレビューは行われていません。";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "GitHubリンク";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "https://github.com/owner/name のようなGitHubページのURLです。";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "GitHubリンクから追加";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "種類";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Home Assistantにどのような機能が追加されるか。通常、その機能についてはドキュメントに記載されています。";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "ここには複数の種類のものが含まれています。追加したいものを選んでください。";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "これがHome Assistantにどのような機能をもたらすのか、よく分かりませんでした。これが何なのか、教えてください。";
+"ui::panel::marketplace::dialog_install::already_installing" = "現在インストール中です。少々お待ちください。";
+"ui::panel::marketplace::dialog_install::install_failed" = "インストールに失敗しました。詳細については、Home Assistantのログを確認してください。";
+"ui::panel::marketplace::dialog_install::install_intro" = "これにより、Home Assistantに {name} のバージョン {version} がインストールされます。";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} がインストールされています";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} ユーザーインターフェースからは設定されません。そのドキュメントには、設定方法と使用方法が説明されています。Home Assistantは再起動後にこれを読み込みます。";
+"ui::panel::marketplace::dialog_install::loading" = "リポジトリを読み込み中";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "ダッシュボードのリソースは YAML で管理されるため、インストール後にこのリソースを設定ファイルに追加してください：";
+"ui::panel::marketplace::dialog_install::new_install_title" = "このソフトウェアのインストールは、ご自身の責任において行ってください";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} {authors} によって作成されています。Home Assistant プロジェクトによる審査やサポートは受けていません。";
+"ui::panel::marketplace::dialog_install::no_releases" = "他に選択できるバージョンはありません。";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "以前のバージョンでも動作する可能性があります。以下のいずれかを選択してください。";
+"ui::panel::marketplace::dialog_install::pre_release" = "プレリリース";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "これにより、{name} のバージョン {version} が再度インストールされます。";
+"ui::panel::marketplace::dialog_install::release" = "バージョン";
+"ui::panel::marketplace::dialog_install::release_installed" = "インストール済み";
+"ui::panel::marketplace::dialog_install::release_latest" = "最新";
+"ui::panel::marketplace::dialog_install::release_warning" = "以前のバージョンに戻すには、バックアップを復元するのがより安全な方法です。";
+"ui::panel::marketplace::dialog_install::releases_failed" = "バージョンを読み込めませんでした。";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "組み込みの統合と置き換わることを理解しました";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "これは、組み込みの {domain} 連携機能に代わるものです";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} {domain} ドメインを使用します。これは、Home Assistant に標準で付属する統合機能に属するものです。再起動後、Home Assistant は、この統合機能を使用して設定したすべての項目について、組み込みの統合機能の代わりにこの統合機能を読み込みます。 すでに設定済みのデバイスやサービスが動作しなくなる可能性があります。また、Home Assistantのアップデートを通じて、組み込み統合機能に対する修正や改善が提供されなくなり、Home Assistantプロジェクト側では、この統合機能に起因する問題についてサポートを行うことができません。組み込み統合機能に戻すには、この統合機能をアンインストールし、Home Assistantを再起動してください。";
+"ui::panel::marketplace::dialog_install::restart" = "新しいバージョンを使用するには、Home Assistant を再起動する必要があります。";
+"ui::panel::marketplace::dialog_install::update_intro" = "これにより、{name} がバージョン {installed} から {version} に更新されます。";
+"ui::panel::marketplace::dialog_install::view_documentation" = "ドキュメントを見る";
+"ui::panel::marketplace::discover::intro" = "コミュニティの人々によって作られ、皆さんと共有されています。まずはいくつかご紹介します。もちろん、すべてを閲覧することもできます。";
+"ui::panel::marketplace::discover::popular" = "人気";
+"ui::panel::marketplace::discover::see_all" = "すべて表示";
+"ui::panel::marketplace::discover::title" = "Home Assistantを自分好みにカスタマイズしよう";
+"ui::panel::marketplace::discover::updated" = "最近更新";
+"ui::panel::marketplace::entry::disabled" = "「{marketplace} 」は無効になっています。これを使用するには、統合ページで有効にしてください。";
+"ui::panel::marketplace::entry::failed" = "{marketplace} を読み込めませんでした。詳細については、Home Assistant のログを確認してください。";
+"ui::panel::marketplace::entry::failed_reason" = "{marketplace} を読み込めませんでした：{reason}";
+"ui::panel::marketplace::entry::open_integration" = "統合ページを開く";
+"ui::panel::marketplace::entry::retrying" = "{marketplace} はまだ起動できませんでした。しばらくしてから再試行します";
+"ui::panel::marketplace::filters::connectivity" = "接続状態";
+"ui::panel::marketplace::filters::integration_category" = "カテゴリ";
+"ui::panel::marketplace::filters::source" = "ソース";
+"ui::panel::marketplace::filters::status" = "状態";
+"ui::panel::marketplace::filters::type" = "種類";
+"ui::panel::marketplace::github::add_repository_needs_github" = "GitHubを連携して、カスタムリポジトリ「{repository} 」を追加し、その後、リンクを再度開いてください。";
+"ui::panel::marketplace::github::connect" = "GitHubに接続";
+"ui::panel::marketplace::github::rate_limited" = "GitHubでは、{marketplace} がGitHubに接続していない状態でアクセスできる回数に制限を設けています。しばらくしてから再度お試しいただくか、GitHubに接続して制限を解除してください。";
+"ui::panel::marketplace::github::rate_limited_title" = "GitHubの上限に達しました";
+"ui::panel::marketplace::load_failed" = "{marketplace} はデータを読み込めませんでした：{error}";
+"ui::panel::marketplace::menu::custom_repositories" = "カスタムリポジトリ";
+"ui::panel::marketplace::menu::dismiss" = "新着リポジトリの表示を解除";
+"ui::panel::marketplace::menu::documentation" = "ドキュメント";
+"ui::panel::marketplace::menu::download_source" = "ソースをダウンロード";
+"ui::panel::marketplace::my::add_repository_description" = "カスタムリポジトリ「{repository} 」を「{marketplace} 」に追加しますか？";
+"ui::panel::marketplace::my::add_repository_title" = "カスタムリポジトリを追加する";
+"ui::panel::marketplace::my::error" = "不明なエラーが発生しました";
+"ui::panel::marketplace::my::faq_link" = "My Home Assistantに関するよくある質問";
+"ui::panel::marketplace::my::not_supported" = "このリダイレクトはサポートされていません。サポートされているリダイレクトとその導入バージョンについては、『{link} 』をご確認ください。";
+"ui::panel::marketplace::my::repository_not_found" = "リポジトリ「{repository} 」が見つかりません";
+"ui::panel::marketplace::not_loaded" = "{marketplace} は利用できません。リカバリモードでも、起動に失敗した場合でも読み込まれません。詳細については、Home Assistantのログを確認してください。";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {{count} 回ダウンロード済み }\
+  other {{count} 回ダウンロード済み }\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "GitHubでの最新の変更 {time}";
+"ui::panel::marketplace::repository::community::made_by" = "{authors} によって作成されました。{count, plural,\
+  one {Home Assistant コミュニティで作品を共有している多くの人々のうちの1人です。}\
+  other {Home Assistant コミュニティで作品を共有している多くの人々のうちの一部です。}}このコンテンツは Home Assistant プロジェクトによるテストやレビューを受けていません。";
+"ui::panel::marketplace::repository::community::made_by_community" = "これは、Home Assistant コミュニティに自身の作品を公開している多くの人々のうちの1人によって作成されたものです。Home Assistant プロジェクトによるテストや審査は行われていません。";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "GitHub には未解決のイシューやプルリクエストはありません";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {GitHub上のオープンなIssueまたはプルリクエスト {count} 件}\
+  other {GitHub上のオープンなIssueおよびプルリクエスト {count} 件}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} GitHubでのスター数}\
+  other {{count} GitHubでのスター数}\
+}";
+"ui::panel::marketplace::repository::community::title" = "コミュニティによって作成されました";
+"ui::panel::marketplace::repository::details::issue_tracker" = "イシュートラッカー";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "プレリリース版を含める";
+"ui::panel::marketplace::repository::details::requires" = "Home Assistant {version} 以降が必要です";
+"ui::panel::marketplace::repository::details::source_code" = "ソースコードを表示";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Home Assistant を更新するか、メニューの「別のバージョンをインストール」から以前のバージョンを選択してください。";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} がインストールされ、設定が完了しています。";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} がインストールされました。使用を開始できるよう設定してください。";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} がインストールされています。ユーザーインターフェースからは設定できませんが、そのドキュメントには設定方法と使用方法が説明されています。";
+"ui::panel::marketplace::repository::next_step::open_integration" = "統合を開く";
+"ui::panel::marketplace::repository::next_step::open_profile" = "プロフィールを開く";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} がインストールされ、ダッシュボードのリソースに追加されました。ダッシュボードエディタから、これをダッシュボードに追加してください。";
+"ui::panel::marketplace::repository::next_step::restart" = "{name} を使用するには、Home Assistant を再起動する必要があります。";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Home Assistantを再起動";
+"ui::panel::marketplace::repository::next_step::set_up" = "セットアップ";
+"ui::panel::marketplace::repository::next_step::template" = "{name} がインストールされています。そのドキュメントには、テンプレートでの使用方法が説明されています。";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} がインストールされています。使用するには、プロフィールでそれを選択してください。";
+"ui::panel::marketplace::repository::requires_homeassistant" = "最新バージョンには、Home Assistant {version} 以降が必要です。";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "最新バージョンを利用するには、より新しいバージョンのHome Assistantが必要です。";
+"ui::panel::marketplace::repository::status::available" = "バージョン {version} がインストール可能になりました。";
+"ui::panel::marketplace::repository::status::not_installed" = "インストールされていません";
+"ui::panel::marketplace::repository::status::pending_restart" = "再起動が必要です";
+"ui::panel::marketplace::repository::status::update_available" = "アップデートが利用可能";
+"ui::panel::marketplace::repository::version_installed" = "バージョン {version} がインストールされています";
+"ui::panel::marketplace::repository::version_skipped" = "バージョン {installed} がインストール済み、{version} はスキップされました";
+"ui::panel::marketplace::repository::version_update" = "バージョン {installed} がインストールされており、{version} が利用可能です";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "新着を解除";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "プレリリース版を除外する";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "プレリリース版を含める";
+"ui::panel::marketplace::repository_menu::install_other_version" = "別のバージョンをインストール";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "イシュートラッカー";
+"ui::panel::marketplace::repository_menu::reinstall" = "再インストール";
+"ui::panel::marketplace::repository_menu::update_information" = "情報の更新";
+"ui::panel::marketplace::repository_source::catalog" = "コミュニティカタログ";
+"ui::panel::marketplace::repository_source::custom" = "カスタムリポジトリ";
+"ui::panel::marketplace::repository_status::default" = "利用可能";
+"ui::panel::marketplace::repository_status::installed" = "インストール済み";
+"ui::panel::marketplace::repository_status::new" = "新着";
+"ui::panel::marketplace::repository_status::pending-restart" = "再起動が必要です";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "アップデートが利用可能";
+"ui::panel::marketplace::repository_status::update_skipped" = "更新をスキップしました";
+"ui::panel::marketplace::tabs::add_from_link" = "リンクから追加";
+"ui::panel::marketplace::tabs::browse" = "ブラウズ";
+"ui::panel::marketplace::tabs::discover" = "発見する";
+"ui::panel::marketplace::tabs::installed" = "インストール済み";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# アップデート}\
+  other {# アップデート}\
+}";
+"ui::panel::marketplace::warning::continue" = "続行";
+"ui::panel::marketplace::warning::go_back" = "戻る";
+"ui::panel::marketplace::warning::intro" = "{marketplace} これらのアイテムはコミュニティの貢献者によって作成されたものであり、Home Assistantプロジェクトによる審査は受けていません。他のソフトウェアのプラグインと同様に扱ってください。";
+"ui::panel::marketplace::warning::mindful::monitor" = "インストール後は、システムの状態を注意深く見守ってください。";
+"ui::panel::marketplace::warning::mindful::read" = "ドキュメントを読み、その項目がどのような変更をもたらすかを理解してください。";
+"ui::panel::marketplace::warning::mindful::uninstall" = "何か問題が発生した場合は、すぐにアンインストールしてください。";
+"ui::panel::marketplace::warning::mindful_title" = "十分にご注意ください";
+"ui::panel::marketplace::warning::risks::access" = "Home Assistant内のあらゆる機能にアクセスし、制御する";
+"ui::panel::marketplace::warning::risks::data" = "データを他のユーザーと共有する";
+"ui::panel::marketplace::warning::risks::internet" = "インターネットに接続する";
+"ui::panel::marketplace::warning::risks::stability" = "Home Assistantの動作を遅くしたり、クラッシュさせたりする";
+"ui::panel::marketplace::warning::risks_title" = "インストールされたコンポーネントによる影響について";
+"ui::panel::marketplace::warning::title" = "{marketplace} からインストールする前に";
+"ui::panel::marketplace::warning::understand" = "リスクを理解し、同意します";
 "ui::panel::my::component_not_loaded" = "このリダイレクトは、この Home Assistant のインスタンスではサポートされていません。このリダイレクトを使用するには、統合 {integration} が必要です。";
 "ui::panel::my::documentation" = "ドキュメント";
 "ui::panel::my::download_app" = "ここをクリックしてアプリをダウンロードしてください";

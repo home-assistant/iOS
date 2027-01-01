@@ -2871,6 +2871,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "גרסה זו של Home Assistant לא יכולה להזרים את היומן.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "ממתין להודעות יומן מ-{integration}...";
 "ui::panel::config::integrations::config_entry::manuf" = "על ידי {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "הסרת התקנה";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "לשמור";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "הסרת ההתקנה נכשלה. יש לבדוק את יומני Home Assistant לקבלת פרטים.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} הגיע מ-{marketplace}. הקבצים שלו נשארים במערכת, ו-{marketplace} ממשיך לבדוק אם יש עדכונים עד להסרת ההתקנה שלו.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "להסיר גם את ההתקנה {name} ?";
 "ui::panel::config::integrations::config_entry::no_area" = "ללא מרחב";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "אין מכשירים או ישויות";
 "ui::panel::config::integrations::config_entry::part_of" = "חלק מתוך";
@@ -5288,8 +5293,229 @@
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "תצוגה זו תימחק.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "תצוגה זו וכל מקטעיה יימחקו.";
 "ui::panel::lovelace::views::unnamed_view" = "תצוגה ללא שם";
+"ui::panel::marketplace::column::available_version" = "גרסה זמינה";
+"ui::panel::marketplace::column::downloads" = "הורדות";
 "ui::panel::marketplace::column::installed_version" = "גירסה מותקנת";
+"ui::panel::marketplace::column::last_updated" = "פעילות";
+"ui::panel::marketplace::column::name" = "שם המאגר";
+"ui::panel::marketplace::column::source" = "מקור";
+"ui::panel::marketplace::column::stars" = "כוכבים";
+"ui::panel::marketplace::column::status" = "סטטוס";
+"ui::panel::marketplace::column::type" = "סוג";
+"ui::panel::marketplace::common::install" = "התקנה";
+"ui::panel::marketplace::common::learn_more" = "למידע נוסף";
+"ui::panel::marketplace::common::reload" = "טעינה מחדש";
+"ui::panel::marketplace::common::repository" = "מאגר";
+"ui::panel::marketplace::common::retry" = "נסיון נוסף";
+"ui::panel::marketplace::common::show" = "הצגת פרטים";
+"ui::panel::marketplace::common::type::integration" = "שילוב";
+"ui::panel::marketplace::common::type::plugin" = "לוח מחוונים";
+"ui::panel::marketplace::common::type::template" = "תבנית";
 "ui::panel::marketplace::common::type::theme" = "ערכת נושא";
+"ui::panel::marketplace::common::uninstall" = "הסרת התקנה";
+"ui::panel::marketplace::common::unknown_error" = "שגיאה לא ידועה, יש לבדוק את יומני Home Assistant";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "עדיין לא הוספת מאגרים מקישור.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "לא ניתן להסיר חלק מהמאגרים.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "ההסרה נכשלה";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "הסרת ההתקנה תחילה";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {המאגר שנבחר לא יוצג עוד ב-{marketplace}. אפשר להוסיף אותו שוב מאוחר יותר.}\
+  other {{count} המאגרים שנבחרו לא יוצגו עוד ב-{marketplace}. אפשר להוסיף אותם שוב מאוחר יותר.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "להסיר את המאגרים שנבחרו?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "הוא כבר לא מופיע ב-{marketplace}. אפשר להוסיף אותו שוב מאוחר יותר.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "להסיר את {name} מהרשימה?";
+"ui::panel::marketplace::custom_repositories::title" = "מאגרים מותאמים אישית";
+"ui::panel::marketplace::dashboard::empty_header" = "עדיין אין כלום ב-{marketplace}";
+"ui::panel::marketplace::dashboard::empty_text" = "{marketplace} מקבל את הרשימה שלו מקטלוג הקהילה, שעדיין לא ניתן היה לגשת אליו. הרשימה תופיע כאן לאחר שתיטען.";
+"ui::panel::marketplace::dashboard::no_data" = "אין מאגרים התואמים את החיפוש והמסננים";
+"ui::panel::marketplace::dashboard::repository_not_found" = "המאגר לא נמצא";
+"ui::panel::marketplace::dashboard::search" = "חיפוש {number, plural,\
+  one {במאגר אחד}\
+  other {ב-{number} מאגרים}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "החיבור אל GitHub כבר לא פועל. יש להגדיר מחדש את השילוב {marketplace} כדי לחבר שוב את GitHub.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "הושגה מגבלת הקצב של GitHub API. {marketplace} יפעל שוב לאחר איפוס המגבלה.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "השילוב {marketplace} הוסר.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "{marketplace} אינו זמין. פרטים נוספים ביומני Home Assistant.";
+"ui::panel::marketplace::dialog::disabled::title" = "{marketplace} מושבת";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "שיחרור";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {המאגר החדש לא יסומן עוד כחדש.}\
+  other {{count} המאגרים החדשים לא יסומנו עוד כחדשים.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "לסגור מאגרים חדשים?";
+"ui::panel::marketplace::dialog::error::title" = "שגיאה";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "פעולה זו תמחק את {count, plural, one {הרשומה שלה} other {# הרשומות שלה}} יחד עם המכשירים והישויות המשויכים, ותסיר את ההתקנה של {name}. לא ניתן לבטל פעולה זו.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "מחיקה והסרת ההתקנה של {name}?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "מחיקה והסרת התקנה";
+"ui::panel::marketplace::dialog::in_use::ignored" = "התעלמות";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} עדיין מוגדר, וההגדרה הזו פועלת על הקבצים ש-{marketplace} התקין. בלעדיהם הוא לא ייטען וישאיר אחריו את המכשירים והישויות שלו. יש למחוק אותו קודם, או לאפשר ל-{marketplace} למחוק אותו ולהסיר את ההתקנה של {name}.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} נמצא בשימוש";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "הצגת שילובים";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "לכלול";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "עדכונים יכללו גרסאות המסומנות כגרסאות טרום-הפצה ב-GitHub, כגון גרסאות בטא ומועמדות לגרסה חדשה. הן מיועדות לבודקים ויכולות להכיל שינויים לא יציבים. אם תוציאו אותן שוב מאוחר יותר, גרסת טרום-הפצה המותקנת תישאר עד שתצא גרסה יציבה חדשה יותר.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "לכלול טרום הפצה של {name}?";
+"ui::panel::marketplace::dialog::reload::confirm" = "האם ברצונך לעשות זאת כעת?";
+"ui::panel::marketplace::dialog::reload::description" = "עליך לטעון מחדש את הדפדפן שלך כדי להשתמש במשאבים המעודכנים.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "לא ניתן לאמת את ההגדרות של חלק מהמאגרים שנבחרו.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "לא ניתן לבדוק את המאגרים";
+"ui::panel::marketplace::dialog::uninstall::failed" = "לא ניתן להסיר את ההתקנה של חלק מהמאגרים.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "הסרת ההתקנה נכשלה";
+"ui::panel::marketplace::dialog::uninstall::message" = "פעולה זו מסירה את הקבצים ש-{marketplace} התקין עבורו.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {התקנת המאגר שנבחר תוסר. פעולה זו מוחקת את הקבצים ש-{marketplace} התקין עבורו.}\
+  other {התקנת {count} המאגרים שנבחרו תוסר. פעולה זו מוחקת את הקבצים ש-{marketplace} התקין עבורם.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {התקנת המאגר שנבחר תוסר.} other {התקנת {count} המאגרים שנבחרו תוסר.}} {in_use, plural, one {ההגדרה של אחד מהם תימחק יחד עם המכשירים והישויות שלה.} other {ההגדרות של # מהם יימחקו יחד עם המכשירים והישויות שלהן.}} לא ניתן לבטל פעולה זו.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "להסיר את ההתקנה של המאגרים שנבחרו?";
+"ui::panel::marketplace::dialog::uninstall::title" = "להסיר את {name}?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "הוספת מאגר דורשת חיבור ל-GitHub. בבחירת האפשרות הוספה, יתבקש להתחבר תחילה ל-GitHub.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "אפשר להוסיף פריט שעדיין לא נמצא ב-{marketplace}, ישירות מהדף שלו ב-GitHub. כמו כל מה שנמצא ב-{marketplace}, הוא נוצר על ידי הקהילה, ולא נבדק ולא נסקר על ידי פרויקט Home Assistant.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "קישור GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "כתובת הדף שלו ב-GitHub, כמו https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "הוספה מקישור GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "סוג";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "מה זה מוסיף ל-Home Assistant. בתיעוד שלו בדרך כלל כתוב איזה מהם זה.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "זה מכיל יותר מסוג אחד של דבר. יש לבחור את זה שברצונך להוסיף.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "לא ניתן להבין מה זה מוסיף ל-Home Assistant. נא לבחור מה זה.";
+"ui::panel::marketplace::dialog_install::already_installing" = "זה כבר מותקן, נחכה רגע.";
+"ui::panel::marketplace::dialog_install::install_failed" = "ההתקנה נכשלה. יש לבדוק את יומני Home Assistant לקבלת פרטים.";
+"ui::panel::marketplace::dialog_install::install_intro" = "זה יתקין את {name} בגרסה {version} ב-Home Assistant.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} מותקן";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} אינו מוגדר מממשק המשתמש. התיעוד שלו מסביר כיצד להגדיר אותו ולהשתמש בו. Home Assistant טוען אותו לאחר הפעלה מחדש.";
+"ui::panel::marketplace::dialog_install::loading" = "טוען את המאגר";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "משאבי לוח המחוונים שלך מנוהלים ב-YAML, לכן יש להוסיף משאב זה לתצורה שלך לאחר ההתקנה:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "ההתקנה על אחריותך בלבד";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} נוצר על ידי {authors} זה לא נבדק או נתמך על ידי פרויקט Home Assistant.";
+"ui::panel::marketplace::dialog_install::no_releases" = "אין גרסאות אחרות לבחירה.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "ייתכן שגרסה קודמת עדיין תעבוד, ניתן לבחור אחת למטה.";
+"ui::panel::marketplace::dialog_install::pre_release" = "טרום-הפצה";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "זה יתקין מחדש את גרסה {version} של {name}.";
+"ui::panel::marketplace::dialog_install::release" = "גירסה";
+"ui::panel::marketplace::dialog_install::release_installed" = "מותקן";
+"ui::panel::marketplace::dialog_install::release_latest" = "אחרון";
+"ui::panel::marketplace::dialog_install::release_warning" = "כדי לחזור לגרסה קודמת, שחזור גיבוי היא הדרך הבטוחה יותר.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "לא ניתן היה לטעון את הגרסאות.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "הבנתי שזה מחליף את השילוב המובנה";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "זה מחליף את השילוב {domain} המובנה";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} משתמש בדומיין {domain}, השייך לשילוב שמגיע עם Home Assistant. לאחר הפעלה מחדש, Home Assistant טוען את זה במקום השילוב המובנה, עבור כל מה שתגדיר איתו. מכשירים ושירותים שכבר הגדרת עשויים להפסיק לפעול. תיקונים ושיפורים בשילוב המובנה כבר לא מגיעים אליך עם עדכוני Home Assistant, ופרויקט Home Assistant לא יכול לעזור בבעיות שהוא גורם. כדי לחזור לשילוב המובנה, יש להסיר את התקנתו ולהפעל מחדש את Home Assistant.";
+"ui::panel::marketplace::dialog_install::restart" = "יש להפעיל מחדש את Home Assistant כדי להתחיל להשתמש בגרסה החדשה.";
+"ui::panel::marketplace::dialog_install::update_intro" = "זה יעדכן את {name} מגרסה {installed} לגרסה {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "הצגת תיעוד";
+"ui::panel::marketplace::discover::intro" = "נוצר על ידי אנשים בקהילה ומשותף עם כולם. הנה כמה להתחלה, או לעיין בכל האפשרויות.";
+"ui::panel::marketplace::discover::popular" = "פופלארי";
+"ui::panel::marketplace::discover::see_all" = "לראות הכל";
+"ui::panel::marketplace::discover::title" = "הפוך את Home Assistant לשלך";
+"ui::panel::marketplace::discover::updated" = "עודכן לאחרונה";
+"ui::panel::marketplace::entry::disabled" = "{marketplace} מושבת. כדי להשתמש בו, יש להפעיל אותו בדף השילוב.";
+"ui::panel::marketplace::entry::failed" = "לא ניתן היה לטעון את {marketplace}. פרטים נוספים ביומני Home Assistant.";
+"ui::panel::marketplace::entry::failed_reason" = "לא ניתן היה לטעון את {marketplace}: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "פתיחת דף השילוב";
+"ui::panel::marketplace::entry::retrying" = "{marketplace} עדיין לא הצליח לפעול. ניסיון חוזר יתבצע בעוד רגע";
+"ui::panel::marketplace::filters::connectivity" = "Connectivity";
+"ui::panel::marketplace::filters::integration_category" = "קטגוריה";
+"ui::panel::marketplace::filters::source" = "מקור";
+"ui::panel::marketplace::filters::status" = "סטטוס";
+"ui::panel::marketplace::filters::type" = "סוג";
+"ui::panel::marketplace::github::add_repository_needs_github" = "התחברות ל-GitHub כדי להוסיף את המאגר המותאם אישית {repository}, לאחר מכן לפתוח את הקישור שוב.";
+"ui::panel::marketplace::github::connect" = "התחברות אל GitHub";
+"ui::panel::marketplace::github::rate_limited" = "GitHub מגביל את תדירות הגישה של {marketplace} אליו כשאין חיבור ל-GitHub. יש לנסות שוב מאוחר יותר, או לחבר את GitHub כדי לקבל מגבלה גבוהה יותר.";
+"ui::panel::marketplace::github::rate_limited_title" = "הגעת למגבלת GitHub";
+"ui::panel::marketplace::load_failed" = "{marketplace} לא הצליח לטעון את הנתונים שלו: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "מאגרים מותאמים אישית";
+"ui::panel::marketplace::menu::dismiss" = "סימון מאגרים חדשים כנצפו";
+"ui::panel::marketplace::menu::documentation" = "תיעוד";
+"ui::panel::marketplace::menu::download_source" = "מקור ההורדה";
+"ui::panel::marketplace::my::add_repository_description" = "להוסיף את המאגר המותאם אישית {repository} אל {marketplace}?";
+"ui::panel::marketplace::my::add_repository_title" = "הוספת מאגר מותאם אישית";
+"ui::panel::marketplace::my::error" = "אירעה שגיאה לא ידועה";
+"ui::panel::marketplace::my::faq_link" = "שאלות נפוצות על Home Assistant שלי";
+"ui::panel::marketplace::my::not_supported" = "הפניה זו אינה נתמכת. יש לבדוק את {link} עבור ההפניות הנתמכות והגרסה בהן הוצגו.";
+"ui::panel::marketplace::my::repository_not_found" = "מאגר {repository} לא נמצא";
+"ui::panel::marketplace::not_loaded" = "{marketplace} אינו זמין. הוא לא נטען במצב שחזור או כשההפעלה שלו נכשלה. פרטים נוספים ביומני Home Assistant.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {הורד פעם אחת ({count})}\
+  other {הורד {count} פעמים}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "שינוי אחרון ב-GitHub {time}";
+"ui::panel::marketplace::repository::community::made_by" = "נוצר על ידי {authors}, {count, plural,\
+  one {אחד מהאנשים הרבים}\
+  other {חלק מהאנשים הרבים}\
+} ששיתפו את עבודתם עם קהילת Home Assistant. היא לא נבדקה או נבדקה על ידי פרויקט Home Assistant.";
+"ui::panel::marketplace::repository::community::made_by_community" = "נוצר על ידי אחד מהאנשים הרבים שחולקים את עבודתם עם קהילת Home Assistant. הוא לא נבדק או נבדק על ידי פרויקט Home Assistant.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "אין בעיות פתוחות או בקשות משיכה ב-GitHub";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {בעיה פתוחה או בקשת משיכה אחת ב-GitHub ({count})}\
+  other {{count} בעיות ובקשות משיכה פתוחות ב-GitHub}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {כוכב אחד ({count}) ב-GitHub}\
+  other {{count} כוכבים ב-GitHub}\
+}";
+"ui::panel::marketplace::repository::community::title" = "נוצר על ידי הקהילה";
+"ui::panel::marketplace::repository::details::issue_tracker" = "מעקב אחר בעיות";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "כולל טרום הפצה";
+"ui::panel::marketplace::repository::details::requires" = "דורש Home Assistant {version} או חדש יותר";
+"ui::panel::marketplace::repository::details::source_code" = "הצגת קוד מקור";
+"ui::panel::marketplace::repository::earlier_version_hint" = "יש לעדכן את Home Assistant, או לבחור גרסה קודמת באמצעות התקנת גרסה אחרת בתפריט.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} מותקן ומוגדר.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} מותקן. יש להגדיר אותו כדי להתחיל להשתמש בו.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} מותקן. הוא אינו מוגדר מממשק המשתמש, התיעוד שלו מסביר כיצד להגדיר אותו ולהשתמש בו.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "פתיחת שילוב";
+"ui::panel::marketplace::repository::next_step::open_profile" = "פתיחת פרופיל";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} מותקן ונוסף למשאבי לוח המחוונים שלך. יש להוסיף אותו ללוח מחוונים מעורך לוח המחוונים.";
+"ui::panel::marketplace::repository::next_step::restart" = "יש להפעיל מחדש את Home Assistant כדי להתחיל להשתמש ב-{name}.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "הפעלה מחדש של Home Assistant";
+"ui::panel::marketplace::repository::next_step::set_up" = "הגדרה";
+"ui::panel::marketplace::repository::next_step::template" = "{name} מותקן. התיעוד שלו מסביר כיצד להשתמש בו בתבניות שלך.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} מותקן. יש לבחור אותו בפרופיל שלך כדי להשתמש בו.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "הגרסה החדשה ביותר דורשת את Home Assistant {version} או חדש יותר.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "הגרסה החדשה ביותר דורשת גרסה חדשה יותר של Home Assistant.";
+"ui::panel::marketplace::repository::status::available" = "גרסה {version} זמינה להתקנה.";
+"ui::panel::marketplace::repository::status::not_installed" = "לא מותקן";
+"ui::panel::marketplace::repository::status::pending_restart" = "נדרשת הפעלה מחדש";
+"ui::panel::marketplace::repository::status::update_available" = "עדכון זמין";
+"ui::panel::marketplace::repository::version_installed" = "גירסה {version} מותקנת";
+"ui::panel::marketplace::repository::version_skipped" = "גירסה {installed} מותקנת, {version} דולג";
+"ui::panel::marketplace::repository::version_update" = "גירסה {installed} מותקנת, {version} זמינה";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "סימון כנצפה";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "החרגת גרסאות טרום-הפצה";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "לכלול גרסאות טרום הפצה";
+"ui::panel::marketplace::repository_menu::install_other_version" = "התקנת גרסה אחרת";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "מעקב אחר בעיות";
+"ui::panel::marketplace::repository_menu::reinstall" = "התקנה מחדש";
+"ui::panel::marketplace::repository_menu::update_information" = "רענן מידע";
+"ui::panel::marketplace::repository_source::catalog" = "קטלוג קהילתי";
+"ui::panel::marketplace::repository_source::custom" = "מאגרים מותאמים אישית";
+"ui::panel::marketplace::repository_status::default" = "זמין";
+"ui::panel::marketplace::repository_status::installed" = "מותקן";
+"ui::panel::marketplace::repository_status::new" = "חדש";
+"ui::panel::marketplace::repository_status::pending-restart" = "נדרשת הפעלה מחדש";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "עדכון זמין";
+"ui::panel::marketplace::repository_status::update_skipped" = "עדכון דולג";
+"ui::panel::marketplace::tabs::add_from_link" = "הוספה מקישור";
+"ui::panel::marketplace::tabs::browse" = "עיון";
+"ui::panel::marketplace::tabs::discover" = "לגלות";
+"ui::panel::marketplace::tabs::installed" = "מותקן";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {עדכון אחד}\
+  other {# עדכונים}\
+}";
+"ui::panel::marketplace::warning::continue" = "להמשיך";
+"ui::panel::marketplace::warning::go_back" = "חזור אחורה";
+"ui::panel::marketplace::warning::intro" = "פריטים ב-{marketplace} נוצרים על ידי תורמים מהקהילה, ואינם נבדקים על ידי פרויקט Home Assistant. יש להתייחס אליהם כמו לתוספים של כל תוכנה אחרת.";
+"ui::panel::marketplace::warning::mindful::monitor" = "יש לשים עין על המערכת שלך לאחר ההתקנה.";
+"ui::panel::marketplace::warning::mindful::read" = "יש לקרוא את התיעוד ולהבין מה הפריט משנה.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "אם משהו משתבש, יש להסיר את ההתקנה מיד.";
+"ui::panel::marketplace::warning::mindful_title" = "אז היו מודעים";
+"ui::panel::marketplace::warning::risks::access" = "לקבל גישה ושליטה בכל דבר ב-Home Assistant";
+"ui::panel::marketplace::warning::risks::data" = "לשתף את הנתונים שלך עם אחרים";
+"ui::panel::marketplace::warning::risks::internet" = "להתחבר לאינטרנט";
+"ui::panel::marketplace::warning::risks::stability" = "להאט או להפיל את Home Assistant";
+"ui::panel::marketplace::warning::risks_title" = "כל דבר שיותקן יכול";
+"ui::panel::marketplace::warning::title" = "לפני התקנה מ-{marketplace}";
+"ui::panel::marketplace::warning::understand" = "הבנתי את הסיכונים ונתתי הסכמה";
 "ui::panel::my::component_not_loaded" = "הפניה זו אינה נתמכת על ידי מופע ה-Home Assistant שלך. נדרש שימוש בשילוב {integration} כדי להשתמש בהפניה מחדש.";
 "ui::panel::my::documentation" = "תיעוד";
 "ui::panel::my::download_app" = "לחיצה כאן תחל את הורדת היישומון";

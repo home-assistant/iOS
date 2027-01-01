@@ -2871,6 +2871,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "Tämä Home Assistant -versio ei voi lähettää lokitietoja suoratoistona.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Odotetaan lokiviestejä integraatiosta {integration}…";
 "ui::panel::config::integrations::config_entry::manuf" = "{manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Poista";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Pidä";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Poistaminen epäonnistui. Tarkista lisätietoja Home Assistantin lokitiedostoista.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} on hankittu Markkinapaikasta. Sen tiedostot jäävät järjestelmääsi, ja Markkinapaikka tarkistaa päivityksiä, kunnes poistat sovelluksen.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Poistetaanko myös {name}?";
 "ui::panel::config::integrations::config_entry::no_area" = "Ei huonetta";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Ei laitteita tai entiteettejä";
 "ui::panel::config::integrations::config_entry::part_of" = "Osa";
@@ -5286,8 +5291,229 @@
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Tämä näkymä poistetaan.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Tämä näkymä ja kaikki sen osiot poistetaan.";
 "ui::panel::lovelace::views::unnamed_view" = "Nimetön näkymä";
+"ui::panel::marketplace::column::available_version" = "Saatavilla oleva versio";
+"ui::panel::marketplace::column::downloads" = "Lataukset";
 "ui::panel::marketplace::column::installed_version" = "Asennettu versio";
+"ui::panel::marketplace::column::last_updated" = "Toiminta";
+"ui::panel::marketplace::column::name" = "Tietovaraston nimi";
+"ui::panel::marketplace::column::source" = "Lähde";
+"ui::panel::marketplace::column::stars" = "Tähdet";
+"ui::panel::marketplace::column::status" = "Tila";
+"ui::panel::marketplace::column::type" = "Tyyppi";
+"ui::panel::marketplace::common::install" = "Asenna";
+"ui::panel::marketplace::common::learn_more" = "Lisätietoja";
+"ui::panel::marketplace::common::reload" = "Lataa uudelleen";
+"ui::panel::marketplace::common::repository" = "Tietovarasto";
+"ui::panel::marketplace::common::retry" = "Yritä uudelleen";
+"ui::panel::marketplace::common::show" = "Näytä yksityiskohdat";
+"ui::panel::marketplace::common::type::integration" = "Integraatio";
+"ui::panel::marketplace::common::type::plugin" = "Kojelauta";
+"ui::panel::marketplace::common::type::template" = "Malli";
 "ui::panel::marketplace::common::type::theme" = "Teema";
+"ui::panel::marketplace::common::uninstall" = "Poista";
+"ui::panel::marketplace::common::unknown_error" = "Tuntematon virhe, tarkista Home Assistantin lokit";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Et ole vielä lisännyt yhtään tietovarastoa linkin kautta.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Some repositories could not be removed.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Remove failed";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Poista se ensin";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {The selected repository no longer shows in the {marketplace}. You can add it again later.}\
+  other {The {count} selected repositories no longer show in the {marketplace}. You can add them again later.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Remove selected repositories?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "Se ei enää näy Markkinapaikassa. Voit lisätä sen uudelleen myöhemmin.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "Poistetaanko \"{name}\" listalta?";
+"ui::panel::marketplace::custom_repositories::title" = "Mukautetut tietovarastot";
+"ui::panel::marketplace::dashboard::empty_header" = "Markkinapaikassa ei ole vielä mitään";
+"ui::panel::marketplace::dashboard::empty_text" = "Markkinapaikka hakee luettelonsa yhteisön luettelosta, johon ei ole vielä päästy. Luettelo näkyy tässä, kun se on ladattu.";
+"ui::panel::marketplace::dashboard::no_data" = "Hakua ja suodattimia vastaavia arkistoja ei löytynyt";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Tietovarastoa ei löydy";
+"ui::panel::marketplace::dashboard::search" = "Hae {number} {number, plural,\
+  one {arkisto}\
+  other {arkistoa}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "GitHub-yhteys ei enää toimi. Määritä Marketplace-integraatio uudelleen, jotta yhteys GitHubiin palautuu.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "GitHub-sovellusliittymän käyttöraja on saavutettu. Marketplace toimii jälleen, kun raja nollautuu.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "Marketplace-integraatio on poistettu.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "Marketplace ei ole käytettävissä. Tarkista lisätietoja Home Assistantin lokitiedostoista.";
+"ui::panel::marketplace::dialog::disabled::title" = "Marketplace on poistettu käytöstä";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Dismiss";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {The new repository will no longer be marked as new.}\
+  other {The {count} new repositories will no longer be marked as new.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Dismiss new repositories?";
+"ui::panel::marketplace::dialog::error::title" = "Virhe";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "Tämä poistaa {count, plural, one {sen merkinnän} other {sen # merkinnät}} laitteineen ja entiteetteineen ja poistaa {name}:n. Tätä ei voi peruuttaa.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Poista ja poista {name}:n asennus?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Poista ja poista asennus";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Ohitettu";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} on edelleen asennettuna, ja se toimii Marketplacen asentamien tiedostojen avulla. Ilman niitä se ei latautuisi ja jättäisi laitteensa ja entiteettinsä jälkeensä. Poista se ensin itse tai anna Marketplacen poistaa se ja poistaa {name} puolestasi.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} on käytössä";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Näytä integraatio";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Include";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Updates will include versions marked as pre-release on GitHub, such as betas and release candidates. They are for testers and can contain unstable changes. If you exclude them again later, an installed pre-release stays until a newer stable version is out.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Include pre-releases of {name}?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Haluatko tehdä sen nyt?";
+"ui::panel::marketplace::dialog::reload::description" = "Sinun on latattava selain uudelleen, jotta päivitetyt resurssit ovat käytettävissä.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "Joidenkin valittujen tietovarastojen asetuksia ei voitu vahvistaa.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "Tietovarastoja ei voitu tarkastaa";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Joidenkin arkistojen poistaminen epäonnistui.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Poisto epäonnistui";
+"ui::panel::marketplace::dialog::uninstall::message" = "Tämä poistaa tiedostot, jotka Marketplace on asentanut kyseisen sovelluksen yhteydessä.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {Valittu tietovarasto poistetaan. Tämä poistaa tiedostot, jotka Marketplace on asentanut kyseisen tietovaraston osalta.}\
+  other {Valitut tietovarastot {count} poistetaan. Tämä poistaa tiedostot, jotka Marketplace on asentanut niiden osalta.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {Valittu tietovarasto} other {The {count} valitut tietovarastot}} poistetaan. {in_use, plural, one {Yhden niistä kokoonpano} other {#:n kokoonpano}} poistetaan laitteidensa ja entiteettiensä mukana. Tätä ei voi perua.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Poistetaanko valitut tietovarastot?";
+"ui::panel::marketplace::dialog::uninstall::title" = "Poistetaanko {name}?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Repositorion lisääminen edellyttää GitHub-yhteyttä. Kun valitset Lisää, sinua pyydetään muodostamaan ensin yhteys GitHubiin.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Lisää jotain, mitä ei vielä ole Markkinapaikassa, suoraan sen GitHub-sivulta. Kuten kaikki Markkinapaikassa, tämäkin on yhteisön tekemää, eikä Home Assistant -projekti ole testannut tai arvioinut sitä.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "GitHub-linkki";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "Sen GitHub-sivun osoite, esimerkiksi: https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Lisää GitHub-linkistä";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Tyyppi";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Mitä tämä tuo Home Assistanttiin. Sen ohjeissa kerrotaan yleensä, mistä mallista on kyse.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Tähän mahtuu useampaa kuin yhtä asiaa. Valitse se, jonka haluat lisätä.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "En osaa sanoa, mitä hyötyä tästä on Home Assistantille. Kerro, mistä on kyse.";
+"ui::panel::marketplace::dialog_install::already_installing" = "Tätä asennetaan parhaillaan, odota hetki.";
+"ui::panel::marketplace::dialog_install::install_failed" = "Asennus epäonnistui. Tarkista lisätietoja Home Assistantin lokitiedostoista.";
+"ui::panel::marketplace::dialog_install::install_intro" = "Tämä asentaa {name}:n version {version} Home Assistantissa.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} on asennettu";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} ei määritetä käyttöliittymän kautta. Sen ohjeissa selitetään, miten se määritetään ja käytetään. Home Assistant lataa sen uudelleenkäynnistyksen jälkeen.";
+"ui::panel::marketplace::dialog_install::loading" = "Ladataan arkistoa";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Kojelaudan resursseja hallitaan YAML-muodossa, joten lisää tämä resurssi kokoonpanoosi asennuksen jälkeen:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "Asennat tämän omalla vastuullasi";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} on {authors}:n tuottama. Home Assistant -projekti ei ole tarkistanut sitä eikä tue sitä.";
+"ui::panel::marketplace::dialog_install::no_releases" = "Muita versioita ei ole valittavana.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "Aikaisempi versio saattaa vielä toimia; valitse jokin alla olevista vaihtoehdoista.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Ennakkojulkaisu";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "Tämä asentaa uudelleen version {version} {name}:sta uudelleen .";
+"ui::panel::marketplace::dialog_install::release" = "Versio";
+"ui::panel::marketplace::dialog_install::release_installed" = "Installed";
+"ui::panel::marketplace::dialog_install::release_latest" = "Latest";
+"ui::panel::marketplace::dialog_install::release_warning" = "Jos haluat palata aikaisempaan versioon, varmuuskopion palauttaminen on turvallisin tapa.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "Versioita ei voitu ladata.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Ymmärrän, että tämä korvaa sisäänrakennetun integraation";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "Tämä korvaa sisäänrakennetun {domain} -integraation";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} käyttää verkkotunnusta {domain} , joka kuuluu Home Assistantin mukana toimitettavaan integraatioon. Uudelleenkäynnistyksen jälkeen Home Assistant lataa tämän integroinnin sisäänrakennetun integraation sijaan kaikissa sen avulla määrittämissäsi asetuksissa. Jo määrittämäsi laitteet ja palvelut saattavat lakata toimimasta. Sisäänrakennetun integraation korjaukset ja parannukset eivät enää tule sinulle Home Assistantin päivitysten mukana, eikä Home Assistant -projekti voi auttaa sen aiheuttamissa ongelmissa. Jos haluat palata sisäänrakennettuun integraatioon, poista se ja käynnistä Home Assistant uudelleen.";
+"ui::panel::marketplace::dialog_install::restart" = "Home Assistant on käynnistettävä uudelleen, jotta uutta versiota voidaan alkaa käyttää.";
+"ui::panel::marketplace::dialog_install::update_intro" = "Tämä päivittää  {name}:n versiosta {installed} versioon {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Näytä dokumentaatio";
+"ui::panel::marketplace::discover::intro" = "Yhteisön jäsenet ovat luoneet nämä ja jakaneet ne kaikkien kanssa. Tässä on muutamia esimerkkejä alkuun, tai voit selata koko valikoimaa.";
+"ui::panel::marketplace::discover::popular" = "Suosittu";
+"ui::panel::marketplace::discover::see_all" = "Katso kaikki";
+"ui::panel::marketplace::discover::title" = "Tee Home Assistantista omasi";
+"ui::panel::marketplace::discover::updated" = "Äskettäin päivitetty";
+"ui::panel::marketplace::entry::disabled" = "Markkinapaikka on poistettu käytöstä. Ota se käyttöön integraatiosivulla, jotta voit käyttää sitä.";
+"ui::panel::marketplace::entry::failed" = "Markkinapaikkaa ei voitu ladata. Tarkista lisätietoja Home Assistantin lokitiedostoista.";
+"ui::panel::marketplace::entry::failed_reason" = "Markkinapaikkaa ei voitu ladata: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Avaa integraatiosivu";
+"ui::panel::marketplace::entry::retrying" = "Markkinapaikka ei voinut vielä käynnistyä, yritetään uudelleen hetken kuluttua";
+"ui::panel::marketplace::filters::connectivity" = "Connectivity";
+"ui::panel::marketplace::filters::integration_category" = "Category";
+"ui::panel::marketplace::filters::source" = "Lähde";
+"ui::panel::marketplace::filters::status" = "Tila";
+"ui::panel::marketplace::filters::type" = "Tyyppi";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Yhdistä GitHub ja lisää mukautettu arkisto {repository}, ja avaa sitten linkki uudelleen.";
+"ui::panel::marketplace::github::connect" = "Yhdistä GitHubiin";
+"ui::panel::marketplace::github::rate_limited" = "GitHub rajoittaa sitä, kuinka usein Markkinapaikka voi ottaa yhteyden siihen ilman GitHub-yhteyttä. Yritä myöhemmin uudelleen tai muodosta yhteys GitHubiin, jotta saat suuremman rajan.";
+"ui::panel::marketplace::github::rate_limited_title" = "GitHub-raja saavutettu";
+"ui::panel::marketplace::load_failed" = "Markkinapaikka ei pystynyt lataamaan tietojaan: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Mukautetut tietovarastot";
+"ui::panel::marketplace::menu::dismiss" = "Hylkää uudet tietovarastot";
+"ui::panel::marketplace::menu::documentation" = "Dokumentaatio";
+"ui::panel::marketplace::menu::download_source" = "Download source";
+"ui::panel::marketplace::my::add_repository_description" = "Lisätäänkö mukautettu arkisto {repository} Markkinapaikkaan?";
+"ui::panel::marketplace::my::add_repository_title" = "Lisää mukautettu tietovarasto";
+"ui::panel::marketplace::my::error" = "Tapahtui tuntematon virhe";
+"ui::panel::marketplace::my::faq_link" = "Minun Home Assistant UKK";
+"ui::panel::marketplace::my::not_supported" = "Tätä uudelleenohjausta ei tueta. Tarkista {link} tuettujen uudelleenohjausten ja niiden käyttöönoton version osalta.";
+"ui::panel::marketplace::my::repository_not_found" = "Tietovarastoa {repository} ei löytynyt";
+"ui::panel::marketplace::not_loaded" = "Markkinapaikka ei ole käytettävissä. Se ei lataudu palautustilassa tai silloin, kun sen käynnistys epäonnistui. Tarkista lisätietoja Home Assistantin lokitiedostoista.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {Ladattu {count} kerran}\
+  other {Ladattu {count} kertaa}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Viimeisin muutos GitHubissa {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Tehnyt {authors}, {count, plural,\
+  one {yksi monista ihmisistä}\
+  other {jotkut monista ihmisistä}\
+} jotka jakavat töitään Home Assistant -yhteisön kanssa. Home Assistant -projekti ei ole testannut tai tarkistanut tätä.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Tämän on luonut yksi niistä monista ihmisistä, jotka jakavat töitään Home Assistant -yhteisön kanssa. Home Assistant -projekti ei ole testannut eikä tarkistanut tätä.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "No open issues or pull requests on GitHub";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} open issue or pull request on GitHub}\
+  other {{count} open issues and pull requests on GitHub}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} tähti GitHubissa}\
+  other {{count} tähteä GitHubissa}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Yhteisön luoma";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Ongelmien seuranta";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Pre-releases included";
+"ui::panel::marketplace::repository::details::requires" = "Vaatii Home Assistant -version {version} tai uudemman";
+"ui::panel::marketplace::repository::details::source_code" = "Näytä lähdekoodi";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Päivitä Home Assistant tai valitse aiempi versio valitsemalla valikosta Asenna toinen versio.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} on asennettu ja määritetty.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} on asennettu. Määritä sen asetukset, jotta voit alkaa käyttää sitä.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} on asennettu. Sitä ei määritetä käyttöliittymän kautta, mutta sen ohjeissa selitetään, miten se määritetään ja käytetään.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Avaa integraatio";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Avaa profiili";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} on asennettu ja lisätty kojelautasi resursseihin. Lisää se kojelautaan kojelautaeditorin kautta.";
+"ui::panel::marketplace::repository::next_step::restart" = "Home Assistant on käynnistettävä uudelleen, jotta {name}-palvelua voidaan alkaa käyttää.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Käynnistä Home Assistant uudelleen";
+"ui::panel::marketplace::repository::next_step::set_up" = "Määritä";
+"ui::panel::marketplace::repository::next_step::template" = "{name} on asennettu. Sen ohjeissa kerrotaan, miten sitä käytetään mallipohjissasi.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} on asennettu. Valitse se profiilissasi, jotta voit käyttää sitä.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "Uusin versio vaatii Home Assistantin version {version} tai uudemman.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "Uusin versio vaatii uudemman Home Assistant -version.";
+"ui::panel::marketplace::repository::status::available" = "Versio {version} on asennettavissa.";
+"ui::panel::marketplace::repository::status::not_installed" = "Ei asennettu";
+"ui::panel::marketplace::repository::status::pending_restart" = "Uudelleenkäynnistys vaaditaan";
+"ui::panel::marketplace::repository::status::update_available" = "Päivitys saatavilla";
+"ui::panel::marketplace::repository::version_installed" = "Versio {version} asennettu";
+"ui::panel::marketplace::repository::version_skipped" = "Versio {installed} asennettu, {version} ohitettu";
+"ui::panel::marketplace::repository::version_update" = "Versio {installed} asennettu, {version} saatavilla";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Hylkää uusi";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Exclude pre-releases";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Include pre-releases";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Asenna toinen versio";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Ongelmien seuranta";
+"ui::panel::marketplace::repository_menu::reinstall" = "Asenna uudelleen";
+"ui::panel::marketplace::repository_menu::update_information" = "Päivitä tiedot";
+"ui::panel::marketplace::repository_source::catalog" = "Yhteisökatalogi";
+"ui::panel::marketplace::repository_source::custom" = "Mukautetut tietovarastot";
+"ui::panel::marketplace::repository_status::default" = "Saatavilla";
+"ui::panel::marketplace::repository_status::installed" = "Asennettu";
+"ui::panel::marketplace::repository_status::new" = "Uusi";
+"ui::panel::marketplace::repository_status::pending-restart" = "Uudelleenkäynnistys vaaditaan";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Päivitys saatavilla";
+"ui::panel::marketplace::repository_status::update_skipped" = "Update skipped";
+"ui::panel::marketplace::tabs::add_from_link" = "Lisää linkistä";
+"ui::panel::marketplace::tabs::browse" = "Selaa";
+"ui::panel::marketplace::tabs::discover" = "Löydä uutta";
+"ui::panel::marketplace::tabs::installed" = "Asennettu";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# päivitys}\
+  other {# päivitystä}\
+}";
+"ui::panel::marketplace::warning::continue" = "Jatka";
+"ui::panel::marketplace::warning::go_back" = "Mene takaisin";
+"ui::panel::marketplace::warning::intro" = "Marketplace-tuotteet ovat yhteisön jäsenten luomia, eikä Home Assistant -projekti tarkista niitä. Käsittele niitä kuten minkä tahansa muun ohjelmiston laajennuksia.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Seuraa järjestelmän toimintaa asennuksen jälkeen.";
+"ui::panel::marketplace::warning::mindful::read" = "Lue ohjeet ja perehdy siihen, mitä kyseinen kohde muuttaa.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Jos jokin menee pieleen, poista se heti.";
+"ui::panel::marketplace::warning::mindful_title" = "Joten ole varovainen";
+"ui::panel::marketplace::warning::risks::access" = "Access and control everything in Home Assistant";
+"ui::panel::marketplace::warning::risks::data" = "Jaa tietosi muiden kanssa";
+"ui::panel::marketplace::warning::risks::internet" = "Yhdistä internetiin";
+"ui::panel::marketplace::warning::risks::stability" = "Hidastaa tai kaataa Home Assistantin";
+"ui::panel::marketplace::warning::risks_title" = "Kaikki, mitä asennat, voi";
+"ui::panel::marketplace::warning::title" = "Ennen kuin asennat Marketplacesta";
+"ui::panel::marketplace::warning::understand" = "Ymmärrän riskit ja hyväksyn ne";
 "ui::panel::my::component_not_loaded" = "Home Assistantisi ei tue tätä uudelleenohjausta. Tarvitset integroinnin {integration} käyttääksesi tätä uudelleenohjausta.";
 "ui::panel::my::documentation" = "dokumentaatio";
 "ui::panel::my::download_app" = "Lataa sovellus klikkaamalla tästä";

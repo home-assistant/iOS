@@ -2871,6 +2871,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "Denne versjonen av Home Assistant kan ikke strømme loggen.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Venter på loggmeldinger fra {integration} …";
 "ui::panel::config::integrations::config_entry::manuf" = "av {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Avinstaller";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Behold";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Avinstalleringen mislyktes. Sjekk Home Assistant-loggene for detaljer.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} kom fra Markedsplassen. Filene forblir på systemet ditt, og Markedsplassen fortsetter å se etter oppdateringer til du avinstallerer det.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Avinstaller {name} også?";
 "ui::panel::config::integrations::config_entry::no_area" = "Ikke noe område";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Ingen enheter eller entiteter";
 "ui::panel::config::integrations::config_entry::part_of" = "Del av";
@@ -5288,8 +5293,229 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Denne visningen vil bli slettet.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Denne visningen og alle dens seksjoner vil bli slettet.";
 "ui::panel::lovelace::views::unnamed_view" = "Visning uten navn";
+"ui::panel::marketplace::column::available_version" = "Tilgjengelig versjon";
+"ui::panel::marketplace::column::downloads" = "Nedlastinger";
 "ui::panel::marketplace::column::installed_version" = "Installert versjon";
+"ui::panel::marketplace::column::last_updated" = "Aktivitet";
+"ui::panel::marketplace::column::name" = "Kodelager navn";
+"ui::panel::marketplace::column::source" = "Kilde";
+"ui::panel::marketplace::column::stars" = "Stjerner";
+"ui::panel::marketplace::column::status" = "Status";
+"ui::panel::marketplace::column::type" = "Type";
+"ui::panel::marketplace::common::install" = "Installer";
+"ui::panel::marketplace::common::learn_more" = "Lær mer";
+"ui::panel::marketplace::common::reload" = "Last inn på nytt";
+"ui::panel::marketplace::common::repository" = "Kodelager";
+"ui::panel::marketplace::common::retry" = "Prøv på nytt";
+"ui::panel::marketplace::common::show" = "Vis detaljer";
+"ui::panel::marketplace::common::type::integration" = "Integrasjon";
+"ui::panel::marketplace::common::type::plugin" = "Dashbord";
+"ui::panel::marketplace::common::type::template" = "Mal";
 "ui::panel::marketplace::common::type::theme" = "Tema";
+"ui::panel::marketplace::common::uninstall" = "Avinstaller";
+"ui::panel::marketplace::common::unknown_error" = "Ukjent feil, sjekk Home Assistant-loggene";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Du har ikke lagt til noen kodelagre fra en lenke ennå.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Some repositories could not be removed.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Remove failed";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Avinstaller først";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {The selected repository no longer shows in the {marketplace}. You can add it again later.}\
+  other {The {count} selected repositories no longer show in the {marketplace}. You can add them again later.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Remove selected repositories?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "Den vises ikke lenger i Markedsplassen. Du kan legge den til igjen senere.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "Fjerne {name} fra listen?";
+"ui::panel::marketplace::custom_repositories::title" = "Egendefinert kodelager";
+"ui::panel::marketplace::dashboard::empty_header" = "Ingenting på Markedsplassen ennå";
+"ui::panel::marketplace::dashboard::empty_text" = "Markedsplassen henter listen sin fra fellesskapskatalogen, som ikke kunne nås ennå. Listen vises her når den lastes inn.";
+"ui::panel::marketplace::dashboard::no_data" = "Ingen kodelager samsvarer med søk og filter";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Kodelager ikke funnet";
+"ui::panel::marketplace::dashboard::search" = "Søk {number} {number, plural,\
+  one {kodelager}\
+  other {kodelager}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "GitHub-tilkoblingen fungerer ikke lenger. Konfigurer Markedsplass-integrasjonen på nytt for å koble til GitHub igjen.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "Grensen for antall forespørsler til GitHub-API-et er nådd. Markedsplassen vil fungere igjen så snart grensen er tilbakestilt.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "Markedsplass-integrasjonen er fjernet.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "Markedsplassen er ikke tilgjengelig. Sjekk Home Assistant-loggene for mer informasjon.";
+"ui::panel::marketplace::dialog::disabled::title" = "Markedsplassen er deaktivert";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Dismiss";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {The new repository will no longer be marked as new.}\
+  other {The {count} new repositories will no longer be marked as new.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Dismiss new repositories?";
+"ui::panel::marketplace::dialog::error::title" = "Feil";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "Dette sletter {count, plural, one {, oppføringen} other {, oppføringene # og}} sammen med tilhørende enheter og enheter, og avinstallerer {name}. Dette kan ikke angres.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Slett og avinstaller {name} ?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Slett og avinstaller";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Ignorert";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} er fortsatt konfigurert, og det oppsettet kjører på filene Markedsplassen installerte. Uten dem ville den ikke kunne lastes inn og ville lagt igjen enhetene og enhetene sine. Slett den først, eller la Markedsplassen slette den og avinstallere den. {name} for deg.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} er i bruk";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Vis integrasjonen";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Include";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Updates will include versions marked as pre-release on GitHub, such as betas and release candidates. They are for testers and can contain unstable changes. If you exclude them again later, an installed pre-release stays until a newer stable version is out.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Include pre-releases of {name}?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Vil du gjøre det nå?";
+"ui::panel::marketplace::dialog::reload::description" = "Du må laste inn nettleseren på nytt for at de oppdaterte ressursene skal kunne brukes.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "Oppsettene til noen av de valgte kodelagrene kunne ikke bekreftes.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "Kan ikke sjekke kodelagre";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Noen kodelager kunne ikke avinstalleres.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Avinstallering feilet";
+"ui::panel::marketplace::dialog::uninstall::message" = "Dette fjerner filene Markedsplassen installerte for den.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {Det valgte kodelageret vil bli avinstallert. Dette fjerner filene som Marketplace installerte for det.}\
+  other {De {count} De valgte kodelagerne vil bli avinstallert. Dette fjerner filene som Marketplace installerte for dem.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {Det valgte kodelageret} other {De {count} utvalgte kodelagerne}} vil bli avinstallert. {in_use, plural, one {Oppsettet til en av dem} other {Oppsettene til # av dem}} vil bli slettet sammen med enhetene og entitetene deres. Dette kan ikke angres.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Avinstallere valgte kodelager?";
+"ui::panel::marketplace::dialog::uninstall::title" = "Avinstaller {name} ?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Det kreves en GitHub-tilkobling for å legge til et kodelager. Når du velger Legg til, blir du bedt om å koble til GitHub først.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Legg til noe som ikke er på Markedsplassen ennå, rett fra siden på GitHub. Som alt på Markedsplassen er det laget av fellesskapet og ikke testet eller vurdert av Home Assistant-prosjektet.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "GitHub-lenke";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "Adressen til siden på GitHub, som https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Legg til fra en GitHub-lenke";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Type";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Hva den legger til i Home Assistant. Dokumentasjonen sier vanligvis hvilken det er.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Dette inneholder mer enn én type ting. Velg den du vil legge til.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Klarer ikke å se hva dette legger til i Home Assistant. Velg hva det er.";
+"ui::panel::marketplace::dialog_install::already_installing" = "Dette er allerede under installering, vent litt.";
+"ui::panel::marketplace::dialog_install::install_failed" = "Installasjonen mislyktes. Sjekk Home Assistant-loggene for detaljer.";
+"ui::panel::marketplace::dialog_install::install_intro" = "Dette installerer {name}-versjon {version} i Home Assistant.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} er installert";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} konfigureres ikke via brukergrensesnittet. I dokumentasjonen forklares det hvordan man konfigurerer og bruker den. Home Assistant laster den inn etter en omstart.";
+"ui::panel::marketplace::dialog_install::loading" = "Laster inn kodelager";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Dashbordressursene dine administreres i YAML, så legg til denne ressursen i konfigurasjonen etter installasjonen:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "Du installerer dette på egen risiko";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} er laget av {authors}. Den er ikke vurdert eller støttet av Home Assistant-prosjektet.";
+"ui::panel::marketplace::dialog_install::no_releases" = "Det finnes ingen andre versjoner å velge mellom.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "En tidligere versjon kan fortsatt fungere, velg en nedenfor.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Forhåndsutgivelse";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "Dette installerer versjon {version} av {name} på nytt.";
+"ui::panel::marketplace::dialog_install::release" = "Versjon";
+"ui::panel::marketplace::dialog_install::release_installed" = "Installed";
+"ui::panel::marketplace::dialog_install::release_latest" = "Latest";
+"ui::panel::marketplace::dialog_install::release_warning" = "For å gå tilbake til en tidligere versjon er det tryggere å gjenopprette en sikkerhetskopi.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "Kunne ikke laste inn versjonene.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Jeg forstår at dette erstatter den innebygde integrasjonen";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "Dette erstatter den innebygde {domain} integrasjonen";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} bruker domenet {domain}, som tilhører en integrasjon som følger med Home Assistant. Etter en omstart laster Home Assistant inn denne i stedet for den innebygde integrasjonen, for alt du har konfigurert med den. Enheter og tjenester du allerede har konfigurert, kan slutte å fungere. Feilrettinger og forbedringer av den innebygde integrasjonen blir ikke lenger levert via Home Assistant-oppdateringer, og Home Assistant-prosjektet kan ikke hjelpe deg med problemer som oppstår som følge av dette. For å gå tilbake til den innebygde integrasjonen, må du avinstallere den og starte Home Assistant på nytt.";
+"ui::panel::marketplace::dialog_install::restart" = "Home Assistant trenger en omstart for å begynne å bruke den nye versjonen.";
+"ui::panel::marketplace::dialog_install::update_intro" = "Dette oppdaterer {name} fra versjon {installed} til {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Se dokumentasjon";
+"ui::panel::marketplace::discover::intro" = "Laget av personer i fellesskapet og delt med alle. Her er noen å starte med, eller bla gjennom alt.";
+"ui::panel::marketplace::discover::popular" = "Populært";
+"ui::panel::marketplace::discover::see_all" = "Se alle";
+"ui::panel::marketplace::discover::title" = "Tilpass Home Assistant slik du vil";
+"ui::panel::marketplace::discover::updated" = "Nylig oppdatert";
+"ui::panel::marketplace::entry::disabled" = "Markedsplassen er deaktivert. Aktiver den på integrasjonssiden for å bruke den.";
+"ui::panel::marketplace::entry::failed" = "Kunne ikke laste inn Markedsplassen. Sjekk Home Assistant-loggene for mer informasjon.";
+"ui::panel::marketplace::entry::failed_reason" = "Markedsplassen kunne ikke lastes inn: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Åpne integrasjonssiden";
+"ui::panel::marketplace::entry::retrying" = "Markedsplassen kunne ikke starte ennå. Prøver på nytt om et øyeblikk.";
+"ui::panel::marketplace::filters::connectivity" = "Connectivity";
+"ui::panel::marketplace::filters::integration_category" = "Category";
+"ui::panel::marketplace::filters::source" = "Kilde";
+"ui::panel::marketplace::filters::status" = "Status";
+"ui::panel::marketplace::filters::type" = "Type";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Koble til GitHub for å legge til det egendefinerte kodelageret {repository}, og åpne deretter lenken på nytt.";
+"ui::panel::marketplace::github::connect" = "Koble til GitHub";
+"ui::panel::marketplace::github::rate_limited" = "GitHub setter en begrensning på hvor ofte Markedsplassen kan kontakte tjenesten uten en GitHub-tilkobling. Prøv igjen senere, eller koble til GitHub for å få en høyere grense.";
+"ui::panel::marketplace::github::rate_limited_title" = "GitHub-grensen er nådd";
+"ui::panel::marketplace::load_failed" = "Markedsplassen kunne ikke laste inn dataene sine: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Egendefinerte kodelager";
+"ui::panel::marketplace::menu::dismiss" = "Avvis nye kodelager";
+"ui::panel::marketplace::menu::documentation" = "Dokumentasjon";
+"ui::panel::marketplace::menu::download_source" = "Download source";
+"ui::panel::marketplace::my::add_repository_description" = "Skal det egendefinerte kodelageret « {repository} » legges til i Markedsplassen?";
+"ui::panel::marketplace::my::add_repository_title" = "Legg til et egendefinert kodelager";
+"ui::panel::marketplace::my::error" = "En ukjent feil har oppstått";
+"ui::panel::marketplace::my::faq_link" = "Ofte stilte spørsmål om Min Home Assistant";
+"ui::panel::marketplace::my::not_supported" = "Denne omdirigeringen støttes ikke. Se {link} for en oversikt over støttede omdirigeringer og hvilken versjon de ble introdusert i.";
+"ui::panel::marketplace::my::repository_not_found" = "Kodelager {repository} ikke funnet";
+"ui::panel::marketplace::not_loaded" = "Markedsplassen er ikke tilgjengelig. Sjekk Home Assistant-loggene for mer informasjon.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {Lastet ned {count} ganger}\
+  other {Lastet ned {count} ganger}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Siste endring på GitHub {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Laget av {authors}, {count, plural,\
+  one {– en av de mange personene}\
+  other {– noen av de mange personene}\
+} som deler arbeidet sitt med Home Assistant-fellesskapet. Dette er ikke testet eller vurdert av Home Assistant-prosjektet.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Laget av en av de mange som deler arbeidet sitt med Home Assistant-fellesskapet. Det er ikke testet eller vurdert av Home Assistant-prosjektet.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "No open issues or pull requests on GitHub";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} open issue or pull request on GitHub}\
+  other {{count} open issues and pull requests on GitHub}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} stjerne på GitHub}\
+  other {{count} stjerner på GitHub}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Laget av fellesskapet";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Problemsporing";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Pre-releases included";
+"ui::panel::marketplace::repository::details::requires" = "Krever Home Assistant- {version} -versjonen eller nyere";
+"ui::panel::marketplace::repository::details::source_code" = "Vis kildekode";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Oppdater Home Assistant, eller velg en tidligere versjon med Installer en annen versjon i menyen.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} er installert og konfigurert.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} er installert. Konfigurer den for å begynne å bruke den.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} er installert. Den konfigureres ikke fra brukergrensesnittet, men dokumentasjonen forklarer hvordan den konfigureres og brukes.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Åpen integrasjonen";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Åpne profil";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} er installert og lagt til i dashbordressursene dine. Legg den til i et dashbord fra dashbordredigereren.";
+"ui::panel::marketplace::repository::next_step::restart" = "Home Assistant trenger en omstart for å begynne å bruke {name}.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Start Home Assistant på nytt";
+"ui::panel::marketplace::repository::next_step::set_up" = "Konfigurer";
+"ui::panel::marketplace::repository::next_step::template" = "{name} er installert. Dokumentasjonen forklarer hvordan du bruker den i malene dine.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} er installert. Velg den i profilen din for å bruke den.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "Den nyeste versjonen krever Home Assistant {version} eller nyere.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "Den nyeste versjonen krever en nyere versjon av Home Assistant.";
+"ui::panel::marketplace::repository::status::available" = "Versjon {version} er klar til installasjon.";
+"ui::panel::marketplace::repository::status::not_installed" = "Ikke installert";
+"ui::panel::marketplace::repository::status::pending_restart" = "Omstart kreves";
+"ui::panel::marketplace::repository::status::update_available" = "Oppdatering tilgjengelig";
+"ui::panel::marketplace::repository::version_installed" = "Versjon {version} er installert";
+"ui::panel::marketplace::repository::version_skipped" = "Versjon {installed} er installert, {version} hoppet over";
+"ui::panel::marketplace::repository::version_update" = "Versjon {installed} er installert, {version} er tilgjengelig";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Avvis nye";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Exclude pre-releases";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Include pre-releases";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Installer en annen versjon";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Problemsporing";
+"ui::panel::marketplace::repository_menu::reinstall" = "Installer på nytt";
+"ui::panel::marketplace::repository_menu::update_information" = "Oppdater informasjonen";
+"ui::panel::marketplace::repository_source::catalog" = "Fellesskapskatalog";
+"ui::panel::marketplace::repository_source::custom" = "Tilpassede arkiver";
+"ui::panel::marketplace::repository_status::default" = "Tilgjengelig";
+"ui::panel::marketplace::repository_status::installed" = "Installert";
+"ui::panel::marketplace::repository_status::new" = "Ny";
+"ui::panel::marketplace::repository_status::pending-restart" = "Omstart kreves";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Oppdatering tilgjengelig";
+"ui::panel::marketplace::repository_status::update_skipped" = "Oppdatering hoppet over";
+"ui::panel::marketplace::tabs::add_from_link" = "Legg til fra lenke";
+"ui::panel::marketplace::tabs::browse" = "Bla gjennom";
+"ui::panel::marketplace::tabs::discover" = "Oppdag";
+"ui::panel::marketplace::tabs::installed" = "Installert";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# oppdatering}\
+  other {# oppdateringer}\
+}";
+"ui::panel::marketplace::warning::continue" = "Fortsett";
+"ui::panel::marketplace::warning::go_back" = "Gå tilbake";
+"ui::panel::marketplace::warning::intro" = "Markedsplass-produkter er laget av bidragsytere i fellesskapet og blir ikke vurdert av Home Assistant-prosjektet. Behandle dem som plugins for hvilken som helst annen programvare.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Hold øye med systemet ditt etter installasjonen.";
+"ui::panel::marketplace::warning::mindful::read" = "Les dokumentasjonen og forstå hva som endres i elementet.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Hvis noe går galt, avinstaller det umiddelbart.";
+"ui::panel::marketplace::warning::mindful_title" = "Så vær oppmerksom";
+"ui::panel::marketplace::warning::risks::access" = "Access and control everything in Home Assistant";
+"ui::panel::marketplace::warning::risks::data" = "Del dataene dine med andre";
+"ui::panel::marketplace::warning::risks::internet" = "Koble til internett";
+"ui::panel::marketplace::warning::risks::stability" = "Begrense hastighet eller krasje Home Assistant";
+"ui::panel::marketplace::warning::risks_title" = "Alt du installerer kan";
+"ui::panel::marketplace::warning::title" = "Før du installerer fra Markedsplassen";
+"ui::panel::marketplace::warning::understand" = "Jeg forstår risikoene og samtykker";
 "ui::panel::my::component_not_loaded" = "Denne viderekoblingen støttes ikke av Home Assistant-instansen din. Du trenger integrasjonen {integration} for å bruke denne viderekoblingen.";
 "ui::panel::my::documentation" = "dokumentasjon";
 "ui::panel::my::download_app" = "Klikk her for å laste ned appen";

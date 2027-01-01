@@ -2868,6 +2868,11 @@ other {항목}\
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "이 Home Assistant 버전은 로그 스트리밍을 지원하지 않습니다.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "{integration}의 로그 메시지를 기다리는 중…";
 "ui::panel::config::integrations::config_entry::manuf" = "{manufacturer} 제조";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "제거";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "유지";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "제거에 실패했습니다. 자세한 내용은 Home Assistant 로그를 확인하세요.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name}은 {marketplace}에서 설치했습니다. 제거할 때까지 파일은 시스템에 남고 {marketplace}에서 업데이트를 계속 확인합니다.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "{name} 설치도 제거하시겠습니까?";
 "ui::panel::config::integrations::config_entry::no_area" = "영역 없음";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "기기 또는 엔티티 없음";
 "ui::panel::config::integrations::config_entry::part_of" = "소속";
@@ -5285,8 +5290,229 @@ other {프로비저닝된 기기}\
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "이 보기는 삭제됩니다.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "이 보기와 모든 섹션이 삭제됩니다.";
 "ui::panel::lovelace::views::unnamed_view" = "이름 없는 뷰";
+"ui::panel::marketplace::column::available_version" = "사용 가능한 버전";
+"ui::panel::marketplace::column::downloads" = "다운로드 수";
 "ui::panel::marketplace::column::installed_version" = "설치된 버전";
+"ui::panel::marketplace::column::last_updated" = "최근 활동";
+"ui::panel::marketplace::column::name" = "저장소 이름";
+"ui::panel::marketplace::column::source" = "출처";
+"ui::panel::marketplace::column::stars" = "스타 수";
+"ui::panel::marketplace::column::status" = "상태";
+"ui::panel::marketplace::column::type" = "유형";
+"ui::panel::marketplace::common::install" = "설치";
+"ui::panel::marketplace::common::learn_more" = "자세히 알아보기";
+"ui::panel::marketplace::common::reload" = "다시 불러오기";
+"ui::panel::marketplace::common::repository" = "저장소";
+"ui::panel::marketplace::common::retry" = "다시 시도";
+"ui::panel::marketplace::common::show" = "세부 정보 표시";
+"ui::panel::marketplace::common::type::integration" = "통합 구성 요소";
+"ui::panel::marketplace::common::type::plugin" = "대시보드";
+"ui::panel::marketplace::common::type::template" = "템플릿";
 "ui::panel::marketplace::common::type::theme" = "테마";
+"ui::panel::marketplace::common::uninstall" = "제거";
+"ui::panel::marketplace::common::unknown_error" = "알 수 없는 오류입니다. Home Assistant 로그를 확인하세요";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "아직 링크로 추가한 저장소가 없습니다.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "일부 저장소를 삭제하지 못했습니다.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "삭제 실패";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "먼저 제거하세요";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {선택한 저장소가 더 이상 {marketplace}에 표시되지 않습니다. 나중에 다시 추가할 수 있습니다.}\
+  other {선택한 저장소 {count}개가 더 이상 {marketplace}에 표시되지 않습니다. 나중에 다시 추가할 수 있습니다.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "선택한 저장소를 삭제하시겠습니까?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "이제 {marketplace}에 표시되지 않습니다. 나중에 다시 추가할 수 있습니다.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "목록에서 {name}을 제거하시겠습니까?";
+"ui::panel::marketplace::custom_repositories::title" = "사용자 지정 저장소";
+"ui::panel::marketplace::dashboard::empty_header" = "{marketplace}에 아직 항목이 없습니다.";
+"ui::panel::marketplace::dashboard::empty_text" = "{marketplace}에서 목록을 가져오는 커뮤니티 카탈로그에 아직 연결할 수 없습니다. 목록을 불러오면 여기에 표시됩니다.";
+"ui::panel::marketplace::dashboard::no_data" = "검색어와 필터에 일치하는 저장소가 없습니다";
+"ui::panel::marketplace::dashboard::repository_not_found" = "저장소를 찾을 수 없습니다";
+"ui::panel::marketplace::dashboard::search" = "{number}개 {number, plural,\
+  one {저장소 검색}\
+  other {저장소 검색}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "GitHub 연결이 더 이상 작동하지 않습니다. GitHub에 다시 연결하려면 {marketplace} 통합 구성 요소를 재구성하세요.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "GitHub API 요청 한도에 도달했습니다. 한도가 초기화되면 {marketplace} 기능이 다시 작동합니다.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "{marketplace} 통합 구성 요소가 제거되었습니다.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "{marketplace}를 사용할 수 없습니다. 자세한 내용은 Home Assistant 로그를 확인하세요.";
+"ui::panel::marketplace::dialog::disabled::title" = "{marketplace} 기능이 비활성화되어 있습니다.";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "표시 해제";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {새 저장소가 더 이상 새 항목으로 표시되지 않습니다.}\
+  other {새 저장소 {count}개가 더 이상 새 항목으로 표시되지 않습니다.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "새 저장소 표시를 해제하시겠습니까?";
+"ui::panel::marketplace::dialog::error::title" = "오류";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "{count, plural, one {구성 항목} other {구성 항목 #개}} 및 해당 기기와 엔티티를 삭제하고 {name}을 제거합니다. 이 작업은 되돌릴 수 없습니다.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "{name}의 설정을 삭제하고 제거하시겠습니까?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "설정 삭제 및 제거";
+"ui::panel::marketplace::dialog::in_use::ignored" = "무시됨";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} 설정이 아직 남아 있으며, 이 설정은 {marketplace}에서 설치한 파일을 사용합니다. 이 파일이 없으면 설정을 불러오지 못하고 기기와 엔티티만 남습니다. 설정을 먼저 삭제하거나 {marketplace}에서 설정을 삭제하고 {name}까지 제거하도록 하세요.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} 사용 중";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "통합 구성 요소 보기";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "포함";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "업데이트에 베타와 출시 후보 등 GitHub에서 사전 릴리스로 표시된 버전이 포함됩니다. 이 버전은 테스트용이며 불안정한 변경 사항이 포함될 수 있습니다. 나중에 다시 제외하더라도 설치된 사전 릴리스는 더 새로운 안정 버전이 나올 때까지 유지됩니다.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "{name}의 사전 릴리스를 포함하시겠습니까?";
+"ui::panel::marketplace::dialog::reload::confirm" = "지금 새로고침하시겠습니까?";
+"ui::panel::marketplace::dialog::reload::description" = "업데이트된 리소스를 사용하려면 브라우저를 새로고침해야 합니다.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "선택한 일부 저장소의 설정을 확인하지 못했습니다.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "저장소를 확인할 수 없음";
+"ui::panel::marketplace::dialog::uninstall::failed" = "일부 저장소를 제거하지 못했습니다.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "제거 실패";
+"ui::panel::marketplace::dialog::uninstall::message" = "{marketplace}에서 설치한 파일을 제거합니다.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {선택한 저장소를 제거합니다. 이 저장소에 대해 {marketplace}에서 설치한 파일도 삭제됩니다.}\
+  other {선택한 저장소 {count}개를 제거합니다. 각 저장소에 대해 {marketplace}에서 설치한 파일도 삭제됩니다.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {선택한 저장소가} other {선택한 저장소 {count}개가}} 제거됩니다. 그중 {in_use, plural, one {1개의 설정이} other {#개의 설정이}} 기기 및 엔티티와 함께 삭제됩니다. 이 작업은 되돌릴 수 없습니다.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "선택한 저장소를 제거하시겠습니까?";
+"ui::panel::marketplace::dialog::uninstall::title" = "{name}을 제거하시겠습니까?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "저장소를 추가하려면 GitHub 연결이 필요합니다. 추가를 선택하면 먼저 GitHub를 연결하라는 안내가 표시됩니다.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "아직 {marketplace}에 없는 항목을 GitHub 페이지에서 바로 추가하세요. {marketplace}의 다른 항목처럼 커뮤니티에서 만들었으며 Home Assistant 프로젝트에서 테스트하거나 검토하지 않았습니다.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "GitHub 링크";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "https://github.com/owner/name 형식의 GitHub 페이지 주소입니다";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "GitHub 링크로 추가";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "유형";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Home Assistant에 추가할 콘텐츠의 유형입니다. 보통 해당 콘텐츠의 문서에 설명되어 있습니다.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "여러 유형의 콘텐츠가 포함되어 있습니다. 추가할 유형을 선택하세요.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Home Assistant에 추가할 콘텐츠 유형을 확인하지 못했습니다. 유형을 선택하세요.";
+"ui::panel::marketplace::dialog_install::already_installing" = "이미 설치 중입니다. 잠시 기다려 주세요.";
+"ui::panel::marketplace::dialog_install::install_failed" = "설치에 실패했습니다. 자세한 내용은 Home Assistant 로그를 확인하세요.";
+"ui::panel::marketplace::dialog_install::install_intro" = "Home Assistant에 {name}의 {version} 버전을 설치합니다.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} 설치 완료";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name}은 사용자 인터페이스에서 설정할 수 없습니다. 설정 및 사용 방법은 해당 문서를 확인하세요. Home Assistant를 다시 시작하면 로딩됩니다.";
+"ui::panel::marketplace::dialog_install::loading" = "저장소 로딩 중";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "대시보드 리소스가 YAML로 관리되고 있습니다. 설치 후 구성에 다음 리소스를 추가하세요:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "설치에 따른 위험은 사용자 본인이 감수해야 합니다";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository}는 {authors}가 제작했습니다. Home Assistant 프로젝트에서 검토하거나 지원하지 않습니다.";
+"ui::panel::marketplace::dialog_install::no_releases" = "선택할 수 있는 다른 버전이 없습니다.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "이전 버전은 작동할 수도 있습니다. 아래에서 선택하세요.";
+"ui::panel::marketplace::dialog_install::pre_release" = "사전 릴리스";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "{name}의 {version} 버전을 다시 설치합니다.";
+"ui::panel::marketplace::dialog_install::release" = "버전";
+"ui::panel::marketplace::dialog_install::release_installed" = "설치됨";
+"ui::panel::marketplace::dialog_install::release_latest" = "최신";
+"ui::panel::marketplace::dialog_install::release_warning" = "이전 버전으로 돌아가려면 백업을 복원하는 편이 더 안전합니다.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "버전 목록을 불러오지 못했습니다.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "기본 제공 통합 구성 요소가 대체된다는 점을 이해했습니다";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "기본 제공 {domain} 통합 구성 요소를 대체합니다";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository}는 Home Assistant에 기본 제공되는 통합 구성 요소의 도메인인 {domain}을 사용합니다. 다시 시작하면 해당 통합 구성 요소로 설정한 모든 항목에 기본 제공 버전 대신 이 버전이 사용됩니다. 이미 설정한 기기와 서비스가 작동하지 않을 수 있습니다. Home Assistant를 업데이트해도 기본 제공 통합 구성 요소의 수정 및 개선 사항이 적용되지 않으며, 이로 인해 발생하는 문제는 Home Assistant 프로젝트에서 지원할 수 없습니다. 기본 제공 통합 구성 요소로 돌아가려면 이 항목을 제거하고 Home Assistant를 다시 시작하세요.";
+"ui::panel::marketplace::dialog_install::restart" = "새 버전을 사용하려면 Home Assistant를 다시 시작해야 합니다.";
+"ui::panel::marketplace::dialog_install::update_intro" = "{name}을 {installed} 버전에서 {version} 버전으로 업데이트합니다.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "문서 보기";
+"ui::panel::marketplace::discover::intro" = "커뮤니티 구성원들이 제작하여 모두와 공유한 콘텐츠입니다. 추천 항목부터 살펴보거나 전체 목록을 둘러보세요.";
+"ui::panel::marketplace::discover::popular" = "인기 항목";
+"ui::panel::marketplace::discover::see_all" = "모두 보기";
+"ui::panel::marketplace::discover::title" = "나만의 Home Assistant 만들기";
+"ui::panel::marketplace::discover::updated" = "최근 업데이트";
+"ui::panel::marketplace::entry::disabled" = "{marketplace} 기능이 비활성화되어 있습니다. 사용하려면 통합 구성 요소 페이지에서 활성화하세요.";
+"ui::panel::marketplace::entry::failed" = "{marketplace}를 불러오지 못했습니다. 자세한 내용은 Home Assistant 로그를 확인하세요.";
+"ui::panel::marketplace::entry::failed_reason" = "{marketplace}를 불러오지 못했습니다: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "통합 구성 요소 페이지 열기";
+"ui::panel::marketplace::entry::retrying" = "{marketplace}를 시작하지 못했습니다. 잠시 후 다시 시도합니다.";
+"ui::panel::marketplace::filters::connectivity" = "연결 방식";
+"ui::panel::marketplace::filters::integration_category" = "카테고리";
+"ui::panel::marketplace::filters::source" = "출처";
+"ui::panel::marketplace::filters::status" = "상태";
+"ui::panel::marketplace::filters::type" = "유형";
+"ui::panel::marketplace::github::add_repository_needs_github" = "사용자 지정 저장소 {repository}를 추가하려면 GitHub를 연결한 후 링크를 다시 여세요.";
+"ui::panel::marketplace::github::connect" = "GitHub 연결";
+"ui::panel::marketplace::github::rate_limited" = "GitHub 연결이 없으면 GitHub에서 {marketplace}에 접근할 수 있는 횟수가 제한됩니다. 나중에 다시 시도하거나 GitHub를 연결해 제한을 늘리세요.";
+"ui::panel::marketplace::github::rate_limited_title" = "GitHub 요청 한도 도달";
+"ui::panel::marketplace::load_failed" = "{marketplace} 데이터를 불러오지 못했습니다: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "사용자 지정 저장소";
+"ui::panel::marketplace::menu::dismiss" = "새 저장소 표시 해제";
+"ui::panel::marketplace::menu::documentation" = "문서";
+"ui::panel::marketplace::menu::download_source" = "다운로드 소스";
+"ui::panel::marketplace::my::add_repository_description" = "사용자 지정 저장소 {repository}를 {marketplace}에 추가할까요?";
+"ui::panel::marketplace::my::add_repository_title" = "사용자 지정 저장소 추가";
+"ui::panel::marketplace::my::error" = "알 수 없는 오류가 발생했습니다";
+"ui::panel::marketplace::my::faq_link" = "My Home Assistant 자주 묻는 질문";
+"ui::panel::marketplace::my::not_supported" = "지원되지 않는 리디렉션입니다. 지원되는 리디렉션과 도입 버전은 {link}를 확인하세요.";
+"ui::panel::marketplace::my::repository_not_found" = "{repository} 저장소를 찾을 수 없습니다";
+"ui::panel::marketplace::not_loaded" = "{marketplace}를 사용할 수 없습니다. 복구 모드이거나 시작에 실패하면 불러올 수 없습니다. 자세한 내용은 Home Assistant 로그를 확인하세요.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {{count}회 다운로드됨}\
+  other {{count}회 다운로드됨}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "GitHub 마지막 변경: {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Home Assistant 커뮤니티의 {count, plural,\
+  one {구성원}\
+  other {구성원들}\
+}인 {authors}가 제작하여 공유한 콘텐츠입니다. Home Assistant 프로젝트에서 테스트하거나 검토하지 않았습니다.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Home Assistant 커뮤니티에 자신의 작업물을 공유하는 구성원이 제작했습니다. Home Assistant 프로젝트에서 테스트하거나 검토하지 않았습니다.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "GitHub에 열려 있는 이슈나 풀 리퀘스트 없음";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {GitHub에 열려 있는 이슈 또는 풀 리퀘스트 {count}개}\
+  other {GitHub에 열려 있는 이슈 및 풀 리퀘스트 {count}개}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {GitHub 스타 {count}개}\
+  other {GitHub 스타 {count}개}\
+}";
+"ui::panel::marketplace::repository::community::title" = "커뮤니티 제작";
+"ui::panel::marketplace::repository::details::issue_tracker" = "이슈 트래커";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "사전 릴리스 포함됨";
+"ui::panel::marketplace::repository::details::requires" = "Home Assistant {version} 이상 필요";
+"ui::panel::marketplace::repository::details::source_code" = "소스 코드 보기";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Home Assistant를 업데이트하거나 메뉴의 다른 버전 설치에서 이전 버전을 선택하세요.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} 설치 및 설정이 완료되었습니다.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name}이 설치되었습니다. 사용하려면 설정을 진행하세요.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name}이 설치되었습니다. 사용자 인터페이스에서 설정할 수 없으므로 설정 및 사용 방법은 해당 문서를 확인하세요.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "통합 구성 요소 열기";
+"ui::panel::marketplace::repository::next_step::open_profile" = "프로필 열기";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name}이 설치되어 대시보드 리소스에 추가되었습니다. 대시보드 편집기에서 대시보드에 추가하세요.";
+"ui::panel::marketplace::repository::next_step::restart" = "{name}을 사용하려면 Home Assistant를 다시 시작해야 합니다.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Home Assistant 다시 시작";
+"ui::panel::marketplace::repository::next_step::set_up" = "설정";
+"ui::panel::marketplace::repository::next_step::template" = "{name}이 설치되었습니다. 템플릿에서 사용하는 방법은 해당 문서를 확인하세요.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name}이 설치되었습니다. 사용하려면 프로필에서 선택하세요.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "최신 버전은 Home Assistant {version} 이상이 필요합니다.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "최신 버전을 사용하려면 Home Assistant를 업데이트해야 합니다.";
+"ui::panel::marketplace::repository::status::available" = "{version} 버전을 설치할 수 있습니다.";
+"ui::panel::marketplace::repository::status::not_installed" = "설치되지 않음";
+"ui::panel::marketplace::repository::status::pending_restart" = "다시 시작 필요";
+"ui::panel::marketplace::repository::status::update_available" = "업데이트 있음";
+"ui::panel::marketplace::repository::version_installed" = "{version} 버전 설치됨";
+"ui::panel::marketplace::repository::version_skipped" = "버전 {installed} 설치됨, {version} 건너뜀";
+"ui::panel::marketplace::repository::version_update" = "{installed} 버전 설치됨, {version} 버전 사용 가능";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "새 항목 표시 해제";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "사전 릴리스 제외";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "사전 릴리스 포함";
+"ui::panel::marketplace::repository_menu::install_other_version" = "다른 버전 설치";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "이슈 트래커";
+"ui::panel::marketplace::repository_menu::reinstall" = "다시 설치";
+"ui::panel::marketplace::repository_menu::update_information" = "정보 새로고침";
+"ui::panel::marketplace::repository_source::catalog" = "커뮤니티 카탈로그";
+"ui::panel::marketplace::repository_source::custom" = "사용자 지정 저장소";
+"ui::panel::marketplace::repository_status::default" = "사용 가능";
+"ui::panel::marketplace::repository_status::installed" = "설치됨";
+"ui::panel::marketplace::repository_status::new" = "새 항목";
+"ui::panel::marketplace::repository_status::pending-restart" = "다시 시작 필요";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "업데이트 있음";
+"ui::panel::marketplace::repository_status::update_skipped" = "업데이트 건너뜀";
+"ui::panel::marketplace::tabs::add_from_link" = "링크로 추가";
+"ui::panel::marketplace::tabs::browse" = "둘러보기";
+"ui::panel::marketplace::tabs::discover" = "추천";
+"ui::panel::marketplace::tabs::installed" = "설치됨";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {업데이트 #개}\
+  other {업데이트 #개}\
+}";
+"ui::panel::marketplace::warning::continue" = "계속";
+"ui::panel::marketplace::warning::go_back" = "뒤로 가기";
+"ui::panel::marketplace::warning::intro" = "{marketplace} 항목은 커뮤니티 기여자가 만들며 Home Assistant 프로젝트에서 검토하지 않습니다. 다른 소프트웨어의 플러그인처럼 신중하게 사용하세요.";
+"ui::panel::marketplace::warning::mindful::monitor" = "설치 후 시스템 상태를 살펴보세요.";
+"ui::panel::marketplace::warning::mindful::read" = "문서를 읽고 항목을 설치하면 무엇이 변경되는지 확인하세요.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "문제가 발생하면 즉시 제거하세요.";
+"ui::panel::marketplace::warning::mindful_title" = "다음 사항에 주의하세요";
+"ui::panel::marketplace::warning::risks::access" = "Home Assistant의 모든 항목에 접근하고 제어";
+"ui::panel::marketplace::warning::risks::data" = "다른 사람과 데이터 공유";
+"ui::panel::marketplace::warning::risks::internet" = "인터넷에 연결";
+"ui::panel::marketplace::warning::risks::stability" = "Home Assistant 속도 저하 또는 비정상 종료";
+"ui::panel::marketplace::warning::risks_title" = "설치한 항목은 다음과 같은 작업을 할 수 있습니다";
+"ui::panel::marketplace::warning::title" = "{marketplace}에서 설치하기 전에";
+"ui::panel::marketplace::warning::understand" = "위험을 이해하고 동의합니다";
 "ui::panel::my::component_not_loaded" = "이 리디렉션은 Home Assistant 인스턴스에서 지원되지 않습니다. 이 리디렉션을 사용하려면 {integration} 통합 구성 요소가 필요합니다.";
 "ui::panel::my::documentation" = "관련 문서";
 "ui::panel::my::download_app" = "앱을 다운로드하려면 여기를 클릭하세요.";
