@@ -5,6 +5,9 @@ import SwiftUI
 /// its words, sends each step's answer, follows a flow it hands over to, refreshes a step the
 /// server is working on when it says it moved on, and stops the flow when it is left before it is
 /// done.
+///
+/// The steps are pages, one over another. The server only goes forward: a user who went back answers a
+/// step it is past, so the flow is then started again and given the answers to the steps before.
 @MainActor
 public final class DashboardDataEntryFlowModel: ObservableObject {
     /// Where the flow is.
@@ -15,22 +18,48 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
         case failed(String?)
     }
 
-    @Published public private(set) var phase: Phase = .loading
-    /// What is filled in on the form the flow is on.
-    @Published public var data: [String: HADashboardValue] = [:]
+    /// A step with what the user did on it.
+    public struct Page: Equatable {
+        public fileprivate(set) var phase: Phase = .loading
+        /// What is filled in on the form.
+        public var data: [String: HADashboardValue] = [:]
+        /// The required fields left empty when the form was sent.
+        public fileprivate(set) var missingFields: [String] = []
+        /// What the server said went wrong with the answer, when it refused it.
+        public fileprivate(set) var sendError: String?
+        /// What the step was answered with.
+        fileprivate var answer: HADashboardValue?
+
+        /// The step the page shows, once there is one.
+        public var step: DataEntryFlowStep? {
+            if case let .step(step) = phase {
+                return step
+            }
+            return nil
+        }
+    }
+
+    /// The pages, the one the flow is on last.
+    @Published public private(set) var pages = [Page()]
     @Published public private(set) var words: DataEntryFlowWords
     /// Whether an answer is on its way, which keeps the form from being sent twice.
     @Published public private(set) var isSending = false
-    /// The required fields left empty when the form was sent.
-    @Published public private(set) var missingFields: [String] = []
-    /// What the server said went wrong with the last answer, when it refused it.
-    @Published public private(set) var sendError: String?
+    /// What the forms' fields offer besides what the server sends with them.
+    @Published public var sources = DashboardSelectorSources()
 
     public private(set) var start: DataEntryFlowStart
     private let send: (DataEntryFlowServerRequest) async -> Result<HADashboardValue, DashboardPanelError>
     private var loadedTranslations: Set<String> = []
+    private var hasBegun = false
     /// How many times the server was asked where the flow is: only the last answer says.
     private var answers = 0
+    /// Whether the answers given so far can be given again to a flow that is started again.
+    private var isRepeatable: Bool
+    /// Whether the user went back, and the server's flow is past the page that is shown.
+    private var isBehind = false
+    /// The pages the user went back from, which are drawn until they have slid away.
+    private var left: [Int: Page] = [:]
+    private var following: Task<Void, Never>?
     /// Stops the flow when the page goes away without closing it: by the stack's back button, or
     /// with its sheet swiped away.
     private let unfinished: UnfinishedDataEntryFlow
@@ -42,30 +71,105 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
     ) {
         self.start = start
         self.send = send
+        self.isRepeatable = Self.canStartAgain(start)
         self.unfinished = UnfinishedDataEntryFlow(send: send)
         self.words = DataEntryFlowWords(start: start, translations: [:])
     }
 
-    /// The step the flow is on, once there is one.
-    public var step: DataEntryFlowStep? {
-        if case let .step(step) = phase {
-            return step
-        }
-        return nil
+    deinit {
+        following?.cancel()
     }
+
+    // MARK: The page the flow is on
+
+    private var top: Page {
+        get { pages[pages.count - 1] }
+        set { pages[pages.count - 1] = newValue }
+    }
+
+    public var phase: Phase { top.phase }
+    public var missingFields: [String] { top.missingFields }
+    public var sendError: String? { top.sendError }
+
+    /// What is filled in on the form the flow is on.
+    public var data: [String: HADashboardValue] {
+        get { top.data }
+        set { top.data = newValue }
+    }
+
+    /// The step the flow is on, once there is one.
+    public var step: DataEntryFlowStep? { top.step }
 
     /// Whether the flow is over: it made what it was for, or stopped.
     public var isDone: Bool {
-        step.map { $0.type == .createEntry || $0.type == .abort } ?? false
+        step.map(Self.isEnd) ?? false
     }
 
-    /// Starts the flow, or reads the step a running one is on, with its words.
+    // MARK: The pages
+
+    /// The page at a place, or the one that was there until the user went back.
+    public func page(at index: Int) -> Page {
+        pages.indices.contains(index) ? pages[index] : left[index] ?? Page()
+    }
+
+    /// Fills in the form of a page.
+    public func setData(_ data: [String: HADashboardValue], at index: Int) {
+        if pages.indices.contains(index) {
+            pages[index].data = data
+        }
+    }
+
+    /// Whether the page before can be gone back to: not from the end of a flow, nor when its answers
+    /// cannot be given again.
+    public func canGoBack(from index: Int) -> Bool {
+        index > 0 && isRepeatable && !(page(at: index).step.map(Self.isEnd) ?? false)
+    }
+
+    /// The user went back: this many pages are left, with what was filled in on them. Nothing is sent
+    /// until the last of them is answered again.
+    public func goBack(to count: Int) {
+        guard count > 0, count < pages.count, !isDone else {
+            return
+        }
+        left = Dictionary(uniqueKeysWithValues: pages.indices.dropFirst(count).map { ($0, pages[$0]) })
+        pages.removeLast(pages.count - count)
+        top.sendError = nil
+        isBehind = true
+        isSending = false
+        answers += 1
+    }
+
+    // MARK: Going on
+
+    /// Starts the flow, or reads the step a running one is on, with its words. Once: a page is there
+    /// again when the one over it is gone.
     public func begin() async {
-        phase = .loading
+        guard !hasBegun else {
+            return
+        }
+        hasBegun = true
         async let translations: Void = loadTranslations(for: start.domain)
         let result = await send(start.firstRequest)
         await translations
         await show(result)
+    }
+
+    /// Follows the server's word that a step it works on, or that is finished elsewhere, moved on: for
+    /// as long as the flow is there, whichever page is shown.
+    public func follow(_ events: AsyncStream<HADashboardValue>) {
+        guard following == nil else {
+            return
+        }
+        following = Task { [weak self] in
+            for await event in events {
+                guard let self else {
+                    return
+                }
+                if isAbout(event) {
+                    await refresh()
+                }
+            }
+        }
     }
 
     /// Sends the form as it is filled in, unless a required field is empty.
@@ -73,11 +177,11 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
         guard let step, step.type == .form, !isSending else {
             return
         }
-        missingFields = HADashboardFormField.missingRequired(step.dataSchema, in: data)
+        top.missingFields = HADashboardFormField.missingRequired(step.dataSchema, in: data)
         guard missingFields.isEmpty else {
             return
         }
-        await answer(step, with: .object(data))
+        await answer(with: .object(data))
     }
 
     /// Goes where a menu's option leads.
@@ -85,17 +189,15 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
         guard let step, step.type == .menu, !isSending else {
             return
         }
-        await answer(step, with: ["next_step_id": .string(option)])
+        await answer(with: ["next_step_id": .string(option)])
     }
 
     /// Reads again the step the flow is on: after the server said it moved on, or once the user is
     /// back from an external step's website.
     public func refresh() async {
-        guard let step, !isDone else {
-            return
-        }
-        // What an answer on its way comes back with is newer.
-        guard !isSending else {
+        // What an answer on its way comes back with is newer, and a flow that was gone back in is
+        // past the step that is shown.
+        guard let step, !isDone, !isSending, !isBehind else {
             return
         }
         answers += 1
@@ -118,17 +220,6 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
         _ = await send(request)
     }
 
-    /// What stops the flow on a step, `nil` when it isn't to be stopped.
-    private func stopRequest(on step: DataEntryFlowStep) -> DataEntryFlowServerRequest? {
-        if case .resume = start {
-            return nil
-        }
-        guard step.type != .createEntry, step.type != .abort, !step.flowId.isEmpty else {
-            return nil
-        }
-        return .delete(type: start.type, flowId: step.flowId)
-    }
-
     /// Whether an event of the server's (`data_entry_flow_progressed`) is about this flow.
     public func isAbout(_ event: HADashboardValue) -> Bool {
         guard let flowId = step?.flowId else {
@@ -137,33 +228,115 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
         return (event["data"]?["flow_id"] ?? event["flow_id"])?.stringValue == flowId
     }
 
-    private func answer(_ step: DataEntryFlowStep, with body: HADashboardValue) async {
+    // MARK: Answers
+
+    private func answer(with body: HADashboardValue) async {
         isSending = true
         answers += 1
-        sendError = nil
+        let sent = answers
+        top.sendError = nil
+        top.answer = body
+        if isBehind {
+            guard await catchUp(sent) else {
+                return
+            }
+        }
+        guard let step else {
+            isSending = false
+            return
+        }
         let result = await send(.submit(type: start.type, flowId: step.flowId, data: body))
+        guard sent == answers else {
+            // The user went back meanwhile. What the flow made is there all the same.
+            if case let .success(value) = result, let step = DataEntryFlowStep(value), Self.isEnd(step) {
+                unfinished.request = nil
+                await show(result)
+            }
+            return
+        }
         isSending = false
         if case let .failure(error) = result {
-            sendError = error.message ?? ""
+            top.sendError = error.message ?? ""
             return
         }
         await show(result)
+    }
+
+    /// Takes a new flow to the page that is shown, with the answers given before. The old one is stopped
+    /// first: an integration is not set up twice at once.
+    ///
+    /// - Returns: Whether the flow is on that page, for its answer to be sent.
+    private func catchUp(_ sent: Int) async -> Bool {
+        await leave()
+        var result = await send(start.firstRequest)
+        for index in pages.indices {
+            guard sent == answers else {
+                stop(result)
+                return false
+            }
+            guard case let .success(value) = result, let step = DataEntryFlowStep(value) else {
+                isSending = false
+                if case let .failure(error) = result {
+                    top.sendError = error.message ?? ""
+                } else {
+                    top.sendError = ""
+                }
+                return false
+            }
+            guard let shown = pages[index].step, shown.stepId == step.stepId, shown.type == step.type else {
+                // The flow goes another way this time, which is where the user is now.
+                isSending = false
+                isBehind = false
+                await show(result)
+                return false
+            }
+            unfinished.request = stopRequest(on: step)
+            pages[index].phase = .step(step)
+            if index < pages.count - 1 {
+                result = await send(.submit(
+                    type: start.type,
+                    flowId: step.flowId,
+                    data: pages[index].answer ?? .object([:])
+                ))
+            }
+        }
+        isBehind = false
+        return true
+    }
+
+    /// Has a flow stopped that was started for a page the user has left.
+    private func stop(_ result: Result<HADashboardValue, DashboardPanelError>) {
+        if case let .success(value) = result, let step = DataEntryFlowStep(value) {
+            unfinished.request = stopRequest(on: step)
+        }
+    }
+
+    /// What stops the flow on a step, `nil` when it isn't to be stopped.
+    private func stopRequest(on step: DataEntryFlowStep) -> DataEntryFlowServerRequest? {
+        if case .resume = start {
+            return nil
+        }
+        guard !Self.isEnd(step), !step.flowId.isEmpty else {
+            return nil
+        }
+        return .delete(type: start.type, flowId: step.flowId)
     }
 
     private func show(_ result: Result<HADashboardValue, DashboardPanelError>) async {
         let sent = answers
         switch result {
         case let .failure(error):
-            phase = .failed(error.message)
+            top.phase = .failed(error.message)
         case let .success(value):
             guard let step = DataEntryFlowStep(value) else {
-                phase = .failed(nil)
+                top.phase = .failed(nil)
                 return
             }
             if let next = step.nextFlow, step.type == .createEntry || step.type == .abort,
                next.type != .unknown {
                 // The flow handed over to another, which goes on in its place.
                 start = .resume(type: next.type, flowId: next.flowId, handler: step.handler)
+                isRepeatable = false
                 unfinished.request = nil
                 words = DataEntryFlowWords(start: start, translations: words.translations)
                 await show(send(.fetch(type: next.type, flowId: next.flowId)))
@@ -175,12 +348,47 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
             guard sent == answers else {
                 return
             }
-            if step.type == .form, self.step?.stepId != step.stepId || self.step?.flowId != step.flowId {
-                data = HADashboardFormField.initialData(for: step.dataSchema)
-            }
-            missingFields = []
-            phase = .step(step)
+            present(step)
         }
+    }
+
+    /// Shows a step: over the one before it, or in its place when it is the same one again, refused or
+    /// refreshed, or when that one only said that something else was being done.
+    private func present(_ step: DataEntryFlowStep) {
+        guard let shown = self.step else {
+            top = Self.page(for: step)
+            return
+        }
+        if shown.flowId == step.flowId, shown.stepId == step.stepId, shown.type == step.type {
+            top.phase = .step(step)
+            top.missingFields = []
+        } else if shown.type == .progress || shown.type == .external {
+            // What was done there, by the server or on a website, is not done again.
+            isRepeatable = false
+            top = Self.page(for: step)
+        } else {
+            pages.append(Self.page(for: step))
+        }
+    }
+
+    private static func page(for step: DataEntryFlowStep) -> Page {
+        var page = Page(phase: .step(step))
+        if step.type == .form {
+            page.data = HADashboardFormField.initialData(for: step.dataSchema)
+        }
+        return page
+    }
+
+    private static func isEnd(_ step: DataEntryFlowStep) -> Bool {
+        step.type == .createEntry || step.type == .abort
+    }
+
+    /// A flow that was already there, as a discovered device's, would be gone with its first answer.
+    private static func canStartAgain(_ start: DataEntryFlowStart) -> Bool {
+        if case .resume = start {
+            return false
+        }
+        return true
     }
 
     /// Reads the words of an integration the flow is said in, once.
