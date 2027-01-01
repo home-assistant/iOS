@@ -3,7 +3,8 @@ import HADashboardRuntimeKit
 import Shared
 
 /// The words of one server's Marketplace pages: the app's own, in the user's language, and the names the
-/// server gives the integrations' categories and the ways they connect.
+/// server gives the integrations' categories and the ways they connect, with what it says when it refuses
+/// something.
 ///
 /// The names are the server's, in the language it was asked in, so each server has its own. New names make
 /// new words, which is how a page that shows the old ones knows to make its list again.
@@ -50,6 +51,10 @@ final class NativeMarketplaceWords {
         }
         words.connectivityName = { slug in
             connectivity["component.homeassistant.integration_connectivity.\(slug).name"]
+        }
+        let refusals = tables[.exceptions] ?? [:]
+        words.translatedError = { key, placeholders in
+            refusals[key].map { DataEntryFlowWords.fill($0, with: placeholders) }
         }
         return words
     }

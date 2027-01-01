@@ -10,7 +10,7 @@ struct NativeHomeVocabularyTests {
         #expect(FrontendTranslationCategory.allCases.map(\.rawValue) == [
             "entity", "entity_component", "title", "issues", "config", "options", "config_subentries", "selector",
             "services", "triggers", "conditions", "device_automation", "application_credentials", "mfa_setup",
-            "config_panel", "integration_category", "integration_connectivity",
+            "config_panel", "integration_category", "integration_connectivity", "exceptions",
         ])
         #expect(FrontendTranslationCategory.dashboardWording == [.entity, .entityComponent, .title])
     }

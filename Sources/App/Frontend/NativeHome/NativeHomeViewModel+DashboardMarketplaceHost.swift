@@ -13,14 +13,16 @@ extension NativeHomeViewModel: DashboardMarketplaceHost {
         return await serverClient.marketplace(request)
     }
 
-    /// What the server calls the integrations' categories and the ways they connect. What it does not answer
-    /// for keeps the names it had.
+    /// What the server calls the integrations' categories and the ways they connect, and what the Marketplace
+    /// says when it refuses something. What it does not answer for keeps the words it had.
     func loadMarketplaceWords() async {
-        async let categories = marketplaceNames(.integrationCategory)
-        async let connectivity = marketplaceNames(.integrationConnectivity)
+        async let categories = marketplaceWords(.integrationCategory, of: "homeassistant")
+        async let connectivity = marketplaceWords(.integrationConnectivity, of: "homeassistant")
+        async let refusals = marketplaceWords(.exceptions, of: MarketplaceEntryStanding.domain)
         var answers: [FrontendTranslationCategory: [String: String]] = [:]
         answers[.integrationCategory] = await categories
         answers[.integrationConnectivity] = await connectivity
+        answers[.exceptions] = await refusals
         if marketplaceWords.name(answers) {
             // The pages are given the words by what surrounds them, which follows the view model.
             objectWillChange.send()
@@ -28,9 +30,12 @@ extension NativeHomeViewModel: DashboardMarketplaceHost {
     }
 
     /// `nil` when the server did not answer.
-    private func marketplaceNames(_ category: FrontendTranslationCategory) async -> [String: String]? {
+    private func marketplaceWords(
+        _ category: FrontendTranslationCategory,
+        of integration: String
+    ) async -> [String: String]? {
         guard case let .success(answer) = await dataEntryFlow(
-            .translations(category: category, integrations: ["homeassistant"])
+            .translations(category: category, integrations: [integration])
         ) else {
             return nil
         }

@@ -27,4 +27,5 @@ public enum DashboardTranslationCategory: String, CaseIterable, Sendable {
     case configPanel = "config_panel"
     case integrationCategory = "integration_category"
     case integrationConnectivity = "integration_connectivity"
+    case exceptions
 }

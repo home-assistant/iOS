@@ -123,6 +123,15 @@ struct NativeSettingsPageMarketplaceTests {
         #expect(words.current.connectivityName("zigbee") == "Zigbee")
     }
 
+    /// In the user's language, and not the server's.
+    @Test func whatTheServerRefusesIsSaidByItsTranslations() {
+        let words = NativeMarketplaceWords()
+        let key = "component.marketplace.exceptions.rate_limited.message"
+        #expect(words.current.translatedError(key, [:]) == nil)
+        #expect(words.name([.exceptions: [key: "GitHub laat je weer toe om {time}"]]))
+        #expect(words.current.translatedError(key, ["time": "10:00"]) == "GitHub laat je weer toe om 10:00")
+    }
+
     @Test func theKeysShownInPlaceOfTheWordsMakeThemAgain() {
         let words = NativeMarketplaceWords()
         let shown = words.words(showingTranslationKeys: false)

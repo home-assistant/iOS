@@ -99,7 +99,7 @@ struct DataEntryFlowAppIntentTests {
         #expect(DashboardTranslationCategory.allCases.map(\.rawValue) == [
             "entity", "entity_component", "title", "issues", "config", "options", "config_subentries", "selector",
             "services", "triggers", "conditions", "device_automation", "application_credentials", "mfa_setup",
-            "config_panel", "integration_category", "integration_connectivity",
+            "config_panel", "integration_category", "integration_connectivity", "exceptions",
         ])
         // Every category the dashboards read is one the intent asks for.
         for category in FrontendTranslationCategory.allCases {

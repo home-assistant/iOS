@@ -85,6 +85,15 @@ struct MarketplaceAppIntentTests {
             code: .gitHubNotConnected,
             message: "Connect GitHub first"
         )))
+        let limited = DashboardServerClient.marketplaceError(HAError.external(.init(
+            code: "github_rate_limited",
+            message: "Try again at 10:00",
+            translationDomain: "marketplace",
+            translationKey: "rate_limited",
+            translationPlaceholders: ["time": "10:00"]
+        )))
+        #expect(limited.translationKey == "component.marketplace.exceptions.rate_limited.message")
+        #expect(limited.translationPlaceholders == ["time": "10:00"])
         let timedOut = DashboardServerClient.marketplaceError(HomeAssistantRESTError.tokenUnavailable)
         #expect(timedOut.code == .unknown)
         #expect(timedOut.message?.isEmpty == false)

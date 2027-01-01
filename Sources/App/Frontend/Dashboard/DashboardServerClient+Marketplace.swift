@@ -43,12 +43,18 @@ extension DashboardServerClient {
         }
     }
 
-    /// What the pages are told of a failure: the server's code and words, or the app's own.
+    /// What the pages are told of a failure: the server's code and words, with the key of the sentence its
+    /// translations have for it, or the app's own words.
     nonisolated static func marketplaceError(_ error: Error) -> MarketplaceServerError {
         guard case let HAError.external(external) = error else {
             return MarketplaceServerError(message: error.localizedDescription)
         }
-        return MarketplaceServerError(code: MarketplaceErrorCode(external.code), message: external.message)
+        var error = MarketplaceServerError(code: MarketplaceErrorCode(external.code), message: external.message)
+        if let domain = external.translationDomain, let key = external.translationKey {
+            error.translationKey = "component.\(domain).exceptions.\(key).message"
+            error.translationPlaceholders = external.translationPlaceholders
+        }
+        return error
     }
 
     /// Follows what the Marketplace says for as long as the stream is read, and closes the subscription on
