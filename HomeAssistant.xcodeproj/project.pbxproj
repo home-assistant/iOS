@@ -318,6 +318,7 @@
 		DE51600000000000000005B3 /* HADashboardWatchKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000005B2 /* HADashboardWatchKit */; };
 		DE5160000000000000000621 /* HADashboardUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE5160000000000000000611 /* HADashboardUIKit */; };
 		DE5160000000000000000622 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = DE5160000000000000000612 /* SnapshotTesting */; };
+		DE5160000000000000000623 /* HADashboardPanelsKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE5160000000000000000613 /* HADashboardPanelsKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -3442,6 +3443,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DE5160000000000000000623 /* HADashboardPanelsKit in Frameworks */,
 				DE5160000000000000000621 /* HADashboardUIKit in Frameworks */,
 				DE5160000000000000000622 /* SnapshotTesting in Frameworks */,
 			);
@@ -4597,6 +4599,7 @@
 			);
 			name = "Tests-Dashboards";
 			packageProductDependencies = (
+				DE5160000000000000000613 /* HADashboardPanelsKit */,
 				DE5160000000000000000611 /* HADashboardUIKit */,
 				DE5160000000000000000612 /* SnapshotTesting */,
 			);
@@ -7970,6 +7973,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 420E64BB2D676B2400A31E86 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
 			productName = SnapshotTesting;
+		};
+		DE5160000000000000000613 /* HADashboardPanelsKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
+			productName = HADashboardPanelsKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
