@@ -126,6 +126,33 @@ struct WidgetPictureElementsTimelineProviderTests {
         )
     }
 
+    /// A label is drawn as an icon, so VoiceOver is the one way to its value, which needs its unit.
+    @available(iOS 17, *)
+    @Test func aValueIsReadWithItsUnit() async throws {
+        defer { removeStatesCache() }
+        try install { request in
+            switch request.type.command {
+            case "lovelace/config":
+                .success(HAData(value: ["views": [["cards": [[
+                    "type": "picture-elements",
+                    "title": "Ground floor",
+                    "image": "/local/plan.png",
+                    "elements": [[
+                        "type": "state-label", "entity": "sensor.temperature",
+                        "style": ["left": "25%", "top": "50%"],
+                    ]],
+                ]]]]]))
+            case "states/sensor.temperature":
+                .success(HAData(value: ["state": "21.5", "attributes": ["unit_of_measurement": "°C"]]))
+            default:
+                .failure(widgetStubUnexpected)
+            }
+        }
+
+        let entry = await provider.snapshot(for: configuration(), in: WidgetTestTimelineContext())
+        #expect(entry.states["sensor.temperature"]?.value == "21.5 °C")
+    }
+
     /// The time on the widget is when the server last gave the states. A reload that could not
     /// reach it draws the states it had, and must not say they were just read.
     @available(iOS 17, *)
@@ -310,10 +337,21 @@ struct WidgetPictureElementsTimelineProviderTests {
         #expect(picked.map(\.title) == ["Ground floor", "Plan", "gone"])
         #expect(picked.map(\.dashboardTitle) == ["Plan", "Plan", "gone"])
         #expect(connection.sent.isEmpty)
+    }
 
+    /// A new widget shows the picture as it is, with the time of its states.
+    @available(iOS 17, *)
+    @Test func aNewWidgetHasNoCardAndShowsThePictureAsItIs() async throws {
+        let intent = WidgetPictureElementsAppIntent()
+        #expect(intent.card == nil)
+        #expect(intent.showLastUpdateTime)
+        #expect(intent.background == .picture)
+        #expect(intent.rotation == .none)
+        #expect(!intent.showNumberedButtons)
+        // It only carries the configuration: there is nothing to do when it is run.
+        _ = try await intent.perform()
         _ = WidgetPictureElementsAppIntent.parameterSummary
-        _ = try await WidgetPictureElementsAppIntent().perform()
-        _ = WidgetPictureElements().body
+        _ = await WidgetPictureElements().body
     }
 
     // MARK: - Helpers

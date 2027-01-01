@@ -72,11 +72,15 @@ struct WidgetPictureElementsTimelineProvider: WidgetSingleEntryTimelineProvider 
         size: CGSize,
         scale: CGFloat,
         rotation: WidgetPictureElementsRotation = .none,
-        picture: (String) async -> Data?
+        picture: @escaping @Sendable (String) async -> Data?
     ) async -> WidgetPictureElementsEntry {
+        let layerPaths = layout.layers.map { layer in
+            layer.imagePath(state: layer.entityId.flatMap { states[$0]?.rawState })
+        }
+        let pictures = await Self.pictures(at: [layout.imagePath] + layerPaths.compactMap { $0 }, picture)
         // The picture is decoded at the size it is shown at, which its shape gives: an extension
         // has little memory, and the widget is often much larger than its picture one way.
-        guard let data = await picture(layout.imagePath),
+        guard let data = pictures[layout.imagePath],
               let pixelSize = WidgetPictureElementsRenderer.pixelSize(of: data) else {
             return .init(card: card)
         }
@@ -88,11 +92,8 @@ struct WidgetPictureElementsTimelineProvider: WidgetSingleEntryTimelineProvider 
         let drawnSize = rotation == .none
             ? geometry.pictureSize
             : CGSize(width: geometry.pictureSize.height, height: geometry.pictureSize.width)
-        var layers: [(layer: WidgetPictureElementsLayer, data: Data)] = []
-        for layer in layout.layers {
-            let state = layer.entityId.flatMap { states[$0]?.rawState }
-            guard let path = layer.imagePath(state: state), let data = await picture(path) else { continue }
-            layers.append((layer, data))
+        let layers = zip(layout.layers, layerPaths).compactMap { layer, path in
+            path.flatMap { pictures[$0] }.map { (layer: layer, data: $0) }
         }
         guard let rendered = WidgetPictureElementsRenderer.image(
             background: data,
@@ -115,6 +116,24 @@ struct WidgetPictureElementsTimelineProvider: WidgetSingleEntryTimelineProvider 
             },
             states: states
         )
+    }
+
+    /// Asked for together: a server that does not answer is then waited for once, not once for
+    /// every picture, and a widget is given little time to draw.
+    private static func pictures(
+        at paths: [String],
+        _ picture: @escaping @Sendable (String) async -> Data?
+    ) async -> [String: Data] {
+        await withTaskGroup(of: (String, Data?).self) { group in
+            for path in Set(paths) {
+                group.addTask { await (path, picture(path)) }
+            }
+            var pictures: [String: Data] = [:]
+            for await (path, data) in group {
+                pictures[path] = data
+            }
+            return pictures
+        }
     }
 
     /// The card rarely names its icons, so VoiceOver reads the names the app has stored for the entities.
@@ -146,7 +165,9 @@ struct WidgetPictureElementsTimelineProvider: WidgetSingleEntryTimelineProvider 
             shouldFetchStates: { true },
             skipFetchLogMessage: nil,
             itemFilter: { _ in true },
-            stateValueFormatter: { state, _, _ in state.value },
+            stateValueFormatter: { state, _, _ in
+                state.unitOfMeasurement.map { "\(state.value) \($0)" } ?? state.value
+            },
             // One answer is enough to know the server was there. Asking for all of them would stop
             // the time for good on a card that still has an entity which was deleted.
             didFetch: { [store] fetched in
