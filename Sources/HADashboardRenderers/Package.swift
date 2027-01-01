@@ -3,6 +3,8 @@ import PackageDescription
 
 /// What draws a dashboard, one library per kind of screen:
 ///
+/// - `HADashboardPanelsKit` draws the built-in pages beside the dashboards: calendar, to-do lists, energy, history,
+///   logbook, map, settings.
 /// - `HADashboardTVKit` draws a dashboard on an Apple TV, for a remote instead of a finger.
 /// - `HADashboardWatchKit` draws a dashboard on an Apple Watch.
 ///
@@ -18,15 +20,26 @@ let package = Package(
         .watchOS(.v9),
     ],
     products: [
+        .library(name: "HADashboardPanelsKit", targets: ["HADashboardPanelsKit"]),
         .library(name: "HADashboardTVKit", targets: ["HADashboardTVKit"]),
         .library(name: "HADashboardWatchKit", targets: ["HADashboardWatchKit"]),
     ],
     dependencies: [
         // The Xcode project pins this one to a commit, which is the one used: the version here only names it.
         .package(url: "https://github.com/bgoncal/HADashboardKit.git", from: "0.35.1"),
+        .package(url: "https://github.com/home-assistant/HAKit.git", from: "0.4.21"),
         .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols", .upToNextMajor(from: "7.0.0")),
     ],
     targets: [
+        .target(
+            name: "HADashboardPanelsKit",
+            dependencies: [
+                .product(name: "HADashboardUIKit", package: "HADashboardKit"),
+                .product(name: "HAKit", package: "HAKit"),
+                "SFSafeSymbols",
+            ]
+        ),
+
         // Its files are empty anywhere but on tvOS, so that the package still builds for the other platforms.
         .target(
             name: "HADashboardTVKit",
