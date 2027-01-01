@@ -147,7 +147,7 @@ enum DebugDatabaseTransfer {
             }
         }
 
-        let data = try Data(contentsOf: url)
+        let data = try TransferServer.localizingIdentifiers(in: Data(contentsOf: url))
         Current.Log.info("Read debug database import file \(url.lastPathComponent): \(data.count) byte(s)")
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
@@ -329,6 +329,7 @@ private extension DebugDatabaseTransfer {
         let schemaVersion: Int
         let exportedPart: DebugDatabaseTransfer.Part?
         let exportedAt: Date
+        let servers: [TransferServer]?
         var watchConfigurations: [WatchConfig]
         var legacyComplications: [WatchComplication]
         var complicationConfigurations: [WatchComplicationConfig]
@@ -350,6 +351,7 @@ private extension DebugDatabaseTransfer {
             self.schemaVersion = schemaVersion
             self.exportedPart = exportedPart
             self.exportedAt = exportedAt
+            self.servers = TransferServer.current
             self.watchConfigurations = watchConfigurations
             self.legacyComplications = legacyComplications
             self.complicationConfigurations = complicationConfigurations
