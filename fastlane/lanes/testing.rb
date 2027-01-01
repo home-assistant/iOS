@@ -105,6 +105,12 @@ def ci_build_xcargs
   "COMPILER_INDEX_STORE_ENABLE=NO ARCHS=arm64 DISABLE_SWIFTLINT=1 #{test_timeout_xcargs}"
 end
 
+# Has the snapshot tests leave each picture that does not match its reference in the test output, which CI
+# uploads, and not in the simulator, which goes with the runner.
+def keep_mismatched_pictures
+  ENV['TEST_RUNNER_SNAPSHOT_ARTIFACTS'] = File.expand_path('../test_output/mismatched-pictures', __dir__)
+end
+
 # A simulator of `model` on exactly iOS `version`, resolved to a UDID, created when the runtime is
 # installed but has no such device. Runner images do not ship every model on every runtime: the
 # xcode-27 image has iPhone 17 on iOS 27.0 but its 27.1 runtime only holds the iPhone Duo.
@@ -138,6 +144,7 @@ lane :test do
   # it kept all three of the runner's cores busy for as long as it was booted, and the job either
   # lost the runner or ran into its time limit.
   simulator = pinned_ios_simulator('iPhone 17', '27.2')
+  keep_mismatched_pictures
   run_tests(
     project: 'HomeAssistant.xcodeproj',
     scheme: 'Tests-Unit',
@@ -165,6 +172,7 @@ lane :test_dashboards do
   # Beside the unit tests rather than among them: hundreds of page snapshots, which would take that
   # job past its time limit. They need no host app. The references are of the same simulator, see there.
   simulator = pinned_ios_simulator('iPhone 17', '27.2')
+  keep_mismatched_pictures
   run_tests(
     project: 'HomeAssistant.xcodeproj',
     scheme: 'Tests-Dashboards',
