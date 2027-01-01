@@ -1319,6 +1319,8 @@ Lägg till din text här, mallvariabler stöds ✨";
 "native_home.more_info.settings.use_device_area_required" = "En huvudentitet använder alltid området för sin enhet.";
 "native_home.more_info.update.latest_version" = "Senaste version";
 "native_home.my_link.title" = "My Home Assistant";
+"native_home.notifications.swipe_to_dismiss" = "Swipe left on a notification to dismiss it.";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "Swipe right on a notification to dismiss it.";
 "native_home.profile.server_settings" = "Serverinställningar";
 "native_home.profile.server_settings_text" = "Du loggar ut från den här servern eller tar bort den via appens inställningar.";
 "native_home.profile.server_settings_title" = "Öppna appens inställningar?";

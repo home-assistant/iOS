@@ -2871,6 +2871,11 @@ other {varlıkta}\
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "Home Assistant'ın bu sürümü log dosyalarını akış yoluyla yayınlayamıyor.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "{integration} öğesinden gelen günlük mesajlar bekleniyor …";
 "ui::panel::config::integrations::config_entry::manuf" = "üretici: {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Kaldır";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Tut";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Kaldırma işlemi başarısız oldu. Ayrıntılar için Home Assistant günlüklerini kontrol edin.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name}, {marketplace} üzerinden yüklendi. Siz kaldırana kadar dosyaları sisteminizde kalır ve {marketplace} güncellemeleri kontrol etmeye devam eder.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "{name} kurulumu da kaldırılsın mı?";
 "ui::panel::config::integrations::config_entry::no_area" = "Alan Yok";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Cihaz veya varlık yok";
 "ui::panel::config::integrations::config_entry::part_of" = "Bir parçası";
@@ -5288,8 +5293,228 @@ other {# cihaz ilgi bekliyor}\
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Bu görünüm silinecek.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Bu görünüm ve tüm bölümleri silinecek.";
 "ui::panel::lovelace::views::unnamed_view" = "İsimsiz görünüm";
+"ui::panel::marketplace::column::available_version" = "Mevcut sürüm";
+"ui::panel::marketplace::column::downloads" = "İndirmeler";
 "ui::panel::marketplace::column::installed_version" = "Yüklü sürüm";
+"ui::panel::marketplace::column::last_updated" = "Etkinlik";
+"ui::panel::marketplace::column::name" = "Depo adı";
+"ui::panel::marketplace::column::source" = "Kaynak";
+"ui::panel::marketplace::column::stars" = "Yıldızlar";
+"ui::panel::marketplace::column::status" = "Durum";
+"ui::panel::marketplace::column::type" = "Tip";
+"ui::panel::marketplace::common::install" = "Kurulum";
+"ui::panel::marketplace::common::learn_more" = "Daha fazla bilgi edin";
+"ui::panel::marketplace::common::reload" = "Tekrar yükle";
+"ui::panel::marketplace::common::repository" = "Depo";
+"ui::panel::marketplace::common::retry" = "Tekrar dene";
+"ui::panel::marketplace::common::show" = "Detayları göster";
+"ui::panel::marketplace::common::type::integration" = "Entegrasyon";
+"ui::panel::marketplace::common::type::plugin" = "Gösterge Paneli";
+"ui::panel::marketplace::common::type::template" = "Şablon";
 "ui::panel::marketplace::common::type::theme" = "Tema";
+"ui::panel::marketplace::common::uninstall" = "Kaldır";
+"ui::panel::marketplace::common::unknown_error" = "Bilinmeyen bir hata oluştu; Home Assistant günlüklerini kontrol edin";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Henüz bir bağlantıdan herhangi bir depo eklemediniz.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Bazı depolar kaldırılamadı.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Kaldırma başarısız";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Önce kaldırın";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {seçilen depo artık görünmüyor. {marketplace} daha sonra tekrar ekleyebilirsiniz.}\
+  other {{count} seçilen depo artık görünmüyor. {marketplace} daha sonra tekrar ekleyebilirsiniz.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Seçilen depoları silmek istiyor musunuz?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "Artık {marketplace} bölümünde görünmüyor. Daha sonra tekrar ekleyebilirsiniz.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "{name} öğesini listeden kaldırmak ister misiniz?";
+"ui::panel::marketplace::custom_repositories::title" = "Özel depolar";
+"ui::panel::marketplace::dashboard::empty_header" = "{marketplace} öğesinde henüz hiçbir şey yok";
+"ui::panel::marketplace::dashboard::empty_text" = "{marketplace}, listesini topluluk kataloğundan alır; ancak bu kataloğa henüz erişilememiştir. Liste, yüklendiğinde burada görünecektir.";
+"ui::panel::marketplace::dashboard::no_data" = "Arama ve filtrelere uyan depo bulunamadı";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Depo bulunamadı";
+"ui::panel::marketplace::dashboard::search" = "{number} {number, plural,\
+  one {depoda arama yap}\
+  other {depoda arama yap}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "GitHub bağlantısı artık çalışmıyor. GitHub’a yeniden bağlanmak için {marketplace} entegrasyonunu yeniden yapılandırın.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "GitHub API’sının istek sınırına ulaşılmıştır. Sınır sıfırlandığında {marketplace} öğesi yeniden çalışır hale gelir.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "{marketplace} entegrasyonu kaldırılmıştır.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "{marketplace} öğesi kullanılamıyor; daha fazla bilgi için Home Assistant günlüklerini kontrol edin.";
+"ui::panel::marketplace::dialog::disabled::title" = "{marketplace} öğesi devre dışı bırakıldı";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Yoksay";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {yeni depo olarak işaretlenmeyecek.}\
+  other {{count} yeni depo olarak işaretlenmeyecek.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Yeni depoları silmek ister misiniz?";
+"ui::panel::marketplace::dialog::error::title" = "Hata";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "Bu işlem, {count, plural, one {adresindeki girdiyi,} other {adresindeki girdiyi, # adresindeki girdileri ve}} adresindeki girdileri, bunlara ait aygıtlar ve varlıklarla birlikte siler ve {name}adresindeki uygulamayı kaldırır. Bu işlem geri alınamaz.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "{name} için sil ve kaldırmak ister misiniz?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Sil ve kaldır";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Yok sayıldı";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} hala kurulu durumda ve bu kurulum, {marketplace} bölümünden yüklenen dosyalar üzerinde çalışıyor. Bu dosyalar olmadan yükleme başarısız olur ve cihazları ile varlıklar geride kalır. Önce bunu silin ya da {marketplace} bölümnün bunu silmesine izin verin ve {name} programı sizin adınıza kaldırın.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} kullanımda";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Entegrasyonu görüntüle";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "İçerir";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Güncellemeler, GitHub’da “ön sürüm” olarak işaretlenmiş sürümleri (örneğin beta sürümleri ve sürüm adayları) içerecektir. Bu sürümler test kullanıcıları içindir ve kararsız değişiklikler içerebilir. Bunları daha sonra tekrar hariç tutarsanız, yüklü olan ön sürüm, daha yeni bir kararlı sürüm yayınlanana kadar kalır.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "{name} öğesinin ön sürümleri dahil edilsin mi?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Bunu şimdi yapmak ister misin?";
+"ui::panel::marketplace::dialog::reload::description" = "Güncellenen kaynakların kullanılabilmesi için tarayıcınızı yeniden yüklemeniz gerekiyor.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "Seçilen bazı depoların yapılandırmaları doğrulanamadı.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "Depolar kontrol edilemiyor";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Bazı depolar kaldırılamadı.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Kaldırma işlemi başarısız oldu";
+"ui::panel::marketplace::dialog::uninstall::message" = "Bu işlem, {marketplace} öğesi tarafından bu amaçla yüklenen dosyaları kaldırır.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {seçilen depo kaldırılacaktır. Bu işlem, dosyaları siler. {marketplace} için kuruldu.}\
+  other {{count} seçilen depokaldırılacaktır. Bu işlem, dosyaları siler. {marketplace} için kuruldu.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {Seçilen depo} other { {count} adresindeki seçilen depolar}} kaldırılacaktır. {in_use, plural, one {Bunlardan birinin kurulumu} other {Bunlardan # 'sinin kurulumları}}, ilgili cihazlar ve varlıklarla birlikte silinecektir. Bu işlem geri alınamaz.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Seçilen depoları kaldırmak mı istiyorsunuz?";
+"ui::panel::marketplace::dialog::uninstall::title" = "{name} kaldırılsın mı?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Bir depo eklemek için GitHub bağlantısı gereklidir. “Ekle” seçeneğini tıkladığınızda, önce GitHub’a bağlanmanız istenir.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "{marketplace} öğesinde henüz bulunmayan bir öğeyi, doğrudan GitHub'daki sayfasından ekleyin. {marketplace} öğesinden her şey gibi, bu da topluluk tarafından oluşturulmuştur ve Home Assistant projesi tarafından test edilmemiş veya incelenmemiştir.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "GitHub bağlantısı";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "GitHub'daki sayfasının adresi, örneğin https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "GitHub bağlantısından ekle";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Tip";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Home Assistant'a ne kattığı. Genellikle belgelerinde hangisi olduğu belirtilir.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Burada birden fazla türde öğe bulunuyor. Eklemek istediğin öğeyi seç.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Bunun Home Assistant’a ne gibi bir katkı sağladığını anlayamadım. Ne olduğunu açıklayın.";
+"ui::panel::marketplace::dialog_install::already_installing" = "Bu zaten yükleniyor, lütfen bekleyin.";
+"ui::panel::marketplace::dialog_install::install_failed" = "Yükleme başarısız oldu. Ayrıntılar için Home Assistant günlüklerini kontrol edin.";
+"ui::panel::marketplace::dialog_install::install_intro" = "Bu işlem, Home Assistant’a {name} kurulumunun {version} sürümünü yükler.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} yüklendi";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} kurulumu kullanıcı arayüzünden yapılandırılmaz. Belgelerinde, nasıl kurulacağı ve kullanılacağı açıklanmaktadır. Home Assistant, yeniden başlatmanın ardından bunu yükler.";
+"ui::panel::marketplace::dialog_install::loading" = "Depo yükleniyor";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Kontrol paneli kaynaklarınız YAML formatında yönetilmektedir; bu nedenle, kurulumun ardından bu kaynağı yapılandırmanıza ekleyin:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "Bunu kendi sorumluluğunuzda yükleyebilirsiniz";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository}, {authors}tarafından geliştirilmiştir. Home Assistant projesi tarafından incelenmemiş veya desteklenmemektedir.";
+"ui::panel::marketplace::dialog_install::no_releases" = "Seçilebilecek başka sürüm yoktur.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "Daha eski bir sürüm hâlâ çalışabilir; aşağıdakilerden birini seçin.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Ön sürüm";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "Bu komut, {name} kurulumunu {version} sürümünü yeniden yükler.";
+"ui::panel::marketplace::dialog_install::release" = "Sürüm";
+"ui::panel::marketplace::dialog_install::release_installed" = "Yüklendi";
+"ui::panel::marketplace::dialog_install::release_latest" = "En Son";
+"ui::panel::marketplace::dialog_install::release_warning" = "Daha önceki bir sürüme dönmek için yedeği geri yüklemek daha güvenli bir yoldur.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "Sürümler yüklenemedi.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Anladığım kadarıyla bu, yerleşik entegrasyonun yerini alıyor";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "Bu, yerleşik {domain} entegrasyonunun yerini alır";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository}, {domain} etki alanını kullanır; bu etki alanı, Home Assistant ile birlikte gelen bir entegrasyona aittir. Yeniden başlatmanın ardından Home Assistant, bu entegrasyonla kurduğunuz her şey için yerleşik entegrasyon yerine bunu yükler. Daha önce kurduğunuz cihazlar ve hizmetler çalışmayabilir. Yerleşik entegrasyona yönelik düzeltmeler ve iyileştirmeler artık Home Assistant güncellemeleriyle size ulaşmaz ve Home Assistant projesi, bunun neden olduğu sorunlarda yardımcı olamaz. Yerleşik entegrasyona geri dönmek için, entegrasyonu kaldırın ve Home Assistant'ı yeniden başlatın.";
+"ui::panel::marketplace::dialog_install::restart" = "Yeni sürümü kullanmaya başlamak için Home Assistant’ın yeniden başlatılması gerekiyor.";
+"ui::panel::marketplace::dialog_install::update_intro" = "Bu güncelleme, {name} kurulumunu {installed} sürümünü {version} sürümüne günceller.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Belgeleri görüntüle";
+"ui::panel::marketplace::discover::intro" = "Topluluktaki kişiler tarafından hazırlanmış ve herkesle paylaşılmış. İşte başlangıç için birkaç örnek; ya da tüm içeriğe göz atabilirsiniz.";
+"ui::panel::marketplace::discover::popular" = "Popüler";
+"ui::panel::marketplace::discover::see_all" = "Tümünü gör";
+"ui::panel::marketplace::discover::title" = "Home Assistant’ı kendinize göre uyarlayın";
+"ui::panel::marketplace::discover::updated" = "Son güncellemeler";
+"ui::panel::marketplace::entry::disabled" = "{marketplace} öğesi devre dışı bırakıldı. Kullanmak için entegrasyon sayfasından etkinleştirin.";
+"ui::panel::marketplace::entry::failed" = "{marketplace} öğesi yüklenemedi; daha fazla bilgi için Home Assistant günlüklerini kontrol edin.";
+"ui::panel::marketplace::entry::failed_reason" = "{marketplace} öğesi yüklenemedi: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Entegrasyon sayfasını aç";
+"ui::panel::marketplace::entry::retrying" = "{marketplace} öğesi henüz başlatılamadı, birazdan yeniden denenecek";
+"ui::panel::marketplace::filters::connectivity" = "Bağlantı";
+"ui::panel::marketplace::filters::integration_category" = "Kategori";
+"ui::panel::marketplace::filters::source" = "Kaynak";
+"ui::panel::marketplace::filters::status" = "Durum";
+"ui::panel::marketplace::filters::type" = "Tip";
+"ui::panel::marketplace::github::add_repository_needs_github" = "GitHub'a bağlanarak {repository} adresindeki özel depoyu ekleyin, ardından bağlantıyı tekrar açın.";
+"ui::panel::marketplace::github::connect" = "GitHub'a bağlan";
+"ui::panel::marketplace::github::rate_limited" = "GitHub, {marketplace} öğesinin GitHub bağlantısı olmadan siteye erişebilme sıklığını sınırlamaktadır. Daha sonra tekrar deneyin veya daha yüksek bir sınır için GitHub'a bağlanın.";
+"ui::panel::marketplace::github::rate_limited_title" = "GitHub sınırına ulaşıldı";
+"ui::panel::marketplace::load_failed" = "{marketplace}, verilerini yükleyemedi: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Özel depolar";
+"ui::panel::marketplace::menu::dismiss" = "Yeni depoları reddet";
+"ui::panel::marketplace::menu::documentation" = "Dökümanlar";
+"ui::panel::marketplace::menu::download_source" = "Kaynağı indir";
+"ui::panel::marketplace::my::add_repository_description" = "{repository} adlı özel depoyu {marketplace} öğesine eklemek ister misiniz?";
+"ui::panel::marketplace::my::add_repository_title" = "Özel depo ekle";
+"ui::panel::marketplace::my::error" = "Bilinmeyen bir hata oluştu";
+"ui::panel::marketplace::my::faq_link" = "Home Assistant Sıkça Sorulan Sorular";
+"ui::panel::marketplace::my::not_supported" = "Bu yönlendirme desteklenmemektedir. Desteklenen yönlendirmeler ve bunların hangi sürümde eklenmiş olduğu hakkında bilgi için {link} adresini kontrol edin.";
+"ui::panel::marketplace::my::repository_not_found" = "{repository} adlı depo bulunamadı";
+"ui::panel::marketplace::not_loaded" = "{marketplace} öğesi kullanılamıyor. Kurtarma modunda veya başlatılamadığında yüklenmiyor; daha fazla bilgi için Home Assistant günlüklerini kontrol edin.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {{count} kez indirildi}\
+  other {{count} kez indirildi}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "GitHub'daki son değişiklik {time}";
+"ui::panel::marketplace::repository::community::made_by" = "{authors} ve {count, plural,\
+  one {tarafından hazırlanmıştır; bunlar,}\
+  other {adresinde yer alan pek çok kişiden ve}\
+} adresinde yer alan pek çok kişiden bazılarıdır. Bu içerik, Home Assistant projesi tarafından test edilmemiş veya incelenmemiştir.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Home Assistant topluluğuyla çalışmalarını paylaşan pek çok kişiden biri tarafından hazırlanmıştır. Home Assistant projesi tarafından test edilmemiş veya incelenmemiştir.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "GitHub'da açık sorun veya çekme isteği bulunmamaktadır";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} GitHub'da bir sorun açın veya çekme isteği gönderin}\
+  other {{count} GitHub'da açık sorun ve çekme istekleri}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} GitHub'da yıldız}\
+  other {{count} GitHub'da yıldız}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Topluluk tarafından oluşturuldu";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Sorun izleme sistemi";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Ön sürümler dahil";
+"ui::panel::marketplace::repository::details::requires" = "Home Assistant {version} veya daha yeni bir sürüm gereklidir";
+"ui::panel::marketplace::repository::details::source_code" = "Kaynak kodunu görüntüle";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Home Assistant’ı güncelleyin ya da menüdeki “Başka bir sürümü yükle” seçeneğini kullanarak daha eski bir sürümü seçin.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} yüklü ve kurulumu tamamlandı.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} yüklendi. Kullanmaya başlamak için kurun.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} yüklüdür. Kullanıcı arayüzünden yapılandırılmaz; kurulum ve kullanım talimatları, ürün belgelerinde açıklanmaktadır.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Açık entegrasyon";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Profili aç";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} yüklendi ve gösterge panosu kaynaklarınıza eklendi. Gösterge panosu düzenleyicisinden bunu bir gösterge panosuna ekleyin.";
+"ui::panel::marketplace::repository::next_step::restart" = "{name} kurulumunu kullanmaya başlamak için Home Assistant'ın yeniden başlatılması gerekiyor.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Home Assistant'ı Yeniden Başlat";
+"ui::panel::marketplace::repository::next_step::set_up" = "Kurulum";
+"ui::panel::marketplace::repository::next_step::template" = "{name} yüklüdür. Belgelerinde, şablonlarınızda nasıl kullanacağınız açıklanmaktadır.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} yüklüdür. Kullanmak için profilinizden bunu seçin.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "En yeni sürüm için Home Assistant {version} veya daha yeni bir sürüm gereklidir.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "En yeni sürüm, Home Assistant’ın daha yeni bir sürümünü gerektiriyor.";
+"ui::panel::marketplace::repository::status::available" = "{version} sürümü kuruluma hazır.";
+"ui::panel::marketplace::repository::status::not_installed" = "Yüklü değil";
+"ui::panel::marketplace::repository::status::pending_restart" = "Yeniden başlatma gerekli";
+"ui::panel::marketplace::repository::status::update_available" = "Güncelleme mevcut";
+"ui::panel::marketplace::repository::version_installed" = "Sürüm {version} kurulu";
+"ui::panel::marketplace::repository::version_skipped" = "Sürüm {installed} kuruldu, {version} atlandı";
+"ui::panel::marketplace::repository::version_update" = "{installed} sürümü yüklü, {version} sürümü kullanılabilir";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Yeniyi reddet";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Ön sürümleri hariç tut";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Ön sürümleri dahil et";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Başka bir sürümü yükle";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Sorun izleme sistemi";
+"ui::panel::marketplace::repository_menu::reinstall" = "Yeniden yükle";
+"ui::panel::marketplace::repository_menu::update_information" = "Bilgileri yenile";
+"ui::panel::marketplace::repository_source::catalog" = "Topluluk kataloğu";
+"ui::panel::marketplace::repository_source::custom" = "Özel depolar";
+"ui::panel::marketplace::repository_status::default" = "Mevcut";
+"ui::panel::marketplace::repository_status::installed" = "Yüklendi";
+"ui::panel::marketplace::repository_status::new" = "Yeni";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Güncelleme mevcut";
+"ui::panel::marketplace::repository_status::update_skipped" = "Güncelleme atlandı";
+"ui::panel::marketplace::tabs::add_from_link" = "Bağlantıdan ekle";
+"ui::panel::marketplace::tabs::browse" = "Gözat";
+"ui::panel::marketplace::tabs::discover" = "Keşfet";
+"ui::panel::marketplace::tabs::installed" = "Yüklendi";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# güncelleme}\
+  other {# güncelleme}\
+}";
+"ui::panel::marketplace::warning::continue" = "Devam et";
+"ui::panel::marketplace::warning::go_back" = "Geri Git";
+"ui::panel::marketplace::warning::intro" = "{marketplace} öğeler, topluluk katılımcıları tarafından oluşturulmuştur ve Home Assistant projesi tarafından incelenmemiştir. Bunları, diğer herhangi bir yazılımın eklentileri gibi değerlendirin.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Yükleme işleminden sonra sisteminizi yakından takip edin.";
+"ui::panel::marketplace::warning::mindful::read" = "Kılavuzu okuyun ve öğenin neleri değiştirdiğini anlayın.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Eğer bir sorun çıkarsa, programı hemen kaldırın.";
+"ui::panel::marketplace::warning::mindful_title" = "Bu yüzden dikkatli olun";
+"ui::panel::marketplace::warning::risks::access" = "Home Assistant ile her şeye erişin ve kontrol edin";
+"ui::panel::marketplace::warning::risks::data" = "Verilerinizi başkalarıyla paylaşın";
+"ui::panel::marketplace::warning::risks::internet" = "İnternete bağlanın";
+"ui::panel::marketplace::warning::risks::stability" = "Home Assistant’ı yavaşlatabilir veya çökmesine neden olabilir";
+"ui::panel::marketplace::warning::risks_title" = "Kurduğunuz her şey";
+"ui::panel::marketplace::warning::title" = "Şuradan yüklemeye başlamadan önce {marketplace}";
+"ui::panel::marketplace::warning::understand" = "Risklerin farkındayım ve kabul ediyorum";
 "ui::panel::my::component_not_loaded" = "Bu yeniden yönlendirme, Home Assistant örneğiniz tarafından desteklenmiyor. Bu yeniden yönlendirmeyi kullanmak için {integration} tümleştirmesine ihtiyacınız var.";
 "ui::panel::my::documentation" = "dokümantasyon";
 "ui::panel::my::download_app" = "Uygulamayı indirmek için buraya tıklayın";

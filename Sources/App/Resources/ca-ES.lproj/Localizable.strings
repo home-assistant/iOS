@@ -1319,6 +1319,8 @@ Afegeix el teu text aquí. També s'admeten variables de plantilla ✨";
 "native_home.more_info.settings.use_device_area_required" = "Una entitat principal sempre utilitza l'àrea del seu dispositiu.";
 "native_home.more_info.update.latest_version" = "Última versió";
 "native_home.my_link.title" = "My Home Assistant";
+"native_home.notifications.swipe_to_dismiss" = "Swipe left on a notification to dismiss it.";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "Swipe right on a notification to dismiss it.";
 "native_home.profile.server_settings" = "Configuració del servidor";
 "native_home.profile.server_settings_text" = "Per tancar la sessió en aquest servidor o eliminar-lo, ves a la configuració de l'aplicació.";
 "native_home.profile.server_settings_title" = "Vols obrir la configuració de l'aplicació?";

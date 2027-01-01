@@ -2868,6 +2868,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "This version of Home Assistant can't stream the log.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Waiting for log messages from {integration}…";
 "ui::panel::config::integrations::config_entry::manuf" = "{manufacturer} മുഖേന";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Uninstall";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Keep";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Uninstall failed. Check the Home Assistant logs for details.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} came from the {marketplace}. Its files stay on your system, and the {marketplace} keeps checking for updates until you uninstall it.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Also uninstall {name}?";
 "ui::panel::config::integrations::config_entry::no_area" = "ഇടം ഇല്ല";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "ഉപകരണങ്ങളോ ഉരുക്കളോ ഇല്ല";
 "ui::panel::config::integrations::config_entry::part_of" = "ഇതിൽപ്പെട്ടത്";
@@ -5285,8 +5290,228 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "ഈ കാഴ്ച ഇല്ലാതാക്കും.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "This view and all its sections will be deleted.";
 "ui::panel::lovelace::views::unnamed_view" = "പേരിടാത്ത കാഴ്ച";
+"ui::panel::marketplace::column::available_version" = "Available version";
+"ui::panel::marketplace::column::downloads" = "Downloads";
 "ui::panel::marketplace::column::installed_version" = "Installed version";
+"ui::panel::marketplace::column::last_updated" = "Activity";
+"ui::panel::marketplace::column::name" = "Repository name";
+"ui::panel::marketplace::column::source" = "Source";
+"ui::panel::marketplace::column::stars" = "Stars";
+"ui::panel::marketplace::column::status" = "Status";
+"ui::panel::marketplace::column::type" = "Type";
+"ui::panel::marketplace::common::install" = "Install";
+"ui::panel::marketplace::common::learn_more" = "Learn more";
+"ui::panel::marketplace::common::reload" = "Reload";
+"ui::panel::marketplace::common::repository" = "Repository";
+"ui::panel::marketplace::common::retry" = "Retry";
+"ui::panel::marketplace::common::show" = "Show details";
+"ui::panel::marketplace::common::type::integration" = "Integration";
+"ui::panel::marketplace::common::type::plugin" = "Dashboard";
+"ui::panel::marketplace::common::type::template" = "Template";
 "ui::panel::marketplace::common::type::theme" = "Theme";
+"ui::panel::marketplace::common::uninstall" = "Uninstall";
+"ui::panel::marketplace::common::unknown_error" = "Unknown error, check the Home Assistant logs";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "You have not added any repositories from a link yet.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Some repositories could not be removed.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Remove failed";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Uninstall it first";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {The selected repository no longer shows in the {marketplace}. You can add it again later.}\
+  other {The {count} selected repositories no longer show in the {marketplace}. You can add them again later.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Remove selected repositories?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "It no longer shows in the {marketplace}. You can add it again later.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "Remove {name} from the list?";
+"ui::panel::marketplace::custom_repositories::title" = "Custom repositories";
+"ui::panel::marketplace::dashboard::empty_header" = "Nothing in the {marketplace} yet";
+"ui::panel::marketplace::dashboard::empty_text" = "The {marketplace} gets its list from the community catalog, which could not be reached yet. The list shows up here once it loads.";
+"ui::panel::marketplace::dashboard::no_data" = "No repositories matching search and filters";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Repository not found";
+"ui::panel::marketplace::dashboard::search" = "Search {number} {number, plural,\
+  one {repository}\
+  other {repositories}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "The GitHub connection no longer works. Reconfigure the {marketplace} integration to connect GitHub again.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "The GitHub API rate limit has been reached. The {marketplace} works again once the limit resets.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "The {marketplace} integration has been removed.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "The {marketplace} is unavailable, check the Home Assistant logs for more information.";
+"ui::panel::marketplace::dialog::disabled::title" = "The {marketplace} is disabled";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Dismiss";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {The new repository will no longer be marked as new.}\
+  other {The {count} new repositories will no longer be marked as new.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Dismiss new repositories?";
+"ui::panel::marketplace::dialog::error::title" = "Error";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "This deletes {count, plural, one {its entry} other {its # entries}} with their devices and entities, and uninstalls {name}. This cannot be undone.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Delete and uninstall {name}?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Delete and uninstall";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Ignored";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} is still set up, and that setup runs on the files the {marketplace} installed. Without them it would fail to load and leave its devices and entities behind. Delete it first, or let the {marketplace} delete it and uninstall {name} for you.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} is in use";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "View integration";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Include";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Updates will include versions marked as pre-release on GitHub, such as betas and release candidates. They are for testers and can contain unstable changes. If you exclude them again later, an installed pre-release stays until a newer stable version is out.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Include pre-releases of {name}?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Do you want to do that now?";
+"ui::panel::marketplace::dialog::reload::description" = "You need to reload your browser for the updated resources to be used.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "The setups of some selected repositories could not be verified.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "Unable to check repositories";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Some repositories could not be uninstalled.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Uninstall failed";
+"ui::panel::marketplace::dialog::uninstall::message" = "This removes the files the {marketplace} installed for it.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {The selected repository will be uninstalled. This removes the files the {marketplace} installed for it.}\
+  other {The {count} selected repositories will be uninstalled. This removes the files the {marketplace} installed for them.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {The selected repository} other {The {count} selected repositories}} will be uninstalled. {in_use, plural, one {The setup of one of them} other {The setups of # of them}} will be deleted with their devices and entities. This cannot be undone.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Uninstall selected repositories?";
+"ui::panel::marketplace::dialog::uninstall::title" = "Uninstall {name}?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Adding a repository needs a GitHub connection. When you select Add, you are asked to connect GitHub first.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Add something that is not in the {marketplace} yet, straight from its page on GitHub. Like everything in the {marketplace}, it is made by the community and not tested or reviewed by the Home Assistant project.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "GitHub link";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "The address of its page on GitHub, like https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Add from a GitHub link";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Type";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "What it adds to Home Assistant. Its documentation usually says which one it is.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "This holds more than one kind of thing. Pick the one to add.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Could not tell what this adds to Home Assistant. Pick what it is.";
+"ui::panel::marketplace::dialog_install::already_installing" = "This is already being installed, hold on.";
+"ui::panel::marketplace::dialog_install::install_failed" = "Installation failed. Check the Home Assistant logs for details.";
+"ui::panel::marketplace::dialog_install::install_intro" = "This installs {name} version {version} in Home Assistant.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} is installed";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} is not set up from the user interface. Its documentation explains how to set it up and use it. Home Assistant loads it after a restart.";
+"ui::panel::marketplace::dialog_install::loading" = "Loading repository";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Your dashboard resources are managed in YAML, so add this resource to your configuration after the installation:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "You install this at your own risk";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} is made by {authors}. It is not reviewed or supported by the Home Assistant project.";
+"ui::panel::marketplace::dialog_install::no_releases" = "There are no other versions to choose from.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "An earlier version may still work, select one below.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Pre-release";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "This installs version {version} of {name} again.";
+"ui::panel::marketplace::dialog_install::release" = "Version";
+"ui::panel::marketplace::dialog_install::release_installed" = "Installed";
+"ui::panel::marketplace::dialog_install::release_latest" = "Latest";
+"ui::panel::marketplace::dialog_install::release_warning" = "To go back to an earlier version, restoring a backup is the safer way.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "Could not load the versions.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "I understand this replaces the built-in integration";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "This replaces the built-in {domain} integration";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} uses the {domain} domain, which belongs to an integration that comes with Home Assistant. After a restart, Home Assistant loads this one instead of the built-in integration, for everything you set up with it. Devices and services you already set up may stop working. Fixes and improvements to the built-in integration no longer reach you with Home Assistant updates, and the Home Assistant project cannot help with problems it causes. To go back to the built-in integration, uninstall it and restart Home Assistant.";
+"ui::panel::marketplace::dialog_install::restart" = "Home Assistant needs a restart to start using the new version.";
+"ui::panel::marketplace::dialog_install::update_intro" = "This updates {name} from version {installed} to {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "View documentation";
+"ui::panel::marketplace::discover::intro" = "Made by people in the community and shared with everyone. Here are some to start with, or browse everything.";
+"ui::panel::marketplace::discover::popular" = "Popular";
+"ui::panel::marketplace::discover::see_all" = "See all";
+"ui::panel::marketplace::discover::title" = "Make Home Assistant yours";
+"ui::panel::marketplace::discover::updated" = "Recently updated";
+"ui::panel::marketplace::entry::disabled" = "The {marketplace} is disabled. Enable it on the integration page to use it.";
+"ui::panel::marketplace::entry::failed" = "The {marketplace} could not be loaded, check the Home Assistant logs for more information.";
+"ui::panel::marketplace::entry::failed_reason" = "The {marketplace} could not be loaded: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Open integration page";
+"ui::panel::marketplace::entry::retrying" = "The {marketplace} could not start yet, retrying in a moment";
+"ui::panel::marketplace::filters::connectivity" = "Connectivity";
+"ui::panel::marketplace::filters::integration_category" = "Category";
+"ui::panel::marketplace::filters::source" = "Source";
+"ui::panel::marketplace::filters::status" = "Status";
+"ui::panel::marketplace::filters::type" = "Type";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Connect GitHub to add the custom repository {repository}, then open the link again.";
+"ui::panel::marketplace::github::connect" = "Connect GitHub";
+"ui::panel::marketplace::github::rate_limited" = "GitHub limits how often the {marketplace} can reach it without a GitHub connection. Try again later, or connect GitHub for a higher limit.";
+"ui::panel::marketplace::github::rate_limited_title" = "GitHub limit reached";
+"ui::panel::marketplace::load_failed" = "The {marketplace} could not load its data: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Custom repositories";
+"ui::panel::marketplace::menu::dismiss" = "Dismiss new repositories";
+"ui::panel::marketplace::menu::documentation" = "Documentation";
+"ui::panel::marketplace::menu::download_source" = "Download source";
+"ui::panel::marketplace::my::add_repository_description" = "Add the custom repository {repository} to the {marketplace}?";
+"ui::panel::marketplace::my::add_repository_title" = "Add custom repository";
+"ui::panel::marketplace::my::error" = "An unknown error occurred";
+"ui::panel::marketplace::my::faq_link" = "My Home Assistant FAQ";
+"ui::panel::marketplace::my::not_supported" = "This redirect is not supported. Check the {link} for the supported redirects and the version they were introduced.";
+"ui::panel::marketplace::my::repository_not_found" = "Repository {repository} not found";
+"ui::panel::marketplace::not_loaded" = "The {marketplace} is not available. It does not load in recovery mode or when it failed to start, check the Home Assistant logs for more information.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {Downloaded {count} time}\
+  other {Downloaded {count} times}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Last change on GitHub {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Made by {authors}, {count, plural,\
+  one {one of the many people}\
+  other {some of the many people}\
+} sharing their work with the Home Assistant community. It is not tested or reviewed by the Home Assistant project.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Made by one of the many people sharing their work with the Home Assistant community. It is not tested or reviewed by the Home Assistant project.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "No open issues or pull requests on GitHub";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} open issue or pull request on GitHub}\
+  other {{count} open issues and pull requests on GitHub}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} star on GitHub}\
+  other {{count} stars on GitHub}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Made by the community";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Issue tracker";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Pre-releases included";
+"ui::panel::marketplace::repository::details::requires" = "Requires Home Assistant {version} or newer";
+"ui::panel::marketplace::repository::details::source_code" = "View source code";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Update Home Assistant, or select an earlier version with Install another version in the menu.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} is installed and set up.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} is installed. Set it up to start using it.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} is installed. It is not set up from the user interface, its documentation explains how to set it up and use it.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Open integration";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Open profile";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} is installed and added to your dashboard resources. Add it to a dashboard from the dashboard editor.";
+"ui::panel::marketplace::repository::next_step::restart" = "Home Assistant needs a restart to start using {name}.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Restart Home Assistant";
+"ui::panel::marketplace::repository::next_step::set_up" = "Set up";
+"ui::panel::marketplace::repository::next_step::template" = "{name} is installed. Its documentation explains how to use it in your templates.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} is installed. Select it in your profile to use it.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "The newest version needs Home Assistant {version} or newer.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "The newest version needs a newer version of Home Assistant.";
+"ui::panel::marketplace::repository::status::available" = "Version {version} is available to install.";
+"ui::panel::marketplace::repository::status::not_installed" = "Not installed";
+"ui::panel::marketplace::repository::status::pending_restart" = "Restart required";
+"ui::panel::marketplace::repository::status::update_available" = "Update available";
+"ui::panel::marketplace::repository::version_installed" = "Version {version} installed";
+"ui::panel::marketplace::repository::version_skipped" = "Version {installed} installed, {version} skipped";
+"ui::panel::marketplace::repository::version_update" = "Version {installed} installed, {version} available";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Dismiss new";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Exclude pre-releases";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Include pre-releases";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Install another version";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Issue tracker";
+"ui::panel::marketplace::repository_menu::reinstall" = "Reinstall";
+"ui::panel::marketplace::repository_menu::update_information" = "Refresh information";
+"ui::panel::marketplace::repository_source::catalog" = "Community catalog";
+"ui::panel::marketplace::repository_source::custom" = "Custom repositories";
+"ui::panel::marketplace::repository_status::default" = "Available";
+"ui::panel::marketplace::repository_status::installed" = "Installed";
+"ui::panel::marketplace::repository_status::new" = "New";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Update available";
+"ui::panel::marketplace::repository_status::update_skipped" = "Update skipped";
+"ui::panel::marketplace::tabs::add_from_link" = "Add from link";
+"ui::panel::marketplace::tabs::browse" = "Browse";
+"ui::panel::marketplace::tabs::discover" = "Discover";
+"ui::panel::marketplace::tabs::installed" = "Installed";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# update}\
+  other {# updates}\
+}";
+"ui::panel::marketplace::warning::continue" = "Continue";
+"ui::panel::marketplace::warning::go_back" = "Go back";
+"ui::panel::marketplace::warning::intro" = "{marketplace} items are made by community contributors and are not reviewed by the Home Assistant project. Treat them like plugins for any other software.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Keep an eye on your system after installing.";
+"ui::panel::marketplace::warning::mindful::read" = "Read the documentation and understand what the item changes.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "If something goes wrong, uninstall it right away.";
+"ui::panel::marketplace::warning::mindful_title" = "So be mindful";
+"ui::panel::marketplace::warning::risks::access" = "Access and control everything in Home Assistant";
+"ui::panel::marketplace::warning::risks::data" = "Share your data with others";
+"ui::panel::marketplace::warning::risks::internet" = "Connect to the internet";
+"ui::panel::marketplace::warning::risks::stability" = "Slow down or crash Home Assistant";
+"ui::panel::marketplace::warning::risks_title" = "Anything you install can";
+"ui::panel::marketplace::warning::title" = "Before you install from the {marketplace}";
+"ui::panel::marketplace::warning::understand" = "I understand the risks and agree";
 "ui::panel::my::component_not_loaded" = "ഈ റീഡയറക്‌ടിനെ നിങ്ങളുടെ ഹോം അസിസ്റ്റന്റ് ഇൻസ്റ്റൻസ് പിന്തുണയ്‌ക്കുന്നില്ല. ഈ റീഡയറക്‌ട് ഉപയോഗിക്കുന്നതിന് നിങ്ങൾക്ക് {integration} എന്ന ഇന്റഗ്രേഷൻ ആവശ്യമാണ്.";
 "ui::panel::my::documentation" = "ഡോക്യുമെന്റേഷൻ";
 "ui::panel::my::download_app" = "ആപ്പ് ഡൗൺലോഡ് ചെയ്യാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക";

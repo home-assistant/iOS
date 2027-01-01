@@ -2875,6 +2875,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "Tato verze Home Assistanta neumí streamovat protokol.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Čekání na zprávy protokolu od {integration}…";
 "ui::panel::config::integrations::config_entry::manuf" = "od {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Odinstalovat";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Ponechat";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Odinstalace se nezdařila. Podrobnosti naleznete v protokolech Home Assistanta.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} pochází z {marketplace}. Jeho soubory zůstávají ve vašem systému a {marketplace} neustále kontroluje aktualizace, dokud jej neodinstalujete.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Odinstalovat také {name}?";
 "ui::panel::config::integrations::config_entry::no_area" = "Žádná oblast";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Žádná zařízení ani entity";
 "ui::panel::config::integrations::config_entry::part_of" = "Část";
@@ -5296,8 +5301,228 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Tento pohled bude smazán.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Tento pohled a všechny jeho části budou smazány.";
 "ui::panel::lovelace::views::unnamed_view" = "Nepojmenovaný pohled";
+"ui::panel::marketplace::column::available_version" = "Dostupná verze";
+"ui::panel::marketplace::column::downloads" = "Stahování";
 "ui::panel::marketplace::column::installed_version" = "Nainstalovaná verze";
+"ui::panel::marketplace::column::last_updated" = "Aktivita";
+"ui::panel::marketplace::column::name" = "Název repozitáře";
+"ui::panel::marketplace::column::source" = "Zdroj";
+"ui::panel::marketplace::column::stars" = "Hvězdičky";
+"ui::panel::marketplace::column::status" = "Stav";
+"ui::panel::marketplace::column::type" = "Typ";
+"ui::panel::marketplace::common::install" = "Nainstalovat";
+"ui::panel::marketplace::common::learn_more" = "Více informací";
+"ui::panel::marketplace::common::reload" = "Znovu načíst";
+"ui::panel::marketplace::common::repository" = "Repozitář";
+"ui::panel::marketplace::common::retry" = "Zkusit znovu";
+"ui::panel::marketplace::common::show" = "Zobrazit podrobnosti";
+"ui::panel::marketplace::common::type::integration" = "Integrace";
+"ui::panel::marketplace::common::type::plugin" = "Ovládací panel";
+"ui::panel::marketplace::common::type::template" = "Šablona";
 "ui::panel::marketplace::common::type::theme" = "Motiv";
+"ui::panel::marketplace::common::uninstall" = "Odinstalovat";
+"ui::panel::marketplace::common::unknown_error" = "Neznámá chyba, zkontrolujte protokoly Home Assistanta";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Zatím jste nepřidali z odkazu žádné repozitáře.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Některé repozitáře se nepodařilo odebrat.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Odebrání se nezdařilo";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Nejprve jej odinstalujte";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {Vybraný repozitář se již nezobrazuje na {marketplace}. Můžete jej později znovu přidat.}\
+  other {{count} vybraných repozitářů se již nezobrazuje na {marketplace}. Můžete je později znovu přidat.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Odebrat vybrané repozitáře?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "Již se nezobrazuje na {marketplace}. Můžete ho později znovu přidat.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "Odebrat {name} ze seznamu?";
+"ui::panel::marketplace::custom_repositories::title" = "Vlastní repozitáře";
+"ui::panel::marketplace::dashboard::empty_header" = "Na {marketplace} zatím nic není";
+"ui::panel::marketplace::dashboard::empty_text" = "{marketplace} načítá svůj seznam z komunitního katalogu, ke kterému zatím není možné se připojit. Seznam se zde zobrazí, jakmile se načte.";
+"ui::panel::marketplace::dashboard::no_data" = "Vyhledávání a filtrům neodpovídají žádné repozitáře";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Repozitář nebyl nalezen";
+"ui::panel::marketplace::dashboard::search" = "Hledat v {number} {number, plural,\
+  one {repozitáři}\
+  other {repozitářích}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "Připojení ke GitHubu již nefunguje. Přenastavte integraci {marketplace}, abyste se znovu připojili ke GitHubu.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "Byl dosažen limit rychlosti API GitHubu. {marketplace} bude po resetování limitu opět fungovat.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "Integrace {marketplace} byla odebrána.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "{marketplace} není dostupné; další informace naleznete v protokolech Home Assistanta.";
+"ui::panel::marketplace::dialog::disabled::title" = "{marketplace} je zakázáno";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Zavřít";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {Nový repozitář již nebude označen jako nový.}\
+  other {{count} nových repozitářů již nebude označeno jako nové.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Zavřít nové repozitáře?";
+"ui::panel::marketplace::dialog::error::title" = "Chyba";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "Tím se smaže {count, plural, one {jeho záznam} other {jeho # záznamů}} s jejich zařízeními a entitami, a odinstaluje {name}. Toto se nedá vrátit zpět.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Smazat a odinstalovat {name}?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Smazat a odinstalovat";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Ignorováno";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} je stále nainstalován a tento instalační program běží na souborech, které nainstalovalo {marketplace}. Bez nich by se nenačetl a zanechal by svá zařízení a entity. Nejprve ho smažte, nebo nechte {marketplace}, aby ho smazalo a odinstalovalo {name}.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} je používán";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Zobrazit integraci";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Zahrnout";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Mezi aktualizace budou patřit vydání označené na GitHubu jako předběžné, například beta verze a kandidáti na vydání. Jsou určeny pro testery a mohou obsahovat nestabilní změny. Pokud je později znovu vyloučíte, nainstalovaná předběžná verze zůstane zachována, dokud nebude vydána novější stabilní verze.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Zahrnout předběžná vydání {name}?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Chceš to udělat hned?";
+"ui::panel::marketplace::dialog::reload::description" = "Pro použití aktualizovaných zdrojů je nutné restartovat prohlížeč.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "Nastavení některých vybraných repozitářů se nepodařilo ověřit.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "Nelze zkontrolovat repozitáře";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Některé repozitáře se nepodařilo odinstalovat.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Odinstalace se nezdařila";
+"ui::panel::marketplace::dialog::uninstall::message" = "Tím se odeberou soubory, které pro něj {marketplace} nainstalovalo.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {Vybraný repozitář bude odinstalován. Tím dojde k odebrání souborů, které pro něj nainstalovalo {marketplace}.}\
+  other {{count} vybraných repozitářů bude odinstalováno. Tím dojde k odebrání souborů, které pro ně nainstalovalo {marketplace}.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {Vybrané úložiště bude odinstalováno.} other {{count} vybraných úložišť bude odinstalováno.}} {in_use, plural, one {Instalace jednoho z nich bude smazána spolu s příslušnými zařízeními a entitami.} other {Instalace # z nich bude smazáno spolu s příslušnými zařízeními a entitami.}} Tuto akci nelze vrátit zpět.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Odinstalovat vybrané repozitáře?";
+"ui::panel::marketplace::dialog::uninstall::title" = "Odinstalovat {name}?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Přidání repozitáře vyžaduje připojení ke GitHubu. Po výběru volby pro přidání budete nejprve vyzváni k připojení ke GitHubu.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Přidejte něco, co ještě není na {marketplace} a to přímo ze stránky na GitHubu. Stejně jako vše na {marketplace}, je to vytvořeno komunitou a nebylo testováno ani ověřeno projektem Home Assistanta.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "Odkaz na GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "Adresa stránky na GitHubu, například https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Přidat z odkazu na GitHubu";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Typ";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Co přináší do Home Assistanta. V dokumentaci se obvykle uvádí, o který z nich se jedná.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Zde je více než jeden druh položky. Vyberte tu, kterou chcete přidat.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Nepodařilo se určit, co to přidává do Home Assistanta. Vyberte, co to je.";
+"ui::panel::marketplace::dialog_install::already_installing" = "Tohle se už instaluje, počkejte.";
+"ui::panel::marketplace::dialog_install::install_failed" = "Instalace se nezdařila. Podrobnosti naleznete v protokolech Home Assistanta.";
+"ui::panel::marketplace::dialog_install::install_intro" = "Tím se do Home Assistanta nainstaluje {name} verze {version} .";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} je nainstalován";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} se nenastavuje prostřednictvím uživatelského rozhraní. V dokumentaci je vysvětleno, jak jej nastavit a používat. Home Assistant jej načte po restartu.";
+"ui::panel::marketplace::dialog_install::loading" = "Načítání repozitáře";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Zdroje vašeho ovládacího panelu se spravují v YAML, proto po instalaci přidejte tento zdroj do svého nastavení:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "Instalujete to na vlastní nebezpečí";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} je vytvořen: {authors}. Projekt Home Assistant jej neověřuje ani nepodporuje.";
+"ui::panel::marketplace::dialog_install::no_releases" = "Neexistují žádné jiné verze na výběr.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "Stále může fungovat starší verze; vyberte jednu z níže uvedených.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Předběžné vydání";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "Tím se znovu nainstaluje {name} verze {version}.";
+"ui::panel::marketplace::dialog_install::release" = "Verze";
+"ui::panel::marketplace::dialog_install::release_installed" = "Nainstalováno";
+"ui::panel::marketplace::dialog_install::release_latest" = "Nejnovější";
+"ui::panel::marketplace::dialog_install::release_warning" = "Pro návrat k dřívější verzi je bezpečnějším způsobem obnovení ze zálohy.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "Nepodařilo se načíst verze.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Chápu, že to nahrazuje vestavěnou integraci";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "Toto nahrazuje vestavěnou integraci {domain}";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} využívá doménu {domain}, která patří k integraci dodávané s Home Assistantem. Po restartu Home Assistanta se načte tato integrace namísto vestavěné, a to pro vše, co jste s ní nastavili. Zařízení a služby, které jste již nastavili, mohou přestat fungovat. Opravy a vylepšení vestavěné integrace se k vám již nebudou dostávat prostřednictvím aktualizací Home Assistanta a projekt Home Assistant vám nebude schopen pomoci s problémy, které tato integrace způsobuje. Chcete-li se vrátit k vestavěné integraci, odinstalujte ji a restartujte Home Assistanta.";
+"ui::panel::marketplace::dialog_install::restart" = "Abyste mohli začít používat novou verzi, je třeba restartovat Home Assistanta.";
+"ui::panel::marketplace::dialog_install::update_intro" = "Tímto se aktualizuje {name} z verze {installed} na {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Zobrazit dokumentaci";
+"ui::panel::marketplace::discover::intro" = "Vytvořeno lidmi z komunity a sdíleno se všemi. Tady je pár tipů na začátek, nebo si můžete prohlédnout vše.";
+"ui::panel::marketplace::discover::popular" = "Populární";
+"ui::panel::marketplace::discover::see_all" = "Zobrazit vše";
+"ui::panel::marketplace::discover::title" = "Přizpůsobte si Home Assistanta";
+"ui::panel::marketplace::discover::updated" = "Nedávno aktualizováno";
+"ui::panel::marketplace::entry::disabled" = "{marketplace} je zakázáno. Chcete-li ho používat, povolte jej na stránce integrace.";
+"ui::panel::marketplace::entry::failed" = "{marketplace} se nepodařilo načíst; další informace naleznete v protokolech Home Assistanta.";
+"ui::panel::marketplace::entry::failed_reason" = "{marketplace} se nepodařilo načíst: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Otevřít stránku integrace";
+"ui::panel::marketplace::entry::retrying" = "{marketplace} se zatím nepodařilo spustit; pokus o opětovné spuštění za chvíli";
+"ui::panel::marketplace::filters::connectivity" = "Připojení";
+"ui::panel::marketplace::filters::integration_category" = "Kategorie";
+"ui::panel::marketplace::filters::source" = "Zdroj";
+"ui::panel::marketplace::filters::status" = "Stav";
+"ui::panel::marketplace::filters::type" = "Typ";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Propojte GitHub a přidejte vlastní repozitář {repository} a poté odkaz znovu otevřete.";
+"ui::panel::marketplace::github::connect" = "Připojit GitHub";
+"ui::panel::marketplace::github::rate_limited" = "GitHub omezuje, jak často se k němu {marketplace} může dostat bez připojení ke GitHubu. Zkuste to znovu později nebo se připojte ke GitHubu a nastavte vyšší limit.";
+"ui::panel::marketplace::github::rate_limited_title" = "Byl dosažen limit na GitHubu";
+"ui::panel::marketplace::load_failed" = "{marketplace} nemohlo načíst svá data: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Vlastní repozitáře";
+"ui::panel::marketplace::menu::dismiss" = "Zrušit nové repozitáře";
+"ui::panel::marketplace::menu::documentation" = "Dokumentace";
+"ui::panel::marketplace::menu::download_source" = "Stáhnout zdroj";
+"ui::panel::marketplace::my::add_repository_description" = "Přidat vlastní repozitář {repository} do {marketplace}?";
+"ui::panel::marketplace::my::add_repository_title" = "Přidat vlastní repozitář";
+"ui::panel::marketplace::my::error" = "Došlo k neznámé chybě";
+"ui::panel::marketplace::my::faq_link" = "Časté dotazy týkající se Můj Home Assistant";
+"ui::panel::marketplace::my::not_supported" = "Toto přesměrování není podporováno. Zkontrolujte {link} pro podporované přesměrování a verzi, ve které byly zavedeny.";
+"ui::panel::marketplace::my::repository_not_found" = "Repozitář {repository} nebyl nalezen";
+"ui::panel::marketplace::not_loaded" = "{marketplace} není dostupné. Nenačte se v režimu obnovení nebo pokud se jej nepodařilo spustit; další informace naleznete v protokolech Home Assistanta.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {Staženo {count}krát}\
+  other {Staženo {count}krát}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Poslední změna na GitHubu: {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Vytvořeno {authors}, {count, plural,\
+  one {- jedním z mnoha lidí}\
+  other {- dalšími z mnoha lidí}\
+}, kteří sdílejí svou práci s komunitou Home Assistanta. Tento projekt nebyl otestován ani ověřen projektem Home Assistanta.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Vytvořeno jedním z mnoha lidí, kteří sdílejí svou práci s komunitou Home Assistanta. Tento projekt nebyl otestován ani ověřen projektem Home Assistanta.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "Žádné otevřené problémy ani žádosti o změny na GitHubu";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} otevřený problém a/nebo pull request na GitHubu}\
+  other {{count} otevřených problémů a/nebo pull requestů na GitHubu}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} hvězdička na GitHubu}\
+  other {{count} hvězdiček na GitHubu}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Vytvořeno komunitou";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Sledování problémů";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Byla zahrnuta i předběžná vydání";
+"ui::panel::marketplace::repository::details::requires" = "Vyžaduje Home Assistanta {version} nebo novější";
+"ui::panel::marketplace::repository::details::source_code" = "Zobrazit zdrojový kód";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Aktualizujte Home Assistanta nebo vyberte starší verzi pomocí volby \"Nainstalovat jinou verzi\" v menu.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} je nainstalován a nastaven.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} je nainstalován. Nastavte jej, abyste ho mohli začít používat.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} je nainstalován. Neinstaluje se z uživatelského rozhraní; jeho dokumentace vysvětluje, jak jej nastavit a používat.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Otevřít integraci";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Otevřít profil";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} je nainstalován a přidán do zdrojů vašeho ovládacího panelu. Přidejte jej do ovládacího panelu z editoru ovládacích panelů.";
+"ui::panel::marketplace::repository::next_step::restart" = "Aby bylo možné začít používat {name}, je třeba restartovat Home Assistanta.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Restartovat Home Assistanta";
+"ui::panel::marketplace::repository::next_step::set_up" = "Nastavit";
+"ui::panel::marketplace::repository::next_step::template" = "{name} je nainstalován. Jeho dokumentace vysvětluje, jak jej používat ve vašich šablonách.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} je nainstalován. Vyberte jej ve svém profilu, abyste jej mohli použít.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "Nejnovější verze potřebuje Home Assistanta {version} nebo novější.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "Nejnovější verze vyžaduje novější verzi Home Assistanta.";
+"ui::panel::marketplace::repository::status::available" = "Verze {version} je dostupná k instalaci.";
+"ui::panel::marketplace::repository::status::not_installed" = "Nenainstalováno";
+"ui::panel::marketplace::repository::status::pending_restart" = "Je vyžadován restart";
+"ui::panel::marketplace::repository::status::update_available" = "Je dostupná aktualizace";
+"ui::panel::marketplace::repository::version_installed" = "Je nainstalována verze {version}";
+"ui::panel::marketplace::repository::version_skipped" = "Nainstalována verze {installed}, přeskočena verze {version}";
+"ui::panel::marketplace::repository::version_update" = "Je nainstalována verze {installed}, je dostupná verze {version}";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Zrušit novou";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Vyloučit předběžná vydání";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Zahrnout předběžná vydání";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Nainstalovat jinou verzi";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Sledování problémů";
+"ui::panel::marketplace::repository_menu::reinstall" = "Přeinstalovat";
+"ui::panel::marketplace::repository_menu::update_information" = "Obnovit informace";
+"ui::panel::marketplace::repository_source::catalog" = "Komunitní katalog";
+"ui::panel::marketplace::repository_source::custom" = "Vlastní repozitáře";
+"ui::panel::marketplace::repository_status::default" = "Dostupné";
+"ui::panel::marketplace::repository_status::installed" = "Nainstalováno";
+"ui::panel::marketplace::repository_status::new" = "Nový";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Je dostupná aktualizace";
+"ui::panel::marketplace::repository_status::update_skipped" = "Aktualizace byla přeskočena";
+"ui::panel::marketplace::tabs::add_from_link" = "Přidat z odkazu";
+"ui::panel::marketplace::tabs::browse" = "Procházet";
+"ui::panel::marketplace::tabs::discover" = "Zjistit";
+"ui::panel::marketplace::tabs::installed" = "Nainstalováno";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# aktualizace}\
+  other {# aktualizací}\
+}";
+"ui::panel::marketplace::warning::continue" = "Pokračovat";
+"ui::panel::marketplace::warning::go_back" = "Vrátit se";
+"ui::panel::marketplace::warning::intro" = "Položky na {marketplace} jsou vytvářeny komunitními přispěvateli a nejsou ověřovány projektem Home Assistant. Zacházejte s nimi jako s pluginy pro jakýkoli jiný software.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Po instalaci sledujte svůj systém.";
+"ui::panel::marketplace::warning::mindful::read" = "Přečtěte si dokumentaci a seznamte se s tím, co se u dané položky mění.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Pokud se něco pokazí, ihned program odinstalujte.";
+"ui::panel::marketplace::warning::mindful_title" = "Takže buďte opatrní";
+"ui::panel::marketplace::warning::risks::access" = "Může mít přístup a ovládání všeho v Home Assistantovi";
+"ui::panel::marketplace::warning::risks::data" = "Může sdílet data s ostatními";
+"ui::panel::marketplace::warning::risks::internet" = "Se může připojit k internetu";
+"ui::panel::marketplace::warning::risks::stability" = "Může zpomalit nebo havarovat Home Assistanta";
+"ui::panel::marketplace::warning::risks_title" = "Všechno, co nainstalujete:";
+"ui::panel::marketplace::warning::title" = "Než provedete instalaci z {marketplace}";
+"ui::panel::marketplace::warning::understand" = "Chápu rizika a souhlasím s nimi";
 "ui::panel::my::component_not_loaded" = "Toto přesměrování není vaší instancí Home Assistanta podporováno. Potřebujete integraci \"{integration}\", aby šlo použít toto přesměrování.";
 "ui::panel::my::documentation" = "dokumentace";
 "ui::panel::my::download_app" = "Klepněte zde pro stažení aplikace";

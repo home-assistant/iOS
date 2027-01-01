@@ -1319,6 +1319,8 @@ Skriv din tekst her. Du kan bruge skabelonvariabler ✨";
 "native_home.more_info.settings.use_device_area_required" = "En hovedentitet bruger altid samme område som enheden.";
 "native_home.more_info.update.latest_version" = "Nyeste version";
 "native_home.my_link.title" = "My Home Assistant";
+"native_home.notifications.swipe_to_dismiss" = "Swipe left on a notification to dismiss it.";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "Swipe right on a notification to dismiss it.";
 "native_home.profile.server_settings" = "Serverindstillinger";
 "native_home.profile.server_settings_text" = "Du kan logge ud af serveren eller fjerne den i appens indstillinger.";
 "native_home.profile.server_settings_title" = "Åbn appens indstillinger?";
