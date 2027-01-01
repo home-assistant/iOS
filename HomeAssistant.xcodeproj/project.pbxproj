@@ -7204,7 +7204,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = 456236043a176bf359c92a15f0b0f54cf0fceccf;
+				revision = 354a231ba3ba79e34b8c0a28d517af4775c51cb3;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {
@@ -7825,7 +7825,7 @@
 		};
 		7E0A0000000000000000000C /* HADashboardTVKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
+			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
 			productName = HADashboardTVKit;
 		};
 		7E0A0000000000000000000E /* HADevicePairing */ = {
