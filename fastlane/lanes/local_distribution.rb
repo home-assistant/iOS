@@ -34,7 +34,7 @@ LOCAL_DISTRIBUTION_ARTIFACTS = {
 
 LOCAL_DISTRIBUTION_PROFILES = {
   'ios' => %w[iOS_App_Store__],
-  'mac' => %w[Mac_App_Store__ Mac_Dev_ID__],
+  'mac' => %w[Mac_App_Store__ Mac_App_Store_Native__ Mac_Dev_ID__],
   'tvos' => %w[tvOS_App_Store__]
 }.freeze
 
