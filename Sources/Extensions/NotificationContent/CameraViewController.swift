@@ -64,7 +64,6 @@ class CameraViewController: PlatformViewController, NotificationCategory {
         return indicator
     }()
 
-    #if DEBUG
     private lazy var streamTypeLabel: NSTextField = {
         let label = NSTextField(labelWithString: "")
         label.textColor = .white
@@ -78,7 +77,6 @@ class CameraViewController: PlatformViewController, NotificationCategory {
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
-    #endif
     #else
     private lazy var muteButton: UIButton = {
         let button = UIButton(type: .system)
