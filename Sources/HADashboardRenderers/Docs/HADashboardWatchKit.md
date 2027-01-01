@@ -37,6 +37,11 @@ on them, under the host's own header. A host that kept the states of the last la
 from them at once and sets `watchDashboardIsWaiting` until the server answers: the dashboard is then drawn
 without colour, as the iOS renderer does, and each entity is written over as its state comes.
 
+**Holding an entity** asks what the host sets as `watchEntityHoldPrompts`: a ``WatchHoldPrompt`` for the
+entity, or nothing. The app offers to add an area's entities to the watch's favorites with it. Rows the host
+draws itself ask the same with `watchHoldPrompt(entityId:)`, around buttons that have the
+`watchHoldableButtonStyle()`.
+
 ## How it differs from the iOS renderer
 
 - **A card about one entity is a tile as wide as the screen**, whichever type of card it is. As in the

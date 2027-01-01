@@ -106,7 +106,7 @@ public struct DashboardSystemInformationPage<Host: DashboardSystemPagesHost>: Vi
             HAAlertView(title: title, alertType: isUnhealthy ? .error : .warning) {
                 Text(reasons.joined(separator: ", "))
             }
-            .listRowInsets(EdgeInsets())
+            .dashboardBoxedRow()
             ForEach(reasons, id: \.self) { reason in
                 let address = SupervisorResolution.documentationURL(
                     reason: reason,

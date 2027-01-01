@@ -256,6 +256,7 @@ public struct DashboardSceneEditorPage<Host: DashboardAutomationsHost>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollDismissesKeyboard(.interactively)
+        .haFormGround()
     }
 
     /// The scene's entities that came with a device, by device, and those added on their own.

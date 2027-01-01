@@ -51,6 +51,7 @@ public struct DashboardBlueprintEditorPage<Host: DashboardAutomationsHost>: View
                     .padding(DesignSystem.Spaces.two)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .haFormGround()
             } else if hasLoaded {
                 HAEmptyStateView(icon: .alertCircleOutlineIcon, description: words.notFound) {}
             } else {

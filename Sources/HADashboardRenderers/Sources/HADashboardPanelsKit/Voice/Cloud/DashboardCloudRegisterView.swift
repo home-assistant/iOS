@@ -60,18 +60,13 @@ struct DashboardCloudRegisterView<Host: DashboardVoiceHost>: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                if isConfirming {
-                    confirmation
-                } else {
-                    form
-                }
+        HAFormPage(spacing: DesignSystem.Spaces.two) {
+            if isConfirming {
+                confirmation
+            } else {
+                form
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollDismissesKeyboard(.interactively)
         .onAppear {
             if email.isEmpty {
                 email = session.email
@@ -87,62 +82,59 @@ struct DashboardCloudRegisterView<Host: DashboardVoiceHost>: View {
 
     private var form: some View {
         let cloud = strings.cloud
-        return HACard {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                Text(cloud.registerCreateAccount)
-                    .font(DesignSystem.Font.title2)
-                    .accessibilityAddTraits(.isHeader)
-                DashboardCloudParagraph(cloud.registerInformation)
-                if let error {
-                    HAAlertView(error, alertType: .error)
-                }
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
-                    HAInput(
-                        label: cloud.registerEmail,
-                        text: $email,
-                        isRequired: true,
-                        type: .email,
-                        isDisabled: isRegistering
-                    )
-                    if hasTriedToSubmit, !isEmailValid {
-                        HAInputHelperText(cloud.emailError, isError: true)
-                    }
-                }
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
-                    HAInput(
-                        label: cloud.password,
-                        text: $password,
-                        isRequired: true,
-                        type: .password,
-                        isDisabled: isRegistering
-                    )
-                    if hasTriedToSubmit, !isPasswordValid {
-                        HAInputHelperText(cloud.passwordError, isError: true)
-                    }
-                }
-                HAMarkdownText(cloud.registerTerms)
-                    .font(DesignSystem.Font.footnote)
-                    .foregroundStyle(.secondary)
-                HStack(spacing: DesignSystem.Spaces.one) {
-                    Button(cloud.registerSignInInstead) {
-                        signInInstead()
-                    }
-                    .buttonStyle(.haCompact(.brand, appearance: .plain))
-                    .disabled(isRegistering)
-                    Spacer(minLength: .zero)
-                    HAProgressButton(cloud.registerStartTrial, state: isRegistering ? .inProgress : .idle) {
-                        register()
-                    }
+        return DashboardCloudCard {
+            Text(cloud.registerCreateAccount)
+                .font(DesignSystem.Font.title2)
+                .accessibilityAddTraits(.isHeader)
+            DashboardCloudParagraph(cloud.registerInformation)
+            if let error {
+                HAAlertView(error, alertType: .error)
+            }
+            VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+                HAInput(
+                    label: cloud.registerEmail,
+                    text: $email,
+                    isRequired: true,
+                    type: .email,
+                    isDisabled: isRegistering
+                )
+                if hasTriedToSubmit, !isEmailValid {
+                    HAInputHelperText(cloud.emailError, isError: true)
                 }
             }
-            .padding(DesignSystem.Spaces.two)
+            VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+                HAInput(
+                    label: cloud.password,
+                    text: $password,
+                    isRequired: true,
+                    type: .password,
+                    isDisabled: isRegistering
+                )
+                if hasTriedToSubmit, !isPasswordValid {
+                    HAInputHelperText(cloud.passwordError, isError: true)
+                }
+            }
+            HAMarkdownText(cloud.registerTerms)
+                .font(DesignSystem.Font.footnote)
+                .foregroundStyle(.secondary)
+            HStack(spacing: DesignSystem.Spaces.one) {
+                Button(cloud.registerSignInInstead) {
+                    signInInstead()
+                }
+                .buttonStyle(.haCompact(.brand, appearance: .plain))
+                .disabled(isRegistering)
+                Spacer(minLength: .zero)
+                HAProgressButton(cloud.registerStartTrial, state: isRegistering ? .inProgress : .idle) {
+                    register()
+                }
+            }
         }
     }
 
     @ViewBuilder
     private var confirmation: some View {
         let cloud = strings.cloud
-        HACard {
+        DashboardCloudCard {
             VStack(alignment: .center, spacing: DesignSystem.Spaces.two) {
                 if let autoLoginError {
                     HAAlertView(autoLoginError, alertType: .error)
@@ -194,21 +186,22 @@ struct DashboardCloudRegisterView<Host: DashboardVoiceHost>: View {
                     }
                 }
             }
-            .padding(DesignSystem.Spaces.two)
             .frame(maxWidth: .infinity)
         }
         if autoLoginError == nil {
-            VStack(spacing: DesignSystem.Spaces.half) {
-                Text(cloud.registerNothingArrived)
-                    .font(DesignSystem.Font.footnote)
-                    .foregroundStyle(.secondary)
-                Button(cloud.registerResend) {
-                    resend()
+            HAFormNote {
+                VStack(spacing: DesignSystem.Spaces.half) {
+                    Text(cloud.registerNothingArrived)
+                        .font(DesignSystem.Font.footnote)
+                        .foregroundStyle(.secondary)
+                    Button(cloud.registerResend) {
+                        resend()
+                    }
+                    .buttonStyle(.linkButton)
+                    .disabled(isResending)
                 }
-                .buttonStyle(.linkButton)
-                .disabled(isResending)
+                .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity)
         }
     }
 

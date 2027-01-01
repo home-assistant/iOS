@@ -41,20 +41,20 @@ public struct DashboardMFASetupSheet<Host: DashboardDashboardsHost>: View {
 
     public var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
-                    if let error {
+            HAFormPage {
+                if let error {
+                    Section {
                         HAAlertView(error, alertType: .error)
                     }
-                    if let step {
-                        content(step)
-                    } else if error == nil {
+                }
+                if let step {
+                    content(step)
+                } else if error == nil {
+                    HAFormNote {
                         ProgressView()
                             .frame(maxWidth: .infinity, minHeight: 200)
                     }
                 }
-                .padding(DesignSystem.Spaces.two)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -104,9 +104,11 @@ public struct DashboardMFASetupSheet<Host: DashboardDashboardsHost>: View {
     private func content(_ step: DataEntryFlowStep) -> some View {
         switch step.type {
         case .abort:
-            HAMarkdownText(words.abortReason(handler: step.handler, reason: step.reason ?? "") ?? step.reason ?? "")
+            HAFormNote {
+                HAMarkdownText(words.abortReason(handler: step.handler, reason: step.reason ?? "") ?? step.reason ?? "")
+            }
         case .createEntry:
-            Text(strings.profile.mfaStepDone(step.title ?? step.handler))
+            HAFormNote(strings.profile.mfaStepDone(step.title ?? step.handler))
         case .form:
             let description = words.description(
                 handler: step.handler,
@@ -114,15 +116,21 @@ public struct DashboardMFASetupSheet<Host: DashboardDashboardsHost>: View {
                 placeholders: step.descriptionPlaceholders
             )
             if !description.before.isEmpty {
-                HAMarkdownText(description.before)
+                HAFormNote {
+                    HAMarkdownText(description.before)
+                }
             }
             if description.hasQRCode, let url = step.descriptionPlaceholders[MFASetupWords.urlPlaceholder] {
-                HAQRCode(data: url)
-                    .frame(maxWidth: 200)
-                    .frame(maxWidth: .infinity)
+                HAFormNote {
+                    HAQRCode(data: url)
+                        .frame(maxWidth: 200)
+                        .frame(maxWidth: .infinity)
+                }
             }
             if !description.after.isEmpty {
-                HAMarkdownText(description.after)
+                HAFormNote {
+                    HAMarkdownText(description.after)
+                }
             }
             DashboardFormView(
                 fields: step.dataSchema,

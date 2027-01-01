@@ -109,7 +109,7 @@ public struct DashboardSidebarEditorSheet<Host: DashboardDashboardsHost>: View {
             if let error {
                 Section {
                     HAAlertView(error, alertType: .error)
-                        .listRowInsets(EdgeInsets())
+                        .dashboardBoxedRow()
                 }
             }
         }

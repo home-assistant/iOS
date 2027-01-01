@@ -5,6 +5,7 @@ import SwiftUI
 /// fields of ``RegistriesEntityEditor``, and under them what the frontend's editor has that is
 /// not a field (restoring the name and the entity id, the helper's options, voice assistants).
 struct RegistriesEntitySettingsForm<Host: DashboardRegistriesHost>: View {
+    @Environment(\.haComponentStyle) private var style
     @Environment(\.registriesStrings) private var strings
     @ObservedObject private var host: Host
     @State private var failure: String?
@@ -126,6 +127,17 @@ struct RegistriesEntitySettingsForm<Host: DashboardRegistriesHost>: View {
 
     // MARK: Under the form
 
+    /// A link of the frontend's, or a row of the system's forms.
+    @ViewBuilder
+    private func restoreButton(_ title: String, action: @escaping () -> Void) -> some View {
+        if style.isPlatform {
+            HAFormButton(title, action: action)
+        } else {
+            Button(title, action: action)
+                .buttonStyle(.linkButton)
+        }
+    }
+
     @ViewBuilder
     private func footer(_ data: Binding<[String: HADashboardValue]>) -> some View {
         let words = strings.entities
@@ -134,7 +146,7 @@ struct RegistriesEntitySettingsForm<Host: DashboardRegistriesHost>: View {
         let mainEntityField = RegistriesEntityField.mainEntity.rawValue
         let isMainEntity = data.wrappedValue[mainEntityField]?.boolValue == true
         if !isMainEntity, RegistriesFormValues.text(data.wrappedValue[nameField]) != originalName {
-            Button(words.restoreName) {
+            restoreButton(words.restoreName) {
                 // `_restoreName`: an entity of a device whose integration gives it no name
                 // becomes the device's main entity.
                 data.wrappedValue[nameField] = originalName.isEmpty ? nil : .string(originalName)
@@ -142,12 +154,10 @@ struct RegistriesEntitySettingsForm<Host: DashboardRegistriesHost>: View {
                     data.wrappedValue[mainEntityField] = .bool(true)
                 }
             }
-            .buttonStyle(.linkButton)
         }
-        Button(words.restoreEntityId) {
+        restoreButton(words.restoreEntityId) {
             Task { await restoreEntityId(data) }
         }
-        .buttonStyle(.linkButton)
         if let helper = input.helperEntry, helper.supportsOptions, helper.domain != "switch_as_x" {
             let integration = host.context.presenter.integrationName(helper.domain)
             HAListItemNavigation(

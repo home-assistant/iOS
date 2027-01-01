@@ -24,20 +24,18 @@ struct DashboardBlueprintImportSheet<Host: DashboardAutomationsHost>: View {
     var body: some View {
         let words = strings.blueprints
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                    if let error {
+            HAFormPage(spacing: DesignSystem.Spaces.two) {
+                if let error {
+                    Section {
                         HAAlertView(error.isEmpty ? words.failed : error, alertType: .error)
                     }
-                    if let result {
-                        preview(result)
-                    } else {
-                        Text(words.importIntroduction)
-                        HAInput(label: words.address, text: $url, keepsCase: true, type: .url, isDisabled: isWorking)
-                    }
                 }
-                .padding(DesignSystem.Spaces.two)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                if let result {
+                    preview(result)
+                } else {
+                    HAFormNote(words.importIntroduction)
+                    HAInput(label: words.address, text: $url, keepsCase: true, type: .url, isDisabled: isWorking)
+                }
             }
             .navigationTitle(result.map { words.importName($0.blueprint.name) } ?? words.importHeader)
             .navigationBarTitleDisplayMode(.inline)
@@ -74,7 +72,9 @@ struct DashboardBlueprintImportSheet<Host: DashboardAutomationsHost>: View {
     private func preview(_ result: BlueprintImportResult) -> some View {
         let words = strings.blueprints
         if let description = result.blueprint.description {
-            HAMarkdownText(description)
+            HAFormNote {
+                HAMarkdownText(description)
+            }
         }
         if let errors = result.validationErrors, !errors.isEmpty {
             HAAlertView(title: words.unsupportedBlueprint, alertType: .error) {
@@ -84,17 +84,21 @@ struct DashboardBlueprintImportSheet<Host: DashboardAutomationsHost>: View {
             }
         } else {
             if !BlueprintImportResult.isTrusted(url: result.blueprint.sourceURL ?? url) {
-                HAAlertView(title: words.sourceWarningTitle, alertType: .warning) {
-                    Text(words.sourceWarningDescription)
-                } action: {
-                    EmptyView()
+                Section {
+                    HAAlertView(title: words.sourceWarningTitle, alertType: .warning) {
+                        Text(words.sourceWarningDescription)
+                    } action: {
+                        EmptyView()
+                    }
                 }
             }
             if result.exists {
-                HAAlertView(title: words.overrideTitle, alertType: .warning) {
-                    Text(words.overrideDescription)
-                } action: {
-                    EmptyView()
+                Section {
+                    HAAlertView(title: words.overrideTitle, alertType: .warning) {
+                        Text(words.overrideDescription)
+                    } action: {
+                        EmptyView()
+                    }
                 }
             }
             HAInput(label: words.fileName, text: $path, isRequired: true, keepsCase: true, isDisabled: result.exists)

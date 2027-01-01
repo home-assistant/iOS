@@ -145,7 +145,7 @@ public struct DashboardBackupDetailsPage<Host: DashboardSystemPagesHost>: View {
                     HAAlertView(title: strings.summaryError, alertType: .error) {
                         Text(failures(of: backup))
                     }
-                    .listRowInsets(EdgeInsets())
+                    .dashboardBoxedRow()
                 }
                 LabeledContent(strings.type, value: strings.name(of: backup.type(hasSupervisor: hasSupervisor)))
                 LabeledContent(strings.size, value: DashboardBackupSupport.size(backup.size, locale: locale))

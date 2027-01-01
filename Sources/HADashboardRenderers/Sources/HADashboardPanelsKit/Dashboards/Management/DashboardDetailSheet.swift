@@ -41,29 +41,30 @@ struct DashboardDetailSheet<Host: DashboardDashboardsHost>: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
-                    if isYAML {
-                        Text(strings.cantEditYAML)
-                    } else {
-                        if let error {
+            HAFormPage {
+                if isYAML {
+                    HAFormNote(strings.cantEditYAML)
+                } else {
+                    if let error {
+                        Section {
                             HAAlertView(error, alertType: .error)
                         }
-                        DashboardFormView(
-                            fields: fields,
-                            data: data,
-                            errors: draft.isURLPathRefused ? ["url_path": strings.urlError] : [:],
-                            isDisabled: isSubmitting,
-                            label: { field, _ in label(field.name) },
-                            helper: { field, _ in
-                                field.name == "require_admin" && field.isDisabled ? strings.requireAdminHelper : nil
-                            }
-                        )
-                        if let dashboard = request.dashboard, dashboard.mode == .storage {
-                            Button(strings.delete, role: .destructive) {
+                    }
+                    DashboardFormView(
+                        fields: fields,
+                        data: data,
+                        errors: draft.isURLPathRefused ? ["url_path": strings.urlError] : [:],
+                        isDisabled: isSubmitting,
+                        label: { field, _ in label(field.name) },
+                        helper: { field, _ in
+                            field.name == "require_admin" && field.isDisabled ? strings.requireAdminHelper : nil
+                        }
+                    )
+                    if let dashboard = request.dashboard, dashboard.mode == .storage {
+                        Section {
+                            HAFormButton(strings.delete, role: .destructive) {
                                 isConfirmingDelete = true
                             }
-                            .buttonStyle(.secondaryNegativeButton)
                             .disabled(isSubmitting)
                             .confirmationDialog(
                                 strings.confirmDeleteTitle(strings.title(of: dashboard)),
@@ -82,8 +83,6 @@ struct DashboardDetailSheet<Host: DashboardDashboardsHost>: View {
                         }
                     }
                 }
-                .padding(DesignSystem.Spaces.two)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

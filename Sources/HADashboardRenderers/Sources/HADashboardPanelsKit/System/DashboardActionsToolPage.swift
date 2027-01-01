@@ -5,6 +5,7 @@ import SwiftUI
 /// with a control for each of its fields, or written in YAML, the parameters it takes, and what it
 /// answered. What was being written, and how, is there again the next time the page opens.
 public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
+    @Environment(\.haComponentStyle) private var style
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @ObservedObject private var host: Host
     @ObservedObject private var context: DashboardContext
@@ -76,9 +77,9 @@ public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
                     )
                     .environmentObject(context)
                     // The section's rounded corners would cut into the last field's.
-                    .padding(.bottom, DesignSystem.Spaces.two)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    .padding(.bottom, style.isPlatform ? .zero : DesignSystem.Spaces.two)
+                    .dashboardBoxedRow()
+                    .listRowBackground(style.isPlatform ? nil : Color.clear)
                 }
             }
             performSection

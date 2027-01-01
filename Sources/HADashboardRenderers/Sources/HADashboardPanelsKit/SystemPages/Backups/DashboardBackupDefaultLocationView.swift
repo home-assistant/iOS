@@ -50,11 +50,11 @@ struct DashboardBackupDefaultLocationView<Host: DashboardSystemPagesHost>: View 
                         .textCase(nil)
                 }
                 HAAlertView(strings.defaultLocationNote, alertType: .info)
-                    .listRowInsets(EdgeInsets())
+                    .dashboardBoxedRow()
             }
             if let error {
                 HAAlertView(error, alertType: .error)
-                    .listRowInsets(EdgeInsets())
+                    .dashboardBoxedRow()
             }
         }
         .overlay {

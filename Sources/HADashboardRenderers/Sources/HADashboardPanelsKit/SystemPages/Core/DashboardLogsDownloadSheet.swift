@@ -22,23 +22,23 @@ struct DashboardLogsDownloadSheet<Host: DashboardSystemPagesHost>: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+            HAFormPage(spacing: DesignSystem.Spaces.two) {
+                HAFormNote {
                     Text(providerName)
                         .haFont(.subheadline)
                         .haTextStyle(.secondary)
                     Text("\(strings.logsSelectNumberOfLines):")
-                    HASelect(
-                        label: strings.logsLines,
-                        options: LogsPaths.downloadLineCounts.map { HASelectOption(id: $0, title: String($0)) },
-                        selection: $lineCount
-                    )
-                    if let failure {
+                }
+                HASelect(
+                    label: strings.logsLines,
+                    options: LogsPaths.downloadLineCounts.map { HASelectOption(id: $0, title: String($0)) },
+                    selection: $lineCount
+                )
+                if let failure {
+                    Section {
                         HAAlertView(failure, alertType: .error)
                     }
                 }
-                .padding(DesignSystem.Spaces.two)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .navigationTitle(strings.logsDownload)
             .navigationBarTitleDisplayMode(.inline)
