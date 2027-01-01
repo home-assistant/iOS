@@ -110,73 +110,131 @@ public struct DashboardMoreInfoSettingsScreen: View {
         }
     }
 
+    /// What the entity is called, and what it is.
+    @ViewBuilder
+    private func identityRows(
+        _ binding: Binding<EntitySettingsDraft>,
+        entity: HAEntity?,
+        device: DashboardDevice?
+    ) -> some View {
+        if entity == nil {
+            HAAlertView(context.strings.settingsEntityUnavailable, alertType: .warning)
+        }
+        if let deviceName = device?.displayName {
+            // An entity that stands for its device's main function has no name of its own.
+            HAListItemSwitch(
+                headline: context.strings.settingsMainEntity(deviceName),
+                supportingText: context.strings.settingsMainEntityDescription,
+                isOn: Binding(
+                    get: { binding.wrappedValue.isMainEntity },
+                    set: { binding.wrappedValue.setMainEntity($0) }
+                )
+            )
+        }
+        if device == nil || !binding.wrappedValue.isMainEntity {
+            HAInput(label: context.strings.settingsName, text: binding.name) {
+                if binding.wrappedValue.canRestoreName {
+                    fieldButton(.restoreIcon, label: context.strings.settingsRestoreName) {
+                        binding.wrappedValue.restoreName()
+                    }
+                }
+            }
+        }
+        // The frontend's `ha-icon-picker`: the entity's own icon stands in the field while
+        // none is chosen, and tapping it opens every icon of the font to search.
+        HAIconPicker(
+            label: context.strings.settingsIcon,
+            value: binding.wrappedValue.icon.isEmpty ? nil : binding.wrappedValue.icon,
+            fallbackIcon: context.presenter.icon(entityId: entityId, entity: entity, override: nil),
+            onChange: { binding.wrappedValue.icon = $0 ?? "" }
+        )
+        kindFields(binding, entity: entity)
+        HAInput(
+            label: context.strings.settingsEntityId,
+            text: binding.objectId,
+            prefix: binding.wrappedValue.domainPrefix,
+            isRequired: true,
+            keepsCase: true
+        ) {
+            fieldButton(.restoreIcon, label: context.strings.settingsRestoreEntityId) {
+                Task {
+                    // The id the entity would have if nobody had changed it.
+                    if let automatic = await context.loadAutomaticEntityId(entityId) {
+                        binding.wrappedValue.entityId = automatic
+                    }
+                }
+            }
+            fieldButton(
+                hasCopiedEntityId ? .checkIcon : .contentCopyIcon,
+                label: context.strings.settingsCopyEntityId
+            ) {
+                UIPasteboard.general.string = binding.wrappedValue.entityId
+                hasCopiedEntityId = true
+            }
+        }
+        if device == nil {
+            // An entity with no device has its area right under its id.
+            areaSelect(binding)
+        }
+    }
+
+    /// Whether the entity is there at all, and where.
+    @ViewBuilder
+    private func stateRows(
+        _ binding: Binding<EntitySettingsDraft>,
+        original: EntitySettingsDraft,
+        device: DashboardDevice?
+    ) -> some View {
+        let deviceArea = device.flatMap(context.hass.areaId(of:)).flatMap { context.hass.area($0)?.name }
+        if !original.canChangeEnabled {
+            HAAlertView(context.strings.settingsDisabledBy(original.disabledBy ?? ""), alertType: .warning)
+        }
+        HAListItemSwitch(
+            headline: context.strings.settingsEnabled,
+            supportingText: context.strings.settingsEnabledDescription,
+            isOn: binding.isEnabled
+        )
+        .disabled(!original.canChangeEnabled)
+        HAListItemSwitch(
+            headline: context.strings.settingsVisible,
+            supportingText: context.strings.settingsVisibleDescription,
+            isOn: binding.isVisible
+        )
+        .disabled(!binding.wrappedValue.isEnabled)
+        if device != nil {
+            let mustUseDeviceArea = binding.wrappedValue.mustUseDeviceArea
+            HAListItemSwitch(
+                headline: deviceArea.map { "\(context.strings.settingsUseDeviceArea) (\($0))" }
+                    ?? context.strings.settingsUseDeviceArea,
+                // A main entity is where its device is, with no say in it.
+                supportingText: binding.wrappedValue.hasOwnName
+                    ? context.strings.settingsUseDeviceAreaDescription
+                    : context.strings.settingsUseDeviceAreaRequired,
+                isOn: Binding(
+                    get: { mustUseDeviceArea || !hasOwnArea },
+                    set: { usesDeviceArea in
+                        hasOwnArea = !usesDeviceArea
+                        if usesDeviceArea {
+                            binding.wrappedValue.areaId = nil
+                        }
+                    }
+                )
+            )
+            .disabled(mustUseDeviceArea)
+        }
+        if device != nil, hasOwnArea, !binding.wrappedValue.mustUseDeviceArea {
+            areaSelect(binding)
+        }
+    }
+
     private func form(original: EntitySettingsDraft) -> some View {
         let binding = Binding(get: { draft ?? original }, set: { draft = $0 })
         let changes = binding.wrappedValue.changes(from: original)
         let entity = context.states.entity(entityId)
         let device = context.hass.entities[entityId]?.deviceId.flatMap { context.hass.devices[$0] }
-        let deviceArea = device.flatMap(context.hass.areaId(of:)).flatMap { context.hass.area($0)?.name }
         let rows = Group {
             Section {
-                if entity == nil {
-                    HAAlertView(context.strings.settingsEntityUnavailable, alertType: .warning)
-                }
-                if let deviceName = device?.displayName {
-                    // An entity that stands for its device's main function has no name of its own.
-                    HAListItemSwitch(
-                        headline: context.strings.settingsMainEntity(deviceName),
-                        supportingText: context.strings.settingsMainEntityDescription,
-                        isOn: Binding(
-                            get: { binding.wrappedValue.isMainEntity },
-                            set: { binding.wrappedValue.setMainEntity($0) }
-                        )
-                    )
-                }
-                if device == nil || !binding.wrappedValue.isMainEntity {
-                    HAInput(label: context.strings.settingsName, text: binding.name) {
-                        if binding.wrappedValue.canRestoreName {
-                            fieldButton(.restoreIcon, label: context.strings.settingsRestoreName) {
-                                binding.wrappedValue.restoreName()
-                            }
-                        }
-                    }
-                }
-                // The frontend's `ha-icon-picker`: the entity's own icon stands in the field while
-                // none is chosen, and tapping it opens every icon of the font to search.
-                HAIconPicker(
-                    label: context.strings.settingsIcon,
-                    value: binding.wrappedValue.icon.isEmpty ? nil : binding.wrappedValue.icon,
-                    fallbackIcon: context.presenter.icon(entityId: entityId, entity: entity, override: nil),
-                    onChange: { binding.wrappedValue.icon = $0 ?? "" }
-                )
-                kindFields(binding, entity: entity)
-                HAInput(
-                    label: context.strings.settingsEntityId,
-                    text: binding.objectId,
-                    prefix: binding.wrappedValue.domainPrefix,
-                    isRequired: true,
-                    keepsCase: true
-                ) {
-                    fieldButton(.restoreIcon, label: context.strings.settingsRestoreEntityId) {
-                        Task {
-                            // The id the entity would have if nobody had changed it.
-                            if let automatic = await context.loadAutomaticEntityId(entityId) {
-                                binding.wrappedValue.entityId = automatic
-                            }
-                        }
-                    }
-                    fieldButton(
-                        hasCopiedEntityId ? .checkIcon : .contentCopyIcon,
-                        label: context.strings.settingsCopyEntityId
-                    ) {
-                        UIPasteboard.general.string = binding.wrappedValue.entityId
-                        hasCopiedEntityId = true
-                    }
-                }
-                if device == nil {
-                    // An entity with no device has its area right under its id.
-                    areaSelect(binding)
-                }
+                identityRows(binding, entity: entity, device: device)
             }
             if !style.isPlatform {
                 Color.clear
@@ -197,45 +255,7 @@ public struct DashboardMoreInfoSettingsScreen: View {
                 }
             }
             Section {
-                if !original.canChangeEnabled {
-                    HAAlertView(context.strings.settingsDisabledBy(original.disabledBy ?? ""), alertType: .warning)
-                }
-                HAListItemSwitch(
-                    headline: context.strings.settingsEnabled,
-                    supportingText: context.strings.settingsEnabledDescription,
-                    isOn: binding.isEnabled
-                )
-                .disabled(!original.canChangeEnabled)
-                HAListItemSwitch(
-                    headline: context.strings.settingsVisible,
-                    supportingText: context.strings.settingsVisibleDescription,
-                    isOn: binding.isVisible
-                )
-                .disabled(!binding.wrappedValue.isEnabled)
-                if device != nil {
-                    let mustUseDeviceArea = binding.wrappedValue.mustUseDeviceArea
-                    HAListItemSwitch(
-                        headline: deviceArea.map { "\(context.strings.settingsUseDeviceArea) (\($0))" }
-                            ?? context.strings.settingsUseDeviceArea,
-                        // A main entity is where its device is, with no say in it.
-                        supportingText: binding.wrappedValue.hasOwnName
-                            ? context.strings.settingsUseDeviceAreaDescription
-                            : context.strings.settingsUseDeviceAreaRequired,
-                        isOn: Binding(
-                            get: { mustUseDeviceArea || !hasOwnArea },
-                            set: { usesDeviceArea in
-                                hasOwnArea = !usesDeviceArea
-                                if usesDeviceArea {
-                                    binding.wrappedValue.areaId = nil
-                                }
-                            }
-                        )
-                    )
-                    .disabled(mustUseDeviceArea)
-                }
-                if device != nil, hasOwnArea, !binding.wrappedValue.mustUseDeviceArea {
-                    areaSelect(binding)
-                }
+                stateRows(binding, original: original, device: device)
             }
         }
         return Group {
