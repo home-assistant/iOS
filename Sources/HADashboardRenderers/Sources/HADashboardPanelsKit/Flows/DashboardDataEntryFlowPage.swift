@@ -57,7 +57,6 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
             }
         }
         .stepsExit(exit)
-        .interactiveDismissDisabled(model.isSending)
         .task {
             model.follow(host.events(ofType: "data_entry_flow_progressed"))
             await model.begin()

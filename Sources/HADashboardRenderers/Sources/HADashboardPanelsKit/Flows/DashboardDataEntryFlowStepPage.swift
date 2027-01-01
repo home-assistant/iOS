@@ -36,41 +36,49 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
         index == 0 ? isFlowPushed && !isDone : model.canGoBack(from: index)
     }
 
-    /// A flow that is done on a stack is ended by the button at the bottom alone.
+    /// A flow that is done is ended by the button at the bottom alone.
     private var hasCloseButton: Bool {
-        !hasBackButton && !(isFlowPushed && isDone)
+        !hasBackButton && !isDone
     }
 
     var body: some View {
         let flow = strings.flow
-        HAFormPage(spacing: DesignSystem.Spaces.two) {
-            switch page.phase {
-            case .loading:
-                HAFormNote {
-                    ProgressView()
-                        .frame(maxWidth: .infinity, minHeight: 200)
+        Group {
+            if let step = page.step, isDone {
+                DataEntryFlowEndPage(host: host, step: step, type: model.start.type, words: model.words, close: close)
+            } else {
+                HAFormPage(spacing: DesignSystem.Spaces.two) {
+                    switch page.phase {
+                    case .loading:
+                        HAFormNote {
+                            ProgressView()
+                                .frame(maxWidth: .infinity, minHeight: 200)
+                        }
+                    case let .failed(message):
+                        HAFormNote {
+                            HAEmptyStateView(
+                                icon: .alertCircleOutlineIcon,
+                                description: message.flatMap { $0.isEmpty ? nil : $0 } ?? flow.failed
+                            ) {}
+                        }
+                    case let .step(step):
+                        stepContent(step)
+                    }
                 }
-            case let .failed(message):
-                HAFormNote {
-                    HAEmptyStateView(
-                        icon: .alertCircleOutlineIcon,
-                        description: message.flatMap { $0.isEmpty ? nil : $0 } ?? flow.failed
-                    ) {}
+                .dashboardBottomButtons {
+                    if let step = page.step, let action = primaryAction(step) {
+                        Button {
+                            action.run()
+                        } label: {
+                            Text(action.title)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.primaryButton)
+                        .disabled(model.isSending)
+                    }
                 }
-            case let .step(step):
-                stepContent(step)
-            }
-        }
-        .dashboardBottomButtons {
-            if let step = page.step, let action = primaryAction(step) {
-                Button {
-                    action.run()
-                } label: {
-                    Text(action.title)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.primaryButton)
-                .disabled(model.isSending)
+                // Not around the last page, whose own answer this one would take the place of.
+                .interactiveDismissDisabled(model.isSending)
             }
         }
         .navigationTitle(title)
@@ -79,13 +87,11 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
         .toolbar {
             if hasCloseButton {
                 ToolbarItem(placement: .cancellationAction) {
-                    // The system's close mark, whether the flow is done or left unfinished.
                     CloseButton(alternativeAction: close)
-                        .accessibilityLabel(isDone ? flow.close : flow.cancel)
+                        .accessibilityLabel(flow.cancel)
                 }
             }
         }
-        .interactiveDismissDisabled(model.isSending)
         .environment(\.dashboardSelectorSources, model.sources)
         .environmentObject(host.context)
         .onDisappear {
@@ -101,6 +107,7 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
         }
     }
 
+    /// A step the flow goes on from, or cannot.
     private var title: String {
         let flow = strings.flow
         guard let step = page.step else {
@@ -110,10 +117,9 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
             return ""
         }
         switch step.type {
-        case .createEntry:
-            return flow.success
-        case .abort:
-            return flow.aborted
+        case .createEntry, .abort:
+            // The page itself says how it ended.
+            return ""
         case .external:
             return model.words.title(of: step) ?? flow.openWebsite
         case .form, .menu, .progress, .unknown:
@@ -144,11 +150,7 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
                 return nil
             }
             return PrimaryAction(title: flow.openWebsite) { openURL(url) }
-        case .createEntry:
-            return PrimaryAction(title: flow.finish) { close() }
-        case .abort:
-            return PrimaryAction(title: flow.close) { close() }
-        case .menu, .progress, .unknown:
+        case .menu, .progress, .createEntry, .abort, .unknown:
             return nil
         }
     }
@@ -246,35 +248,12 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
                     HAMarkdownText(description)
                 }
             }
-        case .createEntry:
-            HAFormNote {
-                MaterialDesignIconsImage(icon: .checkCircleIcon, size: 56)
-                    .foregroundStyle(Color.haSuccessColor)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, DesignSystem.Spaces.two)
-            }
-            HAFormNote {
-                HAMarkdownText(words.createEntryDescription(of: step) ?? createdText(step))
-            }
-        case .abort:
-            HAFormNote {
-                HAMarkdownText(words.abortReason(of: step) ?? step.reason ?? flow.failed)
-            }
+        case .createEntry, .abort:
+            EmptyView()
         case .unknown:
             HAFormNote {
                 HAEmptyStateView(icon: .alertCircleOutlineIcon, description: flow.failed) {}
             }
-        }
-    }
-
-    /// What the frontend says once a flow made what it was for, when the integration says
-    /// nothing.
-    private func createdText(_ step: DataEntryFlowStep) -> String {
-        let flow = strings.flow
-        switch model.start.type {
-        case .optionsFlow: return flow.optionsSaved
-        case .repairFlow: return flow.repaired
-        default: return String(format: flow.createdConfig, step.title ?? model.words.domain(of: step))
         }
     }
 }
