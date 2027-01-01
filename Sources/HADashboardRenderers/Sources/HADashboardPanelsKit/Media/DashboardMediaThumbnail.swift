@@ -40,7 +40,10 @@ struct DashboardMediaThumbnail: View {
                 image = nil
                 return
             }
-            image = await context.loadImageData(.serverPath(path)).flatMap(UIImage.init(data:))
+            let loaded = await context.loadImageData(.serverPath(path)).flatMap(UIImage.init(data:))
+            if !Task.isCancelled {
+                image = loaded
+            }
         }
     }
 }

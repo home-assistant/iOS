@@ -18,6 +18,7 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
     @StateObject private var model: DashboardDataEntryFlowModel
     @State private var sources = DashboardSelectorSources()
     private let isPushed: Bool
+    @State private var hasFinished = false
     private let onFinish: (DataEntryFlowStep?) -> Void
 
     /// - Parameters:
@@ -106,6 +107,12 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
             // A step the server works on, or finishes elsewhere, moves on when it says so.
             for await event in host.events(ofType: "data_entry_flow_progressed") where model.isAbout(event) {
                 await model.refresh()
+            }
+        }
+        .onDisappear {
+            // Its sheet was swiped away once the flow was done, which made something all the same.
+            if !isPushed, model.isDone {
+                finish(model.step)
             }
         }
         .onChange(of: scenePhase) { phase in
@@ -204,6 +211,9 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
             if let description = words.description(of: step) {
                 HAMarkdownText(description)
             }
+            if let error = model.sendError {
+                HAAlertView(error.isEmpty ? flow.failed : error, alertType: .error)
+            }
             let options = step.sortsMenu
                 ? step.menuOptions.sorted {
                     words.menuOption($0, in: step).localizedStandardCompare(words.menuOption($1, in: step))
@@ -266,8 +276,17 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
     private func close() {
         let ended = model.isDone ? model.step : nil
         Task { await model.leave() }
-        onFinish(ended)
+        finish(ended)
         dismiss()
+    }
+
+    /// Says once how the flow ended.
+    private func finish(_ step: DataEntryFlowStep?) {
+        guard !hasFinished else {
+            return
+        }
+        hasFinished = true
+        onFinish(step)
     }
 
     /// The labels and entries the form's fields offer.

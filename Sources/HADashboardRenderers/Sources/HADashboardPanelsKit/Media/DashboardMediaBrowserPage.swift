@@ -89,11 +89,24 @@ public struct DashboardMediaBrowserPage<
         }
         .modifier(host.surroundings())
         // A player that has gone (or that this server never had) leaves this device's.
-        .onChange(of: players.map(\.entityId)) { ids in
-            if case let .entity(entityId) = player, !ids.contains(entityId) {
-                player = .thisDevice
-            }
+        .onAppear {
+            leaveMissingPlayer(players.map(\.entityId))
         }
+        .onChange(of: players.map(\.entityId), perform: leaveMissingPlayer)
+        // The first states may have no player in them.
+        .onChange(of: states.all.isEmpty) { _ in
+            leaveMissingPlayer(players.map(\.entityId))
+        }
+    }
+
+    private func leaveMissingPlayer(_ ids: [String]) {
+        // Before the states are known, no player is.
+        guard !states.all.isEmpty, case let .entity(entityId) = player, !ids.contains(entityId) else {
+            return
+        }
+        // Its folders are not another's.
+        path = []
+        player = .thisDevice
     }
 
     private func folder(_ item: MediaBrowseItem?) -> some View {

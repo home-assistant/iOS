@@ -415,6 +415,10 @@ public struct DashboardMapPage<Host: DashboardPanelsHost, BarItems: ToolbarConte
             return
         }
         let points = await context.loadStateHistory(selectedID, 24)
+        // Something else was selected meanwhile.
+        guard !Task.isCancelled else {
+            return
+        }
         let presenter = context.presenter
         let zones = states.all.filter { Domain(entityId: $0.entityId) == .zone }
         activity = points.dropFirst().reversed()

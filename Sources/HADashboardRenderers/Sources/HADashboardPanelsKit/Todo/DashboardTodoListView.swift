@@ -13,6 +13,12 @@ struct DashboardTodoListView: View {
     let features: Int
 
     @State private var items: [TodoItem]?
+    /// The moves on their way to the server, and the list as it was before the first of them.
+    @State private var pendingMoves = 0
+    @State private var itemsBeforeMoves: [TodoItem]?
+    /// The list as the last move left it.
+    @State private var movedItems: [TodoItem]?
+    @State private var hasRefusedMove = false
     @State private var newItem = ""
     @State private var editing: TodoItem?
     @State private var isConfirmingClear = false
@@ -210,11 +216,27 @@ struct DashboardTodoListView: View {
         let previous = newIndex > 0 ? reordered[newIndex - 1].uid : nil
         // Shown in its new place at once, and put back if the server refuses.
         let completed = TodoLists.split(items ?? []).completed
-        items = reordered + completed
+        if pendingMoves == 0 {
+            itemsBeforeMoves = items
+        }
+        pendingMoves += 1
+        movedItems = reordered + completed
+        items = movedItems
         Task {
-            if let failure = await context.moveTodoItem(entityId, moved.uid, previous) {
+            let failure = await context.moveTodoItem(entityId, moved.uid, previous)
+            pendingMoves -= 1
+            if let failure {
                 error = failure
+                hasRefusedMove = true
             }
+            guard pendingMoves == 0 else {
+                return
+            }
+            // Back to what the server last said, unless it said something since: it does when it takes a move.
+            if hasRefusedMove, items == movedItems {
+                items = itemsBeforeMoves
+            }
+            hasRefusedMove = false
         }
     }
 }

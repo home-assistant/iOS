@@ -16,6 +16,8 @@ struct DashboardMediaFolderView<Host: DashboardPanelsHost>: View {
     let onPlay: (MediaBrowseItem) -> Void
 
     @State private var phase = Phase.loading
+    /// How many times the folder was read.
+    @State private var loads = 0
 
     private enum Phase {
         case loading
@@ -94,14 +96,12 @@ struct DashboardMediaFolderView<Host: DashboardPanelsHost>: View {
         HAInsetList {
             Section {
                 ForEach(folder.children) { child in
-                    Button {
-                        pick(child)
-                    } label: {
-                        DashboardMediaListRow(
-                            item: child,
-                            showsImage: folder.childrenMediaClass?.showsListImages ?? child.mediaClass.showsListImages
-                        )
-                    }
+                    DashboardMediaListRow(
+                        item: child,
+                        showsImage: folder.childrenMediaClass?.showsListImages ?? child.mediaClass.showsListImages,
+                        onPick: { pick(child) },
+                        onPlay: { onPlay(child) }
+                    )
                 }
             } footer: {
                 notShown(folder)
@@ -128,8 +128,15 @@ struct DashboardMediaFolderView<Host: DashboardPanelsHost>: View {
     }
 
     private func load() async {
+        loads += 1
+        let load = loads
         phase = .loading
-        switch await host.browseMedia(player: player, item: item) {
+        let answer = await host.browseMedia(player: player, item: item)
+        // Another player was chosen meanwhile, or the folder asked for again.
+        guard load == loads else {
+            return
+        }
+        switch answer {
         case let .success(folder):
             phase = .loaded(folder)
         case let .failure(error):

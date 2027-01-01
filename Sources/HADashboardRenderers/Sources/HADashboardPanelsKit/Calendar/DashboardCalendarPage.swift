@@ -244,8 +244,10 @@ public struct DashboardCalendarPage<
     /// The colours of the calendars with something on each day, once each.
     private func dots(_ all: [CalendarEvent], colors: [String: Color]) -> [DateComponents: [Color]] {
         var calendarsByDay: [DateComponents: [String]] = [:]
+        // From the week before the month on screen, for an event that began long before it.
+        let first = calendar.date(from: visibleMonth).flatMap { calendar.date(byAdding: .day, value: -7, to: $0) }
         for event in all {
-            var day = calendar.startOfDay(for: event.start)
+            var day = calendar.startOfDay(for: max(event.start, first ?? event.start))
             // A day at most a month and a half ahead, for an event that runs on.
             for _ in 0 ..< 45 {
                 guard event.happens(on: day, calendar: calendar) else {
