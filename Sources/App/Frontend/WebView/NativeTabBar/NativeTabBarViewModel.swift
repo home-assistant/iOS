@@ -452,6 +452,9 @@ final class NativeTabBarViewModel: ObservableObject {
             } else {
                 showsNotifications = true
             }
+        case .profile where isNativeHome:
+            // Over whatever is on screen, which stays where it is.
+            nativeHome.router.isShowingProfile = true
         case .panel, .profile:
             selection = .more
             moreShowsFrontend = true

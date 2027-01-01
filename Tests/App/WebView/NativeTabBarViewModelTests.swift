@@ -772,6 +772,27 @@ struct NativeTabBarViewModelTests {
         #expect(!sut.isShowingMorePage)
     }
 
+    @Test("With the native home on, the profile opens over whatever is on screen, which stays where it is")
+    func nativeHomeProfileOpensInPlace() throws {
+        let sut = makeFixture("nativeProfile", isNativeHome: true).sut
+        var navigated: [String] = []
+        sut.sidebar.onNavigate = { navigated.append($0) }
+        let profile = try #require(sut.profileItem)
+
+        for tab in [NativeTabBarTab.panel(id: "alpha"), .more, .search] {
+            sut.didSelect(tab)
+            navigated = []
+
+            sut.open(profile)
+
+            #expect(sut.nativeHome.router.isShowingProfile)
+            #expect(sut.selection == tab)
+            #expect(!sut.isShowingMorePage)
+            #expect(navigated.isEmpty)
+            sut.nativeHome.router.isShowingProfile = false
+        }
+    }
+
     @Test("The profile's server settings open over everything, the More page's cover included")
     func serverSettingsOpenOverEverything() async throws {
         let sut = makeFixture("serverSettings", isNativeHome: true).sut

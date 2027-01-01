@@ -24,6 +24,8 @@ final class NativeHomeRouter: ObservableObject {
     @Published var isShowingNotifications = false
     /// Whether the search is over the pages.
     @Published var isShowingSearch = false
+    /// Whether the user's profile is shown, in a sheet over whatever is on screen.
+    @Published var isShowingProfile = false
     /// Whether the home dashboard's editor is up, which its menu's "Edit overview" opens.
     @Published var isEditingHome = false
     /// Whether the security summary's editor is up, which its page's menu opens.
@@ -168,6 +170,7 @@ final class NativeHomeRouter: ObservableObject {
                 isEditingSecurity,
                 isShowingNotifications,
                 isShowingSearch,
+                isShowingProfile,
                 isShowingMapOverview,
                 isCoveredBySettings,
             ]
@@ -488,6 +491,7 @@ final class NativeHomeRouter: ObservableObject {
         areaSheet = nil
         isShowingNotifications = false
         isShowingSearch = false
+        isShowingProfile = false
         isShowingMapOverview = false
         assist = nil
         confirmation = nil
@@ -501,6 +505,7 @@ final class NativeHomeRouter: ObservableObject {
         moreInfo = nil
         isShowingNotifications = false
         isShowingSearch = false
+        isShowingProfile = false
         closeEditors()
     }
 
