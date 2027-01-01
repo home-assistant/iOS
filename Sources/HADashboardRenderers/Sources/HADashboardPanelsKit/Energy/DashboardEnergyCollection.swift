@@ -37,23 +37,40 @@ final class DashboardEnergyCollection: ObservableObject {
         range.suggestedPeriod(calendar: calendar)
     }
 
-    /// What the cards of the collection are read again for.
-    var loadKey: String {
-        "\(range.start.timeIntervalSince1970)|\(range.end.timeIntervalSince1970)|\(isComparing)"
+    /// What the cards of the collection are read again for: the period, and what is measured.
+    func loadKey(_ preferences: EnergyDashboardPreferences) -> DashboardEnergyLoadKey {
+        DashboardEnergyLoadKey(range: range, isComparing: isComparing, preferences: preferences)
     }
 
     /// Reads the statistics over the period, as the energy page does. Several cards ask at once
     /// when they appear: the first reads, the others wait for it.
     func load(host: some DashboardPanelsHost) async {
-        let key = loadKey
-        guard !EnergyDashboardStrategy.needsSetup(host.energyPreferences), loadedKey != key, !isLoading else {
+        let preferences = host.energyPreferences
+        let key = loadKey(preferences)
+        guard !EnergyDashboardStrategy.needsSetup(preferences) else {
             return
         }
+        guard loadedKey != key else {
+            // Back to what is shown: what was being read instead is not wanted any more.
+            if loadingKey != nil {
+                loads += 1
+                loadingKey = nil
+                isLoading = false
+            }
+            return
+        }
+        guard loadingKey != key else {
+            return
+        }
+        loads += 1
+        let load = loads
+        loadingKey = key
         isLoading = true
-        defer { isLoading = false }
         let range = range
+        let period = period
+        let isComparing = isComparing
         let info = await host.energyInfo()
-        let statistics = host.energyPreferences.referencedStatistics(info: info)
+        let statistics = preferences.referencedStatistics(info: info)
         async let changes = host.energyChanges(of: statistics, in: range, period: period)
         async let metadata = host.statisticsMetadata(of: statistics)
         var compareChanges: EnergyChanges?
@@ -64,14 +81,21 @@ final class DashboardEnergyCollection: ObservableObject {
                 period: period
             )
         }
-        guard let loaded = await changes else {
+        let (loaded, loadedMetadata) = await (changes, metadata)
+        // The cards moved on to another period meanwhile, and are read for it.
+        guard load == loads else {
+            return
+        }
+        loadingKey = nil
+        isLoading = false
+        guard let loaded else {
             hasFailed = data == nil
             return
         }
-        data = await DashboardEnergyData(
+        data = DashboardEnergyData(
             changes: loaded,
             compareChanges: compareChanges,
-            metadata: metadata,
+            metadata: loadedMetadata,
             info: info
         )
         hasFailed = false
@@ -79,5 +103,9 @@ final class DashboardEnergyCollection: ObservableObject {
     }
 
     /// The period last read, so that the cards of one collection read it once.
-    private var loadedKey: String?
+    private var loadedKey: DashboardEnergyLoadKey?
+    /// The period being read. Another one asked for meanwhile takes its place.
+    private var loadingKey: DashboardEnergyLoadKey?
+    /// How many times the statistics were asked for: only the last answer counts.
+    private var loads = 0
 }

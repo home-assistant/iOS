@@ -18,8 +18,13 @@ struct DashboardEditorSection: View {
 
     var body: some View {
         if isAutomatic {
-            // What a strategy writes is not there to be edited, nor to drop a card in.
+            // What a strategy writes is not there to be edited, nor to drop a card in: only another section,
+            // in its place.
             frame
+                .dashboardMoveDestination { dropped in
+                    model.drop(dropped, on: .item(section.path))
+                } isTargeted: { isTargeted = $0 }
+                .opacity(isTargeted ? DashboardEditorMetrics.targetedOpacity : 1)
         } else {
             frame
                 .dashboardMoveDestination { dropped in

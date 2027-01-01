@@ -29,7 +29,7 @@ struct DashboardEnergyDashboardCard<Host: DashboardPanelsHost>: View {
 
     var body: some View {
         content
-            .task(id: collection.loadKey) {
+            .task(id: collection.loadKey(preferences)) {
                 await collection.load(host: host)
             }
     }

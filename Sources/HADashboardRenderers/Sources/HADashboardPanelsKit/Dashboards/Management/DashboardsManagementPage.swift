@@ -246,8 +246,14 @@ public struct DashboardsManagementPage<Host: DashboardDashboardsHost>: View {
         guard let id = dashboard.dashboardId else {
             return
         }
-        _ = await host.dashboards(.deleteDashboard(id: id))
+        let result = await host.dashboards(.deleteDashboard(id: id))
         detail = nil
+        if case let .failure(error) = result {
+            notice = DashboardsNotice(
+                title: strings.delete,
+                text: error.message ?? allStrings.common.unknownError
+            )
+        }
         await load()
     }
 

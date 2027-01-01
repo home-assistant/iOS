@@ -48,6 +48,12 @@ public struct DashboardMyLinkPage<Host: DashboardPanelsHost>: View {
                 return
             }
             hasNavigated = true
+            // The settings are an administrator's, and what leaves the frontend is not a page.
+            guard !destination.leavesFrontend,
+                  !destination.requiresAdmin || host.context.hass.user?.isAdmin == true else {
+                host.presentUnavailable(destination.address)
+                return
+            }
             host.context.perform(.navigate(path: destination.address))
         }
     }
