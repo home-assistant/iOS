@@ -4,8 +4,11 @@ import HAKit
 @testable import Shared
 import SharedTesting
 import Testing
+import UIKit
 
-@Suite(.sharedState)
+/// `.isolatedEnvironment`: only the date is replaced, and the connection and downloads are the
+/// test's own.
+@Suite(.isolatedEnvironment)
 struct WidgetPictureElementsStoreTests {
     private let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     private let card = WidgetPictureElementsCardReference(
@@ -13,6 +16,14 @@ struct WidgetPictureElementsStoreTests {
         dashboardPath: "lovelace",
         picture: "/local/plan.png"
     )
+
+    private static let picture: Data = {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: .init(width: 2, height: 1), format: format).pngData { context in
+            context.fill(CGRect(x: 0, y: 0, width: 2, height: 1))
+        }
+    }()
 
     private static func dashboard(_ cards: [[String: Any]]) -> Result<HAData, HAError> {
         .success(.dictionary(["views": [["cards": cards.map { $0.merging(["type": "picture-elements"]) { $1 } }]]]))
@@ -112,30 +123,63 @@ struct WidgetPictureElementsStoreTests {
         var downloads = 0
         let store = WidgetPictureElementsStore(directory: directory, download: { _, _ in
             downloads += 1
-            return Data("picture".utf8)
+            return Self.picture
         })
         let server = Server.fake()
-        await #expect(store.picture(server: server, path: "/local/plan.png") == Data("picture".utf8))
-        await #expect(store.picture(server: server, path: "/local/plan.png") == Data("picture".utf8))
+        await #expect(store.picture(server: server, path: "/local/plan.png") == Self.picture)
+        await #expect(store.picture(server: server, path: "/local/plan.png") == Self.picture)
         #expect(downloads == 1)
     }
 
-    @Test func aPictureThatCannotBeDownloadedAgainIsTheLastCopy() async {
+    /// Offline, or answered with something else than a picture, such as a page to sign in on.
+    @Test(arguments: [nil, Data("<html>".utf8)])
+    func aPictureThatCannotBeDownloadedAgainIsTheLastCopy(answer: Data?) async {
         let date = Date()
         Current.date = { date }
-        var isOffline = false
+        var isAway = false
         let store = WidgetPictureElementsStore(directory: directory, download: { _, _ in
-            if isOffline { throw HAError.internal(debugDescription: "offline") }
-            return Data("picture".utf8)
+            guard isAway else { return Self.picture }
+            guard let answer else { throw HAError.internal(debugDescription: "offline") }
+            return answer
         })
         let server = Server.fake()
         _ = await store.picture(server: server, path: "/local/plan.png")
 
-        isOffline = true
+        isAway = true
         Current.date = { date.addingTimeInterval(2 * 24 * 60 * 60) }
-        await #expect(store.picture(server: server, path: "/local/plan.png") == Data("picture".utf8))
+        await #expect(store.picture(server: server, path: "/local/plan.png") == Self.picture)
         // One it never had is missing, not an error.
         await #expect(store.picture(server: server, path: "/local/other.png") == nil)
+    }
+
+    /// A picture uploaded from the dashboard's editor is named by a media id, not by an address.
+    @Test func anUploadedPictureIsDownloadedFromTheAddressTheServerGives() async {
+        let media = "media-source://image_upload/abc"
+        var answer: Result<HAData, HAError> = .success(.dictionary(["url": "/api/image/serve/abc/original"]))
+        let connection = WidgetStubConnection(respond: { _ in answer })
+        var downloaded: [String] = []
+        let store = WidgetPictureElementsStore(
+            directory: directory,
+            connection: { _ in connection },
+            download: { _, url in
+                downloaded.append(url.absoluteString)
+                return Self.picture
+            }
+        )
+        let server = Server.fake()
+        await #expect(store.picture(server: server, path: media) == Self.picture)
+        #expect(connection.sentCommands == ["media_source/resolve_media"])
+        #expect(connection.sent.first?.data["media_content_id"] as? String == media)
+        #expect(downloaded == ["/api/image/serve/abc/original"])
+
+        // Kept under the id: the copy is found again without asking for the address.
+        await #expect(store.picture(server: server, path: media) == Self.picture)
+        #expect(connection.sent.count == 1)
+
+        answer = .success(.empty)
+        await #expect(store.picture(server: server, path: "media-source://image_upload/other") == nil)
+        let unreachable = WidgetPictureElementsStore(directory: directory, connection: { _ in nil })
+        await #expect(unreachable.picture(server: server, path: "media-source://image_upload/other") == nil)
     }
 
     @Test func theTimeTheStatesWereReadIsKeptForEachCard() {

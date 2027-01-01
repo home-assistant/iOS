@@ -9,6 +9,7 @@ struct WidgetPictureElementsStore {
     private static let layoutValidity: TimeInterval = 15 * 60
     private static let pictureValidity: TimeInterval = 24 * 60 * 60
     private static let requestTimeout: TimeInterval = 8
+    private static let mediaSourcePrefix = "media-source://"
 
     var directory: URL = AppConstants.widgetsCacheURL.appendingPathComponent("picture-elements", isDirectory: true)
     var connection: (Server) -> HAConnection? = { Current.api(for: $0)?.connection }
@@ -69,14 +70,35 @@ struct WidgetPictureElementsStore {
             return data
         }
         do {
-            guard let url = URL(string: path) else { return nil }
+            guard let url = try await address(server: server, path: path) else { return nil }
             let data = try await download(server, url)
+            // A sign-in page or half a file must not take the place of a good copy.
+            guard WidgetPictureElementsRenderer.pixelSize(of: data) != nil else {
+                throw HAError.internal(debugDescription: "\(path) did not answer with a picture")
+            }
             write(data, to: file)
-            return data
+            // Read back from the file, which unlike the download does not count as the widget's memory.
+            return self.data(in: file) ?? data
         } catch {
             Current.Log.error("Picture elements widget failed to download a picture: \(error.localizedDescription)")
             return data(in: file)
         }
+    }
+
+    /// A picture uploaded to the server is named by its media id, which the server gives an address for.
+    private func address(server: Server, path: String) async throws -> URL? {
+        guard path.hasPrefix(Self.mediaSourcePrefix) else { return URL(string: path) }
+        guard let connection = connection(server) else {
+            throw ServerConnectionError.noActiveURL(server.info.name)
+        }
+        let answer = try await connection.send(
+            HARequest(type: .webSocket("media_source/resolve_media"), data: ["media_content_id": path]),
+            timeout: Self.requestTimeout
+        )
+        guard case let .dictionary(media) = answer, let address = media["url"] as? String else {
+            throw HAError.internal(debugDescription: "media_source/resolve_media did not answer with an address")
+        }
+        return URL(string: address)
     }
 
     /// A picture on another host must never be sent the server's token.
@@ -91,7 +113,7 @@ struct WidgetPictureElementsStore {
         let file = try await api.DownloadDataAt(url: url, needsAuth: needsAuthentication(url))
             .asyncValue(timeout: requestTimeout)
         defer { try? FileManager.default.removeItem(at: file) }
-        return try Data(contentsOf: file)
+        return try Data(contentsOf: file, options: .mappedIfSafe)
     }
 
     // MARK: States
@@ -122,7 +144,8 @@ struct WidgetPictureElementsStore {
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: file.path),
               let date = attributes[.modificationDate] as? Date,
               Current.date().timeIntervalSince(date) < maximumAge else { return nil }
-        return try? Data(contentsOf: file)
+        // Mapped, so that several large pictures do not all count as the widget's memory at once.
+        return try? Data(contentsOf: file, options: .mappedIfSafe)
     }
 
     private func write(_ data: Data, to file: URL) {
