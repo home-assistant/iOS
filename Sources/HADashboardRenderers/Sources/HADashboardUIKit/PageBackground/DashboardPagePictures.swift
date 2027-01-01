@@ -21,7 +21,7 @@ final class DashboardPagePictures {
     /// Full-screen pictures are large, and few are on screen in turn.
     private static let limit = 4
     /// Longer than any iPhone's or iPad's screen, in pixels.
-    private static let longestSide: CGFloat = 2800
+    private nonisolated static let longestSide: CGFloat = 2800
     private static let imageEntityPrefix = "media-source://image/"
 
     private struct Held {

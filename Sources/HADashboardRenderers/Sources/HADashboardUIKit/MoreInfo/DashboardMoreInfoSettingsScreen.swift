@@ -88,7 +88,10 @@ public struct DashboardMoreInfoSettingsScreen: View {
                 convertibleUnits = []
                 return
             }
-            convertibleUnits = await context.loadConvertibleUnits(domain, deviceClass)
+            let units = await context.loadConvertibleUnits(domain, deviceClass)
+            if !Task.isCancelled {
+                convertibleUnits = units
+            }
         }
         .task(id: hasCopiedEntityId) {
             guard hasCopiedEntityId else { return }

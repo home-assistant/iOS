@@ -42,9 +42,13 @@ public struct DashboardHistoryCharts: View {
             .onChange(of: modelKey) { _ in
                 model = makeModel()
             }
+            // `now` moves when the reading is asked for, and the reading comes after it.
+            .onChange(of: history) { _ in
+                model = makeModel()
+            }
     }
 
-    /// What was read and over which stretch: a new reading comes with a new `now`.
+    /// What the charts span, and for what.
     private var modelKey: String {
         "\(entityIds)|\(interval.start.timeIntervalSince1970)|\(interval.end.timeIntervalSince1970)|"
             + "\(now.timeIntervalSince1970)"
@@ -122,9 +126,10 @@ public struct DashboardHistoryCharts: View {
         }
     }
 
-    /// Where the charts stop: now, for a stretch that runs into the future.
+    /// Where the charts stop: now, for a stretch that runs into the future. One that is all ahead is
+    /// drawn whole, with nothing in it.
     private var end: Date {
-        min(now, interval.end)
+        now > interval.start ? min(now, interval.end) : interval.end
     }
 
     private func axisLabel(_ date: Date) -> String {

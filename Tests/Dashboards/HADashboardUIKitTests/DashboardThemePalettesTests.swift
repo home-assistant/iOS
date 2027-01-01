@@ -24,6 +24,25 @@ struct DashboardThemePalettesTests {
         #expect(made == 2)
     }
 
+    /// Two servers' themes are at the same version and not the same.
+    @Test func eachServerHasItsOwnPalettes() {
+        let one = DashboardPreviewFixtures.context
+        let other = DashboardContext(hass: one.hass, describer: one.describer)
+        #expect(DashboardThemePalettes.identity(of: one) == DashboardThemePalettes.identity(of: one))
+        #expect(DashboardThemePalettes.identity(of: one) != DashboardThemePalettes.identity(of: other))
+    }
+
+    @Test func twoServersThemesOfTheSameNameAreNotMixedUp() throws {
+        func palette(_ color: String) throws -> HAThemePalette {
+            let context = DashboardContext()
+            context.themes = DashboardThemes(themes: ["home": .init(variables: ["primary-color": color])])
+            return try #require(context.themePalette(named: "home"))
+        }
+        let (red, blue) = try (palette("#ff0000"), palette("#0000ff"))
+        #expect(red.light["primary-color"] != nil)
+        #expect(red.light["primary-color"] != blue.light["primary-color"])
+    }
+
     @Test func oldVersionsAreLetGoOnceThereAreMany() {
         let palettes = DashboardThemePalettes()
         var made = 0
