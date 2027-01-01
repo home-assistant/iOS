@@ -71,8 +71,9 @@ jobs:
 
       - name: Build ${{ matrix.kind }}
         run: |
-          bundle exec fastlane ${{ matrix.kind == 'mac-native' && 'mac build_native' || format('{0} build', matrix.kind) }}
+          bundle exec fastlane $LANE
         env:
+          LANE: ${{ matrix.kind == 'mac-native' && 'mac build_native' || format('{0} build', matrix.kind) }}
           P12_KEY_DISTRIBUTION: ${{ secrets.P12_KEY_DISTRIBUTION }}
           P12_VALUE_DISTRIBUTION: ${{ secrets.P12_VALUE_DISTRIBUTION }}
           P12_KEY_MAC_DEVELOPER_ID: ${{ secrets.P12_KEY_MAC_DEVELOPER_ID }}
