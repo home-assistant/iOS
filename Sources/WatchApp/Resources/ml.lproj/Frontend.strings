@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "നിങ്ങളുടെ ക്രമീകരണം കയറ്റുമ്പോൾ ഹോം അസിസ്റ്റന്റിന് പ്രശ്‌നമുണ്ടായി, ഇപ്പോൾ അത് വീണ്ടെടുക്കൽ മട്ടിൽ പ്രവർത്തിക്കുന്നു. എന്താണ് തെറ്റ് സംഭവിച്ചതെന്ന് കാണാൻ പിശക് പതിവുകുറിപ്പു പരിശോധിക്കുക.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "വീണ്ടെടുക്കൽ മട്ട് സജീവമാക്കി";
 "ui::panel::lovelace::cards::starting::description" = "ഹോം അസിസ്റ്റന്റ് തുടങ്ങുന്നു, കാത്തിരിക്കൂ...";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "പ്രിയപ്പെട്ട ഉരു ചേർക്കുക";
 "ui::panel::lovelace::strategy::areas::areas" = "ഇടങ്ങൾ";
 "ui::panel::lovelace::strategy::climate::other_devices" = "മറ്റു ഉപകരണങ്ങൾ";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "നിങ്ങളുടെ കർമ്മനിരത അടിസ്ഥാനമാക്കി, നിങ്ങൾ ഏറ്റവും കൂടുതൽ ഉപയോഗിക്കുന്ന ഉരുക്കളാൽ ഈ സ്ഥലം ഉടൻ നിറയും.";

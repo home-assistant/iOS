@@ -43,11 +43,11 @@ struct WatchHomeItemLabel<Icon: View, Accessory: View>: View {
                 Button(action: onIconTap) {
                     icon
                 }
-                .buttonStyle(.plain)
+                .watchHoldableButtonStyle()
                 Button(action: onBodyTap) {
                     bodyContent
                 }
-                .buttonStyle(.plain)
+                .watchHoldableButtonStyle()
             } else {
                 icon
                 bodyContent

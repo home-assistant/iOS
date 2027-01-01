@@ -44,7 +44,7 @@ struct WatchTile: View {
             .padding(8)
             .frame(maxWidth: .infinity, minHeight: WatchDashboardMetrics.tileHeight)
         }
-        .buttonStyle(WatchTileButtonStyle())
+        .modifier(WatchHoldableButtonStyleModifier(isTile: true))
         .disabled(onTap == nil && onIconTap == nil)
         .overlay(alignment: .leading) {
             iconView
@@ -67,7 +67,7 @@ struct WatchTile: View {
                 glyph
                     .background(color.opacity(0.25), in: Circle())
             }
-            .buttonStyle(.plain)
+            .watchHoldableButtonStyle()
         } else {
             glyph
                 .allowsHitTesting(false)

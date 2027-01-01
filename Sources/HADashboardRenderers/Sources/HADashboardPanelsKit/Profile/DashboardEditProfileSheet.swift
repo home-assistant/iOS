@@ -28,23 +28,27 @@ struct DashboardEditProfileSheet<Host: DashboardRegistriesHost>: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+            HAFormPage(spacing: DesignSystem.Spaces.two) {
+                Group {
                     if let error {
-                        HAAlertView(error, alertType: .error)
+                        Section {
+                            HAAlertView(error, alertType: .error)
+                        }
                     }
-                    switch editor.person {
-                    case .editable:
-                        RegistriesPictureField(
-                            host: host,
-                            value: $editor.picture,
-                            crop: .person,
-                            onUploadingChange: { isUploading = $0 }
-                        )
-                    case .readOnly:
-                        HAAlertView(strings.profileEditPictureReadOnly, alertType: .info)
-                    case .unlinked:
-                        HAAlertView(strings.profileEditNoPerson, alertType: .info)
+                    Section {
+                        switch editor.person {
+                        case .editable:
+                            RegistriesPictureField(
+                                host: host,
+                                value: $editor.picture,
+                                crop: .person,
+                                onUploadingChange: { isUploading = $0 }
+                            )
+                        case .readOnly:
+                            HAAlertView(strings.profileEditPictureReadOnly, alertType: .info)
+                        case .unlinked:
+                            HAAlertView(strings.profileEditNoPerson, alertType: .info)
+                        }
                     }
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                         HAInput(
@@ -62,10 +66,8 @@ struct DashboardEditProfileSheet<Host: DashboardRegistriesHost>: View {
                         }
                     }
                 }
-                .padding(DesignSystem.Spaces.two)
                 .disabled(isSaving)
             }
-            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(strings.profileEditProfile)
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(isSaving || isUploading || editor.isDirty)

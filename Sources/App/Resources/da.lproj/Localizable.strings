@@ -1212,6 +1212,8 @@ Serveren kræver et klientcertifikat (mTLS), men handlingen blev annulleret.";
 "native_home.configuration.view_picker.header" = "Visninger på betjeningspanelet";
 "native_home.configuration.view_picker.title_menu" = "Menu i titellinjen";
 "native_home.configuration.view_picker.top_segmented" = "Segmenteret vælger øverst";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "Ingen forbindelse til %@. Genopretter forbindelsen…";
 "native_home.connection.lost.message" = "Der er ingen forbindelse til %@. Du ser de senest modtagne oplysninger. Genopretter forbindelsen…";
 "native_home.connection.lost.reconnecting" = "Genopretter forbindelsen til %@…";

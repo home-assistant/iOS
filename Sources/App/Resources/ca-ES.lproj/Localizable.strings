@@ -1212,6 +1212,8 @@ Aquest servidor requereix un certificat de client (mTLS), però s'ha cancel·lat
 "native_home.configuration.view_picker.header" = "Vistes del panell";
 "native_home.configuration.view_picker.title_menu" = "Menú des del títol";
 "native_home.configuration.view_picker.top_segmented" = "Selector segmentat a la part superior";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "Sense connexió amb %@. S'està tornant a connectar…";
 "native_home.connection.lost.message" = "No es pot accedir a %@. El que veus és l'última informació rebuda. S'està tornant a connectar…";
 "native_home.connection.lost.reconnecting" = "S'està tornant a connectar amb %@…";

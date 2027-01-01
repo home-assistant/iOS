@@ -30,7 +30,7 @@ struct RegistriesAreasOrderPage<Host: DashboardRegistriesHost>: View {
             if let error {
                 Section {
                     HAAlertView(error.isEmpty ? strings.reorderFailed : error, alertType: .error)
-                        .listRowInsets(EdgeInsets())
+                        .dashboardBoxedRow()
                         .listRowBackground(Color.clear)
                 }
             }

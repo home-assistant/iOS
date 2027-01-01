@@ -71,22 +71,17 @@ public struct DashboardSystemGeneralPage<Host: DashboardSystemPagesHost>: View {
 
     private func form(_ configuration: CoreConfiguration) -> some View {
         let canEdit = !configuration.isConfiguredInYAML
-        return ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
-                if let error {
-                    HAAlertView(error, alertType: .error)
-                }
-                if !canEdit {
-                    HAAlertView(strings.generalEditRequiresStorage)
-                }
-                nameCard(canEdit: canEdit)
-                locationCard(canEdit: canEdit)
-                regionCard(configuration, canEdit: canEdit)
+        return HAFormPage {
+            if let error {
+                HAAlertView(error, alertType: .error)
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if !canEdit {
+                HAAlertView(strings.generalEditRequiresStorage)
+            }
+            nameCard(canEdit: canEdit)
+            locationCard(canEdit: canEdit)
+            regionCard(configuration, canEdit: canEdit)
         }
-        .scrollDismissesKeyboard(.interactively)
         .refreshable {
             await load()
         }
@@ -189,7 +184,7 @@ public struct DashboardSystemGeneralPage<Host: DashboardSystemPagesHost>: View {
                 type: .number,
                 isDisabled: isDisabled
             )
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+            DashboardFieldStack(spacing: DesignSystem.Spaces.one) {
                 Text(strings.generalUnitSystem)
                 HASelectBox(
                     options: [
@@ -228,6 +223,8 @@ public struct DashboardSystemGeneralPage<Host: DashboardSystemPagesHost>: View {
                     Button(core.generalFindCurrencyValue) {
                         openURL(url)
                     }
+                    // Only the button itself: a row of a list is pressed anywhere for a button without a style.
+                    .buttonStyle(.borderless)
                     .haFont(.footnote)
                 }
             }

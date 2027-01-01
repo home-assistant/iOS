@@ -43,6 +43,7 @@ public struct DashboardAssistRunDebugPage<Host: DashboardVoiceHost>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollDismissesKeyboard(.interactively)
+        .haFormGround()
         .navigationTitle(strings.debugPipelineHeader)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

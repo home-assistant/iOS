@@ -31,6 +31,7 @@ struct DashboardAutomationModeSheet: View {
                         VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) { fields }
                             .padding(DesignSystem.Spaces.two)
                     }
+                    .haFormGround()
                 }
             }
             .navigationTitle(editor.changeMode)

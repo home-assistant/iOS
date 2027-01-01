@@ -90,7 +90,7 @@ public struct DashboardLabsPage<Host: DashboardSystemPagesHost>: View {
                             .haFont(.subheadline)
                     }
                     HAAlertView(strings.labsIntroWarning, alertType: .warning)
-                        .listRowInsets(EdgeInsets())
+                        .dashboardBoxedRow()
                 }
                 if features.isEmpty {
                     Section {

@@ -6,6 +6,7 @@ import SwiftUI
 /// the conversation agent, speech-to-text, text-to-speech with its voice and a way to try it, and
 /// the streaming wake word, added from the menu as in the frontend.
 struct DashboardAssistPipelineEditor<Host: DashboardVoiceHost>: View {
+    @Environment(\.haComponentStyle) private var style
     @Environment(\.haRadii) private var radii
     @Environment(\.dashboardVoiceStrings) private var strings
     @Environment(\.dismiss) private var dismiss
@@ -53,10 +54,12 @@ struct DashboardAssistPipelineEditor<Host: DashboardVoiceHost>: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
+        HAFormPage {
+            Group {
                 if let error = model.error {
-                    HAAlertView(error.isEmpty ? strings.unknownError : error, alertType: .error)
+                    Section {
+                        HAAlertView(error.isEmpty ? strings.unknownError : error, alertType: .error)
+                    }
                 }
                 section(strings.stepConfigTitle, strings.stepConfigDescription) {
                     HAInput(
@@ -78,6 +81,8 @@ struct DashboardAssistPipelineEditor<Host: DashboardVoiceHost>: View {
                         Button(strings.noCloudAction) {
                             host.context.perform(.navigate(path: VoiceRoute.cloud(.start).address))
                         }
+                        // Only the button itself: a row of a list is pressed anywhere for a button without a style.
+                        .buttonStyle(.borderless)
                     }
                 }
                 speechToTextSection
@@ -86,11 +91,8 @@ struct DashboardAssistPipelineEditor<Host: DashboardVoiceHost>: View {
                     wakeWordSection
                 }
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
             .disabled(model.isSaving)
         }
-        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(title ?? strings.addAssistantTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -221,10 +223,9 @@ struct DashboardAssistPipelineEditor<Host: DashboardVoiceHost>: View {
                 )
             }
             if model.draft.textToSpeechEngine != nil {
-                Button(strings.tryVoice) {
+                HAFormButton(strings.tryVoice) {
                     isTryingVoice = true
                 }
-                .buttonStyle(.secondaryButton)
             }
         }
     }
@@ -294,26 +295,37 @@ struct DashboardAssistPipelineEditor<Host: DashboardVoiceHost>: View {
         )
     }
 
+    @ViewBuilder
     private func section(
         _ title: String,
         _ description: String,
         @ViewBuilder content: () -> some View
     ) -> some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.oneAndHalf) {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+        if style.isPlatform {
+            Section {
+                content()
+            } header: {
                 Text(title)
-                    .haFont(.system(size: 18, weight: .medium))
+            } footer: {
                 Text(description)
-                    .haFont(.system(size: 14))
-                    .foregroundStyle(.secondary)
             }
-            content()
-        }
-        .padding(DesignSystem.Spaces.two)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay {
-            RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.oneAndHalf))
-                .strokeBorder(Color.haDivider, lineWidth: 1)
+        } else {
+            VStack(alignment: .leading, spacing: DesignSystem.Spaces.oneAndHalf) {
+                VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+                    Text(title)
+                        .haFont(.system(size: 18, weight: .medium))
+                    Text(description)
+                        .haFont(.system(size: 14))
+                        .foregroundStyle(.secondary)
+                }
+                content()
+            }
+            .padding(DesignSystem.Spaces.two)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay {
+                RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.oneAndHalf))
+                    .strokeBorder(Color.haDivider, lineWidth: 1)
+            }
         }
     }
 }

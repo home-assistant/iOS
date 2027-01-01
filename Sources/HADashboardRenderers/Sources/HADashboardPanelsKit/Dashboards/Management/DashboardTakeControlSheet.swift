@@ -55,29 +55,27 @@ public struct DashboardTakeControlSheet<Host: DashboardDashboardsHost>: View {
 
     public var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                    if let error {
+            HAFormPage(spacing: DesignSystem.Spaces.two) {
+                if let error {
+                    Section {
                         HAAlertView(strings.takeControlFailed(error), alertType: .error)
                     }
-                    Text(strings.takeControlParagraph)
-                    if mode == .yaml {
-                        Text(strings.takeControlYAMLMode)
-                        Text(strings.takeControlYAMLControl)
-                    } else {
-                        Text(strings.takeControlSure)
-                        if generated == nil, let onlyEmptyNote {
-                            HAAlertView(onlyEmptyNote)
-                        }
-                        HASwitchField(
-                            label: strings.takeControlEmpty,
-                            isOn: $startsEmpty,
-                            isDisabled: isSaving || generated == nil
-                        )
-                    }
                 }
-                .padding(DesignSystem.Spaces.two)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                HAFormNote(strings.takeControlParagraph)
+                if mode == .yaml {
+                    HAFormNote(strings.takeControlYAMLMode)
+                    HAFormNote(strings.takeControlYAMLControl)
+                } else {
+                    HAFormNote(strings.takeControlSure)
+                    if generated == nil, let onlyEmptyNote {
+                        HAAlertView(onlyEmptyNote)
+                    }
+                    HASwitchField(
+                        label: strings.takeControlEmpty,
+                        isOn: $startsEmpty,
+                        isDisabled: isSaving || generated == nil
+                    )
+                }
             }
             .dashboardBottomButtons {
                 if mode != .yaml {
@@ -86,7 +84,7 @@ public struct DashboardTakeControlSheet<Host: DashboardDashboardsHost>: View {
                             await save()
                         }
                     } label: {
-                        Text(strings.takeControlSave)
+                        HAFormNote(strings.takeControlSave)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.primaryButton)

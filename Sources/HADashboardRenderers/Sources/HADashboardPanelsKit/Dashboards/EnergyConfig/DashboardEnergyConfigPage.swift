@@ -86,7 +86,7 @@ public struct DashboardEnergyConfigPage<Host: DashboardDashboardsHost>: View {
             .listRowInsets(EdgeInsets())
             Section {
                 HAAlertView(strings.text("new_device_info"), alertType: .info)
-                    .listRowInsets(EdgeInsets())
+                    .dashboardBoxedRow()
             }
             DashboardEnergySuggestionsSection(
                 model: model,

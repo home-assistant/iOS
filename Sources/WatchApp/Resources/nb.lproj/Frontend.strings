@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant fikk problemer under lasting av konfigurasjonen og kjører nå i sikkermodus. Ta en titt på feilloggen for å se hva som gikk galt.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Gjenopprettingsmodus aktivert";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant starter, vennligst vent…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Legg til favoritt";
 "ui::panel::lovelace::strategy::areas::areas" = "Områder";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Andre enheter";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Basert på aktiviteten din, vil dette stedet snart fylles opp med entitetene du bruker oftest.";

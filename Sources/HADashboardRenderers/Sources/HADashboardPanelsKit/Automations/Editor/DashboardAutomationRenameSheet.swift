@@ -44,6 +44,7 @@ struct DashboardAutomationRenameSheet: View {
                         VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) { fields }
                             .padding(DesignSystem.Spaces.two)
                     }
+                    .haFormGround()
                 }
             }
             .navigationTitle(alias.isEmpty ? (kind == .script ? editor.newScript : editor.newAutomation) : alias)

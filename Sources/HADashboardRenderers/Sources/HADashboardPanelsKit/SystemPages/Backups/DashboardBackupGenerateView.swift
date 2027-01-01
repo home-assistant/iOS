@@ -91,7 +91,7 @@ struct DashboardBackupGenerateView<Host: DashboardSystemPagesHost>: View {
         let disabled = draft.disabledAgentIds(among: allAgentIds)
         Section {
             HAInput(label: strings.backupName, text: $draft.name, keepsCase: true)
-                .listRowInsets(EdgeInsets())
+                .dashboardBoxedRow()
         }
         Section {
             Picker(selection: $draft.usesAllAgents) {
@@ -111,7 +111,7 @@ struct DashboardBackupGenerateView<Host: DashboardSystemPagesHost>: View {
                 HAAlertView(title: strings.cloudAlertTitle, alertType: .info) {
                     Text(strings.cloudAlertDescription)
                 }
-                .listRowInsets(EdgeInsets())
+                .dashboardBoxedRow()
             }
         }
         if !draft.usesAllAgents {

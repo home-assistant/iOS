@@ -28,13 +28,13 @@ struct DashboardBackupDownloadKeyView<Host: DashboardSystemPagesHost>: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                Text(strings.downloadDescription)
-                HAInput(label: strings.encryptionKey, text: $key, keepsCase: true, type: .password)
-                if let error {
-                    HAAlertView(error, alertType: .error)
-                }
+        HAFormPage(spacing: DesignSystem.Spaces.two) {
+            HAFormNote(strings.downloadDescription)
+            HAInput(label: strings.encryptionKey, text: $key, keepsCase: true, type: .password)
+            if let error {
+                HAAlertView(error, alertType: .error)
+            }
+            HAFormNote {
                 Text(strings.downloadEncryptedNote)
                     .haFont(.footnote)
                     .haTextStyle(.secondary)
@@ -43,10 +43,12 @@ struct DashboardBackupDownloadKeyView<Host: DashboardSystemPagesHost>: View {
                         await open(password: nil)
                     }
                 }
+                // Only the button itself: a row of a list is pressed anywhere for a button without a style.
+                .buttonStyle(.borderless)
                 .haFont(.footnote)
+                // The words around it are gray in the system's look.
+                .foregroundStyle(.tint)
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .dashboardBottomButtons {
             Button {
