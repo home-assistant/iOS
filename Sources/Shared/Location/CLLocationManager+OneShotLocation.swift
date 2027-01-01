@@ -4,6 +4,13 @@ import PromiseKit
 
 public extension CLLocationManager {
     static func oneShotLocation(timeout: TimeInterval) -> Promise<CLLocation> {
+        #if os(macOS)
+        // Listening for the location is enough for a Mac to ask for the permission. On iOS only a request
+        // for it does, and until it is answered a reading fails, so it does here as well.
+        guard CLLocationManager.authorizationProbe.authorizationStatus != .notDetermined else {
+            return .init(error: OneShotError.clError(CLError(.denied)))
+        }
+        #endif
         // The proxy asserts main-thread invariants (CLLocationManager delegate callbacks need the main
         // run loop), but callers reach this from promise chains and Swift concurrency tasks on
         // arbitrary queues — which crashed in the field. Hop to main instead of trapping; stay

@@ -156,8 +156,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/home-assistant/HAKit.git",
       "state" : {
-        "revision" : "c24be0c9d68bc4903f616b895aae9296ae80cdb8",
-        "version" : "0.4.21"
+        "revision" : "1f7b973ef3e60b8aaf56d6a064a3868a3a43fd02",
+        "version" : "0.4.22"
       }
     },
     {

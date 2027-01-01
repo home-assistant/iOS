@@ -124,6 +124,7 @@
 "ui::card::valve::stop_valve" = "Zatrzymaj zawór";
 "ui::card::weather::attributes::humidity" = "Wilgotność powietrza";
 "ui::card::weather::attributes::temperature" = "Temperatura";
+"ui::common::edit" = "Edytuj";
 "ui::common::loading" = "Wczytywanie";
 "ui::common::refresh" = "Odśwież";
 "ui::components::device-picker::unnamed_device" = "Urządzenie bez nazwy";

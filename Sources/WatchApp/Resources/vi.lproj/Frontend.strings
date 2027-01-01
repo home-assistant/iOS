@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Dừng van";
 "ui::card::weather::attributes::humidity" = "Độ ẩm";
 "ui::card::weather::attributes::temperature" = "Nhiệt độ";
+"ui::common::edit" = "Chỉnh sửa";
 "ui::common::loading" = "Đang tải";
 "ui::common::refresh" = "Làm mới";
 "ui::components::device-picker::unnamed_device" = "Thiết bị không tên";

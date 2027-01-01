@@ -214,6 +214,7 @@ jobs:
             ~/Library/Developer/Xcode/DerivedData/HomeAssistant-*/Logs/Test
             ~/Library/Logs/scan
             fastlane/test_output/Tests-Unit.xcresult
+            fastlane/test_output/mismatched-pictures
 
       - name: Prepare Simulator App
         run: >-
@@ -254,6 +255,7 @@ jobs:
             ~/Library/Logs/DiagnosticReports
             ~/Library/Logs/scan
             fastlane/test_output/Tests-Dashboards.xcresult
+            fastlane/test_output/mismatched-pictures
 
   # The complication snapshot tests render on a watch simulator, whose boot and test runner
   # connection take between seven and fifteen minutes on the runner. Running them beside the iOS

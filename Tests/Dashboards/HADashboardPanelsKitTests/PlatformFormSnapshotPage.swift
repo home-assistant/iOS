@@ -20,6 +20,7 @@ enum PlatformFormSnapshotPage: String, CaseIterable {
     case flow
     case flowMenu
     case flowDone
+    case flowDevices
     case dashboard
     case resource
     case takeControl
@@ -45,11 +46,7 @@ enum PlatformFormSnapshotPage: String, CaseIterable {
     /// Taller than a phone for the long forms, so the whole of them is drawn.
     var size: CGSize {
         switch self {
-        // All of it over the button at the bottom: what shows behind that one is not drawn the same every
-        // time on CI.
-        case .area:
-            CGSize(width: 402, height: 1800)
-        case .zone, .tag, .user, .schedule, .entitySettings, .flow, .energyBattery, .assistant, .general,
+        case .area, .zone, .tag, .user, .schedule, .entitySettings, .flow, .energyBattery, .assistant, .general,
              .cloudSpeech, .setState, .actions, .labs:
             CGSize(width: 402, height: 1300)
         default:
@@ -80,6 +77,7 @@ enum PlatformFormSnapshotPage: String, CaseIterable {
             case .flow: DashboardFlowSnapshotPage.form.view()
             case .flowMenu: DashboardFlowSnapshotPage.menu.view()
             case .flowDone: DashboardFlowSnapshotPage.createEntry.view()
+            case .flowDevices: DashboardFlowSnapshotPage.addedDevices.view()
             case .dashboard: DashboardsSnapshotPage.detailEdit.view()
             case .resource: DashboardsSnapshotPage.resourceEdit.view()
             case .takeControl: DashboardsSnapshotPage.takeControl.view()
