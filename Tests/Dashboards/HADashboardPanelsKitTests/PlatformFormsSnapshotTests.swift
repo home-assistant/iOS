@@ -19,7 +19,7 @@ struct PlatformFormsSnapshotTests {
     @Test(arguments: PlatformFormSnapshotPage.allCases)
     func form(_ page: PlatformFormSnapshotPage) async {
         await RegistriesSnapshot.assert(
-            page.view(),
+            page.view().withoutBottomFade(),
             suite: "PlatformFormsSnapshotTests",
             named: page.rawValue,
             size: page.size
@@ -30,11 +30,24 @@ struct PlatformFormsSnapshotTests {
     @Test func cardEditor() async {
         let page = DashboardCardDialogSnapshotPage.tile
         await RegistriesSnapshot.assert(
-            page.view().haComponentStyle(.platform),
+            page.view().haComponentStyle(.platform).withoutBottomFade(),
             suite: "PlatformFormsSnapshotTests",
             named: "cardEditor",
             size: page.size
         )
+    }
+}
+
+private extension View {
+    /// The system fades a list out behind the button at the bottom. In dark mode it draws that fade on some
+    /// runs and not on others, which would fail pictures of forms that did not change.
+    @ViewBuilder
+    func withoutBottomFade() -> some View {
+        if #available(iOS 26.0, *) {
+            scrollEdgeEffectHidden(true, for: .bottom)
+        } else {
+            self
+        }
     }
 }
 #endif
