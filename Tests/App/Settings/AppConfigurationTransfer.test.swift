@@ -227,6 +227,32 @@ struct AppConfigurationTransferTests {
         }
     }
 
+    /// Another device holds the same Home Assistant under an identifier of its own.
+    @Test func importKeepsConfigurationOfAServerKnownUnderAnotherIdentifier() async throws {
+        let sourceDatabase = try makeConfigurationDatabase()
+        try seedEveryCategory(in: sourceDatabase, serverId: validServerId)
+        let url = try withConfigurationTestWorld(database: sourceDatabase) { _ in
+            try AppConfigurationTransfer.exportURL(appSettings: AppSettingsSnapshot.capture())
+        }
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        try await withConfigurationTestWorld { database in
+            let servers = FakeServerManager(initial: 0)
+            servers.add(identifier: "other-device", serverInfo: .fake())
+            Current.servers = servers
+
+            _ = try await AppConfigurationTransfer.importPayload(from: url)
+
+            let widget = try await database.read { db in try CustomWidget.fetchOne(db) }
+            #expect(widget?.items.map(\.serverId) == ["other-device"])
+            let kiosk = try await database.read { db in try KioskSettings.fetchOne(db) }
+            #expect(kiosk?.serverId == "other-device")
+            #expect(kiosk?.dashboard == "lovelace")
+            let complication = try await database.read { db in try WatchComplicationConfig.fetchOne(db) }
+            #expect(complication?.serverId == "other-device")
+        }
+    }
+
     @Test func appSettingsSnapshotSurvivesAJsonRoundTrip() throws {
         let snapshot = AppSettingsSnapshot.capture()
 
