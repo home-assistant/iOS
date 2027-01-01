@@ -21,6 +21,14 @@ struct WidgetPictureElementsGeometryTests {
         #expect(tall.point(for: CGPoint(x: 1, y: 1)) == CGPoint(x: 342, y: 362.5))
     }
 
+    /// 640 by 951 is a shape whose height, worked back from its width, comes out a hair under 382.
+    @Test func aPictureAsHighAsTheWidgetLeavesNoRoomUnderIt() throws {
+        let large = WidgetPictureElementsGeometry(size: .init(width: 364, height: 382), aspectRatio: 640.0 / 951)
+        #expect(large.pictureSize.height == 382)
+        let buttons = try #require(large.numberedButtons(count: 4, hasReloadControl: true))
+        #expect(buttons.frames.allSatisfy { $0.minX > large.pictureSize.width })
+    }
+
     @Test func resizingKeepsTheShapeOfThePicture() {
         let medium = WidgetPictureElementsGeometry(size: .init(width: 364, height: 170), aspectRatio: 2)
         let resized = medium.resized(to: .init(width: 300, height: 100))

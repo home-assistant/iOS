@@ -23,8 +23,11 @@ struct WidgetPictureElementsGeometry: Equatable {
     let pictureFrame: CGRect
 
     init(size: CGSize, aspectRatio: CGFloat) {
-        let width = min(size.width, size.height * aspectRatio)
-        let pictureSize = CGSize(width: width, height: width / aspectRatio)
+        // The side that fills the widget is the widget's own: worked back from the other it can come
+        // out a hair short, and the picture would seem to leave room there.
+        let pictureSize = size.height * aspectRatio < size.width
+            ? CGSize(width: size.height * aspectRatio, height: size.height)
+            : CGSize(width: size.width, height: size.width / aspectRatio)
         self.init(size: size, pictureSize: pictureSize, pictureOrigin: CGPoint(
             x: (size.width - pictureSize.width) / 2,
             y: (size.height - pictureSize.height) / 2
