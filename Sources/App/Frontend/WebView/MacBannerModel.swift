@@ -1,4 +1,5 @@
 #if os(macOS)
+import Combine
 import Foundation
 
 /// What `MacBannerOverlayView` and the SwiftUI banner it hosts share: whether the banner is on screen, and
