@@ -20,6 +20,7 @@ enum PlatformFormSnapshotPage: String, CaseIterable {
     case flow
     case flowMenu
     case flowDone
+    case flowDevices
     case dashboard
     case resource
     case takeControl
@@ -76,6 +77,7 @@ enum PlatformFormSnapshotPage: String, CaseIterable {
             case .flow: DashboardFlowSnapshotPage.form.view()
             case .flowMenu: DashboardFlowSnapshotPage.menu.view()
             case .flowDone: DashboardFlowSnapshotPage.createEntry.view()
+            case .flowDevices: DashboardFlowSnapshotPage.addedDevices.view()
             case .dashboard: DashboardsSnapshotPage.detailEdit.view()
             case .resource: DashboardsSnapshotPage.resourceEdit.view()
             case .takeControl: DashboardsSnapshotPage.takeControl.view()

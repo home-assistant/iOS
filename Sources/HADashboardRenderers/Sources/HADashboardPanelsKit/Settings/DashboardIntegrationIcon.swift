@@ -6,15 +6,18 @@ import SwiftUI
 public struct DashboardIntegrationIcon: View {
     let domain: String
     var size: CGFloat = 30
+    /// What stands in for the icon of an integration that has none, or whose icon cannot be had.
+    var fallback: MaterialDesignIcons?
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dashboardBrandIcons) private var icons
     @State private var serverIcon: UIImage?
     /// Whether the server was asked and gave nothing, which leaves the public site.
     @State private var usesPublicSite = false
 
-    public init(domain: String, size: CGFloat = 30) {
+    public init(domain: String, size: CGFloat = 30, fallback: MaterialDesignIcons? = nil) {
         self.domain = domain
         self.size = size
+        self.fallback = fallback
     }
 
     private var isDark: Bool { colorScheme == .dark }
@@ -26,12 +29,17 @@ public struct DashboardIntegrationIcon: View {
                     .resizable()
                     .scaledToFit()
             } else if icons == nil || usesPublicSite {
-                AsyncImage(url: DashboardBrandIcons.publicURL(of: domain, isDark: isDark)) { image in
-                    image
-                        .resizable()
-                        .scaledToFit()
-                } placeholder: {
-                    Color.clear
+                AsyncImage(url: DashboardBrandIcons.publicURL(of: domain, isDark: isDark)) { phase in
+                    if let image = phase.image {
+                        image
+                            .resizable()
+                            .scaledToFit()
+                    } else if phase.error != nil, let fallback {
+                        MaterialDesignIconsImage(icon: fallback, size: size)
+                            .haSecondaryText()
+                    } else {
+                        Color.clear
+                    }
                 }
             } else {
                 Color.clear

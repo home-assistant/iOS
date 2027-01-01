@@ -160,5 +160,60 @@ struct DataEntryFlowNavigationTests {
         #expect(await tap("Finish", in: driver))
         #expect(await driver.waitUntil { driver.presented == nil })
     }
+
+    // MARK: The devices a flow added
+
+    private func endPage(
+        saving answer: Result<HADashboardValue, DashboardPanelError>,
+        close: @escaping () -> Void
+    ) async throws -> SwiftUIScreenDriver {
+        let devices = DataEntryFlowDevicesModel(
+            entryId: "demo",
+            config: { _ in .success([["id": "lamp", "name": "Lamp", "config_entries": ["demo"]]]) },
+            registries: { _ in answer },
+            changes: { AsyncStream { $0.finish() } }
+        )
+        await devices.follow()
+        try devices.setData(["name_by_user": "Reading lamp"], of: #require(devices.devices.first))
+        let start = DataEntryFlowStart.config(handler: "demo")
+        let step = try #require(DataEntryFlowStep([
+            "type": "create_entry", "flow_id": "f", "handler": "demo", "title": "Demo",
+        ]))
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        let driver = SwiftUIScreenDriver(
+            DataEntryFlowEndPage(
+                devices: devices,
+                step: step,
+                type: start.type,
+                words: DataEntryFlowWords(start: start, translations: [:]),
+                close: close
+            )
+            .environmentObject(host.context)
+        )
+        driver.window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        driver.window.layer.speed = 100
+        await driver.settle()
+        return driver
+    }
+
+    @Test func theFlowIsLeftOnceItsDevicesAreSaved() async throws {
+        var closed = 0
+        let driver = try await endPage(saving: .success(.null)) { closed += 1 }
+        defer { driver.close() }
+        #expect(await tap("Finish", in: driver))
+        #expect(await driver.waitUntil { closed == 1 })
+    }
+
+    @Test func whatCouldNotBeSavedIsSaidBeforeTheFlowIsLeft() async throws {
+        var closed = 0
+        let refusal = DashboardPanelError(message: "No room")
+        let driver = try await endPage(saving: .failure(refusal)) { closed += 1 }
+        defer { driver.close() }
+        #expect(await tap("Finish", in: driver))
+        #expect(await driver.waitUntil {
+            (driver.presented as? UIAlertController)?.title == "Error updating device: No room"
+        })
+        #expect(closed == 0)
+    }
 }
 #endif

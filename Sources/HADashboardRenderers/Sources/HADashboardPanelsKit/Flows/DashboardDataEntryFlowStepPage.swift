@@ -36,12 +36,50 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
         index == 0 ? isFlowPushed && !isDone : model.canGoBack(from: index)
     }
 
-    /// A flow that is done on a stack is ended by the button at the bottom alone.
+    /// A flow that is done is ended by the button at the bottom alone.
     private var hasCloseButton: Bool {
-        !hasBackButton && !(isFlowPushed && isDone)
+        !hasBackButton && !isDone
     }
 
     var body: some View {
+        let flow = strings.flow
+        Group {
+            if let step = page.step, isDone {
+                DataEntryFlowEndPage(host: host, step: step, type: model.start.type, words: model.words, close: close)
+            } else {
+                unfinished
+            }
+        }
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(!hasBackButton)
+        .toolbar {
+            if hasCloseButton {
+                ToolbarItem(placement: .cancellationAction) {
+                    CloseButton(alternativeAction: close)
+                        .accessibilityLabel(flow.cancel)
+                }
+            }
+        }
+        .interactiveDismissDisabled(model.isSending)
+        .environment(\.dashboardSelectorSources, model.sources)
+        .environmentObject(host.context)
+        .onDisappear {
+            // Its sheet was swiped away once the flow was done, which made something all the same.
+            if !isFlowPushed, isTop, isDone {
+                finish(page.step)
+            }
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active, isTop, page.step?.type == .external || page.step?.type == .progress {
+                Task { await model.refresh() }
+            }
+        }
+    }
+
+    /// A step the flow goes on from, or cannot.
+    @ViewBuilder
+    private var unfinished: some View {
         let flow = strings.flow
         HAFormPage(spacing: DesignSystem.Spaces.two) {
             switch page.phase {
@@ -73,32 +111,6 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
                 .disabled(model.isSending)
             }
         }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(!hasBackButton)
-        .toolbar {
-            if hasCloseButton {
-                ToolbarItem(placement: .cancellationAction) {
-                    // The system's close mark, whether the flow is done or left unfinished.
-                    CloseButton(alternativeAction: close)
-                        .accessibilityLabel(isDone ? flow.close : flow.cancel)
-                }
-            }
-        }
-        .interactiveDismissDisabled(model.isSending)
-        .environment(\.dashboardSelectorSources, model.sources)
-        .environmentObject(host.context)
-        .onDisappear {
-            // Its sheet was swiped away once the flow was done, which made something all the same.
-            if !isFlowPushed, isTop, isDone {
-                finish(page.step)
-            }
-        }
-        .onChange(of: scenePhase) { phase in
-            if phase == .active, isTop, page.step?.type == .external || page.step?.type == .progress {
-                Task { await model.refresh() }
-            }
-        }
     }
 
     private var title: String {
@@ -110,10 +122,9 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
             return ""
         }
         switch step.type {
-        case .createEntry:
-            return flow.success
-        case .abort:
-            return flow.aborted
+        case .createEntry, .abort:
+            // The page itself says how it ended.
+            return ""
         case .external:
             return model.words.title(of: step) ?? flow.openWebsite
         case .form, .menu, .progress, .unknown:
@@ -144,11 +155,7 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
                 return nil
             }
             return PrimaryAction(title: flow.openWebsite) { openURL(url) }
-        case .createEntry:
-            return PrimaryAction(title: flow.finish) { close() }
-        case .abort:
-            return PrimaryAction(title: flow.close) { close() }
-        case .menu, .progress, .unknown:
+        case .menu, .progress, .createEntry, .abort, .unknown:
             return nil
         }
     }
@@ -246,35 +253,12 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
                     HAMarkdownText(description)
                 }
             }
-        case .createEntry:
-            HAFormNote {
-                MaterialDesignIconsImage(icon: .checkCircleIcon, size: 56)
-                    .foregroundStyle(Color.haSuccessColor)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, DesignSystem.Spaces.two)
-            }
-            HAFormNote {
-                HAMarkdownText(words.createEntryDescription(of: step) ?? createdText(step))
-            }
-        case .abort:
-            HAFormNote {
-                HAMarkdownText(words.abortReason(of: step) ?? step.reason ?? flow.failed)
-            }
+        case .createEntry, .abort:
+            EmptyView()
         case .unknown:
             HAFormNote {
                 HAEmptyStateView(icon: .alertCircleOutlineIcon, description: flow.failed) {}
             }
-        }
-    }
-
-    /// What the frontend says once a flow made what it was for, when the integration says
-    /// nothing.
-    private func createdText(_ step: DataEntryFlowStep) -> String {
-        let flow = strings.flow
-        switch model.start.type {
-        case .optionsFlow: return flow.optionsSaved
-        case .repairFlow: return flow.repaired
-        default: return String(format: flow.createdConfig, step.title ?? model.words.domain(of: step))
         }
     }
 }

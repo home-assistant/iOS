@@ -14,11 +14,21 @@ extension DashboardFlowStrings {
         strings.failed = L10n.NativeHome.Flow.failed
         strings.openWebsite = FrontendStrings.uiPanelConfigIntegrationsConfigFlowExternalStepOpenSite
         strings.externalDescription = FrontendStrings.uiPanelConfigIntegrationsConfigFlowExternalStepDescription
-        strings.success = FrontendStrings.uiPanelConfigIntegrationsConfigFlowSuccess
         // A format the page fills in with what was made.
         strings.createdConfig = FrontendStrings.format(
             FrontendStrings.uiPanelConfigIntegrationsConfigFlowCreatedConfig,
             ["name": "%@"]
+        )
+        strings.deviceName = FrontendStrings.uiPanelConfigIntegrationsConfigFlowDeviceName
+        strings.area = FrontendStrings.uiComponentsAreaPickerArea
+        // Formats the page fills in with what the server said.
+        strings.deviceNotSaved = FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigFlowErrorSavingDevice,
+            ["error": "%@"]
+        )
+        strings.entityNotSaved = FrontendStrings.format(
+            FrontendStrings.uiPanelConfigIntegrationsConfigFlowErrorSavingEntity,
+            ["error": "%@"]
         )
         strings.optionsSaved = FrontendStrings.uiDialogsOptionsFlowSuccessDescription
         strings.repaired = FrontendStrings.uiDialogsRepairFlowSuccessDescription
