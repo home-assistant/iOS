@@ -57,6 +57,10 @@ struct WidgetPictureElementsView: View {
         let reloadFrame = reloadCorner.map { geometry.reloadControlFrame(in: $0) }
         let tapAreas = geometry.tapAreas(for: points, avoiding: reloadFrame)
         self.picture(picture, geometry)
+        // Under the icons: one that is in every corner's way still takes its own taps.
+        if let reloadCorner, let reloadFrame {
+            WidgetPictureElementsReloadControl(date: entry.statesDate, frame: reloadFrame, corner: reloadCorner)
+        }
         ForEach(Array(entry.controls.enumerated()), id: \.element.id) { index, control in
             WidgetPictureElementsControlView(
                 control: control,
@@ -65,9 +69,6 @@ struct WidgetPictureElementsView: View {
                 center: points[index],
                 tapArea: tapAreas[index]
             )
-        }
-        if let reloadCorner, let reloadFrame {
-            WidgetPictureElementsReloadControl(date: entry.statesDate, frame: reloadFrame, corner: reloadCorner)
         }
     }
 
