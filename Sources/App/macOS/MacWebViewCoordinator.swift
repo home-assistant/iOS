@@ -1,11 +1,9 @@
 #if os(macOS)
 import AppKit
-import OSLog
+import Shared
 import WebKit
 
 final class MacWebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
-    private static let log = Logger(subsystem: "io.home-assistant.mac", category: "WebView")
-
     private var shownURL: URL?
     private var reloadRequests = 0
 
@@ -34,11 +32,11 @@ final class MacWebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate 
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        Self.log.info("The frontend finished loading")
+        Current.Log.info("The frontend finished loading")
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        Self.log.error("The frontend failed to load: \(error.localizedDescription)")
+        Current.Log.error("The frontend failed to load: \(error.localizedDescription)")
     }
 
     func webView(
@@ -46,7 +44,7 @@ final class MacWebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate 
         didFailProvisionalNavigation navigation: WKNavigation!,
         withError error: Error
     ) {
-        Self.log.error("The frontend could not be reached: \(error.localizedDescription)")
+        Current.Log.error("The frontend could not be reached: \(error.localizedDescription)")
     }
 }
 #endif

@@ -22,9 +22,11 @@ the same package references with their own per-target product dependencies:
 | `Shared-macOS` | `Shared.framework` for macOS — the same file-system-synchronized groups, membership exceptions and explicit top-level sources as Shared-iOS | the same package products as Shared-iOS (HAIconicKit, HADesignSystemKit, HAAuthKit, local HA* packages, SharedPush, PromiseKitDynamic, HAKit, GRDB, Alamofire, ObjectMapper, Sodium, KeychainAccess, SFSafeSymbols, XCGLogger, ZIPFoundation, swift-dependencies) minus the native dashboard kits, MatterSupport, CoreMediaIO and the MacBridge plugin |
 
 Status (31 December 2026): both targets build against `main` without errors, and the app
-launches and loads a page. `App-macOS` only uses the
-translations of `Shared` so far: `Current` opens the storage of the app group, which the target
-needs an entitlement for first.
+launches and loads a page. `App-macOS` has the
+Catalyst app's identifier, app group and keychain, so the servers and settings of one are there in
+the other. It needs to be signed to run, as the Catalyst app does: the app group is out of reach of
+an unsigned build. Keychain items go through `MacKeychain`, because what KeychainAccess adds on
+native macOS lands in a keychain the Catalyst app does not see.
 
 HAIconicKit and HADesignSystemKit draw on native macOS too. Their components made of UIKit views (the
 map, the month view, the code editor, the QR scanner) are not in the macOS build.

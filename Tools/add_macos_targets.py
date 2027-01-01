@@ -415,6 +415,7 @@ SHARED_SETTINGS = (
 )
 APP_SETTINGS = (
     "\t\t\tbuildSettings = {\n"
+    "\t\t\t\tCODE_SIGN_ENTITLEMENTS = \"Configuration/Entitlements/App-macOS.entitlements\";\n"
     "\t\t\t\tCOMBINE_HIDPI_IMAGES = YES;\n"
     "\t\t\t\tENABLE_HARDENED_RUNTIME = YES;\n"
     "\t\t\t\tINFOPLIST_FILE = Sources/App/macOS/Info.plist;\n"
@@ -424,15 +425,18 @@ APP_SETTINGS = (
     "\t\t\t\t);\n"
     "\t\t\t\tMACOSX_DEPLOYMENT_TARGET = 14.0;\n"
     "\t\t\t\tPRODUCT_NAME = \"Home Assistant\";\n"
-    "\t\t\t\tPROVISIONING_SUFFIX = .Mac;\n"
     "\t\t\t\tSDKROOT = macosx;\n"
     "\t\t\t\tSKIP_INSTALL = NO;\n"
     "\t\t\t\tSUPPORTED_PLATFORMS = macosx;\n"
     "\t\t\t};\n"
 )
 # The debugger needs the entitlement Xcode adds, which must not ship.
+# It has the Catalyst app's identifier, and so its profile.
 APP_RELEASE_SETTINGS = APP_SETTINGS.replace(
-    "{\n", "{\n\t\t\t\tCODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;\n", 1
+    "{\n",
+    "{\n\t\t\t\tCODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;\n"
+    "\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = \"Mac Dev ID - App\";\n",
+    1,
 )
 configs = ""
 lists = ""

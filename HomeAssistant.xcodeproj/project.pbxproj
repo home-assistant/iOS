@@ -7823,6 +7823,7 @@
 		FAB30000000000000000004F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Configuration/Entitlements/App-macOS.entitlements";
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Sources/App/macOS/Info.plist;
@@ -7832,7 +7833,6 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				PRODUCT_NAME = "Home Assistant";
-				PROVISIONING_SUFFIX = .Mac;
 				SDKROOT = macosx;
 				SKIP_INSTALL = NO;
 				SUPPORTED_PLATFORMS = macosx;
@@ -7843,6 +7843,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				PROVISIONING_PROFILE_SPECIFIER = "Mac Dev ID - App";
+				CODE_SIGN_ENTITLEMENTS = "Configuration/Entitlements/App-macOS.entitlements";
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Sources/App/macOS/Info.plist;
@@ -7852,7 +7854,6 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				PRODUCT_NAME = "Home Assistant";
-				PROVISIONING_SUFFIX = .Mac;
 				SDKROOT = macosx;
 				SKIP_INSTALL = NO;
 				SUPPORTED_PLATFORMS = macosx;

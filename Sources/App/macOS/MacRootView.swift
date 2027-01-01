@@ -1,5 +1,6 @@
 #if os(macOS)
 import SFSafeSymbols
+import Shared
 import SwiftUI
 
 /// Shows the frontend of the server the user entered the address of, and asks for the address first.
@@ -30,14 +31,14 @@ struct MacRootView: View {
                     Button {
                         loadedURL = nil
                     } label: {
-                        Label(MacStrings.back, systemSymbol: .chevronLeft)
+                        Label(L10n.Onboarding.Permissions.back, systemSymbol: .chevronLeft)
                     }
                 }
                 ToolbarItem {
                     Button {
                         reloadRequests += 1
                     } label: {
-                        Label(MacStrings.reloadPage, systemSymbol: .arrowClockwise)
+                        Label(L10n.Menu.View.reloadPage, systemSymbol: .arrowClockwise)
                     }
                     .keyboardShortcut("r", modifiers: .command)
                 }

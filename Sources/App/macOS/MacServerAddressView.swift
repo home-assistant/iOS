@@ -19,14 +19,14 @@ struct MacServerAddressView: View {
                 .font(.system(size: 48))
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            Text(MacStrings.addressTitle)
+            Text(L10n.Onboarding.ManualUrlEntry.title)
                 .font(.title.bold())
             HStack {
-                TextField(MacStrings.addressPlaceholder, text: $address)
+                TextField(L10n.Onboarding.ManualSetup.TextField.placeholder, text: $address)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 320)
                     .onSubmit(connect)
-                Button(MacStrings.connect, action: connect)
+                Button(L10n.Onboarding.ManualUrlEntry.PrimaryAction.title, action: connect)
                     .keyboardShortcut(.defaultAction)
                     .disabled(MacServerAddress.url(from: address) == nil)
             }

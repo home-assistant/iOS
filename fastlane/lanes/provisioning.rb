@@ -57,6 +57,9 @@ private_lane :provisioning_profile_specifiers do |options|
     is_tv_target = target_info['buildSettings']['TARGETED_DEVICE_FAMILY'] == APPLE_TV_DEVICE_FAMILY
     next unless is_tv_target == (options[:sdk] == 'appletvos')
 
+    # The native Mac app has the iPhone app's bundle identifier as well, and is only built for the Mac.
+    next if target_info['buildSettings']['SUPPORTED_PLATFORMS'] == 'macosx' && options[:sdk] != 'macosx'
+
     specifier = target_info['buildSettings']['PROVISIONING_PROFILE_SPECIFIER']
     bundle_identifier = target_info['buildSettings']['PRODUCT_BUNDLE_IDENTIFIER']
     next unless specifier && bundle_identifier
