@@ -36,7 +36,7 @@ struct ServerIdentityExplanationView: View {
     ]
 
     var body: some View {
-        List {
+        SettingsList {
             ForEach(conflictingServers, id: \.self) { group in
                 Section {
                     ForEach(group) { server in

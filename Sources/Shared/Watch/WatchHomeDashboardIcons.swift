@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 
 /// The server's component icons, which give an entity without an icon of its own one for its kind and
@@ -30,3 +31,4 @@ public enum WatchHomeDashboardIcons {
         return try? JSONDecoder().decode(EntityComponentIconsMap.self, from: data)
     }
 }
+#endif

@@ -41,7 +41,7 @@ struct WebViewEmptyStateHeader: View {
                     }
                     .buttonStyle(.plain)
                     .modify { view in
-                        if #available(iOS 18.0, *), let serverSelectionNamespace {
+                        if #available(iOS 18.0, macOS 15.0, *), let serverSelectionNamespace {
                             view.matchedTransitionSource(
                                 id: HomeAssistantStandByView.serverSelectionTransitionID,
                                 in: serverSelectionNamespace

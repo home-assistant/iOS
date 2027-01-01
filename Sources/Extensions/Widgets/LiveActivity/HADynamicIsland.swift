@@ -9,7 +9,7 @@ import WidgetKit
 ///
 /// The expanded presentation uses the bottom region alone: it spans the island's full width, which
 /// is what keeps every row on one leading edge (see `HAExpandedContentView`).
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 func makeHADynamicIsland(
     attributes: HALiveActivityAttributes,
     state: HALiveActivityAttributes.ContentState
@@ -29,10 +29,10 @@ func makeHADynamicIsland(
     }
 }
 
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 private let previewAttributes = HALiveActivityAttributes(tag: "preview", title: "Laundry")
 
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 private let previewProgressState = HALiveActivityAttributes.ContentState(
     message: "Washing cycle",
     progress: 40,
@@ -41,7 +41,7 @@ private let previewProgressState = HALiveActivityAttributes.ContentState(
     color: "#03A9F4"
 )
 
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 private let previewTimerState = HALiveActivityAttributes.ContentState(
     message: "Pasta",
     chronometer: true,
@@ -50,7 +50,7 @@ private let previewTimerState = HALiveActivityAttributes.ContentState(
     color: "#FF9800"
 )
 
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 private let previewCountUpState = HALiveActivityAttributes.ContentState(
     message: "Workout",
     chronometer: true,
@@ -59,7 +59,7 @@ private let previewCountUpState = HALiveActivityAttributes.ContentState(
     color: "#4CAF50"
 )
 
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 private let previewCriticalState = HALiveActivityAttributes.ContentState(
     message: "Charging paused",
     criticalText: "03:20:13",
@@ -67,7 +67,7 @@ private let previewCriticalState = HALiveActivityAttributes.ContentState(
     color: "#F44336"
 )
 
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 #Preview("Compact", as: .dynamicIsland(.compact), using: previewAttributes) {
     HALiveActivityConfiguration()
 } contentStates: {
@@ -77,7 +77,7 @@ private let previewCriticalState = HALiveActivityAttributes.ContentState(
     previewCriticalState
 }
 
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 #Preview("Expanded", as: .dynamicIsland(.expanded), using: previewAttributes) {
     HALiveActivityConfiguration()
 } contentStates: {
@@ -87,7 +87,7 @@ private let previewCriticalState = HALiveActivityAttributes.ContentState(
     previewCriticalState
 }
 
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 #Preview("Minimal", as: .dynamicIsland(.minimal), using: previewAttributes) {
     HALiveActivityConfiguration()
 } contentStates: {

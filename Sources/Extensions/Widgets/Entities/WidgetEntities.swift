@@ -11,7 +11,7 @@ import WidgetKit
 /// a button, activate a scene), and the rest of the tile opens the entity in the app. Entities
 /// the widget can't act on — sensors, media players — open in the app from both halves. States
 /// are always shown; the only display option the configuration offers is the last update time.
-@available(iOS 17, *)
+@available(iOS 17, macOS 14, *)
 struct WidgetEntities: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(

@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import Darwin
 import Foundation
@@ -301,3 +302,4 @@ final class MacBridgeUpdateRelauncher {
         return (info.kp_proc.p_flag & P_TRACED) != 0
     }
 }
+#endif

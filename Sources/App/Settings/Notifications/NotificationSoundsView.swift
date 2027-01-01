@@ -42,7 +42,7 @@ struct NotificationSoundsView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList(hasEditableRows: true) {
             Section {
                 Picker("", selection: $selected) {
                     ForEach(categories) { category in

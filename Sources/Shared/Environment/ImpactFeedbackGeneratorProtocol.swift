@@ -1,6 +1,9 @@
-#if os(iOS)
+#if os(iOS) || os(macOS)
 import Foundation
+import HAUtilities
+#if os(iOS)
 import UIKit
+#endif
 
 public protocol ImpactFeedbackGeneratorProtocol {
     func impactOccurred()

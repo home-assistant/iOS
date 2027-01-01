@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Shared
 import UIKit
 
@@ -125,3 +126,4 @@ final class ActivityDetectingView: UIView, UIGestureRecognizerDelegate {
         }
     }
 }
+#endif

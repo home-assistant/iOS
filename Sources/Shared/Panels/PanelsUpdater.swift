@@ -25,7 +25,7 @@ final class PanelsUpdater: PanelsUpdaterProtocol {
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(enterBackground),
-            name: UIApplication.didEnterBackgroundNotification,
+            name: AppLifecycle.didEnterBackgroundNotification,
             object: nil
         )
         #endif

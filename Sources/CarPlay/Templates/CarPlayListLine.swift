@@ -1,3 +1,4 @@
+#if !os(macOS)
 import CarPlay
 import Shared
 
@@ -35,3 +36,4 @@ final class CarPlayListLine {
         content = newContent
     }
 }
+#endif

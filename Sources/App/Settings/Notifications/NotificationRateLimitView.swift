@@ -15,7 +15,7 @@ struct NotificationRateLimitView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             content
         }
         .navigationTitle(L10n.SettingsDetails.Notifications.RateLimits.header)

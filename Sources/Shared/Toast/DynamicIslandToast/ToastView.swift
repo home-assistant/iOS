@@ -1,15 +1,13 @@
 import SFSafeSymbols
 import SwiftUI
-import UIKit
 
-#if !os(macOS)
 public extension View {
     /// Renders the currently presented `ToastPresenter.shared` toast as a top overlay. Attach once at
     /// the app root. Only a toast with an action takes touches, and only on itself, so the overlay never
     /// blocks the content beneath.
     @ViewBuilder
     func toastOverlay() -> some View {
-        if #available(iOS 18, *) {
+        if #available(iOS 18, macOS 15, *) {
             modifier(ToastOverlayModifier())
         } else {
             self
@@ -17,12 +15,17 @@ public extension View {
     }
 }
 
-@available(iOS 18, *)
+@available(iOS 18, macOS 15, *)
 private struct ToastOverlayModifier: ViewModifier {
     @ObservedObject private var presenter = ToastPresenter.shared
 
     func body(content: Content) -> some View {
-        #if targetEnvironment(macCatalyst)
+        #if os(macOS)
+        // A Mac window has no status bar or Dynamic Island to draw over, so the toast is an overlay
+        // inside the window rather than a window of its own.
+        content
+            .overlay(alignment: .top) { ToastWindowContent() }
+        #elseif targetEnvironment(macCatalyst)
         content
             .background(CatalystToastHostInstaller(isPresenting: presenter.toast != nil))
         #else
@@ -32,7 +35,8 @@ private struct ToastOverlayModifier: ViewModifier {
     }
 }
 
-@available(iOS 18, *)
+#if !os(macOS)
+@available(iOS 18, macOS 15, *)
 private struct ToastWindowInstaller: UIViewRepresentable {
     let isPresenting: Bool
 
@@ -130,14 +134,15 @@ private struct ToastWindowInstaller: UIViewRepresentable {
     }
 }
 
-@available(iOS 18, *)
+@available(iOS 18, macOS 15, *)
 private final class ToastWindow: UIWindow {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         ToastPresenter.shared.acceptsTouch(at: point) ? super.hitTest(point, with: event) : nil
     }
 }
+#endif
 
-@available(iOS 18, *)
+@available(iOS 18, macOS 15, *)
 struct ToastWindowContent: View {
     @ObservedObject private var presenter = ToastPresenter.shared
     /// How far a swipe has pulled a persistent toast up so far.
@@ -175,7 +180,7 @@ struct ToastWindowContent: View {
 
 // Animation adapted from Kavsoft's SwiftUI Dynamic Island toast:
 // https://www.patreon.com/posts/swiftui-dynamic-147414349
-@available(iOS 18, *)
+@available(iOS 18, macOS 15, *)
 public struct ToastView: View {
     @Environment(\.layoutDirection) private var layoutDirection
     /// Areas the system reserves over the toast, such as the camera.
@@ -248,7 +253,7 @@ public struct ToastView: View {
 
             ZStack {
                 Group {
-                    if #available(iOS 26.0, *) {
+                    if #available(iOS 26.0, macOS 26.0, *) {
                         ConcentricRectangle(corners: .concentric(minimum: .fixed(30)), isUniform: true)
                             .fill(.black)
                     } else {
@@ -300,13 +305,15 @@ public struct ToastView: View {
                 .contentShape(.rect)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background {
-                if readsReservedRegions {
-                    ReservedRegionsReader(regions: $reservedRegions)
+            #if !os(macOS)
+                .background {
+                    if readsReservedRegions {
+                        ReservedRegionsReader(regions: $reservedRegions)
+                    }
                 }
-            }
-            .ignoresSafeArea()
-            .animation(.bouncy(duration: 0.3, extraBounce: 0), value: isExpanded)
+            #endif
+                .ignoresSafeArea()
+                .animation(.bouncy(duration: 0.3, extraBounce: 0), value: isExpanded)
         }
     }
 
@@ -403,4 +410,3 @@ public struct ToastView: View {
         }
     }
 }
-#endif

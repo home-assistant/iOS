@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Shared
 import VideoToolbox
 import WebRTC
@@ -69,3 +70,4 @@ final class CarPlayCameraFrameConverter {
         return pixelBuffer
     }
 }
+#endif

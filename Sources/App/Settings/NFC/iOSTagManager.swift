@@ -1,7 +1,7 @@
 import Foundation
 import PromiseKit
 import Shared
-#if !targetEnvironment(macCatalyst)
+#if !(targetEnvironment(macCatalyst) || os(macOS))
 import CoreNFC
 #endif
 
@@ -88,7 +88,7 @@ class TagActivityManager: TagManager {
     }
 }
 
-#if !targetEnvironment(macCatalyst)
+#if !(targetEnvironment(macCatalyst) || os(macOS))
 class iOSTagManager: TagActivityManager {
     /// Starts reading a tag; tests pass a reader whose session they drive.
     var makeReader: () -> NFCReader = { NFCReader() }

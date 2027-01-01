@@ -8,7 +8,7 @@ struct ClientCertificateView: View {
     @ObservedObject var viewModel: ConnectionSettingsViewModel
 
     var body: some View {
-        List {
+        SettingsList {
             AppleLikeListTopRowHeader(
                 image: .fileCertificateOutlineIcon,
                 title: L10n.Settings.ConnectionSection.ClientCertificate.header,

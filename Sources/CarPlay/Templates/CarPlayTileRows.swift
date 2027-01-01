@@ -1,8 +1,9 @@
+#if !os(macOS)
 import CarPlay
 
 /// Rows of tiles which are kept while the number of tiles stays the same, and of which only those
 /// with a tile that changed are sent to CarPlay again.
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 final class CarPlayTileRows {
     typealias Select = (_ completion: @escaping () -> Void) -> Void
 
@@ -64,3 +65,4 @@ final class CarPlayTileRows {
         selections[range.lowerBound + index](completion)
     }
 }
+#endif

@@ -1,11 +1,8 @@
 import Shared
 import SwiftUI
-import UIKit
 
 struct NFCTagView: View {
     let identifier: String
-
-    @State private var shareWrapper: ShareWrapper?
 
     var body: some View {
         List {
@@ -15,7 +12,6 @@ struct NFCTagView: View {
         }
         .navigationTitle(L10n.Nfc.Detail.title)
         .navigationBarTitleDisplayMode(.inline)
-        .shareSheet(item: $shareWrapper)
     }
 
     private var identifierSection: some View {
@@ -40,9 +36,7 @@ struct NFCTagView: View {
                 }
             }
 
-            Button {
-                shareWrapper = ShareWrapper(items: [identifier])
-            } label: {
+            ShareLink(item: identifier) {
                 Label {
                     Text(L10n.Nfc.Detail.share)
                         .foregroundColor(.primary)

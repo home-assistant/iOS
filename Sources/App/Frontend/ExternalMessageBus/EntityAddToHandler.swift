@@ -32,7 +32,7 @@ final class EntityAddToHandler {
                 let domain = Domain(entityId: entityId)
 
                 // CarPlay is available on iPhone only (not iPad) for supported domains
-                #if !targetEnvironment(macCatalyst)
+                #if !(targetEnvironment(macCatalyst) || os(macOS))
                 if !Current.isMac, UIDevice.current.userInterfaceIdiom == .phone {
                     let isCarPlaySupported = domain.map { Domain.carPlaySupported.contains($0) } ?? false
                     if isCarPlaySupported {
@@ -181,6 +181,8 @@ final class EntityAddToHandler {
     /// screen the Apple Watch settings open from "New complication", minus the source and entity steps.
     private func openComplicationBuilder(entityId: String, webViewController: AppOverlayPresenter) {
         Current.Log.info("Opening complication builder for entity \(entityId)")
+        // No watch pairs with a Mac, which does not offer this either.
+        #if os(iOS)
         let editor = WatchComplicationBuilderEditView(
             prefilledEntityId: entityId,
             serverId: webViewController.server.identifier.rawValue
@@ -190,6 +192,7 @@ final class EntityAddToHandler {
             controller: builder.embeddedInHostingController(),
             animated: true
         )
+        #endif
     }
 
     private func addToMacToolbar(entityId: String, webViewController: AppOverlayPresenter) {
@@ -290,6 +293,9 @@ final class EntityAddToHandler {
 
         let hostingController = selectionView.embeddedInHostingController()
 
+        #if os(macOS)
+        webViewController.presentOverlayController(controller: hostingController, animated: true)
+        #else
         if Current.isMac {
             let navigationController = UINavigationController(rootViewController: hostingController)
             webViewController.presentOverlayController(controller: navigationController, animated: true)
@@ -302,6 +308,7 @@ final class EntityAddToHandler {
             }
             webViewController.presentOverlayController(controller: hostingController, animated: true)
         }
+        #endif
     }
 
     private func handleWidgetSelection(

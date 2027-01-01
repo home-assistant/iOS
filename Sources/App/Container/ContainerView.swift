@@ -1,7 +1,6 @@
 import PromiseKit
 import Shared
 import SwiftUI
-import UIKit
 
 struct ContainerView: View {
     @StateObject private var state = OnboardingStateObservable()
@@ -45,9 +44,9 @@ struct ContainerView: View {
                 AssistSettingsView()
             case let .downloadManager(viewModel):
                 // The case is only ever set on iOS 17+ (the `WKDownload` delegate path); guard for the floor.
-                if #available(iOS 17.0, *) {
+                if #available(iOS 17.0, macOS 14.0, *) {
                     DownloadManagerView(viewModel: viewModel)
-                    #if !targetEnvironment(macCatalyst)
+                    #if !(targetEnvironment(macCatalyst) || os(macOS))
                         .presentationDetents([.medium, .large])
                     #endif
                 }
@@ -79,15 +78,37 @@ struct ContainerView: View {
     /// it would make iOS 27.1 reserve iPhone Duo's vertical bar: an 84 pt safe-area strip the frontend never
     /// fills, on the outer edge of its Split View pane.
     private func frontend(server: Server, initialPath: String?) -> some View {
-        HomeAssistantView(
+        homeAssistant(server: server, initialPath: initialPath)
+            .id(server.identifier.rawValue)
+        #if os(macOS)
+            .onDisappear {
+                if let webViewController = coordinator.frontend as? WebViewController {
+                    Current.sceneManager.unregisterWebViewController(webViewController)
+                }
+                Current.sceneManager.unregisterAppCoordinator(coordinator)
+            }
+        #endif
+    }
+
+    private func homeAssistant(server: Server, initialPath: String?) -> HomeAssistantView {
+        let onWebViewController: (WebViewController) -> Void = { webViewController in
+            bindCoordinator()
+            coordinator.setFrontend(webViewController)
+            Current.sceneManager.setWebViewController(webViewController)
+        }
+        #if os(macOS)
+        return HomeAssistantView(
             server: server,
             initialPath: initialPath,
             appCoordinator: coordinator,
-            onWebViewController: { webViewController in
-                bindCoordinator()
-                coordinator.setFrontend(webViewController)
-                Current.sceneManager.setWebViewController(webViewController)
-            },
+            onWebViewController: onWebViewController
+        )
+        #else
+        return HomeAssistantView(
+            server: server,
+            initialPath: initialPath,
+            appCoordinator: coordinator,
+            onWebViewController: onWebViewController,
             onNativeFrontend: { nativeFrontend in
                 // The App Labs native home: the app's own pages are the frontend, with no web view.
                 bindCoordinator()
@@ -95,7 +116,7 @@ struct ContainerView: View {
                 Current.sceneManager.nativeFrontendDidStart(nativeFrontend)
             }
         )
-        .id(server.identifier.rawValue)
+        #endif
     }
 
     private func bindCoordinator() {

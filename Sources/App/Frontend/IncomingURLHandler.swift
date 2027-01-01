@@ -5,7 +5,9 @@ import HADevicePairing
 import HAKit
 import HAKit_PromiseKit
 import PromiseKit
+#if os(iOS)
 import SafariServices
+#endif
 import Shared
 import SwiftUI
 
@@ -20,20 +22,29 @@ class IncomingURLHandler {
     }
 
     /// Whether the App Labs native pages stand where the web frontend would. Replaced by tests.
-    lazy var isNativeHomeEnabled: () -> Bool = { NativeHomeState.shared.isEnabled }
+    lazy var isNativeHomeEnabled: () -> Bool = {
+        #if os(macOS)
+        false
+        #else
+        NativeHomeState.shared.isEnabled
+        #endif
+    }
+
     /// Follows a My Home Assistant link in the native pages, once they are there to show where it
     /// leads; in Safari, as ever, should the frontend turn out to be the web one. Replaced by tests.
     lazy var openMyLinkNatively: (_ url: URL) -> Void = { [weak self] url in
         guard let self else { return }
         // The handler is held until there is a frontend: it is a throwaway made for this one link.
         presentOverFrontend { frontend in
+            #if os(iOS)
             if let nativeFrontend = frontend as? NativeHomeFrontend {
                 Task { @MainActor in
                     nativeFrontend.open(myLink: url)
                 }
-            } else {
-                self.showMyInSafari(for: url)
+                return
             }
+            #endif
+            self.showMyInSafari(for: url)
         }
     }
 
@@ -169,6 +180,7 @@ class IncomingURLHandler {
                 // instead of being dropped when `components.url` is nil.
                 let rawURL = explicitDestination ?? components.url?.absoluteString ?? ""
 
+                #if os(iOS)
                 if
                     let presenting = coordinator.presentedViewController,
                     presenting is SFSafariViewController {
@@ -199,6 +211,26 @@ class IncomingURLHandler {
                         isComingFromAppIntent: isComingFromAppIntent
                     )
                 }
+                #else
+                // A my.* link opens in the browser on the Mac, so there is nothing of ours on top to dismiss.
+                if let server {
+                    coordinator.open(
+                        from: .deeplink,
+                        server: server,
+                        urlString: rawURL,
+                        skipConfirm: isFromWidget,
+                        isComingFromAppIntent: isComingFromAppIntent
+                    )
+                } else {
+                    coordinator.openSelectingServer(
+                        from: .deeplink,
+                        urlString: rawURL,
+                        skipConfirm: isFromWidget,
+                        queryParameters: queryParameters,
+                        isComingFromAppIntent: isComingFromAppIntent
+                    )
+                }
+                #endif
             case .assist:
                 guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
                       let queryParameters = components.queryItems else {
@@ -217,6 +249,7 @@ class IncomingURLHandler {
                 }) ?? Current.servers.all.first else { return false }
 
                 let showAssist: (any WebFrontend) -> Void = { frontend in
+                    #if os(iOS)
                     if let nativeFrontend = frontend as? NativeHomeFrontend {
                         // The App Labs native home has no web view to go through: Assist opens
                         // over its pages.
@@ -227,7 +260,10 @@ class IncomingURLHandler {
                                 startsListening: startlistening
                             )
                         }
-                    } else if let webViewController = frontend as? WebViewController {
+                        return
+                    }
+                    #endif
+                    if let webViewController = frontend as? WebViewController {
                         webViewController.webViewExternalMessageHandler.showAssist(
                             server: server,
                             pipeline: pipelineId,
@@ -253,7 +289,7 @@ class IncomingURLHandler {
                                 }
                             }
                         }
-                    let controller = UIHostingController(rootView: AnyView(
+                    let controller = PlatformHostingController(rootView: AnyView(
                         NavigationStack {
                             mainView
                         }
@@ -341,6 +377,7 @@ class IncomingURLHandler {
         return handle(url: url)
     }
 
+    #if os(iOS)
     func handle(shortcutItem: UIApplicationShortcutItem) -> Promise<Void> {
         Current.backgroundTask(withName: BackgroundTask.shortcutItem.rawValue) { remaining -> Promise<Void> in
             switch shortcutItem.type {
@@ -374,6 +411,7 @@ class IncomingURLHandler {
             }
         }
     }
+    #endif
 
     private func handleAppIconShortcut(
         identifier: AppIconShortcutItemsUpdater.ShortcutIdentifier
@@ -655,7 +693,7 @@ class IncomingURLHandler {
         do {
             let offer = try PairingOffer(link: link.absoluteString)
             // An address can be entered in an app that is still being set up.
-            presentSignIn(UIHostingController(rootView: AppleTVSignInView(offer: offer)))
+            presentSignIn(PlatformHostingController(rootView: AppleTVSignInView(offer: offer)))
         } catch {
             presentSignInError(title: L10n.Settings.AppleTv.Error.title, error: error)
         }
@@ -668,13 +706,13 @@ class IncomingURLHandler {
             if Current.servers.all.isEmpty {
                 MainActor.assumeIsolated { AppleWatchSignInStore.shared.pendingOffer = offer }
             }
-            presentSignIn(UIHostingController(rootView: AppleWatchSignInView(offer: offer)))
+            presentSignIn(PlatformHostingController(rootView: AppleWatchSignInView(offer: offer)))
         } catch {
             presentSignInError(title: L10n.Settings.AppleWatch.SignIn.Error.title, error: error)
         }
     }
 
-    private func presentSignIn(_ controller: UIViewController) {
+    private func presentSignIn(_ controller: PlatformViewController) {
         guard !Current.servers.all.isEmpty else {
             // An app that is still being set up has no frontend.
             coordinator?.present(controller, animated: true, completion: nil)
@@ -686,10 +724,12 @@ class IncomingURLHandler {
     }
 
     private func presentSignInError(title: String, error: Error) {
-        let alert = UIAlertController(title: title, message: error.localizedDescription, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: L10n.okLabel, style: .default))
         // Not over the frontend: an app that is still being set up has none.
-        coordinator?.present(alert, animated: true, completion: nil)
+        coordinator?.present(alert: AppAlert(
+            title: title,
+            message: error.localizedDescription,
+            actions: [.init(title: L10n.okLabel)]
+        ))
     }
 
     /// Whether a link signs in a device at home, which is no one else's to read in a log.
@@ -721,15 +761,19 @@ class IncomingURLHandler {
     /// Presents on top of everything currently on screen. Used for the transient prompts (confirmations,
     /// results, tag approval) that only need to be seen — unlike `presentOverFrontend(_:)` they don't take
     /// the screen over, so a sheet the user opened stays where it was.
-    private func presentOnTopmost(_ controller: UIViewController, animated: Bool = true) {
+    private func presentOnTopmost(_ controller: PlatformViewController, animated: Bool = true) {
         let appCoordinator: AppCoordinator? = coordinator
         Current.sceneManager.withFrontend { frontend in
             guard let appCoordinator else {
+                #if os(macOS)
+                frontend.presentOverlayController(controller: controller, animated: animated)
+                #else
                 if let webViewController = frontend as? UIViewController {
                     webViewController.present(controller, animated: animated, completion: nil)
                 } else {
                     frontend.presentOverlayController(controller: controller, animated: animated)
                 }
+                #endif
                 return
             }
             appCoordinator.present(controller, animated: animated, completion: nil)
@@ -742,35 +786,35 @@ class IncomingURLHandler {
         handler: @escaping () -> Void,
         cancelHandler: (() -> Void)? = nil
     ) {
-        let alert = UIAlertController(
-            title: title,
-            message: message,
-            preferredStyle: UIAlertController.Style.alert
-        )
+        presentOnTopmost(AppAlert(title: title, message: message, actions: [
+            .init(title: L10n.cancelLabel, style: .cancel) { cancelHandler?() },
+            .init(title: L10n.yesLabel) { handler() },
+        ]))
+    }
 
-        alert.addAction(UIAlertAction(
-            title: L10n.cancelLabel,
-            style: .cancel,
-            handler: { _ in
-                cancelHandler?()
-            }
-        ))
-
-        alert.addAction(UIAlertAction(
-            title: L10n.yesLabel,
-            style: .default,
-            handler: { _ in
-                handler()
-            }
-        ))
-
-        presentOnTopmost(alert)
+    /// Shows an alert on top of everything currently on screen; see `presentOnTopmost(_:animated:)`.
+    private func presentOnTopmost(_ alert: AppAlert) {
+        #if os(macOS)
+        if let coordinator {
+            coordinator.present(alert: alert)
+            return
+        }
+        Current.sceneManager.webViewControllerPromise.done { webViewController in
+            alert
+                .present(
+                    on: webViewController.presentationWindow?.attachedSheet ?? webViewController
+                        .presentationWindow
+                )
+        }
+        #else
+        presentOnTopmost(alert.makeAlertController())
+        #endif
     }
 
     private func showTagApproval(tag: String, type: TagManagerHandleResult.HandledType) {
         // Built empty first so `onDismiss` can weakly reference the controller it lives in: it has to dismiss
         // this host specifically — not whatever is top-most, which may be an overlay that appeared above it.
-        let controller = UIHostingController(rootView: AnyView(EmptyView()))
+        let controller = PlatformHostingController(rootView: AnyView(EmptyView()))
         controller.rootView = AnyView(TagApprovalSheet(
             tag: tag,
             onAllowOnce: { [weak self] in
@@ -781,11 +825,14 @@ class IncomingURLHandler {
                 self?.fireApprovedTag(tag, type: type)
             },
             onDismiss: { [weak controller] in
+                #if os(macOS)
+                controller?.dismissSheet()
+                #else
                 controller?.dismiss(animated: false)
+                #endif
             }
         ))
-        controller.modalPresentationStyle = .overFullScreen
-        controller.view.backgroundColor = .clear
+        controller.presentsAsTransparentOverlay()
         presentOnTopmost(controller, animated: false)
     }
 
@@ -816,22 +863,18 @@ class IncomingURLHandler {
     }
 
     private func showAlert(title: String, message: String) {
-        let alert = UIAlertController(
-            title: title,
-            message: message,
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: L10n.okLabel, style: .default, handler: nil))
-        presentOnTopmost(alert)
+        presentOnTopmost(AppAlert(title: title, message: message, actions: [.init(title: L10n.okLabel)]))
     }
 
     private func showMy(for url: URL) -> Bool {
         // With the App Labs native pages on, the link is followed in them: there is no frontend
         // for the website to send the app back to.
+        #if os(iOS)
         if isNativeHomeEnabled(), MyLink(url: url) != nil {
             openMyLinkNatively(url)
             return true
         }
+        #endif
 
         return showMyInSafari(for: url)
     }
@@ -851,8 +894,14 @@ class IncomingURLHandler {
             return false
         }
 
+        #if os(macOS)
+        // The Mac has no in-app browser: the page opens in the default one, and the link it redirects to
+        // comes back to the app through its URL scheme.
+        URLOpener.shared.open(updatedURL, options: [:], completionHandler: nil)
+        #else
         // not animated in because it looks weird during the app launch animation
         coordinator?.present(SFSafariViewController(url: updatedURL), animated: false, completion: nil)
+        #endif
 
         return true
     }

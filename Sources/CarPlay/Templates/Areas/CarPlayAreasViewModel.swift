@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import CarPlay
 import Foundation
 import HAKit
@@ -53,14 +54,14 @@ final class CarPlayAreasViewModel {
             !area.entities.isEmpty
         }
 
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             templateProvider?.updateAreaItems(items: condensedAreaItems(areas: displayAreas, server: server))
         } else {
             templateProvider?.updateAreaItems(items: listItems(areas: displayAreas, server: server))
         }
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     private func condensedAreaItems(areas: [AppArea], server: Server) -> [any CPListTemplateItem] {
         stride(from: 0, to: areas.count, by: CarPlayCondensedEntitiesGroup.size).map { startIndex in
             let pageAreas = Array(areas[startIndex ..< min(
@@ -123,3 +124,4 @@ final class CarPlayAreasViewModel {
         templateProvider?.presentEntitiesList(template: entitiesListTemplate)
     }
 }
+#endif

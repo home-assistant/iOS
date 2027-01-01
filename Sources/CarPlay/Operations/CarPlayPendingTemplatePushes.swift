@@ -1,3 +1,4 @@
+#if !os(macOS)
 import CarPlay
 import Foundation
 
@@ -45,3 +46,4 @@ final class CarPlayPendingTemplatePushes {
         }
     }
 }
+#endif

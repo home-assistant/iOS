@@ -22,14 +22,25 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
     private let outputVolume: () -> Float
 
     /// `outputVolume` reads the system output volume; tests pass a fixed one.
-    init(outputVolume: @escaping () -> Float = { AVAudioSession.sharedInstance().outputVolume }) {
+    init(outputVolume: @escaping () -> Float = AudioPlayer.systemOutputVolume) {
         self.outputVolume = outputVolume
         super.init()
     }
 
+    /// A Mac does not tell the app its output volume, so it is never taken for muted.
+    private static func systemOutputVolume() -> Float {
+        #if os(macOS)
+        1
+        #else
+        AVAudioSession.sharedInstance().outputVolume
+        #endif
+    }
+
+    /// A Mac has no audio session to configure, and its players go straight to the system output.
     func play(url: URL, server: Server?) {
         stopCurrentPlayback()
 
+        #if !os(macOS)
         let audioSession = AVAudioSession.sharedInstance()
 
         // Each step is attempted independently: if deactivation fails (e.g. while the
@@ -62,6 +73,7 @@ final class AudioPlayer: NSObject, AudioPlayerProtocol {
             delegate?.volumeIsZero()
             return
         }
+        #endif
 
         // Falls back to streaming when the server is unknown: for the servers streaming can
         // handle, playback keeps working, and the certificate-requiring ones failed either way.

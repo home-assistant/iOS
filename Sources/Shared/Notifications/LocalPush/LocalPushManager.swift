@@ -488,7 +488,7 @@ public class LocalPushManager {
     /// suspended, and it keeps clears of ordinary notifications from waiting on the app.
     private static func liveActivityEndTag(in userInfo: [AnyHashable: Any]) -> String? {
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        guard #available(iOS 17.2, *),
+        guard #available(iOS 17.2, macOS 14.2, *),
               let hadict = userInfo["homeassistant"] as? [String: Any],
               (hadict["command"] as? String) == "clear_notification",
               let tag = liveActivityTag(in: userInfo),

@@ -4,6 +4,17 @@ import UIKit
 import AppKit
 #endif
 
+#if os(macOS)
+public extension NSImage {
+    convenience init(size: CGSize, color: NSColor) {
+        self.init(size: size, flipped: false) { rect in
+            color.setFill()
+            rect.fill()
+            return true
+        }
+    }
+}
+#else
 public extension UIImage {
     convenience init(size: CGSize, color: UIColor) {
         #if canImport(UIKit)
@@ -28,6 +39,7 @@ public extension UIImage {
         #endif
     }
 }
+#endif
 
 public extension MaterialDesignIcons {
     convenience init(serversideValueNamed value: String, fallback: MaterialDesignIcons? = nil) {

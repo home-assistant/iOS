@@ -3663,6 +3663,12 @@ public enum L10n {
       }
       /// Preferences…
       public static var preferences: String { return L10n.tr("Localizable", "menu.application.preferences") }
+      /// Settings…
+      public static var settings: String { return L10n.tr("Localizable", "menu.application.settings") }
+    }
+    public enum Edit {
+      /// Paste and Match Style
+      public static var pasteAndMatchStyle: String { return L10n.tr("Localizable", "menu.edit.paste_and_match_style") }
     }
     public enum File {
       /// Update Sensors

@@ -1,7 +1,6 @@
 import PromiseKit
 import Shared
 import SwiftUI
-import UIKit
 
 extension WebViewController: OnboardingStateObserver {
     /// Surfaces the re-authentication empty state when the server rejects this server's refresh
@@ -39,7 +38,7 @@ extension WebViewController {
     ) {
         let server = server
         Task { @MainActor [weak self] in
-            var loginController: UIViewController?
+            var loginController: PlatformViewController?
             do {
                 try await ServerReauthentication.signIn(
                     to: server,
@@ -48,11 +47,13 @@ extension WebViewController {
                 ) { [weak self] viewModel in
                     // Taken down below instead, so the outcome waits for the page to be gone.
                     guard let self, let viewModel else { return }
-                    let controller = UIHostingController(rootView: OnboardingAuthLoginView(
+                    let controller = PlatformHostingController(rootView: OnboardingAuthLoginView(
                         viewModel: viewModel,
                         style: .modal
                     ))
+                    #if os(iOS)
                     controller.isModalInPresentation = true
+                    #endif
                     present(controller, animated: true)
                     loginController = controller
                 }
@@ -70,13 +71,17 @@ extension WebViewController {
         }
     }
 
-    private static func dismiss(_ controller: UIViewController?) async {
+    private static func dismiss(_ controller: PlatformViewController?) async {
         guard let controller else { return }
+        #if os(macOS)
+        controller.dismissSheet()
+        #else
         await withCheckedContinuation { continuation in
             controller.dismiss(animated: true) {
                 continuation.resume()
             }
         }
+        #endif
     }
 
     private func handleReauthenticated() {
@@ -109,12 +114,15 @@ extension WebViewController {
     }
 
     private func showReauthFailureAlert(error: Error) {
-        let alert = UIAlertController(
+        let alert = AppAlert(
             title: L10n.Alerts.AuthRequired.title,
             message: error.localizedDescription,
-            preferredStyle: .alert
+            actions: [.init(title: L10n.okLabel)]
         )
-        alert.addAction(UIAlertAction(title: L10n.okLabel, style: .default))
-        present(alert, animated: true)
+        #if os(macOS)
+        alert.present(on: view.window)
+        #else
+        present(alert.makeAlertController(), animated: true)
+        #endif
     }
 }

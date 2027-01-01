@@ -1,6 +1,5 @@
 import Shared
 import SwiftUI
-import UIKit
 
 /// A reusable SwiftUI section that renders a YAML preview with a share button.
 ///
@@ -11,8 +10,6 @@ struct YamlPreviewSection: View {
     let header: String
     let shareTitle: String
     let yaml: String
-
-    @State private var shareWrapper: ShareWrapper?
 
     init(
         header: String,
@@ -37,9 +34,7 @@ struct YamlPreviewSection: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            Button {
-                shareWrapper = ShareWrapper(items: [yaml])
-            } label: {
+            ShareLink(item: yaml) {
                 Label {
                     Text(shareTitle)
                         .foregroundColor(.primary)
@@ -48,7 +43,6 @@ struct YamlPreviewSection: View {
                 }
             }
         }
-        .shareSheet(item: $shareWrapper)
     }
 }
 

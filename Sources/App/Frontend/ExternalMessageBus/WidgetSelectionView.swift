@@ -34,6 +34,7 @@ struct WidgetSelectionView: View {
                     createNewSection
                 }
             }
+            .listRowButton()
             .navigationTitle(L10n.Settings.Widgets.Select.title)
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
@@ -47,7 +48,7 @@ struct WidgetSelectionView: View {
         Section {
             VStack(spacing: DesignSystem.Spaces.two) {
                 Image(systemSymbol: {
-                    if #available(iOS 17.0, *) {
+                    if #available(iOS 17.0, macOS 14.0, *) {
                         return .squareBadgePlusFill
                     } else {
                         return .squareshapeDashedSquareshape

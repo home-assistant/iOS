@@ -2,14 +2,15 @@ import Shared
 import SwiftUI
 
 struct CustomWidgetsListView: View {
+    @Environment(\.openURL) private var openURL
     @StateObject private var viewModel = WidgetBuilderViewModel()
     @State private var showDeleteConfirmation = false
     #if targetEnvironment(macCatalyst)
     @State private var presentedWidget: CustomWidget?
     #endif
     var body: some View {
-        List {
-            if #available(iOS 17, *) {
+        SettingsList {
+            if #available(iOS 17, macOS 14, *) {
                 header
                 yourWidgetsSection
                 WidgetTileActionDefaultsSection()
@@ -22,7 +23,7 @@ struct CustomWidgetsListView: View {
 
             DebugDatabaseTransferSection(part: .customWidgets, onImportComplete: viewModel.loadWidgets)
 
-            if #available(iOS 17, *) {
+            if #available(iOS 17, macOS 14, *) {
                 Section {
                     resetAllWidgetsButton
                 }
@@ -30,10 +31,12 @@ struct CustomWidgetsListView: View {
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Link(destination: ExternalLink.customWidgetsDocumentation) {
-                    Image(systemSymbol: .questionmarkCircle)
+                // A button rather than a `Link`, which a Mac toolbar squeezes to the width of its icon.
+                Button {
+                    openURL(ExternalLink.customWidgetsDocumentation)
+                } label: {
+                    Label(L10n.About.Documentation.title, systemSymbol: .questionmarkCircle)
                 }
-                .accessibilityLabel(L10n.About.Documentation.title)
             }
         }
         .onAppear {
@@ -132,7 +135,7 @@ struct CustomWidgetsListView: View {
                 }
                 #endif
                 Spacer()
-                #if targetEnvironment(macCatalyst)
+                #if targetEnvironment(macCatalyst) || os(macOS)
                 Button {
                     viewModel.deleteWidget(widget)
                 } label: {

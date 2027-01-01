@@ -2,7 +2,7 @@
 import ActivityKit
 import Shared
 
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 struct ActivitySnapshot: Identifiable {
     let id: String
     let tag: String

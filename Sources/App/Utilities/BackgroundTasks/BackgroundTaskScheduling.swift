@@ -1,3 +1,4 @@
+#if !os(macOS)
 import BackgroundTasks
 import Foundation
 
@@ -13,3 +14,4 @@ protocol BackgroundTaskScheduling {
 }
 
 extension BGTaskScheduler: BackgroundTaskScheduling {}
+#endif

@@ -140,7 +140,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bgoncal/HADesignSystemKit.git",
       "state" : {
-        "revision" : "1d5bb316e1092ee1a53e7b257a3bd555a4e7941b"
+        "revision" : "fa61258d99a122909f0e3804ad45b03e6cad6842"
       }
     },
     {

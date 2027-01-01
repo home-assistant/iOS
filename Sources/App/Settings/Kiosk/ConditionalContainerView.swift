@@ -61,16 +61,20 @@ struct ConditionalContainerView: View {
         .injectingViewControllerProvider()
         // A sheet's content is hosted outside this view, so it is handed the presenter of its own accord.
         .environment(\.appSettingsPresenter, appSettings)
-        #if !targetEnvironment(macCatalyst)
+        #if os(macOS)
+            // A Mac sheet takes its content's ideal size, and a list has none of its own: without this the
+            // picker shows up as a bare title bar.
+            .frame(minWidth: 440, idealWidth: 480, minHeight: 360, idealHeight: 420)
+        #else
             .presentationDetents(sheetDetents, selection: $appSettings.detent)
             .presentationDragIndicator(offersCompactDetent ? .visible : .automatic)
             .modify { view in
-                if #available(iOS 18.0, *), appSettings.selectionRequest?.zoomsFromStandBy == true {
+                if #available(iOS 18.0, macOS 15.0, *), appSettings.selectionRequest?.zoomsFromStandBy == true {
                     view.navigationTransition(.zoom(
                         sourceID: HomeAssistantStandByView.serverSelectionTransitionID,
                         in: serverSelectionNamespace
                     ))
-                } else if #available(iOS 18.0, *), let sourceID = appSettings.zoomSourceID {
+                } else if #available(iOS 18.0, macOS 15.0, *), let sourceID = appSettings.zoomSourceID {
                     view.navigationTransition(.zoom(sourceID: sourceID, in: serverSelectionNamespace))
                 } else {
                     view

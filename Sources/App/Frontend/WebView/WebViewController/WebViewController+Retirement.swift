@@ -1,6 +1,10 @@
 import Foundation
 import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 // MARK: - Retirement
 
@@ -66,8 +70,10 @@ extension WebViewController {
 
     /// Called while the view is in a window, which is the only time the frontend can tell its scene.
     func rememberFrontendSceneSession() {
+        #if !os(macOS)
         guard let session = frontendWindowScene?.session else { return }
         frontendSceneSessionIdentifier = session.persistentIdentifier
+        #endif
     }
 
     /// A closed Mac window discards its scene session, and a discarded session never reconnects: opening

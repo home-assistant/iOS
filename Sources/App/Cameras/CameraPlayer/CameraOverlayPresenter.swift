@@ -1,6 +1,5 @@
 import Shared
 import SwiftUI
-import UIKit
 
 final class CameraOverlayPresenter {
     static let shared = CameraOverlayPresenter()
@@ -10,8 +9,16 @@ final class CameraOverlayPresenter {
         let serverIdentifier: Identifier<Server>
     }
 
+    #if os(macOS)
+    /// Carries the hosted view's appearance callbacks to the controller that is created after the view.
+    private final class MacOverlayLifecycle {
+        var onAppear: (() -> Void)?
+        var onDisappear: (() -> Void)?
+    }
+    #endif
+
     private(set) var displayedCamera: Camera?
-    private weak var overlayController: UIViewController?
+    private weak var overlayController: PlatformViewController?
     /// Set from `show` until the overlay has appeared: the web view presents on a later turn of the main
     /// queue, so for a moment the overlay exists without being on screen.
     private var isPresenting = false
@@ -69,13 +76,31 @@ final class CameraOverlayPresenter {
         // request would present its camera when this overlay is eventually dismissed.
         pendingShow = nil
 
-        let controller = CameraPlayerView(
+        let player = CameraPlayerView(
             server: server,
             cameraEntityId: entityId,
             cameraName: cameraName,
             onCameraChange: overlayDidSwitchCamera(to:)
         )
-        .embeddedInHostingController { CameraOverlayHostingController(rootView: $0) }
+        #if os(macOS)
+        // The Mac shows the player in a sheet SwiftUI owns, which hosts the view again outside this
+        // controller, so the view reports its own appearance; a sheet is never covered by another one.
+        let lifecycle = MacOverlayLifecycle()
+        let controller = player
+            .onAppear { lifecycle.onAppear?() }
+            .onDisappear { lifecycle.onDisappear?() }
+            .embeddedInHostingController()
+        controller.coversWindow = true
+        lifecycle.onAppear = { [weak self, weak controller] in
+            guard let controller else { return }
+            self?.overlayDidAppear(controller)
+        }
+        lifecycle.onDisappear = { [weak self, weak controller] in
+            guard let controller else { return }
+            self?.overlayDidDisappear(controller)
+        }
+        #else
+        let controller = player.embeddedInHostingController { CameraOverlayHostingController(rootView: $0) }
         controller.onAppear = { [weak self, weak controller] in
             guard let controller else { return }
             self?.overlayDidAppear(controller)
@@ -86,6 +111,7 @@ final class CameraOverlayPresenter {
         }
         controller.modalPresentationStyle = .overFullScreen
         controller.modalPresentationCapturesStatusBarAppearance = true
+        #endif
 
         overlayController = controller
         displayedCamera = camera
@@ -136,7 +162,7 @@ final class CameraOverlayPresenter {
     }
 
     /// Called by the hosting controller once the overlay is on screen.
-    func overlayDidAppear(_ controller: UIViewController) {
+    func overlayDidAppear(_ controller: PlatformViewController) {
         guard controller === overlayController else { return }
         isPresenting = false
         guard hideWhenPresented else { return }
@@ -146,7 +172,7 @@ final class CameraOverlayPresenter {
     }
 
     /// Called by the hosting controller when the overlay has been dismissed.
-    func overlayDidDisappear(_ controller: UIViewController) {
+    func overlayDidDisappear(_ controller: PlatformViewController) {
         // Only the overlay on record matters: a replaced one going away must not clear its successor.
         guard controller === overlayController else { return }
         clearState()
@@ -159,11 +185,16 @@ final class CameraOverlayPresenter {
         displayedCamera = Camera(entityId: entityId, serverIdentifier: serverIdentifier)
     }
 
-    private func dismissDirectly(_ controller: UIViewController) {
+    private func dismissDirectly(_ controller: PlatformViewController) {
         let identifier = ObjectIdentifier(controller)
+        #if os(macOS)
+        controller.dismissSheet()
+        dismissalDidFinish(identifier)
+        #else
         (controller.presentingViewController ?? controller).dismiss(animated: true) { [weak self] in
             self?.dismissalDidFinish(identifier)
         }
+        #endif
     }
 
     private func dismissalDidFinish(_ identifier: ObjectIdentifier) {

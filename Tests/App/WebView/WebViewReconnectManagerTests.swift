@@ -1,5 +1,6 @@
 import Foundation
 @testable import HomeAssistant
+import UIKit
 import XCTest
 
 @MainActor

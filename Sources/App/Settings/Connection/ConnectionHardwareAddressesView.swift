@@ -7,7 +7,7 @@ struct ConnectionHardwareAddressesView: View {
     @ObservedObject var viewModel: ConnectionURLViewModel
 
     var body: some View {
-        List {
+        SettingsList(hasEditableRows: true) {
             AppleLikeListTopRowHeader(
                 image: .lanIcon,
                 title: L10n.Settings.ConnectionSection.InternalUrlHardwareAddresses.title,

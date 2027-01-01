@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import Foundation
 import HAKit
 import Shared
@@ -64,7 +65,7 @@ final class CarPlayQuickAccessViewModel {
                 item.items = filterItems(item.items ?? [])
                 return item
             }
-            if #available(iOS 26.4, *) {
+            if #available(iOS 26.4, macOS 26.4, *) {
                 return item
             } else {
                 return (item.type == .assistPipeline || item.type == .assistPrompt) ? nil : item
@@ -72,3 +73,4 @@ final class CarPlayQuickAccessViewModel {
         }
     }
 }
+#endif

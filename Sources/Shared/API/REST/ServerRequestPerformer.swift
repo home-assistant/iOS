@@ -9,14 +9,7 @@ import Foundation
 /// On watchOS that decision includes handing the request to the paired iPhone when it is
 /// immediately reachable; see `WatchRequestRelay` for why that is worth doing.
 public enum ServerRequestPerformer {
-    #if os(macOS)
-    /// A Mac has no paired device to hand a request to, so every request has the same priority.
-    public enum RelayPriority {
-        case normal
-    }
-    #else
     public typealias RelayPriority = HAWatchConnectivity.SendPriority
-    #endif
 
     /// Performs `request` and returns the body with the HTTP response.
     ///

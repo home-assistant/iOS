@@ -14,6 +14,11 @@ struct SettingsView: View {
     private enum Constants {
         static let macSidebarRowHeight: CGFloat = 32
         static let macSidebarBottomPadding: CGFloat = DesignSystem.Spaces.three
+        #if os(macOS)
+        static let macSidebarMinWidth: CGFloat = 220
+        static let macSidebarIdealWidth: CGFloat = 260
+        static let macSidebarMaxWidth: CGFloat = 360
+        #endif
     }
 
     @State private var macSidebarSelection: MacSettingsSidebarSelection?
@@ -22,23 +27,35 @@ struct SettingsView: View {
     @State private var testFlightMessage: TestFlightMessage?
     @State private var isShowingTranslationKeys = prefs.bool(forKey: "showTranslationKeys")
     @State private var searchText = ""
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.appSettingsPresenter) private var appSettingsPresenter
+    #if os(iOS)
     /// What the native home's server said of itself and its user when it last changed: which of Home
     /// Assistant's pages there are.
     @State private var homeAssistantSnapshot: HomeAssistantSnapshot?
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.appSettingsPresenter) private var appSettingsPresenter
     @ObservedObject private var nativeHome: NativeHomeState
+    /// What Home Assistant's pages present grows out of, inside the settings.
+    @Namespace private var settingsNamespace
+    #endif
     @ObservedObject private var watchSignIn = AppleWatchSignInStore.shared
     /// The page of Home Assistant's that was asked for and has no native version yet.
     @State private var unavailableHomeAssistantPage: String?
     /// The screens pushed over the first one.
     @State private var path: [PushedScreen] = []
-    /// What Home Assistant's pages present grows out of, inside the settings.
-    @Namespace private var settingsNamespace
     @EnvironmentObject private var viewControllerProvider: ViewControllerProvider
     @StateObject private var serversObserver = ServersObserver()
     @StateObject private var recentAlerts: RecentServerAlertsObserver
 
+    #if os(macOS)
+    /// `recentAlerts` is injectable so tests and previews decide whether an alert is recent.
+    init(
+        macSidebarSelection: MacSettingsSidebarSelection? = .item(.general),
+        recentAlerts: RecentServerAlertsObserver? = nil
+    ) {
+        self._macSidebarSelection = State(initialValue: macSidebarSelection)
+        self._recentAlerts = StateObject(wrappedValue: recentAlerts ?? RecentServerAlertsObserver())
+    }
+    #else
     /// `recentAlerts` is injectable so tests and previews decide whether an alert is recent, and
     /// `nativeHome` so they decide whether the native home is on.
     init(
@@ -50,14 +67,19 @@ struct SettingsView: View {
         self._recentAlerts = StateObject(wrappedValue: recentAlerts ?? RecentServerAlertsObserver())
         self._nativeHome = ObservedObject(wrappedValue: nativeHome ?? .shared)
     }
+    #endif
 
     var body: some View {
         Group {
+            #if os(macOS)
+            macOSView
+            #else
             if Current.isMac {
                 macOSView
             } else {
                 iOSView
             }
+            #endif
         }
         .onAppear {
             isShowingTranslationKeys = prefs.bool(forKey: "showTranslationKeys")
@@ -69,6 +91,30 @@ struct SettingsView: View {
 
     // MARK: - macOS Split View
 
+    #if os(macOS)
+    private var macOSView: some View {
+        NavigationSplitView {
+            macOSSidebarContent
+                .navigationSplitViewColumnWidth(
+                    min: Constants.macSidebarMinWidth,
+                    ideal: Constants.macSidebarIdealWidth,
+                    max: Constants.macSidebarMaxWidth
+                )
+        } detail: {
+            NavigationStack {
+                macOSDetail
+            }
+            // A stack per sidebar entry, so a screen pushed under one entry is not left showing under the
+            // next one the user picks.
+            .id(macSidebarSelection)
+        }
+        .onChange(of: serversObserver.servers.map(\.identifier)) { identifiers in
+            if case let .server(identifier) = macSidebarSelection, !identifiers.contains(identifier) {
+                macSidebarSelection = .item(.general)
+            }
+        }
+    }
+    #else
     @ViewBuilder
     private var macOSView: some View {
         // Use navigation view since navigation stack has bugs on Mac Catalyst
@@ -87,6 +133,7 @@ struct SettingsView: View {
             SettingsSceneRequest.shared.item = nil
         }
     }
+    #endif
 
     @ViewBuilder
     private var macOSDetail: some View {
@@ -108,6 +155,8 @@ struct SettingsView: View {
         }
     }
 
+    /// The native Mac app takes the system sidebar as it comes: its material, its selection and its
+    /// search field. Catalyst has no such list style, so there the sidebar is drawn by hand.
     private var macOSSidebarContent: some View {
         List(selection: $macSidebarSelection) {
             if isSearching {
@@ -134,12 +183,20 @@ struct SettingsView: View {
                     matching: nil
                 )
             }
+            #if !os(macOS)
             Color.clear
                 .frame(height: Constants.macSidebarBottomPadding)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
+            #endif
         }
+        #if os(macOS)
+        .listStyle(.sidebar)
+        .labelStyle(MacSettingsSidebarLabelStyle())
+        .searchable(text: $searchText, placement: .sidebar, prompt: Text(L10n.Settings.Search.prompt))
+        .navigationTitle(L10n.Settings.NavigationBar.title)
+        #else
         .listStyle(.plain)
         .environment(\.defaultMinListRowHeight, Constants.macSidebarRowHeight)
         .labelStyle(MacSettingsSidebarLabelStyle())
@@ -154,6 +211,7 @@ struct SettingsView: View {
                 }
             }
         }
+        #endif
     }
 
     private var macOSPlaceholder: some View {
@@ -165,6 +223,7 @@ struct SettingsView: View {
 
     // MARK: - iOS List View
 
+    #if !os(macOS)
     private var iOSView: some View {
         iOSStack
             .onReceive(homeAssistantUpdates) { homeAssistantSnapshot = $0 }
@@ -366,6 +425,7 @@ struct SettingsView: View {
             }
         }
     }
+    #endif
 
     private var translationKeysWarningSection: some View {
         Section {
@@ -418,14 +478,17 @@ struct SettingsView: View {
         if !serverSearchResults.isEmpty {
             return true
         }
+        #if os(iOS)
         if includesHomeAssistantPages,
            Self.homeAssistantPagesMatch(homeAssistantPageGroups, searchQuery: trimmedSearchQuery)
            || !foundSubpages.isEmpty {
             return true
         }
+        #endif
         return SettingsSection.allCases.contains { !$0.items(matching: trimmedSearchQuery).isEmpty }
     }
 
+    #if os(iOS)
     /// Whether a search finds one of Home Assistant's pages.
     static func homeAssistantPagesMatch(_ groups: [[ConfigDashboardPage]], searchQuery: String) -> Bool {
         !homeAssistantPages(groups, matching: searchQuery).isEmpty
@@ -452,6 +515,7 @@ struct SettingsView: View {
     static func isShown(_ page: ConfigDashboardPage, searchQuery: String?) -> Bool {
         searchQuery.map { page.matches(searchQuery: $0) } ?? true
     }
+    #endif
 
     private var serverConnectionContentMatches: [SettingsSearchEntry] {
         guard isSearching else { return [] }
@@ -481,11 +545,15 @@ struct SettingsView: View {
             let serverResults = serverSearchResults
             if SettingsItem.servers.matches(searchQuery: trimmedSearchQuery) || !serverResults.isEmpty {
                 Section {
+                    // The native sidebar lists the servers themselves; the servers screen's own rows are
+                    // labels there, so the screen is left out of its results.
+                    #if !os(macOS)
                     if SettingsItem.servers.matches(searchQuery: trimmedSearchQuery) {
                         settingsItemRow(.servers, searchQuery: trimmedSearchQuery)
                     }
+                    #endif
                     ForEach(serverResults, id: \.identifier) { server in
-                        NavigationLink(destination: ConnectionSettingsView(server: server)) {
+                        MacSettingsSidebarLink(destination: ConnectionSettingsView(server: server)) {
                             serverSearchRow(server: server)
                         }
                         .tag(MacSettingsSidebarSelection.server(server.identifier))
@@ -493,15 +561,19 @@ struct SettingsView: View {
                     }
                 }
             }
+            #if os(iOS)
             if includesHomeAssistantPages {
                 homeAssistantPageSections(matching: trimmedSearchQuery)
                 homeAssistantSubpagesSection
             }
+            #endif
             settingsSections(SettingsSection.allCases, matching: trimmedSearchQuery)
         } else {
             noSearchResultsSection
         }
     }
+
+    #if os(iOS)
 
     // MARK: - Home Assistant's settings (App Labs native home)
 
@@ -677,6 +749,7 @@ struct SettingsView: View {
             MaterialDesignIconsImage(icon: page.icon, size: SettingsItem.iconSize)
         }
     }
+    #endif
 
     private func serverSearchRow(server: Server) -> some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
@@ -724,6 +797,11 @@ struct SettingsView: View {
         header: String,
         @ViewBuilder content: () -> some View
     ) -> some View {
+        #if os(macOS)
+        Section(header: Text(header)) {
+            content()
+        }
+        #else
         if Current.isMac {
             Section {
                 Text(header)
@@ -747,6 +825,7 @@ struct SettingsView: View {
                 content()
             }
         }
+        #endif
     }
 
     @ViewBuilder
@@ -768,7 +847,7 @@ struct SettingsView: View {
         } else if Current.isMac {
             // The Catalyst sidebar lives in a `NavigationView`, which value-based links don't
             // support, so it keeps the eager destination.
-            NavigationLink(destination: item.destinationView) {
+            MacSettingsSidebarLink(destination: item.destinationView) {
                 settingsItemLabel(item, subtitle: subtitle)
             }
             .tag(MacSettingsSidebarSelection.item(item))
@@ -823,6 +902,8 @@ struct SettingsView: View {
                         Text(subtitle)
                             .haFont(.footnote)
                             .foregroundColor(.secondary)
+                            // A Mac sidebar keeps its rows to one line unless told otherwise.
+                            .lineLimit(nil)
                     }
                 }
                 if watchSignInCount > 0 {
@@ -845,6 +926,7 @@ struct SettingsView: View {
         .haThemedFont()
     }
 
+    #if !os(macOS)
     private var aboutViewContent: some View {
         AboutView()
             .navigationBarTitleDisplayMode(.inline)
@@ -856,6 +938,7 @@ struct SettingsView: View {
                 }
             }
     }
+    #endif
 }
 
 #Preview {

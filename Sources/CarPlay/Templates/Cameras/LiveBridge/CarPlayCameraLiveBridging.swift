@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 
 /// A source of live video for one camera that `AVPlayer` can open from an address on the phone.
@@ -12,3 +13,4 @@ protocol CarPlayCameraLiveBridging: AnyObject {
     /// Call on the main queue.
     func stop()
 }
+#endif

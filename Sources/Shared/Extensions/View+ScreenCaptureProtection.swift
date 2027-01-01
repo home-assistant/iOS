@@ -9,7 +9,7 @@ public struct ScreenCaptureProtectionModifier: ViewModifier {
 
     public func body(content: Content) -> some View {
         #if !os(watchOS) && !os(macOS)
-        if #available(iOS 17, macCatalyst 17, *) {
+        if #available(iOS 17, macCatalyst 17, macOS 14, *) {
             content.modifier(SceneCaptureBlur(blurRadius: blurRadius))
         } else {
             content.modifier(LegacyScreenCaptureBlur(blurRadius: blurRadius))
@@ -34,7 +34,7 @@ public struct ScreenCaptureProtectionModifier: ViewModifier {
     }
 
     /// Follows the capture state of the scene this view is in rather than of one global screen.
-    @available(iOS 17, macCatalyst 17, *)
+    @available(iOS 17, macCatalyst 17, macOS 14, *)
     private struct SceneCaptureBlur: ViewModifier {
         let blurRadius: CGFloat
         @Environment(\.isSceneCaptured) private var isSceneCaptured

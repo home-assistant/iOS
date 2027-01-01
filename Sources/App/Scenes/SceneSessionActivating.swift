@@ -1,3 +1,4 @@
+#if !os(macOS)
 import UIKit
 
 /// The scene requests the app makes of the application, behind a protocol so tests can watch them instead
@@ -21,3 +22,4 @@ protocol SceneSessionActivating: AnyObject {
 }
 
 extension UIApplication: SceneSessionActivating {}
+#endif

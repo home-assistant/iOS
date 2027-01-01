@@ -207,7 +207,7 @@ struct ServerDetailsRowView: View {
                                 URLPillMenuItems(copyValue: detail.copyValue) { onEdit(detail.option) }
                             }
                             .modify { view in
-                                if #available(iOS 18.0, *), let transitionNamespace {
+                                if #available(iOS 18.0, macOS 15.0, *), let transitionNamespace {
                                     view.matchedTransitionSource(id: detail.option, in: transitionNamespace)
                                 } else {
                                     view
@@ -227,7 +227,7 @@ struct ServerDetailsRowView: View {
                             .buttonBorderShape(.capsule)
                             .tint(.haPrimary)
                             .modify { view in
-                                if #available(iOS 18.0, *), let transitionNamespace {
+                                if #available(iOS 18.0, macOS 15.0, *), let transitionNamespace {
                                     view.matchedTransitionSource(id: detail.option, in: transitionNamespace)
                                 } else {
                                     view
