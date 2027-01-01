@@ -29,6 +29,8 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
     public private(set) var start: DataEntryFlowStart
     private let send: (DataEntryFlowServerRequest) async -> Result<HADashboardValue, DashboardPanelError>
     private var loadedTranslations: Set<String> = []
+    /// How many times the server was asked where the flow is: only the last answer says.
+    private var answers = 0
     /// Stops the flow when the page goes away without closing it: by the stack's back button, or
     /// with its sheet swiped away.
     private let unfinished: UnfinishedDataEntryFlow
@@ -92,7 +94,17 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
         guard let step, !isDone else {
             return
         }
-        await show(send(.fetch(type: start.type, flowId: step.flowId)))
+        // What an answer on its way comes back with is newer.
+        guard !isSending else {
+            return
+        }
+        answers += 1
+        let sent = answers
+        let result = await send(.fetch(type: start.type, flowId: step.flowId))
+        guard sent == answers else {
+            return
+        }
+        await show(result)
     }
 
     /// Stops the flow on the server when it is left before it is done, as closing the frontend's
@@ -127,6 +139,7 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
 
     private func answer(_ step: DataEntryFlowStep, with body: HADashboardValue) async {
         isSending = true
+        answers += 1
         sendError = nil
         let result = await send(.submit(type: start.type, flowId: step.flowId, data: body))
         isSending = false
@@ -138,6 +151,7 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
     }
 
     private func show(_ result: Result<HADashboardValue, DashboardPanelError>) async {
+        let sent = answers
         switch result {
         case let .failure(error):
             phase = .failed(error.message)
@@ -158,6 +172,9 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
             // Before the words are read: the page may go away meanwhile.
             unfinished.request = stopRequest(on: step)
             await loadTranslations(for: words.domain(of: step))
+            guard sent == answers else {
+                return
+            }
             if step.type == .form, self.step?.stepId != step.stepId || self.step?.flowId != step.flowId {
                 data = HADashboardFormField.initialData(for: step.dataSchema)
             }

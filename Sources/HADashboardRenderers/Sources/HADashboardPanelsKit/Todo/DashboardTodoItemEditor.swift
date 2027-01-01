@@ -16,6 +16,7 @@ struct DashboardTodoItemEditor: View {
     @State private var hasDue: Bool
     @State private var dueDate: Date
     @State private var isConfirmingDelete = false
+    private let originalDueDate: Date
 
     init(item: TodoItem, entityId: String, features: Int, calendar: Calendar) {
         self.item = item
@@ -29,7 +30,9 @@ struct DashboardTodoItemEditor: View {
         case let .dateTime(date): date
         case nil: nil
         }
-        _dueDate = State(initialValue: due ?? Date())
+        let dueDate = due ?? Date()
+        self.originalDueDate = dueDate
+        _dueDate = State(initialValue: dueDate)
     }
 
     private var calendar: Calendar {
@@ -109,7 +112,9 @@ struct DashboardTodoItemEditor: View {
     }
 
     private func save() {
-        let due: TodoItemDue? = !hasDue ? nil : hasTime
+        // A day without a time stays one until it is changed: at midnight it would be due a day early.
+        let keepsDay = if case .date = item.due { dueDate == originalDueDate } else { false }
+        let due: TodoItemDue? = !hasDue ? nil : hasTime && !keepsDay
             ? .dateTime(dueDate)
             : .date(calendar.dateComponents([.year, .month, .day], from: dueDate))
         context.changeTodoList(TodoActions.update(

@@ -22,6 +22,8 @@ public struct DashboardHistoryPage<
     @State private var history: [String: [DashboardHistoryPoint]]?
     @State private var hasFailed = false
     @State private var isLoading = false
+    /// How many times the page was read.
+    @State private var loads = 0
     /// When what is shown was read: where a stretch that runs into the future stops.
     @State private var now = Date()
     @State private var isShowingSources = false
@@ -176,13 +178,21 @@ public struct DashboardHistoryPage<
 
     private func load(entityIds: [String]) async {
         guard !entityIds.isEmpty else {
+            loads += 1
+            isLoading = false
             history = [:]
             return
         }
+        loads += 1
+        let load = loads
         isLoading = true
-        defer { isLoading = false }
         now = Date()
         let loaded = await host.history(of: entityIds, in: interval)
+        // Something else was asked for meanwhile, and is being read.
+        guard load == loads else {
+            return
+        }
+        isLoading = false
         hasFailed = loaded == nil
         history = loaded
     }

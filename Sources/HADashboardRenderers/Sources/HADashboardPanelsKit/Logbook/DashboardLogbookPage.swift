@@ -22,6 +22,8 @@ public struct DashboardLogbookPage<
     @State private var events: [HADashboardValue]?
     @State private var hasFailed = false
     @State private var isLoading = false
+    /// How many times the page was read.
+    @State private var loads = 0
     @State private var now = Date()
     @State private var isShowingSources = false
     @State private var isPickingRange = false
@@ -179,13 +181,21 @@ public struct DashboardLogbookPage<
 
     private func load(entityIds: [String]?) async {
         if let entityIds, entityIds.isEmpty {
+            loads += 1
+            isLoading = false
             events = []
             return
         }
+        loads += 1
+        let load = loads
         isLoading = true
-        defer { isLoading = false }
         now = Date()
         let loaded = await host.logbook(of: entityIds ?? [], in: interval)
+        // Something else was asked for meanwhile, and is being read.
+        guard load == loads else {
+            return
+        }
+        isLoading = false
         hasFailed = loaded == nil
         events = loaded
     }

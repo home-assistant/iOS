@@ -51,6 +51,9 @@ struct DashboardMediaNowPlayingBar: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(playPause.isDisabled)
+                    .accessibilityLabel(
+                        state.state == "playing" ? context.strings.mediaPause : context.strings.mediaPlay
+                    )
                 }
             }
             .padding(DesignSystem.Spaces.one)
