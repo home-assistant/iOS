@@ -8,6 +8,7 @@ import UserNotificationsUI
 class PlayerAttachmentViewController: UIViewController, NotificationCategory {
     enum PlayerAttachmentError: Error {
         case noAttachment
+        case unsupportedAttachmentType
     }
 
     let api: HomeAssistantAPI
@@ -19,16 +20,23 @@ class PlayerAttachmentViewController: UIViewController, NotificationCategory {
             throw PlayerAttachmentError.noAttachment
         }
 
-        self.needsEndSecurityScoped = attachmentURL.startAccessingSecurityScopedResource()
+        if notification.request.content.isImageAttachment(at: attachmentURL) {
+            throw PlayerAttachmentError.unsupportedAttachmentType
+        }
 
-        if Current.isCatalyst,
-           attachmentURL.isFileURL,
+        let needsEndSecurityScoped = attachmentURL.startAccessingSecurityScopedResource()
+
+        if attachmentURL.isFileURL,
            !FileManager.default.isReadableFile(atPath: attachmentURL.path) {
-            // if it's a file URL, on macOS we may not have access to the attachment on disk, so make sure
-            // FB9638431
+            if needsEndSecurityScoped {
+                attachmentURL.stopAccessingSecurityScopedResource()
+            }
+            // If it's a file URL we cannot read on disk (e.g. macOS FB9638431 or a tag-replaced
+            // notification attachment), fail so NotificationViewController can fall back to downloading.
             throw PlayerAttachmentError.noAttachment
         }
 
+        self.needsEndSecurityScoped = needsEndSecurityScoped
         self.api = api
         self.attachmentURL = attachmentURL
         super.init(nibName: nil, bundle: nil)

@@ -1,4 +1,5 @@
 import ObjectMapper
+import UniformTypeIdentifiers
 import UserNotifications
 
 public extension UNNotificationContent {
@@ -91,5 +92,40 @@ public extension UNNotificationContent {
         }
 
         return Array(NotificationSnoozeAction.enabledActions().prefix(Self.maxUserInfoActions))
+    }
+
+    /// Returns whether the attachment at `attachmentURL` is an image, based on the matching
+    /// `UNNotificationAttachment` UTI, explicit audiovisual/playlist payload hints, the URL's
+    /// filename extension, or image payload `attachment.content-type` hints. Used so audio/video
+    /// playback controllers do not claim image attachments when `ImageAttachmentViewController`
+    /// fails to open a stale or unreadable attachment URL (allowing the content extension to fall
+    /// back to re-downloading it).
+    func isImageAttachment(at attachmentURL: URL) -> Bool {
+        if let attachment = attachments.first(where: { $0.url == attachmentURL }),
+           let attachmentType = UTType(attachment.type) {
+            return attachmentType.conforms(to: .image)
+        }
+
+        let payloadType = ((userInfo["attachment"] as? [String: Any])?["content-type"] as? String)
+            .map { NotificationAttachmentInfo.contentType(for: $0) as String }
+            .flatMap { UTType($0) }
+        if let payloadType, Self.isPlayableMedia(payloadType) {
+            return false
+        }
+
+        if let extensionType = Self.urlExtensionType(for: attachmentURL),
+           Self.isPlayableMedia(extensionType) || extensionType.conforms(to: .image) {
+            return extensionType.conforms(to: .image)
+        }
+
+        return payloadType?.conforms(to: .image) ?? false
+    }
+
+    private static func isPlayableMedia(_ type: UTType) -> Bool {
+        type.conforms(to: .audiovisualContent) || type.conforms(to: .playlist)
+    }
+
+    private static func urlExtensionType(for url: URL) -> UTType? {
+        url.pathExtension.isEmpty ? nil : UTType(filenameExtension: url.pathExtension)
     }
 }
