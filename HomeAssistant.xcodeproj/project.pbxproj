@@ -315,6 +315,7 @@
 		7E0A0000000000000000001C /* Shared.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000003 /* Shared.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		7E0A0000000000000000002F /* Shared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000003 /* Shared.framework */; };
 		7E0A00000000000000000053 /* TVTopShelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000052 /* TVTopShelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DE51600000000000000005B3 /* HADashboardWatchKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000005B2 /* HADashboardWatchKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -3200,6 +3201,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DE51600000000000000005B3 /* HADashboardWatchKit in Frameworks */,
 				42D14C7B301BBAF50058088E /* HAWatchComplications in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -3987,6 +3989,7 @@
 			);
 			name = "HomeAssistant-WatchAppTests";
 			packageProductDependencies = (
+				DE51600000000000000005B2 /* HADashboardWatchKit */,
 				42D14C7A301BBAF50058088E /* HAWatchComplications */,
 			);
 			productName = "HomeAssistant-WatchAppTests";
@@ -4788,6 +4791,7 @@
 				CAFEBABE00000000000000A1 /* XCLocalSwiftPackageReference "Sources/HAWatchCommunicationMessages" */,
 				DE51600000000000000000C1 /* XCLocalSwiftPackageReference "Sources/HAUtilities" */,
 				DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */,
+				DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */,
 				4237E6372E5333370023B673 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
 				42B18FD52F38CA2300A1537A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				5C81525C99BE463C89623E8D /* XCRemoteSwiftPackageReference "SFSafeSymbols" */,
@@ -7116,6 +7120,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Sources/HADevicePairing;
 		};
+		DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Sources/HADashboardRenderers;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -7196,7 +7204,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = 760529588b212035f55a1610fded9ad948b567e6;
+				revision = 456236043a176bf359c92a15f0b0f54cf0fceccf;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {
@@ -7787,7 +7795,7 @@
 		};
 		DE51600000000000000004C2 /* HADashboardWatchKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
+			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
 			productName = HADashboardWatchKit;
 		};
 		DE51600000000000000002C2 /* HADashboardUIKit */ = {
@@ -7839,6 +7847,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7E0A00000000000000000008 /* XCLocalSwiftPackageReference "Sources/HADevicePairing" */;
 			productName = HADevicePairing;
+		};
+		DE51600000000000000005B2 /* HADashboardWatchKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
+			productName = HADashboardWatchKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
