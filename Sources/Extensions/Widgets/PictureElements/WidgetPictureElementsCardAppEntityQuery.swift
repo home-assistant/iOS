@@ -15,15 +15,18 @@ struct WidgetPictureElementsCardAppEntityQuery: EntityQuery {
         }
     }
 
-    func suggestedEntities() async throws -> [WidgetPictureElementsCardAppEntity] {
-        var entities: [WidgetPictureElementsCardAppEntity] = []
-        for (server, panels) in try AppPanel.panelsPerServer() {
-            for panel in panels where panel.component == AppPanel.lovelaceComponent {
-                // A dashboard built by a strategy or never edited has no configuration to read.
-                let cards = await (
-                    try? WidgetPictureElementsStore()
-                        .cards(server: server, dashboardPath: panel.path)
-                ) ?? []
+    func suggestedEntities() async throws -> IntentItemCollection<WidgetPictureElementsCardAppEntity> {
+        let servers = try AppPanel.panelsPerServer().map { server, panels in
+            (server: server, panels: panels.filter { $0.component == AppPanel.lovelaceComponent })
+        }
+        let cards = await Self.cards(of: servers.flatMap { server, panels in panels.map { (server, $0) } })
+        var sections: [IntentItemSection<WidgetPictureElementsCardAppEntity>] = []
+        var dashboard = 0
+        for (server, panels) in servers {
+            var entities: [WidgetPictureElementsCardAppEntity] = []
+            for panel in panels {
+                let cards = cards[dashboard]
+                dashboard += 1
                 let references = WidgetPictureElementsCardReference.references(
                     serverId: server.identifier.rawValue,
                     dashboardPath: panel.path,
@@ -40,7 +43,32 @@ struct WidgetPictureElementsCardAppEntityQuery: EntityQuery {
                     )
                 }
             }
+            if !entities.isEmpty {
+                sections.append(.init(.init(stringLiteral: server.info.name), items: entities))
+            }
         }
-        return entities
+        return .init(sections: sections)
+    }
+
+    /// The cards of each dashboard, in the order of `dashboards`. Read together: a server that does
+    /// not answer is then waited for once, not once for every dashboard.
+    private static func cards(
+        of dashboards: [(server: Server, panel: AppPanel)]
+    ) async -> [[HADashboardPictureElementsCard]] {
+        await withTaskGroup(of: (Int, [HADashboardPictureElementsCard]).self) { group in
+            for (index, dashboard) in dashboards.enumerated() {
+                group.addTask {
+                    // A dashboard built by a strategy or never edited has no configuration to read.
+                    let cards = try? await WidgetPictureElementsStore()
+                        .cards(server: dashboard.server, dashboardPath: dashboard.panel.path)
+                    return (index, cards ?? [])
+                }
+            }
+            var cards = [[HADashboardPictureElementsCard]](repeating: [], count: dashboards.count)
+            for await (index, found) in group {
+                cards[index] = found
+            }
+            return cards
+        }
     }
 }

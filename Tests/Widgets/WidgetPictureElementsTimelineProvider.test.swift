@@ -275,7 +275,10 @@ struct WidgetPictureElementsTimelineProviderTests {
         }
         let query = WidgetPictureElementsCardAppEntityQuery()
 
-        let suggested = try await query.suggestedEntities()
+        let collection = try await query.suggestedEntities()
+        // Under the name of their server, which tells the cards of two homes apart.
+        #expect(collection.sections.count == 1)
+        let suggested = collection.items
         #expect(suggested.map(\.title) == ["Ground floor", "Plan (2)"])
         #expect(suggested.map(\.dashboardTitle) == ["Plan", "Plan"])
         let references = suggested.compactMap { WidgetPictureElementsCardReference(id: $0.id) }
