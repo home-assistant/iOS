@@ -105,8 +105,9 @@ def ci_build_xcargs
   "COMPILER_INDEX_STORE_ENABLE=NO ARCHS=arm64 DISABLE_SWIFTLINT=1 #{test_timeout_xcargs}"
 end
 
-# Has the snapshot tests leave each picture that does not match its reference in the test output, which CI
-# uploads, and not in the simulator, which goes with the runner.
+# Each picture that does not match its reference goes to the test output, which CI uploads, instead of the
+# simulator, which is gone with the runner. The snapshot tests read the folder from `SNAPSHOT_ARTIFACTS`:
+# `xcodebuild` hands TEST_RUNNER_-prefixed variables to the test process with the prefix removed.
 def keep_mismatched_pictures
   ENV['TEST_RUNNER_SNAPSHOT_ARTIFACTS'] = File.expand_path('../test_output/mismatched-pictures', __dir__)
 end
