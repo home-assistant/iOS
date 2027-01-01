@@ -265,8 +265,8 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 349)
-        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 349)
+        #expect(DashboardServerCommand.allCases.count == 363)
+        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 363)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -292,6 +292,10 @@ struct NativeHomeVocabularyTests {
             .deleteRefreshToken, .deleteAllRefreshTokens, .setRefreshTokenExpiry, .createLongLivedAccessToken,
             .changePassword, .deposeMFA, .generateBackup, .setAnalyticsPreferences, .executeScript, .fireEvent,
             .updateCoreConfiguration, .updateOwnProfile,
+            // What the Marketplace's pages change.
+            .marketplaceAcceptWarning, .marketplaceConnectGitHub, .marketplaceAddRepository,
+            .marketplaceRemoveRepository, .marketplaceDismissNew, .marketplaceInstall, .marketplaceUninstall,
+            .marketplacePreReleases, .marketplaceRefresh,
             // What the registries' pages change.
             .createArea, .updateArea, .deleteArea, .reorderAreas, .createFloor, .updateFloor, .deleteFloor,
             .reorderFloors, .createLabel, .updateLabel, .deleteLabel, .createCategory, .updateCategory,
@@ -444,6 +448,8 @@ struct NativeHomeVocabularyTests {
             "bluetooth/subscribe_connection_allocations", "bluetooth/subscribe_scanner_state", "mqtt/subscribe",
             // What the Apps pages follow.
             "supervisor/subscribe",
+            // What the Marketplace's pages follow.
+            "marketplace/subscribe", "config_entries/subscribe",
         ])
     }
 }

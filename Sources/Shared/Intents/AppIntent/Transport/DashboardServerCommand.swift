@@ -395,6 +395,23 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     /// The webhooks the server listens on, which Cloud can give an address to.
     case webhooks = "webhook/list"
 
+    /// The Marketplace: what it is and what it says of itself, its warning, its GitHub connection, the
+    /// repositories it lists, and one of them with its versions, installed, uninstalled and read again.
+    case marketplaceInfo = "marketplace/info"
+    case marketplaceAcceptWarning = "marketplace/warning/accept"
+    case marketplaceConnectGitHub = "marketplace/github/connect"
+    case marketplaceRepositories = "marketplace/repositories/list"
+    case marketplaceDetectRepository = "marketplace/repositories/detect"
+    case marketplaceAddRepository = "marketplace/repositories/add"
+    case marketplaceRemoveRepository = "marketplace/repositories/remove"
+    case marketplaceDismissNew = "marketplace/repositories/clear_new"
+    case marketplaceRepository = "marketplace/repository/info"
+    case marketplaceReleases = "marketplace/repository/releases"
+    case marketplaceInstall = "marketplace/repository/install"
+    case marketplaceUninstall = "marketplace/repository/uninstall"
+    case marketplacePreReleases = "marketplace/repository/beta"
+    case marketplaceRefresh = "marketplace/repository/refresh"
+
     // The integrations' panels.
 
     /// The Zigbee panel (ZHA): its devices, their clusters and bindings, the groups, the integration's options,
@@ -599,7 +616,10 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .zwaveCancelSecureBootstrapS2, .matterCommission, .matterCommissionOnNetwork, .matterSetWifiCredentials,
              .matterSetThread, .matterOpenCommissioningWindow, .matterRemoveFabric, .matterInterviewNode,
              .threadAddDatasetTLV, .threadDeleteDataset, .threadSetPreferredDataset, .threadSetPreferredBorderAgent,
-             .otbrCreateNetwork, .otbrSetNetwork, .otbrSetChannel:
+             .otbrCreateNetwork, .otbrSetNetwork, .otbrSetChannel, .marketplaceAcceptWarning,
+             .marketplaceConnectGitHub, .marketplaceAddRepository, .marketplaceRemoveRepository,
+             .marketplaceDismissNew, .marketplaceInstall, .marketplaceUninstall, .marketplacePreReleases,
+             .marketplaceRefresh:
             return true
         case .zhaDevices, .zhaDevice, .zhaBindableDevices, .zhaGroupableDevices, .zhaClusters, .zhaClusterAttributes,
              .zhaClusterCommands, .zhaReadAttribute, .zhaGroups, .zhaGroup, .zhaConfiguration, .zhaNetworkSettings,
@@ -610,7 +630,8 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .zwaveIsAnyOTAFirmwareUpdateInProgress, .zwaveNodeFirmwareUpdateCapabilities, .zwaveLogConfig,
              .matterNetworkTopology, .matterNodeDiagnostics, .matterPingNode, .threadDatasets, .threadDatasetTLV,
              .otbrInfo, .mqttDeviceDebugInfo, .mqttExplorerStructure, .mqttExplorerDetails, .radioFrequencyList,
-             .modbusConnections, .serialPorts:
+             .modbusConnections, .serialPorts, .marketplaceInfo, .marketplaceRepositories,
+             .marketplaceDetectRepository, .marketplaceRepository, .marketplaceReleases:
             return false
         }
     }
