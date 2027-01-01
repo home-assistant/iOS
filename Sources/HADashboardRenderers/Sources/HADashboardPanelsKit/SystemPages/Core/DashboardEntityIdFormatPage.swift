@@ -116,7 +116,8 @@ public struct DashboardEntityIdFormatPage<Host: DashboardSystemPagesHost>: View 
                         await save()
                     }
                 }
-                .disabled(isSaving || format == saved || format.isEmpty)
+                // A part a newer server has is not known by its name here, and cannot be sent back.
+                .disabled(isSaving || format == saved || format.isEmpty || format.contains(.unknown))
             }
         }
     }
@@ -136,15 +137,16 @@ public struct DashboardEntityIdFormatPage<Host: DashboardSystemPagesHost>: View 
     private func preview() async {
         for example in strings.entityIdExamples {
             let name = example.fullName(format: format)
-            switch await host.systemPages(.slugify(name)) {
+            let answer = await host.systemPages(.slugify(name))
+            guard !Task.isCancelled else {
+                return
+            }
+            switch answer {
             case let .success(value):
                 let slug = value["slug"]?.stringValue ?? value.stringValue
                 previews[example.name] = slug.map { "\(EntityIdExample.domain).\($0)" }
             case .failure:
                 previews[example.name] = .some(nil)
-            }
-            if Task.isCancelled {
-                return
             }
         }
     }

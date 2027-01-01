@@ -108,9 +108,15 @@ public struct DashboardHardwarePage<Host: DashboardPanelsHost>: View {
 
     private func load() async {
         let hasSupervisor = host.context.hass.components.contains("hassio") || host.context.hass.components.isEmpty
-        let hardware = try? await host.system(.hardware).get()
+        let answer = await host.system(.hardware)
+        let hardware = try? answer.get()
         let operatingSystem = hasSupervisor ? try? await host.system(.supervisor(.operatingSystem)).get() : nil
         let devices = hasSupervisor ? try? await host.system(.supervisor(.hardware)).get() : nil
+        // Either of them has something to show; with none, there is only what went wrong.
+        if case let .failure(error) = answer, operatingSystem == nil, devices == nil {
+            state = .failed(error.message)
+            return
+        }
         state = .loaded(HardwareInfo(hardware: hardware, operatingSystem: operatingSystem, supervisorDevices: devices))
     }
 }

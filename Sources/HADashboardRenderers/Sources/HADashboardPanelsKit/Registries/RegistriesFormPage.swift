@@ -18,6 +18,8 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
     @State private var data: [String: HADashboardValue]
     @State private var error: String?
     @State private var isSending = false
+    /// A picture is on its way to the server: saved now, the form would go without it.
+    @State private var isInsetBusy = false
     @State private var isAskingToDelete = false
     @State private var sources = DashboardSelectorSources()
     private let initialData: [String: HADashboardValue]
@@ -94,7 +96,7 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
                 header(data)
                 form(fieldsBeforeInset)
                 if let inset {
-                    inset.content($data)
+                    inset.content($data, $isInsetBusy)
                     form(Array(fields.dropFirst(fieldsBeforeInset.count)))
                 }
                 footer($data)
@@ -118,7 +120,7 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.primaryButton)
-            .disabled(isSending || !canSave)
+            .disabled(isSending || isInsetBusy || !canSave)
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)

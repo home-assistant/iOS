@@ -456,12 +456,34 @@ public enum DashboardConfigPreviewFixtures {
         }
     }
 
+    /// The home's areas, as the context has them.
+    private static var areas: HADashboardValue {
+        .array(DashboardPreviewFixtures.hass.areas.map { area in
+            var entry: [String: HADashboardValue] = ["area_id": .string(area.areaId), "name": .string(area.name)]
+            entry["icon"] = area.icon.map(HADashboardValue.string)
+            entry["floor_id"] = area.floorId.map(HADashboardValue.string)
+            entry["picture"] = area.picture.map(HADashboardValue.string)
+            entry["temperature_entity_id"] = area.temperatureEntityId.map(HADashboardValue.string)
+            entry["humidity_entity_id"] = area.humidityEntityId.map(HADashboardValue.string)
+            return .object(entry)
+        })
+    }
+
+    /// The home's floors, as the context has them.
+    private static var floors: HADashboardValue {
+        .array(DashboardPreviewFixtures.hass.floors.map { floor in
+            var entry: [String: HADashboardValue] = ["floor_id": .string(floor.floorId), "name": .string(floor.name)]
+            entry["icon"] = floor.icon.map(HADashboardValue.string)
+            entry["level"] = floor.level.map { .number(Double($0)) }
+            return .object(entry)
+        })
+    }
+
     /// What the server answers a request with.
     public static func answer(_ request: ConfigServerRequest) -> HADashboardValue {
         switch request {
-        case .areas, .floors:
-            // The pages read them from the context.
-            []
+        case .areas: areas
+        case .floors: floors
         case .devices: devices
         case .entities: entities
         case let .configEntries(types): types == [.helper] ? helperConfigEntries : configEntries

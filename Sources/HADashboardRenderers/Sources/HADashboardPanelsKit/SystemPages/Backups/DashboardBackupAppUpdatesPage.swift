@@ -92,8 +92,12 @@ public struct DashboardBackupAppUpdatesPage<Host: DashboardSystemPagesHost>: Vie
         error = nil
         saver.save(settings) { sent in
             await host.systemPages(.setSupervisorUpdateConfig(sent))
-        } onFailure: { failure, _ in
+        } onFailure: { failure, refused in
             error = strings.appUpdateSaveError(failure.message ?? panelStrings.errorLabel)
+            // What was changed since is kept, and saved in its turn.
+            if draft == refused, let saved = saver.saved {
+                draft = saved
+            }
         }
     }
 }

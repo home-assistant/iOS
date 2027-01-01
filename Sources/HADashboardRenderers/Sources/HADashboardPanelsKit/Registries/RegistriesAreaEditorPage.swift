@@ -6,6 +6,7 @@ import SwiftUI
 /// server first, for what the dashboard's context does not hold (aliases, labels, occupancy).
 struct RegistriesAreaEditorPage<Host: DashboardRegistriesHost>: View {
     @Environment(\.registriesStrings) private var strings
+    @Environment(\.registriesIsPushed) private var isPushed
     @ObservedObject var host: Host
     /// The area to change, `nil` for a new one.
     let areaId: String?
@@ -15,18 +16,27 @@ struct RegistriesAreaEditorPage<Host: DashboardRegistriesHost>: View {
     /// Called once the area is deleted, for a page about it to leave.
     var onDeleted: () -> Void = {}
     @State private var data: [String: HADashboardValue]?
+    /// What went wrong when the entry was read; `nil` while it is.
+    @State private var failure: String??
 
     var body: some View {
         Group {
             if let data {
                 form(data)
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                DashboardSystemLoadingView(failure: failure)
+                    .toolbar {
+                        // The form has its own, once there is one.
+                        if !isPushed {
+                            ToolbarItem(placement: .cancellationAction) {
+                                DashboardDismissButton(isNew: false, cancelTitle: strings.cancel)
+                            }
+                        }
+                    }
             }
         }
         .task {
-            data = await load()
+            await load()
         }
     }
 
@@ -71,25 +81,23 @@ struct RegistriesAreaEditorPage<Host: DashboardRegistriesHost>: View {
         )
     }
 
-    /// The area's entry as the server lists it, else what the context knows of it.
-    private func load() async -> [String: HADashboardValue] {
+    /// The area's entry as the server lists it. Nothing less is edited: saving writes all of it, and what
+    /// is not known, its aliases or its labels, would be taken from it.
+    private func load() async {
         guard let areaId else {
-            return RegistriesAreaEditor.data(of: nil)
+            data = RegistriesAreaEditor.data(of: nil)
+            return
         }
-        if case let .success(areas) = await host.config(.areas),
-           let entry = areas.arrayValue?.first(where: { $0["area_id"]?.stringValue == areaId }) {
-            return RegistriesAreaEditor.data(of: entry)
+        switch await host.config(.areas) {
+        case let .success(areas):
+            guard let entry = areas.arrayValue?.first(where: { $0["area_id"]?.stringValue == areaId }) else {
+                failure = .some(nil)
+                return
+            }
+            data = RegistriesAreaEditor.data(of: entry)
+        case let .failure(error):
+            failure = .some(error.message)
         }
-        guard let area = host.context.hass.areas.first(where: { $0.areaId == areaId }) else {
-            return RegistriesAreaEditor.data(of: nil)
-        }
-        var entry: [String: HADashboardValue] = ["name": .string(area.name)]
-        entry["icon"] = area.icon.map(HADashboardValue.string)
-        entry["floor_id"] = area.floorId.map(HADashboardValue.string)
-        entry["picture"] = area.picture.map(HADashboardValue.string)
-        entry["temperature_entity_id"] = area.temperatureEntityId.map(HADashboardValue.string)
-        entry["humidity_entity_id"] = area.humidityEntityId.map(HADashboardValue.string)
-        return RegistriesAreaEditor.data(of: .object(entry))
     }
 }
 

@@ -6,5 +6,6 @@ import SwiftUI
 struct RegistriesFormInset {
     /// The name of the field it is drawn under.
     let after: String
-    let content: (Binding<[String: HADashboardValue]>) -> AnyView
+    /// Given the form's values, and whether it is busy with something the form has to wait for.
+    let content: (Binding<[String: HADashboardValue]>, Binding<Bool>) -> AnyView
 }

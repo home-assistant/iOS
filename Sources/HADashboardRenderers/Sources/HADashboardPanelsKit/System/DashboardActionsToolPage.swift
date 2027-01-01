@@ -28,10 +28,12 @@ public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
         self.host = host
         self.context = host.context
         self.performs = performs
+        // What was typed may not read yet: it is there again as it was.
+        let typed = call == nil ? UserDefaults.standard.string(forKey: Self.textKey(host)) : nil
         let call = call ?? UserDefaults.standard.string(forKey: Self.callKey(host))
             .flatMap(ServerActionCall.init(yaml:)) ?? ServerActionCall()
         self._call = State(initialValue: call)
-        self._yaml = State(initialValue: call.yaml)
+        self._yaml = State(initialValue: typed ?? call.yaml)
         self._isYAML = State(
             initialValue: call.needsYAML || (isYAML ?? UserDefaults.standard.bool(forKey: Self.modeKey(host)))
         )
@@ -39,6 +41,11 @@ public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
 
     private static func callKey(_ host: Host) -> String {
         "nativeHome.actionsTool.\(host.storageKey)"
+    }
+
+    /// What the YAML editor held, when it did not read.
+    private static func textKey(_ host: Host) -> String {
+        "nativeHome.actionsToolText.\(host.storageKey)"
     }
 
     private static func modeKey(_ host: Host) -> String {
@@ -108,6 +115,10 @@ public struct DashboardActionsToolPage<Host: DashboardPanelsHost>: View {
         }
         .onChange(of: call) { call in
             UserDefaults.standard.set(call.yaml, forKey: Self.callKey(host))
+        }
+        .onChange(of: yaml) { yaml in
+            let isReadable = ServerActionCall(yaml: yaml) != nil
+            UserDefaults.standard.set(isReadable ? nil : yaml, forKey: Self.textKey(host))
         }
         .onChange(of: isYAML) { isYAML in
             UserDefaults.standard.set(isYAML, forKey: Self.modeKey(host))

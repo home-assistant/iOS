@@ -41,7 +41,11 @@ public struct DashboardIntegrationsPage<Host: DashboardPanelsHost>: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    isAdding = true
+                    if addIntegration == nil {
+                        host.presentUnavailable(strings.flow.addIntegration)
+                    } else {
+                        isAdding = true
+                    }
                 } label: {
                     Label(strings.flow.addIntegration, systemSymbol: .plus)
                 }
