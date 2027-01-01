@@ -13,6 +13,12 @@ struct DataEntryFlowDevicesModelTests {
             ["id": "lamp", "name": "Lamp", "config_entries": ["hue"]],
             ["id": "other", "name": "Other", "config_entries": ["zha"]],
         ]
+        var entities: HADashboardValue? = [
+            ["entity_id": "light.lamp", "platform": "hue", "device_id": "lamp"],
+            ["entity_id": "sensor.lamp_power", "platform": "hue", "device_id": "lamp"],
+            ["entity_id": "light.other", "platform": "zha", "device_id": "other"],
+            ["entity_id": "sun.sun", "platform": "sun"],
+        ]
         var newIds: HADashboardValue = ["light.lamp": "light.reading_lamp", "sensor.lamp_power": .null]
         /// What it says of a command it refuses.
         var refusals: [String: String] = [:]
@@ -26,12 +32,7 @@ struct DataEntryFlowDevicesModelTests {
                 onRead()
                 return .success(devices)
             case .entities:
-                return .success([
-                    ["entity_id": "light.lamp", "platform": "hue", "device_id": "lamp"],
-                    ["entity_id": "sensor.lamp_power", "platform": "hue", "device_id": "lamp"],
-                    ["entity_id": "light.other", "platform": "zha", "device_id": "other"],
-                    ["entity_id": "sun.sun", "platform": "sun"],
-                ])
+                return entities.map(Result.success) ?? .failure(DashboardPanelError(message: "Not read"))
             default:
                 return .failure(DashboardPanelError(message: nil))
             }
@@ -137,6 +138,41 @@ struct DataEntryFlowDevicesModelTests {
             .updateEntity(entityId: "light.lamp", changes: ["new_entity_id": "light.reading_lamp"]),
         ])
         #expect(!model.isSaving)
+    }
+
+    /// Only what the user changed is theirs: the name can be given by somebody else meanwhile.
+    @Test func whatTheServerChangedMeanwhileIsKept() async throws {
+        let model = await model()
+        #expect(!model.hasChanges)
+        try edit("bridge", area: "attic", in: model)
+        #expect(model.hasChanges)
+
+        server.devices = [["id": "bridge", "name": "Hue hub", "area_id": "hallway", "config_entries": ["hue"]]]
+        await model.follow()
+        let bridge = try #require(model.devices.first)
+        #expect(model.data(of: bridge) == ["name_by_user": "Hue hub", "area_id": "attic"])
+        #expect(await model.save(words) == nil)
+        #expect(server.requests.first == .updateDevice(deviceId: "bridge", changes: ["area_id": "attic"]))
+    }
+
+    @Test func whatIsPutBackIsNoChange() async throws {
+        let model = await model()
+        try edit("lamp", name: "Reading lamp", in: model)
+        try edit("lamp", name: "Lamp", in: model)
+        #expect(!model.hasChanges)
+    }
+
+    /// The names are saved then, and the entities keep the ids they had.
+    @Test(arguments: [true, false])
+    func idsThatCannotBeRenewedAreSaid(areEntitiesRead: Bool) async throws {
+        if areEntitiesRead {
+            server.refusals = ["config/entity_registry/get_automatic_entity_ids": "Not now"]
+        } else {
+            server.entities = nil
+        }
+        let model = await model()
+        try edit("lamp", name: "Reading lamp", in: model)
+        #expect(await model.save(words) == "Error updating entity: \(areEntitiesRead ? "Not now" : "Not read")")
     }
 
     @Test func whatIsEmptiedIsTakenAway() async throws {

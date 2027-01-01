@@ -15,7 +15,7 @@ final class DataEntryFlowDevicesModel: ObservableObject {
     /// Whether the server said which devices there are, for a flow that can have added some.
     @Published private(set) var isRead: Bool
     @Published private(set) var isSaving = false
-    /// What is filled in, by device, once the user changed something of it.
+    /// What the user changed, by device and field: what was not is the server's, which can change it meanwhile.
     @Published private var edits: [String: [String: HADashboardValue]] = [:]
 
     private let entryId: String?
@@ -79,11 +79,19 @@ final class DataEntryFlowDevicesModel: ObservableObject {
     }
 
     func data(of device: ConfigDevice) -> [String: HADashboardValue] {
-        edits[device.id] ?? Self.data(of: device)
+        Self.data(of: device).merging(edits[device.id] ?? [:]) { _, edited in edited }.filter { !$0.value.isNull }
     }
 
     func setData(_ data: [String: HADashboardValue], of device: ConfigDevice) {
-        edits[device.id] = data
+        let shown = self.data(of: device)
+        for field in Field.allCases.map(\.rawValue) where data[field] != shown[field] {
+            edits[device.id, default: [:]][field] = data[field] ?? .null
+        }
+    }
+
+    /// Whether there is anything to save.
+    var hasChanges: Bool {
+        devices.contains { !edited($0).isEmpty }
     }
 
     private static func data(of device: ConfigDevice) -> [String: HADashboardValue] {
@@ -96,13 +104,9 @@ final class DataEntryFlowDevicesModel: ObservableObject {
     /// What the user changed of a device, as the server is sent it: `null` for what was emptied.
     private func edited(_ device: ConfigDevice) -> [String: HADashboardValue] {
         let before = Self.data(of: device)
-        let after = data(of: device)
-        return Field.allCases.reduce(into: [:]) { changes, field in
-            let value = RegistriesFormValues.textOrNull(after[field.rawValue])
-            if value != RegistriesFormValues.textOrNull(before[field.rawValue]) {
-                changes[field.rawValue] = value
-            }
-        }
+        return (edits[device.id] ?? [:])
+            .mapValues { RegistriesFormValues.textOrNull($0) }
+            .filter { $0.value != RegistriesFormValues.textOrNull(before[$0.key]) }
     }
 
     // MARK: Saving
@@ -128,16 +132,21 @@ final class DataEntryFlowDevicesModel: ObservableObject {
         return failures.isEmpty ? nil : failures.joined(separator: "\n")
     }
 
+    /// What went wrong, for each request the server refused.
     private func renameEntities(of deviceIds: Set<String>) async -> [String] {
-        guard case let .success(answer) = await config(.entities) else {
+        let entities: [ConfigEntity]
+        switch await config(.entities) {
+        case let .success(answer): entities = ConfigEntity.list(from: answer)
+        case let .failure(error): return [error.message ?? ""]
+        }
+        let entityIds = entities.filter { $0.deviceId.map(deviceIds.contains) ?? false }.map(\.entityId)
+        guard !entityIds.isEmpty else {
             return []
         }
-        let entityIds = ConfigEntity.list(from: answer)
-            .filter { $0.deviceId.map(deviceIds.contains) ?? false }
-            .map(\.entityId)
-        guard !entityIds.isEmpty,
-              case let .success(ids) = await registries(.automaticEntityIds(entityIds: entityIds)) else {
-            return []
+        let ids: HADashboardValue
+        switch await registries(.automaticEntityIds(entityIds: entityIds)) {
+        case let .success(answer): ids = answer
+        case let .failure(error): return [error.message ?? ""]
         }
         var failures: [String] = []
         for entityId in entityIds {

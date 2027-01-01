@@ -96,6 +96,16 @@ struct DataEntryFlowNavigationTests {
         return driver
     }
 
+    private func says(_ label: String, in driver: SwiftUIScreenDriver) async -> Bool {
+        let deadline = Date().addingTimeInterval(20)
+        while Date() < deadline {
+            if await driver.accessibilityLabels().contains(label) {
+                return true
+            }
+        }
+        return false
+    }
+
     private func tap(_ label: String, in driver: SwiftUIScreenDriver) async -> Bool {
         let deadline = Date().addingTimeInterval(20)
         while Date() < deadline {
@@ -163,37 +173,64 @@ struct DataEntryFlowNavigationTests {
 
     // MARK: The devices a flow added
 
+    /// The last page of a flow that added a lamp.
+    ///
+    /// - Parameter name: What the user calls the lamp, `nil` to leave it as it is.
     private func endPage(
-        saving answer: Result<HADashboardValue, DashboardPanelError>,
-        close: @escaping () -> Void
+        naming name: HADashboardValue? = "Reading lamp",
+        saving answer: Result<HADashboardValue, DashboardPanelError> = .success(.null),
+        inSheet: Bool = false,
+        close: @escaping () -> Void = {}
     ) async throws -> SwiftUIScreenDriver {
         let devices = DataEntryFlowDevicesModel(
             entryId: "demo",
-            config: { _ in .success([["id": "lamp", "name": "Lamp", "config_entries": ["demo"]]]) },
+            config: { request in
+                .success(request == .devices ? [["id": "lamp", "name": "Lamp", "config_entries": ["demo"]]] : [])
+            },
             registries: { _ in answer },
             changes: { AsyncStream { $0.finish() } }
         )
         await devices.follow()
-        try devices.setData(["name_by_user": "Reading lamp"], of: #require(devices.devices.first))
+        if let name {
+            try devices.setData(["name_by_user": name], of: #require(devices.devices.first))
+        }
         let start = DataEntryFlowStart.config(handler: "demo")
         let step = try #require(DataEntryFlowStep([
             "type": "create_entry", "flow_id": "f", "handler": "demo", "title": "Demo",
         ]))
         let host = DashboardIntegrationsPreviewFixtures.host()
+        let page = DataEntryFlowEndPage(
+            devices: devices,
+            step: step,
+            type: start.type,
+            words: DataEntryFlowWords(start: start, translations: [:]),
+            close: close
+        )
+        .environmentObject(host.context)
         let driver = SwiftUIScreenDriver(
-            DataEntryFlowEndPage(
-                devices: devices,
-                step: step,
-                type: start.type,
-                words: DataEntryFlowWords(start: start, translations: [:]),
-                close: close
-            )
-            .environmentObject(host.context)
+            inSheet ? AnyView(Color.clear.sheet(isPresented: .constant(true)) { pushed(page) }) : AnyView(page)
         )
         driver.window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         driver.window.layer.speed = 100
         await driver.settle()
         return driver
+    }
+
+    /// A page over the first one of a sheet, as the last step of a flow is.
+    private func pushed(_ page: some View) -> some View {
+        NavigationStack {
+            Text(verbatim: "First step")
+                .navigationDestination(isPresented: .constant(true)) { page }
+        }
+    }
+
+    /// What was filled in would be lost with the sheet.
+    @Test(arguments: [true, false])
+    func aSheetWithSomethingToSaveIsNotSwipedAway(isNamed: Bool) async throws {
+        let driver = try await endPage(naming: isNamed ? "Reading lamp" : nil, inSheet: true)
+        defer { driver.close() }
+        #expect(await says("Finish", in: driver))
+        #expect(await driver.waitUntil { driver.presented?.isModalInPresentation == isNamed })
     }
 
     @Test func theFlowIsLeftOnceItsDevicesAreSaved() async throws {

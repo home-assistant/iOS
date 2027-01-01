@@ -47,7 +47,38 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
             if let step = page.step, isDone {
                 DataEntryFlowEndPage(host: host, step: step, type: model.start.type, words: model.words, close: close)
             } else {
-                unfinished
+                HAFormPage(spacing: DesignSystem.Spaces.two) {
+                    switch page.phase {
+                    case .loading:
+                        HAFormNote {
+                            ProgressView()
+                                .frame(maxWidth: .infinity, minHeight: 200)
+                        }
+                    case let .failed(message):
+                        HAFormNote {
+                            HAEmptyStateView(
+                                icon: .alertCircleOutlineIcon,
+                                description: message.flatMap { $0.isEmpty ? nil : $0 } ?? flow.failed
+                            ) {}
+                        }
+                    case let .step(step):
+                        stepContent(step)
+                    }
+                }
+                .dashboardBottomButtons {
+                    if let step = page.step, let action = primaryAction(step) {
+                        Button {
+                            action.run()
+                        } label: {
+                            Text(action.title)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.primaryButton)
+                        .disabled(model.isSending)
+                    }
+                }
+                // Not around the last page, whose own answer this one would take the place of.
+                .interactiveDismissDisabled(model.isSending)
             }
         }
         .navigationTitle(title)
@@ -61,7 +92,6 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
                 }
             }
         }
-        .interactiveDismissDisabled(model.isSending)
         .environment(\.dashboardSelectorSources, model.sources)
         .environmentObject(host.context)
         .onDisappear {
@@ -78,41 +108,6 @@ struct DashboardDataEntryFlowStepPage<Host: DashboardPanelsHost>: View {
     }
 
     /// A step the flow goes on from, or cannot.
-    @ViewBuilder
-    private var unfinished: some View {
-        let flow = strings.flow
-        HAFormPage(spacing: DesignSystem.Spaces.two) {
-            switch page.phase {
-            case .loading:
-                HAFormNote {
-                    ProgressView()
-                        .frame(maxWidth: .infinity, minHeight: 200)
-                }
-            case let .failed(message):
-                HAFormNote {
-                    HAEmptyStateView(
-                        icon: .alertCircleOutlineIcon,
-                        description: message.flatMap { $0.isEmpty ? nil : $0 } ?? flow.failed
-                    ) {}
-                }
-            case let .step(step):
-                stepContent(step)
-            }
-        }
-        .dashboardBottomButtons {
-            if let step = page.step, let action = primaryAction(step) {
-                Button {
-                    action.run()
-                } label: {
-                    Text(action.title)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.primaryButton)
-                .disabled(model.isSending)
-            }
-        }
-    }
-
     private var title: String {
         let flow = strings.flow
         guard let step = page.step else {
