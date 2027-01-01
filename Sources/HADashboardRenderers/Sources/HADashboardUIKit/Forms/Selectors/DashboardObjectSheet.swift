@@ -34,14 +34,13 @@ struct DashboardObjectSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            HAFormPage {
                 DashboardFormView(
                     fields: fields,
                     data: $data,
                     label: { field, _ in label(field) },
                     localize: localize
                 )
-                .padding(DesignSystem.Spaces.two)
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

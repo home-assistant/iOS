@@ -20,35 +20,30 @@ struct DashboardCloudForgotPasswordView<Host: DashboardVoiceHost>: View {
 
     var body: some View {
         let cloud = strings.cloud
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                DashboardCloudCard(title: cloud.forgotSubtitle) {
-                    DashboardCloudParagraph(cloud.forgotInstructions)
-                    if let error {
-                        HAAlertView(error, alertType: .error)
-                    }
-                    VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
-                        HAInput(
-                            label: cloud.email,
-                            text: $email,
-                            isRequired: true,
-                            type: .email,
-                            isDisabled: isInProgress
-                        )
-                        if hasTriedToSubmit, !isEmailValid {
-                            HAInputHelperText(cloud.emailError, isError: true)
-                        }
-                    }
-                } actions: {
-                    HAProgressButton(cloud.forgotSend, state: isInProgress ? .inProgress : .idle) {
-                        submit()
+        HAFormPage(spacing: DesignSystem.Spaces.two) {
+            DashboardCloudCard(title: cloud.forgotSubtitle) {
+                DashboardCloudParagraph(cloud.forgotInstructions)
+                if let error {
+                    HAAlertView(error, alertType: .error)
+                }
+                VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+                    HAInput(
+                        label: cloud.email,
+                        text: $email,
+                        isRequired: true,
+                        type: .email,
+                        isDisabled: isInProgress
+                    )
+                    if hasTriedToSubmit, !isEmailValid {
+                        HAInputHelperText(cloud.emailError, isError: true)
                     }
                 }
+            } actions: {
+                HAProgressButton(cloud.forgotSend, state: isInProgress ? .inProgress : .idle) {
+                    submit()
+                }
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollDismissesKeyboard(.interactively)
         .onAppear {
             if email.isEmpty {
                 email = session.email

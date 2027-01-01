@@ -2,8 +2,10 @@ import HADashboardUIKit
 import SwiftUI
 
 /// A card of a Cloud page as the frontend lays its `ha-card`s out: a title with what sits at its
-/// end (a switch, a help button), the card's content, and its actions along the bottom.
+/// end (a switch, a help button), the card's content, and its actions along the bottom. In a form page
+/// of the system's look it is a section of the page's list.
 struct DashboardCloudCard<Accessory: View, Content: View, Actions: View>: View {
+    @Environment(\.haComponentStyle) private var style
     private let title: String?
     private let accessory: Accessory
     private let content: Content
@@ -22,6 +24,33 @@ struct DashboardCloudCard<Accessory: View, Content: View, Actions: View>: View {
     }
 
     var body: some View {
+        if style == .platformRow {
+            section
+        } else {
+            card
+        }
+    }
+
+    private var section: some View {
+        Section {
+            if Accessory.self != EmptyView.self {
+                HStack(spacing: DesignSystem.Spaces.one) {
+                    Text(title ?? "")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    accessory
+                }
+            }
+            content
+            // A row each.
+            actions
+        } header: {
+            if let title, Accessory.self == EmptyView.self {
+                Text(title)
+            }
+        }
+    }
+
+    private var card: some View {
         HACard {
             VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
                 if title != nil || Accessory.self != EmptyView.self {

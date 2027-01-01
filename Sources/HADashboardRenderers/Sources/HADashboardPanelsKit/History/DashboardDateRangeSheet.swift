@@ -95,6 +95,7 @@ struct DashboardDateRangeSheet: View {
                 }
                 .padding(.vertical, DesignSystem.Spaces.two)
             }
+            .haFormGround()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

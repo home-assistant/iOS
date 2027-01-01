@@ -269,6 +269,7 @@ struct DashboardConfigEditorView<Host: DashboardAutomationsHost>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollDismissesKeyboard(.interactively)
+        .haFormGround()
     }
 
     /// The configuration as "Edit in YAML" shows it: without its id, which is put back on what is

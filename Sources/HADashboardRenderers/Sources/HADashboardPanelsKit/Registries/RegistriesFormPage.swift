@@ -88,30 +88,37 @@ struct RegistriesFormPage<Host: DashboardRegistriesHost, Header: View, Footer: V
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
-                if let error {
+        HAFormPage {
+            if let error {
+                Section {
                     HAAlertView(error.isEmpty ? strings.unknownError : error, alertType: .error)
                 }
-                header(data)
+            }
+            header(data)
+            Section {
                 form(fieldsBeforeInset)
-                if let inset {
+            }
+            if let inset {
+                Section {
                     inset.content($data, $isInsetBusy)
-                    form(Array(fields.dropFirst(fieldsBeforeInset.count)))
                 }
-                footer($data)
-                if let deletion {
-                    Button(deletion.button) {
+                let fields = Array(fields.dropFirst(fieldsBeforeInset.count))
+                if !fields.isEmpty {
+                    Section {
+                        form(fields)
+                    }
+                }
+            }
+            footer($data)
+            if let deletion {
+                Section {
+                    HAFormButton(deletion.button, role: .destructive) {
                         isAskingToDelete = true
                     }
-                    .buttonStyle(.secondaryNegativeButton)
                     .disabled(isSending)
                 }
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollDismissesKeyboard(.interactively)
         .dashboardBottomButtons {
             Button {
                 Task { await send() }

@@ -18,16 +18,15 @@ struct AppRepositoryAddSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                    if let error {
+            HAFormPage(spacing: DesignSystem.Spaces.two) {
+                if let error {
+                    Section {
                         HAAlertView(alertType: .error) {
                             Text(error)
                         }
                     }
-                    HAInput(label: strings.repositoriesUrl, text: $url, type: .url, isDisabled: isAdding)
                 }
-                .padding(DesignSystem.Spaces.two)
+                HAInput(label: strings.repositoriesUrl, text: $url, type: .url, isDisabled: isAdding)
             }
             .navigationTitle(strings.repositoriesAddTitle)
             .navigationBarTitleDisplayMode(.inline)

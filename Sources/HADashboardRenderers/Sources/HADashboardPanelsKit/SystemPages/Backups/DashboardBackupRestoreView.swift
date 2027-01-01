@@ -39,26 +39,24 @@ struct DashboardBackupRestoreView<Host: DashboardSystemPagesHost>: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                if let failure {
-                    HAAlertView(failure, alertType: .error)
-                } else {
-                    switch step {
-                    case .confirm:
-                        Text(strings.restoreConfirm)
-                    case .encryption:
-                        encryption
-                    case .progress:
-                        progress
-                    case nil:
+        HAFormPage(spacing: DesignSystem.Spaces.two) {
+            if let failure {
+                HAAlertView(failure, alertType: .error)
+            } else {
+                switch step {
+                case .confirm:
+                    HAFormNote(strings.restoreConfirm)
+                case .encryption:
+                    encryption
+                case .progress:
+                    HAFormNote { progress }
+                case nil:
+                    HAFormNote {
                         ProgressView()
                             .frame(maxWidth: .infinity, minHeight: 120)
                     }
                 }
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .dashboardBottomButtons {
             if failure == nil, step == .confirm || step == .encryption {
@@ -91,14 +89,14 @@ struct DashboardBackupRestoreView<Host: DashboardSystemPagesHost>: View {
     @ViewBuilder
     private var encryption: some View {
         if usedUserKey {
-            Text(strings.restoreIncorrectKey)
+            HAFormNote(strings.restoreIncorrectKey)
         } else if storedKey != nil {
-            Text(strings.restoreDifferentKey)
+            HAFormNote(strings.restoreDifferentKey)
             if selection.homeAssistant {
                 HAAlertView(strings.restoreKeyWarning, alertType: .warning)
             }
         } else {
-            Text(strings.restoreKeyDescription)
+            HAFormNote(strings.restoreKeyDescription)
         }
         HAInput(label: strings.encryptionKey, text: $userKey, keepsCase: true, type: .password)
     }

@@ -58,18 +58,13 @@ struct DashboardStatisticsAdjustSumView<Host: DashboardSystemPagesHost>: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                if let chosen {
-                    adjust(chosen)
-                } else {
-                    pick
-                }
+        HAFormPage(spacing: DesignSystem.Spaces.two) {
+            if let chosen {
+                adjust(chosen)
+            } else {
+                pick
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollDismissesKeyboard(.interactively)
         .dashboardBottomButtons {
             footer
         }
@@ -97,13 +92,15 @@ struct DashboardStatisticsAdjustSumView<Host: DashboardSystemPagesHost>: View {
         if let notice {
             HAAlertView(notice, alertType: .success)
         }
-        Text(strings.statisticsAdjustInfo)
-        statisticLine
+        HAFormNote(strings.statisticsAdjustInfo)
+        HAFormNote { statisticLine }
         HADateTimeInput(value: $moment, label: strings.statisticsAdjustPickATime)
         if let values {
             if values.isEmpty {
-                Text(strings.statisticsAdjustNone)
-                    .haTextStyle(.secondary)
+                HAFormNote {
+                    Text(strings.statisticsAdjustNone)
+                        .haTextStyle(.secondary)
+                }
             } else {
                 HAGroupedList {
                     ForEach(values) { value in
@@ -118,8 +115,10 @@ struct DashboardStatisticsAdjustSumView<Host: DashboardSystemPagesHost>: View {
                 .accessibilityLabel(strings.statisticsAdjustValues)
             }
         } else {
-            ProgressView()
-                .frame(maxWidth: .infinity, minHeight: 120)
+            HAFormNote {
+                ProgressView()
+                    .frame(maxWidth: .infinity, minHeight: 120)
+            }
         }
     }
 
@@ -132,7 +131,7 @@ struct DashboardStatisticsAdjustSumView<Host: DashboardSystemPagesHost>: View {
 
     @ViewBuilder
     private func adjust(_ value: ToolsStatisticValue) -> some View {
-        statisticLine
+        HAFormNote { statisticLine }
         HAGroupedList {
             HAListItemValue(label: strings.statisticsAdjustStart, value: format(value.startDate))
             HAListItemValue(label: strings.statisticsAdjustEnd, value: format(value.endDate))
