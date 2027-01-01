@@ -660,7 +660,12 @@ final class WebViewExternalMessageHandler: @preconcurrency WebViewExternalMessag
     }
 
     func scanImprov() {
-        switch Current.bluetoothPermissionStatus {
+        scanImprov(bluetoothPermission: Current.bluetoothPermissionStatus)
+    }
+
+    /// `scanImprov()` with the permission explicit, so tests can drive it.
+    func scanImprov(bluetoothPermission: CBManagerAuthorization) {
+        switch bluetoothPermission {
         case .denied, .restricted:
             break
         case .allowedAlways:

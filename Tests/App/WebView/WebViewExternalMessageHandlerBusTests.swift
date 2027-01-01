@@ -373,6 +373,19 @@ struct WebViewExternalMessageHandlerBusTests {
 
     // MARK: - Improv scanning
 
+    /// A Mac never answers the request, so there the permission screen would lead nowhere.
+    @Test(arguments: [true, false])
+    func bluetoothIsAskedForBeforeTheFirstScanExceptOnAMac(isMac: Bool) async throws {
+        Current.isMac = isMac
+        let improv = SpyImprovManager()
+        try await withHandler(improvManager: improv) { context in
+            context.handler.scanImprov(bluetoothPermission: .notDetermined)
+
+            #expect(improv.scans == 0)
+            #expect(context.webViewController.presentOverlayControllerCalled == !isMac)
+        }
+    }
+
     @Test func scanningForImprovNeedsBluetooth() async throws {
         let improv = SpyImprovManager()
         try await withHandler(improvManager: improv) { context in

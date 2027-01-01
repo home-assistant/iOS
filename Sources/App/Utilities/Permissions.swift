@@ -221,7 +221,17 @@ public enum PermissionType {
         return notificationSettings?.authorizationStatus
     }
 
-    func request(_ completionHandler: @escaping (Bool, PermissionStatus) -> Void) {
+    /// - Parameters:
+    ///   - currentStatus: what the permission is now, read from the system unless a test passes its own.
+    ///   - requestNotifications: asks for the notification permission; tests pass their own, so that the
+    ///     system does not prompt.
+    func request(
+        _ completionHandler: @escaping (Bool, PermissionStatus) -> Void,
+        currentStatus: PermissionStatus? = nil,
+        requestNotifications: (UNAuthorizationOptions, @escaping @Sendable (Bool, Error?) -> Void)
+            -> Void = UNUserNotificationCenter.current().requestAuthorization(options:completionHandler:)
+    ) {
+        let status = currentStatus ?? status
         if status == .denied {
             let destination: OpenSettingsDestination
 
@@ -263,7 +273,7 @@ public enum PermissionType {
                 completionHandler(true, .authorized)
             })
         case .notification:
-            UNUserNotificationCenter.current().requestAuthorization(options: .defaultOptions) { granted, error in
+            requestNotifications(.defaultOptions) { granted, error in
                 if let error {
                     Current.Log.error("Error when requesting notifications permissions: \(error)")
                 }

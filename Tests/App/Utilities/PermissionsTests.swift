@@ -180,6 +180,22 @@ struct PermissionsTests {
         #expect(opener.canOpenURL(url))
     }
 
+    /// The Mac's prompt is a notification the user may leave unanswered: onboarding does not wait for it.
+    @Test(arguments: [true, false])
+    func onlyAMacDoesNotWaitForTheAnswerAboutNotifications(isMac: Bool) {
+        Current.isMac = isMac
+        let box = ResultBox()
+
+        PermissionType.notification.request(
+            { box.set($0, $1) },
+            currentStatus: .notDetermined,
+            requestNotifications: { _, _ in }
+        )
+
+        #expect(box.result?.status == (isMac ? .notDetermined : nil))
+        #expect(box.result?.granted == (isMac ? false : nil))
+    }
+
     // MARK: - Helpers
 
     private final class ResultBox: @unchecked Sendable {
