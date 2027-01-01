@@ -24,7 +24,11 @@ struct MarketplaceShownListTests {
         _ tab: MarketplaceTab,
         _ arrangement: MarketplaceListArrangement = MarketplaceListArrangement()
     ) async -> MarketplaceShownList {
-        await .make(.init(tab: tab, arrangement: arrangement, revision: 1), of: repositories, words: words)
+        await .make(
+            .init(tab: tab, arrangement: arrangement, revision: 1, words: ObjectIdentifier(Self.self)),
+            of: repositories,
+            words: words
+        )
     }
 
     @Test func aTabHasItsRepositoriesAndWhatTheyCanBeNarrowedDownTo() async {

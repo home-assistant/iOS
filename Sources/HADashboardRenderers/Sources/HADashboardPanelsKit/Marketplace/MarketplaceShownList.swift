@@ -10,6 +10,8 @@ struct MarketplaceShownList: Equatable {
         let arrangement: MarketplaceListArrangement
         /// How often the repositories changed (``DashboardMarketplaceModel/revision``).
         let revision: Int
+        /// The words it is named with, whose names of the filters can come after the list did.
+        let words: ObjectIdentifier
     }
 
     let tab: MarketplaceTab

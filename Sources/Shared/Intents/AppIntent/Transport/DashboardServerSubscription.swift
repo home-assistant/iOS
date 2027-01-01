@@ -91,6 +91,10 @@ public enum DashboardServerSubscription: String, CaseIterable, Sendable {
     case mqttTopic = "mqtt/subscribe"
     /// The Supervisor's events: an app that starts or stops, a job of the app manager, a store reload.
     case supervisorEvents = "supervisor/subscribe"
+    /// What the Marketplace says has changed, by signal, or how far an installation has come.
+    case marketplaceEvents = "marketplace/subscribe"
+    /// The integrations' entries: what there is, then each one that is added, changes or goes.
+    case configEntries = "config_entries/subscribe"
 
     /// The subscriptions that carry a key or a code (the codes a Z-Wave device is added with, the
     /// adapter's memory with the network's keys in it): of what they send, only the name is ever
