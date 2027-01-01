@@ -28,8 +28,13 @@ struct StepPath<Step: Equatable>: Equatable {
         if let index = steps.firstIndex(of: step) {
             goBack(to: index + 1)
         } else {
-            steps.append(step)
+            push(step)
         }
+    }
+
+    /// Goes on to a step, even one that is among the pages already.
+    mutating func push(_ step: Step) {
+        steps.append(step)
     }
 
     /// Leaves only so many pages.

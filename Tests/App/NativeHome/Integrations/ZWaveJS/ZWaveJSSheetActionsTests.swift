@@ -180,6 +180,126 @@ struct ZWaveJSSheetActionsTests {
         await #expect(page.says(FrontendStrings.uiPanelConfigZwaveJsAddNodeConfigureDeviceDeviceName))
     }
 
+    private func count(_ page: IntegrationPageDriver, _ isCounted: (ZWaveJSServerRequest) -> Bool) -> Int {
+        page.requests.filter { if case let .zwaveJS(request) = $0 { isCounted(request) } else { false } }.count
+    }
+
+    private func searches(_ page: IntegrationPageDriver) -> Int {
+        page.host.integrationsServer.subscriptions.filter {
+            if case .zwaveJS(.addNode) = $0 { true } else { false }
+        }.count
+    }
+
+    /// Each step is a page over the one before, which the system's back button leads to: a search that is
+    /// left is stopped, and one that is gone back to starts again.
+    @Test func theStepsArePushedAndGoneBackFrom() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        host.integrationsServer.zwaveJS.addNodeMessages = [["event": "inclusion started", "secure": true]]
+        let page = open(host) { ZWaveJSAddNodeSheet(host: $0, entryId: Self.entry) }
+        defer { page.screen.close() }
+        func stops() -> Int {
+            count(page) { if case .stopInclusion = $0 { true } else { false } }
+        }
+        await #expect(page.tap(FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectMethodSearchDevice))
+        await #expect(page.says(FrontendStrings.uiPanelConfigZwaveJsAddNodeFollowDeviceInstructions))
+        await #expect(page.screen.waitUntil { page.screen.depth == 2 })
+        #expect(searches(page) == 1)
+
+        await #expect(page.tap(FrontendStrings.uiPanelConfigZwaveJsAddNodeSecurityOptions))
+        await #expect(page.screen.waitUntil { page.screen.depth == 3 && stops() == 1 })
+        await page.screen.pop()
+        await #expect(page.screen.waitUntil { page.screen.depth == 2 && searches(page) == 2 })
+        await #expect(page.says(FrontendStrings.uiPanelConfigZwaveJsAddNodeFollowDeviceInstructions))
+        await page.screen.settle()
+
+        await page.screen.pop()
+        await #expect(page.screen.waitUntil { page.screen.depth == 1 && stops() == 2 })
+        await #expect(page.says(FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectMethodQrCodeManual))
+    }
+
+    /// A code that was refused is corrected on the page it was typed on.
+    @Test func aRefusedCodeIsGoneBackTo() async {
+        let page = open { ZWaveJSAddNodeSheet(host: $0, entryId: Self.entry) }
+        defer { page.screen.close() }
+        await #expect(page.tap(FrontendStrings.uiPanelConfigZwaveJsAddNodeSelectMethodQrCodeManual))
+        await #expect(page.says(FrontendStrings.uiPanelConfigZwaveJsAddNodeQrManualText))
+        await page.screen.type("12")
+        await #expect(page.tap(FrontendStrings.uiCommonNext))
+        await #expect(page.screen.waitUntil { page.screen.depth == 3 })
+        await page.screen.pop()
+        await #expect(page.screen.waitUntil { page.screen.depth == 2 })
+        await #expect(page.says(FrontendStrings.uiPanelConfigZwaveJsAddNodeQrManualText))
+        #expect(page.screen.views(of: UITextField.self).first?.text == "12")
+    }
+
+    @Test func aSearchPressedTwiceIsStartedOnce() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        host.integrationsServer.zwaveJS.addNodeMessages = [["event": "inclusion started", "secure": true]]
+        let model = ZWaveJSAddNodeModel(
+            host: host,
+            entryId: Self.entry,
+            longRangeSupported: false,
+            inclusionOngoing: false
+        )
+        await model.begin()
+        model.search()
+        model.search()
+        for _ in 0 ..< 200 where model.flow.stage != .searchDevices {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(model.flow.stage == .searchDevices)
+        #expect(host.integrationsServer.subscriptions.count == 1)
+        model.stop()
+    }
+
+    /// The device's own name is there as soon as it can be changed, and is not put back later.
+    @Test func theNameIsFilledInWithThePageThatAsksForIt() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        host.integrationsServer.zwaveJS.addNodeMessages.append(["event": "interview completed"])
+        let model = ZWaveJSAddNodeModel(
+            host: host,
+            entryId: Self.entry,
+            longRangeSupported: false,
+            inclusionOngoing: true
+        )
+        var names: [String] = []
+        let following = model.$path.dropFirst().sink { [weak model] path in
+            if path.last == .configure {
+                names.append(model?.name ?? "")
+            }
+        }
+        await model.begin()
+        for _ in 0 ..< 200 where names.isEmpty {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(names == ["Smart Switch 7"])
+        following.cancel()
+        model.stop()
+    }
+
+    /// Closing the dialog stops what it started, from a page that covers the first one.
+    @Test func leavingTheDialogStopsTheSearch() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        var model: ZWaveJSAddNodeModel? = ZWaveJSAddNodeModel(
+            host: host,
+            entryId: Self.entry,
+            longRangeSupported: false,
+            inclusionOngoing: true
+        )
+        var tasks: FlowTasks? = FlowTasks()
+        tasks?.onEnd = { [model] in model?.stop() }
+        await model?.begin()
+        #expect(model?.canGoBack == true)
+        model = nil
+        tasks = nil
+        for _ in 0 ..< 200 where !host.integrationsServer.requests.contains(
+            .zwaveJS(.stopInclusion(entryId: Self.entry))
+        ) {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(host.integrationsServer.requests.contains(.zwaveJS(.stopInclusion(entryId: Self.entry))))
+    }
+
     // MARK: Words
 
     @Test func everyFigureOfTheControllerHasANameAndAnExplanation() {
