@@ -30,6 +30,25 @@ struct NativeDashboardPagerSafeAreaTests {
         #expect(pager.contentOffset == CGPoint(x: x, y: 0))
     }
 
+    /// The system's own choice is a background behind the bar for as long as the spinner is in it.
+    @available(iOS 26.0, *)
+    @Test func theBarHasNoBackgroundWhileItsSpinnerTurns() {
+        let pager = UIScrollView()
+        pager.isPagingEnabled = true
+        let probe = NativeDashboardPagerSafeArea.Probe()
+        probe.isWaiting = true
+
+        let window = show(probe, in: pager)
+        #expect(window.subviews.contains(pager))
+        #expect(pager.topEdgeEffect.style == .soft)
+
+        probe.isWaiting = false
+        #expect(pager.topEdgeEffect.style == .automatic)
+
+        probe.isWaiting = true
+        #expect(pager.topEdgeEffect.style == .soft)
+    }
+
     @Test func aScrollViewThatDoesNotPageIsLeftAlone() {
         let scrollView = UIScrollView()
         scrollView.contentSize = CGSize(width: 466, height: 2000)
