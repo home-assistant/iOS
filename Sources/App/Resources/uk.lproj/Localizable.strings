@@ -1319,6 +1319,8 @@ Add your text here, template variables are supported ✨";
 "native_home.more_info.settings.use_device_area_required" = "A main entity always uses the area of its device.";
 "native_home.more_info.update.latest_version" = "Latest version";
 "native_home.my_link.title" = "My Home Assistant";
+"native_home.notifications.swipe_to_dismiss" = "Swipe left on a notification to dismiss it.";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "Swipe right on a notification to dismiss it.";
 "native_home.profile.server_settings" = "Server settings";
 "native_home.profile.server_settings_text" = "Logging out of this server, or removing it, is done in the app's settings.";
 "native_home.profile.server_settings_title" = "Open the app's settings?";

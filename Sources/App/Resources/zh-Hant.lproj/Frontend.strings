@@ -2871,6 +2871,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "此版本的 Home Assistant 無法串流日誌。";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "正在等待來自 {integration} 的日誌訊息……";
 "ui::panel::config::integrations::config_entry::manuf" = "廠牌：{manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "移除";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "保留";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "解除安裝失敗。請參閱 Home Assistant 日誌以了解詳情。";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} 來自 {marketplace}。其檔案會保留在系統上，且 {marketplace} 會持續檢查更新，直到解除安裝為止。";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "也要解除安裝 {name}？";
 "ui::panel::config::integrations::config_entry::no_area" = "無分區";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "無裝置或實體";
 "ui::panel::config::integrations::config_entry::part_of" = "部分：";
@@ -5288,8 +5293,228 @@
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "此畫布將被刪除。";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "該畫布與內含所有區塊將進行刪除。";
 "ui::panel::lovelace::views::unnamed_view" = "未命名的畫布";
+"ui::panel::marketplace::column::available_version" = "可用版本";
+"ui::panel::marketplace::column::downloads" = "下載數";
 "ui::panel::marketplace::column::installed_version" = "已安裝版本";
+"ui::panel::marketplace::column::last_updated" = "活動";
+"ui::panel::marketplace::column::name" = "存放庫名稱";
+"ui::panel::marketplace::column::source" = "來源";
+"ui::panel::marketplace::column::stars" = "星等";
+"ui::panel::marketplace::column::status" = "狀態";
+"ui::panel::marketplace::column::type" = "類型";
+"ui::panel::marketplace::common::install" = "安裝";
+"ui::panel::marketplace::common::learn_more" = "了解更多";
+"ui::panel::marketplace::common::reload" = "重新載入";
+"ui::panel::marketplace::common::repository" = "存放庫";
+"ui::panel::marketplace::common::retry" = "重試";
+"ui::panel::marketplace::common::show" = "顯示詳細資訊";
+"ui::panel::marketplace::common::type::integration" = "整合";
+"ui::panel::marketplace::common::type::plugin" = "儀表板";
+"ui::panel::marketplace::common::type::template" = "模板";
 "ui::panel::marketplace::common::type::theme" = "主題";
+"ui::panel::marketplace::common::uninstall" = "移除";
+"ui::panel::marketplace::common::unknown_error" = "未知錯誤，請參閱 Home Assistant 日誌";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "您尚未從連結新增任何存放庫。";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "部分存放庫無法移除。";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "移除失效";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "請先將其解除安裝";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {所選的存放庫已不再顯示於 {marketplace} 中。可以稍後再重新新增。}\
+  other {所選的 {count} 個存放庫已不再顯示於 {marketplace} 中。可以稍後再重新新增。}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "要移除選取的應用程式存放庫？";
+"ui::panel::marketplace::custom_repositories::remove_text" = "它已不再顯示於 {marketplace} 中。可以稍後再重新新增。";
+"ui::panel::marketplace::custom_repositories::remove_title" = "要將 {name} 從列表中移除嗎？";
+"ui::panel::marketplace::custom_repositories::title" = "自訂存放庫";
+"ui::panel::marketplace::dashboard::empty_header" = "{marketplace} 中尚無任何內容";
+"ui::panel::marketplace::dashboard::empty_text" = "{marketplace} 列表來自社群目錄，目前尚無法連線。列表載入後將顯示於此。";
+"ui::panel::marketplace::dashboard::no_data" = "沒有符合搜尋和篩選條件的存放庫";
+"ui::panel::marketplace::dashboard::repository_not_found" = "找不到存放庫";
+"ui::panel::marketplace::dashboard::search" = "搜尋 {number} {number, plural,\
+  one {個存放庫}\
+  other {個存放庫}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "GitHub 連線已無法使用。請重新設定 {marketplace} 整合以再次連接 GitHub。";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "已達到 GitHub API 頻率限制。限制重置後，{marketplace} 將恢復正常運作。";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "{marketplace} 整合已被移除。";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "{marketplace} 無法使用，請參閱 Home Assistant 日誌以獲得更詳細資訊。";
+"ui::panel::marketplace::dialog::disabled::title" = "{marketplace} 已停用";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "關閉";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {新的存放庫將不再被標記為新增。}\
+  other {這 {count} 個新的存放庫將不再被標記為新增。}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "關閉新的存放庫？";
+"ui::panel::marketplace::dialog::error::title" = "錯誤";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "這將刪除 {count, plural, one {其項目} other {其 # 個項目}} 及其裝置和實體，並解除安裝 {name}。此操作無法復原。";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "要刪除並解除安裝 {name}？";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "刪除並解除安裝";
+"ui::panel::marketplace::dialog::in_use::ignored" = "已忽略";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} 仍然處於設定狀態，並且該設定依賴 {marketplace} 安裝的檔案運行。如果沒有這些文件，將無法加載，並且會遺留其裝置與實體。請先將其刪除，或透過 {marketplace} 將其刪除並為你解除安裝 {name}。";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} 正在使用中";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "查看整合";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "包含";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "更新將包含 GitHub 上標記為預覽發佈的版本，例如測試版和候選發佈版本。這些版本適合測試人員使用，可能包含不穩定的變更。若之後將其排除，已安裝的預覽版本將會保留，直到有更新的穩定版本發佈為止。";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "是否包含 {name} 的預覽版本？";
+"ui::panel::marketplace::dialog::reload::confirm" = "立即進行？";
+"ui::panel::marketplace::dialog::reload::description" = "需要重新載入瀏覽器，才能使用更新後的資源。";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "部分已選取應用程式存放庫的設定無法驗證。";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "無法檢查應用程式儲存庫";
+"ui::panel::marketplace::dialog::uninstall::failed" = "部分存放庫無法解除安裝。";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "解除安裝失敗";
+"ui::panel::marketplace::dialog::uninstall::message" = "這將移除 {marketplace} 為其安裝的檔案。";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {所選的應用程式存放庫將被解除安裝。將移除 {marketplace} 為其安裝的檔案。}\
+  other {所選的 {count} 個應用程式存放庫將被解除安裝。這將移除 {marketplace} 為其安裝的檔案。}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {已選取的應用程式存放庫} other {已選取的 {count} 個應用程式存放庫}} 將被解除安裝。{in_use, plural, one {其中一個的設定} other {其中 # 個的設定}} 將連同其裝置和實體一併刪除。此操作無法復原。";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "要解除安裝選取的應用程式存放庫？";
+"ui::panel::marketplace::dialog::uninstall::title" = "要解除安裝 {name}？";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "新增存放庫需要 GitHub 連線。當選取新增時，系統會先要求連線至 GitHub。";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "從 GitHub 頁面直接新增尚未上架至 {marketplace} 的內容。與 {marketplace} 中的所有內容一樣，這些內容由社群製作維護，並未經過 Home Assistant 專案測試或審核。";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "GitHub 連結";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "其 GitHub 頁面的網址，例如 https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "從 GitHub 連結新增";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "類型";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "新增至 Home Assistant 的內容。其說明文件通常會說明是哪一種類型。";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "這裡包含多種類型的內容，請選擇要新增的項目。";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "無法判斷 Home Assistant 要新增的類型。請選擇其類型。";
+"ui::panel::marketplace::dialog_install::already_installing" = "已經在安裝中，請稍候。";
+"ui::panel::marketplace::dialog_install::install_failed" = "安裝失敗。請參閱 Home Assistant 日誌以了解詳情。";
+"ui::panel::marketplace::dialog_install::install_intro" = "將在 Home Assistant 中安裝 {name} 的 {version} 版。";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} 已安裝";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} 不是從使用者介面設定的。其說明文件說明了如何設定和使用它。Home Assistant 將在重新啟動後載入。";
+"ui::panel::marketplace::dialog_install::loading" = "載入存放庫";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "儀表板資源以 YAML 管理，因此請在安裝完成後將此資源新增至設定中：";
+"ui::panel::marketplace::dialog_install::new_install_title" = "安裝此程式須自行承擔可能風險";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} 由 {authors} 所製作維護，並未經過 Home Assistant 專案審核或支援。";
+"ui::panel::marketplace::dialog_install::no_releases" = "沒有其他版本可供選擇。";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "較舊的版本可能仍可使用，請在下方選擇一個。";
+"ui::panel::marketplace::dialog_install::pre_release" = "預覽版本";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "這將重新安裝 {name} 的 {version} 版。";
+"ui::panel::marketplace::dialog_install::release" = "版本";
+"ui::panel::marketplace::dialog_install::release_installed" = "已安裝";
+"ui::panel::marketplace::dialog_install::release_latest" = "最新";
+"ui::panel::marketplace::dialog_install::release_warning" = "若要回復到較早的版本，還原備份是較安全的方式。";
+"ui::panel::marketplace::dialog_install::releases_failed" = "無法載入版本。";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "我了解這會取代內建整合";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "這會取代內建的 {domain} 整合";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} 使用 {domain} 網域，而該網域屬於 Home Assistant 內建的整合。重新啟動後，Home Assistant 會針對使用它設定的所有項目載入此整合，而非內建整合。已設定的裝置和服務可能會停止運作。內建整合的修正與改進將不再透過 Home Assistant 更新提供，且 Home Assistant 專案無法協助處理它所造成的問題。若要改回使用內建整合，請將其解除安裝後重新啟動 Home Assistant。";
+"ui::panel::marketplace::dialog_install::restart" = "Home Assistant 需要重新啟動才能開始使用新版本。";
+"ui::panel::marketplace::dialog_install::update_intro" = "此操作將 {name} 從 {installed} 版更新至 {version} 版。";
+"ui::panel::marketplace::dialog_install::view_documentation" = "檢視文件";
+"ui::panel::marketplace::discover::intro" = "由社群成員製作並與所有人分享。以下是一些入門選擇，或瀏覽所有內容。";
+"ui::panel::marketplace::discover::popular" = "熱門";
+"ui::panel::marketplace::discover::see_all" = "查看全部";
+"ui::panel::marketplace::discover::title" = "讓 Home Assistant 成為你的專屬助手";
+"ui::panel::marketplace::discover::updated" = "最近更新";
+"ui::panel::marketplace::entry::disabled" = "{marketplace} 已停用。請在整合頁面上啟用它以使用此功能。";
+"ui::panel::marketplace::entry::failed" = "{marketplace} 無法載入，請參閱 Home Assistant 日誌以獲得更詳細資訊。";
+"ui::panel::marketplace::entry::failed_reason" = "無法載入 {marketplace}：{reason}";
+"ui::panel::marketplace::entry::open_integration" = "開啟整合頁面";
+"ui::panel::marketplace::entry::retrying" = "{marketplace} 尚未能啟動，稍後將重試";
+"ui::panel::marketplace::filters::connectivity" = "連線";
+"ui::panel::marketplace::filters::integration_category" = "類別";
+"ui::panel::marketplace::filters::source" = "來源";
+"ui::panel::marketplace::filters::status" = "狀態";
+"ui::panel::marketplace::filters::type" = "類型";
+"ui::panel::marketplace::github::add_repository_needs_github" = "連接 GitHub 以新增自訂存放庫 {repository}，然後再次開啟連結。";
+"ui::panel::marketplace::github::connect" = "連接 GitHub";
+"ui::panel::marketplace::github::rate_limited" = "GitHub 限制了在未連線的情況下，{marketplace} 存取 GitHub 的頻率。請稍後再試，或連線 GitHub 以提高存取限制。";
+"ui::panel::marketplace::github::rate_limited_title" = "已達 GitHub 限制";
+"ui::panel::marketplace::load_failed" = "{marketplace} 無法載入其資料：{error}";
+"ui::panel::marketplace::menu::custom_repositories" = "自訂存放庫";
+"ui::panel::marketplace::menu::dismiss" = "關閉新存放庫";
+"ui::panel::marketplace::menu::documentation" = "相關文件";
+"ui::panel::marketplace::menu::download_source" = "下載來源";
+"ui::panel::marketplace::my::add_repository_description" = "要將自訂存放庫 {repository} 新增至 {marketplace}？";
+"ui::panel::marketplace::my::add_repository_title" = "新增自訂存放庫";
+"ui::panel::marketplace::my::error" = "發生未知錯誤";
+"ui::panel::marketplace::my::faq_link" = "Home Assistant 常見問答集";
+"ui::panel::marketplace::my::not_supported" = "此重新導向不受支援。請查看 {link} ，以了解支援的重新導向及其引入版本。";
+"ui::panel::marketplace::my::repository_not_found" = "找不到存放庫 {repository}";
+"ui::panel::marketplace::not_loaded" = "{marketplace} 無法使用。它在復原模式下或啟動失敗時不會載入，請參閱 Home Assistant 日誌以獲得更詳細資訊。";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {已下載 {count} 次}\
+  other {已下載 {count} 次}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "GitHub 上最後更新日：{time}";
+"ui::panel::marketplace::repository::community::made_by" = "由 {authors} 所製作維護， {count, plural,\
+  one {為眾多與 Home Assistant 社群分享其開發成果的人}\
+  other {為眾多與 Home Assistant 社群分享其開發成果的人們}\
+}。內容皆未經過 Home Assistant 專案測試或審查，使用前請注意。";
+"ui::panel::marketplace::repository::community::made_by_community" = "由眾多與 Home Assistant 社群分享成果的成員之一所製作維護。此內容並未經過 Home Assistant 專案的測試或審查。";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "GitHub 上沒有未解決的問題或 PR 請求";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "GitHub 上開啟問題或 PR 請求：{number, plural,\
+  one {{count} 個 }\
+  other {{count} 個}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "GitHub 星星數：{number, plural,\
+  one {{count} 顆}\
+  other {{count} 顆}\
+}";
+"ui::panel::marketplace::repository::community::title" = "由社群製作";
+"ui::panel::marketplace::repository::details::issue_tracker" = "問題追蹤器";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "包含預覽版本";
+"ui::panel::marketplace::repository::details::requires" = "需要 Home Assistant {version} 版或更新版本";
+"ui::panel::marketplace::repository::details::source_code" = "檢視原始碼";
+"ui::panel::marketplace::repository::earlier_version_hint" = "更新 Home Assistant，或在選單中選擇安裝其他版本，以安裝較舊的版本。";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} 已安裝並設定完成。";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} 已安裝。請進行設定以開始使用。";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} 已安裝。不需透過使用者介面進行設定，請參閱其說明文件以了解如何設定及使用。";
+"ui::panel::marketplace::repository::next_step::open_integration" = "開啟整合";
+"ui::panel::marketplace::repository::next_step::open_profile" = "開啟個人資料";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} 已安裝並新增至儀表板資源。請從儀表板編輯器將其新增至儀表板。";
+"ui::panel::marketplace::repository::next_step::restart" = "Home Assistant 需要重新啟動才能開始使用 {name}。";
+"ui::panel::marketplace::repository::next_step::restart_button" = "重新啟動 Home Assistant";
+"ui::panel::marketplace::repository::next_step::set_up" = "設定";
+"ui::panel::marketplace::repository::next_step::template" = "{name} 已安裝。其文件說明如何在模板中使用。";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} 已安裝。請在個人檔案中選取以使用。";
+"ui::panel::marketplace::repository::requires_homeassistant" = "最新版本需要 Home Assistant {version} 版或更新版本。";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "最新版本需要更新版本的 Home Assistant。";
+"ui::panel::marketplace::repository::status::available" = "{version} 版可供安裝。";
+"ui::panel::marketplace::repository::status::not_installed" = "未安裝";
+"ui::panel::marketplace::repository::status::pending_restart" = "需要重啟";
+"ui::panel::marketplace::repository::status::update_available" = "有更新";
+"ui::panel::marketplace::repository::version_installed" = "已安裝 {version} 版";
+"ui::panel::marketplace::repository::version_skipped" = "已安裝 {installed} 版、已忽略 {version} 版";
+"ui::panel::marketplace::repository::version_update" = "已安裝 {installed} 版、{version} 版可供更新";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "關閉新內容";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "排除預覽版本";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "包含預覽版本";
+"ui::panel::marketplace::repository_menu::install_other_version" = "安裝其他版本";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "問題追蹤器";
+"ui::panel::marketplace::repository_menu::reinstall" = "重新安裝";
+"ui::panel::marketplace::repository_menu::update_information" = "重新整理資訊";
+"ui::panel::marketplace::repository_source::catalog" = "社群目錄";
+"ui::panel::marketplace::repository_source::custom" = "自訂存放庫";
+"ui::panel::marketplace::repository_status::default" = "可用";
+"ui::panel::marketplace::repository_status::installed" = "已安裝";
+"ui::panel::marketplace::repository_status::new" = "新增";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "有更新";
+"ui::panel::marketplace::repository_status::update_skipped" = "已忽略更新";
+"ui::panel::marketplace::tabs::add_from_link" = "從連結新增";
+"ui::panel::marketplace::tabs::browse" = "瀏覽";
+"ui::panel::marketplace::tabs::discover" = "探索";
+"ui::panel::marketplace::tabs::installed" = "已安裝";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# 個更新}\
+  other {# 個更新}\
+}";
+"ui::panel::marketplace::warning::continue" = "繼續";
+"ui::panel::marketplace::warning::go_back" = "上一步";
+"ui::panel::marketplace::warning::intro" = "{marketplace} 中的所有內容均由社群貢獻者所製作維護，並未經過 Home Assistant 專案審核。請將它們視為其他軟體的外掛程式。";
+"ui::panel::marketplace::warning::mindful::monitor" = "安裝後請留意系統狀況。";
+"ui::panel::marketplace::warning::mindful::read" = "仔細閱讀文件，並了解該項目的變更內容。";
+"ui::panel::marketplace::warning::mindful::uninstall" = "如果出現問題，請立即將其解除安裝。";
+"ui::panel::marketplace::warning::mindful_title" = "所以請多加留意。";
+"ui::panel::marketplace::warning::risks::access" = "存取並控制 Home Assistant 中的所有內容";
+"ui::panel::marketplace::warning::risks::data" = "與他人分享您的資料";
+"ui::panel::marketplace::warning::risks::internet" = "連線至網際網路";
+"ui::panel::marketplace::warning::risks::stability" = "Home Assistant 效能降低或當機。";
+"ui::panel::marketplace::warning::risks_title" = "安裝的任何東西都可能";
+"ui::panel::marketplace::warning::title" = "在使用 {marketplace} 之前";
+"ui::panel::marketplace::warning::understand" = "我了解相關風險並同意";
 "ui::panel::my::component_not_loaded" = "Home Assistant 不支援此重新導向。需要使用整合 {integration} 方能使用。";
 "ui::panel::my::documentation" = "相關文件";
 "ui::panel::my::download_app" = "點選以下載 App";

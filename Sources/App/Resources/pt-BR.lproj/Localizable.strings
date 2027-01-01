@@ -1319,6 +1319,8 @@ Adicione seu texto aqui, variáveis de template são compatíveis ✨";
 "native_home.more_info.settings.use_device_area_required" = "Uma entidade principal sempre usa a área do seu dispositivo.";
 "native_home.more_info.update.latest_version" = "Versão mais recente";
 "native_home.my_link.title" = "My Home Assistant";
+"native_home.notifications.swipe_to_dismiss" = "Swipe left on a notification to dismiss it.";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "Swipe right on a notification to dismiss it.";
 "native_home.profile.server_settings" = "Configurações do servidor";
 "native_home.profile.server_settings_text" = "Para sair deste servidor ou removê-lo, use as configurações do app.";
 "native_home.profile.server_settings_title" = "Abrir as configurações do app?";
@@ -2333,7 +2335,7 @@ O servidor só responde enquanto o aplicativo está aberto, e para quando você 
 "settings_details.general.page.title" = "Página";
 "settings_details.general.page_zoom.default" = "%@ (Padrão)";
 "settings_details.general.page_zoom.title" = "Zoom da página";
-"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
+"settings_details.general.pinch_to_zoom.footer" = "As alterações em Pinçar para ampliar entram em vigor na próxima vez que o app for iniciado.";
 "settings_details.general.pinch_to_zoom.title" = "Pinçar para ampliar";
 "settings_details.general.refresh_after_inactive.title" = "Atualizar após 5 min de inatividade";
 "settings_details.general.restoration.title" = "Lembrar a última página";
@@ -2945,8 +2947,8 @@ O servidor só responde enquanto o aplicativo está aberto, e para quando você 
 "watch.entity_details.last_updated" = "Atualizado";
 "watch.entity_details.loading" = "Lendo o estado atual…";
 "watch.entity_details.stale" = "Não foi possível atualizar a partir do servidor. Este valor pode estar desatualizado.";
-"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
-"watch.entity_screen.stale" = "Couldn't refresh";
+"watch.entity_screen.hold_to_unlock" = "Segurar para destrancar";
+"watch.entity_screen.stale" = "Não foi possível atualizar";
 "watch.fan_controls.power" = "Energia";
 "watch.fan_controls.speed" = "Velocidade";
 "watch.home.areas.empty" = "Não há entidades compatíveis nesta área.";

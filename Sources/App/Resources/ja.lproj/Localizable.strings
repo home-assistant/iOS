@@ -1319,6 +1319,8 @@
 "native_home.more_info.settings.use_device_area_required" = "メインエンティティは常にそのデバイスのエリアを使用します。";
 "native_home.more_info.update.latest_version" = "最新バージョン";
 "native_home.my_link.title" = "My Home Assistant";
+"native_home.notifications.swipe_to_dismiss" = "Swipe left on a notification to dismiss it.";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "Swipe right on a notification to dismiss it.";
 "native_home.profile.server_settings" = "サーバー設定";
 "native_home.profile.server_settings_text" = "このサーバーからのログアウトや削除は、アプリの設定から行います。";
 "native_home.profile.server_settings_title" = "アプリの設定を開きますか？";

@@ -2940,6 +2940,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "Эта версия Home Assistant не поддерживает потоковую передачу журнала.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Ожидание сообщений журнала {integration}…";
 "ui::panel::config::integrations::config_entry::manuf" = "{manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Удалить";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Сохранить";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Удаление не удалось. Подробности см. в журналах Home Assistant.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} получен из {marketplace}. Его файлы остаются на вашем устройстве, а {marketplace} продолжает проверять наличие обновлений до тех пор, пока вы не удалите его.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Также удалить {name}?";
 "ui::panel::config::integrations::config_entry::no_area" = "Не указано";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Нет устройств или объектов";
 "ui::panel::config::integrations::config_entry::part_of" = "Часть";
@@ -5438,8 +5443,230 @@
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Этот вид будет удалён.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Этот вид и все находящиеся в нём разделы будут удалены.";
 "ui::panel::lovelace::views::unnamed_view" = "Вид без названия";
+"ui::panel::marketplace::column::available_version" = "Доступная версия";
+"ui::panel::marketplace::column::downloads" = "Загрузки";
 "ui::panel::marketplace::column::installed_version" = "Установленная версия";
+"ui::panel::marketplace::column::last_updated" = "Активность";
+"ui::panel::marketplace::column::name" = "Название репозитория";
+"ui::panel::marketplace::column::source" = "Источник";
+"ui::panel::marketplace::column::stars" = "Звезды";
+"ui::panel::marketplace::column::status" = "Статус";
+"ui::panel::marketplace::column::type" = "Тип";
+"ui::panel::marketplace::common::install" = "Установить";
+"ui::panel::marketplace::common::learn_more" = "Узнать больше";
+"ui::panel::marketplace::common::reload" = "Перезагрузить";
+"ui::panel::marketplace::common::repository" = "Репозиторий";
+"ui::panel::marketplace::common::retry" = "Повторить";
+"ui::panel::marketplace::common::show" = "Подробнее";
+"ui::panel::marketplace::common::type::integration" = "Интеграция";
+"ui::panel::marketplace::common::type::plugin" = "Панель";
+"ui::panel::marketplace::common::type::template" = "Шаблон";
 "ui::panel::marketplace::common::type::theme" = "Тема";
+"ui::panel::marketplace::common::uninstall" = "Удалить";
+"ui::panel::marketplace::common::unknown_error" = "Неизвестная ошибка, проверьте журналы Home Assistant.";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Вы ещё не добавили ни одного репозитория по ссылке.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Некоторые репозитории удалить не удалось.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Удаление не выполнено";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Сначала удалите его";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {Выбранный репозиторий больше не отображается в {marketplace}. Вы можете добавить его снова позже.}\
+  other {Выбранные репозитории ({count}) больше не отображаются в {marketplace}. Вы можете добавить их снова позже.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Удалить выбранные репозитории?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "Он больше не отображается в {marketplace}. Вы можете добавить его снова позже.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "Удалить {name} из списка?";
+"ui::panel::marketplace::custom_repositories::title" = "Пользовательские репозитории";
+"ui::panel::marketplace::dashboard::empty_header" = "В {marketplace} пока ничего нет";
+"ui::panel::marketplace::dashboard::empty_text" = "{marketplace} получает список из каталога сообщества, доступ к которому пока невозможен. Список появится здесь, как только загрузится.";
+"ui::panel::marketplace::dashboard::no_data" = "Нет репозиториев, соответствующих критериям поиска и фильтрам";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Репозиторий не найден";
+"ui::panel::marketplace::dashboard::search" = "Найти {number} {number, plural,\
+  one {репозиторий}\
+  other {репозитории}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "Подключение к GitHub больше не работает. Перенастройте интеграцию {marketplace}, чтобы восстановить подключение к GitHub.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "Достигнут лимит запросов к API GitHub. {marketplace} возобновит работу после сброса лимита.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "Интеграция {marketplace} была удалена.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "{marketplace} недоступен. Для получения дополнительной информации проверьте журналы Home Assistant.";
+"ui::panel::marketplace::dialog::disabled::title" = "{marketplace} отключен";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Отклонить";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {Новый репозиторий больше не будет помечаться как новый.}\
+  other {Новые репозитории ({count}) больше не будут помечаться как новые.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Отклонить новые репозитории?";
+"ui::panel::marketplace::dialog::error::title" = "Ошибка";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "Это приведёт к удалению {count, plural, one {записи} other {# записей}} конфигурации вместе с дочерними устройствами и объектами, а также к удалению {name}. Отменить это действие нельзя.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Удалить и деинсталлировать {name}?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Удалить и деинсталлировать";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Игнорируется";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} по-прежнему установлен, и эта установка работает на основе файлов, установленных через {marketplace}. Без них он не сможет загрузиться и оставит после себя устройства и объекты. Сначала удалите его или позвольте {marketplace} удалить {name} полностью.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} используется";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Посмотреть интеграцию";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Включить";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Обновления будут включать версии, помеченные на GitHub как предварительные, например бета-версии и кандидаты на версии. Они предназначены для тестировщиков и могут содержать нестабильные изменения. Если вы позже снова исключите их, установленная предварительная версия останется до тех пор, пока не выйдет более новая стабильная версия.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Включить предварительные версии {name}?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Вы хотите сделать это прямо сейчас?";
+"ui::panel::marketplace::dialog::reload::description" = "Чтобы обновленные ресурсы стали доступны, необходимо перезагрузить браузер.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "Не удалось проверить настройки некоторых выбранных репозиториев.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "Не удалось проверить репозитории";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Некоторые репозитории удалить не удалось.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Не удалось удалить";
+"ui::panel::marketplace::dialog::uninstall::message" = "Удалятся файлы, установленные для него через {marketplace}.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {Выбранный репозиторий будет удален. При этом будут удалены файлы, установленные для него из {marketplace}.}\
+  other {Выбранные репозитории ({count}) будут удалены. При этом будут удалены файлы, установленные для них из {marketplace}.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {Выбранный репозиторий} other {Выбранные репозитории ({count})}} будут удалены. {in_use, plural, one {Настройка одного из них будет удалена} other {Настройки части из них (#) будут удалены}} вместе с их устройствами и объектами. Это действие нельзя отменить.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Удалить выбранные репозитории?";
+"ui::panel::marketplace::dialog::uninstall::title" = "Удалить {name}?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Для добавления репозитория необходимо подключиться к GitHub. При нажатии кнопки «Добавить» вам сначала будет предложено подключиться к GitHub.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Добавьте то, чего ещё нет в {marketplace}, прямо со страницы проекта на GitHub. Как и всё в {marketplace}, это создано сообществом и не прошло тестирование или проверку со стороны проекта Home Assistant.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "Ссылка на GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "Адрес страницы на GitHub, например, https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Добавить по ссылке на GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Тип";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Какие возможности он добавляет в Home Assistant. Как правило, в документации указано, о каком именно модуле идет речь.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Здесь может храниться более одного вида предметов. Выберите тот, который хотите добавить.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Не могу понять, что добавляется в Home Assistant. Объясните, что это такое.";
+"ui::panel::marketplace::dialog_install::already_installing" = "Установка уже идёт, подождите.";
+"ui::panel::marketplace::dialog_install::install_failed" = "Установка завершилась с ошибкой. Подробности см. в журналах Home Assistant.";
+"ui::panel::marketplace::dialog_install::install_intro" = "В Home Assistant будет установлен {name} версии {version}.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} установлен";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} не настраивается через пользовательский интерфейс. В документации к нему описано, как его настроить и использовать. Home Assistant загружает его после перезапуска.";
+"ui::panel::marketplace::dialog_install::loading" = "Загрузка репозитория";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Ресурсы вашей панели управления управляются с помощью YAML, поэтому после установки добавьте этот ресурс в свою конфигурацию:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "Вы устанавливаете это на свой страх и риск";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} создан {authors}. Проект Home Assistant не проводит проверку и не оказывает поддержку данному продукту.";
+"ui::panel::marketplace::dialog_install::no_releases" = "Других вариантов на выбор нет.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "Возможно, более ранняя версия всё ещё работает — выберите одну из них ниже.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Предварительная версия";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "Снова будет установлена версия {version} {name}.";
+"ui::panel::marketplace::dialog_install::release" = "Версия";
+"ui::panel::marketplace::dialog_install::release_installed" = "Установлено";
+"ui::panel::marketplace::dialog_install::release_latest" = "Последний";
+"ui::panel::marketplace::dialog_install::release_warning" = "Чтобы вернуться к более ранней версии, безопаснее всего восстановить резервную копию.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "Не удалось загрузить версии.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Я понимаю, что это заменяет встроенную интеграцию";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "Заменяет встроенную интеграцию {domain}";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} использует домен {domain}, который принадлежит интеграции, входящей в состав Home Assistant. После перезапуска Home Assistant загружает именно эту интеграцию вместо встроенной для всех настроек, которые вы в ней выполнили. Уже настроенные вами устройства и сервисы могут перестать работать. Исправления и улучшения встроенной интеграции больше не будут поступать к вам с обновлениями Home Assistant, и команда проекта Home Assistant не сможет помочь в решении проблем, вызванных этой интеграцией. Чтобы вернуться к встроенной интеграции, удалите эту интеграцию и перезапустите Home Assistant.";
+"ui::panel::marketplace::dialog_install::restart" = "Чтобы начать использовать новую версию, необходимо перезапустить Home Assistant.";
+"ui::panel::marketplace::dialog_install::update_intro" = "Обновление {name} с версии {installed} на версию {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Просмотреть документацию";
+"ui::panel::marketplace::discover::intro" = "Создано участниками сообщества и доступно всем. Вот несколько для начала, или просмотрите все.";
+"ui::panel::marketplace::discover::popular" = "Популярные";
+"ui::panel::marketplace::discover::see_all" = "Посмотреть все";
+"ui::panel::marketplace::discover::title" = "Настройте Home Assistant по-своему";
+"ui::panel::marketplace::discover::updated" = "Недавно обновленные";
+"ui::panel::marketplace::entry::disabled" = "{marketplace} отключен. Для его использования включите его на странице интеграции.";
+"ui::panel::marketplace::entry::failed" = "Не удалось загрузить {marketplace}. Для получения дополнительной информации проверьте журналы Home Assistant.";
+"ui::panel::marketplace::entry::failed_reason" = "Не удалось загрузить {marketplace}: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Открыть страницу интеграции";
+"ui::panel::marketplace::entry::retrying" = "{marketplace} пока не запустился, скоро будет повторная попытка";
+"ui::panel::marketplace::filters::connectivity" = "Подключение";
+"ui::panel::marketplace::filters::integration_category" = "Категория";
+"ui::panel::marketplace::filters::source" = "Источник";
+"ui::panel::marketplace::filters::status" = "Статус";
+"ui::panel::marketplace::filters::type" = "Тип";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Подключите GitHub, чтобы добавить пользовательский репозиторий {repository}, а затем снова откройте эту ссылку.";
+"ui::panel::marketplace::github::connect" = "Подключить GitHub";
+"ui::panel::marketplace::github::rate_limited" = "GitHub ограничивает количество обращений {marketplace} без подключения к GitHub. Попробуйте позже или подключите GitHub, чтобы увеличить лимит.";
+"ui::panel::marketplace::github::rate_limited_title" = "Достигнут лимит GitHub";
+"ui::panel::marketplace::load_failed" = "{marketplace} не удалось загрузить данные: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Пользовательские репозитории";
+"ui::panel::marketplace::menu::dismiss" = "Отклонить новые репозитории";
+"ui::panel::marketplace::menu::documentation" = "Документация";
+"ui::panel::marketplace::menu::download_source" = "Скачать исходный код";
+"ui::panel::marketplace::my::add_repository_description" = "Добавить пользовательский репозиторий {repository} в {marketplace}?";
+"ui::panel::marketplace::my::add_repository_title" = "Добавить пользовательский репозиторий";
+"ui::panel::marketplace::my::error" = "Произошла неизвестная ошибка";
+"ui::panel::marketplace::my::faq_link" = "часто задаваемыми вопросами по My Home Assistant";
+"ui::panel::marketplace::my::not_supported" = "Это перенаправление не поддерживается. Ознакомьтесь с {link}, чтобы узнать поддерживаемые перенаправления и версии, в которых они были добавлены.";
+"ui::panel::marketplace::my::repository_not_found" = "Репозиторий {repository} не найден";
+"ui::panel::marketplace::not_loaded" = "{marketplace} недоступен. Он не загружается в режиме восстановления или при сбое запуска — проверьте журналы Home Assistant для получения дополнительной информации.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {Загружен {count} раз}\
+  other {Загружен {count} раз(а)}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Последнее изменение на GitHub {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Разработано {authors}, {count, plural,\
+  one {одним из многих}\
+  other {одними из многих}\
+}, которые делятся своими разработками с сообществом Home Assistant. Данная разработка не тестировалась и не проверялась проектом Home Assistant.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Создано одним из многих пользователей, делящихся своими разработками с сообществом Home Assistant. Данная разработка не тестировалась и не проверялась командой проекта Home Assistant.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "На GitHub нет открытых проблем или запросов слияние";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} открытая проблема или запрос на слияние на GitHub}\
+  other {{count} открытые проблемы и запросы на слияние на GitHub}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} звезда на GitHub}\
+  other {{count} звёзд на GitHub}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Сделано сообществом";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Система отслеживания проблем";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Предварительные версии включены";
+"ui::panel::marketplace::repository::details::requires" = "Требуется Home Assistant {version} или новее";
+"ui::panel::marketplace::repository::details::source_code" = "Просмотреть исходный код";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Обновите Home Assistant или выберите более раннюю версию, воспользовавшись пунктом «Установить другую версию» в меню.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} установлен и настроен.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} установлен. Для начала использования настройте его.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} установлен. Настройка не осуществляется через пользовательский интерфейс; в документации к нему описано, как его настроить и использовать.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Открыть интеграцию";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Открыть профиль";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} установлен и добавлен в ресурсы вашей панели инструментов. Добавьте его на панель инструментов с помощью редактора панелей инструментов.";
+"ui::panel::marketplace::repository::next_step::restart" = "Для запуска {name} необходимо перезапустить Home Assistant.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Перезапустить Home Assistant";
+"ui::panel::marketplace::repository::next_step::set_up" = "Настроить";
+"ui::panel::marketplace::repository::next_step::template" = "{name} установлен. В его документации описано, как использовать его в ваших шаблонах.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} установлен. Для начала использования выберите его в своём профиле.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "Для работы новейшей версии требуется Home Assistant {version} или более поздней версии.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "Для работы новейшей версии требуется более новая версия Home Assistant.";
+"ui::panel::marketplace::repository::status::available" = "Версия {version} доступна для установки.";
+"ui::panel::marketplace::repository::status::not_installed" = "Не установлено";
+"ui::panel::marketplace::repository::status::pending_restart" = "Требуется перезапуск";
+"ui::panel::marketplace::repository::status::update_available" = "Доступно обновление";
+"ui::panel::marketplace::repository::version_installed" = "Версия {version} установлена";
+"ui::panel::marketplace::repository::version_skipped" = "Установлена версия {installed}, пропущена {version}";
+"ui::panel::marketplace::repository::version_update" = "Установлена версия {installed}, доступна версия {version}";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Отклонить новое";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Исключить предварительные версии";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Включить предварительные версии";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Установить другую версию";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Система отслеживания проблем";
+"ui::panel::marketplace::repository_menu::reinstall" = "Переустановить";
+"ui::panel::marketplace::repository_menu::update_information" = "Обновить информацию";
+"ui::panel::marketplace::repository_source::catalog" = "Каталог сообщества";
+"ui::panel::marketplace::repository_source::custom" = "Пользовательские репозитории";
+"ui::panel::marketplace::repository_status::default" = "Доступно";
+"ui::panel::marketplace::repository_status::installed" = "Установлено";
+"ui::panel::marketplace::repository_status::new" = "Новое";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Доступно обновление";
+"ui::panel::marketplace::repository_status::update_skipped" = "Обновление пропущено";
+"ui::panel::marketplace::tabs::add_from_link" = "Добавить по ссылке";
+"ui::panel::marketplace::tabs::browse" = "Просмотр";
+"ui::panel::marketplace::tabs::discover" = "Обзор";
+"ui::panel::marketplace::tabs::installed" = "Установлено";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# обновление}\
+  few {# обновления}\
+  many {# обновлений}\
+  other {# обновлений}\
+}";
+"ui::panel::marketplace::warning::continue" = "Продолжить";
+"ui::panel::marketplace::warning::go_back" = "Вернуться";
+"ui::panel::marketplace::warning::intro" = "Элементы {marketplace} создаются участниками сообщества и не проходят проверку со стороны проекта Home Assistant. Относитесь к ним так же, как к плагинам для любого другого программного обеспечения.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Следите за работой системы после установки.";
+"ui::panel::marketplace::warning::mindful::read" = "Прочитайте документацию и разберитесь, что именно изменяет данный элемент.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Если что-то пойдёт не так, немедленно удалите это.";
+"ui::panel::marketplace::warning::mindful_title" = "Так что будьте внимательны";
+"ui::panel::marketplace::warning::risks::access" = "Получать доступ и управлять всем в Home Assistant";
+"ui::panel::marketplace::warning::risks::data" = "Делиться вашими данными с другими";
+"ui::panel::marketplace::warning::risks::internet" = "Подключаться к интернету";
+"ui::panel::marketplace::warning::risks::stability" = "Замедлять работу или вызывать сбой Home Assistant";
+"ui::panel::marketplace::warning::risks_title" = "Всё, что вы установите, может";
+"ui::panel::marketplace::warning::title" = "Перед установкой из {marketplace}";
+"ui::panel::marketplace::warning::understand" = "Я понимаю риски и согласен";
 "ui::panel::my::component_not_loaded" = "Это перенаправление не поддерживается вашим Home Assistant. Настройте интеграцию \"{integration}\" для использования этого перенаправления.";
 "ui::panel::my::documentation" = "документацией";
 "ui::panel::my::download_app" = "Нажмите здесь, чтобы загрузить приложение";

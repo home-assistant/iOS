@@ -2871,6 +2871,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "Aquesta versió de Home Assistant no pot mostrar els registres en temps real.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Esperant registres de {integration}…";
 "ui::panel::config::integrations::config_entry::manuf" = "de {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Desinstal·la";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Manté";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "La desinstal·lació ha fallat. Consulta els registres Home Assistant per a més informació.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} prové del {marketplace}. Els seus fitxers romanen al sistema i el {marketplace} continua comprovant si hi ha actualitzacions fins que el desinstal·lis.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Desinstal·lar també {name}?";
 "ui::panel::config::integrations::config_entry::no_area" = "Sense àrea";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Sense dispositius ni entitats";
 "ui::panel::config::integrations::config_entry::part_of" = "Part de";
@@ -5288,8 +5293,228 @@ Consell: subscriu-te a un tipus d'esdeveniment més específic o utilitza el fil
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Aquesta visualització s'eliminarà.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Aquesta visualització i totes les seves seccions s'eliminaran.";
 "ui::panel::lovelace::views::unnamed_view" = "Visualització sense nom";
+"ui::panel::marketplace::column::available_version" = "Versió disponible";
+"ui::panel::marketplace::column::downloads" = "Baixades";
 "ui::panel::marketplace::column::installed_version" = "Versió instal·lada";
+"ui::panel::marketplace::column::last_updated" = "Activitat";
+"ui::panel::marketplace::column::name" = "Nom de repositori";
+"ui::panel::marketplace::column::source" = "Font";
+"ui::panel::marketplace::column::stars" = "Estrelles";
+"ui::panel::marketplace::column::status" = "Estat";
+"ui::panel::marketplace::column::type" = "Tipus";
+"ui::panel::marketplace::common::install" = "Instal·la";
+"ui::panel::marketplace::common::learn_more" = "Més informació";
+"ui::panel::marketplace::common::reload" = "Torna a carregar";
+"ui::panel::marketplace::common::repository" = "Repositori";
+"ui::panel::marketplace::common::retry" = "Torna-ho a provar";
+"ui::panel::marketplace::common::show" = "Mostra els detalls";
+"ui::panel::marketplace::common::type::integration" = "Integració";
+"ui::panel::marketplace::common::type::plugin" = "Panell";
+"ui::panel::marketplace::common::type::template" = "Plantilla";
 "ui::panel::marketplace::common::type::theme" = "Tema";
+"ui::panel::marketplace::common::uninstall" = "Desinstal·la";
+"ui::panel::marketplace::common::unknown_error" = "Error desconegut, consulta els registres de Home Assistant";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Encara no has afegit cap repositori des d'un enllaç.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Alguns repositoris no s'han pogut eliminar.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "No s'ha pogut eliminar";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Desinstal·la-ho primer";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {El repositori seleccionat ja no es mostra al {marketplace}. Pots tornar-lo a afegir més tard.}\
+  other {Els {count} repositoris seleccionats ja no es mostren al {marketplace}. Pots tornar-los a afegir més tard.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Vols eliminar els repositoris seleccionats?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "Ja no apareix al {marketplace}. Ho pots tornar a afegir més tard.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "Eliminar {name} de la llista?";
+"ui::panel::marketplace::custom_repositories::title" = "Repositoris personalitzats";
+"ui::panel::marketplace::dashboard::empty_header" = "Encara no hi ha res al {marketplace}";
+"ui::panel::marketplace::dashboard::empty_text" = "El {marketplace} obté la seva llista del catàleg de la comunitat, al qual encara no s'ha pogut accedir. La llista apareixerà aquí un cop carregada.";
+"ui::panel::marketplace::dashboard::no_data" = "No hi ha repositoris coincidents amb la cerca i els filtres";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Repositori no trobat";
+"ui::panel::marketplace::dashboard::search" = "Cerca {number} {number, plural,\
+  one {repositori}\
+  other {repositoris}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "La connexió amb GitHub ja no funciona. Reconfigura la integració de {marketplace} per tornar a connectar GitHub.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "S'ha assolit el límit de l'API de GitHub. El {marketplace} tornarà a funcionar un cop es restableixi el límit.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "La integració {marketplace} s'ha eliminat.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "El {marketplace} no està disponible. Consulta els registres de Home Assistant per a més informació.";
+"ui::panel::marketplace::dialog::disabled::title" = "El {marketplace} està desactivat";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Descarta";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {El nou repositori ja no es marcarà com a nou.}\
+  other {Els {count} nous repositoris ja no es marcaran com a nous.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Descartar nous repositoris?";
+"ui::panel::marketplace::dialog::error::title" = "Error";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "Això elimina {count, plural, one {la seva entrada} other {les seves # entrades}} i els seus dispositius i entitats, i desinstal·la {name}. Això no es pot desfer.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Eliminar i desinstal·lar {name}?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Elimina i desinstal·la";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Ignorat";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} encara està configurat i s'executa amb els fitxers que ha instal·lat el {marketplace}. Sense ells no es podria carregar i els seus dispositius i entitats fallarien. Elimina-ho primer o deixa que el {marketplace} l'elimini i desinstal·li {name} per tu.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} s'està utilitzant";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Mostra integració";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Inclou";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Les actualitzacions inclouran versions marcades com a preliminars a GitHub, com ara versions beta i candidates. Són per a testers i poden contenir canvis inestables. Si l'exclous més endavant, una versió preliminar instal·lada es mantindrà fins que surti una versió estable més nova.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Inclou versions preliminars de {name}?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Vols fer-ho ara?";
+"ui::panel::marketplace::dialog::reload::description" = "Has de reiniciar el navegador per poder utilitzar els recursos actualitzats.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "No s'ha pogut verificar la configuració d'alguns repositoris seleccionats.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "No s'han pogut comprovar els repositoris";
+"ui::panel::marketplace::dialog::uninstall::failed" = "No s'han pogut desinstal·lar alguns repositoris.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "La desinstal·lació ha fallat";
+"ui::panel::marketplace::dialog::uninstall::message" = "Això elimina els fitxers que el {marketplace} n'ha instal·lat.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {El repositori seleccionat es desinstal·larà. Això elimina els fitxers que el {marketplace} n'ha instal·lat.}\
+  other {Els {count} repositoris seleccionats es desinstal·laran. Això elimina els fitxers que el {marketplace} n'ha instal·lat.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {El repositori seleccionat es desinstal·larà.} other {Els {count} repositoris seleccionats es desinstal·laran.}} {in_use, plural, one {La configuració d'un d'ells s'eliminarà} other {Les configuracions de # d'ells s'eliminaran}} amb els seus dispositius i entitats. Això no es pot desfer.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Vols desinstal·lar els repositoris seleccionats?";
+"ui::panel::marketplace::dialog::uninstall::title" = "Vols desinstal·lar {name}?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Per afegir un repositori necessites una connexió a GitHub. Quan seleccionis Afegeix, se't demanarà que primer et connectis a GitHub.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Afegeix alguna cosa que encara no sigui al {marketplace}, directament des de la seva pàgina de GitHub. Com tot el que hi ha al {marketplace}, està fet per la comunitat i no ha estat provat ni revisat pel projecte Home Assistant.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "Enllaç de GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "L'adreça web de la seva pàgina a GitHub, com per exemple https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Afegeix des d'un enllaç de GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Tipus";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Què afegeix a Home Assistant. Normalment, la documentació indica quin és.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Conté més d'un tipus. Tria el que vulguis afegir.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "No s'ha reconegut què afegeix això a Home Assistant. Tria què és.";
+"ui::panel::marketplace::dialog_install::already_installing" = "Ja s'està instal·lant, espera.";
+"ui::panel::marketplace::dialog_install::install_failed" = "La instal·lació ha fallat. Consulta els registres Home Assistant per a més informació.";
+"ui::panel::marketplace::dialog_install::install_intro" = "Això instal·la {name} versió {version} a Home Assistant.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} està instal·lat/da";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} no es configura des de la interfície d'usuari. La seva documentació explica com configurar i utilitzar-ho. Home Assistant ho carrega després de reiniciar-se.";
+"ui::panel::marketplace::dialog_install::loading" = "Carregant repositori";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Els recursos del panell es gestionen en YAML, per tant afegeix aquest recurs a la configuració després de la instal·lació:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "Ho instal·les sota la teva responsabilitat";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} ha estat creat per {authors}. No està revisat ni rep el suport del projecte Home Assistant.";
+"ui::panel::marketplace::dialog_install::no_releases" = "No hi ha altres versions per triar.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "Pot ser que alguna versió anterior encara funcioni; selecciona'n una a continuació.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Versió preliminar";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "Això torna a instal·lar la versió {version} de {name}.";
+"ui::panel::marketplace::dialog_install::release" = "Versió";
+"ui::panel::marketplace::dialog_install::release_installed" = "Instal·lat";
+"ui::panel::marketplace::dialog_install::release_latest" = "Última";
+"ui::panel::marketplace::dialog_install::release_warning" = "Per tornar a una versió anterior, la manera més segura és restaurar una còpia de seguretat.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "No s'han pogut carregar les versions.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Entenc que això substitueix la integració oficial";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "Això substitueix la integració oficial {domain}";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} utilitza el domini {domain}, que pertany a una integració que ve amb Home Assistant. Després de reiniciar-se, Home Assistant ho carregarà en lloc de la integració integrada oficial (i tot el que configuris). Els dispositius i serveis que ja hagis configurat poden deixar de funcionar. Les correccions i millores de la integració oficial integrada ja no t'arribaran amb les actualitzacions de Home Assistant i el projecte Home Assistant no et podrà ajudar si tens problemes derivats d'aquest canvi. Per tornar a la integració oficial, desinstal·la-la i reinicia Home Assistant.";
+"ui::panel::marketplace::dialog_install::restart" = "Cal reiniciar Home Assistant per poder utilitzar la nova versió.";
+"ui::panel::marketplace::dialog_install::update_intro" = "Això actualitza {name} de la versió {installed} a la {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Mostra documentació";
+"ui::panel::marketplace::discover::intro" = "Creat per gent de la comunitat i compartit amb tothom. Aquí en tens alguns exemples per començar o pots cercar-ne qualsevol.";
+"ui::panel::marketplace::discover::popular" = "Popular";
+"ui::panel::marketplace::discover::see_all" = "Mostra-ho tot";
+"ui::panel::marketplace::discover::title" = "Fes teu Home Assistant";
+"ui::panel::marketplace::discover::updated" = "Actualitzat recentment";
+"ui::panel::marketplace::entry::disabled" = "El {marketplace} està desactivat. Activa'l a la pàgina d'integracions per utilitzar-lo.";
+"ui::panel::marketplace::entry::failed" = "No s'ha pogut carregar el {marketplace}. Consulta els registres de Home Assistant per a més informació.";
+"ui::panel::marketplace::entry::failed_reason" = "No s'ha pogut carregar el {marketplace}: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Obre la pàgina de la integració";
+"ui::panel::marketplace::entry::retrying" = "El {marketplace} encara no s'ha pogut iniciar, es tornarà a intentar en un moment";
+"ui::panel::marketplace::filters::connectivity" = "Connectivitat";
+"ui::panel::marketplace::filters::integration_category" = "Categoria";
+"ui::panel::marketplace::filters::source" = "Font";
+"ui::panel::marketplace::filters::status" = "Estat";
+"ui::panel::marketplace::filters::type" = "Tipus";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Connecta GitHub per afegir el repositori personalitzat {repository} i, a continuació, torna a obrir l'enllaç.";
+"ui::panel::marketplace::github::connect" = "Connecta GitHub";
+"ui::panel::marketplace::github::rate_limited" = "GitHub limita la freqüència amb què el {marketplace} hi pot accedir sense una connexió a GitHub. Torna-ho a provar més tard o connecta't a GitHub per tenir un límit més alt.";
+"ui::panel::marketplace::github::rate_limited_title" = "Límit de Github assolit";
+"ui::panel::marketplace::load_failed" = "No s'han pogut carregar les dades del {marketplace}: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Repositoris personalitzats";
+"ui::panel::marketplace::menu::dismiss" = "Descarta nous repositoris";
+"ui::panel::marketplace::menu::documentation" = "Documentació";
+"ui::panel::marketplace::menu::download_source" = "Baixa codi font";
+"ui::panel::marketplace::my::add_repository_description" = "Afegir el repositori personalitzat {repository} al {marketplace}?";
+"ui::panel::marketplace::my::add_repository_title" = "Afegeix repositori personalitzat";
+"ui::panel::marketplace::my::error" = "S'ha produït un error desconegut";
+"ui::panel::marketplace::my::faq_link" = "Preguntes freqüents de My Home Assistant";
+"ui::panel::marketplace::my::not_supported" = "Aquesta redirecció no és compatible. Comprova {link} per a les redireccions compatibles i la versió en què es van introduir.";
+"ui::panel::marketplace::my::repository_not_found" = "No s'ha trobat el repositori {repository}";
+"ui::panel::marketplace::not_loaded" = "El {marketplace} no està disponible. No es carrega en mode recuperació ni quan no s'ha pogut iniciar correctament. Consulteu els registres de Home Assistant per a més informació.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {Baixat {count} vegada}\
+  other {Baixat {count} vegades}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Últim canvi a GitHub {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Creat per {authors}, {count, plural,\
+  one {una de les moltes persones}\
+  other {algunes de les moltes persones}\
+} que comparteixen la seva feina amb la comunitat de Home Assistant. No està provada ni revisada pel projecte Home Assistant.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Creat per una de les moltes persones que comparteixen la seva feina amb la comunitat de Home Assistant. No està provada ni revisada pel projecte Home Assistant.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "No hi ha incidències o 'pull requests' obertes a GitHub";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} incidència o 'pull request' oberta a GitHub}\
+  other {{count} incidències 'pull requests' obertes a GitHub}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} estrella a GitHub}\
+  other {{count} estrelles a GitHub}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Fet per la comunitat";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Seguiment d'incidències";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Versions preliminars incloses";
+"ui::panel::marketplace::repository::details::requires" = "Necessita Home Assistant {version} o més recent";
+"ui::panel::marketplace::repository::details::source_code" = "Veure codi font";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Actualitza Home Assistant o selecciona una versió anterior. Instal·la una altra versió, al menú.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} està instal·lada i configurada.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} s'ha instal·lat. Configura'l per començar a utilitzar-lo.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} està instal·lat. No es configura des de la interfície d'usuari, la seva documentació explica com configurar i utilitzar-ho.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Obre integració";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Obre perfil";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} s'ha instal·lat i s'ha afegit als recursos dels panells. Afegeix-ho a un panell des de l'editor del panell.";
+"ui::panel::marketplace::repository::next_step::restart" = "Cal reiniciar Home Assistant per poder utilitzar {name}.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Reinicia Home Assistant";
+"ui::panel::marketplace::repository::next_step::set_up" = "Configura";
+"ui::panel::marketplace::repository::next_step::template" = "{name} està instal·lat. La seva documentació explica com utilitzar-ho a les teves plantilles.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} està instal·lat. Selecciona'l al perfil per utilitzar-lo.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "L'última versió necessita Home Assistant {version} o més recent.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "L'última versió necessita una versió més recent de Home Assistant.";
+"ui::panel::marketplace::repository::status::available" = "La versió {version} està disponible per a instal·lar.";
+"ui::panel::marketplace::repository::status::not_installed" = "No instal·lat";
+"ui::panel::marketplace::repository::status::pending_restart" = "Cal reiniciar";
+"ui::panel::marketplace::repository::status::update_available" = "Actualització disponible";
+"ui::panel::marketplace::repository::version_installed" = "Versió {version} instal·lada";
+"ui::panel::marketplace::repository::version_skipped" = "Versió {installed} instal·lada, {version} omesa";
+"ui::panel::marketplace::repository::version_update" = "Versió {installed} instal·lada, {version} disponible";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Descarta els nous";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Exclou versions preliminars";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Inclou versions preliminars";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Instal·la una altra versió";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Seguiment d'incidències";
+"ui::panel::marketplace::repository_menu::reinstall" = "Reinstal·la";
+"ui::panel::marketplace::repository_menu::update_information" = "Actualitza informació";
+"ui::panel::marketplace::repository_source::catalog" = "Catàleg de la comunitat";
+"ui::panel::marketplace::repository_source::custom" = "Repositoris personalitzats";
+"ui::panel::marketplace::repository_status::default" = "Disponible";
+"ui::panel::marketplace::repository_status::installed" = "Instal·lat";
+"ui::panel::marketplace::repository_status::new" = "Nou";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Actualització disponible";
+"ui::panel::marketplace::repository_status::update_skipped" = "Actualització omesa";
+"ui::panel::marketplace::tabs::add_from_link" = "Afegeix des d'un enllaç";
+"ui::panel::marketplace::tabs::browse" = "Explora";
+"ui::panel::marketplace::tabs::discover" = "Descobreix";
+"ui::panel::marketplace::tabs::installed" = "Instal·lat";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# actualització}\
+  other {# actualitzacions}\
+}";
+"ui::panel::marketplace::warning::continue" = "Continua";
+"ui::panel::marketplace::warning::go_back" = "Torna";
+"ui::panel::marketplace::warning::intro" = "Els elements del {marketplace} els creen col·laboradors de la comunitat i no els revisa el projecte Home Assistant. Tracta'ls com si fossin complements d'un altre programari.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Vigila el sistema després de la instal·lació.";
+"ui::panel::marketplace::warning::mindful::read" = "Llegeix la documentació i entén els canvis que fa cada element.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Si alguna cosa va malament, desinstal·la-ho immediatament.";
+"ui::panel::marketplace::warning::mindful_title" = "Així que sigues conscient";
+"ui::panel::marketplace::warning::risks::access" = "Accedir i controlar qualsevol cosa a Home Assistant";
+"ui::panel::marketplace::warning::risks::data" = "Compartir les teves dades amb altres";
+"ui::panel::marketplace::warning::risks::internet" = "Connectar-se a Internet";
+"ui::panel::marketplace::warning::risks::stability" = "Alentir o provocar errors de Home Assistant";
+"ui::panel::marketplace::warning::risks_title" = "Qualsevol cosa que instal·lis pot";
+"ui::panel::marketplace::warning::title" = "Abans d'instal·lar des del {marketplace}";
+"ui::panel::marketplace::warning::understand" = "Entenc els riscos i hi estic d'acord";
 "ui::panel::my::component_not_loaded" = "La instància de Home Assistant no admet aquesta redirecció. Necessites la integració {integration} per poder fer aquesta redirecció.";
 "ui::panel::my::documentation" = "documentació";
 "ui::panel::my::download_app" = "Fes clic aquí per descarregar l'aplicació";
