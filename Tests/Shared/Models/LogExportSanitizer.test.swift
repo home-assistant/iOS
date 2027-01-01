@@ -4,7 +4,7 @@ import GRDB
 import SharedTesting
 import Testing
 
-/// The database and the client events of an export go in as copies with what is personal replaced.
+/// The database of an export goes in as a copy with what is personal replaced.
 /// The tests keep to a database and a directory of their own.
 @Suite(.isolatedEnvironment)
 struct LogExportSanitizerTests {
@@ -114,6 +114,17 @@ struct LogExportSanitizerTests {
         )
     }
 
+    @Test func theAppsOwnDatabaseIsLeftAsItWas() throws {
+        let directory = try makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let database = try makeDatabase()
+
+        _ = try LogExportSanitizer.sanitizedCopy(ofDatabase: database, in: directory)
+
+        let latitude = try database.read { try Double.fetchOne($0, sql: "SELECT latitude FROM locationHistory") }
+        #expect(latitude == 52.359998)
+    }
+
     /// A copy that could not be sanitized must not stay where an archive of the directory takes it.
     @Test func aCopyThatCannotBeSanitizedIsNotLeftBehind() throws {
         let directory = try makeDirectory()
@@ -130,87 +141,6 @@ struct LogExportSanitizerTests {
         }
         let left = try FileManager.default.contentsOfDirectory(atPath: directory.path)
         #expect(left.isEmpty)
-    }
-
-    /// A log written by a version without a rule still holds what the rule takes out.
-    @Test func theCopyOfALogIsScrubbedAgain() throws {
-        let directory = try makeDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let source = directory.appendingPathComponent("source", isDirectory: true)
-            .appendingPathComponent("Home Assistant.txt")
-        try FileManager.default.createDirectory(
-            at: source.deletingLastPathComponent(),
-            withIntermediateDirectories: true
-        )
-        let lines = [
-            #"10:00:00.000 [Info] > Location update payload: ["gps": [52.359998, 4.885219], "battery": 100]"#,
-            "10:00:01.000 [Info] > updating sensors",
-            "",
-        ]
-        try lines.joined(separator: "\n").write(to: source, atomically: true, encoding: .utf8)
-
-        let url = try LogExportSanitizer.sanitizedCopy(ofLog: source, in: directory)
-
-        #expect(url.lastPathComponent == "Home Assistant.txt")
-        let copied = try String(contentsOf: url, encoding: .utf8).components(separatedBy: "\n")
-        #expect(copied == [
-            #"10:00:00.000 [Info] > Location update payload: ["gps": <coordinates>, "battery": 100]"#,
-            "10:00:01.000 [Info] > updating sensors",
-            "",
-        ])
-    }
-
-    @Test func theAppsOwnDatabaseIsLeftAsItWas() throws {
-        let directory = try makeDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let database = try makeDatabase()
-
-        _ = try LogExportSanitizer.sanitizedCopy(ofDatabase: database, in: directory)
-
-        let latitude = try database.read { try Double.fetchOne($0, sql: "SELECT latitude FROM locationHistory") }
-        #expect(latitude == 52.359998)
-    }
-
-    @Test func theCopyOfTheClientEventsHoldsNothingPersonal() throws {
-        let directory = try makeDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let source = directory.appendingPathComponent("source", isDirectory: true)
-            .appendingPathComponent("clientEvents.json")
-        try FileManager.default.createDirectory(
-            at: source.deletingLastPathComponent(),
-            withIntermediateDirectories: true
-        )
-        let events = [
-            #"{"type":"locationUpdate","text":"Updated location","jsonPayload":{"start_ssid":"Morgan Family","#
-                + #""event":"locationChange([<+52.35999800,+4.88521900> +/- 5.00m])"}}"#,
-            #"{"type":"locationUpdate","text":"Location update triggered by user","#
-                + #""jsonPayload":{"gps":[52.359998,4.885219],"battery":100}}"#,
-            "",
-        ]
-        try events.joined(separator: "\n").write(to: source, atomically: true, encoding: .utf8)
-
-        let url = try LogExportSanitizer.sanitizedCopy(ofClientEvents: source, in: directory)
-
-        #expect(url.lastPathComponent == "clientEvents.json")
-        let lines = try String(contentsOf: url, encoding: .utf8).components(separatedBy: "\n")
-        #expect(lines == [
-            #"{"jsonPayload":{"event":"locationChange([<coordinates> +/- 5.00m])","start_ssid":"<SSID>"},"#
-                + #""text":"Updated location","type":"locationUpdate"}"#,
-            #"{"jsonPayload":{"battery":100,"gps":"<coordinates>"},"#
-                + #""text":"Location update triggered by user","type":"locationUpdate"}"#,
-            "",
-        ])
-    }
-
-    @Test func clientEventsThatAreNotThereAreNotExported() throws {
-        let directory = try makeDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let missing = directory.appendingPathComponent("missing", isDirectory: true)
-            .appendingPathComponent("clientEvents.json")
-
-        #expect(throws: (any Error).self) {
-            try LogExportSanitizer.sanitizedCopy(ofClientEvents: missing, in: directory)
-        }
     }
 
     /// A text that is not JSON, or only a value of it, is treated as a line of a log is.

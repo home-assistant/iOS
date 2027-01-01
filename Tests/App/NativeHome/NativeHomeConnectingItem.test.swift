@@ -65,6 +65,43 @@ struct NativeHomeConnectingItemTests {
         #expect(leadingItems(driver).count == 1)
     }
 
+    /// The tabs are tinted in the user's colour, which is not the spinner's.
+    @available(iOS 27.0, *)
+    @Test func theSpinnerKeepsTheSystemsColour() async throws {
+        let previousIcons = Current.entityComponentIcons
+        Current.entityComponentIcons = { NativeHomeIconsStub() }
+        defer { Current.entityComponentIcons = previousIcons }
+        let stub = NativeHomeServerStub(installsAPI: true)
+        let viewModel = NativeHomeViewModel(
+            server: stub.server,
+            connectionMonitor: NativeHomeConnectionMonitor(waitingDelay: .milliseconds(20), lostDelay: .seconds(60))
+        )
+        await viewModel.start()
+        let driver = await SwiftUIScreenDriver.show(
+            NavigationStack {
+                Color.clear.toolbar {
+                    NativeHomeConnectingItem(viewModel: viewModel)
+                }
+            }
+            .tint(.red),
+            size: CGSize(width: 390, height: 844),
+            inNavigationStack: false
+        )
+        defer {
+            viewModel.stop()
+            NativeHomeCache.remove(serverId: stub.server.identifier.rawValue)
+            driver.close()
+        }
+        setConnection(.disconnected(reason: .disconnected), of: stub)
+        let spins = await driver.waitUntil { !driver.views(of: UIActivityIndicatorView.self).isEmpty }
+        try #require(spins)
+        let spinner = try #require(driver.views(of: UIActivityIndicatorView.self).first)
+        // A grey, as red as it is blue.
+        var red: CGFloat = 0, blue: CGFloat = 0
+        spinner.color.resolvedColor(with: spinner.traitCollection).getRed(&red, green: nil, blue: &blue, alpha: nil)
+        #expect(abs(red - blue) < 0.1)
+    }
+
     /// A page opened from the More list covers the tabs, so it has a spinner of its own.
     @available(iOS 27.0, *)
     @Test func thePageOverTheMoreListHasTheSpinnerToo() async throws {

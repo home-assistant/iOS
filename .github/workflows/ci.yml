@@ -136,7 +136,8 @@ jobs:
 
   test:
     runs-on: xcode-27
-    timeout-minutes: 120
+    # Usually 60 to 110 minutes. A slow runner needs more, and was cut off in the last suites.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 

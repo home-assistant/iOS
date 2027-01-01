@@ -4,7 +4,6 @@ import SwiftUI
 
 struct WatchMagicViewRow: View {
     @StateObject private var viewModel: WatchMagicViewRowViewModel
-    @Environment(\.watchNavigate) private var navigate
     private let subtitle: String?
     private let areaName: String?
     private let layout: WatchLayout
@@ -26,18 +25,18 @@ struct WatchMagicViewRow: View {
         // The confirmation dialog and alerts hang off this per-row container (not a shared parent
         // list): which button triggers them depends on the row variant below.
         Group {
-            if let rowDestination = viewModel.wholeRowNavigationDestination {
+            if viewModel.opensScreenOnTap {
                 // Locks, climate and vacuums: the whole row (icon included) opens their screen, in both
                 // layouts.
                 Button {
-                    navigate(rowDestination)
+                    viewModel.showDetails = true
                 } label: {
                     label
                 }
-            } else if layout == .list, let controlsDestination = viewModel.controlsDestination {
-                // Two sibling tap targets — the icon toggles, the body opens the controls
-                // screen. Not wrapped in a row `Button`: SwiftUI doesn't support nested buttons.
-                splitControlsLabel(destination: controlsDestination)
+            } else if layout == .list, viewModel.hasControls {
+                // Two sibling tap targets — the icon toggles, the body opens the entity's screen.
+                // Not wrapped in a row `Button`: SwiftUI doesn't support nested buttons.
+                splitControlsLabel
             } else {
                 Button {
                     viewModel.executeItem()
@@ -110,10 +109,13 @@ struct WatchMagicViewRow: View {
                 onDismiss: { viewModel.errorMessage = nil }
             )
         }
-        // Sensors run nothing when tapped: they open their own read-only details screen instead.
-        // (A capable light's or a climate's controls screen is not a sheet — the row pushes it.)
+        // The entity's own screen: what a sensor says, or the controls of a light, a lock, a thermostat.
         .sheet(isPresented: $viewModel.showDetails) {
-            WatchEntityDetailsView(viewModel: .init(item: viewModel.item, itemInfo: viewModel.itemInfo))
+            WatchEntityScreenHost(
+                entityId: viewModel.item.id,
+                serverId: viewModel.item.serverId,
+                name: viewModel.item.name(info: viewModel.itemInfo)
+            )
         }
         // Developer "Verbose item execution": a live log of the run, dismissed explicitly so the
         // steps stay readable after the execution finishes.
@@ -147,14 +149,14 @@ struct WatchMagicViewRow: View {
     /// A capable entity (light, cover, fan) splits the row in two sibling tap targets: the icon
     /// keeps toggling while the row body pushes its controls screen. The pushed screen resolves in
     /// `WatchHomeView`'s destination registration.
-    private func splitControlsLabel(destination: WatchHomeNavigation) -> some View {
+    private var splitControlsLabel: some View {
         WatchHomeItemLabel(
             name: viewModel.item.name(info: viewModel.itemInfo),
             subtitle: subtitleToDisplay,
             textColor: textColor,
             icon: { iconToDisplay.animation(.bouncy, value: viewModel.state) },
             onIconTap: { viewModel.executeItem() },
-            onBodyTap: { navigate(destination) }
+            onBodyTap: { viewModel.showDetails = true }
         )
     }
 
@@ -175,7 +177,7 @@ struct WatchMagicViewRow: View {
         }
         .watchRowIconContainer(
             color: viewModel.iconColor,
-            showsCircle: viewModel.wholeRowNavigationDestination == nil && !viewModel.isDisplayOnly
+            showsCircle: !viewModel.opensScreenOnTap && !viewModel.isDisplayOnly
         )
         .overlay(alignment: .bottomTrailing) {
             staleStateBadge

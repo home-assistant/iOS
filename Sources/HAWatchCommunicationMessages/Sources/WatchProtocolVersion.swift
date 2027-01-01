@@ -12,8 +12,9 @@ import Foundation
 /// - 4 — the watch reads the Assist responses the phone hands back in its `pong` (`PongPayload`).
 /// - 5 — the watch streams Assist recordings while they are made (`assistAudioStreamStart`).
 /// - 7 — the watch repeats its answer to a sign-in it is sent again (`watchSignIn`).
+/// - 8 — the phone cuts a relayed list of states down to the entities the watch names (`stateEntityIds`).
 public enum WatchProtocolVersion {
-    public static let current = 7
+    public static let current = 8
 
     /// The version the phone must be at before the watch relays an HTTP request to it. An older
     /// phone drops the unknown identifier without replying, so relaying to one would cost a full
@@ -41,4 +42,8 @@ public enum WatchProtocolVersion {
     /// The version the watch must be at before the phone soon sends it a sign-in again that it did not
     /// answer. An older watch uses the authorization code a second time, which the server refuses.
     public static let repeatedSignInAnswer = 7
+
+    /// The version the phone must be at before the watch asks it for the states of the entities it names.
+    /// An older phone ignores the names and answers with every state, which never fits back.
+    public static let stateDigest = 8
 }

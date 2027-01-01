@@ -26,6 +26,28 @@ struct WebViewControllerConfigurationTests {
         ])
     }
 
+    /// Pinch to zoom lifts the scale limits only for the user's own pinch, so WebKit still does not zoom in
+    /// on a focused field. Catalyst has no such setting.
+    @Test func pinchToZoomIgnoresTheViewportScaleLimits() {
+        let previous = Current.settingsStore.pinchToZoom
+        let previousCatalyst = Current.isCatalyst
+        defer {
+            Current.settingsStore.pinchToZoom = previous
+            Current.isCatalyst = previousCatalyst
+        }
+        Current.isCatalyst = false
+
+        Current.settingsStore.pinchToZoom = true
+        #expect(WebViewController.makeWebViewConfiguration().ignoresViewportScaleLimits)
+
+        Current.settingsStore.pinchToZoom = false
+        #expect(!WebViewController.makeWebViewConfiguration().ignoresViewportScaleLimits)
+
+        Current.settingsStore.pinchToZoom = true
+        Current.isCatalyst = true
+        #expect(!WebViewController.makeWebViewConfiguration().ignoresViewportScaleLimits)
+    }
+
     @Test func aControllerAskedToLoadStraightAwayBuildsItsWebView() {
         let sut = WebViewController(server: .loopback(), shouldLoadImmediately: true)
 

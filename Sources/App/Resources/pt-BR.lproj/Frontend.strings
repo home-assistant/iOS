@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Modo de repetição";
 "ui::card::media_player::shuffle" = "Aleatório";
 "ui::card::media_player::sound_mode" = "Modo de som";
+"ui::card::media_player::source" = "Fonte";
 "ui::card::media_player::turn_off" = "Desligar";
 "ui::card::media_player::turn_on" = "Ligar";
 "ui::card::media_player::volume" = "Volume";
@@ -5005,6 +5006,7 @@ Dica: Inscreva-se em um tipo de evento mais específico ou use o filtro para res
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Eletricidade de baixo carbono consumida";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "A eletricidade de baixo carbono consumida não pôde ser calculada";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Você está comparando o período {start} com o período {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Outros";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Consumo superestimado";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Consumo não rastreado";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Alterar tipo de gráfico";
@@ -5041,6 +5043,8 @@ Dica: Inscreva-se em um tipo de evento mais específico ou use o filtro para res
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Energia líquida exportada para a rede";
 "ui::panel::lovelace::cards::energy::no_data" = "Não há dados para exibir. Pode levar até 2 horas para que novos dados cheguem após você configurar seu dashboard de energia.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Não há dados para este período.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Consumo";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Consumo de potência";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Este cartão indica quanto da eletricidade consumida por sua casa veio de fontes locais (como painéis solares ou baterias).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "A autossuficiência não pôde ser calculada";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Autossuficiência";

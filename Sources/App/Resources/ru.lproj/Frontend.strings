@@ -137,6 +137,7 @@
 "ui::card::media_player::repeat_set" = "Повторять";
 "ui::card::media_player::shuffle" = "Перемешивать";
 "ui::card::media_player::sound_mode" = "Режим звука";
+"ui::card::media_player::source" = "Источник";
 "ui::card::media_player::turn_off" = "Выключить";
 "ui::card::media_player::turn_on" = "Включить";
 "ui::card::media_player::volume" = "Громкость";
@@ -5153,6 +5154,7 @@
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Потребление электроэнергии из низкоуглеродных источников";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Невозможно рассчитать потребление электроэнергии, полученной из низкоуглеродных источников";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Для сравнения отображаются данные за периоды {start} и {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Другое";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Завышенное потребление";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Неотслеживаемое потребление";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Изменить тип графика";
@@ -5189,6 +5191,8 @@
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Чистый экспорт в сеть";
 "ui::panel::lovelace::cards::energy::no_data" = "Нет данных. Новые данные поступят в течение 2 часов после настройки панели управления энергопотреблением.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Нет данных за этот период.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Потребление";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Использование мощности";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Эта карточка показывает, какая часть потребляемой энергии поступает из ваших собственных источников,например, от солнечных панелей или аккумуляторов.";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Не удалось рассчитать самообеспечение";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Самообеспечение";

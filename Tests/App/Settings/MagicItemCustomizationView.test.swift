@@ -214,6 +214,31 @@ struct MagicItemCustomizationViewTests {
         #expect(saved.last?.customization?.requiresConfirmation == false)
     }
 
+    /// On the watch a camera plays its stream and a sensor shows its details. Neither runs anything,
+    /// so neither is asked whether to confirm it first, which a light is.
+    @Test func itemsTheWatchOnlyOpensAreNotAskedToConfirm() async {
+        let light = await watchSwitchCount(forEntity: "light.kitchen")
+        let camera = await watchSwitchCount(forEntity: "camera.porch")
+        let sensor = await watchSwitchCount(forEntity: "sensor.temperature")
+
+        #expect(light > 0)
+        #expect(camera == light - 1)
+        #expect(sensor == camera)
+    }
+
+    private func watchSwitchCount(forEntity entityId: String) async -> Int {
+        let previousProvider = Current.magicItemProvider
+        Current.magicItemProvider = { MagicItemCustomizationMagicItemProvider() }
+        defer { Current.magicItemProvider = previousProvider }
+
+        let item = MagicItem(id: entityId, serverId: "1", type: .entity)
+        let driver = await SwiftUIScreenDriver.show(
+            MagicItemCustomizationView(mode: .edit, context: .watch, item: item) { _ in }
+        )
+        defer { driver.close() }
+        return driver.views(of: UISwitch.self).count
+    }
+
     /// `Current` is a shared global, so the mocked provider is put back as soon as the snapshot is
     /// taken — left in place it would follow whichever suite runs next.
     private func assertSnapshots(

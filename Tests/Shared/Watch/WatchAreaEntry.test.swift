@@ -13,8 +13,8 @@ struct WatchAreaEntryTests {
             try database.write { db in
                 // A light: a domain the watch can both add and render.
                 try Self.entity(entityId: "light.living_room", domain: "light").insert(db)
-                // A camera: the watch renders no screen for it, so its area must not be offered.
-                try Self.entity(entityId: "camera.garage", domain: "camera").insert(db)
+                // A calendar: the watch has no row for it, so its area must not be offered.
+                try Self.entity(entityId: "calendar.garage", domain: "calendar").insert(db)
                 // A diagnostic entity is filtered out even though its domain is addable.
                 try Self.entity(entityId: "sensor.uptime", domain: "sensor", entityCategory: 1).insert(db)
                 // A hidden entity is filtered out even though its domain is addable.
@@ -36,7 +36,7 @@ struct WatchAreaEntryTests {
                 ).insert(db)
 
                 try Self.area(areaId: "living_room", entities: ["light.living_room"]).insert(db)
-                try Self.area(areaId: "garage", entities: ["camera.garage"]).insert(db)
+                try Self.area(areaId: "garage", entities: ["calendar.garage"]).insert(db)
                 try Self.area(areaId: "attic", entities: ["sensor.uptime"]).insert(db)
                 try Self.area(areaId: "basement", entities: ["light.hidden"]).insert(db)
                 try Self.area(areaId: "cellar", entities: ["light.stale_hidden"]).insert(db)

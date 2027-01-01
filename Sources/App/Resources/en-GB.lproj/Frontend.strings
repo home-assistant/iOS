@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Repeat mode";
 "ui::card::media_player::shuffle" = "Shuffle";
 "ui::card::media_player::sound_mode" = "Sound mode";
+"ui::card::media_player::source" = "Source";
 "ui::card::media_player::turn_off" = "Turn off";
 "ui::card::media_player::turn_on" = "Turn on";
 "ui::card::media_player::volume" = "Volume";
@@ -5002,6 +5003,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Low-carbon electricity consumed";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Consumed low-carbon electricity couldn't be calculated";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "You are comparing the period {start} with the period {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Other";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Over-reported consumption";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Untracked consumption";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Change chart type";
@@ -5038,6 +5040,8 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Net exported to the grid";
 "ui::panel::lovelace::cards::energy::no_data" = "There is no data to show. It can take up to 2 hours for new data to arrive after you configure your energy dashboard.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "There is no data for this period.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Consumption";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Power usage";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "This card indicates how much of the electricity consumed by your home came from on-site sources (such as solar panels or batteries).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Self-sufficiency couldn't be calculated";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Self-sufficiency";

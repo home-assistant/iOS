@@ -44,6 +44,9 @@ extension DashboardPanelStrings {
         strings.discoveredNone = L10n.NativeHome.Discovered.none
         strings.discoveredOpenConfigurationUrl = L10n.NativeHome.Discovered.openConfigurationUrl
         strings.discoveredTitle = FrontendStrings.uiPanelConfigIntegrationsDiscovered
+        strings.energyBadgeGasFlow = FrontendStrings.uiPanelConfigEnergyGasDialogGasFlowRate
+        strings.energyBadgePower = FrontendStrings.uiPanelLovelaceCardsEnergyPowerTotalTitle
+        strings.energyBadgeWaterFlow = FrontendStrings.uiPanelConfigEnergyWaterDialogWaterFlowRate
         strings.energyBalanceExported = { L10n.NativeHome.Energy.Balance.exported($0) }
         strings.energyBalanceImported = { L10n.NativeHome.Energy.Balance.imported($0) }
         strings.energyBalanceNetExport = { L10n.NativeHome.Energy.Balance.netExport($0) }
@@ -113,12 +116,14 @@ extension DashboardPanelStrings {
         strings.energyGaugeSolarConsumedTooltip = FrontendStrings
             .uiPanelLovelaceCardsEnergySolarConsumedGaugeCardIndicatesSolarEnergyUsed
         strings.energyGraphChangeChartType = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDevicesGraphChangeChartType
+        strings.energyGraphConsumption = FrontendStrings.uiPanelLovelaceCardsEnergyPowerGraphUsage
         strings.energyGraphNetCost = { FrontendStrings.format(
             FrontendStrings.uiPanelLovelaceCardsEnergyEnergyUsageGraphTotalCost,
             ["cost": $0]
         ) }
         strings.energyGraphNoData = FrontendStrings.uiPanelLovelaceCardsEnergyNoData
         strings.energyGraphNoDataPeriod = FrontendStrings.uiPanelLovelaceCardsEnergyNoDataPeriod
+        strings.energyGraphOther = FrontendStrings.uiPanelLovelaceCardsEnergyEnergyDevicesDetailGraphOther
         strings.energyGraphProduction = { FrontendStrings.format(
             FrontendStrings.uiPanelLovelaceCardsEnergyEnergySolarGraphProduction,
             ["name": $0]

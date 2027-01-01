@@ -665,6 +665,8 @@ struct WatchCommunicatorMessageRoutingTests {
                 entity("light.kitchen", domain: "light"),
                 entity("light.unknown", domain: "light"),
                 entity("not_watch_addable.thing", domain: "not_watch_addable"),
+                // The watch builds that still ask this have no row for a media player.
+                entity("media_player.kitchen", domain: "media_player"),
             ]],
             contextSubtitle: "Fake Server\(EntityContextSubtitle.separator)Hallway"
         )

@@ -4,7 +4,10 @@ import SwiftUI
 /// A page of a server's home dashboard, with what its taps lead to.
 struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
     @Environment(\.watchNavigate) private var navigate
+    @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var model: WatchHomeDashboardModel
+    @State private var hasAppeared = false
+    @State private var isOnScreen = false
     @State private var details: Details?
     @State private var confirmation: DashboardConfirmationRequest?
     @State private var message: String?
@@ -34,6 +37,7 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
         Group {
             if let view = model.view(atPath: viewPath), view.hasContentOnWatch {
                 WatchDashboardView(view: view, header: { header }, footer: { footer })
+                    .environment(\.watchDashboardIsWaiting, model.isShowingSavedStates)
             } else {
                 ScrollView {
                     header
@@ -46,9 +50,7 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
                             .multilineTextAlignment(.center)
                             .padding()
                     } else {
-                        ProgressView()
-                            .progressViewStyle(.circular)
-                            .padding()
+                        WatchDashboardSkeletonView(label: FrontendStrings.uiCommonLoading)
                     }
                     footer
                 }
@@ -60,15 +62,16 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
             start: model.entityPollers.start,
             stop: model.entityPollers.stop
         ))
+        .environment(\.watchDashboardSummaryUpdates, WatchDashboardSummaryUpdates(
+            start: { model.summaryDidAppear($0) },
+            stop: { model.summaryDidDisappear($0) }
+        ))
         .sheet(item: $details) { details in
-            WatchEntityDetailsView(viewModel: .init(
-                item: item(entityId: details.id),
-                itemInfo: .init(
-                    id: item(entityId: details.id).serverUniqueId,
-                    name: model.context.entityName(details.id),
-                    iconName: model.iconName(ofEntity: details.id)
-                )
-            ))
+            WatchEntityScreenHost(
+                entityId: details.id,
+                serverId: model.serverId,
+                name: model.context.entityName(details.id)
+            )
         }
         .confirmationDialog(
             confirmation.map(model.context.confirmationText) ?? "",
@@ -92,13 +95,31 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
         }
         .onAppear {
             model.open = open
-            model.pageDidAppear()
+            hasAppeared = true
+            setOnScreen(scenePhase == .active && details == nil)
         }
         .onDisappear {
-            model.pageDidDisappear()
+            hasAppeared = false
+            setOnScreen(false)
+        }
+        .onChange(of: scenePhase) { phase in
+            setOnScreen(hasAppeared && phase == .active && details == nil)
+        }
+        .onChange(of: details?.id) { detailsId in
+            setOnScreen(hasAppeared && scenePhase == .active && detailsId == nil)
         }
         .onReceive(NotificationCenter.default.publisher(for: WatchHomeDashboardStore.didChangeNotification)) { _ in
             Task { await model.load() }
+        }
+    }
+
+    private func setOnScreen(_ newValue: Bool) {
+        guard newValue != isOnScreen else { return }
+        isOnScreen = newValue
+        if newValue {
+            model.pageDidAppear()
+        } else {
+            model.pageDidDisappear()
         }
     }
 
@@ -107,7 +128,7 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
         case let .page(viewPath):
             navigate(.homeDashboard(serverId: model.serverId, viewPath: viewPath))
         case let .details(entityId):
-            openDetails(entityId)
+            details = Details(id: entityId)
         case .assist:
             // The home screen opens it as the user set it up, as it does for the complication.
             NotificationCenter.default.post(name: AssistDefaultComplication.launchNotification, object: nil)
@@ -116,24 +137,6 @@ struct WatchHomeDashboardPage<Header: View, Footer: View>: View {
         case let .message(text):
             message = text
         }
-    }
-
-    /// An entity's controls, for the kinds that have a screen of their own, or else what it says.
-    private func openDetails(_ entityId: String) {
-        let item = item(entityId: entityId)
-        switch item.domain {
-        case .lock: navigate(.lockControls(item))
-        case .climate: navigate(.climateControls(item))
-        case .vacuum: navigate(.vacuumControls(item))
-        case .light: navigate(.lightControls(item))
-        case .cover: navigate(.coverControls(item))
-        case .fan: navigate(.fanControls(item))
-        default: details = Details(id: entityId)
-        }
-    }
-
-    private func item(entityId: String) -> MagicItem {
-        MagicItem(id: entityId, serverId: model.serverId, type: .entity)
     }
 }
 

@@ -2333,6 +2333,7 @@ O servidor só responde enquanto o aplicativo está aberto, e para quando você 
 "settings_details.general.page.title" = "Página";
 "settings_details.general.page_zoom.default" = "%@ (Padrão)";
 "settings_details.general.page_zoom.title" = "Zoom da página";
+"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
 "settings_details.general.pinch_to_zoom.title" = "Pinçar para ampliar";
 "settings_details.general.refresh_after_inactive.title" = "Atualizar após 5 min de inatividade";
 "settings_details.general.restoration.title" = "Lembrar a última página";
@@ -2944,6 +2945,8 @@ O servidor só responde enquanto o aplicativo está aberto, e para quando você 
 "watch.entity_details.last_updated" = "Atualizado";
 "watch.entity_details.loading" = "Lendo o estado atual…";
 "watch.entity_details.stale" = "Não foi possível atualizar a partir do servidor. Este valor pode estar desatualizado.";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.fan_controls.power" = "Energia";
 "watch.fan_controls.speed" = "Velocidade";
 "watch.home.areas.empty" = "Não há entidades compatíveis nesta área.";

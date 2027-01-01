@@ -144,8 +144,7 @@ struct CameraStreamHLSView: View {
     /// appending it with its leading slash intact leaves a double slash in the URL and swallows the
     /// base path of a server installed under a subpath.
     static func playlistURL(baseURL: URL, hlsPath: String) -> URL {
-        let relativePath = hlsPath.hasPrefix("/") ? String(hlsPath.dropFirst()) : hlsPath
-        return baseURL.appendingPathComponent(relativePath)
+        CameraHLSStream.playlistURL(baseURL: baseURL, hlsPath: hlsPath)
     }
 
     /// Non-private for tests.

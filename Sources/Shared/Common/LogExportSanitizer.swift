@@ -1,8 +1,9 @@
 import Foundation
 import GRDB
 
-/// Copies of the app's database and client events for an export of the logs. Neither passes through
-/// the logs' formatter, so what is personal in them is replaced here, the way it is in a log's line.
+/// A copy of the app's database for an export of the logs. The app works with what the database
+/// holds, so it cannot be written without what is personal as the logs and the client events are:
+/// it is replaced in the copy, the way it is in a log's line.
 public enum LogExportSanitizer {
     /// Columns that hold something personal, and what stands in for it in the copy.
     static let personalColumns: [GRDBDatabaseTable: [String: LogRedactionPlaceholder]] = [
@@ -100,29 +101,6 @@ public enum LogExportSanitizer {
                 }
             }
         }
-    }
-
-    /// Writes a copy of the log at `source` into `directory`, each line scrubbed again: a file
-    /// written before a rule existed still holds what the rule takes out.
-    public static func sanitizedCopy(ofLog source: URL, in directory: URL) throws -> URL {
-        let url = directory.appendingPathComponent(source.lastPathComponent)
-        try String(contentsOf: source, encoding: .utf8)
-            .split(separator: "\n", omittingEmptySubsequences: false)
-            .map { LogRedaction.scrub(String($0)) }
-            .joined(separator: "\n")
-            .write(to: url, atomically: true, encoding: .utf8)
-        return url
-    }
-
-    /// Writes a copy of the client events at `source`, one JSON object a line, into `directory`.
-    public static func sanitizedCopy(ofClientEvents source: URL, in directory: URL) throws -> URL {
-        let url = directory.appendingPathComponent(source.lastPathComponent)
-        try String(contentsOf: source, encoding: .utf8)
-            .split(separator: "\n", omittingEmptySubsequences: false)
-            .map { sanitizedJSON(String($0)) }
-            .joined(separator: "\n")
-            .write(to: url, atomically: true, encoding: .utf8)
-        return url
     }
 
     /// A JSON text with its personal fields replaced. A text that is not JSON is scrubbed as a line

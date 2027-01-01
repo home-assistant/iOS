@@ -79,40 +79,21 @@ final class WatchMagicViewRowViewModel: ObservableObject {
         }
     }
 
-    /// The screen the entire row (icon included) opens. Locks never toggle from the home screen —
-    /// they're security-sensitive, so every tap lands on the lock screen where the action is an
-    /// explicit button press. Climate has no single tap action at all, so its rows navigate the
-    /// same way. Unlike `controlsDestination` this doesn't wait for the polled state: the pushed
-    /// screens handle an unknown state themselves.
-    var wholeRowNavigationDestination: WatchHomeNavigation? {
-        guard item.type == .entity, let domain = item.domain else { return nil }
-        switch domain {
-        case .lock:
-            return .lockControls(item)
-        case .climate:
-            return .climateControls(item)
-        case .vacuum:
-            return .vacuumControls(item)
-        default:
-            return nil
-        }
+    /// Whether every tap on the row (icon included) opens the entity's screen. Locks never toggle
+    /// from the home screen — they're security-sensitive, so the action is an explicit one on their
+    /// own screen. Thermostats, media players, alarms, numbers and the like have no single tap action
+    /// at all. Unlike `hasControls` this doesn't wait for the polled state: the screen handles an
+    /// unknown state itself.
+    var opensScreenOnTap: Bool {
+        item.opensWatchScreen
     }
 
-    /// The controls screen this row's body pushes, once the polled state proves the entity can do
-    /// more than toggle (dim a light, position a cover, set a fan's speed…). Nil until the first
+    /// Whether the row's body opens the entity's screen, once the polled state proves the entity can
+    /// do more than toggle (dim a light, position a cover, set a fan's speed…). False until the first
     /// snapshot arrives — or for entities without adjustable capabilities — so a tap just toggles.
-    var controlsDestination: WatchHomeNavigation? {
-        guard item.type == .entity, let liveEntity, let domain = item.domain else { return nil }
-        switch domain {
-        case .light:
-            return LightCapabilities(entity: liveEntity).hasAdjustableControls ? .lightControls(item) : nil
-        case .cover:
-            return CoverCapabilities(entity: liveEntity).hasAdjustableControls ? .coverControls(item) : nil
-        case .fan:
-            return FanCapabilities(entity: liveEntity).hasAdjustableControls ? .fanControls(item) : nil
-        default:
-            return nil
-        }
+    var hasControls: Bool {
+        guard item.type == .entity, let liveEntity else { return false }
+        return liveEntity.hasWatchControls
     }
 
     // MARK: - Entity state

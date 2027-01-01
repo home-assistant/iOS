@@ -65,15 +65,6 @@ struct XCGLoggerExportTests {
             """)
         }
         Current.database = { database }
-        // A log from a version without the rule for it, next to what the watch sent over.
-        let oldLog = AppConstants.LogsDirectory.appendingPathComponent("xcglogger-export-old-version.txt")
-        let watchLogs = AppConstants.LogsDirectory.appendingPathComponent("xcglogger-export-test.watch-logs.zip")
-        try Data(#"payload: ["gps": [52.359998, 4.885219]]"#.utf8).write(to: oldLog)
-        try Data("gps 52.359998".utf8).write(to: watchLogs)
-        defer {
-            try? FileManager.default.removeItem(at: oldLog)
-            try? FileManager.default.removeItem(at: watchLogs)
-        }
 
         let url = try #require(Current.Log.archiveURL(sanitized: true))
         defer { try? FileManager.default.removeItem(at: url) }
@@ -88,14 +79,6 @@ struct XCGLoggerExportTests {
         let payloads = try copy.read { try String.fetchAll($0, sql: "SELECT payload FROM locationHistory") }
         #expect(values == ["<latitude>"])
         #expect(payloads == [#"{"gps":"<coordinates>"}"#])
-
-        var log = Data()
-        var archived = Data()
-        _ = try archive.extract(#require(archive[oldLog.lastPathComponent])) { log.append($0) }
-        _ = try archive.extract(#require(archive[watchLogs.lastPathComponent])) { archived.append($0) }
-        #expect(String(decoding: log, as: UTF8.self) == #"payload: ["gps": <coordinates>]"#)
-        // What is not a log goes in as it is.
-        #expect(String(decoding: archived, as: UTF8.self) == "gps 52.359998")
     }
 
     @Test func catalystHandsTheLogsDirectoryToFinder() {

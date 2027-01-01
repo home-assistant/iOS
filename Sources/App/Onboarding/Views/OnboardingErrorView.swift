@@ -6,6 +6,8 @@ import SwiftUI
 struct OnboardingErrorView: View {
     @Environment(\.openURL) private var openURL
     @State private var viewAppeared: Bool = false
+    @State private var logsShare: ShareWrapper?
+    @State private var isExportingLogs = false
 
     let error: Error
 
@@ -75,16 +77,20 @@ struct OnboardingErrorView: View {
         NSAttributedString(string: L10n.Onboarding.ConnectionTestResult.errorCode + "\n" + value)
     }
 
-    @ViewBuilder
+    /// The archive is built when the button is tapped, not each time the screen is drawn.
     private var exportLogsView: some View {
-        Group {
-            if let archiveURL = Current.Log.archiveURL() {
-                ShareLink(item: archiveURL, label: {
-                    Text(Current.Log.exportTitle)
-                })
+        Button(Current.Log.exportTitle) {
+            isExportingLogs = true
+            Task {
+                logsShare = await LogsExporter.export()
+                isExportingLogs = false
             }
         }
         .buttonStyle(.primaryButton)
+        // One archive at a time: a second tap would build another and share it over the first.
+        .disabled(isExportingLogs)
+        // On the button, which is where the share sheet points to on an iPad.
+        .shareSheet(item: $logsShare)
         .padding(.horizontal)
     }
 

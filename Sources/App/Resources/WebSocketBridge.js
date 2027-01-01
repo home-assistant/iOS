@@ -166,32 +166,6 @@ const checkForMissingHassConnectionAndReload = () => {
     });
 };
 
-const setOverrideZoomEnabled = (shouldZoom) => {
-    // we know that the HA frontend creates this meta tag, so we can be lazy
-    const element = document.querySelector('meta[name="viewport"]');
-    if (element === null) {
-        return;
-    }
-
-    const ignoredBits = ['user-scalable', 'minimum-scale', 'maximum-scale'];
-    let elements = element['content']
-        .split(',')
-        .filter(contentItem => {
-            return ignoredBits.every(ignoredBit => !contentItem.includes(ignoredBit));
-        });
-
-    if (shouldZoom) {
-        elements.push('user-scalable=yes');
-    } else {
-        // setting minimum/maximum scale resets existing zoom if there is one, but it doesn't play nice with
-        // the overall 'page zoom' scaling that we add. users can generally unpinch 
-        elements.push('user-scalable=no');
-    }
-
-    element['content'] = elements.join(',');
-    console.log(`adjusted viewport to ${element['content']}`);
-};
-
 waitForHassConnection().then(({ conn }) => {
     conn.subscribeEvents(notifyThemeColors, 'themes_updated');
     conn.sendMessagePromise({type: 'frontend/get_themes'}).then(notifyThemeColors);

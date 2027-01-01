@@ -111,8 +111,8 @@ struct NativeTabBarMoreView: View {
                         NativeTabBarNotificationsToolbarItem(
                             viewModel: viewModel,
                             notifications: notifications,
-                            badgeColor: viewModel.badgeColor,
-                            badgeTextColor: viewModel.badgeTextColor
+                            badgeColor: viewModel.pageBadgeColor,
+                            badgeTextColor: viewModel.pageBadgeTextColor
                         )
                     }
                 } else {
@@ -126,8 +126,8 @@ struct NativeTabBarMoreView: View {
                     NativeTabBarNotificationsToolbarItem(
                         viewModel: viewModel,
                         notifications: notifications,
-                        badgeColor: viewModel.badgeColor,
-                        badgeTextColor: viewModel.badgeTextColor
+                        badgeColor: viewModel.pageBadgeColor,
+                        badgeTextColor: viewModel.pageBadgeTextColor
                     )
                     ToolbarSpacer(.fixed, placement: .topBarTrailing)
                 }

@@ -468,7 +468,7 @@ struct MagicItemWidgetInteractionTests {
 
 struct MagicItemWatchDisplayOnlyTests {
     @Test func sensorEntitiesAreDisplayOnly() {
-        for entityId in ["sensor.temperature", "binary_sensor.front_door"] {
+        for entityId in ["sensor.temperature", "binary_sensor.front_door", "person.anna", "weather.home"] {
             let item = MagicItem(id: entityId, serverId: "1", type: .entity)
             #expect(item.isWatchDisplayOnly, "\(entityId) should be display-only on the watch")
         }
@@ -484,6 +484,17 @@ struct MagicItemWatchDisplayOnlyTests {
 
         let folder = MagicItem(id: "folder", serverId: "", type: .folder)
         #expect(!folder.isWatchDisplayOnly)
+    }
+
+    @Test func itemsWhoseRowOpensTheirScreenRunNothingFromIt() {
+        for entityId in ["climate.thermostat", "media_player.kitchen", "timer.laundry", "lock.front_door"] {
+            let item = MagicItem(id: entityId, serverId: "1", type: .entity)
+            #expect(item.opensWatchScreen, "\(entityId) should open its screen on the watch")
+        }
+        #expect(!MagicItem(id: "light.kitchen", serverId: "1", type: .entity).opensWatchScreen)
+        #expect(!MagicItem(id: "sensor.temperature", serverId: "1", type: .entity).opensWatchScreen)
+        // The item type decides, not the id's domain.
+        #expect(!MagicItem(id: "climate.thermostat", serverId: "1", type: .script).opensWatchScreen)
     }
 }
 
@@ -530,9 +541,34 @@ struct DomainFeatureSupportTests {
         }
     }
 
+    @Test func watchScreenMembership() {
+        let expected: Set<Domain> = [
+            .alarmControlPanel, .climate, .counter, .date, .dateTime, .inputDatetime, .inputNumber, .inputSelect,
+            .inputText, .lawnMower, .mediaPlayer, .number, .remote, .select, .siren, .text, .time, .timer, .update,
+            .vacuum, .waterHeater,
+        ]
+        #expect(Set(Domain.watchScreenDomains) == expected, "Domain.watchScreenDomains membership changed")
+        // A lock's row opens its screen too, though a lock can be run from elsewhere.
+        for domain in Domain.allCases {
+            #expect(
+                domain.opensWatchScreen == (expected.contains(domain) || domain == .lock),
+                "opensWatchScreen mismatch for Domain.\(domain)"
+            )
+        }
+    }
+
+    @Test func watchScreenDomainsAreNeitherRunnableNorDisplayOnly() {
+        // The row's tap opens the screen; an action or a read-only screen competing for the same tap
+        // would be ambiguous.
+        for domain in Domain.watchScreenDomains {
+            #expect(!domain.isActionable, "Domain.\(domain) opens its screen but also has an action")
+            #expect(!domain.isWatchDisplayOnly, "Domain.\(domain) opens its screen but is display-only")
+        }
+    }
+
     @Test func watchSupportedMembership() {
         let expected: Set<Domain> = [
-            .automation, .button, .cover, .fan, .humidifier, .inputBoolean, .inputButton,
+            .automation, .button, .cover, .fan, .group, .humidifier, .inputBoolean, .inputButton,
             .light, .lock, .scene, .script, .switch, .valve,
         ]
         #expect(Set(Domain.watchSupported) == expected, "Domain.watchSupported membership changed")
@@ -547,7 +583,9 @@ struct DomainFeatureSupportTests {
     }
 
     @Test func watchDisplayOnlyMembership() {
-        let expected: Set<Domain> = [.sensor, .binarySensor]
+        let expected: Set<Domain> = [
+            .sensor, .binarySensor, .person, .deviceTracker, .weather, .camera, .image, .event,
+        ]
         #expect(Set(Domain.watchDisplayOnly) == expected, "Domain.watchDisplayOnly membership changed")
         for domain in Domain.allCases {
             #expect(
@@ -565,15 +603,26 @@ struct DomainFeatureSupportTests {
         }
     }
 
-    @Test func watchAddableIsRunnablePlusDisplayOnlyPlusControlScreen() {
-        #expect(Domain.watchAddable == Domain.watchSupported + Domain.watchDisplayOnly + Domain.controlScreenDomains)
+    @Test func olderWatchBuildsKeepTheDomainsTheyHaveARowFor() {
+        let expected: Set<Domain> = [
+            .automation, .button, .cover, .fan, .humidifier, .inputBoolean, .inputButton, .light, .lock, .scene,
+            .script, .switch, .valve, .sensor, .binarySensor, .climate, .vacuum,
+        ]
+        #expect(Set(Domain.watchLegacyAddable) == expected, "Domain.watchLegacyAddable membership changed")
+        #expect(Set(Domain.watchLegacyAddable).isSubset(of: Set(Domain.watchAddable)))
+    }
+
+    @Test func watchAddableIsRunnablePlusDisplayOnlyPlusScreen() {
+        #expect(Domain.watchAddable == Domain.watchSupported + Domain.watchDisplayOnly + Domain.watchScreenDomains)
         #expect(Set(Domain.watchSupported).isDisjoint(with: Set(Domain.watchDisplayOnly)))
-        #expect(Set(Domain.watchSupported).isDisjoint(with: Set(Domain.controlScreenDomains)))
-        #expect(Set(Domain.watchDisplayOnly).isDisjoint(with: Set(Domain.controlScreenDomains)))
+        #expect(Set(Domain.watchSupported).isDisjoint(with: Set(Domain.watchScreenDomains)))
+        #expect(Set(Domain.watchDisplayOnly).isDisjoint(with: Set(Domain.watchScreenDomains)))
+        // What CarPlay opens a control screen for, the watch does too.
+        #expect(Set(Domain.controlScreenDomains).isSubset(of: Set(Domain.watchScreenDomains)))
         for domain in Domain.watchAddable {
             #expect(
-                domain.isActionable || domain.isWatchDisplayOnly || domain.hasControlScreen,
-                "Domain.\(domain) is addable to the watch but neither runnable, display-only, nor control-screen"
+                domain.isActionable || domain.isWatchDisplayOnly || domain.opensWatchScreen,
+                "Domain.\(domain) is addable to the watch but neither runnable, display-only, nor opens its screen"
             )
         }
     }
@@ -592,6 +641,8 @@ struct DomainFeatureSupportTests {
             ("watchSupported", Domain.watchSupported),
             ("watchDisplayOnly", Domain.watchDisplayOnly),
             ("watchAddable", Domain.watchAddable),
+            ("watchScreenDomains", Domain.watchScreenDomains),
+            ("watchLegacyAddable", Domain.watchLegacyAddable),
             ("controlScreenDomains", Domain.controlScreenDomains),
             ("sensorWidgetSupported", Domain.sensorWidgetSupported),
         ]

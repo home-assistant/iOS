@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Wiederholen-Modus";
 "ui::card::media_player::shuffle" = "Zufallsmodus";
 "ui::card::media_player::sound_mode" = "Sound-Modus";
+"ui::card::media_player::source" = "Quelle";
 "ui::card::media_player::turn_off" = "Ausschalten";
 "ui::card::media_player::turn_on" = "Einschalten";
 "ui::card::media_player::volume" = "Lautstärke";
@@ -5005,6 +5006,7 @@ Tipp: Abonniere einen spezifischeren Ereignistyp oder verwende den Filter, um di
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Verbrauch von CO₂-neutralem Strom";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Verbrauch von CO₂-neutralem Strom konnte nicht berechnet werden";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Vergleich des Zeitraums {start} mit dem Zeitraum {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Andere";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Übererfasster Verbrauch";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Nicht erfasster Verbrauch";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Diagrammtyp ändern";
@@ -5041,6 +5043,8 @@ Tipp: Abonniere einen spezifischeren Ereignistyp oder verwende den Filter, um di
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Netto ins Netz eingespeist";
 "ui::panel::lovelace::cards::energy::no_data" = "Es sind keine Daten zum Anzeigen vorhanden. Es kann bis zu 2 Stunden dauern, bis neue Daten eintreffen, nachdem du dein Energie-Dashboard konfiguriert hast.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Für diesen Zeitraum liegen keine Daten vor.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Verbrauch";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Stromverbrauch";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Diese Karte gibt an, wie viel des von deinem Zuhause verbrauchten Stroms aus eigenen Quellen stammt (wie PV-Modulen oder Batterien).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Der Autarkiegrad konnte nicht berechnet werden";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Autarkiegrad";
