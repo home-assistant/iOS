@@ -377,7 +377,11 @@
 "ui::components::media-browser::no_items" = "Χωρίς στοιχεία";
 "ui::components::media-browser::play" = "Αναπαραγωγή";
 "ui::components::media-browser::this_device" = "This device";
+"ui::components::media-browser::tts::action_pick" = "Επιλογή";
+"ui::components::media-browser::tts::action_play" = "Πες";
 "ui::components::media-browser::tts::copy_voice_id" = "Αντιγραφή ID φωνής";
+"ui::components::media-browser::tts::example_message" = "Γεια σας {name}, μπορείτε να αναπαράγετε οποιοδήποτε κείμενο σε οποιαδήποτε υποστηριζόμενη συσκευή αναπαραγωγής πολυμέσων!";
+"ui::components::media-browser::tts::message" = "Μήνυμα";
 "ui::components::media-browser::tts::selected_voice_id" = "Επιλεγμένο ID φωνής";
 "ui::components::mount-picker::error::fetch_mounts" = "Παρουσιάστηκε σφάλμα κατά τη φόρτωση των τοποθεσιών.";
 "ui::components::mount-picker::error::no_supervisor" = "Ο χώρος αποθήκευσης δεν υποστηρίζεται στην εγκατάστασή σας.";
@@ -2866,6 +2870,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "Αυτή η έκδοση του Home Assistant δεν μπορεί να μεταδώσει το αρχείο καταγραφής.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Αναμονή για μηνύματα στην καταγραφή από {integration}…";
 "ui::panel::config::integrations::config_entry::manuf" = "από {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Απεγκατάσταση";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Διατήρηση";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Η απεγκατάσταση απέτυχε. Ελέγξτε τα αρχεία καταγραφής του Home Assistant για λεπτομέρειες.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "Το {name} προέρχεται από το Marketplace. Τα αρχεία του παραμένουν στο σύστημά σας, ενώ το Marketplace συνεχίζει να ελέγχει για ενημερώσεις έως ότου το απεγκαταστήσετε.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Επίσης, απεγκατάσταση του {name};";
 "ui::panel::config::integrations::config_entry::no_area" = "Καμία περιοχή";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Δεν υπάρχουν συσκευές ή οντότητες";
 "ui::panel::config::integrations::config_entry::part_of" = "Part of";
@@ -3030,8 +3039,45 @@
 "ui::panel::config::logs::show_condensed_logs" = "Εμφάνιση συμπυκνωμένων αρχείων καταγραφής";
 "ui::panel::config::logs::show_full_logs" = "Εμφάνιση ακατέργαστων αρχείων καταγραφής";
 "ui::panel::config::logs::supervisor_logs" = "Supervisor logs";
+"ui::panel::config::lorawan::add_device" = "Add device";
+"ui::panel::config::lorawan::add_device_dialog::choose_connection" = "Choose a connection";
+"ui::panel::config::lorawan::add_device_dialog::instructions" = "To add a device to this connection, please visit the management console.";
+"ui::panel::config::lorawan::add_device_dialog::no_console" = "This connection does not provide a management console URL.";
+"ui::panel::config::lorawan::add_device_dialog::open_console" = "Open management console";
+"ui::panel::config::lorawan::all_connections" = "All connections";
+"ui::panel::config::lorawan::application" = "Application";
+"ui::panel::config::lorawan::battery" = "Battery";
+"ui::panel::config::lorawan::connection" = "Connection";
+"ui::panel::config::lorawan::dev_eui" = "DevEUI";
 "ui::panel::config::lorawan::device" = "Device";
 "ui::panel::config::lorawan::devices" = "Devices";
+"ui::panel::config::lorawan::downlink_margin" = "Downlink margin";
+"ui::panel::config::lorawan::external_power" = "External power";
+"ui::panel::config::lorawan::gateway" = "Gateway";
+"ui::panel::config::lorawan::gateways" = "Gateways on last uplink";
+"ui::panel::config::lorawan::last_join" = "Last join";
+"ui::panel::config::lorawan::last_status" = "Last status report";
+"ui::panel::config::lorawan::last_uplink" = "Last uplink";
+"ui::panel::config::lorawan::no_devices" = "No LoRaWAN devices found";
+"ui::panel::config::lorawan::not_observed" = "Not observed";
+"ui::panel::config::lorawan::overview::connections" = "Connections";
+"ui::panel::config::lorawan::overview::devices_count" = "{count} {count, plural, one {device} other {devices}}";
+"ui::panel::config::lorawan::overview::load_error" = "Could not load LoRaWAN connections.";
+"ui::panel::config::lorawan::overview::network" = "My network";
+"ui::panel::config::lorawan::overview::no_connections" = "Δεν υπάρχουν διαθέσιμες συνδέσεις LoRaWAN.";
+"ui::panel::config::lorawan::overview::show_map" = "Show map";
+"ui::panel::config::lorawan::overview::total_connections" = "{count} {count, plural, one {connection} other {connections}}";
+"ui::panel::config::lorawan::rssi" = "RSSI";
+"ui::panel::config::lorawan::search" = "Search devices or connections";
+"ui::panel::config::lorawan::snr" = "SNR";
+"ui::panel::config::lorawan::support::integration_not_configured" = "Set up the device integration to add this device to Home Assistant.";
+"ui::panel::config::lorawan::support::missing_identity" = "The device type could not be identified.";
+"ui::panel::config::lorawan::support::unsupported_model" = "This device model is not supported by a configured integration.";
+"ui::panel::config::lorawan::title" = "LoRaWAN";
+"ui::panel::config::lorawan::topology::load_error" = "Could not load the LoRaWAN network.";
+"ui::panel::config::lorawan::topology::search" = "Find a device or gateway";
+"ui::panel::config::lorawan::topology::title" = "LoRaWAN network";
+"ui::panel::config::lorawan::topology::unobserved" = "No gateway observed";
 "ui::panel::config::lovelace::dashboards::cant_edit_yaml" = "Τα ταμπλό που δημιουργήθηκαν με YAML δεν μπορούν να επεξεργαστούν από τη διεπαφή χρήστη. Αλλάξτε τα στο configuration.yaml.";
 "ui::panel::config::lovelace::dashboards::caption" = "Ταμπλό";
 "ui::panel::config::lovelace::dashboards::conf_mode::yaml" = "Αρχείο YAML";
@@ -3698,6 +3744,35 @@
   other {σεναρίων}\
 }";
 "ui::panel::config::script::trace::edit_script" = "Επεξεργασία σεναρίου";
+"ui::panel::config::serial::available" = "Διαθέσιμο";
+"ui::panel::config::serial::available_description" = "Αυτές οι θύρες είναι συνδεδεμένες αλλά δεν χρησιμοποιούνται από καμία ενσωμάτωση ή εφαρμογή.";
+"ui::panel::config::serial::can_be_used_with" = "Μπορεί να χρησιμοποιηθεί με {integrations}";
+"ui::panel::config::serial::connected" = "Συνδεδεμένο";
+"ui::panel::config::serial::connected_description" = "Αυτές οι θύρες χρησιμοποιούνται από τουλάχιστον μία ενσωμάτωση ή εφαρμογή.";
+"ui::panel::config::serial::consumer_not_running" = "{name} (δεν λειτουργεί)";
+"ui::panel::config::serial::disconnected" = "Αποσυνδεδεμένο";
+"ui::panel::config::serial::disconnected_description" = "Αυτές οι θύρες χρησιμοποιούνται από μια ενσωμάτωση ή μια εφαρμογή, αλλά προς το παρόν δεν είναι συνδεδεμένες.";
+"ui::panel::config::serial::discovered_by" = "Ανακαλύφθηκε από {integration}, ρυθμίστε το";
+"ui::panel::config::serial::fields::bcd_device" = "Ανανέωση συσκευής";
+"ui::panel::config::serial::fields::description" = "Περιγραφή";
+"ui::panel::config::serial::fields::device" = "Συσκευή";
+"ui::panel::config::serial::fields::interface_description" = "Περιγραφή διεπαφής";
+"ui::panel::config::serial::fields::interface_number" = "Αριθμός διεπαφής";
+"ui::panel::config::serial::fields::manufacturer" = "Κατασκευαστής";
+"ui::panel::config::serial::fields::pid" = "ID προϊόντος";
+"ui::panel::config::serial::fields::resolved_device" = "Επιλυμένη συσκευή";
+"ui::panel::config::serial::fields::serial_number" = "Σειριακός αριθμός";
+"ui::panel::config::serial::fields::vid" = "ID προμηθευτή";
+"ui::panel::config::serial::loading_error" = "Δεν κατέστη δυνατή η φόρτωση των σειριακών θυρών";
+"ui::panel::config::serial::no_ports" = "Δεν εντοπίστηκαν σειριακές θύρες";
+"ui::panel::config::serial::port_information" = "Πληροφορίες θύρας";
+"ui::panel::config::serial::serial_number" = "S/N: {serial_number}";
+"ui::panel::config::serial::status_disconnected" = "Οι θύρες αποσυνδέθηκαν";
+"ui::panel::config::serial::status_ok" = "Ολες οι θύρες είναι συνδεδεμένες";
+"ui::panel::config::serial::status_summary" = "{in_use}/{total} συνδεδεμένες θύρες σε χρήση";
+"ui::panel::config::serial::status_summary_disconnected" = "Το {count} αποσυνδέθηκε";
+"ui::panel::config::serial::title" = "Σειριακή";
+"ui::panel::config::serial::used_by_modbus" = "Χρησιμοποιείται από το Modbus";
 "ui::panel::config::ssdp::copy_to_clipboard" = "Αντιγραφή στο πρόχειρο";
 "ui::panel::config::ssdp::discovery_information" = "Πληροφορίες ανακάλυψης";
 "ui::panel::config::ssdp::name" = "Ονομα";
@@ -5283,8 +5358,228 @@
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Αυτή η προβολή θα διαγραφεί.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Αυτή η προβολή και όλα τα τμήματά της θα διαγραφούν.";
 "ui::panel::lovelace::views::unnamed_view" = "Προβολή χωρίς όνομα";
+"ui::panel::marketplace::column::available_version" = "Διαθέσιμη έκδοση";
+"ui::panel::marketplace::column::downloads" = "Λήψεις";
 "ui::panel::marketplace::column::installed_version" = "Εγκατεστημένη έκδοση";
+"ui::panel::marketplace::column::last_updated" = "Δραστηριότητα";
+"ui::panel::marketplace::column::name" = "Όνομα αποθετηρίου";
+"ui::panel::marketplace::column::source" = "Πηγή";
+"ui::panel::marketplace::column::stars" = "Αστέρια";
+"ui::panel::marketplace::column::status" = "Κατάσταση";
+"ui::panel::marketplace::column::type" = "Τύπος";
+"ui::panel::marketplace::common::install" = "Εγκατάσταση";
+"ui::panel::marketplace::common::learn_more" = "Μάθετε περισσότερα";
+"ui::panel::marketplace::common::reload" = "Επαναφόρτωση";
+"ui::panel::marketplace::common::repository" = "Αποθετήριο";
+"ui::panel::marketplace::common::retry" = "Δοκιμή ξανά";
+"ui::panel::marketplace::common::show" = "Εμφάνιση λεπτομερειών";
+"ui::panel::marketplace::common::type::integration" = "Ενσωμάτωση";
+"ui::panel::marketplace::common::type::plugin" = "Ταμπλό";
+"ui::panel::marketplace::common::type::template" = "Πρότυπο";
 "ui::panel::marketplace::common::type::theme" = "Θέμα";
+"ui::panel::marketplace::common::uninstall" = "Απεγκατάσταση";
+"ui::panel::marketplace::common::unknown_error" = "Αγνωστο σφάλμα, ελέγξτε τα αρχεία καταγραφής του Home Assistant";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Δεν έχετε προσθέσει ακόμα κανένα αποθετήριο από κάποιον σύνδεσμο.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Δεν ήταν δυνατή η κατάργηση ορισμένων αποθετηρίων.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Η αφαίρεση απέτυχε";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Απεγκαταστήστε το πρώτα";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {Το επιλεγμένο αποθετήριο δεν εμφανίζεται πλέον στο Marketplace. Μπορείτε να το προσθέσετε ξανά αργότερα.}\
+  other {Τα {count} επιλεγμένα αποθετήρια δεν εμφανίζονται πλέον στο Marketplace. Μπορείτε να τα προσθέσετε ξανά αργότερα.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Κατάργηση επιλεγμένων αποθετηρίων;";
+"ui::panel::marketplace::custom_repositories::remove_text" = "Δεν εμφανίζεται πλέον στο Marketplace. Μπορείτε να το προσθέσετε ξανά αργότερα.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "Αφαίρεση {name} από την λίστα;";
+"ui::panel::marketplace::custom_repositories::title" = "Προσαρμοσμένα αποθετήρια";
+"ui::panel::marketplace::dashboard::empty_header" = "Δεν υπάρχει ακόμα τίποτα στο Marketplace";
+"ui::panel::marketplace::dashboard::empty_text" = "Το Marketplace λαμβάνει τη λίστα του από τον κατάλογο της κοινότητας, στον οποίο δεν ήταν ακόμη δυνατή η πρόσβαση. Η λίστα εμφανίζεται εδώ μόλις φορτώσει.";
+"ui::panel::marketplace::dashboard::no_data" = "Δεν υπάρχουν αποθετήρια που να ταιριάζουν με την αναζήτηση και τα φίλτρα";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Δεν βρέθηκε το αποθετήριο";
+"ui::panel::marketplace::dashboard::search" = "Αναζήτηση {number} {number, plural,\
+  one {αποθετηρίου}\
+  other {αποθετηρίων}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "Η σύνδεση με το GitHub δεν λειτουργεί πλέον. Επαναρυθμίστε την ενσωμάτωση του Marketplace για να συνδεθείτε ξανά με το GitHub.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "Εχει επιτευχθεί το όριο χρήσης του GitHub API. Το Marketplace θα λειτουργήσει ξανά μόλις γίνει επαναφορά του ορίου.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "Η ενσωμάτωση Marketplace έχει καταργηθεί.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "Το Marketplace είναι μη διαθέσιμο, ελέγξτε τα αρχεία καταγραφής του Home Assistant για περισσότερες πληροφορίες.";
+"ui::panel::marketplace::dialog::disabled::title" = "Το Marketplace είναι απενεργοποιημένο";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Απόρριψη";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {Το νέο αποθετήριο δεν θα επισημαίνεται πλέον ως νέο.}\
+  other {Τα {count} νέα αποθετήρια δεν θα επισημαίνονται πλέον ως νέα.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Απόρριψη νέων αποθετηρίων;";
+"ui::panel::marketplace::dialog::error::title" = "Σφάλμα";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "This deletes {count, plural, one {its entry} other {its # entries}} with their devices and entities, and uninstalls {name}. This cannot be undone.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Διαγραφή και απεγκατάσταση του {name}";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Διαγραφή και απεγκατάσταση";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Παραβλέφθηκε";
+"ui::panel::marketplace::dialog::in_use::message" = "Το {name} εξακολουθεί να είναι εγκατεστημένο, και αυτή η εγκατάσταση λειτουργεί με βάση τα αρχεία που εγκατέστησε το Marketplace. Χωρίς αυτά, δεν θα μπορούσε να φορτωθεί και θα άφηνε πίσω τις συσκευές και τις οντότητές του. Διαγράψτε το πρώτα, ή αφήστε το Marketplace να το διαγράψει και να απεγκαταστήσει το {name} για εσάς.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} είναι σε χρήση.";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Προβολή ενσωμάτωσης";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Συμπερίληψη";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Οι ενημερώσεις θα περιλαμβάνουν εκδόσεις που φέρουν την ένδειξη \"προ-κυκλοφορίας\" στο GitHub, όπως οι εκδόσεις beta και οι υποψήφιες για κυκλοφορία (release candidates). Αυτές προορίζονται για δοκιμαστές και ενδέχεται να περιέχουν ασταθείς αλλαγές. Εάν τις εξαιρέσετε ξανά αργότερα, μια εγκατεστημένη έκδοση προ-κυκλοφορίας θα παραμείνει μέχρι να κυκλοφορήσει μια νεότερη σταθερή έκδοση.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Συμπερίληψη εκδόσεων προ-κυκλοφορίας του {name};";
+"ui::panel::marketplace::dialog::reload::confirm" = "Θέλετε να το κάνετε αυτό τώρα;";
+"ui::panel::marketplace::dialog::reload::description" = "Πρέπει να ανανεώσετε τη σελίδα στο πρόγραμμα περιήγησής σας για να χρησιμοποιηθούν οι ενημερωμένοι πόροι.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "Δεν ήταν δυνατή η επαλήθευση των ρυθμίσεων ορισμένων επιλεγμένων αποθετηρίων.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "Δεν είναι δυνατός ο έλεγχος των αποθετηρίων";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Δεν ήταν δυνατή η απεγκατάσταση ορισμένων αποθετηρίων.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Η απεγκατάσταση απέτυχε";
+"ui::panel::marketplace::dialog::uninstall::message" = "Αυτό αφαιρεί τα αρχεία που εγκατέστησε το Marketplace για αυτό.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {Το επιλεγμένο αποθετήριο θα απεγκατασταθεί. Με αυτόν τον τρόπο θα διαγραφούν τα αρχεία που είχε εγκαταστήσει το Marketplace για αυτό.}\
+  other {Τα {count} επιλεγμένα αποθετήρια θα απεγκατασταθούν. Με αυτόν τον τρόπο θα διαγραφούν τα αρχεία που είχε εγκαταστήσει το Marketplace για αυτά.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {Το επιλεγμένο αποθετήριο} other {Τα επιλεγμένα αποθετήρια {count} }} θα απεγκατασταθούν. {in_use, plural, one {Η ρύθμιση ενός από αυτά} other {Οι ρυθμίσεις # από αυτά}} θα διαγραφούν μαζί με τις συσκευές και τις οντότητές τους. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Απεγκατάσταση επιλεγμένων αποθετηρίων;";
+"ui::panel::marketplace::dialog::uninstall::title" = "Απεγκατάσταση του {name};";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Για να προσθέσετε ένα αποθετήριο, απαιτείται σύνδεση με το GitHub. Οταν επιλέξετε «Προσθήκη», θα σας ζητηθεί να συνδεθείτε πρώτα με το GitHub.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Προσθέστε κάτι που δεν υπάρχει ακόμα στο Marketplace, απευθείας από τη σελίδα του στο GitHub. Οπως όλα τα στοιχεία του Marketplace, έχει δημιουργηθεί από την κοινότητα και δεν έχει ελεγχθεί ούτε αξιολογηθεί από την ομάδα του Home Assistant.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "Σύνδεσμος GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "Η διεύθυνση της σελίδας του στο GitHub, όπως https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Προσθήκη από σύνδεσμο GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Τύπος";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Τι προσθέτει στο Home Assistant. Η τεκμηρίωσή του συνήθως αναφέρει ποιο είναι.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Αυτό περιέχει περισσότερα από ένα είδη. Επιλέξτε αυτό που θέλετε να προσθέσετε.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Δεν είναι ξεκάθαρο τι προσθέτει αυτό στο Home Assistant. Επιλέξτε τι είναι.";
+"ui::panel::marketplace::dialog_install::already_installing" = "Η εγκατάσταση βρίσκεται ήδη σε εξέλιξη, περίμενε λίγο.";
+"ui::panel::marketplace::dialog_install::install_failed" = "Η εγκατάσταση απέτυχε. Ελέγξτε τα αρχεία καταγραφής του Home Assistant για περισσότερες πληροφορίες.";
+"ui::panel::marketplace::dialog_install::install_intro" = "Αυτό εγκαθιστά το {name} έκδοση {version} στο Home Assistant.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} έχει εγκατασταθεί";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "Το {name} δεν έχει ρυθμιστεί από τη διεπαφή χρήστη. Η τεκμηρίωσή του εξηγεί πώς να το ρυθμίσετε και να το χρησιμοποιήσετε. Το Home Assistant το φορτώνει μετά από επανεκκίνηση.";
+"ui::panel::marketplace::dialog_install::loading" = "Φόρτωση αποθετηρίου";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Η διαχείριση των πόρων του πίνακα ελέγχου γίνεται σε YAML, επομένως προσθέστε αυτόν τον πόρο στη διαμόρφωσή σας μετά την εγκατάσταση:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "Η εγκατάσταση γίνεται με δική σας ευθύνη";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "Το {repository} έχει δημιουργηθεί από τον/την {authors}. Δεν έχει ελεγχθεί ούτε υποστηρίζεται από το έργο του Home Assistant.";
+"ui::panel::marketplace::dialog_install::no_releases" = "Δεν υπάρχουν άλλες εκδόσεις για να επιλέξετε.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "Μία παλαιότερη έκδοση μπορεί ακόμα να λειτουργεί, επιλέξτε μία παρακάτω.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Προέκδοση";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "Αυτό εγκαθιστά την έκδοση {version} του {name} ξανά.";
+"ui::panel::marketplace::dialog_install::release" = "Έκδοση";
+"ui::panel::marketplace::dialog_install::release_installed" = "Εγκατεστημένο";
+"ui::panel::marketplace::dialog_install::release_latest" = "Τελευταία";
+"ui::panel::marketplace::dialog_install::release_warning" = "Για να επιστρέψετε σε μια προηγούμενη έκδοση, η επαναφορά ενός αντιγράφου ασφαλείας είναι ο ασφαλέστερος τρόπος.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "Δεν ήταν δυνατή η φόρτωση των εκδόσεων.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Καταλαβαίνω ότι αυτό αντικαθιστά την ενσωματωμένη ενσωμάτωση";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "Αυτό αντικαθιστά την ενσωμάτωση {domain} που υπάρχει στο ίδιο το Home Assistant";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "Το {repository} χρησιμοποιεί τον τομέα {domain}, ο οποίος ανήκει σε μια ενσωμάτωση που παρέχεται μαζί με το Home Assistant. Μετά από επανεκκίνηση, το Home Assistant φορτώνει αυτή την ενσωμάτωση αντί της δικής του ενσωμάτωσης, για όλα όσα έχετε ρυθμίσει μέσω αυτής. Οι συσκευές και οι υπηρεσίες που έχετε ήδη ρυθμίσει ενδέχεται να σταματήσουν να λειτουργούν. Οι διορθώσεις και οι βελτιώσεις στην ενσωμάτωση του ίδιου του Home Assistant δεν θα σας παρέχονται πλέον μέσω των ενημερώσεων του Home Assistant, και η ομάδα του Home Assistant δεν μπορεί να σας βοηθήσει με προβλήματα που προκαλεί αυτή η ενσωμάτωση. Για να επιστρέψετε στην ενσωμάτωση του ίδιου του Home Assistant, απεγκαταστήστε την και κάντε επανεκκίνηση του Home Assistant.";
+"ui::panel::marketplace::dialog_install::restart" = "Το Home Assistant χρειάζεται επανεκκίνηση για να ξεκινήσετε να χρησιμοποιείτε την νέα έκδοση.";
+"ui::panel::marketplace::dialog_install::update_intro" = "Αυτό ενημερώνει το {name} από την έκδοση {installed} στην έκδοση {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Προβολή τεκμηρίωσης";
+"ui::panel::marketplace::discover::intro" = "Δημιουργήθηκαν από μέλη της κοινότητας και μοιράζονται με όλους. Ακολουθούν μερικά για αρχή, ή μπορείτε να δείτε όλα τα περιεχόμενα.";
+"ui::panel::marketplace::discover::popular" = "Δημοφιλή";
+"ui::panel::marketplace::discover::see_all" = "Δείτε όλα";
+"ui::panel::marketplace::discover::title" = "Κάντε το Home Assistant δικό σας";
+"ui::panel::marketplace::discover::updated" = "Πρόσφατα ενημερωμένο";
+"ui::panel::marketplace::entry::disabled" = "Το Marketplace είναι απενεργοποιημένο. Ενεργοποιήστε το στη σελίδα ενσωμάτωσης για να το χρησιμοποιήσετε.";
+"ui::panel::marketplace::entry::failed" = "Δεν ήταν δυνατή η φόρτωση του Marketplace, ελέγξτε τα αρχεία καταγραφής του Home Assistant για περισσότερες πληροφορίες.";
+"ui::panel::marketplace::entry::failed_reason" = "Δεν ήταν δυνατή η φόρτωση του Marketplace: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Ανοιγμα σελίδας ενσωμάτωσης";
+"ui::panel::marketplace::entry::retrying" = "Δεν ήταν ακόμα δυνατή η εκκίνηση του Marketplace, θα γίνει νέα προσπάθεια σε λίγο";
+"ui::panel::marketplace::filters::connectivity" = "Connectivity";
+"ui::panel::marketplace::filters::integration_category" = "Category";
+"ui::panel::marketplace::filters::source" = "Πηγή";
+"ui::panel::marketplace::filters::status" = "Κατάσταση";
+"ui::panel::marketplace::filters::type" = "Τύπος";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Συνδέστε το GitHub για να προσθέσετε το προσαρμοσμένο αποθετήριο {repository} και, στη συνέχεια, ανοίξτε ξανά τον σύνδεσμο.";
+"ui::panel::marketplace::github::connect" = "Σύνδεση GitHub";
+"ui::panel::marketplace::github::rate_limited" = "Το GitHub περιορίζει τον αριθμό των προσπελάσεων που μπορεί να πραγματοποιήσει το Marketplace χωρίς σύνδεση με το GitHub. Προσπαθήστε ξανά αργότερα ή συνδεθείτε στο GitHub για να αυξήσετε το όριο.";
+"ui::panel::marketplace::github::rate_limited_title" = "Εξαντλήθηκε το όριο του GitHub";
+"ui::panel::marketplace::load_failed" = "Δεν ήταν δυνατή η φόρτωση των δεδομένων του Marketplace: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Προσαρμοσμένα αποθετήρια";
+"ui::panel::marketplace::menu::dismiss" = "Απόρριψη νέων αποθετηρίων";
+"ui::panel::marketplace::menu::documentation" = "Τεκμηρίωση";
+"ui::panel::marketplace::menu::download_source" = "Λήψη πηγής";
+"ui::panel::marketplace::my::add_repository_description" = "Προσθήκη του προσαρμοσμένου αποθετηρίου {repository} στο Marketplace;";
+"ui::panel::marketplace::my::add_repository_title" = "Προσθήκη προσαρμοσμένου αποθετηρίου";
+"ui::panel::marketplace::my::error" = "Παρουσιάστηκε άγνωστο σφάλμα";
+"ui::panel::marketplace::my::faq_link" = "Συχνές ερωτήσεις για το Home Assistant μου";
+"ui::panel::marketplace::my::not_supported" = "Αυτή η ανακατεύθυνση δεν υποστηρίζεται. Ανατρέξτε στο {link} για να δείτε τις υποστηριζόμενες ανακατευθύνσεις και την έκδοση στην οποία εισήχθησαν.";
+"ui::panel::marketplace::my::repository_not_found" = "Το αποθετήριο {repository} δεν βρέθηκε";
+"ui::panel::marketplace::not_loaded" = "Το Marketplace δεν είναι διαθέσιμο. Δεν φορτώνεται ούτε στη λειτουργία ανάκτησης ούτε όταν αποτυγχάνει η εκκίνησή του, ελέγξτε τα αρχεία καταγραφής του Home Assistant για περισσότερες πληροφορίες.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {Εγινε λήψη {count} φορά }\
+  other {Εγινε λήψη {count} φορές}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Τελευταία αλλαγή στο GitHub {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Δημιουργήθηκε από {authors}, {count, plural,\
+  one {ένα από τα πολλά άτομα}\
+  other {μερικά από τα πολλά άτομα}\
+} που μοιράζονται την δουλειά τους με την κοινότητα του Home Assistant. Δεν έχει δοκιμαστεί ούτε αξιολογηθεί από το Home Assistant.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Δημιουργήθηκε από ένα από τα πολλά άτομα που μοιράζονται την εργασία τους με την κοινότητα του Home Assistant. Δεν έχει δοκιμαστεί ούτε αξιολογηθεί από το Home Assistant.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "Δεν υπάρχουν ανοιχτά issues ή pull requests στο GitHub";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} ανοιχτό issue ή pull request στο GitHub}\
+  other {{count} ανοιχτά issues ή pull requests στο GitHub}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} αστέρι στο GitHub}\
+  other {{count} αστέρια στο GitHub}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Δημιουργήθηκε από την κοινότητα";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Παρακολούθηση ζητημάτων";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Περιλαμβάνονται οι εκδόσεις προ-κυκλοφορίας";
+"ui::panel::marketplace::repository::details::requires" = "Απαιτείται το Home Assistant {version} ή νεότερη έκδοση";
+"ui::panel::marketplace::repository::details::source_code" = "Προβολή πηγαίου κώδικα";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Ενημερώστε το Home Assistant, ή επιλέξτε μια παλαιότερη έκδοση μέσω της επιλογής Εγκατάσταση άλλης έκδοσης στο μενού.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "Το {name} έχει εγκατασταθεί και ρυθμιστεί.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "Το {name} είναι εγκατεστημένο. Ρυθμίστε το για να ξεκινήσετε να το χρησιμοποιείτε.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "Το {name} έχει εγκατασταθεί. Η ρύθμισή του δεν γίνεται μέσω της διεπαφής χρήστη, αλλά η τεκμηρίωσή του εξηγεί πώς να το ρυθμίσετε και να το χρησιμοποιήσετε.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Άνοιγμα ενσωμάτωσης";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Άνοιγμα προφίλ";
+"ui::panel::marketplace::repository::next_step::plugin" = "Το {name} είναι εγκατεστημένο και έχει προστεθεί στους πόρους του ταμπλό σας. Προσθέστε το σε ένα ταμπλό μέσω του επεξεργαστή πινάκων.";
+"ui::panel::marketplace::repository::next_step::restart" = "Το Home Assistant πρέπει να επανεκκινηθεί για να αρχίσετε να χρησιμοποιείτε το {name}.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Επανεκκίνηση του Home Assistant";
+"ui::panel::marketplace::repository::next_step::set_up" = "Ρύθμιση";
+"ui::panel::marketplace::repository::next_step::template" = "Το {name} είναι εγκατεστημένο. Η τεκμηρίωσή του εξηγεί πως να το χρησιμοποιήσετε στα πρότυπά σας.";
+"ui::panel::marketplace::repository::next_step::theme" = "Το {name} είναι εγκατεστημένο. Επιλέξτε το στο προφίλ σας για να το χρησιμοποιήσετε.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "Η νεότερη έκδοση χρειάζεται το Home Assistant έκδοση {version} ή νεότερη.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "Η νεότερη έκδοση χρειάζεται μια νεότερη έκδοση του Home Assistant.";
+"ui::panel::marketplace::repository::status::available" = "Η έκδοση {version} είναι διαθέσιμη για εγκατάσταση.";
+"ui::panel::marketplace::repository::status::not_installed" = "Δεν έχει εγκατασταθεί";
+"ui::panel::marketplace::repository::status::pending_restart" = "Απαιτείται επανεκκίνηση";
+"ui::panel::marketplace::repository::status::update_available" = "Διαθέσιμη ενημέρωση";
+"ui::panel::marketplace::repository::version_installed" = "Εγκατεστημένη έκδοση {version}";
+"ui::panel::marketplace::repository::version_skipped" = "Εγκαταστάθηκε η έκδοση {installed}, η έκδοση {version} παραλείφθηκε";
+"ui::panel::marketplace::repository::version_update" = "Εγκατεστημένη έκδοση {installed} , διαθέσιμη έκδοση {version}";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Απόρριψη νέων";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Εξαίρεση εκδόσεων προ-κυκλοφορίας";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Συμπερίληψη εκδόσεων προ-κυκλοφορίας";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Εγκατάσταση άλλης έκδοσης";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Παρακολούθηση ζητημάτων";
+"ui::panel::marketplace::repository_menu::reinstall" = "Επαναεγκατάσταση";
+"ui::panel::marketplace::repository_menu::update_information" = "Ανανέωση πληροφοριών";
+"ui::panel::marketplace::repository_source::catalog" = "Κατάλογος κοινότητας";
+"ui::panel::marketplace::repository_source::custom" = "Προσαρμοσμένα αποθετήρια";
+"ui::panel::marketplace::repository_status::default" = "Διαθέσιμο";
+"ui::panel::marketplace::repository_status::installed" = "Εγκατεστημένο";
+"ui::panel::marketplace::repository_status::new" = "Νέο";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Διαθέσιμη ενημέρωση";
+"ui::panel::marketplace::repository_status::update_skipped" = "Η ενημέρωση παραλείφθηκε";
+"ui::panel::marketplace::tabs::add_from_link" = "Προσθήκη από σύνδεσμο";
+"ui::panel::marketplace::tabs::browse" = "Περιήγηση";
+"ui::panel::marketplace::tabs::discover" = "Ανακαλύψτε";
+"ui::panel::marketplace::tabs::installed" = "Εγκατεστημένο";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# ενημέρωση}\
+  other {# ενημερώσεις}\
+}";
+"ui::panel::marketplace::warning::continue" = "Συνέχεια";
+"ui::panel::marketplace::warning::go_back" = "Πίσω";
+"ui::panel::marketplace::warning::intro" = "Τα στοιχεία του Marketplace δημιουργούνται από μέλη της κοινότητας και δεν ελέγχονται από το έργο του Home Assistant. Αντιμετωπίστε τα όπως τα πρόσθετα οποιουδήποτε άλλου λογισμικού.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Παρακολουθήστε το σύστημά σας μετά την εγκατάσταση.";
+"ui::panel::marketplace::warning::mindful::read" = "Διαβάστε την τεκμηρίωση και κατανοήστε ποιες αλλαγές κάνει το στοιχείο.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Αν παρουσιαστεί κάποιο πρόβλημα, απεγκαταστήστε το αμέσως.";
+"ui::panel::marketplace::warning::mindful_title" = "Γι' αυτό να είστε προσεκτικοί";
+"ui::panel::marketplace::warning::risks::access" = "Αποκτήσει πρόσβαση και να ελέγχει τα πάντα στο Home Assistant";
+"ui::panel::marketplace::warning::risks::data" = "Κοινοποιήσει τα δεδομένα σας σε τρίτους";
+"ui::panel::marketplace::warning::risks::internet" = "Συνδεθεί στο ίντερνετ";
+"ui::panel::marketplace::warning::risks::stability" = "Επιβραδύνει ή να προκαλέσει σφάλμα στο Home Assistant";
+"ui::panel::marketplace::warning::risks_title" = "Οτιδήποτε εγκαταστήσετε μπορεί να";
+"ui::panel::marketplace::warning::title" = "Πριν προχωρήσετε στην εγκατάσταση από το Marketplace";
+"ui::panel::marketplace::warning::understand" = "Κατανοώ τους κινδύνους και συμφωνώ";
 "ui::panel::my::component_not_loaded" = "Αυτή η ανακατεύθυνση δεν υποστηρίζεται από την υπόσταση του Home Assistant σας. Χρειάζεστε την ενσωμάτωση {integration} για να χρησιμοποιήσετε αυτή την ανακατεύθυνση.";
 "ui::panel::my::documentation" = "Τεκμηρίωση";
 "ui::panel::my::download_app" = "Κάντε κλικ εδώ για να κατεβάσετε την εφαρμογή";

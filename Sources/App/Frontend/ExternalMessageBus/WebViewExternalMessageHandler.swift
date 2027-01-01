@@ -621,7 +621,7 @@ final class WebViewExternalMessageHandler: @preconcurrency WebViewExternalMessag
             return
         }
 
-        if Current.sceneManager.supportsMultipleScenes, Current.isCatalyst {
+        if Current.sceneManager.supportsMultipleScenes, Current.isMac {
             // On macOS, open Assist in its own SwiftUI window (see `HAApp`). Its params can't be passed into
             // a plain `WindowGroup`, so configure the shared model before activating the scene.
             AssistWindowModel.shared.configure(
@@ -660,7 +660,12 @@ final class WebViewExternalMessageHandler: @preconcurrency WebViewExternalMessag
     }
 
     func scanImprov() {
-        switch Current.bluetoothPermissionStatus {
+        scanImprov(bluetoothPermission: Current.bluetoothPermissionStatus)
+    }
+
+    /// `scanImprov()` with the permission explicit, so tests can drive it.
+    func scanImprov(bluetoothPermission: CBManagerAuthorization) {
+        switch bluetoothPermission {
         case .denied, .restricted:
             break
         case .allowedAlways:
@@ -668,7 +673,7 @@ final class WebViewExternalMessageHandler: @preconcurrency WebViewExternalMessag
             improvManager.scan()
         default:
             // Mac Catalyst doesn't trigger bluetooth permission for some reason
-            guard !Current.isCatalyst else { return }
+            guard !Current.isMac else { return }
             let bluetoothPermissionView = UIHostingController(rootView: BluetoothPermissionView())
             webViewController?.presentOverlayController(controller: bluetoothPermissionView, animated: true)
         }

@@ -1,5 +1,6 @@
 @testable import HomeAssistant
 @testable import Shared
+import SharedTesting
 import SwiftUI
 import Testing
 import UIKit
@@ -68,6 +69,62 @@ struct DownloadManagerViewModelTests {
         }
         viewModel.cancelDownload()
         viewModel.deleteFile()
+    }
+
+    /// Shows a view in the host's own scene and returns its window once the view has appeared.
+    private func show(_ view: some View) async -> UIWindow {
+        var hasAppeared = false
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        window.rootViewController = UIHostingController(rootView: view.onAppear { hasAppeared = true })
+        window.isHidden = false
+        let didAppear = await waitUntil { hasAppeared }
+        #expect(didAppear)
+        return window
+    }
+
+    @Test(.sharedState) func aFinishedDownloadOpensTheDownloadsFolderOnAMac() async {
+        guard #available(iOS 17.0, *) else { return }
+        Current.isMac = true
+        let previousOpener = URLOpener.shared
+        let opener = MockURLOpener()
+        URLOpener.shared = opener
+        defer { URLOpener.shared = previousOpener }
+        let viewModel = DownloadManagerViewModel()
+        let window = await show(DownloadManagerView(viewModel: viewModel))
+
+        viewModel.finished = true
+
+        let didOpen = await waitUntil { !opener.openedURLs.isEmpty }
+        #expect(didOpen)
+        #expect(opener.openedURLs.map(\.url) == [AppConstants.DownloadsDirectory])
+        window.isHidden = true
+    }
+
+    /// The downloads folder of a Mac is the user's to look after; elsewhere the file was only there to share.
+    @Test(.sharedState, arguments: [true, false])
+    func closingTheSheetKeepsTheFileOnlyOnAMac(isMac: Bool) async throws {
+        guard #available(iOS 17.0, *) else { return }
+        Current.isMac = isMac
+        let viewModel = DownloadManagerViewModel()
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("download-\(UUID().uuidString).txt")
+        try Data("hello".utf8).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        viewModel.lastURLCreated = url
+
+        var hasDisappeared = false
+        let window = await show(DownloadManagerView(viewModel: viewModel).onDisappear { hasDisappeared = true })
+        window.rootViewController = UIViewController()
+        let didDisappear = await waitUntil { hasDisappeared }
+        #expect(didDisappear)
+        window.isHidden = true
+
+        if isMac {
+            #expect(FileManager.default.fileExists(atPath: url.path))
+        } else {
+            let wasDeleted = await waitUntil { !FileManager.default.fileExists(atPath: url.path) }
+            #expect(wasDeleted)
+        }
     }
 
     @Test func rendersTheProgressFinishedAndFailedStates() throws {

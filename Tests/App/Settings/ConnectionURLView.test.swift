@@ -286,9 +286,9 @@ struct ConnectionURLViewTests {
     /// On Mac Catalyst SwiftUI sheets don't receive mouse events reliably, so the editor hands the import to
     /// the UIKit form sheet host it only renders there, rather than to its SwiftUI sheet.
     @Test func macCatalystEditorHandsTheImportToTheFormSheet() throws {
-        let previousIsCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousIsCatalyst }
+        let previousIsCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousIsCatalyst }
         let viewModel = ConnectionURLViewModel(
             server: server(internalURL: "https://internal.example.com"),
             urlType: .internal
@@ -414,9 +414,9 @@ struct ConnectionURLViewTests {
     /// On the Mac the router addresses have their own screen, whose rows can be swiped away; a
     /// malformed address is refused when saving.
     @Test func macRouterAddressesAreEditedAndValidated() async throws {
-        let previousCatalyst = HANetworkingEnvironment.current.isCatalyst
-        HANetworkingEnvironment.current.isCatalyst = true
-        defer { HANetworkingEnvironment.current.isCatalyst = previousCatalyst }
+        let previousCatalyst = HANetworkingEnvironment.current.isMac
+        HANetworkingEnvironment.current.isMac = true
+        defer { HANetworkingEnvironment.current.isMac = previousCatalyst }
 
         try await withLoopbackEditor { server, viewModel, _ in
             let driver = await SwiftUIScreenDriver.show(ConnectionURLView(viewModel: viewModel))

@@ -12,6 +12,7 @@ final class NativeHomeConfiguration: ObservableObject {
         static let disconnectedStyle = "nativeHome.disconnectedStyle"
         static let automationEditorStyle = "nativeHome.automationEditorStyle"
         static let usesPlatformComponents = "nativeHome.usesPlatformComponents"
+        static let swipesBetweenViews = "nativeHome.swipesBetweenViews"
     }
 
     private let defaults: UserDefaults
@@ -20,6 +21,13 @@ final class NativeHomeConfiguration: ObservableObject {
     @Published var viewPickerStyle: NativeHomeViewPickerStyle {
         didSet {
             defaults.set(viewPickerStyle.rawValue, forKey: Key.viewPickerStyle)
+        }
+    }
+
+    /// Whether a swipe across a dashboard goes to the view beside the one on screen.
+    @Published var swipesBetweenViews: Bool {
+        didSet {
+            defaults.set(swipesBetweenViews, forKey: Key.swipesBetweenViews)
         }
     }
 
@@ -62,5 +70,8 @@ final class NativeHomeConfiguration: ObservableObject {
         self.automationEditorStyle = defaults.string(forKey: Key.automationEditorStyle)
             .flatMap(NativeHomeAutomationEditorStyle.init(rawValue:)) ?? .platform
         self.usesPlatformComponents = defaults.bool(forKey: Key.usesPlatformComponents)
+        // On until it is switched off.
+        self.swipesBetweenViews = defaults.object(forKey: Key.swipesBetweenViews) == nil
+            || defaults.bool(forKey: Key.swipesBetweenViews)
     }
 }

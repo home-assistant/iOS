@@ -39,7 +39,10 @@ struct NativeHomePresentations: ViewModifier {
                 .presentationDetents(DashboardMoreInfoView.detents(forEntityId: target.entityId))
                 .modify { view in
                     if #available(iOS 18.0, *), let sourceID = target.sourceID {
-                        view.navigationTransition(.zoom(sourceID: sourceID, in: transitionNamespace))
+                        view.navigationTransition(.zoom(
+                            sourceID: sourceID,
+                            in: viewModel.router.cardNamespace(in: transitionNamespace)
+                        ))
                     } else {
                         view
                     }
@@ -61,7 +64,10 @@ struct NativeHomePresentations: ViewModifier {
                 .onDisappear { Current.kiosk.setCameraOverlayVisible(false) }
                 .modify { view in
                     if #available(iOS 18.0, *), let sourceID = target.sourceID {
-                        view.navigationTransition(.zoom(sourceID: sourceID, in: transitionNamespace))
+                        view.navigationTransition(.zoom(
+                            sourceID: sourceID,
+                            in: viewModel.router.cardNamespace(in: transitionNamespace)
+                        ))
                     } else {
                         view
                     }

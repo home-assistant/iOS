@@ -140,8 +140,8 @@ class ZoneManagerProcessorTests: XCTestCase {
     }
 
     func testLocationTooOld() throws {
-        let wasCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
+        let wasCatalyst = Current.isMac
+        Current.isMac = false
 
         let now = Date()
         Current.date = { now }
@@ -166,12 +166,12 @@ class ZoneManagerProcessorTests: XCTestCase {
 
         XCTAssertEqual(try hangForIgnoreReason(promise), .locationUpdateTooOld)
 
-        Current.isCatalyst = wasCatalyst
+        Current.isMac = wasCatalyst
     }
 
     func testLocationTooOldOnCatalyst() throws {
-        let wasCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
+        let wasCatalyst = Current.isMac
+        Current.isMac = true
 
         let now = Date()
         Current.date = { now }
@@ -208,12 +208,12 @@ class ZoneManagerProcessorTests: XCTestCase {
 
         XCTAssertTrue(promise.isFulfilled)
 
-        Current.isCatalyst = wasCatalyst
+        Current.isMac = wasCatalyst
     }
 
     func testLocationNotTooOld() throws {
-        let wasCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
+        let wasCatalyst = Current.isMac
+        Current.isMac = false
 
         let now = Date()
         Current.date = { now }
@@ -250,7 +250,7 @@ class ZoneManagerProcessorTests: XCTestCase {
 
         XCTAssertTrue(promise.isFulfilled)
 
-        Current.isCatalyst = wasCatalyst
+        Current.isMac = wasCatalyst
     }
 
     func testPerformingZoneStateBad() throws {

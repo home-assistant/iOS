@@ -35,7 +35,7 @@ struct NotificationSoundsView: View {
     }
 
     private var categories: [SoundCategory] {
-        if Current.isCatalyst {
+        if Current.isMac {
             return [.imported, .bundled]
         }
         return SoundCategory.allCases
@@ -124,7 +124,7 @@ struct NotificationSoundsView: View {
                 }
             }
 
-            if Current.isCatalyst {
+            if Current.isMac {
                 Text(L10n.SettingsDetails.Notifications.Sounds.importMacInstructions)
                     .foregroundColor(.secondary)
                 Button(L10n.SettingsDetails.Notifications.Sounds.importMacOpenFolder) {
@@ -264,7 +264,7 @@ final class NotificationSoundsViewModel: ObservableObject {
 
     func loadSounds() {
         imported = (try? importedFilesWithSuffix(".wav")) ?? []
-        if Current.isCatalyst {
+        if Current.isMac {
             imported = []
         }
         imported.sort(by: { $0.lastPathComponent < $1.lastPathComponent })
@@ -420,7 +420,7 @@ final class NotificationSoundsViewModel: ObservableObject {
                 create: false
             ).appendingPathComponent("Sounds")
 
-            if !Current.isCatalyst {
+            if !Current.isMac {
                 Current.Log.verbose("Creating sounds directory at \(librarySoundsPath)")
                 try FileManager.default.createDirectory(
                     at: librarySoundsPath,

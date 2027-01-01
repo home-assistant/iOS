@@ -55,7 +55,7 @@ struct WyomingServerControllerTests {
 
             controller.applicationDidEnterBackground()
 
-            if Current.isCatalyst {
+            if Current.isMac {
                 // Catalyst has no such suspension, so there the app being open is enough.
                 #expect(controller.state != .stopped)
             } else {

@@ -6,12 +6,12 @@ import UserNotifications
 /// notification content extension swaps the payload's actions in.
 enum NotificationCategoryRegistrar {
     static func categories(
-        isCatalyst: Bool = Current.isCatalyst,
+        isMac: Bool = Current.isMac,
         appConfiguration: AppConfiguration = Current.appConfiguration
     ) -> Set<UNNotificationCategory> {
         let dynamicActions: [UNNotificationAction]
 
-        if isCatalyst {
+        if isMac {
             dynamicActions = []
         } else {
             dynamicActions = [

@@ -152,9 +152,15 @@ public final class FrontendThemeProvider: FrontendThemeProviderProtocol {
         #else
         let lightColor = light ?? dark ?? .clear
         let darkColor = dark ?? light ?? .clear
+        #if os(macOS)
+        return Color(NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(darkColor) : NSColor(lightColor)
+        })
+        #else
         return Color(UIColor { traits in
             traits.userInterfaceStyle == .dark ? UIColor(darkColor) : UIColor(lightColor)
         })
+        #endif
         #endif
     }
 }

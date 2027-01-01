@@ -163,7 +163,9 @@ private struct HandlerUpdateComplications: NotificationCommandHandler {
         }
     }
 }
+#endif
 
+#if os(iOS) || os(macOS)
 private struct HandlerUpdateWidgets: NotificationCommandHandler {
     func handle(_ payload: [String: Any]) -> Promise<Void> {
         Current.Log.verbose("Reloading widgets triggered by notification command")

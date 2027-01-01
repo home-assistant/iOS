@@ -5,7 +5,7 @@ extension WebViewController {
     /// Top offset the web view needs so the window controls iPadOS 26 draws over a window don't cover the frontend.
     var windowControlsTopInset: CGFloat {
         // Catalyst draws its window buttons in a title bar the web view already starts below.
-        guard isViewLoaded, !Current.isCatalyst else { return 0 }
+        guard isViewLoaded, !Current.isMac else { return 0 }
 
         return Self.webViewTopInset(
             cornerAdaptedSafeAreaTop: cornerAdaptedSafeAreaTop(view),
@@ -38,7 +38,7 @@ extension WebViewController {
 
     /// Offsets the web view and lets the themed status bar view fill the space it leaves behind the controls.
     func updateWindowControlsInset() {
-        guard !Current.isCatalyst, let webViewTopConstraint else { return }
+        guard !Current.isMac, let webViewTopConstraint else { return }
 
         let inset = windowControlsTopInset
         // Layout runs on every frame of a resize; re-assigning the same constant would ask for another pass.

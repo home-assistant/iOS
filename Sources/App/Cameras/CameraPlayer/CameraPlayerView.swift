@@ -283,7 +283,7 @@ struct CameraPlayerView: View {
         // Core only reports two-way audio for a camera it can stream over WebRTC with the Labs
         // preview switched on, so nothing else needs checking here. Catalyst has no microphone
         // stream, as the frontend is told through `hasCameraMicrophoneStream`.
-        supportsTwoWayAudio = (outcome.capabilities?.twoWayAudio ?? false) && !Current.isCatalyst
+        supportsTwoWayAudio = (outcome.capabilities?.twoWayAudio ?? false) && !Current.isMac
         playback.start(with: CameraStreamPlan.players(for: outcome))
     }
 

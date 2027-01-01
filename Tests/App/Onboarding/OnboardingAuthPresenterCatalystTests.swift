@@ -5,7 +5,7 @@ import Testing
 
 /// On Mac Catalyst the client certificate import is a page of the onboarding path rather than a
 /// sheet, and dismissing it pops that page.
-@Suite(.isolatedEnvironment { $0.isCatalyst = true })
+@Suite(.isolatedEnvironment { $0.isMac = true })
 @MainActor
 struct OnboardingAuthPresenterCatalystTests {
     @Test func theCertificateImportIsPushedAndPoppedAsAPage() {

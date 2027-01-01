@@ -78,7 +78,7 @@ extension WebViewController {
             || WebViewChromeState.resolveStatusBarHidden()
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            overlayState?.statusBarColor = (edgeToEdge || Current.isCatalyst) ? nil : themedStatusBarColor()
+            overlayState?.statusBarColor = (edgeToEdge || Current.isMac) ? nil : themedStatusBarColor()
         }
     }
 

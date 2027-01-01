@@ -193,7 +193,7 @@ final class LaunchMessagesStateTests: XCTestCase {
         let prefs = Current.settingsStore.prefs
         let previousServers = Current.servers
         let previousVendorID = Current.device.identifierForVendor
-        let previousIsCatalyst = Current.isCatalyst
+        let previousIsCatalyst = Current.isMac
         let keys = [
             SettingsStore.integrationDeviceIDKey,
             SettingsStore.integrationDeviceIDOwnerKey,
@@ -204,7 +204,7 @@ final class LaunchMessagesStateTests: XCTestCase {
         defer {
             Current.servers = previousServers
             Current.device.identifierForVendor = previousVendorID
-            Current.isCatalyst = previousIsCatalyst
+            Current.isMac = previousIsCatalyst
             for (key, value) in zip(keys, previousValues) {
                 prefs.set(value, forKey: key)
             }
@@ -213,7 +213,7 @@ final class LaunchMessagesStateTests: XCTestCase {
         let servers = FakeServerManager(initial: 0)
         Current.servers = servers
         Current.device.identifierForVendor = { "this-device" }
-        Current.isCatalyst = false
+        Current.isMac = false
         keys.forEach(prefs.removeObject(forKey:))
         prefs.set(true, forKey: RegistrationOwnership.earlierRegistrationsAdoptedKey)
         prefs.set(owner, forKey: SettingsStore.integrationDeviceIDKey)

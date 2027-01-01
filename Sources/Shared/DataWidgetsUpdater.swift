@@ -18,7 +18,7 @@ public enum DataWidgetsUpdater {
     }
 
     public static func updateControlCenterControls() {
-        if #available(iOS 18.0, *) {
+        if #available(iOS 18.0, macOS 26.0, *) {
             ControlCenter.shared.reloadAllControls()
         }
     }

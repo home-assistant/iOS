@@ -5,8 +5,8 @@ import Testing
 import UIKit
 
 /// What the device wrapper reports by default, on the simulator the tests run on. The system version
-/// reads `Current.isCatalyst`, which other suites flip on the global environment.
-@Suite(.isolatedEnvironment { $0.isCatalyst = false })
+/// reads `Current.isMac`, which other suites flip on the global environment.
+@Suite(.isolatedEnvironment { $0.isMac = false })
 struct DeviceWrapperDefaultsTests {
     @Test func identityComesFromTheCurrentDevice() {
         let device = DeviceWrapper()

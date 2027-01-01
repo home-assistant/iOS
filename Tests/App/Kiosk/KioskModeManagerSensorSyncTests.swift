@@ -143,9 +143,9 @@ final class KioskModeManagerSensorSyncTests: XCTestCase {
     }
 
     func testTogglingKioskModeOnMacPreservesPerServerSensorSelections() throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         let servers = try XCTUnwrap(Current.servers as? FakeServerManager)
         let optedInServer = try XCTUnwrap(servers.all.first)

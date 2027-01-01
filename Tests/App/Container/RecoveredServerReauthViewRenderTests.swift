@@ -25,17 +25,17 @@ struct RecoveredServerReauthViewRenderTests {
     }
 
     @Test func rendersTheReauthScreen() {
-        let previousIsCatalyst = Current.isCatalyst
-        defer { Current.isCatalyst = previousIsCatalyst }
-        Current.isCatalyst = false
+        let previousIsCatalyst = Current.isMac
+        defer { Current.isMac = previousIsCatalyst }
+        Current.isMac = false
 
         render(RecoveredServerReauthView(server: Server.fake(), state: OnboardingStateObservable()))
     }
 
     @Test func rendersTheCertificateImportPageOnCatalyst() {
-        let previousIsCatalyst = Current.isCatalyst
-        defer { Current.isCatalyst = previousIsCatalyst }
-        Current.isCatalyst = true
+        let previousIsCatalyst = Current.isMac
+        defer { Current.isMac = previousIsCatalyst }
+        Current.isMac = true
         let viewModel = makeViewModel()
         _ = viewModel.importClientCertificate()
 

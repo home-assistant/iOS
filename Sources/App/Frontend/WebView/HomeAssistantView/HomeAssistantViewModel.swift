@@ -9,7 +9,7 @@ final class HomeAssistantViewModel: ObservableObject {
     private enum Constants {
         /// How long a load keeps its loader up before an empty state may replace it.
         static let emptyStateDelay: Duration = {
-            if Current.isCatalyst {
+            if Current.isMac {
                 .seconds(0.8)
             } else {
                 .seconds(1.2)
@@ -295,7 +295,7 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     func handleWebViewLoaded(_ controller: WebViewController) {
-        guard !Current.isCatalyst else { return }
+        guard !Current.isMac else { return }
         pullToRefreshObserver = HomeAssistantPullToRefreshObserver(
             webView: controller.webView,
             maximumThreshold: Constants.pullToRefreshMaximumThreshold,

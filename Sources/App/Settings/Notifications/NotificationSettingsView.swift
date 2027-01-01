@@ -21,7 +21,7 @@ struct NotificationSettingsView: View {
             historySnoozeSoundsSection
             tapActionsSection
             badgeSection
-            if !Current.isCatalyst {
+            if !Current.isMac {
                 forceCloseWarningSection
             }
         }
@@ -237,7 +237,7 @@ extension NotificationSettingsView: SettingsScreenSearchable {
             SettingsSearchEntry(L10n.SettingsDetails.Notifications.BadgeSection.Button.title),
             SettingsSearchEntry(L10n.SettingsDetails.Notifications.BadgeSection.AutomaticSetting.title),
         ]
-        if !Current.isCatalyst {
+        if !Current.isMac {
             entries.append(SettingsSearchEntry(L10n.SettingsDetails.Notifications.ForceCloseWarning.title))
         }
         return entries

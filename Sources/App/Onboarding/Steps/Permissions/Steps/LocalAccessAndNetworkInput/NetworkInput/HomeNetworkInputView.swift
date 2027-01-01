@@ -57,7 +57,7 @@ struct HomeNetworkInputView: View {
     private var networkInputContent: some View {
         VStack(spacing: DesignSystem.Spaces.two) {
             networkInputField
-            if Current.isCatalyst {
+            if Current.isMac {
                 hardwareAddressField
             }
         }
@@ -108,7 +108,7 @@ struct HomeNetworkInputView: View {
 
     private func handlePrimaryAction() {
         let trimmedNetworkName = networkName.trimmingCharacters(in: .whitespacesAndNewlines)
-        if Current.isCatalyst {
+        if Current.isMac {
             let trimmedHardwareAddress = hardwareAddress.trimmingCharacters(in: .whitespacesAndNewlines)
 
             if trimmedNetworkName.isEmpty, trimmedHardwareAddress.isEmpty {

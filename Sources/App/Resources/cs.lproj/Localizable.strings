@@ -1212,6 +1212,8 @@ Tento server vyžaduje klientský certifikát (mTLS), ale operace byla zrušena.
 "native_home.configuration.view_picker.header" = "Zobrazení ovládacích panelů";
 "native_home.configuration.view_picker.title_menu" = "Menu z názvu";
 "native_home.configuration.view_picker.top_segmented" = "Horní segmentovaný výběr";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "Není připojeno k %@. Probíhá opětovné připojení…";
 "native_home.connection.lost.message" = "%@ je mimo dosah. To, co vidíte, je poslední zpráva. Probíhá opětovné připojení…";
 "native_home.connection.lost.reconnecting" = "Opětovné připojení k %@…";
@@ -1319,6 +1321,8 @@ Zde přidejte svůj text; jsou podporovány proměnné šablony ✨";
 "native_home.more_info.settings.use_device_area_required" = "Hlavní entita vždy využívá oblast svého zařízení.";
 "native_home.more_info.update.latest_version" = "Nejnovější verze";
 "native_home.my_link.title" = "My Home Assistant";
+"native_home.notifications.swipe_to_dismiss" = "Swipe left on a notification to dismiss it.";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "Swipe right on a notification to dismiss it.";
 "native_home.profile.server_settings" = "Server settings";
 "native_home.profile.server_settings_text" = "Logging out of this server, or removing it, is done in the app's settings.";
 "native_home.profile.server_settings_title" = "Otevřít nastavení aplikace?";

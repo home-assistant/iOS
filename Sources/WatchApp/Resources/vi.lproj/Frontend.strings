@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant gặp sự cố trong khi tải cấu hình của bạn và hiện đang chạy ở chế độ khôi phục. Hãy xem nhật ký lỗi để xem phần nào bị sai.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Đã kích hoạt chế độ khôi phục";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant đang khởi động, vui lòng chờ…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Thêm vào mục yêu thích";
 "ui::panel::lovelace::strategy::areas::areas" = "Khu vực";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Các thiết bị khác";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Nơi này sẽ sớm được lấp đầy với các thực thể mà bạn sử dụng thường xuyên nhất, dựa trên hoạt động của bạn.";

@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant се сблъска с проблеми при зареждането на вашата конфигурация и в момента работи в режим на възстановяване. Разгледайте журнала за грешки, за да видите какво е станало.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Активиран е режим на възстановяване";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant стартира, моля, изчакайте …";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Добавяне на любим";
 "ui::panel::lovelace::strategy::areas::areas" = "Области";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Други устройства";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "This place will soon fill up with the entities you use most often, based on your activity.";

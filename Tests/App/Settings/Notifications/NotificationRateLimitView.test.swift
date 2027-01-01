@@ -185,9 +185,9 @@ struct NotificationRateLimitViewTests {
 
     /// On the Mac there is no pull to refresh; a toolbar button asks again instead.
     @Test func theMacRefreshesFromTheToolbar() async {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         await withPushID(nil) {
             let driver = await SwiftUIScreenDriver

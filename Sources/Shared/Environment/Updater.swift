@@ -74,7 +74,7 @@ public class Updater {
     }
 
     public var isSupported: Bool {
-        Current.isCatalyst && !Current.isAppStore
+        Current.isMac && !Current.isAppStore
     }
 
     public func check(dueToUserInteraction: Bool) -> Promise<AvailableUpdate> {

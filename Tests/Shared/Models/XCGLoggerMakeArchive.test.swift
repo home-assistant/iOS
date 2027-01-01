@@ -10,9 +10,9 @@ import XCGLogger
 @Suite(.sharedState)
 struct XCGLoggerMakeArchiveTests {
     @Test func theArchiveIsBuiltWithoutHoldingTheCaller() async throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = false
+        defer { Current.isMac = previousCatalyst }
         try FileManager.default.createDirectory(at: AppConstants.LogsDirectory, withIntermediateDirectories: true)
 
         let built = await Current.Log.makeArchive()
@@ -38,9 +38,9 @@ struct XCGLoggerMakeArchiveTests {
     }
 
     @Test func twoArchivesBuiltOneAfterTheOtherAreTwoFiles() throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = false
+        defer { Current.isMac = previousCatalyst }
         try FileManager.default.createDirectory(at: AppConstants.LogsDirectory, withIntermediateDirectories: true)
 
         let first = try #require(Current.Log.archiveURL())

@@ -10,7 +10,7 @@ struct ManageStorageViewTests {
     private func makeViewModel() async -> ManageStorageViewModel {
         let viewModel = ManageStorageViewModel(
             paths: .rooted(at: URL(fileURLWithPath: "/tmp/manage-storage-snapshot")),
-            isCatalyst: false,
+            isMac: false,
             measurer: ManageStorageSampleMeasurer(),
             cleaner: ManageStorageSampleCleaner()
         )
@@ -55,13 +55,13 @@ struct ManageStorageViewTests {
         let cleaner = ManageStorageCleanerMock()
         let viewModel = ManageStorageViewModel(
             paths: .rooted(at: URL(fileURLWithPath: "/tmp/manage-storage-driven")),
-            isCatalyst: false,
+            isMac: false,
             measurer: measurer,
             cleaner: cleaner
         )
         let items = ManageStorageInventory.items(
             paths: .rooted(at: URL(fileURLWithPath: "/tmp/manage-storage-driven")),
-            isCatalyst: false
+            isMac: false
         )
         let item = try #require(items.first { $0.isDeletable })
         measurer.byteCounts[item.id] = 2048

@@ -163,7 +163,7 @@ struct HomeAssistantStandByView: View {
     }
 
     private var showsCleanCacheAndReloadButton: Bool {
-        showsCleanCacheButton && onCleanCacheAndReload != nil && !Current.isCatalyst
+        showsCleanCacheButton && onCleanCacheAndReload != nil && !Current.isMac
     }
 
     private func content(safeAreaInsets: EdgeInsets) -> some View {
@@ -229,7 +229,7 @@ struct HomeAssistantStandByView: View {
                     isLoading: isLoading,
                     showsServerSelection: emptyState.style.showsServerPicker
                         && Current.servers.all.count > 1
-                        && !Current.isCatalyst,
+                        && !Current.isMac,
                     showsErrorDetailsButton: canShowErrorDetailsButton(for: emptyState),
                     settingsAction: emptyState.settingsAction,
                     serverSelectionAction: selectServer,
@@ -363,7 +363,7 @@ struct HomeAssistantStandByView: View {
 
     @ViewBuilder
     private var delayedSettingsButton: some View {
-        if !showsEmptyState, showsDelayedSettingsButton, !Current.isCatalyst {
+        if !showsEmptyState, showsDelayedSettingsButton, !Current.isMac {
             ModalReusableButton(
                 icon: .sfSymbol(.gearshape),
                 action: openSettings

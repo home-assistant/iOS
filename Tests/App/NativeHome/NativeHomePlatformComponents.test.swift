@@ -83,14 +83,31 @@ struct NativeHomePlatformComponentsTests {
             let driver = await SwiftUIScreenDriver.show(NativeHomeConfigurationView(configuration: configuration))
             defer { driver.close() }
             let switches = driver.views(of: UISwitch.self)
-            #expect(switches.count == 1)
-            let control = try #require(switches.first)
+            // After the one for swiping between views.
+            #expect(switches.count == 2)
+            let control = try #require(switches.last)
             #expect(!control.isOn)
 
             control.setOn(true, animated: false)
             control.sendActions(for: .valueChanged)
 
             await #expect(driver.waitUntil { configuration.usesPlatformComponents })
+            #expect(configuration.swipesBetweenViews)
+        }
+    }
+
+    @Test func theConfigurationHasASwitchForSwipingBetweenViews() async throws {
+        try await withConfiguration { configuration in
+            let driver = await SwiftUIScreenDriver.show(NativeHomeConfigurationView(configuration: configuration))
+            defer { driver.close() }
+            let control = try #require(driver.views(of: UISwitch.self).first)
+            #expect(control.isOn)
+
+            control.setOn(false, animated: false)
+            control.sendActions(for: .valueChanged)
+
+            await #expect(driver.waitUntil { !configuration.swipesBetweenViews })
+            #expect(!configuration.usesPlatformComponents)
         }
     }
 }

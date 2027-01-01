@@ -122,15 +122,15 @@ struct KioskPushPresentationTests {
     @MainActor
     @Test func suppressesUnsupportedHardwareCommandsOnMacWithoutRunningOrToasting() async throws {
         ToastPresenter.shared.hideCurrent()
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         let previousSetBrightness = Current.setScreenBrightness
         defer {
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
             Current.setScreenBrightness = previousSetBrightness
             ToastPresenter.shared.hideCurrent()
         }
 
-        Current.isCatalyst = true
+        Current.isMac = true
         var appliedBrightness: CGFloat?
         Current.setScreenBrightness = { appliedBrightness = $0 }
 
@@ -157,13 +157,13 @@ struct KioskPushPresentationTests {
     @MainActor
     @Test func runsSupportedKioskCommandsOnMac() async throws {
         ToastPresenter.shared.hideCurrent()
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         defer {
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
             ToastPresenter.shared.hideCurrent()
         }
 
-        Current.isCatalyst = true
+        Current.isMac = true
         let commands = ScreensaverCommandRecorder()
         try withKiosk(settings: KioskSettings(acceptRemoteCommands: true)) { manager in
             commands.record()
@@ -184,17 +184,17 @@ struct KioskPushPresentationTests {
     @MainActor
     @Test func localPushSuppressionHandlesSupportedAndSuppressesUnsupportedCommandsOnMac() async throws {
         ToastPresenter.shared.hideCurrent()
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         let previousSetBrightness = Current.setScreenBrightness
         let previousServers = Current.servers
         defer {
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
             Current.setScreenBrightness = previousSetBrightness
             Current.servers = previousServers
             ToastPresenter.shared.hideCurrent()
         }
 
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.servers = FakeServerManager()
         var appliedBrightness: CGFloat?
         Current.setScreenBrightness = { appliedBrightness = $0 }

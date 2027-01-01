@@ -1212,6 +1212,8 @@ Dieser Server benötigt ein Clientzertifikat (mTLS), aber der Vorgang wurde abge
 "native_home.configuration.view_picker.header" = "Dashboard-Ansichten";
 "native_home.configuration.view_picker.title_menu" = "Menü aus dem Titel";
 "native_home.configuration.view_picker.top_segmented" = "Unterteilte Auswahl oben";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "Keine Verbindung zu %@. Verbindung wird wiederhergestellt …";
 "native_home.connection.lost.message" = "%@ ist nicht erreichbar. Was du siehst, ist die letzte Meldung. Verbindung wird wiederhergestellt …";
 "native_home.connection.lost.reconnecting" = "Verbindung zu %@ wird wiederhergestellt …";
@@ -1319,6 +1321,8 @@ Füge hier deinen Text ein, Template-Variablen werden unterstützt ✨";
 "native_home.more_info.settings.use_device_area_required" = "Eine Haupt-Entität verwendet immer den Bereich ihres Geräts.";
 "native_home.more_info.update.latest_version" = "Neueste Version";
 "native_home.my_link.title" = "My Home Assistant";
+"native_home.notifications.swipe_to_dismiss" = "Wische auf einer Benachrichtigung nach links, um sie zu schließen.";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "Wische auf einer Benachrichtigung nach rechts, um sie zu schließen.";
 "native_home.profile.server_settings" = "Server-Einstellungen";
 "native_home.profile.server_settings_text" = "Das Abmelden von diesem Server oder dessen Entfernung erfolgt in den App-Einstellungen.";
 "native_home.profile.server_settings_title" = "Die App-Einstellungen öffnen?";
@@ -2333,7 +2337,7 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "settings_details.general.page.title" = "Seite";
 "settings_details.general.page_zoom.default" = "%@ (Standard)";
 "settings_details.general.page_zoom.title" = "Seitenzoom";
-"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
+"settings_details.general.pinch_to_zoom.footer" = "Änderungen an der Pinch-to-Zoom-Funktion werden beim nächsten Start der App wirksam.";
 "settings_details.general.pinch_to_zoom.title" = "2-Finger-Zoom";
 "settings_details.general.refresh_after_inactive.title" = "Nach 5 min Inaktivität aktualisieren";
 "settings_details.general.restoration.title" = "Letzte Seite merken";
@@ -2946,8 +2950,8 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "watch.entity_details.last_updated" = "Aktualisiert";
 "watch.entity_details.loading" = "Aktueller Zustand wird gelesen …";
 "watch.entity_details.stale" = "Aktualisierung vom Server war nicht möglich. Dieser Wert ist möglicherweise veraltet.";
-"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
-"watch.entity_screen.stale" = "Couldn't refresh";
+"watch.entity_screen.hold_to_unlock" = "Zum Entsperren gedrückt halten";
+"watch.entity_screen.stale" = "Aktualisierung fehlgeschlagen";
 "watch.fan_controls.power" = "Ein/Aus";
 "watch.fan_controls.speed" = "Geschwindigkeit";
 "watch.home.areas.empty" = "In diesem Bereich gibt es keine kompatiblen Entitäten.";

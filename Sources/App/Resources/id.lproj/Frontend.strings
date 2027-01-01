@@ -377,7 +377,11 @@
 "ui::components::media-browser::no_items" = "Tidak ada item";
 "ui::components::media-browser::play" = "Putar";
 "ui::components::media-browser::this_device" = "This device";
+"ui::components::media-browser::tts::action_pick" = "Pilih";
+"ui::components::media-browser::tts::action_play" = "Ucapkan";
 "ui::components::media-browser::tts::copy_voice_id" = "Salin ID suara";
+"ui::components::media-browser::tts::example_message" = "Halo {name}, Anda dapat memainkan teks apa pun pada pemutar media yang didukung!";
+"ui::components::media-browser::tts::message" = "Pesan";
 "ui::components::media-browser::tts::selected_voice_id" = "ID suara yang dipilih";
 "ui::components::mount-picker::error::fetch_mounts" = "Terjadi kesalahan saat memuat lokasi.";
 "ui::components::mount-picker::error::no_supervisor" = "Penyimpanan tidak didukung pada instalasi Anda.";
@@ -2869,6 +2873,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "Versi Home Assistant ini tidak dapat melakukan streaming log.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Menunggu pesan log dari {integration}…";
 "ui::panel::config::integrations::config_entry::manuf" = "oleh {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Copot instalasi";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Simpan";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Pencopotan gagal. Periksa log Home Assistant untuk detailnya.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} berasal dari {marketplace}. File aplikasi tersebut tetap tersimpan di sistem Anda, dan {marketplace} akan terus memeriksa pembaruan hingga Anda mencopotnya.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Copot juga instalasi {name}?";
 "ui::panel::config::integrations::config_entry::no_area" = "Tidak ada area";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Tidak ada perangkat atau entitas";
 "ui::panel::config::integrations::config_entry::part_of" = "Bagian dari";
@@ -3033,8 +3042,45 @@
 "ui::panel::config::logs::show_condensed_logs" = "Tampilkan log ringkas";
 "ui::panel::config::logs::show_full_logs" = "Tampilkan log mentah";
 "ui::panel::config::logs::supervisor_logs" = "Log supervisor";
+"ui::panel::config::lorawan::add_device" = "Tambahkan perangkat";
+"ui::panel::config::lorawan::add_device_dialog::choose_connection" = "Pilih koneksi";
+"ui::panel::config::lorawan::add_device_dialog::instructions" = "Untuk menambahkan perangkat ke koneksi ini, buka konsol manajemen.";
+"ui::panel::config::lorawan::add_device_dialog::no_console" = "Koneksi ini tidak menyediakan URL konsol manajemen.";
+"ui::panel::config::lorawan::add_device_dialog::open_console" = "Buka konsol manajemen";
+"ui::panel::config::lorawan::all_connections" = "Semua koneksi";
+"ui::panel::config::lorawan::application" = "Aplikasi";
+"ui::panel::config::lorawan::battery" = "Baterai";
+"ui::panel::config::lorawan::connection" = "Koneksi";
+"ui::panel::config::lorawan::dev_eui" = "DevEUI";
 "ui::panel::config::lorawan::device" = "Perangkat";
 "ui::panel::config::lorawan::devices" = "Perangkat";
+"ui::panel::config::lorawan::downlink_margin" = "Margin downlink";
+"ui::panel::config::lorawan::external_power" = "Sumber daya eksternal";
+"ui::panel::config::lorawan::gateway" = "Gateway";
+"ui::panel::config::lorawan::gateways" = "Gateway pada uplink terakhir";
+"ui::panel::config::lorawan::last_join" = "Terakhir bergabung";
+"ui::panel::config::lorawan::last_status" = "Laporan status terakhir";
+"ui::panel::config::lorawan::last_uplink" = "Uplink terakhir";
+"ui::panel::config::lorawan::no_devices" = "Tidak ditemukan perangkat LoRaWAN";
+"ui::panel::config::lorawan::not_observed" = "Tidak dipantau";
+"ui::panel::config::lorawan::overview::connections" = "Koneksi";
+"ui::panel::config::lorawan::overview::devices_count" = "{count} {count, plural, one {perangkat} other {perangkat}}";
+"ui::panel::config::lorawan::overview::load_error" = "Tidak dapat memuat koneksi LoRaWAN.";
+"ui::panel::config::lorawan::overview::network" = "Jaringan saya";
+"ui::panel::config::lorawan::overview::no_connections" = "Tidak ada koneksi LoRaWAN yang tersedia.";
+"ui::panel::config::lorawan::overview::show_map" = "Tampilkan peta";
+"ui::panel::config::lorawan::overview::total_connections" = "{count} {count, plural, one {koneksi} other {koneksi}}";
+"ui::panel::config::lorawan::rssi" = "RSSI";
+"ui::panel::config::lorawan::search" = "Cari perangkat atau koneksi";
+"ui::panel::config::lorawan::snr" = "SNR";
+"ui::panel::config::lorawan::support::integration_not_configured" = "Siapkan integrasi perangkat untuk menambahkan perangkat ini ke Home Assistant.";
+"ui::panel::config::lorawan::support::missing_identity" = "Jenis perangkat tidak dapat diidentifikasi.";
+"ui::panel::config::lorawan::support::unsupported_model" = "Model perangkat ini tidak didukung oleh integrasi yang telah dikonfigurasi.";
+"ui::panel::config::lorawan::title" = "LoRaWAN";
+"ui::panel::config::lorawan::topology::load_error" = "Tidak dapat memuat jaringan LoRaWAN.";
+"ui::panel::config::lorawan::topology::search" = "Temukan perangkat atau gateway";
+"ui::panel::config::lorawan::topology::title" = "Jaringan LoRaWAN";
+"ui::panel::config::lorawan::topology::unobserved" = "Tidak terdeteksi adanya gateway";
 "ui::panel::config::lovelace::dashboards::cant_edit_yaml" = "Dasbor yang dibuat di YAML tidak dapat diedit dari UI. Ubah dasbor di configuration.yaml.";
 "ui::panel::config::lovelace::dashboards::caption" = "Dasbor";
 "ui::panel::config::lovelace::dashboards::conf_mode::yaml" = "File YAML";
@@ -3701,6 +3747,35 @@
   other {skrip}\
 }";
 "ui::panel::config::script::trace::edit_script" = "Edit skrip";
+"ui::panel::config::serial::available" = "Tersedia";
+"ui::panel::config::serial::available_description" = "Port berikut terhubung tetapi tidak digunakan oleh integrasi atau aplikasi apa pun.";
+"ui::panel::config::serial::can_be_used_with" = "Dapat digunakan dengan {integrations}";
+"ui::panel::config::serial::connected" = "Terhubung";
+"ui::panel::config::serial::connected_description" = "Port berikut digunakan oleh setidaknya satu integrasi atau aplikasi.";
+"ui::panel::config::serial::consumer_not_running" = "{name} (tidak berjalan)";
+"ui::panel::config::serial::disconnected" = "Terputus";
+"ui::panel::config::serial::disconnected_description" = "Port berikut digunakan oleh aplikasi atau sistem integrasi, tetapi saat ini belum terhubung.";
+"ui::panel::config::serial::discovered_by" = "Ditemukan oleh {integration}, siapkan";
+"ui::panel::config::serial::fields::bcd_device" = "Revisi perangkat";
+"ui::panel::config::serial::fields::description" = "Deskripsi";
+"ui::panel::config::serial::fields::device" = "Perangkat";
+"ui::panel::config::serial::fields::interface_description" = "Deskripsi antarmuka";
+"ui::panel::config::serial::fields::interface_number" = "Nomor antarmuka";
+"ui::panel::config::serial::fields::manufacturer" = "Pabrikan";
+"ui::panel::config::serial::fields::pid" = "ID Produk";
+"ui::panel::config::serial::fields::resolved_device" = "Perangkat teratasi";
+"ui::panel::config::serial::fields::serial_number" = "Nomor seri";
+"ui::panel::config::serial::fields::vid" = "ID Vendor";
+"ui::panel::config::serial::loading_error" = "Gagal memuat port serial";
+"ui::panel::config::serial::no_ports" = "Tidak ditemukan port serial.";
+"ui::panel::config::serial::port_information" = "Informasi port";
+"ui::panel::config::serial::serial_number" = "Nomor Seri: {serial_number}";
+"ui::panel::config::serial::status_disconnected" = "Port terputus";
+"ui::panel::config::serial::status_ok" = "Semua port terhubung";
+"ui::panel::config::serial::status_summary" = "{in_use}/{total} port yang terhubung sedang digunakan";
+"ui::panel::config::serial::status_summary_disconnected" = "{count} terputus";
+"ui::panel::config::serial::title" = "Serial";
+"ui::panel::config::serial::used_by_modbus" = "Digunakan oleh Modbus";
 "ui::panel::config::ssdp::copy_to_clipboard" = "Salin ke papan klip";
 "ui::panel::config::ssdp::discovery_information" = "Informasi penemuan";
 "ui::panel::config::ssdp::name" = "Nama";
@@ -5284,8 +5359,228 @@
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Tampilan ini akan dihapus.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Tampilan ini dan semua bagiannya akan dihapus.";
 "ui::panel::lovelace::views::unnamed_view" = "Tampilan tanpa nama";
+"ui::panel::marketplace::column::available_version" = "Versi yang tersedia";
+"ui::panel::marketplace::column::downloads" = "Unduhan";
 "ui::panel::marketplace::column::installed_version" = "Versi terinstal";
+"ui::panel::marketplace::column::last_updated" = "Aktivitas";
+"ui::panel::marketplace::column::name" = "Nama repositori";
+"ui::panel::marketplace::column::source" = "Sumber";
+"ui::panel::marketplace::column::stars" = "Bintang";
+"ui::panel::marketplace::column::status" = "Status";
+"ui::panel::marketplace::column::type" = "Jenis";
+"ui::panel::marketplace::common::install" = "Instal";
+"ui::panel::marketplace::common::learn_more" = "Pelajari selengkapnya";
+"ui::panel::marketplace::common::reload" = "Muat ulang";
+"ui::panel::marketplace::common::repository" = "Repositori";
+"ui::panel::marketplace::common::retry" = "Coba Lagi";
+"ui::panel::marketplace::common::show" = "Tampilkan detail";
+"ui::panel::marketplace::common::type::integration" = "Integrasi";
+"ui::panel::marketplace::common::type::plugin" = "Dasbor";
+"ui::panel::marketplace::common::type::template" = "Templat";
 "ui::panel::marketplace::common::type::theme" = "Tema";
+"ui::panel::marketplace::common::uninstall" = "Copot instalasi";
+"ui::panel::marketplace::common::unknown_error" = "Terjadi kesalahan yang tidak diketahui, periksa log Home Assistant";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Anda belum menambahkan repositori apa pun dari tautan tersebut.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Beberapa repositori tidak dapat dihapus.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Penghapusan gagal";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Copot instalasinya terlebih dulu";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {Repositori yang dipilih tidak lagi muncul di {marketplace}. Anda dapat menambahkannya kembali nanti.}\
+  other {{count} repositori yang dipilih tidak lagi muncul di {marketplace}. Anda dapat menambahkannya kembali nanti.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Hapus repositori yang dipilih?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "Repositori tersebut tidak lagi ditampilkan di {marketplace}. Anda bisa menambahkannya lagi nanti.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "Hapus {name} dari daftar?";
+"ui::panel::marketplace::custom_repositories::title" = "Repositori khusus";
+"ui::panel::marketplace::dashboard::empty_header" = "Belum ada apa-apa di {marketplace}";
+"ui::panel::marketplace::dashboard::empty_text" = "{marketplace} mendapatkan daftarnya dari katalog komunitas, yang saat ini belum dapat diakses. Daftar tersebut akan muncul di sini setelah berhasil dimuat.";
+"ui::panel::marketplace::dashboard::no_data" = "Tidak ada repositori yang sesuai dengan kriteria pencarian dan filter";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Repositori tidak ditemukan";
+"ui::panel::marketplace::dashboard::search" = "Cari dari {number} {number, plural,\
+  one {repositori}\
+  other {repositori}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "Koneksi GitHub tidak berfungsi lagi. Konfigurasi ulang integrasi {marketplace} untuk menghubungkan GitHub kembali.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "Batas kuota API GitHub telah tercapai. {marketplace} akan berfungsi kembali setelah batas kuota tersebut direset.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "Integrasi {marketplace} telah dihapus.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "{marketplace} sedang tidak tersedia; periksa log Home Assistant untuk informasi lebih lanjut.";
+"ui::panel::marketplace::dialog::disabled::title" = "{marketplace} dinonaktifkan";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Tutup";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {Repositori baru tidak akan lagi ditandai sebagai baru.}\
+  other {{count} repositori baru tidak akan lagi ditandai sebagai baru.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Tutup repositori baru";
+"ui::panel::marketplace::dialog::error::title" = "Kesalahan";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "Aksi ini akan menghapus {count, plural, one {entrinya} other {# entrinya}} beserta perangkat dan entitasnya, dan mencopot instalasi {name}. Tindakan ini tidak dapat dibatalkan.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Menghapus dan mencopot instalasi {name}?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Hapus dan copot instalasi";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Diabaikan";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} masih dalam proses penyiapan, dan proses tersebut berjalan berdasarkan berkas yang diinstal oleh {marketplace}. Tanpa berkas tersebut, aplikasi ini tidak akan dapat dimuat dan akan meninggalkan perangkat serta entitasnya. Hapus terlebih dahulu, atau biarkan {marketplace} yang menghapusnya dan mencopot instalasi {name} untuk Anda.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} sedang digunakan";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Lihat integrasi";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Sertakan";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Pembaruan akan mencakup versi yang ditandai sebagai prarilis di GitHub, seperti versi beta dan kandidat rilis. Versi tersebut ditujukan bagi penguji dan mungkin berisi perubahan yang belum stabil. Jika Anda mengecualikannya kembali nanti, versi prarilis yang sudah terinstal akan tetap ada hingga versi stabil yang lebih baru dirilis.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Sertakan versi prarilis dari {name}?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Ingin melakukannya sekarang?";
+"ui::panel::marketplace::dialog::reload::description" = "Anda perlu memuat ulang browser Anda agar sumber daya yang telah diperbarui dapat digunakan.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "Penyiapan beberapa repositori terpilih tidak dapat diverifikasi.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "Tidak dapat memeriksa repositori";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Beberapa repositori tidak dapat dicopot instalasinya.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Pencopotan instalasi gagal";
+"ui::panel::marketplace::dialog::uninstall::message" = "Ini akan menghapus berbagai file yang diinstal oleh {marketplace} untuk aplikasi tersebut.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {Repositori yang dipilih akan dicopot instalasinya. Tindakan ini akan menghapus berkas yang diinstal oleh {marketplace} untuk repositori tersebut.}\
+  other {{count} repositori yang dipilih akan dicopot instalasinya. Tindakan ini akan menghapus berkas yang diinstal oleh {marketplace} untuk repositori tersebut.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {Repositori yang dipilih} other {{count} repositori yang dipilih}} akan dicopot instalasinya. {in_use, plural, one {Penyiapannya} other {Penyiapannya}} akan dihapus bersama dengan perangkat dan entitas terkait. Proses ini tidak dapat diurungkan.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Copot instalasi repositori yang dipilih?";
+"ui::panel::marketplace::dialog::uninstall::title" = "Copot instalasi {name}?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Untuk menambahkan repositori, Anda perlu menghubungkan akun GitHub. Saat  memilih \"Tambahkan\", Anda akan diminta untuk menghubungkan akun GitHub terlebih dahulu.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Tambahkan sesuatu yang belum ada di {marketplace}, langsung dari laman GitHub-nya. Seperti semua yang ada di {marketplace}, ini dibuat oleh komunitas dan belum diuji atau ditinjau oleh proyek Home Assistant.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "Tautan GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "Alamat halaman tersebut di GitHub, misalnya https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Tambahkan dari tautan GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Jenis";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Fitur apa yang ditambahkan ke Home Assistant. Dokumentasinya biasanya menyebutkan fitur mana yang dimaksud.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Hali ini bisa menampung lebih dari satu jenis. Pilih salah satu yang ingin ditambahkan.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Tidak dapat mementukan apa yang ditambahkan ini ke Home Assistant. Pilih yang ada.";
+"ui::panel::marketplace::dialog_install::already_installing" = "Ini sedang diinstal, tunggu sebentar.";
+"ui::panel::marketplace::dialog_install::install_failed" = "Instalasi gagal. Periksa log Home Assistant untuk detailnya.";
+"ui::panel::marketplace::dialog_install::install_intro" = "Ini akan menginstal versi {name} {version} di Home Assistant.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} telah terinstal";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} tidak dikonfigurasi melalui antarmuka pengguna. Dokumentasinya menjelaskan cara mengonfigurasi dan menggunakannya. Home Assistant akan memuatnya setelah dimulai ulang.";
+"ui::panel::marketplace::dialog_install::loading" = "Memuat repositori";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Sumber daya dasbor Anda dikelola dalam format YAML, jadi tambahkan sumber daya ini ke konfigurasi Anda setelah proses instalasi:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "Anda menginstal ini dengan risiko ditanggung sendiri";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} dibuat oleh {authors}. Aplikasi ini tidak ditinjau atau didukung oleh proyek Home Assistant.";
+"ui::panel::marketplace::dialog_install::no_releases" = "Tidak ada versi lain yang bisa dipilih.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "Versi sebelumnya mungkin masih berfungsi; pilih salah satu di bawah ini.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Prarilis";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "Ini akan menginstal kembali versi {version} dari {name}.";
+"ui::panel::marketplace::dialog_install::release" = "Versi";
+"ui::panel::marketplace::dialog_install::release_installed" = "Terinstal";
+"ui::panel::marketplace::dialog_install::release_latest" = "Terbaru";
+"ui::panel::marketplace::dialog_install::release_warning" = "Untuk kembali ke versi sebelumnya, gunakan cara aman dengan memulihkan cadangan.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "Tidak dapat memuat daftar versi.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Saya paham bahwa ini menggantikan integrasi bawaan";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "Fitur ini menggantikan integrasi bawaan {domain} ";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} menggunakan domain {domain}, yang merupakan bagian dari integrasi bawaan Home Assistant. Setelah dimulai ulang, Home Assistant akan memuat integrasi ini alih-alih integrasi bawaan, untuk semua pengaturan yang telah Anda buat dengannya. Perangkat dan layanan yang telah Anda atur mungkin berhenti berfungsi. Perbaikan dan peningkatan pada integrasi bawaan tidak lagi Anda terima melalui pembaruan Home Assistant, dan tim proyek Home Assistant tidak dapat membantu mengatasi masalah yang ditimbulkannya. Untuk kembali ke integrasi bawaan, hapus instalasi integrasi ini dan mulai ulang Home Assistant.";
+"ui::panel::marketplace::dialog_install::restart" = "Home Assistant perlu dimulai ulang agar versi barunya dapat digunakan.";
+"ui::panel::marketplace::dialog_install::update_intro" = "Ini merupakan pembaruan untuk {name} dari versi {installed} menjadi {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Lihat dokumentasi";
+"ui::panel::marketplace::discover::intro" = "Dibuat oleh anggota komunitas dan dibagikan kepada semua orang. Berikut ini beberapa di antaranya sebagai permulaan, atau Anda bisa melihat semuanya.";
+"ui::panel::marketplace::discover::popular" = "Populer";
+"ui::panel::marketplace::discover::see_all" = "Lihat semua";
+"ui::panel::marketplace::discover::title" = "Jadikan Home Assistant milik Anda";
+"ui::panel::marketplace::discover::updated" = "Baru saja diperbarui";
+"ui::panel::marketplace::entry::disabled" = "{marketplace} sedang dinonaktifkan. Aktifkan fitur ini di halaman integrasi untuk menggunakannya.";
+"ui::panel::marketplace::entry::failed" = "{marketplace} tidak dapat dimuat; periksa log Home Assistant untuk informasi lebih lanjut.";
+"ui::panel::marketplace::entry::failed_reason" = "{marketplace} tidak dapat dimuat: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Buka halaman integrasi";
+"ui::panel::marketplace::entry::retrying" = "{marketplace} belum bisa dimulai, akan dicoba lagi sebentar lagi";
+"ui::panel::marketplace::filters::connectivity" = "Connectivity";
+"ui::panel::marketplace::filters::integration_category" = "Category";
+"ui::panel::marketplace::filters::source" = "Sumber";
+"ui::panel::marketplace::filters::status" = "Status";
+"ui::panel::marketplace::filters::type" = "Jenis";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Hubungkan GitHub untuk menambahkan repositori khusus {repository}, lalu buka tautan tersebut kembali.";
+"ui::panel::marketplace::github::connect" = "Hubungkan GitHub";
+"ui::panel::marketplace::github::rate_limited" = "GitHub membatasi seberapa sering {marketplace} dapat mengaksesnya tanpa koneksi GitHub. Coba lagi nanti, atau hubungkan akun GitHub Anda untuk mendapatkan batas yang lebih tinggi.";
+"ui::panel::marketplace::github::rate_limited_title" = "Batas GitHub telah tercapai";
+"ui::panel::marketplace::load_failed" = "{marketplace} tidak dapat memuat datanya: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Repositori khusus";
+"ui::panel::marketplace::menu::dismiss" = "Tutup repositori baru";
+"ui::panel::marketplace::menu::documentation" = "Dokumentasi";
+"ui::panel::marketplace::menu::download_source" = "Unduh sumber";
+"ui::panel::marketplace::my::add_repository_description" = "Tambahkan repositori khusus {repository} ke {marketplace}?";
+"ui::panel::marketplace::my::add_repository_title" = "Tambahkan repositori khusus";
+"ui::panel::marketplace::my::error" = "Terjadi kesalahan yang tidak diketahui";
+"ui::panel::marketplace::my::faq_link" = "FAQ Home Assistant Saya";
+"ui::panel::marketplace::my::not_supported" = "Pengalihan ini tidak didukung. Periksa {link} untuk mengetahui jenis pengalihan yang didukung serta versi saat pengalihan tersebut diperkenalkan.";
+"ui::panel::marketplace::my::repository_not_found" = "Repositori {repository} tidak ditemukan";
+"ui::panel::marketplace::not_loaded" = "{marketplace} tidak tersedia. Aplikasi ini tidak dapat dimuat dalam mode pemulihan atau saat gagal dijalankan; periksa log Home Assistant untuk informasi lebih lanjut.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {Diunduh {count} kali}\
+  other { Diunduh {count} kali}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Perubahan terakhir di GitHub pada {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Dibuat oleh {authors}, {count, plural,\
+  one {—salah satu dari sekian banyak orang}\
+  other {—beberapa di antara sekian banyak orang}\
+} yang membagikan karya mereka kepada komunitas Home Assistant. Karya ini belum diuji atau ditinjau oleh proyek Home Assistant.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Dibuat oleh salah satu dari sekian banyak orang yang membagikan karyanya kepada komunitas Home Assistant. Aplikasi ini belum diuji atau ditinjau oleh tim proyek Home Assistant.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "Tidak ada masalah yang belum terselesaikan atau permintaan pull di GitHub";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} masalah atau permintaan pull di GitHub}\
+  other {{count} masalah atau permintaan pull di GitHub}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} bintang di GitHub}\
+  other {{count} bintang di GitHub}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Dibuat oleh komunitas";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Pelacak masalah";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Versi prarilis disertakan";
+"ui::panel::marketplace::repository::details::requires" = "Membutuhkan Home Assistant versi {version} atau yang lebih baru";
+"ui::panel::marketplace::repository::details::source_code" = "Lihat kode sumber";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Perbarui Home Assistant, atau pilih versi sebelumnya melalui opsi Instal versi lain di menu.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} telah terinstal dan disiapkan.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} telah terinstal. Siapkan agar dapat mulai menggunakannya.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} telah terinstal. Pengaturannya tidak dilakukan melalui antarmuka pengguna; dokumentasinya menjelaskan cara mengatur dan menggunakannya.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Buka integrasi";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Buka profil";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} telah terinstal dan ditambahkan ke sumber daya dasbor Anda. Tambahkan ke dasbor melalui editor dasbor.";
+"ui::panel::marketplace::repository::next_step::restart" = "Home Assistant perlu dimulai ulang agar dapat mulai menggunakan {name}.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Mulai ulang Home Assistant";
+"ui::panel::marketplace::repository::next_step::set_up" = "Siapkan";
+"ui::panel::marketplace::repository::next_step::template" = "{name} telah terinstal. Dokumentasinya menjelaskan cara menggunakannya dalam templat Anda.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} telah terinstal. Pilih opsi tersebut di profil Anda untuk menggunakannya.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "Versi terbaru ini membutuhkan Home Assistant {version} atau yang lebih baru.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "Versi terbaru ini memerlukan versi Home Assistant yang lebih baru.";
+"ui::panel::marketplace::repository::status::available" = "Versi {version} sudah tersedia untuk diinstal.";
+"ui::panel::marketplace::repository::status::not_installed" = "Tidak diinstal";
+"ui::panel::marketplace::repository::status::pending_restart" = "Diperlukan mulai ulang";
+"ui::panel::marketplace::repository::status::update_available" = "Pembaruan tersedia";
+"ui::panel::marketplace::repository::version_installed" = "Versi {version} telah terpasang";
+"ui::panel::marketplace::repository::version_skipped" = "Versi {installed} telah diinstal, {version} dilewati";
+"ui::panel::marketplace::repository::version_update" = "Versi {installed} telah terpasang, {version} tersedia";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Tutup yang baru";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Kecualikan versi prarilis";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Sertakan versi prarilis";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Instal versi lain";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Pelacak masalah";
+"ui::panel::marketplace::repository_menu::reinstall" = "Instal ulang";
+"ui::panel::marketplace::repository_menu::update_information" = "Segarkan informasi";
+"ui::panel::marketplace::repository_source::catalog" = "Katalog komunitas";
+"ui::panel::marketplace::repository_source::custom" = "Repositori khusus";
+"ui::panel::marketplace::repository_status::default" = "Tersedia";
+"ui::panel::marketplace::repository_status::installed" = "Terinstal";
+"ui::panel::marketplace::repository_status::new" = "Baru";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Pembaruan tersedia";
+"ui::panel::marketplace::repository_status::update_skipped" = "Pembaruan dilewati";
+"ui::panel::marketplace::tabs::add_from_link" = "Tambahkan dari tautan";
+"ui::panel::marketplace::tabs::browse" = "Jelajahi";
+"ui::panel::marketplace::tabs::discover" = "Temukan";
+"ui::panel::marketplace::tabs::installed" = "Terinstal";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# pembaruan}\
+  other {# pembaruan}\
+}";
+"ui::panel::marketplace::warning::continue" = "Lanjutkan";
+"ui::panel::marketplace::warning::go_back" = "Kembali";
+"ui::panel::marketplace::warning::intro" = "Item di {marketplace} dibuat oleh kontributor komunitas dan tidak ditinjau oleh tim proyek Home Assistant. Perlakukan item-item tersebut layaknya plugin pada perangkat lunak lainnya.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Perhatikan sistem Anda setelah instalasi.";
+"ui::panel::marketplace::warning::mindful::read" = "Baca dokumentasinya dan pahami perubahan apa saja yang terjadi pada item tersebut.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Jika terjadi masalah, segera copot instalasinya.";
+"ui::panel::marketplace::warning::mindful_title" = "Berhati-hatilah";
+"ui::panel::marketplace::warning::risks::access" = "Akses dan kendalikan semuanya di Home Assistant";
+"ui::panel::marketplace::warning::risks::data" = "Bagikan data Anda dengan orang lain";
+"ui::panel::marketplace::warning::risks::internet" = "Terhubung ke internet";
+"ui::panel::marketplace::warning::risks::stability" = "Kurangi kecepatan atau Home Assistant akan macet";
+"ui::panel::marketplace::warning::risks_title" = "Apa pun yang Anda instal dapat";
+"ui::panel::marketplace::warning::title" = "Sebelum Anda menginstal dari {marketplace}";
+"ui::panel::marketplace::warning::understand" = "Saya memahami risikonya dan setuju";
 "ui::panel::my::component_not_loaded" = "Pengarahan ulang ini tidak didukung oleh instans Home Assistant Anda. Anda memerlukan integrasi {integration} untuk menggunakan pengarahan ulang ini.";
 "ui::panel::my::documentation" = "dokumentasi";
 "ui::panel::my::download_app" = "Klik di sini untuk mengunduh aplikasi";

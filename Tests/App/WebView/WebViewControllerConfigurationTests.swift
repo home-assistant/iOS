@@ -30,12 +30,12 @@ struct WebViewControllerConfigurationTests {
     /// on a focused field. Catalyst has no such setting.
     @Test func pinchToZoomIgnoresTheViewportScaleLimits() {
         let previous = Current.settingsStore.pinchToZoom
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         defer {
             Current.settingsStore.pinchToZoom = previous
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
         }
-        Current.isCatalyst = false
+        Current.isMac = false
 
         Current.settingsStore.pinchToZoom = true
         #expect(WebViewController.makeWebViewConfiguration().ignoresViewportScaleLimits)
@@ -44,7 +44,7 @@ struct WebViewControllerConfigurationTests {
         #expect(!WebViewController.makeWebViewConfiguration().ignoresViewportScaleLimits)
 
         Current.settingsStore.pinchToZoom = true
-        Current.isCatalyst = true
+        Current.isMac = true
         #expect(!WebViewController.makeWebViewConfiguration().ignoresViewportScaleLimits)
     }
 

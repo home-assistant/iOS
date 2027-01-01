@@ -4128,6 +4128,12 @@ public enum L10n {
         /// Segmented picker at the top
         public static var topSegmented: String { return L10n.tr("Localizable", "native_home.configuration.view_picker.top_segmented") }
       }
+      public enum ViewSwipe {
+        /// Swipe left or right on a dashboard to go to the view beside it.
+        public static var footer: String { return L10n.tr("Localizable", "native_home.configuration.view_swipe.footer") }
+        /// Swipe between views
+        public static var title: String { return L10n.tr("Localizable", "native_home.configuration.view_swipe.title") }
+      }
     }
     public enum Connection {
       /// Not connected to %@. Reconnecting…
@@ -9448,6 +9454,16 @@ public enum L10n {
       public static var speed: String { return L10n.tr("Localizable", "watch.fan_controls.speed") }
     }
     public enum Home {
+      public enum AddFavorite {
+        /// "%@" is already in your watch favorites.
+        public static func alreadyAdded(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "watch.home.add_favorite.already_added", String(describing: p1))
+        }
+        /// Add "%@" to your watch favorites?
+        public static func title(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "watch.home.add_favorite.title", String(describing: p1))
+        }
+      }
       public enum Areas {
         /// There are no compatible entities in this area.
         public static var empty: String { return L10n.tr("Localizable", "watch.home.areas.empty") }

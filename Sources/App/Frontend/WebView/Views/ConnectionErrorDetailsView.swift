@@ -55,7 +55,7 @@ struct ConnectionErrorDetailsView: View {
         .frame(maxWidth: 600)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, DesignSystem.Spaces.two)
-        .padding(.top, Current.isCatalyst ? DesignSystem.Spaces.two : DesignSystem.Spaces.five)
+        .padding(.top, Current.isMac ? DesignSystem.Spaces.two : DesignSystem.Spaces.five)
         .padding(.bottom, DesignSystem.Spaces.six)
     }
 
@@ -224,7 +224,7 @@ struct ConnectionErrorDetailsView: View {
             }
             .buttonStyle(.secondaryButton)
         }
-        .padding(.bottom, Current.isCatalyst ? DesignSystem.Spaces.two : .zero)
+        .padding(.bottom, Current.isMac ? DesignSystem.Spaces.two : .zero)
         .frame(maxWidth: Sizes.maxWidthForLargerScreens)
         .padding([.horizontal, .top], DesignSystem.Spaces.two)
         .background(Color(uiColor: .systemBackground).opacity(0.95))

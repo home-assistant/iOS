@@ -561,6 +561,7 @@ lane :update_strings do
   end
 
   sh('cd ../ && ./Tools/build_tool swiftgen')
+  remove_clashing_strings!(resources_dir_full)
   sh('cd ../ && python3 Tools/watch_strings.py')
 end
 
@@ -752,6 +753,27 @@ def remove_strings_keys!(path:, key_set:)
   File.write(path, reject_strings_keys(lines, key_set).join, encoding: 'UTF-8')
   UI.message("#{File.basename(File.dirname(path))}: removed #{present.length} key(s)")
   present
+end
+
+# The frontend's keys that SwiftGen gave the name of a key before them, by that key. It drops what separates
+# the words of a key, so `a::b_c::d` and `a::b::c-d` have the same one, and two of a name do not compile.
+def clashing_strings_keys(generated)
+  names = generated.scan(/public static (?:var|func) (\w+).*?FrontendStrings\.tr\("Frontend", "([^"]+)"/m)
+  clashes = names.group_by(&:first).values.select { |clash| clash.length > 1 }
+  clashes.to_h { |clash| [clash.first.last, clash.drop(1).map(&:last)] }
+end
+
+# Keeps the first of the frontend's strings that have the same name in the app, in every language, and
+# generates the names again.
+def remove_clashing_strings!(resources_dir)
+  generated = File.expand_path('../Sources/Shared/Resources/Swiftgen/FrontendStrings.swift')
+  clashes = clashing_strings_keys(File.read(generated, encoding: 'UTF-8'))
+  return if clashes.empty?
+
+  clashes.each { |kept, left_out| UI.important("#{left_out.join(', ')} left out: same name in the app as #{kept}") }
+  key_set = clashes.values.flatten.to_set
+  Dir["#{resources_dir}/*.lproj/Frontend.strings"].each { |path| remove_strings_keys!(path: path, key_set: key_set) }
+  sh('cd ../ && ./Tools/build_tool swiftgen')
 end
 
 desc 'Remove keys from all Localizable.strings files and regenerate SwiftGen output'

@@ -10,9 +10,9 @@ import UIKit
 @MainActor
 struct KioskDisplaySleepControllerTests {
     @Test func catalystReleasesDisplaySleepActivityOnResignActiveAndScreenLock() async {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         let center = NotificationCenter()
         let distributedCenter = NotificationCenter()
@@ -79,9 +79,9 @@ struct KioskDisplaySleepControllerTests {
     }
 
     @Test func iOSUsesIdleTimerDisabledWithoutDisplaySleepActivity() {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = false
+        defer { Current.isMac = previousCatalyst }
 
         var beginCount = 0
         var idleTimerCalls: [Bool] = []
@@ -107,9 +107,9 @@ struct KioskDisplaySleepControllerTests {
     }
 
     @Test func catalystObservesKioskSettingsPublisherWithoutDashboardCallbacks() async {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         let center = NotificationCenter()
         let subject = CurrentValueSubject<KioskSettings, Never>(
@@ -151,11 +151,11 @@ struct KioskDisplaySleepControllerTests {
     }
 
     @Test func catalystDefaultActivityClosuresAcquireAndReleaseOnPlatformSwitch() {
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         let previousIdleTimer = UIApplication.shared.isIdleTimerDisabled
-        Current.isCatalyst = true
+        Current.isMac = true
         defer {
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
             UIApplication.shared.isIdleTimerDisabled = previousIdleTimer
         }
 
@@ -169,7 +169,7 @@ struct KioskDisplaySleepControllerTests {
         #expect(controller.isHoldingDisplaySleepActivity)
 
         // Switching to the non-Catalyst branch while an activity is held releases it cleanly.
-        Current.isCatalyst = false
+        Current.isMac = false
         controller.update(shouldKeepScreenOn: false)
         #expect(!controller.isHoldingDisplaySleepActivity)
         #expect(!UIApplication.shared.isIdleTimerDisabled)

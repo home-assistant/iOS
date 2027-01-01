@@ -152,7 +152,7 @@ public final class SensorEnablementStore {
     /// IDs from `SensorRegistry.legacyEraSensorIDs`. Strip those inherited entries once on Mac so
     /// updating never starts reporting newly available kiosk sensors without explicit opt-in.
     private func stripInheritedMacKioskSensorsIfNeeded() {
-        guard Current.isCatalyst, !prefs.bool(forKey: Key.macKioskSensorsOptInApplied) else { return }
+        guard Current.isMac, !prefs.bool(forKey: Key.macKioskSensorsOptInApplied) else { return }
 
         let macKioskSensorIDs: Set<String> = [
             WebhookSensorId.kioskMode.rawValue,

@@ -1,6 +1,10 @@
 import Foundation
 import KeychainAccess
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// Contains shared constants
 public enum AppConstants {
@@ -422,7 +426,7 @@ public enum AppConstants {
 
         // Save directly in macOS Downloads folder if running on Catalyst and allowed access to download folder when
         // prompted.
-        if Current.isCatalyst, let macDownloadFolder = FileManager.default.urls(
+        if Current.isMac, let macDownloadFolder = FileManager.default.urls(
             for: .downloadsDirectory,
             in: .userDomainMask
         ).first {

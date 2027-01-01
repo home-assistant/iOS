@@ -1212,6 +1212,8 @@
 "native_home.configuration.view_picker.header" = "儀表板面板";
 "native_home.configuration.view_picker.title_menu" = "標題選單";
 "native_home.configuration.view_picker.top_segmented" = "頂部的分段選擇器";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "尚未連線至 %@。正在重新連線…";
 "native_home.connection.lost.message" = "%@ 目前無法連線。所看到的是它最後傳來的內容。正在重新連線…";
 "native_home.connection.lost.reconnecting" = "正在重新連線至 %@…";
@@ -1319,6 +1321,8 @@
 "native_home.more_info.settings.use_device_area_required" = "主要實體始終使用其裝置區域。";
 "native_home.more_info.update.latest_version" = "最新版本";
 "native_home.my_link.title" = "我的 Home Assistant";
+"native_home.notifications.swipe_to_dismiss" = "在通知上向左滑動即可將其關閉。";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "在通知上向右滑動即可將其關閉。";
 "native_home.profile.server_settings" = "伺服器設定";
 "native_home.profile.server_settings_text" = "登出此伺服器或將其移除，可在應用程式的設定中進行。";
 "native_home.profile.server_settings_title" = "開啟應用程式設定？";
@@ -2333,7 +2337,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings_details.general.page.title" = "頁面";
 "settings_details.general.page_zoom.default" = "%@（預設）";
 "settings_details.general.page_zoom.title" = "頁面縮放";
-"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
+"settings_details.general.pinch_to_zoom.footer" = "縮放手勢的變更將在下次啟動應用程式時生效。";
 "settings_details.general.pinch_to_zoom.title" = "手指拖拉縮放";
 "settings_details.general.refresh_after_inactive.title" = "閒置 5 分鐘後重新整理";
 "settings_details.general.restoration.title" = "記住最後頁面";
@@ -2945,8 +2949,8 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "watch.entity_details.last_updated" = "已更新";
 "watch.entity_details.loading" = "讀取目前狀態…";
 "watch.entity_details.stale" = "無法從伺服器重新整理。此數值可能已過期。";
-"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
-"watch.entity_screen.stale" = "Couldn't refresh";
+"watch.entity_screen.hold_to_unlock" = "按住以解鎖";
+"watch.entity_screen.stale" = "無法重新整理";
 "watch.fan_controls.power" = "功率";
 "watch.fan_controls.speed" = "速度";
 "watch.home.areas.empty" = "此分區沒有相容的實體。";

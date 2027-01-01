@@ -9,7 +9,7 @@ class ActiveStateManagerTests: XCTestCase {
 
     override func setUp() {
         // pretend like we're in catalyst for these tests
-        Current.isCatalyst = true
+        Current.isMac = true
 
         notificationCenter = NotificationCenter.default
         observer = MockActiveStateObserver()
@@ -21,7 +21,7 @@ class ActiveStateManagerTests: XCTestCase {
     }
 
     override func tearDown() {
-        Current.isCatalyst = false
+        Current.isMac = false
 
         super.tearDown()
     }

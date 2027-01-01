@@ -200,7 +200,7 @@ final class BarcodeScannerHostingController: UIHostingController<BarcodeScannerV
     }
 
     private func updateCameraVideoOrientation() {
-        guard !Current.isCatalyst else { return }
+        guard !Current.isMac else { return }
         let camera = rootView.cameraDataModel.camera
         if #available(iOS 17, *), view.window != nil {
             let apply = camera.updateVideoRotationAngle

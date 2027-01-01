@@ -1212,6 +1212,8 @@
 "native_home.configuration.view_picker.header" = "Dashboard views";
 "native_home.configuration.view_picker.title_menu" = "Menu from the title";
 "native_home.configuration.view_picker.top_segmented" = "Segmented picker at the top";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "Not connected to %@. Reconnecting…";
 "native_home.connection.lost.message" = "%@ is out of reach. What you see is what it last said. Reconnecting…";
 "native_home.connection.lost.reconnecting" = "Reconnecting to %@…";
@@ -1319,6 +1321,8 @@ Add your text here, template variables are supported ✨";
 "native_home.more_info.settings.use_device_area_required" = "A main entity always uses the area of its device.";
 "native_home.more_info.update.latest_version" = "Latest version";
 "native_home.my_link.title" = "Мой Home Assistant";
+"native_home.notifications.swipe_to_dismiss" = "Swipe left on a notification to dismiss it.";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "Swipe right on a notification to dismiss it.";
 "native_home.profile.server_settings" = "Server settings";
 "native_home.profile.server_settings_text" = "Logging out of this server, or removing it, is done in the app's settings.";
 "native_home.profile.server_settings_title" = "Open the app's settings?";

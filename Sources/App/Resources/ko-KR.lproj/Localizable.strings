@@ -1212,6 +1212,8 @@
 "native_home.configuration.view_picker.header" = "대시보드 뷰";
 "native_home.configuration.view_picker.title_menu" = "제목에서 여는 메뉴";
 "native_home.configuration.view_picker.top_segmented" = "상단 분할 선택기";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "%@에 연결되어 있지 않습니다. 다시 연결하는 중…";
 "native_home.connection.lost.message" = "%@에 연결할 수 없습니다. 현재 표시된 내용은 서버에서 마지막으로 받은 정보입니다. 다시 연결하는 중…";
 "native_home.connection.lost.reconnecting" = "%@에 다시 연결하는 중…";
@@ -1319,6 +1321,8 @@
 "native_home.more_info.settings.use_device_area_required" = "주요 엔티티는 항상 해당 기기의 영역을 사용합니다.";
 "native_home.more_info.update.latest_version" = "최신 버전";
 "native_home.my_link.title" = "내 Home Assistant";
+"native_home.notifications.swipe_to_dismiss" = "Swipe left on a notification to dismiss it.";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "Swipe right on a notification to dismiss it.";
 "native_home.profile.server_settings" = "서버 설정";
 "native_home.profile.server_settings_text" = "이 서버에서 로그아웃하거나 서버를 제거하려면 앱 설정을 사용하세요.";
 "native_home.profile.server_settings_title" = "앱 설정을 여시겠습니까?";

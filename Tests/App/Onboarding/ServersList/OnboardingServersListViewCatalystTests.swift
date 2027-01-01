@@ -11,7 +11,7 @@ import UIKit
 /// entry, the automatic connection prompt and connection errors are pages pushed onto the stack, and
 /// the help button opens the getting started guide in the browser.
 ///
-/// `.sharedState`: the tests switch the process-wide `Current.isCatalyst` and replace
+/// `.sharedState`: the tests switch the process-wide `Current.isMac` and replace
 /// `Current.bonjour` and `URLOpener.shared`.
 @Suite(.sharedState)
 @MainActor
@@ -27,14 +27,14 @@ struct OnboardingServersListViewCatalystTests {
     private static let loopback = URL(string: "http://127.0.0.1:9")!
 
     private func withCatalyst(_ body: () async throws -> Void) async rethrows {
-        let previousCatalyst = Current.isCatalyst
+        let previousCatalyst = Current.isMac
         let previousBonjour = Current.bonjour
         let previousInvite = Current.appSessionValues.inviteURL
         let previousOpener = URLOpener.shared
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.appSessionValues.inviteURL = nil
         defer {
-            Current.isCatalyst = previousCatalyst
+            Current.isMac = previousCatalyst
             Current.bonjour = previousBonjour
             Current.appSessionValues.inviteURL = previousInvite
             URLOpener.shared = previousOpener

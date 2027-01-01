@@ -5,7 +5,12 @@ import HAKit
 import HAKit_PromiseKit
 import ObjectMapper
 import PromiseKit
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+import UserNotifications
+#endif
 
 public class HomeAssistantAPI {
     public enum APIError: Error, Equatable {

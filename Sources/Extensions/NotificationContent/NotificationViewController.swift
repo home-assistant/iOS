@@ -65,7 +65,7 @@ class NotificationViewController: UIViewController, UNNotificationContentExtensi
         // Try to grab the attachments, in case they failed or were lazy
         let shouldDownload: Bool
 
-        if Current.isCatalyst {
+        if Current.isMac {
             // catalyst doesn't have access to the system container for the builtin attachments
             // however, it _also_ shows the system preview image in all cases, so we don't need to for that too
             shouldDownload = attachmentURL == nil

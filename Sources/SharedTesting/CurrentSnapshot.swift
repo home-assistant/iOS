@@ -39,7 +39,7 @@ public struct CurrentSnapshot {
             keep(\.matter),
             keep(\.isAppExtension),
             keep(\.isTestFlight),
-            keep(\.isCatalyst),
+            keep(\.isMac),
             keep(\.backgroundTask),
             keep(\.websiteDataStoreHandler),
             keep(\.appDatabaseUpdater),
