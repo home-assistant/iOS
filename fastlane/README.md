@@ -173,6 +173,14 @@ Update the test cases from the fcm repo
 
 Run the iOS unit tests
 
+### test_dashboards
+
+```sh
+[bundle exec] fastlane test_dashboards
+```
+
+Run the tests of what draws the dashboards on iOS (Sources/HADashboardRenderers)
+
 ### test_watch
 
 ```sh
@@ -238,6 +246,14 @@ Distribute from this Mac, asking for what the Distribute workflow reads from Git
 ```
 
 
+
+### mac build_native
+
+```sh
+[bundle exec] fastlane mac build_native
+```
+
+Build the native Mac app to download and try. It is not uploaded to App Store Connect.
 
 ----
 

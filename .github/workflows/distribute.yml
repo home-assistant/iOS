@@ -2,6 +2,12 @@ name: Distribute
 
 on:
   workflow_dispatch:
+    inputs:
+      kind:
+        description: What to build. Only "mac-native" uploads nothing to App Store Connect.
+        type: choice
+        default: all
+        options: [all, mac, mac-native, ios, tvos]
   push:
     branches:
       - main
@@ -23,7 +29,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [mac, ios, tvos]
+        kind: >-
+          ${{ (!inputs.kind || inputs.kind == 'all')
+          && fromJSON('["mac", "mac-native", "ios", "tvos"]')
+          || fromJSON(format('["{0}"]', inputs.kind)) }}
+    # The native Mac app is only there to try. When it fails, the run still succeeds: publishing the macOS
+    # release waits for a successful run.
+    continue-on-error: ${{ matrix.kind == 'mac-native' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b  # v1.353.0
@@ -59,7 +71,7 @@ jobs:
 
       - name: Build ${{ matrix.kind }}
         run: |
-          bundle exec fastlane ${{ matrix.kind }} build
+          bundle exec fastlane ${{ matrix.kind == 'mac-native' && 'mac build_native' || format('{0} build', matrix.kind) }}
         env:
           P12_KEY_DISTRIBUTION: ${{ secrets.P12_KEY_DISTRIBUTION }}
           P12_VALUE_DISTRIBUTION: ${{ secrets.P12_VALUE_DISTRIBUTION }}
@@ -124,3 +136,16 @@ jobs:
         with:
           name: mac.dSYM.zip
           path: build/macos/Home Assistant.app.dSYM.zip
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        name: "Upload Native Mac App"
+        if: success() && matrix.kind == 'mac-native'
+        with:
+          name: mac-native-developer-id.zip
+          path: build/macos-native/home-assistant-mac-native.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        name: "Upload Native Mac dSYMs"
+        if: success() && matrix.kind == 'mac-native'
+        with:
+          name: mac-native.dSYM.zip
+          path: build/macos-native/Home Assistant.app.dSYM.zip
