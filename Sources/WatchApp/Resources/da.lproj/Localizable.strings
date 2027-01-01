@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "Denne Assist-pipeline har ingen tale til tekst-funktion. Vælg en pipeline med tale til tekst, eller slå lokal talegenkendelse til i Assist-indstillingerne.";
 "assist.watch.mic_button.tap_or_hold.title" = "Tryk, eller hold fingeren nede for at";
 "assist.watch.not_reachable.title" = "Assist kræver iPhone-forbindelse. Din iPhone er i øjeblikket ikke tilgængelig.";
+"camera_player.errors.no_stream_available" = "Ingen stream tilgængelig";
 "cancel_label" = "Annuller";
 "cl_error.description.deferred_accuracy_too_low" = "Udskudt tilstand understøttes ikke for den ønskede nøjagtighed.";
 "cl_error.description.deferred_canceled" = "Anmodningen om udskudte opdateringer blev annulleret af din app eller af lokalitetsadministratoren.";
@@ -210,6 +211,15 @@
 "done_label" = "Færdig";
 "edit_label" = "Rediger";
 "entity_picker.filter.area.all.title" = "Alle områder";
+"extensions.notification_content.error.request.auth_failed" = "Godkendelse mislykkedes!";
+"extensions.notification_content.error.request.entity_not_found" = "Entiteten '%@' blev ikke fundet!";
+"extensions.notification_content.error.request.hls_unavailable" = "HLS-stream er ikke tilgængelig";
+"extensions.notification_content.error.request.other" = "Modtog statuskode %li i stedet for 200";
+"extensions.notification_content.error_state.hide_details" = "Skjul detaljer";
+"extensions.notification_content.error_state.message" = "Streamen eller filen kunne ikke indlæses. Kontrollér, at den er tilgængelig, og prøv igen.";
+"extensions.notification_content.error_state.retry" = "Prøv igen";
+"extensions.notification_content.error_state.show_details" = "Vis detaljer";
+"extensions.notification_content.error_state.title" = "Mediet er ikke tilgængeligt";
 "ha_api.api_error.cant_build_url" = "Kan ikke oprette API-URL";
 "ha_api.api_error.invalid_response" = "Modtog ugyldigt svar fra Home Assistant";
 "ha_api.api_error.manager_not_available" = "HA API Manager er ikke tilgængelig";

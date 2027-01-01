@@ -89,6 +89,17 @@ struct NativeHomePresentations: ViewModifier {
                     .nativeHomeThemeRebuild(viewModel)
                     .nativeHomeEnvironment(viewModel)
             }
+            // The user's profile, which the picture in the bar opens.
+            .sheet(isPresented: Binding(
+                get: { answers && viewModel.router.isShowingProfile },
+                set: { viewModel.router.isShowingProfile = $0 }
+            )) {
+                NativeHomeProfileSheet(viewModel: viewModel)
+                    .nativeHomeThemeRebuild(viewModel)
+                    // What the profile asks for and cannot have is said over it.
+                    .modifier(NativeHomeAlerts(router: viewModel.router, context: viewModel.context, isActive: true))
+                    .nativeHomeEnvironment(viewModel)
+            }
             // The home dashboard's editor, which its menu opens. Its link to the areas' page
             // closes it and goes there.
             .sheet(isPresented: Binding(
@@ -173,14 +184,15 @@ struct NativeHomePresentations: ViewModifier {
                         }
                     }
             }
-            // The alerts, unless an entity's details or a camera are up: an alert is said from
-            // whatever is on top, and the details carry their own.
+            // The alerts, unless an entity's details, a camera or the profile are up: an alert is
+            // said from whatever is on top, and the details and the profile carry their own.
             .modifier(NativeHomeAlerts(
                 router: viewModel.router,
                 context: viewModel.context,
                 isActive: answers
                     && viewModel.router.moreInfo == nil
                     && viewModel.router.camera == nil
+                    && !viewModel.router.isShowingProfile
             ))
     }
 }

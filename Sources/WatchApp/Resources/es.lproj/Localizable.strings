@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "This Assist pipeline has no speech-to-text engine. Choose a pipeline that has one, or enable on-device Speech-to-Text in Assist settings.";
 "assist.watch.mic_button.tap_or_hold.title" = "Tap or hold to";
 "assist.watch.not_reachable.title" = "Assist requires iPhone connectivity. Your iPhone is currently unreachable.";
+"camera_player.errors.no_stream_available" = "No stream available";
 "cancel_label" = "Cancelar";
 "cl_error.description.deferred_accuracy_too_low" = "El modo diferido no es compatible con la precisión solicitada.";
 "cl_error.description.deferred_canceled" = "The request for deferred updates was canceled by your app or by the location manager.";
@@ -210,6 +211,15 @@
 "done_label" = "Hecho";
 "edit_label" = "Edit";
 "entity_picker.filter.area.all.title" = "All areas";
+"extensions.notification_content.error.request.auth_failed" = "Error de autenticación!";
+"extensions.notification_content.error.request.entity_not_found" = "Entidad '%@' no encontrada!";
+"extensions.notification_content.error.request.hls_unavailable" = "Transmisión HLS no disponible";
+"extensions.notification_content.error.request.other" = "Se ha recibido código de estado no-200 (%li)";
+"extensions.notification_content.error_state.hide_details" = "Hide details";
+"extensions.notification_content.error_state.message" = "The stream or file could not be loaded. Check that it is reachable and try again.";
+"extensions.notification_content.error_state.retry" = "Try again";
+"extensions.notification_content.error_state.show_details" = "Show details";
+"extensions.notification_content.error_state.title" = "Media unavailable";
 "ha_api.api_error.cant_build_url" = "No se puede construir la URL de la API";
 "ha_api.api_error.invalid_response" = "Recibió una respuesta inválida de Home Assistant";
 "ha_api.api_error.manager_not_available" = "HA API Manager no está disponible";

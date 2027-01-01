@@ -4,42 +4,44 @@ import Foundation
 ///
 /// Kept out of `CameraPlayerView` so the cascade — the part carrying the actual rules — can be
 /// exercised without standing up a player.
-struct CameraPlayerPlayback: Equatable {
+public struct CameraPlayerPlayback: Equatable {
     /// The methods to try, most preferred first, in the order `CameraStreamPlan` put them. Empty
     /// until the camera's capabilities arrive.
-    private(set) var players: [CameraPlayerType] = []
-    private(set) var index = 0
-    private(set) var isRacingHLS = false
-    private(set) var hlsHasVideo = false
+    public private(set) var players: [CameraPlayerType] = []
+    public private(set) var index = 0
+    public private(set) var isRacingHLS = false
+    public private(set) var hlsHasVideo = false
+
+    public init() {}
 
     /// The method the cascade is on, or `nil` while the capabilities are still being fetched.
-    var current: CameraPlayerType? {
+    public var current: CameraPlayerType? {
         players.indices.contains(index) ? players[index] : nil
     }
 
-    var mounted: [CameraPlayerType] {
+    public var mounted: [CameraPlayerType] {
         guard let current else { return [] }
         return isRacingHLS ? [.hls, current] : [current]
     }
 
-    var visible: CameraPlayerType? {
+    public var visible: CameraPlayerType? {
         isRacingHLS && hlsHasVideo ? .hls : current
     }
 
-    var hasMuteButton: Bool {
+    public var hasMuteButton: Bool {
         visible == .webRTC || (visible == .hls && !isRacingHLS)
     }
 
     /// Whether the player's own loader should cover the screen: while there is no method yet, and
     /// for WebRTC, which reports its loading state upwards. The HLS and MJPEG players draw their
     /// own, so a second spinner over theirs would never clear.
-    func isLoaderVisible(webRTCIsLoading: Bool) -> Bool {
+    public func isLoaderVisible(webRTCIsLoading: Bool) -> Bool {
         guard let visible else { return true }
         return visible == .webRTC && webRTCIsLoading
     }
 
     /// Adopts a freshly resolved plan, starting from its most preferred method.
-    mutating func start(with players: [CameraPlayerType]) {
+    public mutating func start(with players: [CameraPlayerType]) {
         self.players = players
         index = 0
         isRacingHLS = players.first == .webRTC && players.contains(.hls)
@@ -47,13 +49,13 @@ struct CameraPlayerPlayback: Equatable {
     }
 
     /// Forgets the plan, so the loader covers the screen until a new one is resolved.
-    mutating func clear() {
+    public mutating func clear() {
         players = []
         index = 0
         endRace()
     }
 
-    mutating func videoStarted(on player: CameraPlayerType) {
+    public mutating func videoStarted(on player: CameraPlayerType) {
         guard isRacingHLS else { return }
         if player == .hls {
             hlsHasVideo = true
@@ -74,7 +76,7 @@ struct CameraPlayerPlayback: Equatable {
     /// there is nothing left to try. HLS failing while it races WebRTC only takes HLS out of the
     /// plan.
     @discardableResult
-    mutating func advance(from player: CameraPlayerType) -> CameraPlayerType? {
+    public mutating func advance(from player: CameraPlayerType) -> CameraPlayerType? {
         if isRacingHLS, player == .hls {
             players.removeAll { $0 == .hls }
             endRace()

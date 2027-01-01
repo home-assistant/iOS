@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "このアシストパイプラインには音声認識エンジンが搭載されていません。音声認識エンジンが搭載されているパイプラインを選択するか、アシストの設定で「端末内音声認識」を有効にしてください。";
 "assist.watch.mic_button.tap_or_hold.title" = "タップするか、長押しして";
 "assist.watch.not_reachable.title" = "アシストには iPhone の接続が必要です。現在、iPhone にアクセスできません。";
+"camera_player.errors.no_stream_available" = "ストリームが利用できません";
 "cancel_label" = "キャンセル";
 "cl_error.description.deferred_accuracy_too_low" = "要求された精度に対して延期(Deferred)モードはサポートされていません。";
 "cl_error.description.deferred_canceled" = "延期(deferred)されていたアップデートのリクエストが、アプリまたはロケーションマネージャーによってキャンセルされました。";
@@ -210,6 +211,15 @@
 "done_label" = "完了";
 "edit_label" = "編集";
 "entity_picker.filter.area.all.title" = "全エリア";
+"extensions.notification_content.error.request.auth_failed" = "認証に失敗しました！";
+"extensions.notification_content.error.request.entity_not_found" = "エンティティ '%@' が見つかりません！";
+"extensions.notification_content.error.request.hls_unavailable" = "HLSストリームは利用できません";
+"extensions.notification_content.error.request.other" = "200以外のステータスコードを取得しました (%li)";
+"extensions.notification_content.error_state.hide_details" = "詳細を非表示";
+"extensions.notification_content.error_state.message" = "ストリームまたはファイルを読み込めませんでした。アクセス可能かどうかを確認してから、もう一度お試しください。";
+"extensions.notification_content.error_state.retry" = "再試行";
+"extensions.notification_content.error_state.show_details" = "詳細を表示";
+"extensions.notification_content.error_state.title" = "メディアが利用できません";
 "ha_api.api_error.cant_build_url" = "API URLを構築できません";
 "ha_api.api_error.invalid_response" = "Home Assistantから無効な応答を受け取りました";
 "ha_api.api_error.manager_not_available" = "HA APIマネージャーが使用できません。";

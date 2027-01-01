@@ -1,8 +1,10 @@
 import AVFoundation
-import Shared
 
-final class CameraHLSPlaybackRecovery {
-    static let maxAttempts = 5
+/// Brings a live HLS stream back after its player paused by itself, which a live playlist that fell
+/// behind makes it do: the player is sent to the live edge and told to play again, a few times at
+/// most. Shared by every platform's HLS camera player.
+public final class CameraHLSPlaybackRecovery {
+    public static let maxAttempts = 5
 
     private let delay: TimeInterval
     private let resume: (AVPlayer) -> Void
@@ -12,7 +14,7 @@ final class CameraHLSPlaybackRecovery {
     private var attempts = 0
     private var pending: Task<Void, Never>?
 
-    init(
+    public init(
         delay: TimeInterval = 1,
         resume: @escaping (AVPlayer) -> Void = CameraHLSPlaybackRecovery.resumeAtLiveEdge
     ) {
@@ -20,13 +22,13 @@ final class CameraHLSPlaybackRecovery {
         self.resume = resume
     }
 
-    static func resumeAtLiveEdge(_ player: AVPlayer) {
+    public static func resumeAtLiveEdge(_ player: AVPlayer) {
         player.seek(to: .positiveInfinity)
         player.play()
     }
 
     @MainActor
-    func begin() {
+    public func begin() {
         cancelPending()
         hasStarted = false
         isStopped = false
@@ -34,13 +36,13 @@ final class CameraHLSPlaybackRecovery {
     }
 
     @MainActor
-    func stop() {
+    public func stop() {
         isStopped = true
         cancelPending()
     }
 
     @MainActor
-    func timeControlChanged(to status: AVPlayer.TimeControlStatus, of player: AVPlayer) {
+    public func timeControlChanged(to status: AVPlayer.TimeControlStatus, of player: AVPlayer) {
         switch status {
         case .playing:
             hasStarted = true
@@ -61,7 +63,7 @@ final class CameraHLSPlaybackRecovery {
     }
 
     @MainActor
-    func sceneActiveChanged(to isActive: Bool, player: AVPlayer?) {
+    public func sceneActiveChanged(to isActive: Bool, player: AVPlayer?) {
         isSceneActive = isActive
         cancelPending()
         guard isActive, let player else { return }

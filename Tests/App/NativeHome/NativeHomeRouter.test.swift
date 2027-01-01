@@ -522,6 +522,7 @@ struct NativeHomeRouterTests {
             viewPath: "0"
         )
         fixture.router.addition = .area
+        fixture.router.isShowingProfile = true
 
         if isDismissed {
             fixture.router.dismissAll()
@@ -534,6 +535,7 @@ struct NativeHomeRouterTests {
         #expect(fixture.router.editedArea == nil)
         #expect(fixture.router.editedDashboard == nil)
         #expect(fixture.router.addition == nil)
+        #expect(!fixture.router.isShowingProfile)
     }
 
     // MARK: - A view shown in the place of another

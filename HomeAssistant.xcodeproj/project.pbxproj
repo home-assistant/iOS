@@ -1573,7 +1573,6 @@
 		42FD0000000200510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				CameraPlayer/CameraHLSPlaybackRecovery.swift,
 				CameraPlayer/CameraHLSPlayerSurface.swift,
 				CameraPlayer/CameraMJPEGPlayerView.swift,
 				CameraPlayer/CameraOverlayHostingController.swift,
@@ -3482,6 +3481,7 @@
 				"EntityScreen/Model/WatchEntitySymbol.swift",
 				"EntityScreen/Model/WatchEntityTiles.swift",
 				"EntityScreen/Model/WatchEntityWeather.swift",
+				"EntityScreen/Views/WatchCameraStreamErrorView.swift",
 				"EntityScreen/Views/WatchEntityBarsChart.swift",
 				"EntityScreen/Views/WatchEntityBigButtonView.swift",
 				"EntityScreen/Views/WatchEntityChartView.swift",
@@ -3528,6 +3528,8 @@
 				"WatchAddableAreaGroup.swift",
 				"WatchAssistAudioStream.swift",
 				"WatchAssistFollowUp.swift",
+				"WatchCameraHLSPlaylist.swift",
+				"WatchCameraStream.swift",
 				"WatchComplicationRefreshRequest.swift",
 				"WatchConfigAvailableItems.swift",
 				"WatchDatabaseMirror.swift",
@@ -8117,7 +8119,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = 19bde919eab5b68b5833af85e1dfe0da766cd57b;
+				revision = 760529588b212035f55a1610fded9ad948b567e6;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {

@@ -1,6 +1,5 @@
 import Foundation
 import HAKit
-import Shared
 
 /// The stream types a camera entity supports, as reported by the `camera/capabilities` websocket
 /// command.
@@ -14,9 +13,9 @@ import Shared
 /// Asking for this up front is what lets the app play the same cameras the frontend does: without
 /// it every camera starts with a WebRTC offer that core rejects (`require_webrtc_support`), and the
 /// player only discovers the right stream type by failing its way down the cascade.
-struct CameraCapabilities: Equatable {
+public struct CameraCapabilities: Equatable {
     /// The websocket command that returns these capabilities, added to core in 2024.11.
-    static let webSocketCommand = "camera/capabilities"
+    public static let webSocketCommand = "camera/capabilities"
 
     /// How long the request may go unanswered before the socket carrying it is treated as dead.
     ///
@@ -24,10 +23,10 @@ struct CameraCapabilities: Equatable {
     /// socket that silently died, or a reconnect that never completes, would leave the player on its
     /// loader for good. Device logs show this command answered within 50 ms on a working
     /// connection; the same budget `WebRTCViewPlayerViewModel` gives its signaling commands.
-    static let unansweredTimeout: TimeInterval = 8
+    public static let unansweredTimeout: TimeInterval = 8
 
-    let frontendStreamTypes: Set<CameraStreamType>
-    let twoWayAudio: Bool
+    public let frontendStreamTypes: Set<CameraStreamType>
+    public let twoWayAudio: Bool
 
     init(frontendStreamTypes: Set<CameraStreamType>, twoWayAudio: Bool = false) {
         self.frontendStreamTypes = frontendStreamTypes
@@ -36,7 +35,7 @@ struct CameraCapabilities: Equatable {
 
     /// Stream types this app doesn't know about are dropped rather than failing the whole response,
     /// so a camera that gains a new one still resolves to the types the app can actually play.
-    init(data: HAData) {
+    public init(data: HAData) {
         let rawTypes: [String] = (try? data.decode("frontend_stream_types")) ?? []
         self.frontendStreamTypes = Set(rawTypes.compactMap(CameraStreamType.init(rawValue:)))
         self.twoWayAudio = (try? data.decode("two_way_audio")) ?? false
@@ -48,7 +47,7 @@ struct CameraCapabilities: Equatable {
     /// too old to answer it, so the caller keeps the try-everything cascade instead of refusing to
     /// play. Answers `.unanswered` when nothing comes back within `timeout`, which is the socket
     /// being unusable rather than the camera lacking anything.
-    static func fetch(
+    public static func fetch(
         server: Server,
         cameraEntityId: String,
         timeout: TimeInterval = unansweredTimeout
