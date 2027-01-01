@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant tuvo problemas al cargar su configuración y ahora se ejecuta en modo de recuperación. Eche un vistazo al registro de errores para ver qué salió mal.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Modo de recuperación activado";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant está iniciando, por favor espere …";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Add favorite";
 "ui::panel::lovelace::strategy::areas::areas" = "Areas";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Other devices";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "This place will soon fill up with the entities you use most often, based on your activity.";

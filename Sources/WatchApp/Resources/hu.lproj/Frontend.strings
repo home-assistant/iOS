@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "A Home Assistant problémába ütközött a konfiguráció betöltése során, ezért helyreállítási módba lépett. Nézze meg a hibajelentést, hogy kiderítse, mi ment félre.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Helyreállítási üzemmód aktiválva";
 "ui::panel::lovelace::cards::starting::description" = "A Home Assistant elindul, kérjük várjon...";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Kedvenc hozzáadása";
 "ui::panel::lovelace::strategy::areas::areas" = "Területek";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Egyéb eszközök";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Ez a rész hamarosan megtelik a leggyakrabban használt entitásaival a tevékenysége alapján.";

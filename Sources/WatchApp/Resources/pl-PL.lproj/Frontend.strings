@@ -135,6 +135,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant napotkał problemy podczas ładowania konfiguracji i działa teraz w trybie odzyskiwania. Spójrz na log błędów, aby zobaczyć, co poszło nie tak.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Włączono tryb odzyskiwania";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant uruchamia się, proszę czekać…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Dodaj ulubioną";
 "ui::panel::lovelace::strategy::areas::areas" = "Obszary";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Inne urządzenia";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "To miejsce wkrótce zapełni się encjami, których używasz najczęściej, na podstawie twojej aktywności.";

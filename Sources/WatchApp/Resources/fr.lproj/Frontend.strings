@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant a rencontré des problèmes lors du chargement de votre configuration et fonctionne désormais en mode de récupération. Jetez un œil au journal des erreurs pour voir ce qui ne va pas.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Mode de récupération activé";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant est en train de démarrer, veuillez patienter...";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Ajouter un favori";
 "ui::panel::lovelace::strategy::areas::areas" = "Pièces";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Autres appareils";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Cet espace se remplira rapidement des entités que vous utilisez le plus souvent, en fonction de votre activité.";
