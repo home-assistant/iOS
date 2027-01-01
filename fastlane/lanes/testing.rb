@@ -105,6 +105,13 @@ def ci_build_xcargs
   "COMPILER_INDEX_STORE_ENABLE=NO ARCHS=arm64 DISABLE_SWIFTLINT=1 #{test_timeout_xcargs}"
 end
 
+# Each picture that does not match its reference goes to the test output, which CI uploads, instead of the
+# simulator, which is gone with the runner. The snapshot tests read the folder from `SNAPSHOT_ARTIFACTS`:
+# `xcodebuild` hands TEST_RUNNER_-prefixed variables to the test process with the prefix removed.
+def keep_mismatched_pictures
+  ENV['TEST_RUNNER_SNAPSHOT_ARTIFACTS'] = File.expand_path('../test_output/mismatched-pictures', __dir__)
+end
+
 # A failed test is run again before it counts: the shared runner is loaded enough that a wait
 # generous on a Mac still lands late. A deterministic failure fails every attempt the same way.
 #
@@ -147,6 +154,7 @@ lane :test do
   # it kept all three of the runner's cores busy for as long as it was booted, and the job either
   # lost the runner or ran into its time limit.
   simulator = pinned_ios_simulator('iPhone 17', '27.2')
+  keep_mismatched_pictures
   run_tests(
     project: 'HomeAssistant.xcodeproj',
     scheme: 'Tests-Unit',
@@ -172,6 +180,7 @@ lane :test_dashboards do
   # Beside the unit tests rather than among them: hundreds of page snapshots, which would take that
   # job past its time limit. They need no host app. The references are of the same simulator, see there.
   simulator = pinned_ios_simulator('iPhone 17', '27.2')
+  keep_mismatched_pictures
   run_tests(
     project: 'HomeAssistant.xcodeproj',
     scheme: 'Tests-Dashboards',
