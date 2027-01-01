@@ -45,7 +45,33 @@ final class SVGParser {
         let viewBox = try viewBox(of: root)
         // The root is a group like any other: its opacity, transform, mask and animation apply.
         let rootNode = try node(from: root, inherited: SVGPaint(), isRoot: true) ?? SVGNode(content: .group([]))
-        return SVGDocument(viewBox: viewBox, root: rootNode, masks: masks)
+        return SVGDocument(
+            viewBox: viewBox,
+            size: size(of: root, viewBox: viewBox),
+            fitsItsViewBoxWhole: Self.fitsViewBoxWhole(root.attributes["preserveAspectRatio"]),
+            root: rootNode,
+            masks: masks
+        )
+    }
+
+    /// Whether a `preserveAspectRatio` is the default one, `xMidYMid meet`, written out or left out.
+    private static func fitsViewBoxWhole(_ preserveAspectRatio: String?) -> Bool {
+        guard let preserveAspectRatio else {
+            return true
+        }
+        let words = preserveAspectRatio.split(separator: " ")
+        return words.first == "xMidYMid" && words.dropFirst().allSatisfy { $0 == "meet" }
+    }
+
+    /// The root's `width` and `height` when both are lengths (not a share of whatever holds the
+    /// document), otherwise the size of its `viewBox`.
+    private func size(of root: SVGXMLTree.Element, viewBox: CGRect) -> CGSize {
+        guard let width = root.attributes["width"].flatMap({ try? SVGValueParser.length($0) }),
+              let height = root.attributes["height"].flatMap({ try? SVGValueParser.length($0) }),
+              width > 0, height > 0 else {
+            return viewBox.size
+        }
+        return CGSize(width: width, height: height)
     }
 
     private func viewBox(of root: SVGXMLTree.Element) throws -> CGRect {

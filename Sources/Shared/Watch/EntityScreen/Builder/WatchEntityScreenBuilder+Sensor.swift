@@ -10,7 +10,7 @@ extension WatchEntityScreenBuilder {
             // A word: a timestamp, the stage of a washer, free text.
             var fill = stateFill(active: false)
             fill.timeline = deviceClass == "enum" ? history?.periods(in: [state]) : nil
-            return WatchEntityScreen(content: .fill(fill), showsDetails: true)
+            return WatchEntityScreen(content: .fill(fill))
         }
         // The state as the frontend rounds it, without its unit.
         let value = unit.flatMap { stateText.hasSuffix(" \($0)") ? String(stateText.dropLast($0.count + 1)) : nil }
@@ -28,7 +28,7 @@ extension WatchEntityScreenBuilder {
                 color: tint,
                 usesDarkText: Self.usesDarkText(on: tint)
             )
-            return WatchEntityScreen(content: .fill(fill), showsDetails: true)
+            return WatchEntityScreen(content: .fill(fill))
         }
         let isTotal = ["total", "total_increasing"].contains(string("state_class") ?? "")
         let series = (isTotal ? history?.increases() : history?.series()) ?? []
@@ -45,8 +45,7 @@ extension WatchEntityScreenBuilder {
                 span: Self.hours(24, locale: locale),
                 color: .haPrimary,
                 warning: warning
-            )),
-            showsDetails: true
+            ))
         )
     }
 
@@ -63,7 +62,7 @@ extension WatchEntityScreenBuilder {
     func binarySensor() -> WatchEntityScreen {
         var fill = stateFill(active: isOn)
         fill.timeline = history?.periods(in: [Domain.State.on.rawValue])
-        return WatchEntityScreen(content: .fill(fill), showsDetails: true)
+        return WatchEntityScreen(content: .fill(fill))
     }
 
     func person() -> WatchEntityScreen {
@@ -73,7 +72,7 @@ extension WatchEntityScreenBuilder {
             fill.initials = name.first.map { String($0).uppercased() }
         }
         fill.timeline = history?.periods(in: ["home"])
-        return WatchEntityScreen(content: .fill(fill), showsDetails: true)
+        return WatchEntityScreen(content: .fill(fill))
     }
 
     func weather() -> WatchEntityScreen {
@@ -98,8 +97,7 @@ extension WatchEntityScreenBuilder {
                     )
                 },
                 color: color
-            )),
-            showsDetails: true
+            ))
         )
     }
 

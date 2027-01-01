@@ -2331,6 +2331,7 @@ Home Assistant — это приложение с открытым исходн�
 "settings_details.general.page.title" = "Страница";
 "settings_details.general.page_zoom.default" = "%@ (По умолчанию)";
 "settings_details.general.page_zoom.title" = "Масштаб страницы";
+"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
 "settings_details.general.pinch_to_zoom.title" = "Жест масштабирования";
 "settings_details.general.refresh_after_inactive.title" = "Обновить через 5 минут бездействия";
 "settings_details.general.restoration.title" = "Запомнить последнюю страницу";
@@ -2942,6 +2943,8 @@ Home Assistant — это приложение с открытым исходн�
 "watch.entity_details.last_updated" = "Обновлено";
 "watch.entity_details.loading" = "Чтение текущего состояния…";
 "watch.entity_details.stale" = "Не удалось обновить данные с сервера. Возможно, это значение устарело.";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.fan_controls.power" = "Мощность";
 "watch.fan_controls.speed" = "Скорость";
 "watch.home.areas.empty" = "В этом пространстве нет совместимых объектов.";

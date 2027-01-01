@@ -2134,7 +2134,7 @@ Importen ersätter alla kategorier som visas på den här skärmen, inklusive ap
 "settings.debugging.title" = "Felsökning";
 "settings.debugging.web_view_empty_state_timeout.title" = "Tidsgräns för tomt tillstånd i webbvyn";
 "settings.details_section.apple_watch_row.title" = "Apple Watch";
-"settings.details_section.car_play_row.title" = "CarPlay & HomeView";
+"settings.details_section.car_play_row.title" = "CarPlay och HomeView";
 "settings.details_section.location_settings_row.title" = "Plats";
 "settings.details_section.notification_settings_row.title" = "Notiser";
 "settings.details_section.watch_row_complications.title" = "Komplikationer";
@@ -2201,7 +2201,7 @@ Importen ersätter alla kategorier som visas på den här skärmen, inklusive ap
 "settings.search_keywords.voice_tools_server" = "wyoming, tal, röst, assist, tal till text, text till tal, stt, tts, mikrofon, diktering";
 "settings.search_keywords.watch" = "Apple Watch, watchOS, konfiguration";
 "settings.search_keywords.widgets" = "startskärm, låsskärm, anpassade widgetar";
-"settings.sections.apple_ecosystem.header" = "Apple ecosystem";
+"settings.sections.apple_ecosystem.header" = "Apples ekosystem";
 "settings.sections.customize_experience.header" = "Anpassa din upplevelse";
 "settings.sections.help_support.header" = "Hjälp och support";
 "settings.sections.privacy_security.header" = "Integritet och säkerhet";
@@ -2333,6 +2333,7 @@ Servern svarar bara när appen är öppen och slutar svara när du lämnar appen
 "settings_details.general.page.title" = "Sida";
 "settings_details.general.page_zoom.default" = "%@ (standardinställning)";
 "settings_details.general.page_zoom.title" = "Sidzoom";
+"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
 "settings_details.general.pinch_to_zoom.title" = "Nyp för att zooma";
 "settings_details.general.refresh_after_inactive.title" = "Uppdatera efter 5 minuters inaktivitet";
 "settings_details.general.restoration.title" = "Kom ihåg senast öppnade sida";
@@ -2944,6 +2945,8 @@ Servern svarar bara när appen är öppen och slutar svara när du lämnar appen
 "watch.entity_details.last_updated" = "Uppdaterad";
 "watch.entity_details.loading" = "Läser av aktuellt tillstånd…";
 "watch.entity_details.stale" = "Det gick inte att hämta uppdaterad information från servern. Det här värdet kan vara inaktuellt.";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.fan_controls.power" = "På/Av";
 "watch.fan_controls.speed" = "Hastighet";
 "watch.home.areas.empty" = "Det finns inga kompatibla entiteter i detta område.";

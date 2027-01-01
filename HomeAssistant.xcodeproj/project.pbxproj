@@ -1528,7 +1528,6 @@
 		42FD0000000200510051FC9B /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				CameraPlayer/CameraHLSPlaybackRecovery.swift,
 				CameraPlayer/CameraHLSPlayerSurface.swift,
 				CameraPlayer/CameraMJPEGPlayerView.swift,
 				CameraPlayer/CameraOverlayHostingController.swift,
@@ -7234,7 +7233,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
 			requirement = {
 				kind = revision;
-				revision = 19bc9a8cbc63c0640d2c67c5e9ec78d70f48f413;
+				revision = 6d89113ab47fb84931d9ea8d52c8ebc751a667ca;
 			};
 		};
 		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */ = {
@@ -7258,7 +7257,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = 07c1b2bbca461fb9d4a4197dcb8c23454c957f3b;
+				revision = 760529588b212035f55a1610fded9ad948b567e6;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {

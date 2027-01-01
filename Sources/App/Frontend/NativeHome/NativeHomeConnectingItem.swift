@@ -29,7 +29,8 @@ struct NativeHomeConnectingItem: ToolbarContent {
     private func item(message: String) -> some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             ProgressView()
-                .progressViewStyle(.circular)
+                // A style of its own here would let the tabs' tint through.
+                .haSystemSpinners()
                 .frame(width: Constants.size, height: Constants.size)
                 .accessibilityLabel(message)
         }

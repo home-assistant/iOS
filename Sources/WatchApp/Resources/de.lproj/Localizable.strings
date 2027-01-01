@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "Diese Assist-Pipeline verfügt über keine Sprache-zu-Text-Engine. Wähle eine Pipeline aus, die über eine solche verfügt, oder aktiviere die geräteinterne Sprache-zu-Text-Funktion in den Assist-Einstellungen.";
 "assist.watch.mic_button.tap_or_hold.title" = "Tippe oder halte für";
 "assist.watch.not_reachable.title" = "Assist erfordert eine iPhone-Verbindung. Dein iPhone ist derzeit nicht erreichbar.";
+"camera_player.errors.no_stream_available" = "Kein Stream verfügbar";
 "cancel_label" = "Abbrechen";
 "cl_error.description.deferred_accuracy_too_low" = "Der Aufschieben-Modus wird für die angeforderte Genauigkeit nicht unterstützt.";
 "cl_error.description.deferred_canceled" = "Die Anforderung für verzögerte Aktualisierungen wurde von deiner App oder vom Standortmanager abgebrochen.";
@@ -210,6 +211,15 @@
 "done_label" = "Erledigt";
 "edit_label" = "Bearbeiten";
 "entity_picker.filter.area.all.title" = "Alle Bereiche";
+"extensions.notification_content.error.request.auth_failed" = "Authentifizierung fehlgeschlagen!";
+"extensions.notification_content.error.request.entity_not_found" = "Entität '%@' nicht gefunden!";
+"extensions.notification_content.error.request.hls_unavailable" = "HLS-Stream nicht verfügbar";
+"extensions.notification_content.error.request.other" = "Kein HTTP-200 (OK) Statuscode erhalten (%li)";
+"extensions.notification_content.error_state.hide_details" = "Details ausblenden";
+"extensions.notification_content.error_state.message" = "Der Stream oder die Datei konnte nicht geladen werden. Überprüfe, ob darauf zugegriffen werden kann, und versuche es erneut.";
+"extensions.notification_content.error_state.retry" = "Erneut versuchen";
+"extensions.notification_content.error_state.show_details" = "Details einblenden";
+"extensions.notification_content.error_state.title" = "Medien nicht verfügbar";
 "ha_api.api_error.cant_build_url" = "API-URL kann nicht erstellt werden.";
 "ha_api.api_error.invalid_response" = "Ungültige Antwort von Home Assistant erhalten";
 "ha_api.api_error.manager_not_available" = "HA API Manager ist nicht verfügbar";
@@ -357,10 +367,9 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ auf %2$@ in %3$@ aktualisiert";
 "watch.debug.complication_refresh.started.body" = "%1$li Komplikation(en) neu laden: %2$@";
 "watch.debug.complication_refresh.started.title" = "Neuladen der Komplikationen gestartet";
-"watch.entity_details.attributes" = "Attribute";
-"watch.entity_details.last_changed" = "Geändert";
-"watch.entity_details.last_updated" = "Aktualisiert";
 "watch.entity_details.loading" = "Aktueller Zustand wird gelesen …";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "In diesem Bereich gibt es keine kompatiblen Entitäten.";
 "watch.home.areas.section.controls.title" = "Steuerung";
 "watch.home.areas.section.sensors.title" = "Sensoren";

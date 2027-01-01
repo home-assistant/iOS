@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Ismétlési mód";
 "ui::card::media_player::shuffle" = "Véletlenszerű lejátszás";
 "ui::card::media_player::sound_mode" = "Hangzás";
+"ui::card::media_player::source" = "Forrás";
 "ui::card::media_player::turn_off" = "Kikapcsolás";
 "ui::card::media_player::turn_on" = "Bekapcsolás";
 "ui::card::media_player::volume" = "Hangerő";
@@ -4417,7 +4418,7 @@ other {entitás}  \
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} erős";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} gyenge";
-"ui::panel::config::zha::network_health::snapshot" = "Pillanatkép a Zigbee-hálózatról. A jelerősség gyakran változik, ezért egyetlen gyenge érték még nem jelent problémát.";
+"ui::panel::config::zha::network_health::snapshot" = "Ez egy pillanatkép a Zigbee-hálózatáról. A jelerősség gyakran változik, ezért egy most gyenge jelű eszköz később rendben lehet. Csak akkor érdemes utánajárni, ha a jel tartósan gyenge marad.";
 "ui::panel::config::zha::network_health::title" = "Hálózat állapota";
 "ui::panel::config::zha::network_health::updated" = "Frissítve: {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "{router} útján";
@@ -4975,7 +4976,7 @@ other {entitás}  \
 "ui::panel::home::editor::shortcut::path" = "Navigációs útvonal";
 "ui::panel::home::editor::suggested_entities" = "Javasolt entitások";
 "ui::panel::home::editor::suggested_entities_description" = "Mutassa a gyakran használt entitásokat a kedvencek mellett.";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "A kedvencei már kitöltik a szakaszt. Távolítson el egy kedvencet, hogy helyet csináljon a javaslatoknak.";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "A kedvencei már kitöltik a szakaszt. Távolítson el egyet vagy többet, hogy helyet csináljon a javaslatoknak.";
 "ui::panel::home::editor::summaries" = "Összefoglalók";
 "ui::panel::home::editor::summaries_description" = "Az áttekintő oldal összefoglalóinak testreszabása.";
 "ui::panel::home::editor::title" = "Áttekintés oldal szerkesztése";
@@ -5003,6 +5004,7 @@ other {entitás}  \
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Kis szén-dioxid-kibocsátású villamosenergia-fogyasztás";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "A kis szén-dioxid-kibocsátású villamosenergia-fogyasztás nem számítható ki.";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "A(z) {start} időszakot hasonlítja össze a(z) {end} időszakkal";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Egyéb";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Túljelentett fogyasztás";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Nem követett fogyasztás";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Diagramtípus módosítása";
@@ -5039,6 +5041,8 @@ other {entitás}  \
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Nettó hálózatba visszatáplálás";
 "ui::panel::lovelace::cards::energy::no_data" = "Nincs megjeleníthető adat. Akár 2 órát is igénybe vehet, amíg az új adatok megjelennek az energia irányítópulton.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Erre az időszakra vonatkozóan nincs adat.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Fogyasztás";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Teljesítményfelvétel";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Ez a kártya azt jelzi, hogy az otthonában elfogyasztott villamos energia mekkora része származott helyi forrásokból (például napelemekből vagy akkumulátorokból).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Az önellátás mértékét nem lehet kiszámítani";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Önellátás";

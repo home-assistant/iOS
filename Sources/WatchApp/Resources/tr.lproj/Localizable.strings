@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "Bu Asistan hattında konuşmayı metne dönüştüren bir motor bulunmuyor. Bu motoru içeren bir hat seçin veya Assist ayarlarından cihaz üzerinde çalışan konuşmadan metne dönüştürme özelliğini etkinleştirin.";
 "assist.watch.mic_button.tap_or_hold.title" = "Konuşmak için dokunun veya basılı tutun";
 "assist.watch.not_reachable.title" = "Assist için iPhone bağlantısı gerekir. iPhone'unuza şu anda erişilemiyor.";
+"camera_player.errors.no_stream_available" = "Yayın mevcut değil.";
 "cancel_label" = "İptal";
 "cl_error.description.deferred_accuracy_too_low" = "İstenen doğruluk için ertelenmiş mod desteklenmiyor.";
 "cl_error.description.deferred_canceled" = "Ertelenmiş güncelleme talebi, uygulamanız veya konum yöneticisi tarafından iptal edildi.";
@@ -210,6 +211,15 @@
 "done_label" = "Bitti";
 "edit_label" = "Düzenle";
 "entity_picker.filter.area.all.title" = "Tüm alanlar";
+"extensions.notification_content.error.request.auth_failed" = "Kimlik Doğrulama Hatası";
+"extensions.notification_content.error.request.entity_not_found" = "Varlık ' %@ ' bulunamadı!";
+"extensions.notification_content.error.request.hls_unavailable" = "HLS akışı kullanılamıyor";
+"extensions.notification_content.error.request.other" = "200 olmayan durum kodu var ( %li )";
+"extensions.notification_content.error_state.hide_details" = "Detayları gizle";
+"extensions.notification_content.error_state.message" = "Akış veya dosya yüklenemedi. Dosyaya erişilebildiğinden emin olun ve tekrar deneyin.";
+"extensions.notification_content.error_state.retry" = "Tekrar deneyin";
+"extensions.notification_content.error_state.show_details" = "Detayları göster";
+"extensions.notification_content.error_state.title" = "Medya mevcut değil";
 "ha_api.api_error.cant_build_url" = "API URL'si oluşturulamaz";
 "ha_api.api_error.invalid_response" = "Home Assistant'dan geçersiz yanıt alındı";
 "ha_api.api_error.manager_not_available" = "HA API Yöneticisi kullanılamıyor";
@@ -357,10 +367,9 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ güncellendi %2$@ içinde %3$@";
 "watch.debug.complication_refresh.started.body" = "Yeniden Yükleme %1$li komplikasyon(lar): %2$@";
 "watch.debug.complication_refresh.started.title" = "Komplikasyonlar yeniden yüklenmeye başladı";
-"watch.entity_details.attributes" = "Öznitelikler";
-"watch.entity_details.last_changed" = "Değiştirildi";
-"watch.entity_details.last_updated" = "Güncellendi";
 "watch.entity_details.loading" = "Mevcut durum okunuyor…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "Bu alanda uyumlu varlık bulunmamaktadır.";
 "watch.home.areas.section.controls.title" = "Kontroller";
 "watch.home.areas.section.sensors.title" = "Sensörler";

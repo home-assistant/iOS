@@ -23,6 +23,10 @@ public struct WatchHTTPRequestPayload {
     /// Whether the phone may only send this to an address it would use itself right now. The watch asks for
     /// that when it had none it may use, and `url` is but a stand-in for the phone's.
     public let requiresPhoneAddress: Bool
+    /// The entities whose states the watch is after, when the request is for all of them (`GET /api/states`).
+    /// The phone then answers with a `WatchStateDigest` of these alone, which fits back where the whole list
+    /// does not.
+    public let stateEntityIds: [String]?
 
     public init(
         serverId: String,
@@ -31,7 +35,8 @@ public struct WatchHTTPRequestPayload {
         headers: [String: String],
         body: Data?,
         timeout: TimeInterval,
-        requiresPhoneAddress: Bool = false
+        requiresPhoneAddress: Bool = false,
+        stateEntityIds: [String]? = nil
     ) {
         self.serverId = serverId
         self.url = url
@@ -40,6 +45,7 @@ public struct WatchHTTPRequestPayload {
         self.body = body
         self.timeout = timeout
         self.requiresPhoneAddress = requiresPhoneAddress
+        self.stateEntityIds = stateEntityIds
     }
 
     public init?(content: [String: Any]) {
@@ -57,6 +63,7 @@ public struct WatchHTTPRequestPayload {
         self.body = content["body"] as? Data
         self.timeout = timeout
         self.requiresPhoneAddress = content["requiresPhoneAddress"] as? Bool ?? false
+        self.stateEntityIds = content["stateEntityIds"] as? [String]
     }
 
     /// Whether repeating this request is harmless. Decides whether the watch may perform it itself
@@ -79,6 +86,9 @@ public struct WatchHTTPRequestPayload {
         ]
         if let body {
             content["body"] = body
+        }
+        if let stateEntityIds {
+            content["stateEntityIds"] = stateEntityIds
         }
         return content
     }

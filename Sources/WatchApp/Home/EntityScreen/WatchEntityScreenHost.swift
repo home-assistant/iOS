@@ -2,8 +2,8 @@ import HAKit
 import Shared
 import SwiftUI
 
-/// An entity's screen as the watch presents it: the screen itself, its buttons in the system's
-/// bars, the Digital Crown on its value, and the pages it can open.
+/// An entity's screen as the watch presents it: the screen itself under the entity's name, its
+/// buttons in the system's bars, the Digital Crown on its value, and the pages it can open.
 struct WatchEntityScreenHost: View {
     @StateObject private var viewModel: WatchEntityScreenViewModel
     @State private var path: [WatchEntityScreenRoute] = []
@@ -15,15 +15,32 @@ struct WatchEntityScreenHost: View {
     @State private var text = ""
     @State private var dateEdit: WatchEntityDateEdit?
 
-    init(entityId: String, serverId: String) {
+    private let name: String?
+
+    /// - Parameter name: what the place the screen was opened from calls the entity, such as the name
+    ///   given to a watch item. Without one the entity's own name is shown once its state is read.
+    init(entityId: String, serverId: String, name: String?) {
+        self.name = name
         self._viewModel = .init(wrappedValue: .init(entityId: entityId, serverId: serverId))
+    }
+
+    private var title: String {
+        if let name, !name.isEmpty {
+            return name
+        }
+        return viewModel.name ?? ""
     }
 
     var body: some View {
         NavigationStack(path: $path) {
-            root.navigationDestination(for: WatchEntityScreenRoute.self) { route in
-                page(route)
-            }
+            root
+                // The one thing every screen says about the entity besides its state: which one it is.
+                .navigationTitle(Text(verbatim: title))
+                // White like the clock above it: the system's colour is lost on a bright screen.
+                .toolbarForegroundStyle(.white, for: .navigationBar)
+                .navigationDestination(for: WatchEntityScreenRoute.self) { route in
+                    page(route)
+                }
         }
         // The app's tint would fill the close button and the corner buttons with its blue.
         .tint(nil)
@@ -34,7 +51,7 @@ struct WatchEntityScreenHost: View {
     @ViewBuilder
     private var root: some View {
         if let screen = viewModel.screen {
-            pages(screen)
+            screenView(screen)
                 .modifier(WatchEntityBars(screen: screen, onAction: handle))
                 .modifier(WatchEntityCrown(
                     level: screen.isUnavailable ? nil : screen.level,
@@ -45,25 +62,13 @@ struct WatchEntityScreenHost: View {
         }
     }
 
-    /// The screen, with the entity's details one page down where the crown is free to scroll.
-    @ViewBuilder
-    private func pages(_ screen: WatchEntityScreen) -> some View {
-        if #available(watchOS 10.0, *), screen.showsDetails, screen.level == nil, let details = viewModel.details {
-            TabView {
-                screenView(screen)
-                WatchEntityDetailsList(details: details)
-            }
-            .tabViewStyle(.verticalPage)
-        } else {
-            screenView(screen)
-        }
-    }
-
     private func screenView(_ screen: WatchEntityScreen) -> some View {
         let view = WatchEntityScreenView(
             screen: screen,
             chrome: WatchEntityBars.isAvailable ? .system : .drawn,
             image: viewModel.image,
+            // A camera's stream, over its picture.
+            live: AnyView(WatchCameraLiveView(entityId: viewModel.entityId, serverId: viewModel.serverId)),
             onAction: handle,
             onColors: { path.append(.colors) }
         )
@@ -182,5 +187,5 @@ struct WatchEntityScreenHost: View {
 }
 
 #Preview {
-    WatchEntityScreenHost(entityId: "light.living_room", serverId: "1")
+    WatchEntityScreenHost(entityId: "light.living_room", serverId: "1", name: "Living room")
 }

@@ -401,6 +401,26 @@ struct NativeHomePageRenderTests {
         }
     }
 
+    @Test func theProfileIsASheetOverThePage() async throws {
+        try await withPage(address: "/home") { _, viewModel, driver, address in
+            let drawn = await driver.waitUntil { viewModel.rootView != nil }
+            try #require(drawn)
+
+            viewModel.router.isShowingProfile = true
+            try await #require(isLabelled(L10n.NativeHome.Profile.serverSettings, in: driver))
+            let bar = driver.navigationController?.topViewController?.navigationItem
+            #expect(bar?.title == "Ann")
+            // The way out is all the bar has: the page's menu stays with the page.
+            #expect(bar?.leadingItemGroups.flatMap(\.barButtonItems).count == 1)
+            #expect(bar?.trailingItemGroups.flatMap(\.barButtonItems).isEmpty == true)
+            #expect(address.value == "/home")
+
+            await driver.tapBarButton()
+            let closed = await driver.waitUntil { !viewModel.router.isShowingProfile && driver.presented == nil }
+            #expect(closed)
+        }
+    }
+
     @Test func theSecurityEditorIsPresented() async throws {
         try await withPage(address: "/home") { _, viewModel, driver, _ in
             let drawn = await driver.waitUntil { viewModel.rootView != nil }

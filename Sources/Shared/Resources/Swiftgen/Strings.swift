@@ -4474,6 +4474,12 @@ public enum L10n {
       /// My Home Assistant
       public static var title: String { return L10n.tr("Localizable", "native_home.my_link.title") }
     }
+    public enum Notifications {
+      /// Swipe left on a notification to dismiss it.
+      public static var swipeToDismiss: String { return L10n.tr("Localizable", "native_home.notifications.swipe_to_dismiss") }
+      /// Swipe right on a notification to dismiss it.
+      public static var swipeToDismissRightToLeft: String { return L10n.tr("Localizable", "native_home.notifications.swipe_to_dismiss_right_to_left") }
+    }
     public enum Profile {
       /// Server settings
       public static var serverSettings: String { return L10n.tr("Localizable", "native_home.profile.server_settings") }
@@ -7573,6 +7579,8 @@ public enum L10n {
         public static var title: String { return L10n.tr("Localizable", "settings_details.general.page_zoom.title") }
       }
       public enum PinchToZoom {
+        /// Changes to Pinch to Zoom take effect the next time the app starts.
+        public static var footer: String { return L10n.tr("Localizable", "settings_details.general.pinch_to_zoom.footer") }
         /// Pinch to Zoom
         public static var title: String { return L10n.tr("Localizable", "settings_details.general.pinch_to_zoom.title") }
       }

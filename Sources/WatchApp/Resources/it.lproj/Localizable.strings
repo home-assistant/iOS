@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "This Assist pipeline has no speech-to-text engine. Choose a pipeline that has one, or enable on-device Speech-to-Text in Assist settings.";
 "assist.watch.mic_button.tap_or_hold.title" = "Tap or hold to";
 "assist.watch.not_reachable.title" = "Assist richiede la connettività iPhone. Il tuo iPhone è attualmente irraggiungibile.";
+"camera_player.errors.no_stream_available" = "Nessuno streaming disponibile";
 "cancel_label" = "Annulla";
 "cl_error.description.deferred_accuracy_too_low" = "La modalità differita non è supportata per la precisione richiesta.";
 "cl_error.description.deferred_canceled" = "La richiesta di aggiornamenti differiti è stata annullata dalla vostra applicazione o dal gestore della località.";
@@ -210,6 +211,15 @@
 "done_label" = "Fatto";
 "edit_label" = "Edit";
 "entity_picker.filter.area.all.title" = "Tutte le aree";
+"extensions.notification_content.error.request.auth_failed" = "Autenticazione fallita!";
+"extensions.notification_content.error.request.entity_not_found" = "Entità ' %@ ' non trovata!";
+"extensions.notification_content.error.request.hls_unavailable" = "Flusso HLS non disponibile";
+"extensions.notification_content.error.request.other" = "Ha ottenuto un codice di stato non-200 (%li)";
+"extensions.notification_content.error_state.hide_details" = "Hide details";
+"extensions.notification_content.error_state.message" = "The stream or file could not be loaded. Check that it is reachable and try again.";
+"extensions.notification_content.error_state.retry" = "Try again";
+"extensions.notification_content.error_state.show_details" = "Show details";
+"extensions.notification_content.error_state.title" = "Media unavailable";
 "ha_api.api_error.cant_build_url" = "Impossibile costruire l'URL API";
 "ha_api.api_error.invalid_response" = "Ricevuta risposta non valida da Home Assistant";
 "ha_api.api_error.manager_not_available" = "HA API Manager non è disponibile";
@@ -357,10 +367,9 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ updated to %2$@ in %3$@";
 "watch.debug.complication_refresh.started.body" = "Reloading %1$li complication(s): %2$@";
 "watch.debug.complication_refresh.started.title" = "Complications reload started";
-"watch.entity_details.attributes" = "Attributes";
-"watch.entity_details.last_changed" = "Changed";
-"watch.entity_details.last_updated" = "Updated";
 "watch.entity_details.loading" = "Reading current state…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "There are no compatible entities in this area.";
 "watch.home.areas.section.controls.title" = "Controls";
 "watch.home.areas.section.sensors.title" = "Sensors";

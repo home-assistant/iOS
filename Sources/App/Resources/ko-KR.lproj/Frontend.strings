@@ -123,6 +123,7 @@ other {있음}\
 "ui::card::media_player::repeat_set" = "반복 모드";
 "ui::card::media_player::shuffle" = "셔플";
 "ui::card::media_player::sound_mode" = "사운드 모드";
+"ui::card::media_player::source" = "입력 소스";
 "ui::card::media_player::turn_off" = "끄기";
 "ui::card::media_player::turn_on" = "켜기";
 "ui::card::media_player::volume" = "볼륨";
@@ -4416,7 +4417,7 @@ other {그룹}\
 "ui::panel::config::zha::network_health::signal_offline" = "오프라인 {count}";
 "ui::panel::config::zha::network_health::signal_strong" = "신호 강함 {count}";
 "ui::panel::config::zha::network_health::signal_weak" = "신호 약함 {count}";
-"ui::panel::config::zha::network_health::snapshot" = "Zigbee 네트워크 스냅샷입니다. 신호 강도는 자주 바뀌므로 한 번 약하게 표시되는 것은 문제가 아닙니다.";
+"ui::panel::config::zha::network_health::snapshot" = "현재 Zigbee 네트워크의 상태입니다. 신호 강도는 자주 바뀌므로 지금 신호가 약한 기기도 나중에는 정상으로 돌아올 수 있습니다. 신호가 계속 약할 때만 확인하세요.";
 "ui::panel::config::zha::network_health::title" = "네트워크 상태";
 "ui::panel::config::zha::network_health::updated" = "업데이트: {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "경유: {router}";
@@ -4974,7 +4975,7 @@ other {프로비저닝된 기기}\
 "ui::panel::home::editor::shortcut::path" = "이동 경로";
 "ui::panel::home::editor::suggested_entities" = "추천 엔티티";
 "ui::panel::home::editor::suggested_entities_description" = "자주 사용하는 엔티티를 즐겨찾기와 함께 표시합니다.";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "즐겨찾기가 이미 가득 찼습니다. 추천 항목을 추가하려면 즐겨찾기를 삭제하여 공간을 확보하세요.";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "즐겨찾기가 이 섹션을 가득 채웠습니다. 추천 항목을 표시하려면 즐겨찾기에서 하나 이상 제거하세요.";
 "ui::panel::home::editor::summaries" = "요약";
 "ui::panel::home::editor::summaries_description" = "둘러보기 페이지의 요약을 맞춤 설정합니다.";
 "ui::panel::home::editor::title" = "둘러보기 페이지 편집";
@@ -5002,6 +5003,7 @@ other {프로비저닝된 기기}\
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "저탄소 전력 소비량";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "저탄소 전력 소비량을 계산할 수 없음";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "{start} 기간과 {end} 기간을 비교 중입니다";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "기타";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "실제보다 많이 보고된 소비량";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "추적되지 않은 소비량";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "차트 유형 변경";
@@ -5038,6 +5040,8 @@ other {프로비저닝된 기기}\
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "전력망으로 내보낸 순 에너지";
 "ui::panel::lovelace::cards::energy::no_data" = "표시할 데이터가 없습니다. 에너지 대시보드를 구성한 후 새 데이터가 표시되는데 최대 2시간이 걸릴 수 있습니다.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "이 기간에는 데이터가 없습니다.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "소비량";
+"ui::panel::lovelace::cards::energy::power_total_title" = "전력 사용량";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "이 카드는 가정에서 소비한 전력 중 가정 내 전력원(예: 태양광 패널 또는 배터리)에서 공급된 비율을 나타냅니다.";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "자급률을 계산할 수 없습니다.";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "자급률";

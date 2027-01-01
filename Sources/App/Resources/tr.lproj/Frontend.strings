@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Tekrar modu";
 "ui::card::media_player::shuffle" = "Karıştır";
 "ui::card::media_player::sound_mode" = "Ses modu";
+"ui::card::media_player::source" = "Kaynak";
 "ui::card::media_player::turn_off" = "Kapat";
 "ui::card::media_player::turn_on" = "Aç";
 "ui::card::media_player::volume" = "Seviye";
@@ -5005,6 +5006,7 @@ other {# cihaz ilgi bekliyor}\
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Düşük karbonlu elektrik tüketimi";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Tüketilen düşük karbonlu elektrik hesaplanamadı";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "{start} dönemini {end} dönemiyle karşılaştırıyorsunuz";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Diğer";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Aşırı bildirilen tüketim";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Takip edilmeyen tüketim";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Grafik türünü değiştir";
@@ -5041,6 +5043,8 @@ other {# cihaz ilgi bekliyor}\
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Şebekeye aktarılan net miktar";
 "ui::panel::lovelace::cards::energy::no_data" = "Gösterilecek veri yok. Enerji kontrol panelinizi yapılandırdıktan sonra yeni verilerin gelmesi 2 saate kadar sürebilir.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Bu dönem için veri yok.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Tüketim";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Güç kullanımı";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Bu kart, evinizin tükettiği elektriğin ne kadarının yerel kaynaklardan (güneş panelleri veya piller gibi) geldiğini gösterir.";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Kendi kendine yeterlilik hesaplanamadı";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Kendi kendine yeterlilik";

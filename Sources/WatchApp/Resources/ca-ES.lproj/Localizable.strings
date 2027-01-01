@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "Aquest procés d'Assist no té cap motor de veu a text. Tria un procés que en tingui o activa la conversió de veu a text al dispositiu a la configuració d'Assist.";
 "assist.watch.mic_button.tap_or_hold.title" = "Toca o mantén premut per";
 "assist.watch.not_reachable.title" = "Assist necessita connectivitat amb l'iPhone. Ara mateix no es pot accedir a l'iPhone.";
+"camera_player.errors.no_stream_available" = "No hi ha cap flux disponible";
 "cancel_label" = "Cancel·la";
 "cl_error.description.deferred_accuracy_too_low" = "El mode ajornat no és compatible amb l'exactitud sol·licitada.";
 "cl_error.description.deferred_canceled" = "L'aplicació o el gestor d'ubicacions han cancel·lat la sol·licitud d'actualitzacions diferides.";
@@ -210,6 +211,15 @@
 "done_label" = "Fet";
 "edit_label" = "Edita";
 "entity_picker.filter.area.all.title" = "Totes les àrees";
+"extensions.notification_content.error.request.auth_failed" = "Error d'autenticació!";
+"extensions.notification_content.error.request.entity_not_found" = "No s'ha trobat l'entitat «%@»!";
+"extensions.notification_content.error.request.hls_unavailable" = "El flux HLS no està disponible";
+"extensions.notification_content.error.request.other" = "S'ha rebut codi d'estat no-200 (%li)";
+"extensions.notification_content.error_state.hide_details" = "Amaga els detalls";
+"extensions.notification_content.error_state.message" = "No s'ha pogut carregar el flux o el fitxer. Comprova que sigui accessible i torna-ho a provar.";
+"extensions.notification_content.error_state.retry" = "Torna-ho a provar";
+"extensions.notification_content.error_state.show_details" = "Mostra els detalls";
+"extensions.notification_content.error_state.title" = "Contingut multimèdia no disponible";
 "ha_api.api_error.cant_build_url" = "No es pot crear l'adreça URL de l'API";
 "ha_api.api_error.invalid_response" = "S'ha rebut una resposta no vàlida de Home Assistant";
 "ha_api.api_error.manager_not_available" = "El gestor de l'API de HA no està disponible";
@@ -357,10 +367,9 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ s'ha actualitzat a %2$@ en %3$@";
 "watch.debug.complication_refresh.started.body" = "S'estan tornant a carregar %1$li complicacions: %2$@";
 "watch.debug.complication_refresh.started.title" = "S'ha començat a tornar a carregar les complicacions";
-"watch.entity_details.attributes" = "Atributs";
-"watch.entity_details.last_changed" = "Últim canvi";
-"watch.entity_details.last_updated" = "Última actualització";
 "watch.entity_details.loading" = "S'està llegint l'estat actual…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "No hi ha cap entitat compatible en aquesta àrea.";
 "watch.home.areas.section.controls.title" = "Controls";
 "watch.home.areas.section.sensors.title" = "Sensors";

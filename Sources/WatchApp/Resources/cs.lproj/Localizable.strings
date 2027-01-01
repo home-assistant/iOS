@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "Tento pipeline Assist nemá žádný modul pro převod řeči na text. Vyberte pipeline, který jej má, nebo v nastavení Assist povolte převod řeči na text v zařízení.";
 "assist.watch.mic_button.tap_or_hold.title" = "Klepněte nebo podržte";
 "assist.watch.not_reachable.title" = "Assist vyžaduje připojení iPhone. Váš iPhone je momentálně nedostupný.";
+"camera_player.errors.no_stream_available" = "Není dostupný žádný proud";
 "cancel_label" = "Zrušit";
 "cl_error.description.deferred_accuracy_too_low" = "Odložený režim není pro požadovanou přesnost podporován.";
 "cl_error.description.deferred_canceled" = "Žádost o odložené aktualizace byla zrušena Vaší aplikací nebo správcem místa.";
@@ -210,6 +211,15 @@
 "done_label" = "Hotovo";
 "edit_label" = "Upravit";
 "entity_picker.filter.area.all.title" = "Všechny oblasti";
+"extensions.notification_content.error.request.auth_failed" = "Ověření se nezdařilo!";
+"extensions.notification_content.error.request.entity_not_found" = "Entita \"%@\" nebyla nalezena!";
+"extensions.notification_content.error.request.hls_unavailable" = "Proud HLS je nedostupný";
+"extensions.notification_content.error.request.other" = "Stavový kód jiný než 200 (%li)";
+"extensions.notification_content.error_state.hide_details" = "Skrýt podrobnosti";
+"extensions.notification_content.error_state.message" = "Daný proud nebo soubor se nepodařilo načíst. Zkontrolujte, zda je dostupný, a zkuste to znovu.";
+"extensions.notification_content.error_state.retry" = "Zkusit znovu";
+"extensions.notification_content.error_state.show_details" = "Zobrazit podrobnosti";
+"extensions.notification_content.error_state.title" = "Média nejsou dostupná";
 "ha_api.api_error.cant_build_url" = "Nelze sestavit URL API";
 "ha_api.api_error.invalid_response" = "Byla přijata neplatná odpověď od Home Assistanta";
 "ha_api.api_error.manager_not_available" = "API manažer Home Assistanta není dostupný";
@@ -357,10 +367,9 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ aktualizováno na %2$@ v %3$@";
 "watch.debug.complication_refresh.started.body" = "Opětovné načítání %1$li komplikací: %2$@";
 "watch.debug.complication_refresh.started.title" = "Opětovné načtení komplikací zahájeno";
-"watch.entity_details.attributes" = "Atributy";
-"watch.entity_details.last_changed" = "Změněno";
-"watch.entity_details.last_updated" = "Aktualizováno";
 "watch.entity_details.loading" = "Načítání aktuálního stavu…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "V této oblasti nejsou žádné kompatibilní entity.";
 "watch.home.areas.section.controls.title" = "Ovládací prvky";
 "watch.home.areas.section.sensors.title" = "Senzory";

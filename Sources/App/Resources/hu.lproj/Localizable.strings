@@ -2332,6 +2332,7 @@ A szerver csak addig válaszol, amíg az alkalmazás meg van nyitva, és leáll,
 "settings_details.general.page.title" = "Oldal";
 "settings_details.general.page_zoom.default" = "%@ (alapértelmezett)";
 "settings_details.general.page_zoom.title" = "Oldalnagyítás";
+"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
 "settings_details.general.pinch_to_zoom.title" = "Csippentés a nagyításhoz";
 "settings_details.general.refresh_after_inactive.title" = "Frissítés 5 perc inaktivitás után";
 "settings_details.general.restoration.title" = "Emlékezzen az utolsó oldalra";
@@ -2943,6 +2944,8 @@ A szerver csak addig válaszol, amíg az alkalmazás meg van nyitva, és leáll,
 "watch.entity_details.last_updated" = "Frissítve";
 "watch.entity_details.loading" = "Aktuális állapot lekérdezése…";
 "watch.entity_details.stale" = "Nem sikerült frissíteni a szerverről. Ez az érték elavult lehet.";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.fan_controls.power" = "Be/ki";
 "watch.fan_controls.speed" = "Sebesség";
 "watch.home.areas.empty" = "Ebben a területben nincsenek kompatibilis entitások.";

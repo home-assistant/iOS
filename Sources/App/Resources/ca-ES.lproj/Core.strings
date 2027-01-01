@@ -166,9 +166,9 @@
 "component::improv_ble::config::abort::characteristic_missing" = "The device is either already connected to Wi-Fi, or no longer able to connect to Wi-Fi. If you want to connect it to another network, try factory resetting it first.";
 "component::improv_ble::config::abort::no_devices_found" = "No s'han trobat dispositius a la xarxa";
 "component::improv_ble::config::abort::provision_successful" = "El dispositiu s'ha connectat correctament a la xarxa Wi-Fi.";
-"component::improv_ble::config::abort::provision_successful_url" = "El dispositiu s'ha connectat correctament a la xarxa Wi-Fi. \
+"component::improv_ble::config::abort::provision_successful_url" = "El dispositiu s'ha connectat correctament a la xarxa Wi-Fi.\
 \
-Vés a {url} per acabar la configuració.";
+Acaba la configuració seguint les [instruccions de configuració]({url}).";
 "component::improv_ble::config::abort::unknown" = "Error inesperat";
 "component::improv_ble::config::error::unable_to_connect" = "The device could not connect to the Wi-Fi network. Check that the SSID and password are correct and try again.";
 "component::improv_ble::config::flow_title" = "{name}";
@@ -368,7 +368,7 @@ Vés a {url} per acabar la configuració.";
 "component::update::entity_component::_::state_attributes::auto_update::state::true" = "Sí";
 "component::update::entity_component::_::state_attributes::in_progress::state::false" = "No";
 "component::update::entity_component::_::state_attributes::in_progress::state::true" = "Sí";
-"component::update::title" = "Actualitza";
+"component::update::title" = "Actualització";
 "component::vacuum::entity_component::_::state::cleaning" = "Netejant";
 "component::vacuum::entity_component::_::state::docked" = "A la base";
 "component::vacuum::entity_component::_::state::error" = "Error";

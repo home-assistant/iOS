@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Режим на повторение";
 "ui::card::media_player::shuffle" = "Разбъркване";
 "ui::card::media_player::sound_mode" = "Режим на звука";
+"ui::card::media_player::source" = "Източник";
 "ui::card::media_player::turn_off" = "Изключи";
 "ui::card::media_player::turn_on" = "Включи";
 "ui::card::media_player::volume" = "Volume";
@@ -5002,6 +5003,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Консумирана нисковъглеродна електроенергия";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Консумираната нисковъглеродна електроенергия не може да бъде изчислена";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Сравнявате периода {start} с периода {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Друго";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Over-reported consumption";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Непроследена консумация";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Промяна на типа на диаграмата";
@@ -5038,6 +5040,8 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Нетно върнато към мрежата";
 "ui::panel::lovelace::cards::energy::no_data" = "Няма данни за показване. Може да отнеме до 2 часа, за да пристигнат нови данни, след като конфигурирате таблото за енергия.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Няма данни за този период.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Консумация";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Консумация на енергия";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Тази карта показва каква част от консумираната от вашия дом електроенергия идва от локални източници (като слънчеви панели или батерии).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Самодостатъчността не може да бъде изчислена";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Самоиздръжка";

@@ -2333,6 +2333,7 @@ Sunucu yalnızca uygulama açıkken yanıt verir ve uygulamadan çıktığınız
 "settings_details.general.page.title" = "Sayfa";
 "settings_details.general.page_zoom.default" = "%@ (Varsayılan)";
 "settings_details.general.page_zoom.title" = "Sayfa Yakınlaştırma";
+"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
 "settings_details.general.pinch_to_zoom.title" = "Yakınlaştırmak için kıstırın";
 "settings_details.general.refresh_after_inactive.title" = "5 Dakika Hareketsizlikten Sonra Yenile";
 "settings_details.general.restoration.title" = "Son Sayfayı Hatırla";
@@ -2944,6 +2945,8 @@ Sunucu yalnızca uygulama açıkken yanıt verir ve uygulamadan çıktığınız
 "watch.entity_details.last_updated" = "Güncellendi";
 "watch.entity_details.loading" = "Mevcut durum okunuyor…";
 "watch.entity_details.stale" = "Sunucudan yenileme yapılamadı. Bu değer güncel olmayabilir.";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.fan_controls.power" = "Güç";
 "watch.fan_controls.speed" = "Hız";
 "watch.home.areas.empty" = "Bu alanda uyumlu varlık bulunmamaktadır.";

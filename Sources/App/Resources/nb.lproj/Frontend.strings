@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Repetering";
 "ui::card::media_player::shuffle" = "Bland";
 "ui::card::media_player::sound_mode" = "Lydmodus";
+"ui::card::media_player::source" = "Kilde";
 "ui::card::media_player::turn_off" = "Slå av";
 "ui::card::media_player::turn_on" = "Slå på";
 "ui::card::media_player::volume" = "Volume";
@@ -5005,6 +5006,7 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Forbruk av lavkarbon elektrisitet";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Forbrukt lavkarbon elektrisitet kunne ikke beregnes";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Du sammenligner perioden {start} med {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Andre";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Overrapportert forbruk";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Usporet forbruk";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Bytt diagramtype";
@@ -5041,6 +5043,8 @@ Tips: Abonner på en mer spesifikk hendelsestype, eller bruk filteret for å beg
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Netto eksportert til nettet";
 "ui::panel::lovelace::cards::energy::no_data" = "Det er ingen data å vise. Det kan ta opptil 2 timer før nye data kommer etter at du har konfigurert energidashbordet.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Det finnes ingen data for denne perioden.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Forbruk";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Strømforbruk";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Dette kortet viser hvor mye av strømforbruket i hjemmet ditt som kommer fra lokale kilder (f.eks. solcellepaneler eller batterier).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Selvforsyningskvoten kunne ikke beregnes";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Selvforsyningskvote";

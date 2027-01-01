@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "Esta ruta de Assist no dispone de motor de conversión de voz a texto. Elige una ruta que sí lo tenga o activa la conversión de voz a texto en el propio dispositivo en la configuración de Assist.";
 "assist.watch.mic_button.tap_or_hold.title" = "Toca o mantén pulsado para";
 "assist.watch.not_reachable.title" = "Assist requiere conexión con el iPhone. No es posible contactar con tu iPhone en este momento.";
+"camera_player.errors.no_stream_available" = "No hay transmisión disponible";
 "cancel_label" = "Cancelar";
 "cl_error.description.deferred_accuracy_too_low" = "El modo diferido no es compatible con la precisión solicitada.";
 "cl_error.description.deferred_canceled" = "La solicitud de actualizaciones aplazadas fue cancelada por tu aplicación o por el gestor de ubicaciones.";
@@ -210,6 +211,15 @@
 "done_label" = "Hecho";
 "edit_label" = "Editar";
 "entity_picker.filter.area.all.title" = "Todas las áreas";
+"extensions.notification_content.error.request.auth_failed" = "¡Error de autenticación!";
+"extensions.notification_content.error.request.entity_not_found" = "¡No se ha encontrado la entidad %@!";
+"extensions.notification_content.error.request.hls_unavailable" = "Transmisión HLS no disponible";
+"extensions.notification_content.error.request.other" = "Se ha recibido un código de estado distinto de 200 (%li)";
+"extensions.notification_content.error_state.hide_details" = "Ocultar detalles";
+"extensions.notification_content.error_state.message" = "No se ha podido cargar el flujo o el archivo. Comprueba que sea accesible e inténtalo de nuevo.";
+"extensions.notification_content.error_state.retry" = "Inténtalo de nuevo";
+"extensions.notification_content.error_state.show_details" = "Mostrar detalles";
+"extensions.notification_content.error_state.title" = "El archivo multimedia no está disponible";
 "ha_api.api_error.cant_build_url" = "No se puede generar la URL de la API";
 "ha_api.api_error.invalid_response" = "Se ha recibido una respuesta no válida de Home Assistant";
 "ha_api.api_error.manager_not_available" = "HA API Manager no está disponible";
@@ -357,10 +367,9 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ actualizado a %2$@ en %3$@";
 "watch.debug.complication_refresh.started.body" = "Se están cargando las complicaciones de %1$li: %2$@";
 "watch.debug.complication_refresh.started.title" = "Se ha iniciado la recarga de complicaciones";
-"watch.entity_details.attributes" = "Atributos";
-"watch.entity_details.last_changed" = "Modificado";
-"watch.entity_details.last_updated" = "Actualizado";
 "watch.entity_details.loading" = "Leyendo el estado actual…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "No hay entidades compatibles en esta zona.";
 "watch.home.areas.section.controls.title" = "Controles";
 "watch.home.areas.section.sensors.title" = "Sensores";

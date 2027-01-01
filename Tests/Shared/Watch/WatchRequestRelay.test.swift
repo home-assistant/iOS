@@ -48,6 +48,7 @@ struct WatchRequestRelayTests {
     /// own requests to the watch.
     @Test func isNotAvailableOffTheWatch() {
         #expect(WatchRequestRelay.isAvailable == false)
+        #expect(WatchRequestRelay.digestsStates == false)
     }
 
     @Test func passesTheServersAnswerThrough() throws {
@@ -307,6 +308,125 @@ struct WatchRequestRelayTests {
                 deliver: { _, _, _ in .answered(.failure(.transport, reason: "connection refused")) }
             )
         }
+    }
+
+    // MARK: - Answers that do not fit
+
+    private func statesRequest() -> URLRequest {
+        var request = URLRequest(url: url("https://ha.example.com/api/states"))
+        request.setValue("Bearer token", forHTTPHeaderField: "Authorization")
+        return request
+    }
+
+    @Test func namesTheEntitiesWhoseStatesItIsAfter() async throws {
+        let relayed = RelayedBox()
+        _ = try await WatchRequestRelay.perform(
+            statesRequest(),
+            server: ServerFixture.standard,
+            budget: 8,
+            stateEntityIds: ["light.kitchen"],
+            isAvailable: true,
+            oversized: WatchRelayOversizedRequests(),
+            deliver: { payload, _, _ in
+                relayed.payload = payload
+                return .answered(.response(statusCode: 200, headers: [:], body: Data("{}".utf8)))
+            }
+        )
+
+        #expect(relayed.payload?.stateEntityIds == ["light.kitchen"])
+        #expect(relayed.payload?.timeout == 6)
+    }
+
+    @Test func doesNotRelayAgainARequestWhoseAnswerDidNotFit() async throws {
+        let oversized = WatchRelayOversizedRequests()
+        let deliveries = StepsBox()
+        let steps = StepsBox()
+        for _ in 0 ..< 2 {
+            let result = try await WatchRequestRelay.perform(
+                statesRequest(),
+                server: ServerFixture.standard,
+                budget: 12,
+                onStep: { steps.value.append($0) },
+                isAvailable: true,
+                oversized: oversized,
+                deliver: { payload, _, _ in
+                    deliveries.value.append(payload.url.absoluteString)
+                    return .answered(.failure(.tooLarge, reason: "Response exceeds the message size limit"))
+                }
+            )
+            #expect(result == nil)
+        }
+
+        #expect(deliveries.value == ["https://ha.example.com/api/states"])
+        #expect(steps.value.last == "The answer did not fit through the iPhone last time")
+    }
+
+    @Test func stillRelaysTheStatesOfSomeEntitiesWhenAllOfThemDidNotFit() async throws {
+        let oversized = WatchRelayOversizedRequests()
+        _ = try await WatchRequestRelay.perform(
+            statesRequest(),
+            server: ServerFixture.standard,
+            budget: 12,
+            isAvailable: true,
+            oversized: oversized,
+            deliver: { _, _, _ in .answered(.failure(.tooLarge, reason: "too large")) }
+        )
+
+        let result = try await WatchRequestRelay.perform(
+            statesRequest(),
+            server: ServerFixture.standard,
+            budget: 8,
+            stateEntityIds: ["light.kitchen"],
+            isAvailable: true,
+            oversized: oversized,
+            deliver: { _, _, _ in .answered(.response(statusCode: 200, headers: [:], body: Data("{}".utf8))) }
+        )
+
+        #expect(result?.0 == Data("{}".utf8))
+    }
+
+    @Test func relaysAgainAnActionWhoseAnswerDidNotFit() async throws {
+        let oversized = WatchRelayOversizedRequests()
+        let deliveries = StepsBox()
+        for _ in 0 ..< 2 {
+            await #expect(throws: WatchRelayError(reason: "too large")) {
+                try await WatchRequestRelay.perform(
+                    request(),
+                    server: ServerFixture.standard,
+                    budget: 30,
+                    isAvailable: true,
+                    oversized: oversized,
+                    deliver: { payload, _, _ in
+                        deliveries.value.append(payload.method)
+                        return .answered(.failure(.tooLarge, reason: "too large"))
+                    }
+                )
+            }
+        }
+
+        #expect(deliveries.value == ["POST", "POST"])
+    }
+
+    @Test func aFailureOnTheNetworkIsNotRememberedAsTooLarge() async throws {
+        let oversized = WatchRelayOversizedRequests()
+        let deliveries = StepsBox()
+        for _ in 0 ..< 2 {
+            await #expect(throws: WatchRelayError(reason: "connection refused")) {
+                try await WatchRequestRelay.perform(
+                    statesRequest(),
+                    server: ServerFixture.standard,
+                    budget: 12,
+                    isAvailable: true,
+                    oversized: oversized,
+                    deliver: { payload, _, _ in
+                        deliveries.value.append(payload.method)
+                        return .answered(.failure(.transport, reason: "connection refused"))
+                    }
+                )
+            }
+        }
+
+        #expect(deliveries.value.count == 2)
     }
 
     @Test func fallsBackWhenTheSharedLinkCannotCarryTheRequest() async throws {

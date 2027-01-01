@@ -106,9 +106,10 @@ struct WatchConfigItemEditView: View {
                     Text(verbatim: L10n.MagicItem.AssistPrompt.Prompt.title)
                 }
             }
-            // Folders, areas, complications, sensors and Assist items never run a service, so there
-            // is nothing to confirm.
-            if !isFolder, !isArea, !isComplication, !originalItem.isAssist, !originalItem.isWatchDisplayOnly {
+            // Folders, areas, complications, sensors, Assist items and entities whose row opens their
+            // screen never run a service from the row, so there is nothing to confirm.
+            if !isFolder, !isArea, !isComplication, !originalItem.isAssist, !originalItem.isWatchDisplayOnly,
+               !originalItem.opensWatchScreen {
                 Section {
                     Toggle(isOn: $requiresConfirmation) {
                         Text(verbatim: L10n.Watch.Config.Edit.requireConfirmation)

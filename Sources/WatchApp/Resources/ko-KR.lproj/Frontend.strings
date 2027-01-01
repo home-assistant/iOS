@@ -106,6 +106,7 @@ other {있음}\
 "ui::card::valve::stop_valve" = "밸브 중지";
 "ui::card::weather::attributes::humidity" = "습도";
 "ui::card::weather::attributes::temperature" = "기온";
+"ui::common::loading" = "로딩 중";
 "ui::common::refresh" = "새로 고침";
 "ui::components::device-picker::unnamed_device" = "이름 없는 기기";
 "ui::components::target-picker::area_not_found" = "영역을 찾을 수 없습니다";

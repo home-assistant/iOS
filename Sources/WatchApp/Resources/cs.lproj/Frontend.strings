@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Zastavit ventil";
 "ui::card::weather::attributes::humidity" = "Vlhkost vzduchu";
 "ui::card::weather::attributes::temperature" = "Teplota";
+"ui::common::loading" = "Načítání";
 "ui::common::refresh" = "Obnovit";
 "ui::components::device-picker::unnamed_device" = "Nepojmenované zařízení";
 "ui::components::target-picker::area_not_found" = "Oblast nebyla nalezena";

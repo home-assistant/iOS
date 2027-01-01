@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "This Assist pipeline has no speech-to-text engine. Choose a pipeline that has one, or enable on-device Speech-to-Text in Assist settings.";
 "assist.watch.mic_button.tap_or_hold.title" = "Нажмите и удерживайте";
 "assist.watch.not_reachable.title" = "Assist требует подключения к iPhone. В данный момент ваш iPhone недоступен.";
+"camera_player.errors.no_stream_available" = "Поток недоступен";
 "cancel_label" = "Отмена";
 "cl_error.description.deferred_accuracy_too_low" = "Отложенный режим не подходит для выбранной точности.";
 "cl_error.description.deferred_canceled" = "Запрос отложенного обновления был отменён вашим приложением или службой геолокации.";
@@ -210,6 +211,15 @@
 "done_label" = "Готово";
 "edit_label" = "Редактировать";
 "entity_picker.filter.area.all.title" = "Все пространства";
+"extensions.notification_content.error.request.auth_failed" = "Ошибка аутентификации!";
+"extensions.notification_content.error.request.entity_not_found" = "Объект «%@» не найден!";
+"extensions.notification_content.error.request.hls_unavailable" = "Поток HLS недоступен";
+"extensions.notification_content.error.request.other" = "Получен неожиданный (не 200) код состояния (%li)";
+"extensions.notification_content.error_state.hide_details" = "Скрыть детали";
+"extensions.notification_content.error_state.message" = "Не удалось загрузить поток или файл. Убедитесь, что они доступны, и повторите попытку.";
+"extensions.notification_content.error_state.retry" = "Пробовать снова";
+"extensions.notification_content.error_state.show_details" = "Показать детали";
+"extensions.notification_content.error_state.title" = "Медиа недоступны";
 "ha_api.api_error.cant_build_url" = "Не удается построить URL-адрес API";
 "ha_api.api_error.invalid_response" = "Получен недопустимый ответ от Home Assistant";
 "ha_api.api_error.manager_not_available" = "HA API Manager недоступен";
@@ -357,10 +367,9 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ updated to %2$@ in %3$@";
 "watch.debug.complication_refresh.started.body" = "Reloading %1$li complication(s): %2$@";
 "watch.debug.complication_refresh.started.title" = "Complications reload started";
-"watch.entity_details.attributes" = "Атрибуты";
-"watch.entity_details.last_changed" = "Изменено";
-"watch.entity_details.last_updated" = "Обновлено";
 "watch.entity_details.loading" = "Чтение текущего состояния…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "В этом пространстве нет совместимых объектов.";
 "watch.home.areas.section.controls.title" = "Управление";
 "watch.home.areas.section.sensors.title" = "Датчики";

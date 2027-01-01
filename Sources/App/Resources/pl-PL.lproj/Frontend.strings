@@ -143,6 +143,7 @@
 "ui::card::media_player::repeat_set" = "Tryb powtarzania";
 "ui::card::media_player::shuffle" = "Losowo";
 "ui::card::media_player::sound_mode" = "Tryb dźwięku";
+"ui::card::media_player::source" = "Źródło";
 "ui::card::media_player::turn_off" = "Wyłącz";
 "ui::card::media_player::turn_on" = "Włącz";
 "ui::card::media_player::volume" = "Volume";
@@ -5137,6 +5138,7 @@ other {{statistic_count} encji}\
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Zużyta niskoemisyjna energia elektryczna";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Nie udało się obliczyć zużycia niskoemisyjnej energii elektrycznej";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Porównujesz okres {start} z okresem {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Inne";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Over-reported consumption";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Nieśledzone zużycie";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Zmień typ wykresu";
@@ -5173,6 +5175,8 @@ other {{statistic_count} encji}\
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Eksport netto do sieci";
 "ui::panel::lovelace::cards::energy::no_data" = "Aktualnie brak jeszcze danych. Po skonfigurowaniu panelu energii, zebranie danych może potrwać nawet 2 godziny.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Brak danych dla tego okresu.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Zużycie";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Zużycie energii";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Ta karta pokazuje, ile energii elektrycznej zużywanej przez Twój dom pochodzi z lokalnych źródeł (takich jak panele słoneczne lub magazyny energii).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Nie można obliczyć samowystarczalności energetycznej";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Samowystarczalność energetyczna";

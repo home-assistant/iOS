@@ -148,6 +148,7 @@
 "assist.error.speech_to_text_unsupported" = "助理設定沒有語音轉文字引擎。請選擇具有語音轉文字引擎的設定檔，或在助理設定中啟用裝置端語音轉文字功能。";
 "assist.watch.mic_button.tap_or_hold.title" = "點選或長按以";
 "assist.watch.not_reachable.title" = "助理需要 iPhone 連線、目前無法存取您的 iPhone。";
+"camera_player.errors.no_stream_available" = "沒有可用的串流";
 "cancel_label" = "取消";
 "cl_error.description.deferred_accuracy_too_low" = "所請求的準確度不支援推遲（Deferred）模式。";
 "cl_error.description.deferred_canceled" = "推遲（Deferred）更新請求已被 App 或 Location Manager 所取消。";
@@ -210,6 +211,15 @@
 "done_label" = "完成";
 "edit_label" = "編輯";
 "entity_picker.filter.area.all.title" = "所有分區";
+"extensions.notification_content.error.request.auth_failed" = "驗證失敗！";
+"extensions.notification_content.error.request.entity_not_found" = "找不到實體 '%@'！";
+"extensions.notification_content.error.request.hls_unavailable" = "HLS 串流不可用";
+"extensions.notification_content.error.request.other" = "取得 non-200 狀態代碼（%li）";
+"extensions.notification_content.error_state.hide_details" = "隱藏詳細資訊";
+"extensions.notification_content.error_state.message" = "無法載入串流或檔案。請確認其是否可存取，然後再試一次。";
+"extensions.notification_content.error_state.retry" = "再試一次";
+"extensions.notification_content.error_state.show_details" = "顯示詳細資訊";
+"extensions.notification_content.error_state.title" = "媒體檔案不可用";
 "ha_api.api_error.cant_build_url" = "無法建立 API URL";
 "ha_api.api_error.invalid_response" = "來自 Home Assistant 回應無效";
 "ha_api.api_error.manager_not_available" = "HA API 管理員不可用";
@@ -357,10 +367,9 @@
 "watch.debug.complication_refresh.finished.updated_line" = "%1$@ 已於 %3$@ 更新為 %2$@";
 "watch.debug.complication_refresh.started.body" = "正在重新載入 %1$li 個複雜功能：%2$@";
 "watch.debug.complication_refresh.started.title" = "已開始重新載入複雜功能";
-"watch.entity_details.attributes" = "屬性";
-"watch.entity_details.last_changed" = "已變更";
-"watch.entity_details.last_updated" = "已更新";
 "watch.entity_details.loading" = "讀取目前狀態…";
+"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
+"watch.entity_screen.stale" = "Couldn't refresh";
 "watch.home.areas.empty" = "此分區沒有相容的實體。";
 "watch.home.areas.section.controls.title" = "控制";
 "watch.home.areas.section.sensors.title" = "感測器";

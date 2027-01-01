@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Mode ulangi";
 "ui::card::media_player::shuffle" = "Acak";
 "ui::card::media_player::sound_mode" = "Mode suara";
+"ui::card::media_player::source" = "Sumber";
 "ui::card::media_player::turn_off" = "Matikan";
 "ui::card::media_player::turn_on" = "Nyalakan";
 "ui::card::media_player::volume" = "Volume";
@@ -938,7 +939,7 @@
 "ui::notification_drawer::empty" = "Tidak ada notifikasi";
 "ui::notification_drawer::title" = "Notifikasi";
 "ui::notification_toast::action_failed" = "Gagal melakukan aksi {service}.";
-"ui::notification_toast::details" = "Details";
+"ui::notification_toast::details" = "Detail";
 "ui::notification_toast::started" = "Home Assistant telah dimulai!";
 "ui::notification_toast::started_with_issues" = "Home Assistant telah dimulai. {count, plural,\
   one {# integrasi}\
@@ -2409,16 +2410,16 @@
 "ui::panel::config::energy::battery::dialog::directions::from_solar::missing_source" = "Panel surya Anda belum dipasang. Tambahkan panel tersebut di bawah bagian \"Panel Surya\", agar dasbor energi dapat menampilkan dari mana energi ini berasal.";
 "ui::panel::config::energy::battery::dialog::directions::from_solar::power" = "Daya pengisian dari tenaga surya";
 "ui::panel::config::energy::battery::dialog::directions::from_solar::title" = "Pengisian daya dari tenaga surya";
-"ui::panel::config::energy::battery::dialog::directions::to_grid::energy" = "Energy discharged to the grid";
-"ui::panel::config::energy::battery::dialog::directions::to_grid::energy_name" = "{name} energy discharged to grid";
-"ui::panel::config::energy::battery::dialog::directions::to_grid::helper" = "Pick a sensor that measures the electricity flowing out of the battery to the grid in either of {unit}.";
-"ui::panel::config::energy::battery::dialog::directions::to_grid::missing_source" = "Your grid export isn't set up. Add it under Electricity grid, so the energy dashboard can show where this energy goes.";
-"ui::panel::config::energy::battery::dialog::directions::to_grid::power" = "Discharging power to the grid";
-"ui::panel::config::energy::battery::dialog::directions::to_grid::title" = "Discharging to the grid";
+"ui::panel::config::energy::battery::dialog::directions::to_grid::energy" = "Energi yang dialirkan ke jaringan listrik";
+"ui::panel::config::energy::battery::dialog::directions::to_grid::energy_name" = "Energi {name} yang dialirkan ke jaringan listrik";
+"ui::panel::config::energy::battery::dialog::directions::to_grid::helper" = "Pilih sensor yang mengukur listrik yang mengalir keluar dari baterai ke jaringan listrik dalam salah satu satuan {unit}.";
+"ui::panel::config::energy::battery::dialog::directions::to_grid::missing_source" = "Ekspor jaringan listrik Anda belum dikonfigurasi. Tambahkan di bagian Jaringan Listrik, agar dasbor energi dapat menampilkan ke mana energi ini dikeluarkan.";
+"ui::panel::config::energy::battery::dialog::directions::to_grid::power" = "Pengaliran daya ke jaringan listrik";
+"ui::panel::config::energy::battery::dialog::directions::to_grid::title" = "Pengaliran ke jaringan listrik";
 "ui::panel::config::energy::battery::dialog::directions::to_home::energy" = "Energi yang dialirkan ke rumah";
-"ui::panel::config::energy::battery::dialog::directions::to_home::energy_name" = "{name} energy discharged to home";
-"ui::panel::config::energy::battery::dialog::directions::to_home::helper" = "Pick a sensor that measures the electricity flowing out of the battery to the home in either of {unit}.";
-"ui::panel::config::energy::battery::dialog::directions::to_home::power" = "Discharging power to the home";
+"ui::panel::config::energy::battery::dialog::directions::to_home::energy_name" = "{name} energi yang dialirkan ke rumah";
+"ui::panel::config::energy::battery::dialog::directions::to_home::helper" = "Pilih sensor yang mengukur listrik yang mengalir keluar dari baterai ke rumah dalam salah satu satuan {unit}.";
+"ui::panel::config::energy::battery::dialog::directions::to_home::power" = "Mengalirkan listrik ke rumah";
 "ui::panel::config::energy::battery::dialog::directions::to_home::title" = "Discharging to the home";
 "ui::panel::config::energy::battery::dialog::discharged_energy_name" = "Energi yang dilepaskan {name}";
 "ui::panel::config::energy::battery::dialog::discharged_power_name" = "{name} discharge power";
@@ -2664,23 +2665,23 @@
 "ui::panel::config::energy::suggestions::dismiss" = "Tutup";
 "ui::panel::config::energy::suggestions::dismiss_all" = "Dismiss all";
 "ui::panel::config::energy::suggestions::dismiss_all_failed" = "Couldn't dismiss these meters";
-"ui::panel::config::energy::suggestions::dismiss_failed" = "Couldn't dismiss this meter";
+"ui::panel::config::energy::suggestions::dismiss_failed" = "Tidak bisa menghapus meteran ini";
 "ui::panel::config::energy::suggestions::dismissed" = "Dismissed";
 "ui::panel::config::energy::suggestions::dismissed_sub" = "Restore a meter to have it suggested again, or add it right away.";
 "ui::panel::config::energy::suggestions::dismissed_title" = "Dismissed meters";
 "ui::panel::config::energy::suggestions::hide_dismissed" = "Hide dismissed meters";
-"ui::panel::config::energy::suggestions::load_failed" = "Couldn't check for meters that aren't in your energy dashboard yet.";
+"ui::panel::config::energy::suggestions::load_failed" = "Tidak bisa memeriksa meteran yang belum tercantum di dasbor energi Anda.";
 "ui::panel::config::energy::suggestions::restore" = "Restore";
 "ui::panel::config::energy::suggestions::restore_failed" = "Couldn't restore this meter";
 "ui::panel::config::energy::suggestions::show_dismissed" = "Show dismissed meters ({count})";
 "ui::panel::config::energy::suggestions::show_more" = "Show {count} more";
 "ui::panel::config::energy::suggestions::slot" = "Tambahkan sebagai";
-"ui::panel::config::energy::suggestions::slots::battery_charge" = "Battery charging";
+"ui::panel::config::energy::suggestions::slots::battery_charge" = "Pengisian baterai";
 "ui::panel::config::energy::suggestions::slots::battery_discharge" = "Battery discharging";
 "ui::panel::config::energy::suggestions::slots::device" = "Individual device";
-"ui::panel::config::energy::suggestions::slots::grid_export" = "Return to grid";
+"ui::panel::config::energy::suggestions::slots::grid_export" = "Kembali ke jaringan";
 "ui::panel::config::energy::suggestions::slots::grid_import" = "Konsumsi jaringan";
-"ui::panel::config::energy::suggestions::slots::solar" = "Solar production";
+"ui::panel::config::energy::suggestions::slots::solar" = "Produksi surya";
 "ui::panel::config::energy::suggestions::sub" = "Choose where each meter belongs and add it, or dismiss it.";
 "ui::panel::config::energy::suggestions::title" = "{count, plural,\
   one {# meter}\
@@ -4293,11 +4294,11 @@
 "ui::panel::config::zha::configuration_page::migrate_radio_description" = "Pindahkan jaringan Zigbee Anda ke adaptor yang berbeda.";
 "ui::panel::config::zha::configuration_page::my_network_title" = "Jaringan saya";
 "ui::panel::config::zha::configuration_page::network_health_attention" = "{count, plural,\
-  one {# device needs}\
-  other {# devices need}\
-} attention";
-"ui::panel::config::zha::configuration_page::network_health_description" = "Check signal strength and reachability of your devices";
-"ui::panel::config::zha::configuration_page::network_health_title" = "Network health";
+  one {# perangkat butuh}\
+  other {# perangkat butuh}\
+} perhatian";
+"ui::panel::config::zha::configuration_page::network_health_description" = "Periksa kekuatan sinyal dan jangkauan perangkat Anda";
+"ui::panel::config::zha::configuration_page::network_health_title" = "Kondisi jaringan";
 "ui::panel::config::zha::configuration_page::network_info_description" = "Lihat detail kanal dan koordinator";
 "ui::panel::config::zha::configuration_page::network_info_title" = "Informasi jaringan";
 "ui::panel::config::zha::configuration_page::options_description" = "Konfigurasi perilaku perangkat dan batas waktu jaringan.";
@@ -4395,7 +4396,7 @@
 }";
 "ui::panel::config::zha::network_health::joined" = "joined {time}";
 "ui::panel::config::zha::network_health::last_seen" = "last seen {time}";
-"ui::panel::config::zha::network_health::loading_error" = "Failed to load the device list";
+"ui::panel::config::zha::network_health::loading_error" = "Gagal memuat daftar perangkat";
 "ui::panel::config::zha::network_health::low_battery" = "Low battery";
 "ui::panel::config::zha::network_health::low_battery_advice" = "Replace the battery before the device goes offline.";
 "ui::panel::config::zha::network_health::low_battery_count" = "{count, plural,\
@@ -4404,7 +4405,7 @@
 }";
 "ui::panel::config::zha::network_health::low_battery_tip" = "Battery levels can drop suddenly. A weak signal drains them faster.";
 "ui::panel::config::zha::network_health::lqi_value" = "LQI {lqi}";
-"ui::panel::config::zha::network_health::network_title" = "Your Zigbee network";
+"ui::panel::config::zha::network_health::network_title" = "Jaringan Zigbee Anda";
 "ui::panel::config::zha::network_health::no_devices" = "No devices";
 "ui::panel::config::zha::network_health::offline" = "Offline";
 "ui::panel::config::zha::network_health::power_battery" = "battery";
@@ -4415,8 +4416,8 @@
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} strong";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} weak";
-"ui::panel::config::zha::network_health::snapshot" = "This is a snapshot of your Zigbee network. Signal strength changes often, so a device that is weak now can be fine later. Only look into it if it stays weak.";
-"ui::panel::config::zha::network_health::title" = "Network health";
+"ui::panel::config::zha::network_health::snapshot" = "Ini adalah gambaran singkat tentang jaringan Zigbee Anda. Kekuatan sinyal sering berubah, jadi perangkat yang saat ini sinyalnya lemah mungkin nanti akan normal kembali. Periksa hal ini jika sinyalnya tetap lemah.";
+"ui::panel::config::zha::network_health::title" = "Kondisi jaringan";
 "ui::panel::config::zha::network_health::updated" = "Updated {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "via {router}";
 "ui::panel::config::zha::network_health::weak_signal" = "Weak signal";
@@ -5001,6 +5002,7 @@
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Listrik karbon rendah yang dikonsumsi";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Listrik karbon rendah yang dikonsumsi tidak dapat dihitung";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Anda membandingkan periode {start} dengan periode {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Lainnya";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Konsumsi yang dilaporkan secara berlebihan";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Konsumsi yang tidak terlacak";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Ubah jenis bagan";
@@ -5037,6 +5039,8 @@
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Ekspor bersih ke jaringan";
 "ui::panel::lovelace::cards::energy::no_data" = "Tidak ada data untuk ditampilkan. Diperlukan waktu hingga 2 jam agar data baru tiba setelah Anda mengonfigurasi dasbor energi.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Tidak ada data untuk periode ini.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Konsumsi";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Penggunaan daya";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Kartu ini menunjukkan berapa banyak daya listrik yang dikonsumsi rumah Anda, yang berasal dari sumber di tempat (seperti panel surya atau baterai).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Nilai swasembada tidak dapat dihitung";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Swasembada";
@@ -5433,10 +5437,10 @@
 "ui::startup_progress::integrations_unknown" = "Tidak semuanya akan tersedia hingga proses mulai telah selesai.";
 "ui::startup_progress::open_integrations" = "Buka integrasi";
 "ui::startup_progress::phase::preparing" = "Preparing startup";
-"ui::startup_progress::phase::running" = "Home Assistant has started";
-"ui::startup_progress::phase::setup" = "Setting up integrations";
-"ui::startup_progress::phase::starting" = "Running final startup tasks";
-"ui::startup_progress::phase::wrap_up" = "Finishing integration setup";
+"ui::startup_progress::phase::running" = "Home Assistant telah dimulai";
+"ui::startup_progress::phase::setup" = "Menyiapkan integrasi";
+"ui::startup_progress::phase::starting" = "Menjalankan tugas akhir saat memulai";
+"ui::startup_progress::phase::wrap_up" = "Menyelesaikan penyiapan integrasi";
 "ui::startup_progress::seconds" = "{seconds} dtk";
 "ui::startup_progress::slowest" = "Integrasi yang paling lambat";
 "ui::startup_progress::started" = "Home Assistant telah dimulai dalam {seconds} dtk.";

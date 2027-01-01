@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Kordusrežiim";
 "ui::card::media_player::shuffle" = "Juhuesitus";
 "ui::card::media_player::sound_mode" = "Heli režiim";
+"ui::card::media_player::source" = "Allikas";
 "ui::card::media_player::turn_off" = "Lülita välja";
 "ui::card::media_player::turn_on" = "Lülita sisse";
 "ui::card::media_player::volume" = "Helitugevus";
@@ -5005,6 +5006,7 @@ Näpunäide: telli konkreetsem sündmuse tüüp või kasuta filtrit tulemuste ki
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Vähese süsinikdioksiidiheitega energia tarbimine";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Tarbitud vähese süsinikdioksiidiheitega elektrienergiat ei saanud arvutada";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Võrdled perioodi {start} perioodiga {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Muu";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Tarbimise ülehindamine";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Jälgimata tarbimine";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Diagrammi tüübi muutmine";
@@ -5041,6 +5043,8 @@ Näpunäide: telli konkreetsem sündmuse tüüp või kasuta filtrit tulemuste ki
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Võrku tagastatud kokku";
 "ui::panel::lovelace::cards::energy::no_data" = "Kuvatavaid andmeid pole. Uute andmete saabumiseks pärast energiavaate seadistamist võib kuluda kuni 2 tundi.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Selle perioodi kohta pole andmeid.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Tarbimine";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Energiakasutus";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "See kaart näitab, kui suur osa kodu tarbitud energiast pärines kohapealsetest allikatest (nt päikesepaneelid või akud).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Enesevarustuse näidu arvutamine nurjus";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Enesevarustus";
