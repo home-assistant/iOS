@@ -265,8 +265,8 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 348)
-        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 348)
+        #expect(DashboardServerCommand.allCases.count == 349)
+        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 349)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")

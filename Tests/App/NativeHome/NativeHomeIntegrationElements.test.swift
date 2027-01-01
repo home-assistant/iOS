@@ -58,10 +58,10 @@ struct NativeHomeIntegrationElementsTests {
     }
 
     /// Where the entry points lead is a page the app draws, with the entry or the device in the
-    /// address. LoRaWAN's and the serial ports' panels have no native version: the row says so.
+    /// address. LoRaWAN's panel has no native version: the row says so.
     @Test func whereTheEntryPointsLeadIsAPageOfTheApps() throws {
         let components: Set<String> = [
-            "zha", "zwave_js", "matter", "thread", "bluetooth", "mqtt", "modbus", "radio_frequency", "infrared",
+            "zha", "zwave_js", "matter", "thread", "bluetooth", "mqtt", "modbus", "radio_frequency", "infrared", "usb",
         ]
         var addresses: [String] = []
         for domain in components.sorted() {
@@ -76,7 +76,7 @@ struct NativeHomeIntegrationElementsTests {
         let nodeConfig = ZWaveJSDeviceAction.deviceConfig.address(deviceId: "abc123", entryId: "01jentry")
         try addresses.append(#require(nodeConfig))
         addresses.append("/config/thread")
-        #expect(addresses.count == 26)
+        #expect(addresses.count == 28)
         for address in addresses {
             let page = NativeSettingsPage(address: address, loadedComponents: components)
             #expect(page != nil, "\(address)")
@@ -91,10 +91,8 @@ struct NativeHomeIntegrationElementsTests {
             let address = try #require(IntegrationConfigPanel.address(forDomain: domain))
             #expect(NativeSettingsPage(address: address, loadedComponents: [domain]) != nil, "\(address)")
         }
-        for domain in ["lorawan", "usb"] {
-            let address = try #require(IntegrationConfigPanel.address(forDomain: domain))
-            #expect(NativeSettingsPage(address: address, loadedComponents: [domain]) == nil, "\(address)")
-        }
+        let lorawan = try #require(IntegrationConfigPanel.address(forDomain: "lorawan"))
+        #expect(NativeSettingsPage(address: lorawan, loadedComponents: ["lorawan"]) == nil)
     }
 
     /// What a device's page asks of the server for its integrations, and what its actions send

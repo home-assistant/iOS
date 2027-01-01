@@ -489,13 +489,14 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
     case otbrCreateNetwork = "otbr/create_network"
     case otbrSetNetwork = "otbr/set_network"
     case otbrSetChannel = "otbr/set_channel"
-    /// The MQTT panel's debug information and explorer, the radio frequency transmitters and the Modbus
-    /// connections.
+    /// The MQTT panel's debug information and explorer, the radio frequency transmitters, the Modbus
+    /// connections and the serial ports.
     case mqttDeviceDebugInfo = "mqtt/device/debug_info"
     case mqttExplorerStructure = "mqtt/explorer/structure"
     case mqttExplorerDetails = "mqtt/explorer/details"
     case radioFrequencyList = "radio_frequency/list"
     case modbusConnections = "modbus/connections/list"
+    case serialPorts = "usb/list_serial_ports"
 
     /// The commands that carry a password, a secret or a key: of what they send, only the
     /// command's name is ever logged.
@@ -609,7 +610,7 @@ public enum DashboardServerCommand: String, CaseIterable, Sendable {
              .zwaveIsAnyOTAFirmwareUpdateInProgress, .zwaveNodeFirmwareUpdateCapabilities, .zwaveLogConfig,
              .matterNetworkTopology, .matterNodeDiagnostics, .matterPingNode, .threadDatasets, .threadDatasetTLV,
              .otbrInfo, .mqttDeviceDebugInfo, .mqttExplorerStructure, .mqttExplorerDetails, .radioFrequencyList,
-             .modbusConnections:
+             .modbusConnections, .serialPorts:
             return false
         }
     }

@@ -14,13 +14,15 @@ struct SerialRouteView<Host: DashboardIntegrationsHost>: View {
     var body: some View {
         switch route {
         case .dashboard:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon)
+            SerialDashboardPage(host: host)
         }
     }
 }
 
 #Preview {
-    NavigationStack {
-        SerialRouteView(route: .dashboard, host: DashboardPanelsPreviewHost())
+    let host = DashboardIntegrationsPreviewFixtures.host()
+    return NavigationStack {
+        SerialRouteView(route: .dashboard, host: host)
     }
+    .environmentObject(host.context)
 }
