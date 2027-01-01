@@ -1,4 +1,5 @@
 import HADashboardPanelsKit
+import Shared
 import SwiftUI
 
 /// An app's icon by its slug (`ha-app-icon`), or a puzzle piece for one that has none.
@@ -33,7 +34,7 @@ struct SerialAppIcon<Host: DashboardIntegrationsHost>: View {
                 url = nil
                 return
             }
-            let icon = await host.serverURL("/api/hassio/addons/\(slug)/icon")
+            let icon = await host.serverURL(AppConstants.ServerPaths.appIcon(slug: slug))
             // Another app's by now, when the row was given to one while this was asked.
             if !Task.isCancelled {
                 url = icon

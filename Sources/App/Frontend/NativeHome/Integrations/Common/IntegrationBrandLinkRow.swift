@@ -44,7 +44,7 @@ struct IntegrationBrandLinkRow<Icon: View>: View {
     NavigationStack {
         HAInsetList {
             IntegrationBrandLinkRow(
-                path: "/config/zha",
+                path: ZHARoute.dashboard.address,
                 title: "SkyConnect",
                 onUnavailable: {},
                 icon: { DashboardIntegrationIcon(domain: "zha", size: 24) }
