@@ -156,10 +156,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         setupUIApplicationShortcutItems()
         migrateIfNeeded()
         RemindersSyncManager.shared.start()
-        if #available(iOS 18.0, macOS 15.0, *) {
+        if #available(iOS 18.0, *) {
             SpotlightEntityIndexer.shared.start()
         }
-        if #available(iOS 17.0, macOS 14.0, *) {
+        if #available(iOS 17.0, *) {
             HomeAssistantAppShortcuts.updateAppShortcutParameters()
         }
 
@@ -538,7 +538,7 @@ extension AppDelegate {
     #if os(iOS)
     private func setupLiveActivityReattachment() {
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        if #available(iOS 17.2, macOS 14.2, *) {
+        if #available(iOS 17.2, *) {
             // Pre-warm the registry on the main thread before spawning background Tasks.
             // This avoids a lazy-init race if a push notification handler accesses it
             // concurrently from a background thread.
@@ -595,7 +595,8 @@ extension AppDelegate {
         notificationManager.setupFirebase()
     }
 
-    private func setupModels() {
+    /// Non-private for tests.
+    func setupModels() {
         // Start the server-state subscriptions that keep GRDB models in sync
         // (zones via the states cache); without this, appZone is never populated
         // and region monitoring has nothing to track.

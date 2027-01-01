@@ -6,6 +6,11 @@ struct NotificationPermissionRequestView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
+    /// Shows the system's prompt. Replaced by tests, which can't answer it.
+    var requestAuthorization: (@escaping @Sendable (Bool, (any Error)?) -> Void) -> Void = {
+        UNUserNotificationCenter.current().requestAuthorization(options: .defaultOptions, completionHandler: $0)
+    }
+
     var body: some View {
         VStack(spacing: DesignSystem.Spaces.three) {
             // The sheet is fixed to the medium detent, so the text scrolls rather than pushing the
@@ -57,7 +62,7 @@ struct NotificationPermissionRequestView: View {
 
     private func triggerNativePopup() {
         dismiss()
-        UNUserNotificationCenter.current().requestAuthorization(options: .defaultOptions) { _, error in
+        requestAuthorization { _, error in
             if let error {
                 Current.Log.error("Error when requesting notifications permissions: \(error)")
             }

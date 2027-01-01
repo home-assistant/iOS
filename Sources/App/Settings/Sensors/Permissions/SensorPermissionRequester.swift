@@ -163,21 +163,21 @@ final class SensorPermissionRequester {
                 Task { @MainActor in completion() }
             }
         case .microphone:
-            if #available(iOS 17.0, macOS 14.0, *) {
+            #if os(macOS)
+            AVCaptureDevice.requestAccess(for: .audio) { _ in
+                Task { @MainActor in completion() }
+            }
+            #else
+            if #available(iOS 17.0, *) {
                 AVAudioApplication.requestRecordPermission { _ in
                     Task { @MainActor in completion() }
                 }
             } else {
-                #if os(macOS)
-                AVCaptureDevice.requestAccess(for: .audio) { _ in
-                    Task { @MainActor in completion() }
-                }
-                #else
                 AVAudioSession.sharedInstance().requestRecordPermission { _ in
                     Task { @MainActor in completion() }
                 }
-                #endif
             }
+            #endif
         case .speech:
             SFSpeechRecognizer.requestAuthorization { _ in
                 Task { @MainActor in completion() }

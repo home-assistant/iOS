@@ -44,12 +44,18 @@ struct ContainerView: View {
                 AssistSettingsView()
             case let .downloadManager(viewModel):
                 // The case is only ever set on iOS 17+ (the `WKDownload` delegate path); guard for the floor.
-                if #available(iOS 17.0, macOS 14.0, *) {
+                #if os(macOS)
+                if #available(macOS 14.0, *) {
                     DownloadManagerView(viewModel: viewModel)
-                    #if !(targetEnvironment(macCatalyst) || os(macOS))
+                }
+                #else
+                if #available(iOS 17.0, *) {
+                    DownloadManagerView(viewModel: viewModel)
+                    #if !targetEnvironment(macCatalyst)
                         .presentationDetents([.medium, .large])
                     #endif
                 }
+                #endif
             }
         }
         .fullScreenCover(item: $viewModel.fullScreenCover, onDismiss: { refreshWebView() }) { cover in

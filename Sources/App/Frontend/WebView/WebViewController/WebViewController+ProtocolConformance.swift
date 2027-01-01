@@ -53,10 +53,12 @@ extension WebViewController: WebViewControllerProtocol {
                 if view.window == nil, NativeTabBarState.shared.isEnabled, let presenter = Self.topMostPresenter() {
                     detachedOverlayController = controller
                     presenter.present(controller, animated: animated, completion: nil)
-                    return
+                } else {
+                    present(controller, animated: animated, completion: nil)
                 }
-                #endif
+                #else
                 present(controller, animated: animated, completion: nil)
+                #endif
             })
         }
     }

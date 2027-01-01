@@ -170,7 +170,6 @@ final class BarcodeScannerCamera: NSObject, @unchecked Sendable {
         let availableTypes = metadataOutput.availableMetadataObjectTypes
         metadataObjectTypes = metadataObjectTypes.filter { availableTypes.contains($0) }
         #endif
-
         metadataOutput.metadataObjectTypes = metadataObjectTypes
 
         self.deviceInput = deviceInput

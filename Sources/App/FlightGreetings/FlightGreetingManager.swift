@@ -30,9 +30,9 @@ final class FlightGreetingManager {
     private var didBecomeActiveObserver: NSObjectProtocol?
     private var didEnterBackgroundObserver: NSObjectProtocol?
 
-    func start() {
+    func start(notificationCenter: NotificationCenter = .default) {
         guard didBecomeActiveObserver == nil else { return }
-        didBecomeActiveObserver = NotificationCenter.default.addObserver(
+        didBecomeActiveObserver = notificationCenter.addObserver(
             forName: AppLifecycle.didBecomeActiveNotification,
             object: nil,
             queue: .main
@@ -41,7 +41,7 @@ final class FlightGreetingManager {
                 FlightGreetingManager.shared.appDidBecomeActive()
             }
         }
-        didEnterBackgroundObserver = NotificationCenter.default.addObserver(
+        didEnterBackgroundObserver = notificationCenter.addObserver(
             forName: AppLifecycle.didEnterBackgroundNotification,
             object: nil,
             queue: .main

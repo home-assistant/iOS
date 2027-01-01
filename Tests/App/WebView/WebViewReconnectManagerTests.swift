@@ -36,6 +36,19 @@ final class WebViewReconnectManagerTests: XCTestCase {
         XCTAssertEqual(scheduler.scheduledDelays, [10, 30, 60, 600, 600])
     }
 
+    /// Without a check of the caller's own, reconnecting waits for the app to be in front.
+    func testReconnectsWhileTheAppIsActiveByDefault() {
+        let scheduler = RecordingScheduler()
+        var reconnectCount = 0
+        let sut = WebViewReconnectManager(scheduleTimer: scheduler.schedule(delay:action:))
+        sut.start { reconnectCount += 1 }
+
+        scheduler.fireLast()
+
+        XCTAssertEqual(reconnectCount, UIApplication.shared.applicationState == .active ? 1 : 0)
+        sut.stop()
+    }
+
     /// The real timer fires the reconnect after the configured delay, and stopping invalidates the next one.
     func testTheDefaultTimerReconnectsAfterTheDelay() {
         let reconnected = expectation(description: "reconnected")

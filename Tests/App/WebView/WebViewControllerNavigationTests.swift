@@ -245,4 +245,16 @@ struct WebViewControllerNavigationTests {
         #expect(recent.reconnectBackgroundTimer != nil)
         recent.reconnectBackgroundTimer?.invalidate()
     }
+
+    /// The timer only runs until the app is back in front.
+    @Test func theReconnectTimerStopsOnceTheAppIsActive() throws {
+        let sut = makeSUT(version: Version(major: 2026, minor: 1, patch: 0))
+        sut.scheduleReconnectBackgroundTimer()
+        let timer = try #require(sut.reconnectBackgroundTimer)
+        defer { timer.invalidate() }
+
+        timer.fire()
+
+        #expect(timer.isValid == (UIApplication.shared.applicationState != .active))
+    }
 }

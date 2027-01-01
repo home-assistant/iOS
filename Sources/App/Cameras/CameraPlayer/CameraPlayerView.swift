@@ -40,8 +40,6 @@ struct CameraPlayerView: View {
     /// AppKit draws a menu item's image at the size it comes in, so the picker's stills are made as
     /// small as a menu row.
     private let snapshotThumbnailSize = CGSize(width: 32, height: 32)
-    #else
-    private let snapshotThumbnailSize = CGSize(width: 120, height: 120)
     #endif
 
     init(
@@ -337,7 +335,11 @@ struct CameraPlayerView: View {
             guard cache.shouldFetch(key) else { continue }
             do {
                 let image = try await api.getCameraSnapshot(cameraEntityID: camera.entityId).asyncValue()
-                let thumbnail = await makeThumbnail(of: image)
+                #if os(macOS)
+                let thumbnail = makeThumbnail(of: image)
+                #else
+                let thumbnail = await image.byPreparingThumbnail(ofSize: CGSize(width: 120, height: 120)) ?? image
+                #endif
                 cache.store(thumbnail, for: key)
                 cameraSnapshots[camera.entityId] = thumbnail
             } catch {
@@ -347,8 +349,8 @@ struct CameraPlayerView: View {
         }
     }
 
-    private func makeThumbnail(of image: UIImage) async -> UIImage {
-        #if os(macOS)
+    #if os(macOS)
+    private func makeThumbnail(of image: UIImage) -> UIImage {
         let scale = min(
             snapshotThumbnailSize.width / image.size.width,
             snapshotThumbnailSize.height / image.size.height
@@ -358,10 +360,8 @@ struct CameraPlayerView: View {
         return UIGraphicsImageRenderer(size: size).image { _ in
             image.draw(in: CGRect(origin: .zero, size: size))
         }
-        #else
-        return await image.byPreparingThumbnail(ofSize: snapshotThumbnailSize) ?? image
-        #endif
     }
+    #endif
 
     /// Non-private for tests.
     func switchCamera(to entityId: String) {

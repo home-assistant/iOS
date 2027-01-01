@@ -42,13 +42,5 @@ public enum AppLifecycle {
         UIApplication.willEnterForegroundNotification
         #endif
     }
-
-    public static var willTerminateNotification: Notification.Name {
-        #if os(macOS)
-        NSApplication.willTerminateNotification
-        #else
-        UIApplication.willTerminateNotification
-        #endif
-    }
 }
 #endif
