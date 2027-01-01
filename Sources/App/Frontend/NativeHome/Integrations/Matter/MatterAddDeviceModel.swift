@@ -6,7 +6,8 @@ import HADashboardPanelsKit
 /// saves what the user calls it, where it is and what it is.
 @MainActor
 final class MatterAddDeviceModel: ObservableObject {
-    @Published private(set) var step = MatterAddDeviceStep.main
+    /// The steps as the pages they are on the stack.
+    @Published private(set) var path = StepPath(MatterAddDeviceStep.main)
     @Published var code = ""
     /// That the device could not be added, or what was set could not be saved.
     @Published var error: String?
@@ -44,6 +45,11 @@ final class MatterAddDeviceModel: ObservableObject {
 
     // MARK: Steps
 
+    private(set) var step: MatterAddDeviceStep {
+        get { path.last }
+        set { path.go(to: newValue) }
+    }
+
     func go(to step: MatterAddDeviceStep) {
         attempt += 1
         isSettingUp = false
@@ -51,10 +57,9 @@ final class MatterAddDeviceModel: ObservableObject {
         code = ""
     }
 
-    func goBack() {
-        if let back = step.back {
-            go(to: back)
-        }
+    /// The user went back, and so many pages are left.
+    func goBack(to count: Int) {
+        go(to: path.step(at: count - 1))
     }
 
     // MARK: Adding

@@ -8,14 +8,17 @@ import SwiftUI
 /// Home, another), how to share it from there, and the setup code that controller gives, with
 /// which the device is commissioned on the network; then that it is being added.
 ///
-/// A new device is added by this device itself, with the system's Matter set-up. Once the registry
-/// has the device, it is named, put in an area and given a type, and its page opens. What each step
-/// does is ``MatterAddDeviceModel``'s.
+/// Each step is pushed over the one before it. A new device is added by this device itself, with the
+/// system's Matter set-up. Once the registry has the device, it is named, put in an area and given a type,
+/// and its page opens. What each step does is ``MatterAddDeviceModel``'s.
 struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
     @Environment(\.dashboardPanelStrings) private var panelStrings
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var host: Host
     @StateObject private var model: MatterAddDeviceModel
+    /// Watches for the added device, whichever step is shown.
+    @StateObject private var tasks = FlowTasks()
+    @StateObject private var exit = StepsExit()
     /// The address of the added device's page, once it is saved.
     @State private var devicePage: String?
     private let isPushed: Bool
@@ -34,63 +37,54 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
     }
 
     var body: some View {
-        IntegrationPageScroll {
-            content
+        PushedSteps(model: model, count: { $0.path.count }, onBack: { $0.goBack(to: $1) }) { index in
+            if index == 0 {
+                page(model.path.step(at: index), at: index)
+            } else {
+                // What surrounds the flow is not around a page pushed on its stack.
+                page(model.path.step(at: index), at: index)
+                    .modifier(host.surroundings())
+            }
+        }
+        .stepsExit(exit)
+        .interactiveDismissDisabled(model.step == .commissioning)
+        .task {
+            model.addingFailed = FrontendStrings.uiDialogsMatterAddDeviceAddDeviceFailed
+            tasks.start("devices") { [model] in await model.watchDevices() }
+            tasks.start("entities") { [model] in await model.watchEntities() }
+        }
+    }
+
+    /// Leaves the sheet, or the page the flow is, from any step.
+    private func leave() {
+        exit.leave(isPushed: isPushed, or: dismiss)
+    }
+
+    private func page(_ step: MatterAddDeviceStep, at index: Int) -> some View {
+        let isTop = index == model.path.count - 1
+        // Neither what is being added nor what was added is gone back from.
+        let goesBack = index == 0 ? isPushed : step.back != nil
+        return IntegrationPageScroll {
+            content(of: step)
         }
         .dashboardBottomButtons {
-            if model.step.takesCode {
-                bar(FrontendStrings.uiDialogsMatterAddDeviceAddDevice, isDisabled: model.code.isEmpty) {
-                    Task {
-                        await model.addWithCode()
-                    }
-                }
-            } else if model.step == .new, !host.canAddMatterDevices {
-                bar(panelStrings.okLabel, isDisabled: false) {
-                    dismiss()
-                }
-            } else if model.step == .deviceAdded {
-                bar(
-                    model.hasChanges ? FrontendStrings.uiDialogsMatterAddDeviceDeviceAddedFinish : FrontendStrings
-                        .uiDialogsMatterAddDeviceDeviceAddedSkip,
-                    isDisabled: model.isSaving
-                ) {
-                    Task {
-                        devicePage = await model.finish(
-                            deviceNotSaved: { FrontendStrings.format(
-                                FrontendStrings.uiPanelConfigIntegrationsConfigFlowErrorSavingDevice,
-                                ["error": $0]
-                            ) },
-                            entityNotSaved: { FrontendStrings.format(
-                                FrontendStrings.uiPanelConfigIntegrationsConfigFlowErrorSavingEntity,
-                                ["error": $0]
-                            ) }
-                        )
-                    }
-                }
-            }
+            bottomButton(of: step)
         }
-        .navigationTitle(title)
+        .navigationTitle(title(of: step))
         .navigationBarTitleDisplayMode(.inline)
-        // Between the steps the page has its own way back.
-        .navigationBarBackButtonHidden(isPushed && model.step.back != nil)
+        .navigationBarBackButtonHidden(!goesBack)
         .toolbar {
-            if model.step.back != nil {
-                ToolbarItem(placement: .topBarLeading) {
-                    NativeBackButton {
-                        model.goBack()
-                    }
-                }
-            } else if !isPushed {
+            if !goesBack {
                 ToolbarItem(placement: .cancellationAction) {
-                    CloseButton()
+                    CloseButton(alternativeAction: leave)
                 }
             }
         }
-        .interactiveDismissDisabled(model.step == .commissioning)
-        .integrationError($model.error)
+        .interactiveDismissDisabled(step == .commissioning)
+        .integrationError(Binding(get: { isTop ? model.error : nil }, set: { model.error = $0 }))
         .alert(
             L10n.Thread.SaveCredential.Fail.Alert.title(model.threadNetworkError ?? ""),
-            isPresented: Binding(get: { model.threadNetworkError != nil }, set: { _ in })
+            isPresented: Binding(get: { isTop && model.threadNetworkError != nil }, set: { _ in })
         ) {
             Button(L10n.continueLabel) {
                 Task { await model.answerThreadNetworkError(goesOn: true) }
@@ -101,24 +95,51 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
         } message: {
             Text(L10n.Thread.SaveCredential.Fail.Alert.message)
         }
-        .integrationPush($devicePage) { _ in dismiss() }
+        .integrationPush(Binding(get: { isTop ? devicePage : nil }, set: { devicePage = $0 })) { _ in leave() }
         .task {
-            model.addingFailed = FrontendStrings.uiDialogsMatterAddDeviceAddDeviceFailed
-            await model.watchDevices()
-        }
-        .task {
-            await model.watchEntities()
-        }
-        .task(id: model.step) {
-            if model.step == .new {
+            if step == .new {
                 await model.addNew()
             }
         }
     }
 
     @ViewBuilder
-    private var content: some View {
-        switch model.step {
+    private func bottomButton(of step: MatterAddDeviceStep) -> some View {
+        if step.takesCode {
+            bar(FrontendStrings.uiDialogsMatterAddDeviceAddDevice, isDisabled: model.code.isEmpty) {
+                Task {
+                    await model.addWithCode()
+                }
+            }
+        } else if step == .new, !host.canAddMatterDevices {
+            bar(panelStrings.okLabel, isDisabled: false) {
+                leave()
+            }
+        } else if step == .deviceAdded {
+            bar(
+                model.hasChanges ? FrontendStrings.uiDialogsMatterAddDeviceDeviceAddedFinish : FrontendStrings
+                    .uiDialogsMatterAddDeviceDeviceAddedSkip,
+                isDisabled: model.isSaving
+            ) {
+                Task {
+                    devicePage = await model.finish(
+                        deviceNotSaved: { FrontendStrings.format(
+                            FrontendStrings.uiPanelConfigIntegrationsConfigFlowErrorSavingDevice,
+                            ["error": $0]
+                        ) },
+                        entityNotSaved: { FrontendStrings.format(
+                            FrontendStrings.uiPanelConfigIntegrationsConfigFlowErrorSavingEntity,
+                            ["error": $0]
+                        ) }
+                    )
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func content(of step: MatterAddDeviceStep) -> some View {
+        switch step {
         case .main:
             Text(FrontendStrings.uiDialogsMatterAddDeviceMainQuestion)
             HAGroupedList {
@@ -246,8 +267,8 @@ struct MatterAddDeviceSheet<Host: DashboardIntegrationsHost>: View {
         }
     }
 
-    private var title: String {
-        switch model.step {
+    private func title(of step: MatterAddDeviceStep) -> String {
+        switch step {
         case .main: FrontendStrings.uiDialogsMatterAddDeviceMainHeader
         case .new: FrontendStrings.uiDialogsMatterAddDeviceNewHeader
         case .existing: FrontendStrings.uiDialogsMatterAddDeviceExistingHeader

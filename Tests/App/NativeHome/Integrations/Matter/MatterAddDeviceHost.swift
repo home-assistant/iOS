@@ -134,7 +134,21 @@ final class MatterAddDeviceHost: DashboardIntegrationsHost {
     var currency: String? { base.currency }
     var discoveredFlowIds: [String] { [] }
 
-    func surroundings() -> some ViewModifier { base.surroundings() }
+    /// Where the pages of a flow lead, each of which is given what surrounds it.
+    var destination = DashboardConfigDestination.none
+
+    func surroundings() -> some ViewModifier {
+        base.surroundings().concat(Destination(destination: destination))
+    }
+
+    private struct Destination: ViewModifier {
+        let destination: DashboardConfigDestination
+
+        func body(content: Content) -> some View {
+            content.environment(\.dashboardConfigDestination, destination)
+        }
+    }
+
     func presentations(transitionNamespace: Namespace.ID) -> some ViewModifier {
         base.presentations(transitionNamespace: transitionNamespace)
     }

@@ -69,13 +69,15 @@ struct MatterAddDeviceModelTests {
         host.commissionFailure = DashboardPanelError(message: "No")
         let (model, watching) = await open(host)
         defer { watching.forEach { $0.cancel() } }
+        model.go(to: .existing)
         model.go(to: .appleHome)
         model.code = "1"
         await model.addWithCode()
         #expect(model.step == .appleHome)
+        #expect(model.path.steps == [.main, .existing, .appleHome])
         #expect(model.code == "1")
         #expect(model.error == "Failed to add the device")
-        model.goBack()
+        model.goBack(to: 2)
         #expect(model.step == .existing)
         #expect(model.code.isEmpty)
     }
@@ -237,9 +239,9 @@ struct MatterAddDeviceModelTests {
         let (model, watching) = await open(host)
         defer { watching.forEach { $0.cancel() } }
         if whileListing {
-            host.whileListingNetworks = { model.goBack() }
+            host.whileListingNetworks = { model.goBack(to: 1) }
         } else {
-            host.whileHandingOver = { model.goBack() }
+            host.whileHandingOver = { model.goBack(to: 1) }
         }
         model.go(to: .new)
         await model.addNew()

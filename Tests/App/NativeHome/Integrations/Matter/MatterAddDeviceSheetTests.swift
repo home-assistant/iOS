@@ -16,12 +16,13 @@ struct MatterAddDeviceSheetTests {
         model: MatterAddDeviceModel? = nil,
         opens: @escaping (String) -> Void = { _ in }
     ) async -> SwiftUIScreenDriver {
+        host.destination = DashboardConfigDestination { address in
+            AnyView(Text("Page").navigationTitle("Page").onAppear { opens(address) })
+        }
         let driver = SwiftUIScreenDriver(
             MatterAddDeviceSheet(host: host, model: model ?? MatterAddDeviceModel(host: host))
+                .modifier(host.surroundings())
                 .environmentObject(host.context)
-                .environment(\.dashboardConfigDestination, DashboardConfigDestination { address in
-                    AnyView(Text("Page").navigationTitle("Page").onAppear { opens(address) })
-                })
         )
         // SwiftUI does not keep a window without a scene up to date.
         driver.window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
@@ -61,6 +62,10 @@ struct MatterAddDeviceSheetTests {
 
         await #expect(tap("No. It’s new.", in: driver))
         await #expect(driver.waitUntil { driver.topTitle == "Device added" })
+        // What was added is not gone back from.
+        await #expect(driver.waitUntil {
+            driver.navigationController?.topViewController?.navigationItem.hidesBackButton == true
+        })
         await #expect(says("Device name", in: driver))
         await #expect(tap("Finish", in: driver))
 
@@ -78,7 +83,8 @@ struct MatterAddDeviceSheetTests {
         defer { driver.close() }
         await #expect(tap("No. It’s new.", in: driver))
         await #expect(says("You need to use the Home Assistant Companion app", in: driver))
-        await #expect(driver.tapBarButton(titled: "Back"))
+        #expect(driver.depth == 2)
+        await driver.pop()
         await #expect(says("Is your device already added to another Matter controller?", in: driver))
         #expect(host.handedOver.isEmpty)
     }
@@ -101,15 +107,45 @@ struct MatterAddDeviceSheetTests {
         await #expect(driver.waitUntil { host.setUpCount == 1 })
     }
 
-    /// Between the steps the way back is the system's chevron, and not a word.
-    @Test func theWayBackIsAChevron() async throws {
+    /// A step is a page over the one before it, with the system's own way back.
+    @Test func eachStepIsPushedOverTheOneBefore() async throws {
         let driver = await show(MatterAddDeviceHost())
         defer { driver.close() }
         await #expect(tap("Yes. It’s already in use.", in: driver))
         await #expect(says("Which controller is it connected to?", in: driver))
-        let back = try #require(driver.barButtons.first { ($0.accessibilityLabel ?? $0.title) == "Back" })
-        #expect(back.image != nil)
-        #expect((back.title ?? "").isEmpty)
+        #expect(driver.depth == 2)
+        let item = try #require(driver.navigationController?.topViewController?.navigationItem)
+        #expect(!item.hidesBackButton)
+        #expect((item.leftBarButtonItems ?? []).isEmpty)
+    }
+
+    /// Pushed on a list, the flow is left for the list from any of its steps.
+    @Test func whatCannotBeGoneBackFromLeavesForTheList() async {
+        let host = MatterAddDeviceHost()
+        host.canAddMatterDevices = false
+        let driver = SwiftUIScreenDriver(
+            PushedFlow(host: host).environmentObject(host.context)
+        )
+        driver.window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        driver.window.layer.speed = 100
+        defer { driver.close() }
+        await #expect(tap("No. It’s new.", in: driver))
+        await #expect(driver.waitUntil { driver.depth == 3 })
+        await #expect(tap("OK", in: driver))
+        await #expect(driver.waitUntil { driver.topTitle == "List" && driver.depth == 1 })
+    }
+
+    private struct PushedFlow: View {
+        let host: MatterAddDeviceHost
+        @State private var isShown = true
+
+        var body: some View {
+            Text(verbatim: "The list")
+                .navigationTitle("List")
+                .navigationDestination(isPresented: $isShown) {
+                    MatterAddDeviceSheet(host: host, isPushed: true)
+                }
+        }
     }
 
     /// Every controller says how to share the device from there, and leads back to the choice.
@@ -127,8 +163,7 @@ struct MatterAddDeviceSheetTests {
         }
         await #expect(says(path[path.count - 1], in: driver))
         for _ in path.dropLast() {
-            await #expect(driver.tapBarButton(titled: "Back"))
-            await driver.settle()
+            await driver.pop()
         }
         await #expect(says("Which controller is it connected to?", in: driver))
     }
