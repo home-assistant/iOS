@@ -7,7 +7,14 @@ import HADashboardUIKit
 @MainActor
 final class MarketplaceActions<Host: DashboardMarketplaceHost>: ObservableObject {
     @Published var notice: MarketplaceNotice?
-    @Published var question: IntegrationConfirmation?
+    @Published var question: IntegrationConfirmation? {
+        didSet {
+            if question == nil, oldValue != nil {
+                presentNextLater()
+            }
+        }
+    }
+
     @Published var sheet: MarketplaceSheet?
     /// The flow that sets an installed integration up, or the Marketplace's own options.
     @Published var flow: DataEntryFlowStart?
@@ -29,8 +36,9 @@ final class MarketplaceActions<Host: DashboardMarketplaceHost>: ObservableObject
 
     /// The integration the flow sets up.
     private var settingUp: String?
-    /// What waits for the sheet to be gone: nothing can be presented over it.
-    private var afterSheet: (() -> Void)?
+    /// What waits for the sheet, the question or the flow before it to be gone: nothing can be presented over
+    /// one. Two installations can be done while a third is looked at.
+    private var waiting: [() -> Void] = []
     private var isSheetUp = false
 
     var host: Host { model.host }
@@ -90,13 +98,11 @@ final class MarketplaceActions<Host: DashboardMarketplaceHost>: ObservableObject
         let next: () -> Void = { [weak self] in
             self?.start(followUp, repository: request.repository)
         }
+        waiting.append(next)
         if sheet == .install(request) {
-            afterSheet = next
             sheet = nil
-        } else if isSheetUp {
-            afterSheet = next
         } else {
-            next()
+            presentNext()
         }
         Task { await onChange() }
     }
@@ -142,7 +148,10 @@ final class MarketplaceActions<Host: DashboardMarketplaceHost>: ObservableObject
 
     /// The flow's sheet is gone. An integration that was set up opens (`navigateToResult`).
     func finishFlow(_ step: DataEntryFlowStep?) {
-        defer { settingUp = nil }
+        defer {
+            settingUp = nil
+            presentNextLater()
+        }
         guard step?.type == .createEntry, let domain = settingUp else {
             return
         }
@@ -187,7 +196,7 @@ final class MarketplaceActions<Host: DashboardMarketplaceHost>: ObservableObject
 
     /// Deletes the integration's config entries, then uninstalls it, once the sheet that asked is gone.
     func deleteAndUninstall(_ use: MarketplaceInUse) {
-        afterSheet = { [weak self] in
+        waiting.append { [weak self] in
             Task { await self?.remove(use.repository, entryIds: use.entries.map(\.entryId)) }
         }
         sheet = nil
@@ -377,8 +386,24 @@ final class MarketplaceActions<Host: DashboardMarketplaceHost>: ObservableObject
 
     func sheetIsGone() {
         isSheetUp = false
-        let next = afterSheet
-        afterSheet = nil
-        next?()
+        presentNext()
+    }
+
+    /// Goes on with what waited, one after the other: what presents something holds up the rest.
+    private func presentNext() {
+        while !waiting.isEmpty, !isSheetUp, question == nil, flow == nil {
+            waiting.removeFirst()()
+        }
+    }
+
+    /// The same, once what was up is off the screen.
+    private func presentNextLater() {
+        guard !waiting.isEmpty else {
+            return
+        }
+        Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            presentNext()
+        }
     }
 }

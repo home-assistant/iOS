@@ -43,6 +43,7 @@ final class MarketplaceInstallModel<Host: DashboardMarketplaceHost>: ObservableO
         guard plan == nil else {
             return
         }
+        error = nil
         switch await model.host.marketplace(.repository(id: request.repository.id)) {
         case let .success(answer):
             guard let details = MarketplaceRepositoryDetails(value: answer) else {
@@ -60,7 +61,11 @@ final class MarketplaceInstallModel<Host: DashboardMarketplaceHost>: ObservableO
             }
         case let .failure(error):
             if error.code == .gitHubRateLimited {
-                gitHub.offerAfterRateLimit(strings: strings)
+                gitHub.offerAfterRateLimit(strings: strings) { [weak self] isConnected in
+                    if isConnected {
+                        await self?.load()
+                    }
+                }
                 self.error = strings.githubRateLimited
             } else {
                 self.error = strings.text(of: error)
@@ -77,7 +82,11 @@ final class MarketplaceInstallModel<Host: DashboardMarketplaceHost>: ObservableO
             // Told next to the versions, with a retry, not a second time above them.
             isReleasesFailure = true
             if error.code == .gitHubRateLimited {
-                gitHub.offerAfterRateLimit(strings: strings)
+                gitHub.offerAfterRateLimit(strings: strings) { [weak self] isConnected in
+                    if isConnected {
+                        await self?.loadReleases()
+                    }
+                }
             }
         }
     }

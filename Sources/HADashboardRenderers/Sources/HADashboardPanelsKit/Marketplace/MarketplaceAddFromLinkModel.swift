@@ -51,9 +51,15 @@ final class MarketplaceAddFromLinkModel<Host: DashboardMarketplaceHost>: Observa
 
     /// Adds it, after connecting GitHub where that is needed, so that one press is enough.
     func add(strings: DashboardMarketplaceStrings) async {
+        guard !isWaiting else {
+            return
+        }
         error = nil
         guard isGitHubConnected else {
+            // Until the flow is over: another press would start a second one.
+            isWaiting = true
             await gitHub.connect(strings: strings) { [weak self] isConnected in
+                self?.isWaiting = false
                 self?.isGitHubConnected = isConnected
                 if isConnected {
                     await self?.send(strings: strings)

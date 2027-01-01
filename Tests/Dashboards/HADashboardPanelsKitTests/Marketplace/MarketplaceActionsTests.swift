@@ -108,6 +108,41 @@ struct MarketplaceActionsTests {
         await actions.openDownloadSource()
         #expect(actions.flow == .options(entryId: "marketplace", domain: "marketplace"))
     }
+
+    /// Two installations that end while a third repository is looked at are each followed up.
+    @Test func whatTwoInstallationsLeaveToDoComesOneAfterTheOther() async throws {
+        let first = try await MarketplaceInstallRequest(repository: repository("bin-day"))
+        let second = try await MarketplaceInstallRequest(repository: repository("weather-radar"))
+        try await actions.install(repository("nordic-night"))
+        actions.finish(first, followUp: .setUp(domain: "first"))
+        actions.finish(second, followUp: .setUp(domain: "second"))
+        #expect(actions.flow == nil)
+
+        actions.sheet = nil
+        actions.sheetIsGone()
+        #expect(actions.flow == .config(handler: "first"))
+
+        actions.flow = nil
+        actions.finishFlow(nil)
+        for _ in 0 ..< 100 where actions.flow == nil {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(actions.flow == .config(handler: "second"))
+    }
+
+    @Test func aQuestionHoldsUpWhatComesAfterIt() async throws {
+        let card = try await MarketplaceInstallRequest(repository: repository("energy-flow"))
+        let integration = try await MarketplaceInstallRequest(repository: repository("bin-day"))
+        actions.finish(card, followUp: .reload)
+        actions.finish(integration, followUp: .setUp(domain: "bin_day"))
+        #expect(actions.question?.confirm == "Reload")
+        #expect(actions.flow == nil)
+        actions.question = nil
+        for _ in 0 ..< 100 where actions.flow == nil {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(actions.flow == .config(handler: "bin_day"))
+    }
 }
 
 private extension MarketplaceServerRequest {

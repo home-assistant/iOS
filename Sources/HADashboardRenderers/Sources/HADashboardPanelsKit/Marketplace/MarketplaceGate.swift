@@ -28,6 +28,9 @@ struct MarketplaceGate<Host: DashboardMarketplaceHost, Page: View>: View {
             }
     }
 
+    /// What was read stays up while the entry reloads, as in the frontend: connecting GitHub reloads it, and the
+    /// sheet that asked for it would be closed with its page. A command sent meanwhile is told apart by its
+    /// error (`not_loaded`).
     @ViewBuilder
     private var content: some View {
         if host.runsMarketplace, !model.standing.isRemoved, model.standing.problem == nil,

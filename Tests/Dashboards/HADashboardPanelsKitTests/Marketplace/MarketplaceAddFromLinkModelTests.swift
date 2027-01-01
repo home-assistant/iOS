@@ -70,5 +70,22 @@ struct MarketplaceAddFromLinkModelTests {
         #expect(form.error == "Not a repository")
         #expect(!form.isWaiting)
     }
+
+    @Test func anotherPressWhileGitHubIsConnectedStartsNothing() async {
+        server.info = server.info.merging(["github_connected": false])
+        let form = await form()
+        await form.add(strings: strings)
+        #expect(form.isWaiting)
+        #expect(!form.canAdd)
+        await form.add(strings: strings)
+        #expect(server.requests.filter { $0 == .connectGitHub }.count == 1)
+
+        // The flow was left: it can be tried again.
+        form.gitHub.finish(nil)
+        for _ in 0 ..< 100 where form.isWaiting {
+            await Task.yield()
+        }
+        #expect(form.canAdd)
+    }
 }
 #endif

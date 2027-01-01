@@ -29,6 +29,8 @@ public final class DashboardMarketplacePreviewServer {
     public var entries: [ConfigEntry] = DashboardMarketplacePreviewServer.entries
     /// What is said of the Marketplace's own config entry; empty for a server that says nothing.
     public var entryMessages: [HADashboardValue] = [DashboardMarketplacePreviewServer.entryMessage(state: "loaded")]
+    /// How often the server says that a repository changed, all at once.
+    public var repositoryMessages = 0
     /// How an installation goes, before it is done.
     public var progress: [HADashboardValue] = []
     public var reloadsResources = true
@@ -126,7 +128,8 @@ public final class DashboardMarketplacePreviewServer {
         let messages = switch subscription {
         case .configEntries: entryMessages
         case .installProgress: progress
-        case .config, .status, .stage, .repository: [HADashboardValue]()
+        case .repository: [HADashboardValue](repeating: .null, count: repositoryMessages)
+        case .config, .status, .stage: [HADashboardValue]()
         }
         return AsyncStream { continuation in
             for message in messages {

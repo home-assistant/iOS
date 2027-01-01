@@ -131,5 +131,27 @@ struct MarketplaceInstallModelTests {
         #expect(!server.requests.contains { $0.changesServer })
         #expect(model.error != nil)
     }
+
+    @Test func aSheetGitHubTurnedAwayIsReadOnceItIsConnected() async throws {
+        server.failures = [(
+            .repository(id: "bin-day"),
+            MarketplaceServerError(code: .gitHubRateLimited, message: "Too many")
+        )]
+        let model = try await sheet("bin-day")
+        #expect(model.plan == nil)
+        #expect(model.error != nil)
+
+        server.failures = []
+        await model.gitHub.question?.action()
+        let done = try #require(DataEntryFlowStep([
+            "type": "abort", "flow_id": "github", "handler": "marketplace", "reason": "reconfigure_successful",
+        ]))
+        model.gitHub.finish(done)
+        for _ in 0 ..< 200 where model.plan == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(model.plan?.repository.id == "bin-day")
+        #expect(model.error == nil)
+    }
 }
 #endif

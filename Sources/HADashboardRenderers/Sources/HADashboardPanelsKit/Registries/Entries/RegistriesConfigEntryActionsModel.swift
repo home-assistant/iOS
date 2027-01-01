@@ -35,6 +35,8 @@ final class RegistriesConfigEntryActionsModel: ObservableObject {
     private var waiting: [RegistriesConfigEntryAlert] = []
     /// What ``deletedDomain`` becomes once the alerts are gone.
     private var untoldDomain: String?
+    /// Whether an alert that waited is about to be shown.
+    private var isPresentingLater = false
     /// Called after the server changed something, for the page to read it again.
     var onChange: () -> Void = {}
 
@@ -173,8 +175,10 @@ final class RegistriesConfigEntryActionsModel: ObservableObject {
             return
         }
         let next = waiting.isEmpty ? nil : waiting.removeFirst()
+        isPresentingLater = true
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 400_000_000)
+            self.isPresentingLater = false
             if let next {
                 self.present(next)
             } else {
@@ -183,8 +187,10 @@ final class RegistriesConfigEntryActionsModel: ObservableObject {
         }
     }
 
+    /// Tells of it once nothing else is asked, said or sent: what comes of that would be shown at the same time
+    /// as what the page then offers.
     private func tellDeletedDomain() {
-        if alert == nil, waiting.isEmpty, let untoldDomain {
+        if alert == nil, waiting.isEmpty, !isPresentingLater, !isSending, let untoldDomain {
             self.untoldDomain = nil
             deletedDomain = untoldDomain
         }
@@ -213,6 +219,7 @@ final class RegistriesConfigEntryActionsModel: ObservableObject {
         Task { @MainActor in
             await work()
             self.isSending = false
+            self.tellDeletedDomain()
         }
     }
 
@@ -277,7 +284,6 @@ final class RegistriesConfigEntryActionsModel: ObservableObject {
             }
             await finish()
             untoldDomain = entry.domain
-            tellDeletedDomain()
         case let .failure(error):
             present(.failure(.other, message: error.message ?? ""))
         }

@@ -50,7 +50,12 @@ final class MarketplaceGitHubConnection<Host: DashboardMarketplaceHost>: Observa
 
     /// Offers to connect after GitHub turned the server away for asking too often: signed in, it
     /// may ask more.
-    func offerAfterRateLimit(strings: DashboardMarketplaceStrings) {
+    ///
+    /// - Parameter completion: told whether GitHub is connected, for what was turned away to be asked again.
+    func offerAfterRateLimit(
+        strings: DashboardMarketplaceStrings,
+        then completion: @escaping (_ isConnected: Bool) async -> Void = { _ in }
+    ) {
         question = IntegrationConfirmation(
             title: strings.githubRateLimitedTitle,
             text: strings.githubRateLimited,
@@ -58,7 +63,7 @@ final class MarketplaceGitHubConnection<Host: DashboardMarketplaceHost>: Observa
             dismiss: strings.close,
             isDestructive: false
         ) { [weak self] in
-            await self?.connect(strings: strings)
+            await self?.connect(strings: strings, then: completion)
         }
     }
 

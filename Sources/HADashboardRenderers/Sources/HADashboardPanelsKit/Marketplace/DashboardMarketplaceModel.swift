@@ -26,12 +26,18 @@ final class DashboardMarketplaceModel<Host: DashboardMarketplaceHost>: Observabl
     var installing: Set<String> = []
     private var listed: [MarketplaceRepository] = []
     private var devices: HADashboardValue = .null
+    /// The `update` entities of the repositories, while any has an update, and the repositories whose update
+    /// they say was skipped.
+    private var updateEntities: [String: DashboardEntityRegistryEntry] = [:]
+    private var skipped: Set<String> = []
     private var listeners = 0
     private var following: [Task<Void, Never>] = []
     private var changes: [Task<Void, Never>] = []
     private var infoRequest = 0
     private var listReading: Task<Void, Never>?
     private var isListOutdated = false
+    /// Waits for more messages that the list changed.
+    private var gathering: Task<Void, Never>?
 
     init(host: Host) {
         self.host = host
@@ -110,6 +116,11 @@ final class DashboardMarketplaceModel<Host: DashboardMarketplaceHost>: Observabl
             listed = await Task.detached(priority: .userInitiated) { MarketplaceRepository.list(from: value) }.value
             if listed.contains(where: \.hasUpdate) {
                 devices = await (try? host.config(.devices).get()) ?? devices
+                updateEntities = host.context.hass.entities.filter {
+                    $0.value.platform == MarketplaceEntryStanding.domain && $0.key.hasPrefix("update.")
+                }
+            } else {
+                updateEntities = [:]
             }
             showList()
             clearErrorOnceLoaded()
@@ -134,24 +145,21 @@ final class DashboardMarketplaceModel<Host: DashboardMarketplaceHost>: Observabl
 
     /// Shows the list with the updates the user skipped, which their update entities know.
     private func showList() {
-        guard listed.contains(where: \.hasUpdate) else {
-            if repositories != listed {
-                repositories = listed
-            }
-            return
+        skipped = skippedUpdates()
+        let shown = skipped.isEmpty ? listed : listed.applyingSkippedUpdates(skipped)
+        if repositories != shown {
+            repositories = shown
         }
-        let hass = host.context.hass
+    }
+
+    private func skippedUpdates() -> Set<String> {
         let states = host.context.states
-        let skipped = MarketplaceSkippedUpdates.repositoryIds(
-            entityDevices: hass.entities.compactMapValues(\.deviceId),
-            platforms: hass.entities.compactMapValues(\.platform),
+        return MarketplaceSkippedUpdates.repositoryIds(
+            entityDevices: updateEntities.compactMapValues(\.deviceId),
+            platforms: updateEntities.compactMapValues(\.platform),
             devices: devices
         ) { entityId in
             states.entity(entityId).map { $0.attributes.dictionary.mapValues { HADashboardValue(any: $0) } }
-        }
-        let shown = listed.applyingSkippedUpdates(skipped)
-        if repositories != shown {
-            repositories = shown
         }
     }
 
@@ -243,9 +251,22 @@ final class DashboardMarketplaceModel<Host: DashboardMarketplaceHost>: Observabl
         for await _ in host.marketplaceEvents(subscription) {
             switch subscription.refreshed {
             case .info: await readInfo()
-            case .repositories: await readRepositories()
+            case .repositories: readRepositoriesSoon()
             default: break
             }
+        }
+    }
+
+    /// Reads the list for every message of the next moment at once. An installation alone makes several, and the
+    /// catalog has thousands of repositories.
+    private func readRepositoriesSoon() {
+        guard gathering == nil else {
+            return
+        }
+        gathering = Task {
+            try? await Task.sleep(for: .milliseconds(200))
+            gathering = nil
+            await readRepositories()
         }
     }
 
@@ -257,8 +278,11 @@ final class DashboardMarketplaceModel<Host: DashboardMarketplaceHost>: Observabl
     }
 
     private func followStates() async {
-        for await _ in host.context.states.$revision.values where repositories != nil {
-            showList()
+        for await _ in host.context.states.$revision.values where repositories != nil && !updateEntities.isEmpty {
+            // Other entities change all the time, and the catalog has thousands of repositories.
+            if skippedUpdates() != skipped {
+                showList()
+            }
         }
     }
 }

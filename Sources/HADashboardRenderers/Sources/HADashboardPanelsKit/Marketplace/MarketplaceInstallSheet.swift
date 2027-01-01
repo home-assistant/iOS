@@ -75,6 +75,10 @@ struct MarketplaceInstallSheet<Host: DashboardMarketplaceHost>: View {
         } else if let error = model.error {
             HAInsetList {
                 MarketplaceNoticeRow(error, kind: .error)
+                Button(strings.commonRetry) {
+                    Task { await model.load() }
+                }
+                .haFont(.body)
             }
         } else {
             DashboardSystemLoadingView(failure: nil)
