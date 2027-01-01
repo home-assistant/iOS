@@ -62,6 +62,106 @@ struct SerialDashboardPageTests {
         )
     }
 
+    private func readings(_ driver: IntegrationPageDriver) -> Int {
+        driver.requests.filter { $0 == .serial(.ports) }.count
+    }
+
+    @Test func thePortsAreReadAgain() async {
+        let driver = driver()
+        defer { driver.screen.close() }
+        #expect(await driver.says("2/5 connected ports in use"))
+        #expect(readings(driver) == 1)
+
+        #expect(await driver.screen.tapBarButton(titled: FrontendStrings.uiCommonRefresh))
+        #expect(await driver.screen.waitUntil { readings(driver) == 2 })
+
+        #expect(await driver.screen.pullToRefresh())
+        #expect(await driver.screen.waitUntil { readings(driver) == 3 })
+    }
+
+    /// Once the set-up of what was found on a port is left, the ports are read again: it may use one now.
+    @Test func thePortsAreReadAgainOnceAFlowIsLeft() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        host.integrationsServer.serial.ports = [[
+            "device": "/dev/ttyACM0", "present": true, "consumers": [],
+            "discovery_flows": [["flow_id": "serial-zwave", "domain": "zwave_js"]],
+        ]]
+        let driver = driver(host)
+        defer { driver.screen.close() }
+        #expect(await driver.tap("Discovered by"))
+        #expect(await driver.screen.waitUntil { driver.screen.presented != nil })
+
+        #expect(await driver.screen.tapBarButton(titled: L10n.cancelLabel))
+        #expect(await driver.screen.waitUntil { driver.screen.presented == nil && readings(driver) == 2 })
+    }
+
+    @Test func aPortIsCopiedAndSaidToBe() async throws {
+        let port = try #require(SerialPort.list(from: [["device": "/dev/ttyUSB0", "consumers": []]]).first)
+        let driver = IntegrationPageDriver { _ in NavigationStack { SerialPortInfoView(port: port) } }
+        defer { driver.screen.close() }
+        #expect(await driver.says("/dev/ttyUSB0"))
+
+        #expect(await driver.screen.tapBarButton(titled: FrontendStrings.uiCommonCopy))
+        #expect(await driver.says(FrontendStrings.uiCommonCopiedClipboard))
+        #expect(UIPasteboard.general.string == SerialPortInfoText.json(port))
+        // It goes by itself.
+        var isSaid = true
+        for _ in 0 ..< 100 where isSaid {
+            try await Task.sleep(for: .milliseconds(100))
+            isSaid = await driver.screen.accessibilityLabels().contains(FrontendStrings.uiCommonCopiedClipboard)
+        }
+        #expect(!isSaid)
+    }
+
+    /// What uses a port is said by its title when it is nothing the app knows, and leads nowhere.
+    @Test func whatTheAppDoesNotKnowIsSaid() async {
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        host.integrationsServer.serial.ports = [[
+            "device": "/dev/ttyUSB0", "present": true,
+            "consumers": [["kind": "made_up", "title": "Something else", "active": true]],
+        ]]
+        let driver = driver(host)
+        defer { driver.screen.close() }
+        #expect(await driver.says("Something else"))
+    }
+
+    @Test func anAppsIconIsTheOneTheServerHas() async throws {
+        let picture = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).png")
+        defer { try? FileManager.default.removeItem(at: picture) }
+        let size = CGSize(width: 24, height: 24)
+        try UIGraphicsImageRenderer(size: size).pngData { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+        }.write(to: picture)
+        let host = DashboardIntegrationsPreviewFixtures.host()
+        host.addresses[AppConstants.ServerPaths.appIcon(slug: "core_mosquitto")] = picture
+        let driver = IntegrationPageDriver(host: host) { host in
+            SerialAppIcon(host: host, slug: "core_mosquitto", size: 200)
+        }
+        defer { driver.screen.close() }
+
+        #expect(await driver.screen.waitUntil(timeout: 20) { Self.isRed(driver.screen.window) })
+    }
+
+    /// Whether the middle of a window is red.
+    private static func isRed(_ window: UIWindow) -> Bool {
+        var pixel: [UInt8] = [0, 0, 0, 0]
+        guard let context = CGContext(
+            data: &pixel,
+            width: 1,
+            height: 1,
+            bitsPerComponent: 8,
+            bytesPerRow: 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            return false
+        }
+        context.translateBy(x: -window.bounds.midX, y: -window.bounds.midY)
+        window.layer.render(in: context)
+        return pixel[0] > 200 && pixel[1] < 80 && pixel[2] < 80
+    }
+
     /// A port Modbus talks over says so; without Modbus nothing is asked of it.
     @Test func modbusSaysWhichPortsItUses() async {
         let host = DashboardIntegrationsPreviewFixtures.host()

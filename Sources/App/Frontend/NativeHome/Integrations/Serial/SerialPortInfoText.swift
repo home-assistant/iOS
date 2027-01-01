@@ -5,15 +5,10 @@ import HADashboardPanelsKit
 /// (`JSON.stringify(port, null, 2)`).
 enum SerialPortInfoText {
     static func json(_ port: SerialPort) -> String {
-        let value = port.value.anyValue
-        guard JSONSerialization.isValidJSONObject(value),
-              let data = try? JSONSerialization.data(
-                  withJSONObject: value,
-                  options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-              ),
-              let text = String(data: data, encoding: .utf8) else {
-            return ""
-        }
-        return text
+        let data = try? JSONSerialization.data(
+            withJSONObject: port.value.anyValue,
+            options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        )
+        return data.map { String(decoding: $0, as: UTF8.self) } ?? ""
     }
 }

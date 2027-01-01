@@ -29,6 +29,8 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     public var configAnswer: ((ConfigServerRequest) -> HADashboardValue?)?
     /// What the profile reads and changes.
     public let profileServer: DashboardProfilePreviewServer
+    /// Where what the server has at a path is instead, for a page to load it.
+    public var addresses: [String: URL] = [:]
     /// How many times the profile asked to log out.
     @Published public private(set) var logOutRequests = 0
     /// What the system's pages and the developer tools read and change.
@@ -176,7 +178,7 @@ public final class DashboardPanelsPreviewHost: DashboardPanelsHost {
     }
 
     public func serverURL(_ path: String) async -> URL? {
-        URL(string: path)
+        addresses[path] ?? URL(string: path)
     }
 
     public func profile(_ request: ProfileServerRequest) async -> Result<HADashboardValue, DashboardPanelError> {
