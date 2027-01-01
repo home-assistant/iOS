@@ -23,6 +23,7 @@ struct NativeTabBarTintModifier: ViewModifier {
         let isNativeHome: Bool
         let accentColor: Color
         /// The theme the native home's color is resolved in.
+        // periphery:ignore - another one is what has the tint made again
         let themeID: String?
 
         func body(content: Content) -> some View {

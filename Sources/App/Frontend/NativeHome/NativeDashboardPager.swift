@@ -17,6 +17,8 @@ struct NativeDashboardPager<Page: View>: View {
     /// What the dashboard has behind its views, for one that says nothing about it.
     let dashboardBackground: HADashboardBackground?
     let onSelect: (String) -> Void
+    /// How long the app has to go where a swipe went.
+    private let patience: Duration
     private let page: (HADashboardView) -> Page
 
     /// The page on screen, which a swipe changes before the app has moved to its view.
@@ -30,6 +32,7 @@ struct NativeDashboardPager<Page: View>: View {
         views: [HADashboardView],
         selection: String,
         dashboardBackground: HADashboardBackground?,
+        patience: Duration = .seconds(1),
         onSelect: @escaping (String) -> Void,
         @ViewBuilder page: @escaping (HADashboardView) -> Page
     ) {
@@ -37,6 +40,7 @@ struct NativeDashboardPager<Page: View>: View {
         self.views = views
         self.selection = selection
         self.dashboardBackground = dashboardBackground
+        self.patience = patience
         self.onSelect = onSelect
         self.page = page
         _shown = State(initialValue: selection)
@@ -78,25 +82,50 @@ struct NativeDashboardPager<Page: View>: View {
         }
         .onChange(of: shown) { viewId in
             sources.shown = viewId
-            guard viewId != selection else {
+            // Back on the page the app is on, it still has to be told when it is on its way elsewhere.
+            guard viewId != requested ?? selection else {
                 return
             }
             requested = viewId
             onSelect(viewId)
         }
         .onChange(of: selection) { viewId in
-            // The app has caught up with a swipe, which may have gone on to another page since.
-            let isFollowingASwipe = viewId == requested
-            requested = nil
-            guard !isFollowingASwipe, viewId != shown else {
+            if viewId == requested {
+                requested = nil
+            }
+            // On its way to where the last swipe went, the app can pass by the ones before it.
+            if requested == nil {
+                turn(to: viewId)
+            }
+        }
+        // An app that does not go where a swipe went has the page follow it after all.
+        .task(id: requested) {
+            guard requested != nil else {
                 return
             }
-            // Picked from the tabs rather than swiped to: it is there at once.
-            var transaction = Transaction()
-            transaction.disablesAnimations = true
-            withTransaction(transaction) {
-                shown = viewId
+            try? await Task.sleep(for: patience)
+            guard !Task.isCancelled else {
+                return
             }
+            requested = nil
+        }
+        .onChange(of: requested) { viewId in
+            if viewId == nil {
+                turn(to: selection)
+            }
+        }
+    }
+
+    /// Shows the page of the view the app is on. Picked from the tabs rather than swiped to, it is
+    /// there at once.
+    private func turn(to viewId: String) {
+        guard viewId != shown else {
+            return
+        }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            shown = viewId
         }
     }
 
