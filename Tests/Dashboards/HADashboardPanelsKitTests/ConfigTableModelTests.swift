@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 @testable import HADashboardPanelsKit
+import os
 import Testing
 
 /// A settings list's table is built off the main actor, and shown only when it says something new.
@@ -21,22 +22,23 @@ struct ConfigTableModelTests {
         watching.cancel()
     }
 
-    @Test func theNewestTableIsTheOneShown() async {
+    @Test func theNewestTableIsTheOneShown() async throws {
         let model = ConfigTableModel<String>()
-        let (gate, open) = AsyncStream<Void>.makeStream()
+        let hasBegun = OSAllocatedUnfairLock(initialState: false)
+        let finish = DispatchSemaphore(value: 0)
         let slow = Task {
             await model.build {
-                Thread.sleep(forTimeInterval: 0.3)
+                hasBegun.withLock { $0 = true }
+                // Held until the newer one is shown, and no longer than that can take.
+                _ = finish.wait(timeout: .now() + 10)
                 return "older"
             }
         }
         // The older build has begun before the newer one is asked for.
-        Task {
-            await Task.yield()
-            open.finish()
-        }
-        for await _ in gate {}
+        try await SlowSaveServer<Void>.wait(until: { hasBegun.withLock { $0 } }, "The older table was not built")
         await model.build { "newer" }
+        #expect(model.table == "newer")
+        finish.signal()
         await slow.value
         #expect(model.table == "newer")
     }
