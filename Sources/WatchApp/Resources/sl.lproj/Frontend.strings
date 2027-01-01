@@ -114,6 +114,7 @@
 "ui::card::valve::stop_valve" = "Ustavi ventil";
 "ui::card::weather::attributes::humidity" = "Vlažnost";
 "ui::card::weather::attributes::temperature" = "Temperatura";
+"ui::common::edit" = "Uredi";
 "ui::common::loading" = "Nalaganje";
 "ui::common::refresh" = "Osveži";
 "ui::components::device-picker::unnamed_device" = "Neimenovana naprava";

@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Stop valve";
 "ui::card::weather::attributes::humidity" = "ഈർപ്പം";
 "ui::card::weather::attributes::temperature" = "ചൂട്";
+"ui::common::edit" = "എഡിറ്റ് ചെയ്യുക";
 "ui::common::loading" = "കയറ്റുന്നു...";
 "ui::common::refresh" = "പുതുക്കുക";
 "ui::components::device-picker::unnamed_device" = "പേരിടാത്ത ഉപകരണം";

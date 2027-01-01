@@ -108,6 +108,7 @@
 "ui::card::valve::stop_valve" = "Зупинити кран";
 "ui::card::weather::attributes::humidity" = "Вологість";
 "ui::card::weather::attributes::temperature" = "Температура";
+"ui::common::edit" = "Редагувати";
 "ui::common::loading" = "Завантаження";
 "ui::common::refresh" = "Оновити";
 "ui::components::device-picker::unnamed_device" = "Пристрій без назви";

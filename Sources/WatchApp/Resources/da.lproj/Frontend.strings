@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Stop ventilens bevægelse";
 "ui::card::weather::attributes::humidity" = "Luftfugtighed";
 "ui::card::weather::attributes::temperature" = "Temperatur";
+"ui::common::edit" = "Redigér";
 "ui::common::loading" = "Indlæser";
 "ui::common::refresh" = "Opdatér";
 "ui::components::device-picker::unnamed_device" = "Unavngiven enhed";

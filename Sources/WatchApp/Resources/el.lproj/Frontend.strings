@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Κλείσιμο βαλβίδας";
 "ui::card::weather::attributes::humidity" = "Υγρασία";
 "ui::card::weather::attributes::temperature" = "Θερμοκρασία";
+"ui::common::edit" = "Επεξεργασία";
 "ui::common::loading" = "Φόρτωση";
 "ui::common::refresh" = "Ανανέωση";
 "ui::components::device-picker::unnamed_device" = "Συσκευή χωρίς όνομα";

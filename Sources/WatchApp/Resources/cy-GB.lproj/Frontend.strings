@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Stop valve";
 "ui::card::weather::attributes::humidity" = "Lleithder";
 "ui::card::weather::attributes::temperature" = "Tymheredd";
+"ui::common::edit" = "Golygu";
 "ui::common::loading" = "Yn llwytho";
 "ui::common::refresh" = "Adnewyddu";
 "ui::components::device-picker::unnamed_device" = "Unnamed device";

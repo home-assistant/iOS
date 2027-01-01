@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Pysäytä venttiili";
 "ui::card::weather::attributes::humidity" = "Kosteus";
 "ui::card::weather::attributes::temperature" = "Lämpötila";
+"ui::common::edit" = "Muokkaa";
 "ui::common::loading" = "Ladataan";
 "ui::common::refresh" = "Päivitä";
 "ui::components::device-picker::unnamed_device" = "Nimetön laite";
