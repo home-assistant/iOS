@@ -1212,6 +1212,8 @@
 "native_home.configuration.view_picker.header" = "儀表板面板";
 "native_home.configuration.view_picker.title_menu" = "標題選單";
 "native_home.configuration.view_picker.top_segmented" = "頂部的分段選擇器";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "尚未連線至 %@。正在重新連線…";
 "native_home.connection.lost.message" = "%@ 目前無法連線。所看到的是它最後傳來的內容。正在重新連線…";
 "native_home.connection.lost.reconnecting" = "正在重新連線至 %@…";

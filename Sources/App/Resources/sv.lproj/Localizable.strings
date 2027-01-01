@@ -1212,6 +1212,8 @@ Den här servern kräver ett klientcertifikat (mTLS), men åtgärden avbröts.";
 "native_home.configuration.view_picker.header" = "Instrumentpanelsvyer";
 "native_home.configuration.view_picker.title_menu" = "Meny från titeln";
 "native_home.configuration.view_picker.top_segmented" = "Segmentväljare högst upp";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "Inte ansluten till %@. Återansluter…";
 "native_home.connection.lost.message" = "%@ kan inte nås. Det som visas är den senaste informationen från servern. Återansluter…";
 "native_home.connection.lost.reconnecting" = "Återansluter till %@…";

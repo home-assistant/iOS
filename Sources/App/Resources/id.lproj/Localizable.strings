@@ -1212,6 +1212,8 @@ Server ini memerlukan sertifikat klien (mTLS) tetapi operasi dibatalkan.";
 "native_home.configuration.view_picker.header" = "Dashboard views";
 "native_home.configuration.view_picker.title_menu" = "Menu from the title";
 "native_home.configuration.view_picker.top_segmented" = "Segmented picker at the top";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "Not connected to %@. Reconnecting…";
 "native_home.connection.lost.message" = "%@ is out of reach. What you see is what it last said. Reconnecting…";
 "native_home.connection.lost.reconnecting" = "Reconnecting to %@…";
