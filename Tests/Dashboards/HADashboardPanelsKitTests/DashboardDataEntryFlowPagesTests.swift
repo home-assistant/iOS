@@ -19,9 +19,17 @@ struct DashboardDataEntryFlowPagesTests {
         var onSubmit: () async -> Void = {}
         /// Called before a step is read.
         var onFetch: () -> Void = {}
+        /// Called before a flow is started, and before one is stopped.
+        var onCreate: () -> Void = {}
+        var onDelete: () -> Void = {}
 
         init(_ steps: [HADashboardValue]) {
             self.steps = steps
+        }
+
+        /// Answers with the first step again.
+        func restart() {
+            answers = 0
         }
 
         /// What was asked besides words, in short.
@@ -44,12 +52,14 @@ struct DashboardDataEntryFlowPagesTests {
             case .create:
                 flows += 1
                 answers = 0
+                onCreate()
             case .submit:
                 answers += 1
                 await onSubmit()
             case .fetch:
                 onFetch()
             case .delete:
+                onDelete()
                 return .success(.null)
             default:
                 return .success(["resources": [:]])
@@ -57,7 +67,10 @@ struct DashboardDataEntryFlowPagesTests {
             guard steps.indices.contains(answers) else {
                 return .failure(DashboardPanelError(message: "No such step"))
             }
-            return .success(steps[answers].merging(["flow_id": .string("f\(max(flows, 1))")]))
+            return .success(
+                HADashboardValue.object(["flow_id": .string("f\(max(flows, 1))")])
+                    .merging(steps[answers].objectValue ?? [:])
+            )
         }
     }
 
@@ -139,7 +152,10 @@ struct DashboardDataEntryFlowPagesTests {
         let model = await model(server)
         await submit("me", in: model)
         #expect(steps(of: model) == ["user", "pairing"])
-        #expect(model.canGoBack(from: 1))
+        // Nor is it gone back from meanwhile: asking the server how it goes takes the flow on.
+        #expect(!model.canGoBack(from: 1))
+        model.goBack(to: 1)
+        #expect(model.pages.count == 2)
 
         server.steps[1] = Self.form("name")
         await model.refresh()
@@ -187,7 +203,9 @@ struct DashboardDataEntryFlowPagesTests {
         model.goBack(to: 2)
         server.steps[1] = Self.form("other")
         await submit("you", in: model)
-        #expect(steps(of: model) == ["pick", "user", "other"])
+        // In place of the page that is no step of the flow any more, which is not gone back to.
+        #expect(steps(of: model) == ["pick", "other"])
+        #expect(model.canGoBack(from: 1))
         // The answer was for another step: it is not sent.
         #expect(!server.log.contains("f2: you"))
         #expect(!model.isSending)
@@ -254,6 +272,68 @@ struct DashboardDataEntryFlowPagesTests {
         await submit("1234", in: model)
         #expect(steps(of: model) == ["user"])
         #expect(!model.isSending)
+    }
+
+    /// The user went back and answered again before the first answer came.
+    @Test func whatTheFirstFlowMadeTakesThePlaceOfTheSecond() async {
+        let server = Server([Self.form("user"), Self.form("code"), Self.done])
+        let model = await model(server)
+        await submit("me", in: model)
+        server.onSubmit = {
+            server.onSubmit = {}
+            model.goBack(to: 1)
+            server.steps[1] = Self.form("again")
+            await submit("you", in: model)
+            #expect(steps(of: model) == ["user", "again"])
+            server.steps = [Self.done.merging(["flow_id": "f1"])]
+            server.restart()
+        }
+        await submit("1234", in: model)
+        #expect(steps(of: model) == ["user", "again", "create_entry"])
+        #expect(model.isDone)
+        #expect(!model.isSending)
+        // The second flow would go on without anybody to answer it.
+        #expect(server.log.filter { $0 == "stop f2" }.count == 1)
+        await model.leave()
+        #expect(server.log.last == "stop f2")
+    }
+
+    /// A flow that stopped is no news to a user who left it.
+    @Test func aFlowThatStopsOnceTheUserWentBackIsLetGo() async {
+        let stopped: HADashboardValue = ["type": "abort", "handler": "demo", "reason": "timeout"]
+        let server = Server([Self.form("user"), Self.form("code"), stopped])
+        let model = await model(server)
+        await submit("me", in: model)
+        server.onSubmit = { model.goBack(to: 1) }
+        await submit("1234", in: model)
+        #expect(steps(of: model) == ["user"])
+    }
+
+    /// The user goes back once more while the flow is taken to the page that is shown.
+    @Test func aFlowStartedForAPageTheUserLeftIsStopped() async {
+        let server = Server([Self.menu, Self.form("user"), Self.form("code"), Self.done])
+        let model = await model(server)
+        await model.choose("b")
+        await submit("me", in: model)
+        model.goBack(to: 2)
+        server.onCreate = { model.goBack(to: 1) }
+        await submit("you", in: model)
+        #expect(steps(of: model) == ["pick"])
+        #expect(!model.isSending)
+        #expect(server.log.suffix(3) == ["stop f1", "start", "stop f2"])
+    }
+
+    /// Nor is one started at all when that happens while the old one is being stopped.
+    @Test func noFlowIsStartedForAPageTheUserLeft() async {
+        let server = Server([Self.menu, Self.form("user"), Self.form("code"), Self.done])
+        let model = await model(server)
+        await model.choose("b")
+        await submit("me", in: model)
+        model.goBack(to: 2)
+        server.onDelete = { model.goBack(to: 1) }
+        await submit("you", in: model)
+        #expect(steps(of: model) == ["pick"])
+        #expect(server.log.last == "stop f1")
     }
 
     /// The events are followed by the flow, and not by a page, which another one covers.

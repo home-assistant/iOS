@@ -120,15 +120,16 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
     }
 
     /// Whether the page before can be gone back to: not from the end of a flow, nor when its answers
-    /// cannot be given again.
+    /// cannot be given again, nor from a step that is being worked on. Reading how that one goes takes the
+    /// flow on, so that it would finish behind the user's back or never.
     public func canGoBack(from index: Int) -> Bool {
-        index > 0 && isRepeatable && !(page(at: index).step.map(Self.isEnd) ?? false)
+        index > 0 && isRepeatable && !(page(at: index).step.map { Self.isEnd($0) || Self.isUnderWay($0) } ?? false)
     }
 
     /// The user went back: this many pages are left, with what was filled in on them. Nothing is sent
     /// until the last of them is answered again.
     public func goBack(to count: Int) {
-        guard count > 0, count < pages.count, !isDone else {
+        guard count > 0, count < pages.count, canGoBack(from: pages.count - 1) else {
             return
         }
         left = Dictionary(uniqueKeysWithValues: pages.indices.dropFirst(count).map { ($0, pages[$0]) })
@@ -247,11 +248,7 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
         }
         let result = await send(.submit(type: start.type, flowId: step.flowId, data: body))
         guard sent == answers else {
-            // The user went back meanwhile. What the flow made is there all the same.
-            if case let .success(value) = result, let step = DataEntryFlowStep(value), Self.isEnd(step) {
-                unfinished.request = nil
-                await show(result)
-            }
+            await showIfMade(result)
             return
         }
         isSending = false
@@ -268,10 +265,14 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
     /// - Returns: Whether the flow is on that page, for its answer to be sent.
     private func catchUp(_ sent: Int) async -> Bool {
         await leave()
+        guard sent == answers else {
+            return false
+        }
         var result = await send(start.firstRequest)
         for index in pages.indices {
             guard sent == answers else {
-                stop(result)
+                await showIfMade(result)
+                await stop(result)
                 return false
             }
             guard case let .success(value) = result, let step = DataEntryFlowStep(value) else {
@@ -287,7 +288,7 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
                 // The flow goes another way this time, which is where the user is now.
                 isSending = false
                 isBehind = false
-                await show(result)
+                await show(result, from: index)
                 return false
             }
             unfinished.request = stopRequest(on: step)
@@ -304,11 +305,29 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
         return true
     }
 
-    /// Has a flow stopped that was started for a page the user has left.
-    private func stop(_ result: Result<HADashboardValue, DashboardPanelError>) {
-        if case let .success(value) = result, let step = DataEntryFlowStep(value) {
-            unfinished.request = stopRequest(on: step)
+    /// Shows what a flow made that the user had gone back in, or started again, before its answer came: it
+    /// is there all the same. What is under way in its place is let go of, and stopped.
+    private func showIfMade(_ result: Result<HADashboardValue, DashboardPanelError>) async {
+        guard case let .success(value) = result, let step = DataEntryFlowStep(value), step.type == .createEntry else {
+            return
         }
+        let inItsPlace = unfinished.request
+        answers += 1
+        isSending = false
+        isBehind = false
+        await show(result)
+        if let inItsPlace, inItsPlace != .delete(type: start.type, flowId: step.flowId) {
+            _ = await send(inItsPlace)
+        }
+    }
+
+    /// Stops a flow that was started for a page the user has left, unless it is the one the user is in.
+    private func stop(_ result: Result<HADashboardValue, DashboardPanelError>) async {
+        guard case let .success(value) = result, let request = DataEntryFlowStep(value).flatMap(stopRequest(on:)),
+              request != unfinished.request else {
+            return
+        }
+        _ = await send(request)
     }
 
     /// What stops the flow on a step, `nil` when it isn't to be stopped.
@@ -322,7 +341,9 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
         return .delete(type: start.type, flowId: step.flowId)
     }
 
-    private func show(_ result: Result<HADashboardValue, DashboardPanelError>) async {
+    /// - Parameter index: The place the step has among the pages, when it is there instead of the ones from
+    ///   that place on.
+    private func show(_ result: Result<HADashboardValue, DashboardPanelError>, from index: Int? = nil) async {
         let sent = answers
         switch result {
         case let .failure(error):
@@ -339,7 +360,7 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
                 isRepeatable = false
                 unfinished.request = nil
                 words = DataEntryFlowWords(start: start, translations: words.translations)
-                await show(send(.fetch(type: next.type, flowId: next.flowId)))
+                await show(send(.fetch(type: next.type, flowId: next.flowId)), from: index)
                 return
             }
             // Before the words are read: the page may go away meanwhile.
@@ -348,7 +369,11 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
             guard sent == answers else {
                 return
             }
-            present(step)
+            if let index {
+                pages = pages.prefix(index) + [Self.page(for: step)]
+            } else {
+                present(step)
+            }
         }
     }
 
@@ -362,7 +387,7 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
         if shown.flowId == step.flowId, shown.stepId == step.stepId, shown.type == step.type {
             top.phase = .step(step)
             top.missingFields = []
-        } else if shown.type == .progress || shown.type == .external {
+        } else if Self.isUnderWay(shown) {
             // What was done there, by the server or on a website, is not done again.
             isRepeatable = false
             top = Self.page(for: step)
@@ -381,6 +406,11 @@ public final class DashboardDataEntryFlowModel: ObservableObject {
 
     private static func isEnd(_ step: DataEntryFlowStep) -> Bool {
         step.type == .createEntry || step.type == .abort
+    }
+
+    /// Whether the server works on the step, or the user does on a website.
+    private static func isUnderWay(_ step: DataEntryFlowStep) -> Bool {
+        step.type == .progress || step.type == .external
     }
 
     /// A flow that was already there, as a discovered device's, would be gone with its first answer.

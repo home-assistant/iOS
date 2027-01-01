@@ -33,27 +33,28 @@ public final class StepsExit: ObservableObject {
         stack.popToViewController(stack.viewControllers[first - 1], animated: true)
         return true
     }
+
+    /// What stands on the flow's first page, to find it on the stack by.
+    fileprivate struct Marker: UIViewControllerRepresentable {
+        let exit: StepsExit
+
+        func makeUIViewController(context: Context) -> UIViewController {
+            let marker = UIViewController()
+            marker.view.isUserInteractionEnabled = false
+            marker.view.backgroundColor = .clear
+            exit.marker = marker
+            return marker
+        }
+
+        func updateUIViewController(_ marker: UIViewController, context: Context) {}
+    }
 }
 
 public extension View {
     /// Marks the first page of a flow, which `exit` leaves.
     func stepsExit(_ exit: StepsExit) -> some View {
-        background(StepsExitMarker(exit: exit).accessibilityHidden(true))
+        background(StepsExit.Marker(exit: exit).accessibilityHidden(true))
     }
-}
-
-private struct StepsExitMarker: UIViewControllerRepresentable {
-    let exit: StepsExit
-
-    func makeUIViewController(context: Context) -> UIViewController {
-        let marker = UIViewController()
-        marker.view.isUserInteractionEnabled = false
-        marker.view.backgroundColor = .clear
-        exit.marker = marker
-        return marker
-    }
-
-    func updateUIViewController(_ marker: UIViewController, context: Context) {}
 }
 
 private extension UIViewController {
@@ -62,18 +63,11 @@ private extension UIViewController {
     }
 }
 
-private struct StepsExitPreview: View {
-    @Environment(\.dismiss) private var dismiss
-    @StateObject private var exit = StepsExit()
-
-    var body: some View {
-        Button("Leave") { exit.leave(isPushed: true, or: dismiss) }
-            .stepsExit(exit)
-    }
-}
-
 #Preview {
-    NavigationStack {
-        NavigationLink("Open") { StepsExitPreview() }
+    let exit = StepsExit()
+    return NavigationStack {
+        NavigationLink("Open") {
+            Text("A flow").stepsExit(exit)
+        }
     }
 }
