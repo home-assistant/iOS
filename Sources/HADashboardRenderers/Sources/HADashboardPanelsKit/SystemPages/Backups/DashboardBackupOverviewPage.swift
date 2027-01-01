@@ -161,7 +161,7 @@ public struct DashboardBackupOverviewPage<Host: DashboardSystemPagesHost>: View 
                 ) {
                     Text(message)
                 }
-                .listRowInsets(EdgeInsets())
+                .dashboardBoxedRow()
             }
             Section {
                 if overview.state != .idle {

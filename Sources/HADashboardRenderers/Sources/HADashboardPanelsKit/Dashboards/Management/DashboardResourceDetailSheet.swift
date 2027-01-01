@@ -33,21 +33,21 @@ struct DashboardResourceDetailSheet<Host: DashboardDashboardsHost>: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
+            HAFormPage {
+                Section {
                     HAAlertView(strings.resourceWarningText, title: strings.resourceWarningHeader, alertType: .warning)
-                    if let error {
+                }
+                if let error {
+                    Section {
                         HAAlertView(error, alertType: .error)
                     }
-                    DashboardFormView(
-                        fields: fields,
-                        data: data,
-                        isDisabled: isSubmitting,
-                        label: { field, _ in field.name == "url" ? strings.resourceURL : strings.resourceType }
-                    )
                 }
-                .padding(DesignSystem.Spaces.two)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                DashboardFormView(
+                    fields: fields,
+                    data: data,
+                    isDisabled: isSubmitting,
+                    label: { field, _ in field.name == "url" ? strings.resourceURL : strings.resourceType }
+                )
             }
             .navigationTitle(resource?.url ?? strings.newResource)
             .navigationBarTitleDisplayMode(.inline)

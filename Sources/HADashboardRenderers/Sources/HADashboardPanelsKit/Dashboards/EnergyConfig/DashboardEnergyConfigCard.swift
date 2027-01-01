@@ -23,7 +23,7 @@ struct DashboardEnergyConfigCard<Host: DashboardDashboardsHost>: View {
         Section {
             ForEach(items.flatMap { model.validation.issues(of: $0) }) { issue in
                 DashboardEnergyConfigIssueView(issue: issue)
-                    .listRowInsets(EdgeInsets())
+                    .dashboardBoxedRow()
             }
             ForEach(items) { item in
                 NavigationLink {

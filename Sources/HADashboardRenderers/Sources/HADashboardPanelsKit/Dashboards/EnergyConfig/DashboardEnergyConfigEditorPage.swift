@@ -39,34 +39,35 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
+        HAFormPage {
+            Group {
                 if let error {
-                    HAAlertView(error, alertType: .error)
+                    Section {
+                        HAAlertView(error, alertType: .error)
+                    }
                 }
                 if let draft {
                     ForEach(group.fields.filter(shows)) { field in
                         fieldView(field, draft: draft)
                     }
                     if let item, model.isAdmin {
-                        Button(strings.card(group).delete, role: .destructive) {
-                            removing = item
+                        Section {
+                            HAFormButton(strings.card(group).delete, role: .destructive) {
+                                removing = item
+                            }
+                            .disabled(isSaving)
+                            .modifier(DashboardEnergyConfigRemoval(
+                                model: model,
+                                item: item,
+                                removing: $removing,
+                                notice: $notice
+                            ) {
+                                dismiss()
+                            })
                         }
-                        .buttonStyle(.secondaryNegativeButton)
-                        .disabled(isSaving)
-                        .modifier(DashboardEnergyConfigRemoval(
-                            model: model,
-                            item: item,
-                            removing: $removing,
-                            notice: $notice
-                        ) {
-                            dismiss()
-                        })
                     }
                 }
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
             .disabled(isSaving || !model.isAdmin)
         }
         .navigationTitle(item.map(model.name(of:)) ?? strings.card(group).add)
@@ -219,7 +220,7 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
                 onChange: { setText($0, field.key) }
             )
         case .period:
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+            DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
                 HARadioGroup(
                     label: label,
                     options: EnergyFixedCostPeriod.offered.map {
@@ -232,7 +233,7 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
                 }
             }
         case .solarForecast:
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+            DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
                 HACheckboxList(
                     label: label,
                     options: model.forecastEntries.map { HAChoiceOption(id: $0.id, label: $0.title) },
@@ -265,7 +266,7 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
     /// energy statistic and power sensor.
     @ViewBuilder
     private func batteryMeasurementField(_ field: EnergyConfigField, draft: EnergyConfigDraft) -> some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.one) {
             HAInputHelperText(strings.helper(of: field) ?? "")
             HARadioGroup(
                 label: strings.text(field.label),
@@ -341,7 +342,7 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
             EnergyBattery.setCapacity(sensor: sensor, manual: manual, usesSensor: usesSensor, in: &changed.value)
             self.draft = changed
         }
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.one) {
             HARadioGroup(
                 label: strings.text(field.label),
                 options: [
@@ -388,7 +389,7 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
     @ViewBuilder
     private func powerField(_ field: EnergyConfigField, words: String, draft: EnergyConfigDraft) -> some View {
         let sensors = EnergyPowerConfig.sensors(of: draft.value)
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.one) {
             HARadioGroup(
                 label: strings.text(field.label),
                 options: EnergyPowerType.allCases.map {
@@ -455,7 +456,7 @@ struct DashboardEnergyConfigEditorPage<Host: DashboardDashboardsHost>: View {
     private func costField(_ field: EnergyConfigField, keys: EnergyConfigCostKeys, draft: EnergyConfigDraft)
         -> some View {
         let choice = costChoices[field.key] ?? draft.costChoice(keys)
-        VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+        DashboardFieldStack(spacing: DesignSystem.Spaces.one) {
             HARadioGroup(
                 label: strings.text(field.label),
                 options: keys.choices.map {

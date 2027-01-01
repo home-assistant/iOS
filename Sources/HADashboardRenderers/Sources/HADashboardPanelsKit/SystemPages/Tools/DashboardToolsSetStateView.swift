@@ -9,6 +9,7 @@ import SwiftUI
 /// state not yet set asks first, as the frontend does. Opened for no entity in particular, it
 /// starts with a field to pick one.
 struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
+    @Environment(\.haComponentStyle) private var style
     @Environment(\.haRadii) private var radii
     @Environment(\.dashboardSystemPagesStrings) private var pagesStrings
     @Environment(\.dashboardPanelStrings) private var panelStrings
@@ -71,59 +72,58 @@ struct DashboardToolsSetStateView<Host: DashboardSystemPagesHost>: View {
 
     var body: some View {
         let entity = states.entity(entityId)
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+        HAFormPage(spacing: DesignSystem.Spaces.two) {
+            Section {
                 HAAlertView("\(strings.statesDescription1) \(strings.statesDescription2)", alertType: .info)
-                if let failure {
+            }
+            if let failure {
+                Section {
                     HAAlertView(failure, alertType: .error)
                 }
-                if picksEntity {
-                    DashboardSelectorView(
-                        selector: .entity(HADashboardEntitySelector()),
-                        value: pickedEntity,
-                        label: strings.statesEntity,
-                        isRequired: true
-                    )
-                    .environmentObject(host.context)
-                }
-                if let entity {
-                    VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
-                        current(strings.statesCurrentState) {
-                            HACodeText(entity.state)
-                        }
-                        current(strings.statesLastChanged) {
-                            Text(format(entity.lastChanged))
-                        }
-                        current(strings.statesLastUpdated) {
-                            Text(format(entity.lastUpdated))
-                        }
-                    }
-                }
-                HAInput(label: strings.statesState, text: $draft.state, isRequired: true, keepsCase: true)
-                Text(strings.statesStateAttributes)
-                    .haFont(.footnote)
-                    .haTextStyle(.secondary)
-                TextEditor(text: $draft.attributesYAML)
-                    .haFont(.footnote.monospaced())
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                    .frame(minHeight: 160)
-                    .padding(DesignSystem.Spaces.one)
-                    .haCodeEditorSurface(otherwise: Color(uiColor: .secondarySystemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.one)))
-                    .overlay(alignment: .bottomLeading) {
-                        if !draft.isValid {
-                            Rectangle()
-                                .fill(Color.haErrorColor)
-                                .frame(height: 2)
-                        }
-                    }
-                    .accessibilityLabel(strings.statesStateAttributes)
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if picksEntity {
+                DashboardSelectorView(
+                    selector: .entity(HADashboardEntitySelector()),
+                    value: pickedEntity,
+                    label: strings.statesEntity,
+                    isRequired: true
+                )
+                .environmentObject(host.context)
+            }
+            if let entity {
+                VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+                    current(strings.statesCurrentState) {
+                        HACodeText(entity.state)
+                    }
+                    current(strings.statesLastChanged) {
+                        Text(format(entity.lastChanged))
+                    }
+                    current(strings.statesLastUpdated) {
+                        Text(format(entity.lastUpdated))
+                    }
+                }
+            }
+            HAInput(label: strings.statesState, text: $draft.state, isRequired: true, keepsCase: true)
+            Text(strings.statesStateAttributes)
+                .haFont(.footnote)
+                .haTextStyle(.secondary)
+            TextEditor(text: $draft.attributesYAML)
+                .haFont(.footnote.monospaced())
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .frame(minHeight: 160)
+                .padding(style.isPlatform ? .zero : DesignSystem.Spaces.one)
+                .haCodeEditorSurface(otherwise: style.isPlatform ? .clear : Color(uiColor: .secondarySystemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.one)))
+                .overlay(alignment: .bottomLeading) {
+                    if !draft.isValid {
+                        Rectangle()
+                            .fill(Color.haErrorColor)
+                            .frame(height: 2)
+                    }
+                }
+                .accessibilityLabel(strings.statesStateAttributes)
         }
-        .scrollDismissesKeyboard(.interactively)
         .dashboardBottomButtons {
             HStack(spacing: DesignSystem.Spaces.two) {
                 Button {

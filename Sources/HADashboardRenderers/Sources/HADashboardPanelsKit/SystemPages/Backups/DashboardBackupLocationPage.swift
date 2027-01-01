@@ -118,7 +118,7 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
                     HAAlertView(title: strings.encryptionTurnedOff, alertType: .warning) {
                         Text(strings.encryptionTurnedOffWarning)
                     }
-                    .listRowInsets(EdgeInsets())
+                    .dashboardBoxedRow()
                     Button(strings.encryptionTurnOn) {
                         Task {
                             await setProtected(true)
@@ -146,7 +146,7 @@ public struct DashboardBackupLocationPage<Host: DashboardSystemPagesHost>: View 
     private func retention(_ settings: BackupSettings) -> some View {
         if !settings.agentIds.contains(agentId) {
             HAAlertView(strings.locationRetentionInactive, alertType: .info)
-                .listRowInsets(EdgeInsets())
+                .dashboardBoxedRow()
         }
         Picker(selection: Binding(
             get: { DashboardBackupLocationRetentionPreset(ownRetention) },

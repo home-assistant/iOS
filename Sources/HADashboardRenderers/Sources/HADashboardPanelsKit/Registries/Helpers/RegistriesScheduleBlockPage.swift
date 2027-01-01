@@ -6,6 +6,7 @@ import SwiftUI
 /// data, with what keeps it out of the week said under the days. Shown in a navigation stack of
 /// its own, in a sheet; the frontend's panel beside the week.
 struct RegistriesScheduleBlockPage: View {
+    @Environment(\.haComponentStyle) private var style
     @Environment(\.registriesStrings) private var strings
     @Environment(\.locale) private var locale
     @EnvironmentObject private var context: DashboardContext
@@ -32,46 +33,49 @@ struct RegistriesScheduleBlockPage: View {
         self.onChange = onChange
     }
 
+    @ViewBuilder private var times: some View {
+        HATimeInput(value: time(\.from), label: strings.helpers.scheduleStart, format: format)
+        HATimeInput(value: time(\.to), label: strings.helpers.scheduleEnd, format: format)
+    }
+
     var body: some View {
         let words = strings.helpers
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
-                HStack(alignment: .top, spacing: DesignSystem.Spaces.two) {
-                    HATimeInput(value: time(\.from), label: words.scheduleStart, format: format)
-                    HATimeInput(value: time(\.to), label: words.scheduleEnd, format: format)
-                }
-                RegistriesScheduleWeekdayPicker(label: words.scheduleDays, selection: $draft.days)
-                if let problem = draft.problem(in: week, replacing: source) {
-                    HAAlertView(message(problem), alertType: problem == .noDays ? .info : .error)
-                }
-                HAFormExpandable(
-                    title: words.scheduleData,
-                    description: words.scheduleDataDescription,
-                    isExpanded: block.data != nil
-                ) {
-                    VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
-                        DashboardSelectorView(
-                            selector: .object(options: .object([:])),
-                            value: $draft.data,
-                            label: words.scheduleData
-                        )
-                        if !draft.isDataValid {
-                            HAAlertView(words.scheduleErrorData, alertType: .error)
-                        }
+        HAFormPage {
+            if style.isPlatform {
+                // A row each, as in the system's forms.
+                times
+            } else {
+                HStack(alignment: .top, spacing: DesignSystem.Spaces.two) { times }
+            }
+            RegistriesScheduleWeekdayPicker(label: words.scheduleDays, selection: $draft.days)
+            if let problem = draft.problem(in: week, replacing: source) {
+                HAAlertView(message(problem), alertType: problem == .noDays ? .info : .error)
+            }
+            HAFormExpandable(
+                title: words.scheduleData,
+                description: words.scheduleDataDescription,
+                isExpanded: block.data != nil
+            ) {
+                VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+                    DashboardSelectorView(
+                        selector: .object(options: .object([:])),
+                        value: $draft.data,
+                        label: words.scheduleData
+                    )
+                    if !draft.isDataValid {
+                        HAAlertView(words.scheduleErrorData, alertType: .error)
                     }
                 }
-                if let source {
-                    Button(strings.delete) {
+            }
+            if let source {
+                Section {
+                    HAFormButton(strings.delete, role: .destructive) {
                         onChange(week.removing(source))
                         dismiss()
                     }
-                    .buttonStyle(.secondaryNegativeButton)
                 }
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollDismissesKeyboard(.interactively)
         .dashboardBottomButtons {
             Button {
                 if let applied = draft.applied(to: week, replacing: source) {

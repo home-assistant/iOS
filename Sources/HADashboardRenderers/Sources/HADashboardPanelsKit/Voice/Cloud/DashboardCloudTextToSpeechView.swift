@@ -38,19 +38,15 @@ struct DashboardCloudTextToSpeechView<Host: DashboardVoiceHost>: View {
         let cloud = strings.cloud
         Group {
             if let info {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
-                        assistCard
-                        textToSpeechCard(info)
-                        DashboardCloudCard(title: cloud.sttCardTitle) {
-                            DashboardCloudParagraph(cloud.sttDescription)
-                        } actions: {
-                            linkButton(cloud.learnMore, Constants.speechToText)
-                        }
-                        HATipView(cloud.ttsTip)
+                HAFormPage {
+                    assistCard
+                    textToSpeechCard(info)
+                    DashboardCloudCard(title: cloud.sttCardTitle) {
+                        DashboardCloudParagraph(cloud.sttDescription)
+                    } actions: {
+                        linkButton(cloud.learnMore, Constants.speechToText)
                     }
-                    .padding(DesignSystem.Spaces.two)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    HATipView(cloud.ttsTip)
                 }
             } else {
                 DashboardSystemLoadingView(failure: nil)

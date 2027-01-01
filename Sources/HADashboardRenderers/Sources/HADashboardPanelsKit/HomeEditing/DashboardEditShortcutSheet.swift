@@ -35,43 +35,38 @@ public struct DashboardEditShortcutSheet: View {
     public var body: some View {
         let page = page(shortcut.path)
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
-                    HAPickerField(
-                        label: strings.shortcutPath,
-                        value: shortcut.path,
-                        items: Self.items(targets, strings: context.strings.navigation),
-                        placeholderIcon: .linkIcon,
-                        allowsCustomValue: true,
-                        isRequired: true
-                    ) { shortcut.path = $0 ?? "" }
-                    HAInput(
-                        label: strings.shortcutLabel,
-                        text: Binding(get: { shortcut.label ?? "" }, set: { shortcut.label = $0.isEmpty ? nil : $0 }),
-                        placeholder: page.label,
-                        keepsCase: true
+            HAFormPage {
+                HAPickerField(
+                    label: strings.shortcutPath,
+                    value: shortcut.path,
+                    items: Self.items(targets, strings: context.strings.navigation),
+                    placeholderIcon: .linkIcon,
+                    allowsCustomValue: true,
+                    isRequired: true
+                ) { shortcut.path = $0 ?? "" }
+                HAInput(
+                    label: strings.shortcutLabel,
+                    text: Binding(get: { shortcut.label ?? "" }, set: { shortcut.label = $0.isEmpty ? nil : $0 }),
+                    placeholder: page.label,
+                    keepsCase: true
+                )
+                HAIconPicker(
+                    label: strings.shortcutIcon,
+                    value: shortcut.icon,
+                    fallbackIcon: MaterialDesignIcons(
+                        serversideValueNamed: page.icon,
+                        fallback: .linkIcon
                     )
-                    HAIconPicker(
-                        label: strings.shortcutIcon,
-                        value: shortcut.icon,
-                        fallbackIcon: MaterialDesignIcons(
-                            serversideValueNamed: page.icon,
-                            fallback: .linkIcon
-                        )
-                    ) { shortcut.icon = $0 }
-                    HAPickerField(
-                        label: strings.shortcutColor,
-                        value: shortcut.color,
-                        items: RegistriesThemeColor.palette.map {
-                            HAPickerItem(id: $0.rawValue, primary: strings.colorName($0))
-                        },
-                        allowsCustomValue: true
-                    ) { shortcut.color = $0 }
-                }
-                .padding(DesignSystem.Spaces.two)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                ) { shortcut.icon = $0 }
+                HAPickerField(
+                    label: strings.shortcutColor,
+                    value: shortcut.color,
+                    items: RegistriesThemeColor.palette.map {
+                        HAPickerItem(id: $0.rawValue, primary: strings.colorName($0))
+                    },
+                    allowsCustomValue: true
+                ) { shortcut.color = $0 }
             }
-            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(strings.editShortcut)
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(shortcut != initial)

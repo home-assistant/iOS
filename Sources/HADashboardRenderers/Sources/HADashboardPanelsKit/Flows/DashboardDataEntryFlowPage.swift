@@ -50,25 +50,24 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
 
     public var body: some View {
         let flow = strings.flow
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                switch model.phase {
-                case .loading:
+        HAFormPage(spacing: DesignSystem.Spaces.two) {
+            switch model.phase {
+            case .loading:
+                HAFormNote {
                     ProgressView()
                         .frame(maxWidth: .infinity, minHeight: 200)
-                case let .failed(message):
+                }
+            case let .failed(message):
+                HAFormNote {
                     HAEmptyStateView(
                         icon: .alertCircleOutlineIcon,
                         description: message.flatMap { $0.isEmpty ? nil : $0 } ?? flow.failed
                     ) {}
-                case let .step(step):
-                    stepContent(step)
                 }
+            case let .step(step):
+                stepContent(step)
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollDismissesKeyboard(.interactively)
         .dashboardBottomButtons {
             if let step = model.step, let action = primaryAction(step) {
                 Button {
@@ -183,16 +182,24 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
         switch step.type {
         case .form:
             if let description = words.description(of: step) {
-                HAMarkdownText(description)
+                HAFormNote {
+                    HAMarkdownText(description)
+                }
             }
             if let base = step.errors["base"] {
-                HAAlertView(words.error(base, in: step), alertType: .error)
+                Section {
+                    HAAlertView(words.error(base, in: step), alertType: .error)
+                }
             }
             if let error = model.sendError {
-                HAAlertView(error.isEmpty ? flow.failed : error, alertType: .error)
+                Section {
+                    HAAlertView(error.isEmpty ? flow.failed : error, alertType: .error)
+                }
             }
             if !model.missingFields.isEmpty {
-                HAAlertView(flow.requiredFieldsMissing, alertType: .error)
+                Section {
+                    HAAlertView(flow.requiredFieldsMissing, alertType: .error)
+                }
             }
             DashboardFormView(
                 fields: step.dataSchema,
@@ -209,10 +216,14 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
             }
         case .menu:
             if let description = words.description(of: step) {
-                HAMarkdownText(description)
+                HAFormNote {
+                    HAMarkdownText(description)
+                }
             }
             if let error = model.sendError {
-                HAAlertView(error.isEmpty ? flow.failed : error, alertType: .error)
+                Section {
+                    HAAlertView(error.isEmpty ? flow.failed : error, alertType: .error)
+                }
             }
             let options = step.sortsMenu
                 ? step.menuOptions.sorted {
@@ -238,27 +249,41 @@ public struct DashboardDataEntryFlowPage<Host: DashboardPanelsHost>: View {
                 }
             }
         case .progress:
-            ProgressView()
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, DesignSystem.Spaces.three)
+            HAFormNote {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, DesignSystem.Spaces.three)
+            }
             if let description = words.progressDescription(of: step) ?? words.description(of: step) {
-                HAMarkdownText(description)
+                HAFormNote {
+                    HAMarkdownText(description)
+                }
             }
         case .external:
-            Text(flow.externalDescription)
+            HAFormNote(flow.externalDescription)
             if let description = words.description(of: step) {
-                HAMarkdownText(description)
+                HAFormNote {
+                    HAMarkdownText(description)
+                }
             }
         case .createEntry:
-            MaterialDesignIconsImage(icon: .checkCircleIcon, size: 56)
-                .foregroundStyle(Color.haSuccessColor)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, DesignSystem.Spaces.two)
-            HAMarkdownText(words.createEntryDescription(of: step) ?? createdText(step))
+            HAFormNote {
+                MaterialDesignIconsImage(icon: .checkCircleIcon, size: 56)
+                    .foregroundStyle(Color.haSuccessColor)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, DesignSystem.Spaces.two)
+            }
+            HAFormNote {
+                HAMarkdownText(words.createEntryDescription(of: step) ?? createdText(step))
+            }
         case .abort:
-            HAMarkdownText(words.abortReason(of: step) ?? step.reason ?? flow.failed)
+            HAFormNote {
+                HAMarkdownText(words.abortReason(of: step) ?? step.reason ?? flow.failed)
+            }
         case .unknown:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon, description: flow.failed) {}
+            HAFormNote {
+                HAEmptyStateView(icon: .alertCircleOutlineIcon, description: flow.failed) {}
+            }
         }
     }
 

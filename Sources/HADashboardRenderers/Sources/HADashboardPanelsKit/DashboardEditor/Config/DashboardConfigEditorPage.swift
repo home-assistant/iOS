@@ -50,6 +50,7 @@ struct DashboardConfigEditorPage: View {
             .padding(DesignSystem.Spaces.two)
         }
         .scrollDismissesKeyboard(.interactively)
+        .haFormGround()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

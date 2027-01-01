@@ -31,7 +31,7 @@ struct DashboardMCPServerSection<Host: DashboardSystemPagesHost>: View {
                         Text(message)
                     }
                 }
-                .listRowInsets(EdgeInsets())
+                .dashboardBoxedRow()
             case .loaded:
                 if model.enabledEntry != nil {
                     DashboardMCPAddressRow(host: host, name: strings.mcpMainURL, path: MCPServerAPI.mainPath)

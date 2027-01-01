@@ -50,7 +50,7 @@ public struct DashboardAITaskPage<Host: DashboardSystemPagesHost>: View {
             Section {
                 if case let .failed(message) = state {
                     HAAlertView(message ?? panelStrings.errorLabel, alertType: .error)
-                        .listRowInsets(EdgeInsets())
+                        .dashboardBoxedRow()
                 } else {
                     picker(.genData, strings.aiGenDataHeader, strings.aiGenDataDescription)
                     picker(.genImage, strings.aiGenImageHeader, strings.aiGenImageDescription)

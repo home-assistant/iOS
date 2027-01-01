@@ -19,6 +19,7 @@ public struct IntegrationPageScroll<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollDismissesKeyboard(.interactively)
+        .haFormGround()
     }
 }
 

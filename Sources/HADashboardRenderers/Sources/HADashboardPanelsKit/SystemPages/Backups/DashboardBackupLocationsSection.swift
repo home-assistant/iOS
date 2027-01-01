@@ -52,7 +52,7 @@ struct DashboardBackupLocationsSection<Host: DashboardSystemPagesHost>: View {
                 HAAlertView(title: strings.noLocation, alertType: .warning) {
                     Text(strings.noLocationDescription)
                 }
-                .listRowInsets(EdgeInsets())
+                .dashboardBoxedRow()
             }
         } header: {
             Text(strings.locations)

@@ -11,6 +11,7 @@ import SwiftUI
 public struct DashboardMoreInfoSettingsScreen: View {
     @EnvironmentObject private var context: DashboardContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.haComponentStyle) private var style
     @Environment(\.dashboardConfigDestination) private var configDestination
     @State private var original: EntitySettingsDraft?
     @State private var draft: EntitySettingsDraft?
@@ -115,8 +116,8 @@ public struct DashboardMoreInfoSettingsScreen: View {
         let entity = context.states.entity(entityId)
         let device = context.hass.entities[entityId]?.deviceId.flatMap { context.hass.devices[$0] }
         let deviceArea = device.flatMap(context.hass.areaId(of:)).flatMap { context.hass.area($0)?.name }
-        return ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
+        let rows = Group {
+            Section {
                 if entity == nil {
                     HAAlertView(context.strings.settingsEntityUnavailable, alertType: .warning)
                 }
@@ -176,8 +177,12 @@ public struct DashboardMoreInfoSettingsScreen: View {
                     // An entity with no device has its area right under its id.
                     areaSelect(binding)
                 }
+            }
+            if !style.isPlatform {
                 Color.clear
                     .frame(height: DesignSystem.Spaces.one)
+            }
+            Section {
                 // The labels and the voice assistants have pages of their own among the settings'.
                 HAFormFieldBox {
                     HAAddChipButton(context.strings.settingsAddLabel) {
@@ -190,6 +195,8 @@ public struct DashboardMoreInfoSettingsScreen: View {
                 ) {
                     pageLink.open(RegistriesRoute.entityVoice(entityId: entityId).address)
                 }
+            }
+            Section {
                 if !original.canChangeEnabled {
                     HAAlertView(context.strings.settingsDisabledBy(original.disabledBy ?? ""), alertType: .warning)
                 }
@@ -230,10 +237,20 @@ public struct DashboardMoreInfoSettingsScreen: View {
                     areaSelect(binding)
                 }
             }
-            // `.container` in the frontend: `--ha-space-2` over, `--ha-space-6` beside, `--ha-space-5` under.
-            .padding(.top, DesignSystem.Spaces.one)
-            .padding(.horizontal, DesignSystem.Spaces.three)
-            .padding(.bottom, DesignSystem.Spaces.two + DesignSystem.Spaces.half)
+        }
+        return Group {
+            if style.isPlatform {
+                HAFormPage { rows }
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) { rows }
+                        // `.container` in the frontend: `--ha-space-2` over, `--ha-space-6` beside, `--ha-space-5`
+                        // under.
+                        .padding(.top, DesignSystem.Spaces.one)
+                        .padding(.horizontal, DesignSystem.Spaces.three)
+                        .padding(.bottom, DesignSystem.Spaces.two + DesignSystem.Spaces.half)
+                }
+            }
         }
         .scrollDismissesKeyboard(.interactively)
         .disabled(isSaving)

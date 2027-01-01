@@ -39,60 +39,52 @@ struct DashboardCloudLoginView<Host: DashboardVoiceHost>: View {
 
     var body: some View {
         let cloud = strings.cloud
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                if let flash = session.flashMessage, !flash.isEmpty {
-                    HAAlertView(flash, onDismiss: { session.flashMessage = nil })
+        HAFormPage(spacing: DesignSystem.Spaces.two) {
+            if let flash = session.flashMessage, !flash.isEmpty {
+                HAAlertView(flash, onDismiss: { session.flashMessage = nil })
+            }
+            DashboardCloudCard {
+                DashboardCloudParagraph(cloud.signInLead)
+                if let error {
+                    HAAlertView(error, alertType: .error)
                 }
-                HACard {
-                    VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                        DashboardCloudParagraph(cloud.signInLead)
-                        if let error {
-                            HAAlertView(error, alertType: .error)
-                        }
-                        VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
-                            HAInput(
-                                label: cloud.email,
-                                text: $email,
-                                isRequired: true,
-                                type: .email,
-                                isDisabled: isInProgress
-                            )
-                            if hasTriedToSubmit, !isEmailValid {
-                                HAInputHelperText(cloud.emailError, isError: true)
-                            }
-                        }
-                        VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
-                            HAInput(
-                                label: cloud.password,
-                                text: $password,
-                                isRequired: true,
-                                type: .password,
-                                isDisabled: isInProgress
-                            )
-                            if hasTriedToSubmit, !isPasswordValid {
-                                HAInputHelperText(cloud.passwordError, isError: true)
-                            }
-                        }
-                        HStack(spacing: DesignSystem.Spaces.one) {
-                            Button(cloud.forgotPassword) {
-                                forgotPassword()
-                            }
-                            .buttonStyle(.haCompact(.brand, appearance: .plain))
-                            .disabled(isInProgress)
-                            Spacer(minLength: .zero)
-                            HAProgressButton(cloud.signIn, state: isInProgress ? .inProgress : .idle) {
-                                submit()
-                            }
-                        }
+                VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+                    HAInput(
+                        label: cloud.email,
+                        text: $email,
+                        isRequired: true,
+                        type: .email,
+                        isDisabled: isInProgress
+                    )
+                    if hasTriedToSubmit, !isEmailValid {
+                        HAInputHelperText(cloud.emailError, isError: true)
                     }
-                    .padding(DesignSystem.Spaces.two)
+                }
+                VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
+                    HAInput(
+                        label: cloud.password,
+                        text: $password,
+                        isRequired: true,
+                        type: .password,
+                        isDisabled: isInProgress
+                    )
+                    if hasTriedToSubmit, !isPasswordValid {
+                        HAInputHelperText(cloud.passwordError, isError: true)
+                    }
+                }
+                HStack(spacing: DesignSystem.Spaces.one) {
+                    Button(cloud.forgotPassword) {
+                        forgotPassword()
+                    }
+                    .buttonStyle(.haCompact(.brand, appearance: .plain))
+                    .disabled(isInProgress)
+                    Spacer(minLength: .zero)
+                    HAProgressButton(cloud.signIn, state: isInProgress ? .inProgress : .idle) {
+                        submit()
+                    }
                 }
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollDismissesKeyboard(.interactively)
         .onAppear {
             if email.isEmpty {
                 email = session.email

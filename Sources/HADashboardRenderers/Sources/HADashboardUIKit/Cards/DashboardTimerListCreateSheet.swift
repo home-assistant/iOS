@@ -17,12 +17,9 @@ struct DashboardTimerListCreateSheet: View {
     var body: some View {
         let strings = context.strings.timerList
         NavigationStack {
-            ScrollView {
-                VStack(spacing: DesignSystem.Spaces.two) {
-                    HADurationInput(value: $duration, label: strings.duration, required: true)
-                    HAInput(label: strings.name, text: $name)
-                }
-                .padding(DesignSystem.Spaces.two)
+            HAFormPage(spacing: DesignSystem.Spaces.two) {
+                HADurationInput(value: $duration, label: strings.duration, required: true)
+                HAInput(label: strings.name, text: $name)
             }
             .navigationTitle(strings.addTimer)
             .navigationBarTitleDisplayMode(.inline)
