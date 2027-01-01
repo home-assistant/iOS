@@ -1,5 +1,6 @@
 import CoreGraphics
 @testable import HomeAssistant
+import SwiftUI
 import Testing
 
 struct WidgetPictureElementsControlTests {
@@ -20,5 +21,13 @@ struct WidgetPictureElementsControlTests {
     ])
     func everythingElseOpensTheApp(entityId: String) {
         #expect(!Self.toggles(entityId, .toggle))
+    }
+
+    /// The disc of a light that is on has the light's own color.
+    @Test func aNumberStandsOutOnADiscOfAnyColor() {
+        #expect(WidgetPictureElementsNumberView.ink(on: .yellow) == .black)
+        #expect(WidgetPictureElementsNumberView.ink(on: .white) == .black)
+        #expect(WidgetPictureElementsNumberView.ink(on: Color(red: 0, green: 0, blue: 1)) == .white)
+        #expect(WidgetPictureElementsNumberView.ink(on: Color(red: 0.4, green: 0, blue: 0.5)) == .white)
     }
 }
