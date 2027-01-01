@@ -370,6 +370,8 @@
 "watch.entity_details.loading" = "Reading current state…";
 "watch.entity_screen.hold_to_unlock" = "Hold to unlock";
 "watch.entity_screen.stale" = "Couldn't refresh";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "There are no compatible entities in this area.";
 "watch.home.areas.section.controls.title" = "Controls";
 "watch.home.areas.section.sensors.title" = "Sensors";

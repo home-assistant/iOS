@@ -46,7 +46,11 @@ enum PlatformFormSnapshotPage: String, CaseIterable {
     /// Taller than a phone for the long forms, so the whole of them is drawn.
     var size: CGSize {
         switch self {
-        case .area, .zone, .tag, .user, .schedule, .entitySettings, .flow, .energyBattery, .assistant, .general,
+        // All of it over the button at the bottom: what shows behind that one is not drawn the same every
+        // time on CI.
+        case .area:
+            CGSize(width: 402, height: 1800)
+        case .zone, .tag, .user, .schedule, .entitySettings, .flow, .energyBattery, .assistant, .general,
              .cloudSpeech, .setState, .actions, .labs:
             CGSize(width: 402, height: 1300)
         default:

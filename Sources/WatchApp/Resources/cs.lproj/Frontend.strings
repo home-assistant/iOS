@@ -117,6 +117,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant narazil na potíže při načítání vašeho nastavení a nyní běží v režimu obnovení. Podívejte se do protokolu chyb a zjistěte, co se pokazilo.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Byl aktivován režim obnovení";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant se spouští. Prosím, čekejte…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Přidat oblíbené";
 "ui::panel::lovelace::strategy::areas::areas" = "Oblasti";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Ostatní zařízení";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Toto místo se brzy zaplní entitami, které dle vaší aktivity používáte nejčastěji.";

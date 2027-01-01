@@ -105,6 +105,15 @@ def ci_build_xcargs
   "COMPILER_INDEX_STORE_ENABLE=NO ARCHS=arm64 DISABLE_SWIFTLINT=1 #{test_timeout_xcargs}"
 end
 
+# A failed test is run again before it counts: the shared runner is loaded enough that a wait
+# generous on a Mac still lands late. A deterministic failure fails every attempt the same way.
+#
+# Only a test's last attempt is read from the results: fastlane counts each failed one otherwise, and
+# the job fails although the test passed in the end and xcodebuild itself succeeded.
+def retried_tests(retries)
+  { number_of_retries: retries, output_remove_retry_attempts: true }
+end
+
 # A simulator of `model` on exactly iOS `version`, resolved to a UDID, created when the runtime is
 # installed but has no such device. Runner images do not ship every model on every runtime: the
 # xcode-27 image has iPhone 17 on iOS 27.0 but its 27.1 runtime only holds the iPhone Duo.
@@ -153,9 +162,7 @@ lane :test do
     # each other's main thread. Swift Testing already runs suites concurrently inside the one host,
     # where most of the time is spent, so a single simulator is as fast and does not stall.
     parallel_testing: false,
-    # A failed test is run again before it counts: the shared runner is loaded enough that a wait
-    # generous on a Mac still lands late. A deterministic failure fails every attempt the same way.
-    number_of_retries: 2,
+    **retried_tests(2),
     destination: "platform=iOS Simulator,id=#{simulator}"
   )
 end
@@ -174,7 +181,7 @@ lane :test_dashboards do
     skip_build: true,
     xcargs: ci_build_xcargs,
     parallel_testing: false,
-    number_of_retries: 2,
+    **retried_tests(2),
     destination: "platform=iOS Simulator,id=#{simulator}"
   )
 end
@@ -216,7 +223,7 @@ lane :test_watch do
       skip_detect_devices: true,
       skip_build: true,
       xcargs: ci_build_xcargs,
-      number_of_retries: 1,
+      **retried_tests(1),
       destination: watch_destination
     )
   end
@@ -244,7 +251,7 @@ lane :test_tvos do
       skip_detect_devices: true,
       skip_build: true,
       xcargs: ci_build_xcargs,
-      number_of_retries: 1,
+      **retried_tests(1),
       destination: "platform=tvOS Simulator,id=#{newest_tv.last['udid']}"
     )
   end

@@ -35,6 +35,11 @@ public struct WatchConfig: WatchCodable, FetchableRecord, PersistableRecord {
         lastModified = Current.date().timeIntervalSince1970
     }
 
+    /// Whether an entity is one of the favorites already, on the home screen or in a folder.
+    public func hasItem(forEntityId entityId: String, serverId: String) -> Bool {
+        items.flatMap { [$0] + ($0.items ?? []) }.contains { $0.id == entityId && $0.serverId == serverId }
+    }
+
     public struct Assist: Codable, Equatable {
         public var showAssist: Bool
         public var serverId: String?
