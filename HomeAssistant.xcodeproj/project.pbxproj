@@ -1022,6 +1022,7 @@
 				AppIntents/Dashboard/AppsAppIntent.swift,
 				AppIntents/Dashboard/AppsRESTAppIntent.swift,
 				AppIntents/Dashboard/IntegrationsAppIntent.swift,
+				AppIntents/Dashboard/MarketplaceAppIntent.swift,
 				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,
 				AppIntents/Dashboard/SystemAppIntent.swift,
 				AppIntents/Dashboard/SystemPagesAppIntent.swift,

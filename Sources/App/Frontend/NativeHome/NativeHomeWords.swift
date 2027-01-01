@@ -20,6 +20,7 @@ final class NativeHomeWords {
     let automations: AutomationsStrings
     let voice: DashboardVoiceStrings
     let apps: DashboardAppsStrings
+    let marketplace: DashboardMarketplaceStrings
     let homeEditing: HomeEditingStrings
     let dashboardEditor: DashboardEditorStrings
 
@@ -35,6 +36,10 @@ final class NativeHomeWords {
     /// words of its own for them.
     private static var deviceClassName: (@Sendable (_ domain: String, _ deviceClass: String) -> String)?
 
+    /// The server's translations of the integrations' categories and the ways they connect, once a page of the
+    /// Marketplace read them.
+    private static var marketplaceTranslations: [String: String] = [:]
+
     private init(showsTranslationKeys: Bool) {
         self.showsTranslationKeys = showsTranslationKeys
         self.panel = .app
@@ -44,6 +49,7 @@ final class NativeHomeWords {
         self.automations = .app
         self.voice = .app
         self.apps = .app
+        self.marketplace = DashboardMarketplaceStrings.translated()
         self.homeEditing = .app(colorName: registries.colorName)
         self.dashboardEditor = .app
     }
@@ -62,6 +68,7 @@ final class NativeHomeWords {
         if let deviceClassName {
             words.registries.entities.deviceClassName = deviceClassName
         }
+        words.nameMarketplaceFilters()
         made = words
         return words
     }
@@ -76,5 +83,25 @@ final class NativeHomeWords {
         }
         deviceClassName = name
         made?.registries.entities.deviceClassName = name
+    }
+
+    /// Names the integrations' categories and the ways they connect as the server does, in the user's language.
+    /// One it has no word for has no name, and is not shown.
+    static func nameMarketplaceFilters(in translations: [String: String]) {
+        guard !translations.isEmpty else { return }
+        marketplaceTranslations = translations
+        made?.nameMarketplaceFilters()
+    }
+
+    private func nameMarketplaceFilters() {
+        let translations = Self.marketplaceTranslations
+        marketplace.integrationCategoryName = { slug in
+            let parts = slug.split(separator: ".", maxSplits: 1)
+            let path = parts.count > 1 ? "\(parts[0]).subcategory.\(parts[1])" : slug
+            return translations["component.homeassistant.integration_category.\(path).name"]
+        }
+        marketplace.connectivityName = { slug in
+            translations["component.homeassistant.integration_connectivity.\(slug).name"]
+        }
     }
 }
