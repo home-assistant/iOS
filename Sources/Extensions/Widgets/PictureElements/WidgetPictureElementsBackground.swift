@@ -2,7 +2,7 @@ import AppIntents
 import SwiftUI
 
 /// What the widget shows where its picture does not reach: a picture is rarely the shape of the widget.
-enum WidgetPictureElementsBackground: String, Codable, Sendable, AppEnum {
+enum WidgetPictureElementsBackground: String, Sendable, AppEnum {
     /// The colors the picture has along its edges, so that it goes on to the edge of the widget.
     case picture
     case black

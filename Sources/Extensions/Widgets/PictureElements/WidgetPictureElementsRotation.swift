@@ -2,7 +2,7 @@ import AppIntents
 import CoreGraphics
 
 /// Which way up the picture is shown. A wide picture turned on its side fills a tall widget.
-enum WidgetPictureElementsRotation: String, Codable, Sendable, AppEnum {
+enum WidgetPictureElementsRotation: String, Sendable, AppEnum {
     case none
     /// A quarter turn against the clock: the left of the picture is at the bottom.
     case left
