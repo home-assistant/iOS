@@ -316,6 +316,8 @@
 		7E0A0000000000000000002F /* Shared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000003 /* Shared.framework */; };
 		7E0A00000000000000000053 /* TVTopShelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7E0A00000000000000000052 /* TVTopShelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DE51600000000000000005B3 /* HADashboardWatchKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE51600000000000000005B2 /* HADashboardWatchKit */; };
+		DE5160000000000000000621 /* HADashboardUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE5160000000000000000611 /* HADashboardUIKit */; };
+		DE5160000000000000000622 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = DE5160000000000000000612 /* SnapshotTesting */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -822,6 +824,7 @@
 		7E0A00000000000000000052 /* TVTopShelf.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TVTopShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E0A00000000000000000004 /* TVApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TVApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E0A0000000000000000002D /* Tests-TV.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Tests-TV.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		DE5160000000000000000602 /* Tests-Dashboards.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Tests-Dashboards.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -3123,6 +3126,15 @@
 			path = TV;
 			sourceTree = "<group>";
 		};
+		DE5160000000000000000603 /* Dashboards */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Dashboards;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -3425,6 +3437,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DE5160000000000000000606 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DE5160000000000000000621 /* HADashboardUIKit in Frameworks */,
+				DE5160000000000000000622 /* SnapshotTesting in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -3460,6 +3481,7 @@
 				B657A90A1CA646EB00121384 /* UI */,
 				42DF4F8E302CADA700589E49 /* WatchComplications */,
 				42D14C6E301BB6330058088E /* WatchAppTests */,
+				DE5160000000000000000603 /* Dashboards */,
 				7E0A0000000000000000002E /* TV */,
 			);
 			path = Tests;
@@ -3577,6 +3599,7 @@
 				7E0A00000000000000000004 /* TVApp.app */,
 				7E0A00000000000000000052 /* TVTopShelf.appex */,
 				7E0A0000000000000000002D /* Tests-TV.xctest */,
+				DE5160000000000000000602 /* Tests-Dashboards.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -4556,6 +4579,30 @@
 			productReference = 7E0A0000000000000000002D /* Tests-TV.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		DE5160000000000000000601 /* Tests-Dashboards */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DE5160000000000000000608 /* Build configuration list for PBXNativeTarget "Tests-Dashboards" */;
+			buildPhases = (
+				DE5160000000000000000605 /* Sources */,
+				DE5160000000000000000606 /* Frameworks */,
+				DE5160000000000000000607 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				DE5160000000000000000603 /* Dashboards */,
+			);
+			name = "Tests-Dashboards";
+			packageProductDependencies = (
+				DE5160000000000000000611 /* HADashboardUIKit */,
+				DE5160000000000000000612 /* SnapshotTesting */,
+			);
+			productName = "Tests-Dashboards";
+			productReference = DE5160000000000000000602 /* Tests-Dashboards.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -4838,6 +4885,7 @@
 				7E0A00000000000000000002 /* TVApp */,
 				7E0A00000000000000000051 /* TVTopShelf */,
 				7E0A0000000000000000002C /* Tests-TV */,
+				DE5160000000000000000601 /* Tests-Dashboards */,
 			);
 		};
 /* End PBXProject section */
@@ -4993,6 +5041,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		7E0A00000000000000000037 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE5160000000000000000607 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -5444,6 +5499,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		7E0A0000000000000000005A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE5160000000000000000605 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -6853,6 +6915,42 @@
 			};
 			name = Release;
 		};
+		DE5160000000000000000609 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				EXCLUDED_SOURCE_FILE_NAMES = "*.png";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_NAME = "Tests-Dashboards";
+				PROVISIONING_SUFFIX = ".Tests-Dashboards";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		DE516000000000000000060A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				EXCLUDED_SOURCE_FILE_NAMES = "*.png";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_NAME = "Tests-Dashboards";
+				PROVISIONING_SUFFIX = ".Tests-Dashboards";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -7077,6 +7175,15 @@
 			buildConfigurations = (
 				7E0A0000000000000000005B /* Debug */,
 				7E0A0000000000000000005C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DE5160000000000000000608 /* Build configuration list for PBXNativeTarget "Tests-Dashboards" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DE5160000000000000000609 /* Debug */,
+				DE516000000000000000060A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -7852,6 +7959,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = DE51600000000000000005A1 /* XCLocalSwiftPackageReference "Sources/HADashboardRenderers" */;
 			productName = HADashboardWatchKit;
+		};
+		DE5160000000000000000611 /* HADashboardUIKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DE51600000000000000002A1 /* XCRemoteSwiftPackageReference "HADashboardKit" */;
+			productName = HADashboardUIKit;
+		};
+		DE5160000000000000000612 /* SnapshotTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 420E64BB2D676B2400A31E86 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = SnapshotTesting;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

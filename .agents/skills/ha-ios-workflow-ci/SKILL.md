@@ -99,6 +99,7 @@ CI runs on GitHub Actions (`.github/workflows/ci.yml`):
 
 - **Linting**: SwiftFormat, SwiftLint, Rubocop, YamlLint
 - **Unit Tests**: Runs the `Tests-Unit` scheme
+- **Dashboard Tests**: Runs the `Tests-Dashboards` scheme (`fastlane test_dashboards`), the tests of `Sources/HADashboardRenderers` on iOS (`Tests/Dashboards`). Their coverage is not part of the patch coverage
 - **Build Verification**: Ensures the app builds cleanly
 - **Patch coverage**: At least 95% of the lines a PR changes must be covered by the unit tests
 
