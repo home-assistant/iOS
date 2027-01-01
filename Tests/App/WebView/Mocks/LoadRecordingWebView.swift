@@ -5,6 +5,7 @@ import WebKit
 final class LoadRecordingWebView: WKWebView {
     private(set) var loadedRequests: [URLRequest] = []
     private(set) var evaluatedScripts: [String] = []
+    private(set) var pasteCallCount = 0
     var currentURL: URL?
     var scriptResponse: (result: Any?, error: (any Error)?)?
 
@@ -13,6 +14,10 @@ final class LoadRecordingWebView: WKWebView {
     override func load(_ request: URLRequest) -> WKNavigation? {
         loadedRequests.append(request)
         return nil
+    }
+
+    override func paste(_ sender: Any?) {
+        pasteCallCount += 1
     }
 
     override func evaluateJavaScript(

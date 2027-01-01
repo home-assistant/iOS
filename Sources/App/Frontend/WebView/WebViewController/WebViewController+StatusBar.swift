@@ -94,6 +94,10 @@ extension WebViewController {
     }
 
     @objc func pasteContent() {
+        if UIPasteboard.general.hasImages {
+            webView.paste(nil)
+            return
+        }
         guard let string = UIPasteboard.general.string, !string.isEmpty else { return }
         injectIntoFocusedElement(string)
     }
