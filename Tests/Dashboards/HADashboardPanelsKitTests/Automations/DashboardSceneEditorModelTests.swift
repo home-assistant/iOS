@@ -10,9 +10,14 @@ import Testing
 struct DashboardSceneEditorModelTests {
     private final class Server {
         var requests: [AutomationsServerRequest] = []
+        /// What the server refuses, `nil` for nothing.
+        var refuses: ((AutomationsServerRequest) -> Bool)?
 
         func answer(_ request: AutomationsServerRequest) -> Result<HADashboardValue, DashboardPanelError> {
             requests.append(request)
+            if refuses?(request) == true {
+                return .failure(DashboardPanelError(message: "Refused"))
+            }
             return DashboardAutomationsPreviewFixtures.answer(request)
         }
     }
@@ -70,6 +75,39 @@ struct DashboardSceneEditorModelTests {
         await model.exitLive()
         #expect(model.mode == .review)
         #expect(server.requests.last == .applyScene(entities: .object(states)))
+        #expect(model.storedStates.isEmpty)
+    }
+
+    @Test func aSceneTheServerDoesNotApplyIsNotEditedLive() async {
+        let server = Server()
+        let model = model("1700000000010", server: server)
+        await model.load()
+        server.refuses = { $0 == .activateScene(entityId: "scene.movie_night") }
+        await model.enterLive(sceneEntityId: "scene.movie_night")
+        #expect(model.mode == .review)
+        #expect(model.error == "Refused")
+        #expect(model.storedStates.isEmpty)
+    }
+
+    /// The home is still as the scene made it: what it was has to be there to try again.
+    @Test func whatTheHomeWasIsKeptUntilItIsPutBack() async {
+        let server = Server()
+        let model = model("1700000000010", server: server)
+        await model.load()
+        await model.enterLive(sceneEntityId: "scene.movie_night")
+        server.refuses = { _ in true }
+        let isRestored = await model.exitLive()
+        #expect(!isRestored)
+        #expect(model.error == "Refused")
+        #expect(model.storedStates == states)
+        // It is not left without a word, and a scene refused now does not take the states away.
+        #expect(model.isDirty)
+        await model.enterLive(sceneEntityId: "scene.movie_night")
+        #expect(model.mode == .review)
+        #expect(model.storedStates == states)
+        server.refuses = nil
+        let isRestoredNow = await model.exitLive()
+        #expect(isRestoredNow)
         #expect(model.storedStates.isEmpty)
     }
 

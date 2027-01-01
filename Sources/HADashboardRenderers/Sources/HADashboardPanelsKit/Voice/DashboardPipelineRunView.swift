@@ -65,6 +65,11 @@ struct DashboardPipelineRunView<Host: DashboardVoiceHost>: View {
             }
             .haFont(.system(size: 14))
         }
+        .onReceive(NotificationCenter.default.publisher(for: AVPlayerItem.didPlayToEndTimeNotification)) { ended in
+            if let player, ended.object as? AVPlayerItem === player.currentItem {
+                self.player = nil
+            }
+        }
         .onDisappear {
             player?.pause()
         }

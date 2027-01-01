@@ -30,7 +30,9 @@ final class DashboardSceneEditorModel: ObservableObject {
     @Published private(set) var isSaving = false
     @Published var error: String?
     /// What the scene's entities were before Live Edit changed them, to put back when it is left.
-    private(set) var storedStates: [String: HADashboardValue] = [:]
+    @Published private(set) var storedStates: [String: HADashboardValue] = [:]
+    /// Whether the scene is being applied to the home, or the home put back.
+    @Published private(set) var isSwitching = false
 
     init(sceneId: String?, initialConfig: HADashboardValue? = nil, server: @escaping Server) {
         self.id = sceneId
@@ -39,7 +41,8 @@ final class DashboardSceneEditorModel: ObservableObject {
     }
 
     var isDirty: Bool {
-        id == nil || mode == .live || config != saved
+        // Also while the home is being changed, or is still to be put back.
+        id == nil || mode == .live || isSwitching || !storedStates.isEmpty || config != saved
     }
 
     func load() async {
@@ -142,24 +145,45 @@ final class DashboardSceneEditorModel: ObservableObject {
     }
 
     /// Applies the scene to the home and edits it there: what its entities were is kept to be put
-    /// back.
+    /// back. When the server refuses, nothing changed and the scene stays in review.
     func enterLive(sceneEntityId: String?) async {
+        guard !isSwitching else {
+            return
+        }
+        isSwitching = true
+        defer { isSwitching = false }
+        // Some may be there from a Live Edit whose home could not be put back.
+        let before = storedStates
         for entityId in config.entities.keys {
             store(entityId)
         }
-        mode = .live
-        if let sceneEntityId {
-            _ = await server(.activateScene(entityId: sceneEntityId))
+        if let sceneEntityId,
+           case let .failure(failure) = await server(.activateScene(entityId: sceneEntityId)) {
+            storedStates = before
+            error = failure.message ?? ""
+            return
         }
+        error = nil
+        mode = .live
     }
 
-    /// Leaves Live Edit: the home is put back as it was before.
-    func exitLive() async {
+    /// Leaves Live Edit: the home is put back as it was before. `false` when the server refused, and
+    /// what it was is then kept, for Live Edit to put back the next time it is left.
+    @discardableResult
+    func exitLive() async -> Bool {
+        guard !isSwitching else {
+            return false
+        }
+        isSwitching = true
+        defer { isSwitching = false }
         mode = .review
-        if !storedStates.isEmpty {
-            _ = await server(.applyScene(entities: .object(storedStates)))
+        if !storedStates.isEmpty,
+           case let .failure(failure) = await server(.applyScene(entities: .object(storedStates))) {
+            error = failure.message ?? ""
+            return false
         }
         storedStates = [:]
+        return true
     }
 
     @discardableResult

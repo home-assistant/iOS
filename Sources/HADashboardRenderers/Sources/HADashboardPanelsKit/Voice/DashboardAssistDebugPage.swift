@@ -137,7 +137,12 @@ public struct DashboardAssistDebugPage<Host: DashboardVoiceHost>: View {
             return
         }
         while !Task.isCancelled {
-            switch await host.voice(.pipelineRun(pipelineId: pipelineId, runId: runId)) {
+            let answer = await host.voice(.pipelineRun(pipelineId: pipelineId, runId: runId))
+            // Another run was chosen meanwhile.
+            guard !Task.isCancelled else {
+                return
+            }
+            switch answer {
             case let .success(value):
                 let events = PipelineRunEvent.list(from: value)
                 self.events = events

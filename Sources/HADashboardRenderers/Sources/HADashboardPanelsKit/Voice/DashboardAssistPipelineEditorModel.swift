@@ -171,16 +171,30 @@ final class DashboardAssistPipelineEditorModel: ObservableObject {
     }
 
     private func reloadEngines() async {
-        let language = draft.language.isEmpty ? nil : draft.language
-        if case let .success(value) = await ask(.conversationAgents(language: language, country: country)) {
+        let chosen = draft.language
+        let language = chosen.isEmpty ? nil : chosen
+        let agentsAnswer = await ask(.conversationAgents(language: language, country: country))
+        // Another language was chosen meanwhile, and its engines are being read.
+        guard draft.language == chosen else {
+            return
+        }
+        if case let .success(value) = agentsAnswer {
             agents = ConversationAgent.list(from: value)
             draft.apply(agents: agents)
         }
-        if case let .success(value) = await ask(.speechToTextEngines(language: language, country: country)) {
+        let speechToTextAnswer = await ask(.speechToTextEngines(language: language, country: country))
+        guard draft.language == chosen else {
+            return
+        }
+        if case let .success(value) = speechToTextAnswer {
             speechToTextEngines = SpeechEngine.list(from: value)
             draft.apply(speechToTextEngines: speechToTextEngines)
         }
-        if case let .success(value) = await ask(.textToSpeechEngines(language: language, country: country)) {
+        let textToSpeechAnswer = await ask(.textToSpeechEngines(language: language, country: country))
+        guard draft.language == chosen else {
+            return
+        }
+        if case let .success(value) = textToSpeechAnswer {
             textToSpeechEngines = SpeechEngine.list(from: value)
             draft.apply(textToSpeechEngines: textToSpeechEngines)
         }
@@ -192,7 +206,8 @@ final class DashboardAssistPipelineEditorModel: ObservableObject {
             voices = nil
             return
         }
-        guard case let .success(value) = await ask(.textToSpeechVoices(engineId: engine, language: language)) else {
+        guard case let .success(value) = await ask(.textToSpeechVoices(engineId: engine, language: language)),
+              draft.textToSpeechEngine == engine, draft.textToSpeechLanguage == language else {
             return
         }
         voices = TextToSpeechVoice.list(from: value)

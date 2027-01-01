@@ -10,6 +10,10 @@ final class DashboardCloudChanges: ObservableObject {
     @Published private(set) var pending: [String: Bool] = [:]
     /// What the server said of the last change it refused.
     @Published var errorMessage: String?
+    /// The last change asked of each switch: what the server says of an earlier one is not news.
+    private var latest: [String: Int] = [:]
+    /// The switches an earlier change of was taken, which the status read last does not know of.
+    private var unread: Set<String> = []
 
     /// A switch's value and what flipping it does.
     ///
@@ -32,9 +36,27 @@ final class DashboardCloudChanges: ObservableObject {
                     return
                 }
                 self.pending[key] = newValue
+                let change = (self.latest[key] ?? 0) + 1
+                self.latest[key] = change
                 Task {
-                    if let failure = await send(newValue) {
+                    let failure = await send(newValue)
+                    guard self.latest[key] == change else {
+                        if failure == nil {
+                            // Taken, though another was asked for since: the status says so once that one is over.
+                            if self.pending[key] == nil {
+                                onChange()
+                            } else {
+                                self.unread.insert(key)
+                            }
+                        }
+                        return
+                    }
+                    let wasTakenBefore = self.unread.remove(key) != nil
+                    if let failure {
                         self.pending[key] = nil
+                        if wasTakenBefore {
+                            onChange()
+                        }
                         self.errorMessage = failure
                     } else {
                         onChange()

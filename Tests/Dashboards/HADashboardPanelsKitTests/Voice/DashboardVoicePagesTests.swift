@@ -55,6 +55,24 @@ struct DashboardVoicePagesTests {
         #expect(!model.isDirty)
     }
 
+    /// What the server says of the engines of a language that is no longer the pipeline's is not used.
+    @Test func onlyTheEnginesOfTheLastLanguageAreTaken() async {
+        let server = DashboardVoicePreviewServer()
+        var model: DashboardAssistPipelineEditorModel?
+        let editor = DashboardAssistPipelineEditorModel(pipelineId: nil, draft: AssistPipelineDraft(language: "en")) {
+            if $0 == .conversationAgents(language: "de", country: nil) {
+                await model?.setLanguage("fr")
+            }
+            return server.answer($0)
+        }
+        model = editor
+        await editor.begin(country: nil)
+        await editor.setLanguage("de")
+        #expect(editor.draft.language == "fr")
+        #expect(server.requests.contains(.speechToTextEngines(language: "fr", country: nil)))
+        #expect(!server.requests.contains(.speechToTextEngines(language: "de", country: nil)))
+    }
+
     @Test func aRefusalIsKeptForThePageToSay() async {
         let server = DashboardVoicePreviewServer()
         let model = DashboardAssistPipelineEditorModel(
