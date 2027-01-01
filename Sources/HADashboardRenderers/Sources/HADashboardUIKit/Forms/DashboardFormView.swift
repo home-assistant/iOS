@@ -119,7 +119,7 @@ public struct DashboardFormView: View {
             ),
             errors: errors,
             section: field.isFlattened ? section : field.name,
-            isDisabled: isDisabled,
+            isDisabled: isDisabled || field.isDisabled,
             formContext: formContext,
             label: label,
             helper: helper,

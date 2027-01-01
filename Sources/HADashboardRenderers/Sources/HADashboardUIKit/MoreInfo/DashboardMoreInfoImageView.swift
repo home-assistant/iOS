@@ -41,7 +41,9 @@ struct DashboardMoreInfoImageView: View {
                 image = nil
                 return
             }
-            if let loaded = await context.loadImage(.serverPath(path)) {
+            let loaded = await context.loadImage(.serverPath(path))
+            // The picture before is not this one's when it cannot be had.
+            if !Task.isCancelled {
                 image = loaded
             }
         }

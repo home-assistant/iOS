@@ -46,7 +46,7 @@ struct DashboardFavoritePositionsFeatureView: View {
                                 set: { id in
                                     guard let position = visible
                                         .first(where: { FavoritePositionsFeature.id($0) == id }),
-                                        position != current else {
+                                        position != pending ?? current else {
                                         return
                                     }
                                     pending = position
@@ -70,6 +70,7 @@ struct DashboardFavoritePositionsFeatureView: View {
                     .onChange(of: current) { _ in
                         pending = nil
                     }
+                    .dashboardPendingChoice($pending)
                 }
             }
         }

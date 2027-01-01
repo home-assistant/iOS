@@ -57,11 +57,8 @@ struct DashboardTargetTemperatureFeatureView: View {
             .onChange(of: target) { control.sync($0) }
         } else if let lowTarget = number("target_temp_low"), let highTarget = number("target_temp_high") {
             // A thermostat holding a range has two targets, side by side as in the frontend.
-            let scale = HASliderScale(
-                min: number("min_temp") ?? ClimateControlState.defaultMinTemperature,
-                max: number("max_temp") ?? ClimateControlState.defaultMaxTemperature,
-                step: step
-            )
+            let coldest = number("min_temp") ?? ClimateControlState.defaultMinTemperature
+            let warmest = number("max_temp") ?? ClimateControlState.defaultMaxTemperature
             let send: () -> Void = {
                 context.callService(
                     domain: .climate,
@@ -73,14 +70,15 @@ struct DashboardTargetTemperatureFeatureView: View {
             HStack(spacing: DesignSystem.Spaces.one) {
                 HAControlNumberButtons(
                     value: Binding(get: { low.value }, set: { newValue in low.set(newValue) { _ in send() } }),
-                    scale: scale,
+                    // The server takes no range that ends before it starts.
+                    scale: HASliderScale(min: coldest, max: max(coldest, min(warmest, high.value)), step: step),
                     fractionLength: step.rounded() == step ? 0 : 1,
                     isDisabled: state?.state == "unavailable",
                     height: DashboardCardFeaturesView.height
                 )
                 HAControlNumberButtons(
                     value: Binding(get: { high.value }, set: { newValue in high.set(newValue) { _ in send() } }),
-                    scale: scale,
+                    scale: HASliderScale(min: min(warmest, max(coldest, low.value)), max: warmest, step: step),
                     fractionLength: step.rounded() == step ? 0 : 1,
                     isDisabled: state?.state == "unavailable",
                     height: DashboardCardFeaturesView.height

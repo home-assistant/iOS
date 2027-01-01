@@ -28,7 +28,7 @@ struct DashboardHumidifierToggleFeatureView: View {
                     get: { pending?.rawValue ?? state.state },
                     set: { value in
                         guard let power = value.flatMap(HumidifierPower.init(rawValue:)),
-                              power.rawValue != state.state else {
+                              power.rawValue != pending?.rawValue ?? state.state else {
                             return
                         }
                         pending = power
@@ -45,6 +45,7 @@ struct DashboardHumidifierToggleFeatureView: View {
             .onChange(of: state.state) { _ in
                 pending = nil
             }
+            .dashboardPendingChoice($pending)
         }
     }
 }

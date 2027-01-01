@@ -7,6 +7,20 @@ import Foundation
 final class DashboardThemePalettes {
     static let shared = DashboardThemePalettes()
 
+    /// A number for each server's context, for as long as that lives: two servers' themes are at the same
+    /// version and not the same.
+    private static let identities = NSMapTable<DashboardContext, NSNumber>.weakToStrongObjects()
+    private static var lastIdentity = 0
+
+    static func identity(of context: DashboardContext) -> Int {
+        if let identity = identities.object(forKey: context) {
+            return identity.intValue
+        }
+        lastIdentity += 1
+        identities.setObject(NSNumber(value: lastIdentity), forKey: context)
+        return lastIdentity
+    }
+
     private var palettes: [String: HAThemePalette] = [:]
     private var themes: [String: DashboardThemePair] = [:]
 

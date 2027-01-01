@@ -128,12 +128,13 @@ enum DashboardSelectorValues {
 
     /// A value as JSON text, for the fields only the frontend's editors draw.
     static func json(_ value: HADashboardValue?) -> String {
-        guard let value, JSONSerialization.isValidJSONObject(value.anyValue),
+        // In a list for the check, which only takes lists and objects.
+        guard let value, JSONSerialization.isValidJSONObject([value.anyValue]),
               let data = try? JSONSerialization.data(
                   withJSONObject: value.anyValue,
-                  options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+                  options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes, .fragmentsAllowed]
               ) else {
-            return value?.stringValue ?? ""
+            return ""
         }
         return String(decoding: data, as: UTF8.self)
     }

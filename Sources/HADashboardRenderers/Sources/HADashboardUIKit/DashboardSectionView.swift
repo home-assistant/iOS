@@ -21,7 +21,7 @@ struct DashboardSectionView: View {
     var body: some View {
         // A section whose cards all have conditions is there only while one of them shows, so a
         // hidden one leaves no gap (nor an empty panel) between the others, as in the frontend.
-        if let alternatives = Self.cardConditions(section.cards) {
+        if let alternatives = Self.cardConditions(section.cards.filter { !$0.isDisabled }) {
             DashboardAnyConditional(anyOf: alternatives, states: context.states) {
                 themedBody
             }
@@ -31,7 +31,7 @@ struct DashboardSectionView: View {
     }
 
     static func cards(of section: HADashboardSection) -> [DashboardReorderableCard] {
-        section.cards.map { DashboardReorderableCard($0, scope: section.id) }
+        section.cards.filter { !$0.isDisabled }.map { DashboardReorderableCard($0, scope: section.id) }
     }
 
     private var themedBody: some View {

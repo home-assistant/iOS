@@ -4,7 +4,8 @@ public extension DashboardContext {
     /// The palette of the app's theme: the one the user chose, or the server's default for the
     /// mode, with the colours they picked for the frontend's own; red in recovery mode.
     func appThemePalette(settings: ThemeSettings?, isRecoveryMode: Bool) -> HAThemePalette {
-        let key = "app|\(themesVersion)|\(String(describing: settings))|\(isRecoveryMode)"
+        let key =
+            "app|\(DashboardThemePalettes.identity(of: self))|\(themesVersion)|\(String(describing: settings))|\(isRecoveryMode)"
         return DashboardThemePalettes.shared.palette(key) {
             DashboardThemePair(
                 light: ThemeEngine.appTheme(
@@ -50,7 +51,7 @@ public extension DashboardContext {
         guard let name, !name.isEmpty else {
             return nil
         }
-        let key = "named|\(themesVersion)|\(name)"
+        let key = "named|\(DashboardThemePalettes.identity(of: self))|\(themesVersion)|\(name)"
         return DashboardThemePalettes.shared.palette(key) {
             DashboardThemePair(
                 light: ThemeEngine.resolve(themes: themes, themeName: name, isDark: false),

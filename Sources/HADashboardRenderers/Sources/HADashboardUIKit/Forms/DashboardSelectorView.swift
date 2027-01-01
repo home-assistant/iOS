@@ -124,6 +124,7 @@ public struct DashboardSelectorView: View {
                 isDisabled: isDisabled
             )
             .environment(\.calendar, DashboardSelectorValues.calendar)
+            .environment(\.timeZone, DashboardSelectorValues.calendar.timeZone)
         case let .duration(duration):
             durationField(duration)
         case .colorRGB:
@@ -376,9 +377,13 @@ public struct DashboardSelectorView: View {
                     label: key.capitalized,
                     helper: nil,
                     value: Binding(
-                        get: { value?[key] },
+                        // `service_data` is the older name of the data.
+                        get: { value?[key] ?? (key == "data" ? value?["service_data"] : nil) },
                         set: { newValue in
                             var action = value?.objectValue ?? [:]
+                            if key == "data" {
+                                action["service_data"] = nil
+                            }
                             action[key] = newValue
                             value = .object(action)
                         }
@@ -578,6 +583,11 @@ public struct DashboardSelectorView: View {
     private func selectField(_ select: HADashboardSelectSelector) -> some View {
         let options = options(select)
         let chosen = value?.stringValue ?? request.placeholder?.stringValue
+        // A menu has no way to show one that cannot be picked: only one that already was stays.
+        let offered = options.filter { option in
+            !option.isDisabled || option.value == value?.stringValue
+                || DashboardSelectorValues.list(value).contains(option.value)
+        }
         DashboardFieldStack(spacing: DesignSystem.Spaces.half) {
             switch select.resolvedMode {
             case .list where select.isMultiple:
@@ -622,19 +632,31 @@ public struct DashboardSelectorView: View {
             case .dropdown, .unknown:
                 if select.isMultiple || select.allowsCustomValue {
                     pickerField(
-                        items: options.map { HAPickerItem(id: $0.value, primary: $0.label, secondary: $0.description) },
+                        items: offered.map { HAPickerItem(id: $0.value, primary: $0.label, secondary: $0.description) },
                         isMultiple: select.isMultiple,
                         custom: select.allowsCustomValue,
                         showsHelper: false,
-                        reorders: select.reorder
+                        reorders: select.reorder,
+                        refused: Set(options.filter(\.isDisabled).map(\.value))
                     )
                 } else {
                     // `ha-selector-select` can be cleared unless a value is required, which only a
                     // card's own form is known to mean: a flow's fields always say so.
                     HASelect(
                         label: request.markedLabel,
-                        options: options.map { HASelectOption(id: $0.value, title: $0.label) },
-                        selection: Binding(get: { chosen ?? "" }, set: { value = .string($0) })
+                        options: offered.map { HASelectOption(id: $0.value, title: $0.label) }
+                            +
+                            (
+                                isRequired || chosen == nil || offered
+                                    .contains { $0.value.isEmpty } ? [] : [HASelectOption(
+                                        id: "",
+                                        title: "—"
+                                    )]
+                            ),
+                        selection: Binding(
+                            get: { chosen ?? "" },
+                            set: { value = $0.isEmpty && !offered.contains { $0.value.isEmpty } ? nil : .string($0) }
+                        )
                     )
                     .disabled(isDisabled)
                 }
@@ -663,6 +685,7 @@ public struct DashboardSelectorView: View {
                     }
                 )
             )
+            .disabled(isDisabled)
             if let choice = choices[active] {
                 DashboardSelectorView(
                     selector: choice,
@@ -692,7 +715,9 @@ public struct DashboardSelectorView: View {
         isMultiple: Bool,
         custom: Bool = false,
         showsHelper: Bool = true,
-        reorders: Bool = false
+        reorders: Bool = false,
+        // What cannot be picked, by writing it either. One that already is stays.
+        refused: Set<String> = []
     ) -> some View {
         Group {
             if isMultiple {
@@ -704,7 +729,11 @@ public struct DashboardSelectorView: View {
                     allowsCustomValue: custom,
                     allowsReordering: reorders,
                     isDisabled: isDisabled,
-                    onChange: { value = .array($0.map(HADashboardValue.string)) }
+                    onChange: { picked in
+                        let before = DashboardSelectorValues.list(value)
+                        let taken = picked.filter { !refused.contains($0) || before.contains($0) }
+                        value = .array(taken.map(HADashboardValue.string))
+                    }
                 )
             } else {
                 HAPickerField(
@@ -716,7 +745,12 @@ public struct DashboardSelectorView: View {
                     allowsCustomValue: custom,
                     isRequired: isRequired,
                     isDisabled: isDisabled,
-                    onChange: { value = $0.map(HADashboardValue.string) }
+                    onChange: { picked in
+                        if let picked, refused.contains(picked), picked != value?.stringValue {
+                            return
+                        }
+                        value = picked.map(HADashboardValue.string)
+                    }
                 )
             }
         }

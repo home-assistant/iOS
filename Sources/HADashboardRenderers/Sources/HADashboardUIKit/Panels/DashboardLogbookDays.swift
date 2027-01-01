@@ -30,8 +30,11 @@ public struct DashboardLogbookDays: View {
         .onAppear {
             cachedDays = days
         }
-        // A new reading comes with a new `now`.
-        .onChange(of: "\(events.count)|\(now.timeIntervalSince1970)") { _ in
+        .onChange(of: now) { _ in
+            cachedDays = days
+        }
+        // `now` moves when the reading is asked for, and the reading comes after it.
+        .onChange(of: events) { _ in
             cachedDays = days
         }
     }

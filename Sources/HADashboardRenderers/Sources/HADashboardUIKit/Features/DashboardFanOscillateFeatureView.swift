@@ -28,7 +28,8 @@ struct DashboardFanOscillateFeatureView: View {
                 selection: Binding(
                     get: { (pending ?? current).rawValue },
                     set: { value in
-                        guard let choice = value.flatMap(FanOscillation.init(rawValue:)), choice != current else {
+                        guard let choice = value.flatMap(FanOscillation.init(rawValue:)),
+                              choice != pending ?? current else {
                             return
                         }
                         pending = choice
@@ -50,6 +51,7 @@ struct DashboardFanOscillateFeatureView: View {
             .onChange(of: current) { _ in
                 pending = nil
             }
+            .dashboardPendingChoice($pending)
         }
     }
 }

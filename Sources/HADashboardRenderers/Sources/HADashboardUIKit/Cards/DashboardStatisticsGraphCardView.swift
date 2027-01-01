@@ -210,9 +210,10 @@ struct DashboardStatisticsGraphCardView: View {
 
     /// Each entity's reading now, which a line ends on when its statistics are recent.
     private var currentValues: [String: Double] {
-        Dictionary(uniqueKeysWithValues: statisticIds.compactMap { statisticId in
+        // A configuration can name an entity twice.
+        Dictionary(statisticIds.compactMap { statisticId in
             context.states.entity(statisticId).flatMap { Double($0.state) }.map { (statisticId, $0) }
-        })
+        }, uniquingKeysWith: { first, _ in first })
     }
 
     private var calendarUnit: Calendar.Component {

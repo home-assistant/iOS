@@ -42,6 +42,13 @@ struct DashboardJSONField: View {
                 isRequired: isRequired,
                 isDisabled: isDisabled
             )
+            .onChange(of: value) { value in
+                // Changed from elsewhere: what was typed here already reads as the value.
+                let isBlank = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                if isBlank ? value != nil : DashboardSelectorValues.jsonValue(text) != value {
+                    text = DashboardSelectorValues.json(value)
+                }
+            }
             .haFont(.system(.body, design: .monospaced))
             if !isValid {
                 HAInputHelperText(context.strings.form.invalidJSON, isError: true)

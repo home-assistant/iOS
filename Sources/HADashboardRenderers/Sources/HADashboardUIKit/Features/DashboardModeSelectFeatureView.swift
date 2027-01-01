@@ -26,6 +26,7 @@ struct DashboardModeSelectFeatureView: View {
                 .onChange(of: mode.value(of: state)) { _ in
                     pending = nil
                 }
+                .dashboardPendingChoice($pending)
         }
     }
 
@@ -38,7 +39,7 @@ struct DashboardModeSelectFeatureView: View {
         let selection = Binding<String?>(
             get: { pending ?? mode.value(of: state) },
             set: { value in
-                guard let value, value != mode.value(of: state) else {
+                guard let value, value != pending ?? mode.value(of: state) else {
                     return
                 }
                 pending = value

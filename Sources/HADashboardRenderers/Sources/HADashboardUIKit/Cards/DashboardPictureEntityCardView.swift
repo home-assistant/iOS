@@ -9,6 +9,8 @@ struct DashboardPictureEntityCardView: View {
     @EnvironmentObject private var context: DashboardContext
     @ObservedObject private var entity: DashboardEntityObservable
     @State private var image: UIImage?
+    /// What the picture was read from, or is being.
+    @State private var shownSource: DashboardImageSource?
 
     private let card: HADashboardPictureEntityCard
 
@@ -56,16 +58,36 @@ struct DashboardPictureEntityCardView: View {
                 .haHoldAction(context.hold(card.holdAction, entityId: card.entity))
             }
         }
-        .task(id: card.entity) {
-            let source: DashboardImageSource = card.image.map(DashboardImageSource.serverPath)
-                ?? .camera(entityId: card.cameraImage ?? card.entity)
+        .task(id: source) {
+            // Another's picture is not this one's.
+            if shownSource != source {
+                image = nil
+                shownSource = source
+            }
+            guard let source else {
+                return
+            }
             while !Task.isCancelled {
-                if let loaded = await context.loadImage(source) {
+                if let loaded = await context.loadImage(source), !Task.isCancelled {
                     image = loaded
                 }
                 try? await Task.sleep(for: Self.refreshInterval)
             }
         }
+    }
+
+    /// The card's own picture, a camera's, or the one the entity has.
+    private var source: DashboardImageSource? {
+        if let image = card.image {
+            return .serverPath(image)
+        }
+        if let camera = card.cameraImage {
+            return .camera(entityId: camera)
+        }
+        if DashboardEntityState.domain(of: card.entity) == Domain.camera.rawValue {
+            return .camera(entityId: card.entity)
+        }
+        return (entity.entity?.attributes.dictionary["entity_picture"] as? String).map(DashboardImageSource.serverPath)
     }
 }
 
