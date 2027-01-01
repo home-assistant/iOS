@@ -39,8 +39,8 @@ struct PlatformFormsSnapshotTests {
 }
 
 private extension View {
-    /// The system fades a list out behind the button at the bottom, and in dark not the same way each time,
-    /// which has nothing to do with the forms.
+    /// The system fades a list out behind the button at the bottom. In dark mode it draws that fade on some
+    /// runs and not on others, which would fail pictures of forms that did not change.
     @ViewBuilder
     func withoutBottomFade() -> some View {
         if #available(iOS 26.0, *) {
