@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Peata ventiili töö";
 "ui::card::weather::attributes::humidity" = "Niiskus";
 "ui::card::weather::attributes::temperature" = "Temperatuur";
+"ui::common::edit" = "Muuda";
 "ui::common::loading" = "Laadimine";
 "ui::common::refresh" = "Värskenda";
 "ui::components::device-picker::unnamed_device" = "Nimetu seade";

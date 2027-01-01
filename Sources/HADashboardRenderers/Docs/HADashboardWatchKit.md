@@ -40,7 +40,8 @@ without colour, as the iOS renderer does, and each entity is written over as its
 **Holding an entity** asks what the host sets as `watchEntityHoldPrompts`: a ``WatchHoldPrompt`` for the
 entity, or nothing. The app offers to add an area's entities to the watch's favorites with it. Rows the host
 draws itself ask the same with `watchHoldPrompt(entityId:)`, around buttons that have the
-`watchHoldableButtonStyle()`.
+`watchHoldableButtonStyle()`. A row that is not about an entity says itself what to ask, with
+`watchHoldPrompt(_:)`, as the app's favorites do, and one that is not a button is `watchHoldable()`.
 
 ## How it differs from the iOS renderer
 

@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "バルブをストップ";
 "ui::card::weather::attributes::humidity" = "湿度";
 "ui::card::weather::attributes::temperature" = "温度";
+"ui::common::edit" = "編集";
 "ui::common::loading" = "読込中";
 "ui::common::refresh" = "更新";
 "ui::components::device-picker::unnamed_device" = "名前のないデバイス";

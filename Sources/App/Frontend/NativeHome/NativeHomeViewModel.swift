@@ -116,6 +116,8 @@ final class NativeHomeViewModel: ObservableObject, NativeHomeNotificationsSource
 
     /// The integrations' icons, as the server has them: kept here so each is read once.
     let brandIcons: DashboardBrandIcons
+    /// The words of the Marketplace's pages, some of which are this server's.
+    let marketplaceWords = NativeMarketplaceWords()
 
     /// What the home dashboard is generated from, as last read from the server.
     private var data = DashboardServerData()

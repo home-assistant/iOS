@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Szelep megállítása";
 "ui::card::weather::attributes::humidity" = "Páratartalom";
 "ui::card::weather::attributes::temperature" = "Hőmérséklet";
+"ui::common::edit" = "Szerkesztés";
 "ui::common::loading" = "Betöltés";
 "ui::common::refresh" = "Frissítés";
 "ui::components::device-picker::unnamed_device" = "Névtelen eszköz";

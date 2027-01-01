@@ -382,6 +382,7 @@
 "watch.home.dashboard.unavailable" = "This is not available on your watch";
 "watch.home.device.empty" = "There are no compatible entities for this device.";
 "watch.home.device.part_of" = "Part of %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "Are you sure you want to run \"%@\"?";
 "watch.home.run.error.lock_state_unknown" = "The lock's current state isn't known yet, so the action wasn't sent. Wait for the state to load and try again.";
 "watch.home.run.error.message" = "The action couldn't be run. The Apple Watch may not be able to reach this server directly.";

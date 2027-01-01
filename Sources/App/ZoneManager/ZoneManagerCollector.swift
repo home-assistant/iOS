@@ -5,6 +5,9 @@ import Shared
 protocol ZoneManagerCollectorDelegate: AnyObject {
     func collector(_ collector: ZoneManagerCollector, didLog state: ZoneManagerState)
     func collector(_ collector: ZoneManagerCollector, didCollect event: ZoneManagerEvent)
+    #if os(macOS)
+    func collectorDidChangeAuthorization(_ collector: ZoneManagerCollector)
+    #endif
 }
 
 protocol ZoneManagerCollector: CLLocationManagerDelegate {
@@ -20,6 +23,12 @@ class ZoneManagerCollectorImpl: NSObject, ZoneManagerCollector {
     func ignoreNextState(for region: CLRegion) {
         ignoredNextRegions.insert(region)
     }
+
+    #if os(macOS)
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        delegate?.collectorDidChangeAuthorization(self)
+    }
+    #endif
 
     func locationManager(
         _ manager: CLLocationManager,

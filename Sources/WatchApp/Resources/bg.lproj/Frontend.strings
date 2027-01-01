@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Спиране на вентил";
 "ui::card::weather::attributes::humidity" = "Влажност";
 "ui::card::weather::attributes::temperature" = "Температура";
+"ui::common::edit" = "Редактиране";
 "ui::common::loading" = "Зареждане";
 "ui::common::refresh" = "Обнови";
 "ui::components::device-picker::unnamed_device" = "Устройство без име";

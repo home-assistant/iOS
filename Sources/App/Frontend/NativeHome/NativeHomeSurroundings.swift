@@ -40,6 +40,7 @@ struct NativeHomeSurroundings: ViewModifier {
             .environment(\.dashboardAutomationEditor, automationEditor)
             .environment(\.dashboardVoiceStrings, words.voice)
             .environment(\.dashboardAppsStrings, words.apps)
+            .environment(\.dashboardMarketplaceStrings, viewModel.marketplaceWords.current)
             .environment(\.homeEditingStrings, words.homeEditing)
             // What the integrations' panels add to an integration's page and to a device's: the way
             // to the panel, "Add device", and what Zigbee, Z-Wave, Matter and MQTT say of a device.

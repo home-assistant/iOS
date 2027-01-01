@@ -97,6 +97,13 @@ class ShareViewController: SLComposeServiceViewController {
         #endif
     }
 
+    #if os(macOS)
+    /// A link can be sent without a word added to it, which the Mac's compose sheet does not allow by itself.
+    override func isContentValid() -> Bool {
+        true
+    }
+    #endif
+
     #if os(iOS)
     override func configurationItems() -> [Any]! {
         []

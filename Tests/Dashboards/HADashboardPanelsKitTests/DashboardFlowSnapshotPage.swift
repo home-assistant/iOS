@@ -11,7 +11,12 @@ enum DashboardFlowSnapshotPage: String, CaseIterable {
     case progress
     case external
     case createEntry
+    /// The end of a set up that added devices, which are named and placed there.
+    case addedDevices
     case abort
+    /// The end of a repair, and of a change of options.
+    case repaired
+    case optionsSaved
     case failed
     case options
     case repair
@@ -53,6 +58,21 @@ enum DashboardFlowSnapshotPage: String, CaseIterable {
                 DashboardDataEntryFlowPage(host: host, start: .config(handler: "sun"))
             case .abort:
                 DashboardDataEntryFlowPage(host: host, start: .config(handler: "hue"))
+            case .addedDevices:
+                DashboardDataEntryFlowPage(
+                    host: DashboardRegistriesPreviewHost(context: host.context),
+                    model: done(.config(handler: "hue"), [
+                        "title": "Philips Hue",
+                        "result": ["entry_id": "hue", "domain": "hue"],
+                    ])
+                )
+            case .repaired:
+                DashboardDataEntryFlowPage(
+                    host: host,
+                    model: done(.repair(domain: "hue", issueId: "firmware", translationKey: nil, placeholders: [:]))
+                )
+            case .optionsSaved:
+                DashboardDataEntryFlowPage(host: host, model: done(.options(entryId: "01JHUE", domain: "hue")))
             case .failed:
                 DashboardDataEntryFlowPage(
                     host: host,
@@ -81,6 +101,17 @@ enum DashboardFlowSnapshotPage: String, CaseIterable {
             }
         }
         .environmentObject(host.context)
+    }
+
+    /// A flow that is over as soon as it starts.
+    @MainActor
+    private func done(_ start: DataEntryFlowStart, _ made: HADashboardValue = [:]) -> DashboardDataEntryFlowModel {
+        DashboardDataEntryFlowModel(start: start) { request in
+            guard case .create = request else {
+                return DashboardFlowPreviewFixtures.answer(request)
+            }
+            return .success(made.merging(["type": "create_entry", "flow_id": "done", "handler": .string(start.domain)]))
+        }
     }
 
     /// The flow on top of the list it was picked from.

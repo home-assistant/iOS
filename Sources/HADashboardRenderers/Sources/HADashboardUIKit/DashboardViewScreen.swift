@@ -23,7 +23,8 @@ public struct DashboardViewScreen: View {
 
     private var screen: some View {
         GeometryReader { proxy in
-            ScrollView {
+            // Without a bar, and only this one: a card that scrolls keeps its own.
+            ScrollView(showsIndicators: false) {
                 Group {
                     switch view.type {
                     case .sections:

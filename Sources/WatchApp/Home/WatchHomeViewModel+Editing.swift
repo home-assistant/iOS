@@ -67,13 +67,42 @@ extension WatchHomeViewModel {
         }
         return .init(
             title: L10n.Watch.Home.AddFavorite.title(name),
-            confirmLabel: L10n.Watch.Config.Edit.addButton,
+            actions: [
+                .init(label: L10n.Watch.Config.Edit.addButton) { [weak self] in
+                    self?.addItem(item, info: info)
+                    self?.saveConfig()
+                    WKInterfaceDevice.current().play(.success)
+                },
+            ],
             cancelLabel: L10n.cancelLabel
+        )
+    }
+
+    /// What holding a favorite offers: to edit it, or to remove it from the favorites. A complication is made
+    /// on the iPhone and has nothing to edit here, as in `WatchConfigItemEditView`.
+    @MainActor
+    func favoritePrompt(
+        for entry: VisibleMagicItem,
+        inFolder folderId: String? = nil,
+        onEdit: @escaping @MainActor () -> Void
+    ) -> WatchHoldPrompt {
+        let item = entry.item
+        let edit = WatchHoldPromptAction(label: FrontendStrings.uiCommonEdit, perform: onEdit)
+        let remove = WatchHoldPromptAction(
+            label: L10n.Watch.Home.Favorite.remove,
+            role: .destructive
         ) { [weak self] in
-            self?.addItem(item, info: info)
+            withAnimation {
+                self?.removeItem(item, at: entry.index, inFolder: folderId)
+            }
             self?.saveConfig()
             WKInterfaceDevice.current().play(.success)
         }
+        return .init(
+            title: item.name(info: info(for: item)),
+            actions: item.type == .complication ? [remove] : [edit, remove],
+            cancelLabel: L10n.cancelLabel
+        )
     }
 
     func addFolder(named name: String, iconName: String?) {

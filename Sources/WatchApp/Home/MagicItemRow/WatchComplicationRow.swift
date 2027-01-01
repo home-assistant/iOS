@@ -54,6 +54,7 @@ struct WatchComplicationRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: viewModel.fallbackName))
         .watchHomeItemRowStyle(tint: nil)
+        .watchHoldable()
         .onAppear {
             guard previewRenderModel == nil else { return }
             // watchOS 9 renders the name and nothing else, so polling there would spend network and

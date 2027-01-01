@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "עצירת שסתום";
 "ui::card::weather::attributes::humidity" = "לחות";
 "ui::card::weather::attributes::temperature" = "טמפרטורה";
+"ui::common::edit" = "עריכה";
 "ui::common::loading" = "טוען";
 "ui::common::refresh" = "רענן";
 "ui::components::device-picker::unnamed_device" = "מכשיר ללא שם";
