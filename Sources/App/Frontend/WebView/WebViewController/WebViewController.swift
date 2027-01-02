@@ -277,50 +277,11 @@ final class WebViewController: PlatformViewController, WKNavigationDelegate, WKU
     }
 
     override var keyCommands: [UIKeyCommand]? {
-        func prioritised(_ input: String, _ action: Selector) -> UIKeyCommand {
-            let command = UIKeyCommand(input: input, modifierFlags: .command, action: action)
-            command.wantsPriorityOverSystemBehavior = true
-            return command
-        }
-
-        var commands = [
-            prioritised("c", #selector(copyCurrentSelectedContent)),
-            prioritised("v", #selector(pasteContent)),
-            prioritised("x", #selector(cutCurrentSelectedContent)),
-            UIKeyCommand(
-                input: "c",
-                modifierFlags: [.shift, .command],
-                action: #selector(copyCurrentSelectedContent)
-            ),
-            UIKeyCommand(
-                input: "v",
-                modifierFlags: [.shift, .command],
-                action: #selector(pasteContent)
-            ),
-            UIKeyCommand(
-                input: "x",
-                modifierFlags: [.shift, .command],
-                action: #selector(cutCurrentSelectedContent)
-            ),
-            UIKeyCommand(
-                input: "r",
-                modifierFlags: .command,
-                action: #selector(refresh)
-            ),
+        [
+            UIKeyCommand(input: "r", modifierFlags: .command, action: #selector(refresh)),
+            UIKeyCommand(input: "f", modifierFlags: .command, action: #selector(showFindInteraction)),
+            UIKeyCommand(input: "f", modifierFlags: [.shift, .command], action: #selector(showFindInteraction)),
         ]
-
-        commands.append(UIKeyCommand(
-            input: "f",
-            modifierFlags: .command,
-            action: #selector(showFindInteraction)
-        ))
-        commands.append(UIKeyCommand(
-            input: "f",
-            modifierFlags: [.shift, .command],
-            action: #selector(showFindInteraction)
-        ))
-
-        return commands
     }
     #endif
     #endif
