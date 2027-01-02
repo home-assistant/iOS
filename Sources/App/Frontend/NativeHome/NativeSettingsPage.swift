@@ -16,7 +16,7 @@ import Shared
 /// assistants the exposed entities are shown for and which pipeline is run are in its query.
 ///
 /// The connectivity list and the integrations' panels (Zigbee, Z-Wave, Matter, Thread, Bluetooth,
-/// MQTT, infrared, radio frequency, Modbus) are the kit's too, read from the address in full: a
+/// MQTT, infrared, radio frequency, Modbus, Serial) are the kit's too, read from the address in full: a
 /// Z-Wave or a Thread page reads which network it is of from the query (`?config_entry=`).
 ///
 /// The Apps pages (the Supervisor's installed apps and an app's page) are the kit's as well, on a
@@ -251,14 +251,14 @@ enum NativeSettingsPage: Hashable {
     }
 
     /// The page of the connectivity list or of an integration's panel an address is, with the query
-    /// it reads. LoRaWAN's and the serial ports' addresses are the kit's to read too, but it draws
-    /// no page for them yet: they are no page of the app's either.
+    /// it reads. LoRaWAN's addresses are the kit's to read too, but nothing draws a page for them
+    /// yet: they are no page of the app's.
     private static func integrationsRoute(address: String) -> IntegrationsRoute? {
         guard let route = IntegrationsRoute(address: address) else {
             return nil
         }
         switch route {
-        case .lorawan, .serial:
+        case .lorawan:
             return nil
         default:
             return route

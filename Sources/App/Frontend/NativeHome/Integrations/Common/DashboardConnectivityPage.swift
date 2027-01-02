@@ -61,16 +61,13 @@ struct DashboardConnectivityPage<Host: DashboardIntegrationsHost>: View {
         } else {
             // The protocol's own mark, where the frontend draws one: the integration's brand icon
             // in the icon's place.
-            HStack(spacing: .zero) {
-                DashboardIntegrationIcon(domain: page.brandDomain, size: iconSize)
-                    .frame(width: 40, alignment: .leading)
-                DashboardConfigNavigationRow(
-                    path: page.path,
-                    title: title,
-                    description: IntegrationWords.pageDescription(page),
-                    onUnavailable: { host.presentUnavailable(title) }
-                )
-            }
+            IntegrationBrandLinkRow(
+                path: page.path,
+                title: title,
+                description: IntegrationWords.pageDescription(page),
+                onUnavailable: { host.presentUnavailable(title) },
+                icon: { DashboardIntegrationIcon(domain: page.brandDomain, size: iconSize) }
+            )
         }
     }
 }

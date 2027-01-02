@@ -12,15 +12,12 @@ struct LoRaWANRouteView<Host: DashboardIntegrationsHost>: View {
     }
 
     var body: some View {
-        switch route {
-        case .dashboard:
-            HAEmptyStateView(icon: .alertCircleOutlineIcon)
-        }
+        HAEmptyStateView(icon: .alertCircleOutlineIcon)
     }
 }
 
 #Preview {
     NavigationStack {
-        LoRaWANRouteView(route: .dashboard, host: DashboardPanelsPreviewHost())
+        LoRaWANRouteView(route: .overview, host: DashboardPanelsPreviewHost())
     }
 }

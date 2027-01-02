@@ -49,6 +49,10 @@ struct AppConstantsTests {
         )
     }
 
+    @Test func testServerPaths() {
+        #expect(AppConstants.ServerPaths.appIcon(slug: "core_mosquitto") == "/api/hassio/addons/core_mosquitto/icon")
+    }
+
     @Test func testQueryItemsRawValues() async throws {
         assert(AppConstants.QueryItems.openMoreInfoDialog.rawValue == "more-info-entity-id")
         assert(AppConstants.QueryItems.isComingFromAppIntent.rawValue == "isComingFromAppIntent")
