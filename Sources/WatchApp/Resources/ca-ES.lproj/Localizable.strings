@@ -368,8 +368,10 @@
 "watch.debug.complication_refresh.started.body" = "S'estan tornant a carregar %1$li complicacions: %2$@";
 "watch.debug.complication_refresh.started.title" = "S'ha començat a tornar a carregar les complicacions";
 "watch.entity_details.loading" = "S'està llegint l'estat actual…";
-"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
-"watch.entity_screen.stale" = "Couldn't refresh";
+"watch.entity_screen.hold_to_unlock" = "Mantén premut per desbloquejar";
+"watch.entity_screen.stale" = "No s'ha pogut actualitzar";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "No hi ha cap entitat compatible en aquesta àrea.";
 "watch.home.areas.section.controls.title" = "Controls";
 "watch.home.areas.section.sensors.title" = "Sensors";
@@ -380,6 +382,7 @@
 "watch.home.dashboard.unavailable" = "Això no està disponible al rellotge";
 "watch.home.device.empty" = "No hi ha cap entitat compatible per a aquest dispositiu.";
 "watch.home.device.part_of" = "Forma part de %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "Segur que vols executar «%@»?";
 "watch.home.run.error.lock_state_unknown" = "Encara no es coneix l'estat actual del pany, per això no s'ha enviat l'acció. Espera que es carregui l'estat i torna-ho a provar.";
 "watch.home.run.error.message" = "No s'ha pogut executar l'acció. És possible que l'Apple Watch no pugui accedir directament a aquest servidor.";

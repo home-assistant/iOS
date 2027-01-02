@@ -370,6 +370,8 @@
 "watch.entity_details.loading" = "正在读取当前状态……";
 "watch.entity_screen.hold_to_unlock" = "Hold to unlock";
 "watch.entity_screen.stale" = "Couldn't refresh";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "There are no compatible entities in this area.";
 "watch.home.areas.section.controls.title" = "控制";
 "watch.home.areas.section.sensors.title" = "传感器";
@@ -380,6 +382,7 @@
 "watch.home.dashboard.unavailable" = "您的手表不支持此功能";
 "watch.home.device.empty" = "There are no compatible entities for this device.";
 "watch.home.device.part_of" = "Part of %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "您确定要运行“%@”吗 ？";
 "watch.home.run.error.lock_state_unknown" = "The lock's current state isn't known yet, so the action wasn't sent. Wait for the state to load and try again.";
 "watch.home.run.error.message" = "The action couldn't be run. The Apple Watch may not be able to reach this server directly.";

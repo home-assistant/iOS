@@ -368,8 +368,10 @@
 "watch.debug.complication_refresh.started.body" = "%1$li個のコンプリケーションを再読み込み中：%2$@";
 "watch.debug.complication_refresh.started.title" = "コンプリケーションのリロードが開始されました";
 "watch.entity_details.loading" = "現在の状態を読み込み中…";
-"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
-"watch.entity_screen.stale" = "Couldn't refresh";
+"watch.entity_screen.hold_to_unlock" = "長押ししてロックを解除";
+"watch.entity_screen.stale" = "更新できませんでした";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "このエリアには、互換性のあるエンティティはありません。";
 "watch.home.areas.section.controls.title" = "コントロール";
 "watch.home.areas.section.sensors.title" = "センサー";
@@ -380,6 +382,7 @@
 "watch.home.dashboard.unavailable" = "これはウォッチでは利用できません";
 "watch.home.device.empty" = "このデバイスに対応するエンティティはありません。";
 "watch.home.device.part_of" = "一部 %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "「 %@ 」を実行してもよろしいですか?";
 "watch.home.run.error.lock_state_unknown" = "ロックの現在の状態がまだ不明なため、操作は送信されませんでした。状態が読み込まれるまで待ってから、もう一度試してください。";
 "watch.home.run.error.message" = "アクションを実行できませんでした。Apple Watchからは、このサーバーに直接アクセスできない可能性があります。";

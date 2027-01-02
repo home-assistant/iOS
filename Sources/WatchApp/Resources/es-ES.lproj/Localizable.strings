@@ -370,6 +370,8 @@
 "watch.entity_details.loading" = "Leyendo el estado actual…";
 "watch.entity_screen.hold_to_unlock" = "Hold to unlock";
 "watch.entity_screen.stale" = "Couldn't refresh";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "No hay entidades compatibles en esta zona.";
 "watch.home.areas.section.controls.title" = "Controles";
 "watch.home.areas.section.sensors.title" = "Sensores";
@@ -380,6 +382,7 @@
 "watch.home.dashboard.unavailable" = "This is not available on your watch";
 "watch.home.device.empty" = "No hay entidades compatibles con este dispositivo.";
 "watch.home.device.part_of" = "Parte de %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "¿Estás seguro de que quieres ejecutar \"%@\"?";
 "watch.home.run.error.lock_state_unknown" = "Aún se desconoce el estado actual de la cerradura, por lo que no se ha enviado la acción. Espera a que se cargue el estado e inténtalo de nuevo.";
 "watch.home.run.error.message" = "No se ha podido ejecutar la acción. Es posible que el Apple Watch no pueda conectarse directamente a este servidor.";

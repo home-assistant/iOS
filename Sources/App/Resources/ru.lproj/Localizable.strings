@@ -1090,6 +1090,8 @@
 "main_window_group_commands.other_entities.title" = "Другие объекты";
 "menu.application.about" = "О %@";
 "menu.application.preferences" = "Настройки…";
+"menu.application.settings" = "Settings…";
+"menu.edit.paste_and_match_style" = "Paste and Match Style";
 "menu.file.update_sensors" = "Обновление датчиков";
 "menu.help.help" = "%@ Помощь";
 "menu.status_item.quit" = "Выйти";
@@ -2942,6 +2944,8 @@ Home Assistant — это приложение с открытым исходн�
 "watch.entity_details.stale" = "Не удалось обновить данные с сервера. Возможно, это значение устарело.";
 "watch.entity_screen.hold_to_unlock" = "Hold to unlock";
 "watch.entity_screen.stale" = "Couldn't refresh";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "В этом пространстве нет совместимых объектов.";
 "watch.home.areas.section.controls.title" = "Управление";
 "watch.home.areas.section.sensors.title" = "Датчики";
@@ -2952,6 +2956,7 @@ Home Assistant — это приложение с открытым исходн�
 "watch.home.dashboard.unavailable" = "Это недоступно на ваших часах";
 "watch.home.device.empty" = "Для этого устройства нет совместимых объектов.";
 "watch.home.device.part_of" = "Часть %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "Вы уверены, что хотите запустить \"%@\"?";
 "watch.home.run.error.lock_state_unknown" = "Текущее состояние замка неизвестно, поэтому действие не было отправлено. Дождитесь загрузки состояния и повторите попытку.";
 "watch.home.run.error.message" = "Не удалось выполнить действие. Возможно, Apple Watch не могут напрямую подключиться к этому серверу.";

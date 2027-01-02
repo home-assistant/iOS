@@ -2365,7 +2365,7 @@ Komunikat o błędzie: {error}";
 "ui::panel::config::dashboard::people::secondary" = "Zarządzaj, kto ma dostęp do twojego domu";
 "ui::panel::config::dashboard::radio_frequency::main" = "Radio frequency";
 "ui::panel::config::dashboard::radio_frequency::secondary" = "Control radio-based devices.";
-"ui::panel::config::dashboard::reboot" = "Reboot";
+"ui::panel::config::dashboard::reboot" = "Uruchom ponownie";
 "ui::panel::config::dashboard::serial::main" = "Porty szeregowe";
 "ui::panel::config::dashboard::serial::secondary" = "Porty szeregowe i integracje z nich korzystające";
 "ui::panel::config::dashboard::system::main" = "System";

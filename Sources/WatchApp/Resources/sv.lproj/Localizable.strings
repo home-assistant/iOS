@@ -370,6 +370,8 @@
 "watch.entity_details.loading" = "Läser av aktuellt tillstånd…";
 "watch.entity_screen.hold_to_unlock" = "Hold to unlock";
 "watch.entity_screen.stale" = "Couldn't refresh";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "Det finns inga kompatibla entiteter i detta område.";
 "watch.home.areas.section.controls.title" = "Kontroller";
 "watch.home.areas.section.sensors.title" = "Sensorer";
@@ -380,6 +382,7 @@
 "watch.home.dashboard.unavailable" = "Det här är inte tillgängligt på din klocka";
 "watch.home.device.empty" = "Det finns inga entiteter som är kompatibla med den här enheten.";
 "watch.home.device.part_of" = "Ingår i %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "Är du säker på att du vill köra \"%@\"?";
 "watch.home.run.error.lock_state_unknown" = "Låsets aktuella status är ännu inte känd, så åtgärden skickades inte. Vänta tills statusen har laddats och försök igen.";
 "watch.home.run.error.message" = "Åtgärden kunde inte utföras. Apple Watch kan eventuellt inte ansluta direkt till den här servern.";

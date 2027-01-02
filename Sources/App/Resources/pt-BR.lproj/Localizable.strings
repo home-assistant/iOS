@@ -1090,6 +1090,8 @@ Este servidor requer um certificado de cliente (mTLS), mas a operação foi canc
 "main_window_group_commands.other_entities.title" = "Outras entidades";
 "menu.application.about" = "Sobre o %@";
 "menu.application.preferences" = "Preferências…";
+"menu.application.settings" = "Settings…";
+"menu.edit.paste_and_match_style" = "Paste and Match Style";
 "menu.file.update_sensors" = "Atualizar sensores";
 "menu.help.help" = "Ajuda do %@";
 "menu.status_item.quit" = "Sair";
@@ -1212,8 +1214,8 @@ Este servidor requer um certificado de cliente (mTLS), mas a operação foi canc
 "native_home.configuration.view_picker.header" = "Visualizações do dashboard";
 "native_home.configuration.view_picker.title_menu" = "Menu a partir do título";
 "native_home.configuration.view_picker.top_segmented" = "Seletor segmentado na parte superior";
-"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
-"native_home.configuration.view_swipe.title" = "Swipe between views";
+"native_home.configuration.view_swipe.footer" = "Deslize para a esquerda ou para a direita em um dashboard para ir para a visualização ao lado.";
+"native_home.configuration.view_swipe.title" = "Deslizar entre visualizações";
 "native_home.connection.disconnected" = "Não conectado a %@. Reconectando…";
 "native_home.connection.lost.message" = "%@ está fora de alcance. Você está vendo as últimas informações recebidas. Reconectando…";
 "native_home.connection.lost.reconnecting" = "Reconectando a %@…";
@@ -1321,8 +1323,8 @@ Adicione seu texto aqui, variáveis de template são compatíveis ✨";
 "native_home.more_info.settings.use_device_area_required" = "Uma entidade principal sempre usa a área do seu dispositivo.";
 "native_home.more_info.update.latest_version" = "Versão mais recente";
 "native_home.my_link.title" = "My Home Assistant";
-"native_home.notifications.swipe_to_dismiss" = "Swipe left on a notification to dismiss it.";
-"native_home.notifications.swipe_to_dismiss_right_to_left" = "Swipe right on a notification to dismiss it.";
+"native_home.notifications.swipe_to_dismiss" = "Deslize uma notificação para a esquerda para dispensá-la.";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "Deslize uma notificação para a direita para dispensá-la.";
 "native_home.profile.server_settings" = "Configurações do servidor";
 "native_home.profile.server_settings_text" = "Para sair deste servidor ou removê-lo, use as configurações do app.";
 "native_home.profile.server_settings_title" = "Abrir as configurações do app?";
@@ -2944,6 +2946,8 @@ O servidor só responde enquanto o aplicativo está aberto, e para quando você 
 "watch.entity_details.stale" = "Não foi possível atualizar a partir do servidor. Este valor pode estar desatualizado.";
 "watch.entity_screen.hold_to_unlock" = "Segurar para destrancar";
 "watch.entity_screen.stale" = "Não foi possível atualizar";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "Não há entidades compatíveis nesta área.";
 "watch.home.areas.section.controls.title" = "Controles";
 "watch.home.areas.section.sensors.title" = "Sensores";
@@ -2954,6 +2958,7 @@ O servidor só responde enquanto o aplicativo está aberto, e para quando você 
 "watch.home.dashboard.unavailable" = "Isto não está disponível no seu relógio";
 "watch.home.device.empty" = "Não há entidades compatíveis deste dispositivo.";
 "watch.home.device.part_of" = "Parte de %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "Tem certeza de que deseja executar \"%@\"?";
 "watch.home.run.error.lock_state_unknown" = "O estado atual da fechadura ainda não é conhecido, então a ação não foi enviada. Aguarde o estado carregar e tente novamente.";
 "watch.home.run.error.message" = "A ação não pôde ser executada. O Apple Watch pode não conseguir acessar este servidor diretamente.";

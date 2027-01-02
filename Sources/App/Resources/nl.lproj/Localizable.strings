@@ -1090,6 +1090,8 @@ Deze server vereist een clientcertificaat (mTLS), maar de bewerking is geannulee
 "main_window_group_commands.other_entities.title" = "Andere entiteiten";
 "menu.application.about" = "Over %@";
 "menu.application.preferences" = "Voorkeuren…";
+"menu.application.settings" = "Settings…";
+"menu.edit.paste_and_match_style" = "Paste and Match Style";
 "menu.file.update_sensors" = "Sensoren bijwerken";
 "menu.help.help" = "%@ Help";
 "menu.status_item.quit" = "Afsluiten";
@@ -2944,6 +2946,8 @@ De server reageert alleen zolang de app geopend is en stopt zodra je de app afsl
 "watch.entity_details.stale" = "Kon niet vernieuwen vanaf de server. Deze waarde is mogelijk verouderd.";
 "watch.entity_screen.hold_to_unlock" = "Hold to unlock";
 "watch.entity_screen.stale" = "Couldn't refresh";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "Er zijn geen geschikte entiteiten in deze ruimte.";
 "watch.home.areas.section.controls.title" = "Bediening";
 "watch.home.areas.section.sensors.title" = "Sensoren";
@@ -2954,6 +2958,7 @@ De server reageert alleen zolang de app geopend is en stopt zodra je de app afsl
 "watch.home.dashboard.unavailable" = "This is not available on your watch";
 "watch.home.device.empty" = "Er zijn geen geschikte entiteiten voor dit apparaat.";
 "watch.home.device.part_of" = "Onderdeel van %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "Weet je zeker dat je \"%@\" wilt uitvoeren?";
 "watch.home.run.error.lock_state_unknown" = "De huidige status van het slot is nog niet bekend, dus de actie is niet verzonden. Wacht tot de status is geladen en probeer het opnieuw.";
 "watch.home.run.error.message" = "De actie kon niet worden uitgevoerd. De Apple Watch kan deze server mogelijk niet rechtstreeks bereiken.";

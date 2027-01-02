@@ -1090,6 +1090,8 @@ Ez a szerver kliens tanúsítványt (mTLS) igényel, de a művelet megszakítva.
 "main_window_group_commands.other_entities.title" = "Egyéb entitások";
 "menu.application.about" = "%@ névjegye";
 "menu.application.preferences" = "Beállítások...";
+"menu.application.settings" = "Settings…";
+"menu.edit.paste_and_match_style" = "Paste and Match Style";
 "menu.file.update_sensors" = "Érzékelők frissítése";
 "menu.help.help" = "%@ Súgó";
 "menu.status_item.quit" = "Kilépés";
@@ -2943,6 +2945,8 @@ A szerver csak addig válaszol, amíg az alkalmazás meg van nyitva, és leáll,
 "watch.entity_details.stale" = "Nem sikerült frissíteni a szerverről. Ez az érték elavult lehet.";
 "watch.entity_screen.hold_to_unlock" = "Hold to unlock";
 "watch.entity_screen.stale" = "Couldn't refresh";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "Ebben a területben nincsenek kompatibilis entitások.";
 "watch.home.areas.section.controls.title" = "Vezérlők";
 "watch.home.areas.section.sensors.title" = "Érzékelők";
@@ -2953,6 +2957,7 @@ A szerver csak addig válaszol, amíg az alkalmazás meg van nyitva, és leáll,
 "watch.home.dashboard.unavailable" = "This is not available on your watch";
 "watch.home.device.empty" = "Ehhez az eszközhöz nincsenek kompatibilis entitások.";
 "watch.home.device.part_of" = "Része: %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "Biztosan futtatni szeretné: \"%@\"?";
 "watch.home.run.error.lock_state_unknown" = "A zár aktuális állapota még nem ismert, ezért a művelet nem lett elküldve. Várja meg, amíg az állapot betöltődik, majd próbálja újra.";
 "watch.home.run.error.message" = "A művelet nem hajtható végre. Előfordulhat, hogy az Apple Watch nem tudja közvetlenül elérni ezt a szervert.";
