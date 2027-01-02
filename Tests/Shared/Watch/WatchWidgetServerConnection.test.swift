@@ -40,24 +40,13 @@ struct WatchWidgetServerConnectionTests {
         }
     }
 
-    @Test func readingTakesOverALegacyValueWithoutItsTokens() throws {
+    @Test func aLegacyValueIsReadUntilTheAppWritesItsOwn() throws {
         try withDefaults { defaults in
             defaults.set(legacyData, forKey: WatchWidgetServerConnection.legacyDefaultsKey)
-
             #expect(WatchWidgetServerConnection.read(from: defaults) == [connection])
+            // Only the app writes, so that an old list never replaces a newer one.
+            #expect(defaults.object(forKey: WatchWidgetServerConnection.defaultsKey) == nil)
 
-            #expect(defaults.object(forKey: WatchWidgetServerConnection.legacyDefaultsKey) == nil)
-            let data = try #require(defaults.data(forKey: WatchWidgetServerConnection.defaultsKey))
-            let text = try #require(String(data: data, encoding: .utf8))
-            #expect(!text.contains("refresh"))
-            #expect(!text.contains("access"))
-            #expect(WatchWidgetServerConnection.read(from: defaults) == [connection])
-        }
-    }
-
-    @Test func writingRemovesALegacyValue() throws {
-        try withDefaults { defaults in
-            defaults.set(legacyData, forKey: WatchWidgetServerConnection.legacyDefaultsKey)
             WatchWidgetServerConnection.write([], to: defaults)
             #expect(defaults.object(forKey: WatchWidgetServerConnection.legacyDefaultsKey) == nil)
             #expect(WatchWidgetServerConnection.read(from: defaults).isEmpty)
@@ -68,7 +57,6 @@ struct WatchWidgetServerConnectionTests {
         try withDefaults { defaults in
             defaults.set(Data("not json".utf8), forKey: WatchWidgetServerConnection.legacyDefaultsKey)
             #expect(WatchWidgetServerConnection.read(from: defaults).isEmpty)
-            #expect(defaults.object(forKey: WatchWidgetServerConnection.legacyDefaultsKey) == nil)
 
             defaults.set(Data("not json".utf8), forKey: WatchWidgetServerConnection.defaultsKey)
             #expect(WatchWidgetServerConnection.read(from: defaults).isEmpty)

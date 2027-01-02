@@ -115,7 +115,8 @@ enum ComplicationStateFetcher {
     }
 
     /// What the watch-widget extension needs to reach this server on its own WidgetKit budget (it can't link
-    /// the networking stack to derive these itself), or nil when the watch has no address for it right now.
+    /// the networking stack to derive these itself), or nil when the watch has no address for it that
+    /// may be used right now.
     static func connection(for server: Server) async -> WatchWidgetServerConnection? {
         guard let baseURL = await server.activeURL() else { return nil }
         return WatchWidgetServerConnection(

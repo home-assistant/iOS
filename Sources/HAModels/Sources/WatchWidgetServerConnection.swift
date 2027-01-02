@@ -41,16 +41,12 @@ public struct WatchWidgetServerConnection: Codable, Equatable, Sendable {
         defaults.removeObject(forKey: legacyDefaultsKey)
     }
 
-    /// Read the stored connections from the shared app group (empty when absent/undecodable). What an older
-    /// version stored is taken over without its tokens, by whichever of the app and the widget is first.
+    /// Read the stored connections from the shared app group (empty when absent/undecodable). Until the app
+    /// first writes them after an update, they come from what the older version stored.
     public static func read(from defaults: UserDefaults?) -> [WatchWidgetServerConnection] {
-        guard let defaults else { return [] }
-        if let data = defaults.data(forKey: defaultsKey) {
-            return (try? JSONDecoder().decode([WatchWidgetServerConnection].self, from: data)) ?? []
+        guard let data = defaults?.data(forKey: defaultsKey) ?? defaults?.data(forKey: legacyDefaultsKey) else {
+            return []
         }
-        guard let data = defaults.data(forKey: legacyDefaultsKey) else { return [] }
-        let connections = (try? JSONDecoder().decode([WatchWidgetServerConnection].self, from: data)) ?? []
-        write(connections, to: defaults)
-        return connections
+        return (try? JSONDecoder().decode([WatchWidgetServerConnection].self, from: data)) ?? []
     }
 }

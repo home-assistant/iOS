@@ -109,6 +109,33 @@ struct WatchWidgetSessionStoreTests {
         #expect(refusedAgain.accessToken == nil)
     }
 
+    @Test func nothingIsKeptForASessionThatWasReplaced() throws {
+        try signIn(expiresIn: 600)
+        let earlier = try session()
+        try signIn(refresh: "new-refresh", expiresIn: 600)
+        let items = keychain.items
+
+        store.reject(earlier)
+        let kept = store.keep(accessToken: "widget", expiration: now.addingTimeInterval(1800), for: earlier)
+
+        #expect(kept == nil)
+        #expect(keychain.items == items)
+    }
+
+    @Test func refusingAnOlderTokenLaterDoesNotBringTheNewerOneBack() throws {
+        try signIn(expiresIn: 600)
+        let first = try session()
+        let second = try #require(store.keep(
+            accessToken: "widget",
+            expiration: now.addingTimeInterval(1800),
+            for: first
+        ))
+        store.reject(second)
+        store.reject(first)
+        let refused = try session()
+        #expect(refused.accessToken == nil)
+    }
+
     @Test func refusingASessionWithoutATokenChangesNothing() throws {
         try signIn(expiresIn: 0)
         let items = keychain.items

@@ -9,6 +9,8 @@ public struct WatchWidgetSessionStore {
     public static let accessTokenService = "io.home-assistant.watch-widget-access-tokens"
     /// A token this close to its end is not used, as it could lapse on the way.
     private static let expirationMargin: TimeInterval = 60
+    /// Complications refresh at the same time in one process, and each change starts from what is stored.
+    private static let lock = NSLock()
 
     private let keychain: KeychainItemStore
     private let now: () -> Date
@@ -20,11 +22,7 @@ public struct WatchWidgetSessionStore {
 
     /// The session with a server, or nil when the watch is not signed in to it.
     public func session(forServerId serverId: String) -> WatchWidgetSession? {
-        guard let data = keychain.read(ServerKeychainRecord.service, serverId),
-              let token = try? JSONDecoder().decode(ServerKeychainRecord.self, from: data).tokenInfo,
-              !token.refreshToken.isEmpty else {
-            return nil
-        }
+        guard let token = appToken(forServerId: serverId) else { return nil }
 
         let own = accessToken(forServerId: serverId, refreshToken: token.refreshToken)
         let earliestEnd = max(own.rejectedExpiration, now().addingTimeInterval(Self.expirationMargin))
@@ -40,16 +38,17 @@ public struct WatchWidgetSessionStore {
     }
 
     /// Keeps an access token that was asked for with the session's refresh token, and returns the session
-    /// with it.
+    /// with it, or nil when the watch was signed out or in anew meanwhile.
     public func keep(
         accessToken: String,
         expiration: Date,
         for session: WatchWidgetSession
-    ) -> WatchWidgetSession {
-        var own = self.accessToken(forServerId: session.serverId, refreshToken: session.refreshToken)
-        own.accessToken = accessToken
-        own.expiration = expiration
-        write(own, forServerId: session.serverId)
+    ) -> WatchWidgetSession? {
+        let isKept = update(session) {
+            $0.accessToken = accessToken
+            $0.expiration = expiration
+        }
+        guard isKept else { return nil }
         return WatchWidgetSession(
             serverId: session.serverId,
             refreshToken: session.refreshToken,
@@ -63,12 +62,10 @@ public struct WatchWidgetSessionStore {
     /// and enough of them get the watch banned.
     public func reject(_ session: WatchWidgetSession) {
         guard let expiration = session.expiration else { return }
-        var own = accessToken(forServerId: session.serverId, refreshToken: session.refreshToken)
-        own.rejectedExpiration = max(own.rejectedExpiration, expiration)
-        write(own, forServerId: session.serverId)
+        update(session) { $0.rejectedExpiration = max($0.rejectedExpiration, expiration) }
     }
 
-    /// Removes what the extension kept for a server the watch no longer shows or is signed in to.
+    /// Removes what the extension kept for a server the watch is no longer signed in to.
     public func forget(serverId: String) {
         keychain.remove(Self.accessTokenService, serverId)
     }
@@ -83,9 +80,23 @@ public struct WatchWidgetSessionStore {
         return own
     }
 
-    private func write(_ own: WatchWidgetAccessToken, forServerId serverId: String) {
+    private func appToken(forServerId serverId: String) -> ServerKeychainRecord.Token? {
+        keychain.read(ServerKeychainRecord.service, serverId)
+            .flatMap { try? JSONDecoder().decode(ServerKeychainRecord.self, from: $0).tokenInfo }
+            .flatMap { $0.refreshToken.isEmpty ? nil : $0 }
+    }
+
+    /// Changes what is kept for the session, unless it is no longer the one the watch has.
+    @discardableResult
+    private func update(_ session: WatchWidgetSession, _ change: (inout WatchWidgetAccessToken) -> Void) -> Bool {
+        Self.lock.lock()
+        defer { Self.lock.unlock() }
+        guard appToken(forServerId: session.serverId)?.refreshToken == session.refreshToken else { return false }
+        var own = accessToken(forServerId: session.serverId, refreshToken: session.refreshToken)
+        change(&own)
         if let data = try? JSONEncoder().encode(own) {
-            keychain.write(data, Self.accessTokenService, serverId)
+            keychain.write(data, Self.accessTokenService, session.serverId)
         }
+        return true
     }
 }

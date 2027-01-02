@@ -97,9 +97,12 @@ enum WatchWidgetLiveFetch {
     ) async -> String {
         guard !configs.isEmpty else { return "Failed: no complication configurations found" }
 
+        // Only the servers of the targets: another one that is offline would use up the time there is.
+        let serverIds = Set(targets.map(\.serverId))
         let stored = WatchWidgetServerConnection
             .read(from: UserDefaults(suiteName: WatchWidgetConstants.appGroupID))
-        guard !stored.isEmpty else { return "Failed: no servers stored by the watch app" }
+            .filter { serverIds.contains($0.serverId) }
+        guard !stored.isEmpty else { return "Failed: server not stored by the watch app" }
 
         // Ensure each server's access token is valid before touching `/api/states`. If it's at/near
         // expiry we refresh it ourselves (a plain `POST /auth/token`); if we can't get a valid token we
@@ -226,15 +229,9 @@ enum WatchWidgetLiveFetch {
             return nil
         }
         let ttl = (json["expires_in"] as? Double) ?? (json["expires_in"] as? Int).map(Double.init) ?? 1800
-        return ServerAccess(
-            connection: connection,
-            session: sessions.keep(
-                accessToken: accessToken,
-                expiration: Date(timeIntervalSinceNow: ttl),
-                for: session
-            ),
-            accessToken: accessToken
-        )
+        return sessions
+            .keep(accessToken: accessToken, expiration: Date(timeIntervalSinceNow: ttl), for: session)
+            .map { ServerAccess(connection: connection, session: $0, accessToken: accessToken) }
     }
 
     /// `application/x-www-form-urlencoded` body: percent-encode everything but the RFC 3986 unreserved set

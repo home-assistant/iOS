@@ -737,29 +737,41 @@ enum WatchWidgetComplicationSnapshotStore {
     /// Tells the widget extension which servers the watch is signed in to now, without waiting for a refresh.
     static func updateConnections() {
         Task {
-            await writeWidgetConnections(to: UserDefaults(suiteName: AppConstants.AppGroupID))
+            await ConnectionsWriter.shared.write(to: UserDefaults(suiteName: AppConstants.AppGroupID))
         }
     }
 
     /// Write how to reach each server to the shared app group for the widget extension, which reads the tokens
     /// from the Keychain itself.
     private static func writeWidgetConnections(to defaults: UserDefaults?) async {
-        let previous = Dictionary(
-            WatchWidgetServerConnection.read(from: defaults).map { ($0.serverId, $0) },
-            uniquingKeysWith: { first, _ in first }
-        )
+        let previousIds = Set(WatchWidgetServerConnection.read(from: defaults).map(\.serverId))
         var connections: [WatchWidgetServerConnection] = []
         for server in Current.servers.shownOnWatch where server.info.hasWatchSession {
-            // Without an address right now, the last one may still be good when the widget needs it.
-            if let connection = await ComplicationStateFetcher.connection(for: server)
-                ?? previous[server.identifier.rawValue] {
+            if let connection = await ComplicationStateFetcher.connection(for: server) {
                 connections.append(connection)
             }
         }
         WatchWidgetServerConnection.write(connections, to: defaults)
 
-        let sessions = WatchWidgetSessionStore()
-        Set(previous.keys).subtracting(connections.map(\.serverId)).forEach(sessions.forget)
+        let signedInIds = Current.servers.all.filter(\.info.hasWatchSession).map(\.identifier.rawValue)
+        previousIds.subtracting(signedInIds).forEach(WatchWidgetSessionStore().forget)
+    }
+
+    /// Writes one after the other, as finding a server's address takes a while: the last one to start has the
+    /// newest list of servers, so it has to be the last one to end too.
+    private actor ConnectionsWriter {
+        static let shared = ConnectionsWriter()
+
+        private var last: Task<Void, Never>?
+
+        func write(to defaults: UserDefaults?) async {
+            let task = Task { [last] in
+                await last?.value
+                await writeWidgetConnections(to: defaults)
+            }
+            last = task
+            await task.value
+        }
     }
 
     /// Serializes `refresh()` so overlapping triggers share one run instead of racing.
@@ -836,7 +848,7 @@ enum WatchWidgetComplicationSnapshotStore {
         // Hand the widget everything it needs to self-fetch on its own WidgetKit budget (so complications
         // stay fresh even when this WatchApp isn't woken). Best-effort; a missing connection just means the
         // widget keeps its last-known value until we write one.
-        await writeWidgetConnections(to: defaults)
+        await ConnectionsWriter.shared.write(to: defaults)
 
         // GRDB is the single source of truth on the watch (populated by the background context and the
         // reload mirror). Legacy complications render synchronously from their server-rendered data.
