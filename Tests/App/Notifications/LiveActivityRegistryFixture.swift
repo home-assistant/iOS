@@ -12,12 +12,20 @@ final class LiveActivityRegistryFixture: @unchecked Sendable {
     let webhooks = LiveActivityRecordingWebhooks()
     let notifications = LiveActivityRecordingNotificationDispatcher()
     private let tagPrefix = "registry-test-\(UUID().uuidString.prefix(8))"
+    private let defaultsSuiteName = "live-activity-fixture-\(UUID().uuidString)"
+    let reportedTokenDefaults: UserDefaults?
     private(set) var storedPushToStartToken: String?
 
     init() {
+        self.reportedTokenDefaults = UserDefaults(suiteName: defaultsSuiteName)
+        reportedTokenDefaults?.removePersistentDomain(forName: defaultsSuiteName)
         Current.servers = servers
         Current.webhooks = webhooks
         Current.notificationDispatcher = notifications
+    }
+
+    deinit {
+        reportedTokenDefaults?.removePersistentDomain(forName: defaultsSuiteName)
     }
 
     /// Adds a server whose webhook resolves to a closed loopback port, or to nothing when `reachable` is false.
@@ -33,11 +41,21 @@ final class LiveActivityRegistryFixture: @unchecked Sendable {
         "\(tagPrefix)-\(name)"
     }
 
-    func registry() -> LiveActivityRegistry {
-        LiveActivityRegistry(pushToStartTokenStore: .init(
-            read: { [weak self] in self?.storedPushToStartToken },
-            write: { [weak self] in self?.storedPushToStartToken = $0 }
-        ))
+    func registry(
+        currentPushToken: @escaping @Sendable (Activity<HALiveActivityAttributes>) -> Data? = { $0.pushToken }
+    ) -> LiveActivityRegistry {
+        LiveActivityRegistry(
+            pushToStartTokenStore: .init(
+                read: { [weak self] in self?.storedPushToStartToken },
+                write: { [weak self] in self?.storedPushToStartToken = $0 }
+            ),
+            reportedTokenDefaults: reportedTokenDefaults,
+            currentPushToken: currentPushToken
+        )
+    }
+
+    func hasReportedToken(forTag tag: String) -> Bool {
+        reportedTokenDefaults?.stringArray(forKey: LiveActivityRegistry.reportedTokenTagsKey)?.contains(tag) == true
     }
 
     /// Running activities carrying `tag`.

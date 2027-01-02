@@ -30,6 +30,7 @@ public enum BackgroundTask: String {
     case panelsSave = "panels-save"
     case appIconShortcutItems = "app-icon-shortcut-items"
     case frontendThemeSave = "frontend-theme-save"
+    case liveActivityTokenReport = "live-activity-token-report"
 }
 
 public enum BackgroundTaskError: Error {
