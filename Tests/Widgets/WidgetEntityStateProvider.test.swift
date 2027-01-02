@@ -1,6 +1,7 @@
 @testable import HomeAssistant
 
 import Foundation
+import GRDB
 import HAKit
 @testable import Shared
 import SharedTesting
@@ -90,6 +91,34 @@ struct WidgetEntityStateProviderTests {
         #expect(!cache.isInvalidated(in: directory))
     }
 
+    @available(iOS 17, *)
+    @Test func aGroupedSensorValueIsNotRoundedAgain() async throws {
+        let cacheURL = Self.temporaryURL()
+        defer { try? FileManager.default.removeItem(at: cacheURL) }
+        let power = MagicItem(id: "sensor.power", serverId: "state-server", type: .entity)
+        let database = try SettingsTestDatabase.make()
+        try await database.write { db in
+            try EntityRegistryListForDisplay.Entity(
+                serverId: power.serverId,
+                entityId: power.id,
+                decimalPlaces: 0
+            ).insert(db)
+        }
+        Current.database = { database }
+        Current.locale = { Locale(identifier: "de_DE") }
+        _ = install { _ in
+            .success(HAData(value: [
+                "state": "2448",
+                "attributes": ["unit_of_measurement": "W"],
+            ]))
+        }
+
+        let states = await Self.provider(cacheURL: cacheURL).states(showStates: true, items: [power])
+
+        #expect(states[power]?.rawState == "2448")
+        #expect(states[power]?.value == "2.448 W")
+    }
+
     /// A stale cache is refreshed; an item whose fetch fails keeps its cached state, items the
     /// filter rejects or that name no known server are left out, and the result is cached.
     @available(iOS 17, *)
@@ -121,7 +150,7 @@ struct WidgetEntityStateProviderTests {
             items: [Self.light, failing, unknownServer, noDomain, filtered]
         )
 
-        #expect(states[Self.light]?.value == "On|%")
+        #expect(states[Self.light]?.value == "On %")
         #expect(states[Self.light]?.rawState == "on")
         #expect(states[failing]?.value == "Old")
         #expect(states[unknownServer] == nil)
@@ -176,8 +205,7 @@ struct WidgetEntityStateProviderTests {
             cacheURL: { cacheURL },
             shouldFetchStates: { shouldFetch },
             skipFetchLogMessage: skipMessage,
-            itemFilter: { $0.type != .script },
-            stateValueFormatter: { state, _, _ in "\(state.value)|\(state.unitOfMeasurement ?? "")" }
+            itemFilter: { $0.type != .script }
         )
     }
 

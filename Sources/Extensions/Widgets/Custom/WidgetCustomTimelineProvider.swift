@@ -126,9 +126,6 @@ struct WidgetCustomTimelineProvider: WidgetSingleEntryTimelineProvider {
             itemFilter: { item in
                 // No state needed for those domains
                 ![.script, .scene, .inputButton].contains(item.domain)
-            },
-            stateValueFormatter: { state, serverId, entityId in
-                "\(StatePrecision.adjustPrecision(serverId: serverId, entityId: entityId, stateValue: state.value)) \(state.unitOfMeasurement ?? "")"
             }
         )
 

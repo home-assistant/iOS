@@ -325,6 +325,7 @@ public class AppEnvironment {
     /// Provides current Date
     public var date: () -> Date = Date.init
     public var calendar: () -> Calendar = { Calendar.autoupdatingCurrent }
+    var locale: () -> Locale = { .current }
 
     /// Provides the Client Event store used for local logging.
     public var clientEventStore: ClientEventStoreProtocol = ClientEventStore()

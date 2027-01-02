@@ -4,10 +4,23 @@ import Testing
 
 @Suite("State Precision Tests")
 struct StatePrecisionTests {
-    @Test("Given grouped thousands and zero decimal places when adjusted then keeps full integer value with grouping")
+    @Test("A raw state with three decimal places rounds before localization")
+    func threeDecimalPlaces() {
+        for locale in ["fi_FI", "de_DE", "en_US"] {
+            let result = StatePrecision.adjustPrecision(
+                stateValue: "8.916",
+                decimalPlaces: 0,
+                locale: Locale(identifier: locale)
+            )
+
+            #expect(result == "9")
+        }
+    }
+
+    @Test("A raw integer uses the locale grouping separator")
     func groupedThousandsWithZeroDecimals() {
         let result = StatePrecision.adjustPrecision(
-            stateValue: "2.448",
+            stateValue: "2448",
             decimalPlaces: 0,
             locale: Locale(identifier: "de_DE")
         )
@@ -37,15 +50,15 @@ struct StatePrecisionTests {
         #expect(result == "-7,418")
     }
 
-    @Test("Given signed grouped value with dot separator when adjusted then keeps full integer magnitude")
-    func signedGroupedValueWithDotSeparator() {
+    @Test("A negative raw decimal rounds without treating the dot as grouping")
+    func negativeDecimalWithThreePlaces() {
         let result = StatePrecision.adjustPrecision(
             stateValue: "-7.418",
             decimalPlaces: 0,
             locale: Locale(identifier: "de_DE")
         )
 
-        #expect(result == "-7.418")
+        #expect(result == "-7")
     }
 
     @Test("Given signed grouped value with comma separator when adjusted then keeps full integer magnitude")
