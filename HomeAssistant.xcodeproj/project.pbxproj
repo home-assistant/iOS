@@ -5962,6 +5962,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Configuration/Entitlements/Launcher.entitlements;
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				HA_MAC_PROFILE_MACCATALYST_NO = "Mac Dev ID";
 				INFOPLIST_FILE = Sources/Launcher/Info.plist;
 				PRODUCT_NAME = "Home Assistant Launcher";
 				PROVISIONING_SUFFIX = .Launcher;

@@ -1,12 +1,5 @@
 # macOS platform specific lanes
 
-# The "Mac App Store" profiles are for Mac Catalyst and a native app is refused with them, so it has its own.
-# The launcher never was a Catalyst app.
-def mac_app_store_profile(developer_id_profile)
-  store = developer_id_profile.end_with?('Launcher') ? 'Mac App Store' : 'Mac App Store Native'
-  developer_id_profile.sub('Mac Dev ID', store)
-end
-
 platform :mac do
   # Notarizes the app and zips it with the ticket stapled, so that it opens on any Mac.
   private_lane :notarize_and_zip do |options|
@@ -66,7 +59,7 @@ platform :mac do
       output_directory: './build/macos',
       export_options: {
         signingStyle: 'manual',
-        provisioningProfiles: specifiers.transform_values { |v| mac_app_store_profile(v) }
+        provisioningProfiles: specifiers.transform_values { |v| v.sub('Mac Dev ID', 'Mac App Store') }
       }
     )
 
