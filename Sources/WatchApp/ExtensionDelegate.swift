@@ -734,26 +734,32 @@ enum WatchWidgetComplicationSnapshotStore {
         Task { await refresh() }
     }
 
-    /// Hands the widget extension the sessions the watch has now, without waiting for a refresh that may have
-    /// handed over the previous ones already.
-    static func updateCredentials() {
+    /// Tells the widget extension which servers the watch is signed in to now, without waiting for a refresh.
+    static func updateConnections() {
         Task {
-            await writeWidgetCredentials(to: UserDefaults(suiteName: AppConstants.AppGroupID))
+            await writeWidgetConnections(to: UserDefaults(suiteName: AppConstants.AppGroupID))
         }
     }
 
-    /// Write each server's self-fetch credential to the shared app group for the widget extension.
-    private static func writeWidgetCredentials(to defaults: UserDefaults?) async {
-        var credentials: [WatchWidgetServerCredential] = []
-        for server in Current.servers.shownOnWatch {
-            if let credential = await ComplicationStateFetcher.credential(for: server) {
-                credentials.append(credential)
+    /// Write how to reach each server to the shared app group for the widget extension, which reads the tokens
+    /// from the Keychain itself.
+    private static func writeWidgetConnections(to defaults: UserDefaults?) async {
+        let previous = Dictionary(
+            WatchWidgetServerConnection.read(from: defaults).map { ($0.serverId, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        var connections: [WatchWidgetServerConnection] = []
+        for server in Current.servers.shownOnWatch where server.info.hasWatchSession {
+            // Without an address right now, the last one may still be good when the widget needs it.
+            if let connection = await ComplicationStateFetcher.connection(for: server)
+                ?? previous[server.identifier.rawValue] {
+                connections.append(connection)
             }
         }
-        // Resolving an address or a token takes a while: a session that was replaced or ended meanwhile is not
-        // written over the newer one.
-        let sessions = Set(Current.servers.all.map(\.info.token.refreshToken))
-        WatchWidgetServerCredential.write(credentials.filter { sessions.contains($0.refreshToken) }, to: defaults)
+        WatchWidgetServerConnection.write(connections, to: defaults)
+
+        let sessions = WatchWidgetSessionStore()
+        Set(previous.keys).subtracting(connections.map(\.serverId)).forEach(sessions.forget)
     }
 
     /// Serializes `refresh()` so overlapping triggers share one run instead of racing.
@@ -828,9 +834,9 @@ enum WatchWidgetComplicationSnapshotStore {
         let defaults = UserDefaults(suiteName: AppConstants.AppGroupID)
 
         // Hand the widget everything it needs to self-fetch on its own WidgetKit budget (so complications
-        // stay fresh even when this WatchApp isn't woken). Best-effort; a missing credential just means the
-        // widget keeps its last-known value until we write a fresh one.
-        await writeWidgetCredentials(to: defaults)
+        // stay fresh even when this WatchApp isn't woken). Best-effort; a missing connection just means the
+        // widget keeps its last-known value until we write one.
+        await writeWidgetConnections(to: defaults)
 
         // GRDB is the single source of truth on the watch (populated by the background context and the
         // reload mirror). Legacy complications render synchronously from their server-rendered data.

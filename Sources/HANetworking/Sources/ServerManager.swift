@@ -1,4 +1,5 @@
 import HAKit
+import HAModels
 import KeychainAccess
 import UserNotifications
 
@@ -113,7 +114,7 @@ public final class ServerManagerImpl: ServerManager {
         observers.remove(observer)
     }
 
-    static let service = "io.home-assistant.servers"
+    static let service = ServerKeychainRecord.service
 
     private let cache = HAProtected<ServerCache>(value: .init())
 

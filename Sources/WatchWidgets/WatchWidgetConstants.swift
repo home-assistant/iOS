@@ -31,19 +31,23 @@ enum WatchWidgetConstants {
     /// complication, so concurrent claims never read-modify-write a shared blob.
     static let lastSelfFetchKeyPrefix = "watchWidgetComplicationLastSelfFetch-"
 
+    /// The widget's bundle id isn't suffixed with ".dev" in debug builds, so the build configuration is
+    /// detected at compile time rather than from the bundle id.
+    static var isDebug: Bool {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
+    }
+
     enum DeepLink {
         static let releaseScheme = "homeassistant"
         static let debugScheme = "homeassistant-dev"
         static let assistHost = "assist"
 
         static var scheme: String {
-            // The widget's bundle id isn't suffixed with ".dev" in debug builds, so detect the build
-            // configuration at compile time rather than from the bundle id.
-            #if DEBUG
-            debugScheme
-            #else
-            releaseScheme
-            #endif
+            isDebug ? debugScheme : releaseScheme
         }
 
         static var assistURL: URL? {
