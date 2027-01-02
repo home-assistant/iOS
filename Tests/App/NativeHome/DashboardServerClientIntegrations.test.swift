@@ -215,7 +215,7 @@ struct DashboardServerClientIntegrationsTests {
         }
         // And nothing is followed that no panel follows.
         #expect(names == DashboardServerClient.integrationsSubscriptions)
-        #expect(names.count == 24)
+        #expect(names.count == 25)
     }
 
     @Test func whatStartsSomethingIsKnown() {

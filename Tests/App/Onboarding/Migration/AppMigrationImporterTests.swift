@@ -33,4 +33,24 @@ struct AppMigrationImporterTests {
         #expect(columns.contains(missingColumn))
         #expect(kept == ["kept"])
     }
+
+    @Test func theMacsOwnIdentifierStaysBehind() throws {
+        let key = "macDeviceIdentifier"
+        let defaults = try #require(UserDefaults(suiteName: AppConstants.AppGroupID))
+        let carriedKey = "app-migration-carried"
+        let previous = defaults.string(forKey: key)
+        defer {
+            defaults.set(previous, forKey: key)
+            defaults.removeObject(forKey: carriedKey)
+        }
+
+        defaults.set("previous-app", forKey: key)
+        defaults.set("carried", forKey: carriedKey)
+        let payload = try AppMigrationExporter().makePayload(sessionID: UUID(), grantedPermissions: [])
+        let exported = try #require(
+            PropertyListSerialization.propertyList(from: payload.appGroupDefaults, format: nil) as? [String: Any]
+        )
+        #expect(exported[key] == nil)
+        #expect(exported[carriedKey] as? String == "carried")
+    }
 }

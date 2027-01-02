@@ -44,6 +44,14 @@ struct TVEnergyTests {
         #expect(collection.range.end < now)
     }
 
+    /// In the first hour of a day a collection opens on the day before, and the first card to follow it only
+    /// moves it to today.
+    private func collectionOnToday() -> TVEnergyCollection {
+        let collection = TVEnergyCollection(timeZone: zone)
+        collection.show(collection.range.containingNow(calendar: collection.calendar))
+        return collection
+    }
+
     /// Waits for what the cards bring about, for a while: what is expected of it then says it did not come.
     private func wait(until isMet: () -> Bool) async {
         let deadline = ContinuousClock.now + .seconds(20)
@@ -61,7 +69,7 @@ struct TVEnergyTests {
         context.loadStatisticsDuringPeriod = { request in
             ["solar": [DashboardStatisticsPoint(start: request.start, end: request.start, change: 1)]]
         }
-        let collection = TVEnergyCollection(timeZone: zone)
+        let collection = collectionOnToday()
         let card = Task { await collection.follow(context) }
         await wait { collection.data != nil }
         card.cancel()
@@ -91,7 +99,7 @@ struct TVEnergyTests {
                 ($0, DashboardStatisticMetadata(statisticId: $0, unit: $0 == "water" ? "m³" : "kWh"))
             })
         }
-        let collection = TVEnergyCollection(timeZone: zone)
+        let collection = collectionOnToday()
         let cards = (0 ..< 4).map { _ in Task { await collection.follow(context) } }
         await wait { collection.data != nil }
         cards.forEach { $0.cancel() }
@@ -112,7 +120,7 @@ struct TVEnergyTests {
         context.energyPreferences = EnergyDashboardPreferences(sources: [
             .solar(EnergySolarSource(statistic: "solar")),
         ])
-        let collection = TVEnergyCollection(timeZone: zone)
+        let collection = collectionOnToday()
         let card = Task { await collection.follow(context) }
         await wait { collection.hasFailed }
         card.cancel()

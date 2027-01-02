@@ -319,14 +319,14 @@ extension MacWebViewTitleBar {
                     identifier: itemIdentifier,
                     label: L10n.Mac.Copy.accessibilityLabel,
                     symbol: .docOnDoc,
-                    action: #selector(copyCurrentSelectedContent)
+                    action: #selector(copySelection)
                 )
             case .homeAssistantPaste:
                 toolbarItem(
                     identifier: itemIdentifier,
                     label: L10n.Mac.Paste.accessibilityLabel,
                     symbol: .docOnClipboard,
-                    action: #selector(pasteContent)
+                    action: #selector(pasteClipboard)
                 )
             case .homeAssistantOpenInSafari:
                 toolbarItem(
@@ -363,8 +363,6 @@ extension MacWebViewTitleBar {
                 .homeAssistantForward,
                 .homeAssistantRefresh,
                 .flexibleSpace,
-                .homeAssistantCopy,
-                .homeAssistantPaste,
                 .homeAssistantOpenInSafari,
             ]
             if Current.servers.all.count > 1 {
@@ -658,12 +656,20 @@ extension MacWebViewTitleBar {
             webViewController?.refresh()
         }
 
-        @objc private func copyCurrentSelectedContent() {
-            webViewController?.copyCurrentSelectedContent()
+        @objc private func copySelection() {
+            #if os(macOS)
+            webViewController?.webView?.tryToPerform(#selector(NSText.copy(_:)), with: nil)
+            #else
+            webViewController?.webView?.copy(nil)
+            #endif
         }
 
-        @objc private func pasteContent() {
-            webViewController?.pasteContent()
+        @objc private func pasteClipboard() {
+            #if os(macOS)
+            webViewController?.webView?.tryToPerform(#selector(NSText.paste(_:)), with: nil)
+            #else
+            webViewController?.webView?.paste(nil)
+            #endif
         }
 
         @objc private func openServerInSafari() {
