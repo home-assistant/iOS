@@ -3,7 +3,11 @@ import HADesignSystemKit
 import HAKit
 import SFSafeSymbols
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// Decides what the watch shows for an entity: which kind of screen its domain and device class
 /// get, what it says, its colour, and what each control calls.
@@ -197,8 +201,15 @@ public struct WatchEntityScreenBuilder {
     public static func usesDarkText(on color: Color) -> Bool {
         var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
         var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0
+        #if os(macOS)
+        // AppKit raises when asked for the components of a color that is not in an RGB space.
+        let resolved = NSColor(color).usingColorSpace(.extendedSRGB) ?? .black
+        #else
         let resolved = UIColor(color)
-        resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        #endif
+        if let components = resolved.rgbaComponents {
+            (red, green, blue, alpha) = components
+        }
         resolved.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
         func linear(_ channel: CGFloat) -> CGFloat {
             channel <= 0.03928 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)

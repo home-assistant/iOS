@@ -2,7 +2,6 @@ import Foundation
 import GRDB
 import HAModels
 import HANetworking
-import KeychainAccess
 import Shared
 
 /// Packages the previous app's setup. Runs off the main thread; the database snapshot can be large.
@@ -84,7 +83,7 @@ struct AppMigrationExporter {
 
     private func keychainItems() -> [AppMigrationPayload.KeychainItem] {
         AppMigrationKeychainStore.transferred.flatMap { store -> [AppMigrationPayload.KeychainItem] in
-            let keychain = Keychain(service: store.service)
+            let keychain = AppConstants.AppKeychain(service: store.service)
             return keychain.allKeys().compactMap { key in
                 guard let data = try? keychain.getData(key) else { return nil }
                 return AppMigrationPayload.KeychainItem(store: store, key: key, data: data)

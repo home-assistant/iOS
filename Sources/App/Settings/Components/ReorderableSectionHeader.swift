@@ -20,6 +20,7 @@ struct ReorderableSectionHeader: View {
             Button(action: toggleEditing) {
                 Text(isEditing ? L10n.doneLabel : L10n.editLabel)
                     .textCase(nil)
+                    .foregroundStyle(.tint)
             }
             .buttonStyle(.borderless)
         }

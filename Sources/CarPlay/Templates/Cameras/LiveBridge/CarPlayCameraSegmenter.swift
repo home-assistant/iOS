@@ -1,3 +1,4 @@
+#if !os(macOS)
 import AVFoundation
 import Shared
 import UniformTypeIdentifiers
@@ -170,3 +171,4 @@ extension CarPlayCameraSegmenter: AVAssetWriterDelegate {
         }
     }
 }
+#endif

@@ -1,6 +1,10 @@
 import QuartzCore
 import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// Plays an animated SVG natively: the document's layer tree from `SVGLayerRenderer`, fitted into
 /// the view's bounds the way `preserveAspectRatio="xMidYMid meet"` fits it, with its CSS animations
@@ -10,19 +14,29 @@ import UIKit
 /// animations when the app is suspended, so the view re-adds any that are missing when it returns
 /// to a window or the app to the foreground. All of them restart together, which keeps staggered
 /// keyframes in step. With Reduce Motion on the document shows its first frame instead.
-final class AnimatedSVGLayerView: UIView {
+final class AnimatedSVGLayerView: PlatformView {
     private let document: SVGDocument
     private let contentLayer: CALayer
-    private let animations: [SVGLayerAnimation]
+    private let layerAnimations: [SVGLayerAnimation]
     private let reduceMotion: () -> Bool
 
-    init(document: SVGDocument, reduceMotion: @escaping () -> Bool = { UIAccessibility.isReduceMotionEnabled }) {
+    init(document: SVGDocument, reduceMotion: @escaping () -> Bool = AnimatedSVGLayerView.systemReducesMotion) {
         self.document = document
         let rendered = SVGLayerRenderer.render(document)
         self.contentLayer = rendered.rootLayer
-        self.animations = rendered.animations
+        self.layerAnimations = rendered.animations
         self.reduceMotion = reduceMotion
         super.init(frame: .zero)
+        #if os(macOS)
+        wantsLayer = true
+        layer?.addSublayer(contentLayer)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self,
+            selector: #selector(refreshAnimations),
+            name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+            object: nil
+        )
+        #else
         isOpaque = false
         backgroundColor = .clear
         isUserInteractionEnabled = false
@@ -39,6 +53,7 @@ final class AnimatedSVGLayerView: UIView {
                 object: nil
             )
         }
+        #endif
     }
 
     @available(*, unavailable)
@@ -46,13 +61,47 @@ final class AnimatedSVGLayerView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    var hasAnimations: Bool { !animations.isEmpty }
+    var hasAnimations: Bool { !layerAnimations.isEmpty }
 
     /// Whether every animation is attached to its layer.
-    var isAnimating: Bool { hasAnimations && animations.allSatisfy(\.isRunning) }
+    var isAnimating: Bool { hasAnimations && layerAnimations.allSatisfy(\.isRunning) }
 
+    private static func systemReducesMotion() -> Bool {
+        #if os(macOS)
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        #else
+        UIAccessibility.isReduceMotionEnabled
+        #endif
+    }
+
+    #if os(macOS)
+    /// The drawing's origin is its top left corner, as on iOS.
+    override var isFlipped: Bool { true }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func layout() {
+        super.layout()
+        fitContent()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        refreshAnimations()
+    }
+    #else
     override func layoutSubviews() {
         super.layoutSubviews()
+        fitContent()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        refreshAnimations()
+    }
+    #endif
+
+    private func fitContent() {
         let viewBox = document.viewBox
         let scale = min(bounds.width / viewBox.width, bounds.height / viewBox.height)
         CATransaction.begin()
@@ -60,11 +109,6 @@ final class AnimatedSVGLayerView: UIView {
         contentLayer.position = CGPoint(x: bounds.midX, y: bounds.midY)
         contentLayer.transform = CATransform3DMakeScale(scale, scale, 1)
         CATransaction.commit()
-    }
-
-    override func didMoveToWindow() {
-        super.didMoveToWindow()
-        refreshAnimations()
     }
 
     @objc private func refreshAnimations() {
@@ -78,13 +122,13 @@ final class AnimatedSVGLayerView: UIView {
 
     private func startAnimations(at beginTime: CFTimeInterval) {
         stopAnimations()
-        for animation in animations {
+        for animation in layerAnimations {
             animation.start(at: beginTime)
         }
     }
 
     private func stopAnimations() {
-        for animation in animations {
+        for animation in layerAnimations {
             animation.layer.removeAnimation(forKey: animation.key)
         }
     }

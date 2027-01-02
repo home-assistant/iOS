@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Turns a widget's values into placeholders from the tap on its reload control until the next
 /// entry arrives. See `WidgetReloadToggleStyle` for how.
-@available(iOS 17, *)
+@available(iOS 17, macOS 14, *)
 struct WidgetReloadableModifier<Intent: AppIntent>: ViewModifier {
     let isReloadable: Bool
     let intent: Intent
@@ -14,7 +14,7 @@ struct WidgetReloadableModifier<Intent: AppIntent>: ViewModifier {
     func body(content: Content) -> some View {
         // The tiles of a widget are controls inside this toggle, which was only tried on iOS 27. Older
         // versions keep the plain button, and their values pulse instead of becoming placeholders.
-        if #available(iOS 27, *), isReloadable {
+        if #available(iOS 27, macOS 27, *), isReloadable {
             Toggle(isOn: false, intent: intent) {
                 content.widgetReloadSurroundings {
                     Link(destination: elsewhere) {
@@ -30,7 +30,7 @@ struct WidgetReloadableModifier<Intent: AppIntent>: ViewModifier {
     }
 }
 
-@available(iOS 17, *)
+@available(iOS 17, macOS 14, *)
 extension View {
     /// Makes this widget show placeholders while it reloads. Its reload control has to be a
     /// `WidgetReloadButton`.

@@ -1,6 +1,5 @@
 import Foundation
 import Shared
-import UIKit
 
 /// The handful of haptics the transfer uses on both sides, so each moment feels the same in each app.
 enum AppMigrationHaptics {
@@ -16,14 +15,14 @@ enum AppMigrationHaptics {
 
     /// The previous app being taken over by a request, or a choice that undoes work.
     static func warning() {
-        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        Current.impactFeedback.notificationOccurred(.warning)
     }
 
     static func success() {
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Current.impactFeedback.notificationOccurred(.success)
     }
 
     static func error() {
-        UINotificationFeedbackGenerator().notificationOccurred(.error)
+        Current.impactFeedback.notificationOccurred(.error)
     }
 }

@@ -1,5 +1,4 @@
 import Shared
-import StoreKit
 import SwiftUI
 
 /// The previous app with nothing set up: it no longer connects to a Home Assistant server, so instead
@@ -24,9 +23,7 @@ struct AppMigrationNoServersView: View {
             primaryAction: primaryTapped,
             primaryActionIdentifier: AccessibilityIdentifier.migrationNoServersPrimary.rawValue
         )
-        .appStoreOverlay(isPresented: $isStoreOverlayPresented) {
-            SKOverlay.AppConfiguration(appIdentifier: AppMigrationAnnouncement.newAppStoreID, position: .bottom)
-        }
+        .modifier(AppMigrationStoreOverlay(isPresented: $isStoreOverlayPresented))
     }
 
     func primaryTapped() {
@@ -34,7 +31,7 @@ struct AppMigrationNoServersView: View {
         if coordinator.isNewAppInstalled {
             coordinator.openNewApp()
         } else {
-            #if targetEnvironment(macCatalyst)
+            #if targetEnvironment(macCatalyst) || os(macOS)
             URLOpener.shared.open(AppMigrationAnnouncement.newAppStoreURL, options: [:], completionHandler: nil)
             #else
             isStoreOverlayPresented = true

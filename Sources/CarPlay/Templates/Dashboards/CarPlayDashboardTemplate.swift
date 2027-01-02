@@ -1,3 +1,4 @@
+#if !os(macOS)
 import CarPlay
 import Combine
 import Foundation
@@ -239,7 +240,7 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
 
     /// CarPlay had no buttons on top of a list before iOS 26.
     private static var availableViewButtons: Int {
-        guard #available(iOS 26.0, *) else { return 0 }
+        guard #available(iOS 26.0, macOS 26.0, *) else { return 0 }
         return Int(CPListTemplate.maximumHeaderGridButtonCount)
     }
 
@@ -267,7 +268,7 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
     }
 
     private func updateViewButtons() {
-        guard #available(iOS 26.0, *) else { return }
+        guard #available(iOS 26.0, macOS 26.0, *) else { return }
         let views = Array(session.views(of: page).prefix(maximumViewButtons))
         let selectedId = session.viewId(of: page)
         let signature = views.map { "\($0.id)|\($0.title ?? "")|\($0.icon ?? "")|\($0.id == selectedId)" }
@@ -406,3 +407,4 @@ final class CarPlayDashboardTemplate: @preconcurrency CarPlayTemplateProvider {
         }
     }
 }
+#endif

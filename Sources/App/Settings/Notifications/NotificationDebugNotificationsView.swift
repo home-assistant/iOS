@@ -35,7 +35,7 @@ struct NotificationDebugNotificationsView: View {
     ]
 
     var body: some View {
-        List {
+        SettingsList {
             Section {
                 ForEach(toggles) { toggle in
                     PrefsToggleRow(key: toggle.id, title: toggle.title)

@@ -1,5 +1,9 @@
 import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 import WebKit
 
 // MARK: - Parking
@@ -7,7 +11,7 @@ import WebKit
 extension WebViewController {
     /// Only the Mac has windows that leave the screen while their scene stays in the foreground.
     func observeWindowVisibility() {
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(updateFrontendParking),
@@ -36,7 +40,7 @@ extension WebViewController {
 
     /// Parks the web view if it is still in its view and no window is visible when the timer fires.
     func parkFrontendIfOutOfSight() {
-        guard let isAnyAppWindowVisible, !isRetired, let webView, webView.superview === viewIfLoaded,
+        guard let isAnyAppWindowVisible, !isRetired, let webView, isViewLoaded, webView.superview === view,
               !isAnyAppWindowVisible(),
               webViewParking.park(webView) else { return }
         Current.Log.info("Parking the frontend of \(server.identifier.rawValue) while no window is visible")
@@ -65,6 +69,9 @@ extension WebViewController {
 
     /// The constraints between the web view and its siblings were removed along with the web view.
     private func restoreWebViewLayout() {
+        #if os(macOS)
+        setupWebViewConstraints()
+        #else
         if let statusBarView {
             setupWebViewConstraints(statusBarView: statusBarView)
         }
@@ -72,5 +79,6 @@ extension WebViewController {
             assistZoomAnchorView?.removeFromSuperview()
             assistZoomAnchorView = AssistZoomAnchorView.install(in: view, alignedTo: webView)
         }
+        #endif
     }
 }

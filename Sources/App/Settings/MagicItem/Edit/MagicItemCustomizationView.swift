@@ -30,7 +30,7 @@ struct MagicItemCustomizationView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             if let info = viewModel.info {
                 mainInformationView(info: info)
                 customizationView(info: info)

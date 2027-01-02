@@ -1,3 +1,4 @@
+#if !os(macOS)
 import HADashboardUIKit
 import Shared
 
@@ -12,3 +13,4 @@ extension MacSidebarItem {
         return DashboardSearchItem(kind: .page, target: .page(path), title: title, keywords: [path], icon: materialIcon)
     }
 }
+#endif

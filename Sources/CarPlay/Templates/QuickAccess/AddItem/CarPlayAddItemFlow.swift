@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import CarPlay
 import Foundation
 import Shared
@@ -117,7 +118,7 @@ final class CarPlayAddItemFlow {
             ) { [weak self] in self?.presentFolderInfo() })
         }
 
-        if #available(iOS 26.4, *) {
+        if #available(iOS 26.4, macOS 26.4, *) {
             let assist = navigationRow(
                 title: L10n.Widgets.Action.Name.assist,
                 image: MaterialDesignIcons.microphoneIcon.carPlayIcon()
@@ -340,3 +341,4 @@ final class CarPlayAddItemFlow {
         return item
     }
 }
+#endif

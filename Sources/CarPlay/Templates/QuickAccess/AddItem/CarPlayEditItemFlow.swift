@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import CarPlay
 import Foundation
 import Shared
@@ -138,3 +139,4 @@ final class CarPlayEditItemFlow {
         }
     }
 }
+#endif

@@ -1,7 +1,6 @@
 import Foundation
 import GRDB
 import HANetworking
-import KeychainAccess
 import Shared
 
 /// Applies a payload inside the new app: database first, then preferences, keychain items and
@@ -49,7 +48,7 @@ struct AppMigrationImporter {
     /// not have left the device identity or a server behind.
     private func restoreKeychain(_ items: [AppMigrationPayload.KeychainItem]) throws {
         for item in items {
-            try Keychain(service: item.store.service).set(item.data, key: item.key)
+            try AppConstants.AppKeychain(service: item.store.service).set(item.data, key: item.key)
         }
     }
 

@@ -1,5 +1,4 @@
 import Foundation
-import KeychainAccess
 
 /// Whether this app has handed its setup to the other app, read from the app group so the
 /// extensions and the watch relay stop talking to the servers as well, not only the main process.
@@ -16,8 +15,8 @@ public enum AppMigrationHandoff {
         UserDefaults(suiteName: AppConstants.AppGroupID)
     }
 
-    private static var keychain: Keychain {
-        Keychain(service: "\(AppConstants.BundleID).app-migration-handoff")
+    private static var keychain: AppConstants.AppKeychain {
+        AppConstants.AppKeychain(service: "\(AppConstants.BundleID).app-migration-handoff")
     }
 
     private static let restoredOnce: Void = restoreAfterReinstall()
@@ -34,7 +33,7 @@ public enum AppMigrationHandoff {
     public static func recordHandedOff(sessionID: UUID?) {
         do {
             if let sessionID {
-                try keychain.set(sessionID.uuidString, key: keychainKey)
+                try keychain.set(Data(sessionID.uuidString.utf8), key: keychainKey)
             } else {
                 try keychain.remove(keychainKey)
             }
@@ -45,7 +44,7 @@ public enum AppMigrationHandoff {
 
     static func restoreAfterReinstall() {
         guard let defaults, defaults.string(forKey: phaseDefaultsKey) == nil,
-              let sessionID = try? keychain.getString(keychainKey) else { return }
+              let sessionID = keychain[keychainKey] else { return }
         defaults.set(sessionID, forKey: sessionIDDefaultsKey)
         defaults.set(handedOffPhase, forKey: phaseDefaultsKey)
     }

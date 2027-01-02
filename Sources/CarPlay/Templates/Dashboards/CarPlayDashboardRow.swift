@@ -1,3 +1,4 @@
+#if !os(macOS)
 import CarPlay
 import Shared
 
@@ -11,7 +12,7 @@ final class CarPlayDashboardRow {
         case line
 
         static var available: Style {
-            guard #available(iOS 26.0, *) else { return .line }
+            guard #available(iOS 26.0, macOS 26.0, *) else { return .line }
             return .elements
         }
 
@@ -41,7 +42,7 @@ final class CarPlayDashboardRow {
     ) {
         self.items = items
         self.cameras = cameras
-        guard #available(iOS 26.0, *), style == .elements else {
+        guard #available(iOS 26.0, macOS 26.0, *), style == .elements else {
             let line = CPListItem(text: nil, detailText: nil)
             self.listItem = line
             draw(line)
@@ -70,7 +71,7 @@ final class CarPlayDashboardRow {
         self.items = items
         if let line = listItem as? CPListItem {
             draw(line)
-        } else if #available(iOS 26.0, *), let row = listItem as? CPListImageRowItem {
+        } else if #available(iOS 26.0, macOS 26.0, *), let row = listItem as? CPListImageRowItem {
             changed.forEach { elements[$0] = Self.element(for: items[$0], cameras: cameras) }
             row.elements = elements.compactMap { $0 as? CPListImageRowItemElement }
         }
@@ -90,21 +91,21 @@ final class CarPlayDashboardRow {
         line.accessoryType = item.opensScreen ? .disclosureIndicator : .none
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     private static func imageRow(_ elements: [CPListImageRowItemElement]) -> CPListImageRowItem {
-        if #available(iOS 26.4, *), let cards = elements as? [CPListImageRowItemCardElement] {
+        if #available(iOS 26.4, macOS 26.4, *), let cards = elements as? [CPListImageRowItemCardElement] {
             return CPListImageRowItem(text: nil, cardElements: cards, allowsMultipleLines: true)
         }
         let tiles = elements.compactMap { $0 as? CPListImageRowItemCondensedElement }
         return CPListImageRowItem(text: nil, condensedElements: tiles, allowsMultipleLines: true)
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     private static func element(
         for item: CarPlayDashboardItem,
         cameras: CarPlayDashboardCameras
     ) -> CPListImageRowItemElement {
-        if #available(iOS 26.4, *), let camera = item.camera {
+        if #available(iOS 26.4, macOS 26.4, *), let camera = item.camera {
             return CarPlayCameraCard.element(
                 for: camera,
                 still: cameras.still(for: camera),
@@ -114,3 +115,4 @@ final class CarPlayDashboardRow {
         return item.tile.makeElement()
     }
 }
+#endif

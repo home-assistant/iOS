@@ -7,7 +7,7 @@ import SwiftUI
 /// In a widget made reloadable with `widgetReloadable(intent:elsewhere:)` it flips the toggle around
 /// the widget, which runs the intent and turns the values into placeholders. Anywhere else it runs
 /// the intent itself.
-@available(iOS 17, *)
+@available(iOS 17, macOS 14, *)
 struct WidgetReloadButton<Intent: AppIntent, Label: View>: View {
     @Environment(\.widgetReloadTrigger) private var trigger
 
@@ -29,7 +29,7 @@ struct WidgetReloadButton<Intent: AppIntent, Label: View>: View {
     }
 }
 
-@available(iOS 17, *)
+@available(iOS 17, macOS 14, *)
 #Preview {
     WidgetReloadButton(intent: WidgetRefreshAppIntent()) {
         WidgetRefreshLabel(date: Date())

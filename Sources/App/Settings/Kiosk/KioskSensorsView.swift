@@ -5,7 +5,7 @@ struct KioskSensorsView: View {
     @StateObject private var viewModel = KioskSensorsViewModel()
 
     var body: some View {
-        List {
+        SettingsList {
             AppleLikeListTopRowHeader(
                 image: .motionSensorIcon,
                 title: L10n.Kiosk.Sensors.title,

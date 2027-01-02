@@ -1,3 +1,4 @@
+#if !os(macOS)
 import BackgroundTasks
 
 /// Where `RemindersSyncBackgroundRefresher` submits and cancels its refresh request:
@@ -8,3 +9,4 @@ protocol RemindersSyncRefreshScheduling {
 }
 
 extension BGTaskScheduler: RemindersSyncRefreshScheduling {}
+#endif

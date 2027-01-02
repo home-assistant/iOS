@@ -5,6 +5,7 @@ import Foundation
 @testable import Shared
 import SharedTesting
 import Testing
+import UIKit
 
 @Suite(.sharedState)
 @MainActor
@@ -117,6 +118,37 @@ struct FlightDetectorTests {
 
             #expect(!CabinPressureMonitor.shared.isObserving)
             #expect(ToastPresenter.shared.toast == nil)
+        }
+    }
+
+    /// Once started, the manager reads the pressure while the app is in front and stops in the background.
+    @Test func monitoringFollowsTheApp() async {
+        guard #available(iOS 18, *) else { return }
+        await withSimulatedFlight(networkType: .noConnection, baselineKpa: 101.3) { _ in
+            var starts = 0
+            let startUpdates = Current.barometer.startUpdatesOnQueueHandler
+            Current.barometer.startUpdatesOnQueueHandler = { queue, handler in
+                starts += 1
+                startUpdates(queue, handler)
+            }
+            let center = NotificationCenter()
+            FlightGreetingManager.shared.start(notificationCenter: center)
+
+            FlightGreetingManager.shared.startPressureMonitoringIfNeeded()
+            #expect(CabinPressureMonitor.shared.isObserving)
+            #expect(starts == 1)
+
+            center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+            for _ in 0 ..< 100 where CabinPressureMonitor.shared.isObserving {
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+            #expect(!CabinPressureMonitor.shared.isObserving)
+
+            center.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+            for _ in 0 ..< 100 where starts == 1 {
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+            #expect(starts == 2)
         }
     }
 

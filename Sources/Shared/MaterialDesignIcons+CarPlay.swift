@@ -33,7 +33,7 @@ public extension MaterialDesignIcons {
         }
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     func carPlayCondensedElementImage(
         color: UIColor? = nil
     ) -> UIImage {
@@ -48,7 +48,7 @@ public extension MaterialDesignIcons {
         let color = color ?? .haPrimary
         let size: CGSize
 
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             size = CPListTemplate.maximumGridButtonImageSize
         } else {
             size = CGSize(width: 60, height: 60)
@@ -71,7 +71,7 @@ public extension UIImage {
     ///
     /// - Parameter hasBackground: whether the icon is on a tinted background of its own, which says
     ///   that selecting the element does something.
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     func carPlayCondensedElementImage(
         iconColor: UIColor? = nil,
         hasBackground: Bool = true

@@ -29,10 +29,10 @@ enum AppMigrationSessionStore {
 
     /// The session whose payload was applied: the only one a later restart may quote.
     static func saveCompleted(_ sessionID: UUID) {
-        try? AppConstants.Keychain.set(sessionID.uuidString, key: completedKey)
+        try? AppConstants.Keychain.set(Data(sessionID.uuidString.utf8), key: completedKey)
     }
 
     static func loadCompleted() -> UUID? {
-        (try? AppConstants.Keychain.getString(completedKey))?.flatMap(UUID.init(uuidString:))
+        AppConstants.Keychain[completedKey].flatMap(UUID.init(uuidString:))
     }
 }

@@ -1203,6 +1203,8 @@ This server requires a client certificate (mTLS) but the operation was cancelled
 "main_window_group_commands.other_entities.title" = "Other entities";
 "menu.application.about" = "About %@";
 "menu.application.preferences" = "Preferences…";
+"menu.application.settings" = "Settings…";
+"menu.edit.paste_and_match_style" = "Paste and Match Style";
 "menu.file.update_sensors" = "Update Sensors";
 "menu.help.help" = "%@ Help";
 "menu.status_item.quit" = "Quit";

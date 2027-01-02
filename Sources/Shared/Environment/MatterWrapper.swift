@@ -9,7 +9,7 @@ import PromiseKit
 
 public class MatterWrapper {
     public var isAvailable: Bool = {
-        #if canImport(MatterSupport) && !targetEnvironment(macCatalyst)
+        #if canImport(MatterSupport) && !(targetEnvironment(macCatalyst) || os(macOS))
         return true
         #else
         return false
@@ -18,7 +18,7 @@ public class MatterWrapper {
 
     public var threadCredentialsSharingEnabled: Bool {
         // For now mac is not returning thread credentials for some reason
-        #if canImport(ThreadNetwork) && !targetEnvironment(macCatalyst)
+        #if canImport(ThreadNetwork) && !(targetEnvironment(macCatalyst) || os(macOS))
         return true
         #else
         return false
@@ -26,7 +26,7 @@ public class MatterWrapper {
     }
 
     public var threadCredentialsStoreInKeychainEnabled: Bool {
-        #if canImport(ThreadNetwork) && !targetEnvironment(macCatalyst)
+        #if canImport(ThreadNetwork) && !(targetEnvironment(macCatalyst) || os(macOS))
         return true
         #else
         return false
@@ -37,7 +37,7 @@ public class MatterWrapper {
     /// Lazy, so the extensions never query HomeKit.
     public lazy var canShareDevice: Bool = {
         #if canImport(HomeKit) && canImport(Matter) && os(iOS) && !targetEnvironment(macCatalyst)
-        if #available(iOS 27, *) {
+        if #available(iOS 27, macOS 27, *) {
             return HMAccessorySetupManager.isSupported
         }
         return true
@@ -46,7 +46,7 @@ public class MatterWrapper {
         #endif
     }()
 
-    #if os(iOS)
+    #if os(iOS) || os(macOS)
     public var threadClientService: ThreadClientProtocol = ThreadClientService()
 
     public var lastCommissionServerIdentifier: Identifier<Server>? {
@@ -55,7 +55,7 @@ public class MatterWrapper {
     }
 
     public lazy var commission: (_ server: Server) -> Promise<String?> = { [self] server in
-        #if canImport(MatterSupport) && !targetEnvironment(macCatalyst)
+        #if canImport(MatterSupport) && !(targetEnvironment(macCatalyst) || os(macOS))
         lastCommissionServerIdentifier = server.identifier
         Current.settingsStore.matterLastCommissionedDeviceName = nil
 
@@ -126,7 +126,7 @@ public class MatterWrapper {
             }
             return payload
         case let .setupCode(setupCode):
-            if #available(iOS 17.6, *) {
+            if #available(iOS 17.6, macOS 14.6, *) {
                 return MTRSetupPayload(payload: setupCode)
             }
             return try? MTRSetupPayload(onboardingPayload: setupCode)

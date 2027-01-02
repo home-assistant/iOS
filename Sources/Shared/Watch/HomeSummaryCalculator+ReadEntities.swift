@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 
 public extension HomeSummaryCalculator {
@@ -22,3 +23,4 @@ public extension HomeSummaryCalculator {
         return entityIds
     }
 }
+#endif

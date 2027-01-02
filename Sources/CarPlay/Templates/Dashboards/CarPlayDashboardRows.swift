@@ -1,3 +1,4 @@
+#if !os(macOS)
 /// Divides the items of a section into rows of CarPlay's list.
 enum CarPlayDashboardRows {
     /// The tiles of a section are one row, so that they are evenly spaced, and so are its cameras: a row
@@ -15,3 +16,4 @@ enum CarPlayDashboardRows {
         }
     }
 }
+#endif

@@ -36,6 +36,12 @@ final class MockAppCoordinator: AppCoordinator {
         onPresent?(viewController)
     }
 
+    private(set) var presentedAlerts: [AppAlert] = []
+    func present(alert: AppAlert) {
+        presentedAlerts.append(alert)
+        present(alert.makeAlertController(), animated: true, completion: nil)
+    }
+
     func show(alert: ServerAlert) {
         shownAlerts.append(alert)
     }

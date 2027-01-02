@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Combine
 import Foundation
 import Shared
@@ -75,3 +76,4 @@ final class CarPlayDashboardCameras {
         player.stop()
     }
 }
+#endif

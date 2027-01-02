@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Combine
 import Foundation
 import HAKit
@@ -423,3 +424,4 @@ final class CarPlayDashboardSession {
         ).perform()
     }
 }
+#endif

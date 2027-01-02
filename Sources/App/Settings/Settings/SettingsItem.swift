@@ -117,7 +117,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
 
     @ViewBuilder
     func icon(size: CGFloat) -> some View {
-        if self == .siri, #available(iOS 26.0, *) {
+        if self == .siri, #available(iOS 26.0, macOS 26.0, *) {
             Image(systemSymbol: SFSymbol(rawValue: "siri"))
                 .resizable()
                 .scaledToFit()
@@ -146,7 +146,11 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .macToolbar:
             MacToolbarSettingsView()
         case .gestures:
+            #if os(macOS)
+            EmptyView()
+            #else
             GesturesSetupView()
+            #endif
         case .greetings:
             GreetingsSettingsView()
         case .kiosk:
@@ -161,7 +165,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
             SettingsNotificationsView()
         case .liveActivities:
             #if os(iOS) && !targetEnvironment(macCatalyst)
-            if #available(iOS 17.2, *) {
+            if #available(iOS 17.2, macOS 14.2, *) {
                 LiveActivitySettingsView()
             }
             #else
@@ -202,7 +206,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
 
     var isVisible: Bool {
         // Filter based on platform
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         let hiddenItems: [SettingsItem] = [
             .servers,
             .gestures,
@@ -231,7 +235,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .watch:
             return Self.isWatchAvailable
         case .carPlay:
-            return UIDevice.current.userInterfaceIdiom == .phone
+            return Self.isPhone
         case .appleTV:
             // The Apple TV app is only on TestFlight while it matures.
             return Current.isTestFlight
@@ -296,7 +300,12 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .servers: return SettingsServersView.settingsSearchEntries
         case .general: return GeneralSettingsView.settingsSearchEntries
         case .macToolbar: return MacToolbarSettingsView.settingsSearchEntries
-        case .gestures: return GesturesSetupView.settingsSearchEntries
+        case .gestures:
+            #if os(macOS)
+            return []
+            #else
+            return GesturesSetupView.settingsSearchEntries
+            #endif
         case .greetings: return GreetingsSettingsView.settingsSearchEntries
         case .kiosk: return KioskSettingsView.settingsSearchEntries
         case .location: return LocationSettingsView.settingsSearchEntries
@@ -305,7 +314,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
         case .notifications: return NotificationSettingsView.settingsSearchEntries
         case .liveActivities:
             #if os(iOS) && !targetEnvironment(macCatalyst)
-            if #available(iOS 17.2, *) {
+            if #available(iOS 17.2, macOS 14.2, *) {
                 return LiveActivitySettingsView.settingsSearchEntries
             }
             return []
@@ -357,8 +366,17 @@ enum SettingsItem: String, Hashable, CaseIterable {
         return !contentMatches(searchQuery: query).isEmpty
     }
 
+    /// Whether this is an iPhone, the only device an Apple Watch pairs with or CarPlay runs from.
+    private static var isPhone: Bool {
+        #if os(macOS)
+        false
+        #else
+        UIDevice.current.userInterfaceIdiom == .phone
+        #endif
+    }
+
     private static var isWatchAvailable: Bool {
-        guard UIDevice.current.userInterfaceIdiom == .phone else { return false }
+        guard isPhone else { return false }
         if Current.isDebug {
             return true
         } else if case .paired = Communicator.shared.lastKnownWatchState {
@@ -372,7 +390,7 @@ enum SettingsItem: String, Hashable, CaseIterable {
 
     private static var canShowLiveActivities: Bool {
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        if #available(iOS 17.2, *) {
+        if #available(iOS 17.2, macOS 14.2, *) {
             return true
         } else {
             return false

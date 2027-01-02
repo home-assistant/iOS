@@ -12,11 +12,13 @@ struct ServersListView: View {
     @StateObject private var reauthentication = ServerReauthenticationModel()
     @State private var showAddServer = false
     @State private var serverPendingDeletion: Server?
+    #if !os(macOS)
     @Environment(\.editMode) private var editMode
+    #endif
 
     var body: some View {
         ForEach(observer.servers, id: \.identifier) { server in
-            NavigationLink(destination: ConnectionSettingsView(server: server)) {
+            MacSettingsSidebarLink(destination: ConnectionSettingsView(server: server)) {
                 HomeAssistantAccountRowView(server: server, isCompact: Current.isMac)
             }
             .accessibilityIdentifier(AccessibilityIdentifier.settingsServerRow.rawValue)
@@ -87,7 +89,7 @@ struct ServersListView: View {
         }
 
         if !observer.serversSharingAnInstanceID.isEmpty {
-            NavigationLink(destination: ServerIdentityExplanationView(
+            MacSettingsSidebarLink(destination: ServerIdentityExplanationView(
                 conflictingServers: observer
                     .serverIdentityConflicts
             )) {
@@ -103,7 +105,7 @@ struct ServersListView: View {
         }
 
         if observer.servers.count > 1 {
-            NavigationLink(destination: ServerSwitchingSettingsView()) {
+            MacSettingsSidebarLink(destination: ServerSwitchingSettingsView()) {
                 Label(L10n.Settings.ServerSwitching.AutomaticSwitching.title, systemSymbol: .location)
             }
             .tag(MacSettingsSidebarSelection.serverSwitching)
@@ -111,7 +113,7 @@ struct ServersListView: View {
         }
 
         Button {
-            #if targetEnvironment(macCatalyst)
+            #if targetEnvironment(macCatalyst) || os(macOS)
             Current.sceneManager.activateAnyScene(for: .onboarding)
             #else
             showAddServer = true
@@ -120,7 +122,10 @@ struct ServersListView: View {
             Label(L10n.Settings.ConnectionSection.addServer, systemSymbol: .plus)
         }
         .accessibilityIdentifier(AccessibilityIdentifier.settingsAddServer.rawValue)
-        #if !targetEnvironment(macCatalyst)
+        #if os(macOS)
+            // A bordered button would read as a control dropped into the sidebar instead of one of its rows.
+            .buttonStyle(.plain)
+        #elseif !targetEnvironment(macCatalyst)
             .fullScreenCover(isPresented: $showAddServer) {
                 OnboardingNavigationView(onboardingStyle: .secondary)
             }

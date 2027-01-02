@@ -1,7 +1,6 @@
 import Combine
 import Shared
 import SwiftUI
-import UIKit
 
 struct KioskScreensaverView: View {
     let settings: KioskScreensaverSettings
@@ -211,24 +210,26 @@ final class KioskScreensaverController: ObservableObject {
             .sink { [weak self] in self?.apply($0) }
             .store(in: &cancellables)
 
-        NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
+        NotificationCenter.default.publisher(for: AppLifecycle.didBecomeActiveNotification)
             .sink { [weak self] _ in
                 self?.restartIdleTimer()
                 self?.updateBrightness()
             }
             .store(in: &cancellables)
-        NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)
+        NotificationCenter.default.publisher(for: AppLifecycle.willResignActiveNotification)
             .sink { [weak self] _ in
                 self?.idleTimer?.invalidate()
                 self?.restoreBrightness()
             }
             .store(in: &cancellables)
+        #if os(iOS)
         // iOS does not always apply a brightness an app asks for, and can put the screen back on its own;
         // either would leave the screensaver black at full brightness.
         NotificationCenter.default.publisher(for: UIScreen.brightnessDidChangeNotification)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.dimAgainIfScreenDidNotFollow() }
             .store(in: &cancellables)
+        #endif
         // Synchronous, so that it is handled before the brightness changes.
         kiosk.screenBrightnessCommandPublisher
             .sink { [weak self] level in self?.keepBrightnessSetOnPurpose(level) }
@@ -430,7 +431,7 @@ final class KioskScreensaverController: ObservableObject {
 
     private var shouldDimBrightness: Bool {
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        UIApplication.shared.applicationState == .active &&
+        ApplicationState.current == .active &&
             isEnabled &&
             isActive &&
             screensaver.dimEnabled &&
@@ -472,6 +473,76 @@ extension KioskScreensaverController: MotionDetectionObserver {
     }
 }
 
+#if os(macOS)
+/// Reports every click, drag, scroll, key press and pointer movement in its window: what touching the screen
+/// is on a Mac.
+struct KioskActivityDetector: NSViewRepresentable {
+    let onActivity: () -> Void
+
+    func makeNSView(context: Context) -> NSView {
+        let view = MacActivityDetectingView()
+        view.onActivity = onActivity
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        (nsView as? MacActivityDetectingView)?.onActivity = onActivity
+    }
+}
+
+private final class MacActivityDetectingView: NSView {
+    private static let pointerActivityThreshold: CGFloat = 4
+    var onActivity: (() -> Void)?
+    private var eventMonitor: Any?
+    private var lastPointerLocation: CGPoint?
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+
+        if let eventMonitor {
+            NSEvent.removeMonitor(eventMonitor)
+            self.eventMonitor = nil
+        }
+
+        guard window != nil else { return }
+        // The events are only watched on their way to whatever handles them, never consumed.
+        eventMonitor = NSEvent.addLocalMonitorForEvents(
+            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .leftMouseDragged, .scrollWheel, .keyDown]
+        ) { [weak self] event in
+            if let self, event.window === window {
+                onActivity?()
+            }
+            return event
+        }
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(
+            rect: .zero,
+            options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+            owner: self
+        ))
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        let point = event.locationInWindow
+        guard let previous = lastPointerLocation else {
+            lastPointerLocation = point
+            return
+        }
+        if hypot(point.x - previous.x, point.y - previous.y) >= Self.pointerActivityThreshold {
+            lastPointerLocation = point
+            onActivity?()
+        }
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        lastPointerLocation = nil
+    }
+}
+#else
 struct KioskActivityDetector: UIViewRepresentable {
     let onActivity: () -> Void
 
@@ -485,3 +556,4 @@ struct KioskActivityDetector: UIViewRepresentable {
         (uiView as? ActivityDetectingView)?.onActivity = onActivity
     }
 }
+#endif

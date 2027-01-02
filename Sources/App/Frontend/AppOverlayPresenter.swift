@@ -1,5 +1,9 @@
 import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// What the app's own screens are presented over: the web frontend, or, with the App Labs native
 /// home on, the app's own pages. The camera player, the "Add to" screens and the deep link sheet
@@ -8,10 +12,10 @@ protocol AppOverlayPresenter: AnyObject {
     var server: Server { get }
     var cameraOverlayPresenter: CameraOverlayPresenter { get }
     /// What is presented over the frontend right now, if anything.
-    var overlayedController: UIViewController? { get }
+    var overlayedController: PlatformViewController? { get }
     /// The window the frontend is in.
-    var presentationWindow: UIWindow? { get }
-    func presentOverlayController(controller: UIViewController, animated: Bool)
+    var presentationWindow: PlatformWindow? { get }
+    func presentOverlayController(controller: PlatformViewController, animated: Bool)
     func dismissOverlayController(animated: Bool, completion: (() -> Void)?)
 }
 

@@ -6,7 +6,7 @@ import UIKit
 /// `layer.zPosition`, so toasts stay visible above `.overFullScreen` camera overlays and sheets
 /// even when those views are presented right after `ToastPresenter.shared.show(...)` (e.g.
 /// `kiosk_show_camera`), without relying on a second `UIWindow`.
-@available(iOS 18, *)
+@available(iOS 18, macOS 15, *)
 final class CatalystToastHostCoordinator {
     private static let hideDelay: TimeInterval = 0.6
     private static let overlayZPosition: CGFloat = 10000

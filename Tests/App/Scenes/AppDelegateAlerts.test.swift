@@ -93,6 +93,12 @@ struct AppDelegateAlertsTests {
             let alert = try await presentedAlert(context.coordinator)
             #expect(alert.title == L10n.Updater.UpdateAvailable.title)
             #expect(alert.actions.map(\.title) == [L10n.Updater.UpdateAvailable.open("2026.12"), L10n.okLabel])
+
+            let open = try #require(context.coordinator.presentedAlerts.first?.actions.first?.handler)
+            await RecordingURLOpener.with { opener in
+                open()
+                #expect(opener.openedURLs.map(\.url.absoluteString) == ["http://127.0.0.1:9/release"])
+            }
         }
     }
 
@@ -106,6 +112,20 @@ struct AppDelegateAlertsTests {
             #expect(alert.title == L10n.Updater.NoUpdatesAvailable.title)
             #expect(alert.message == Updater.UpdateError.unsupportedPlatform.localizedDescription)
             #expect(alert.actions.map(\.title) == [L10n.okLabel])
+        }
+    }
+
+    // MARK: - Models
+
+    @Test func theModelsFollowWhetherTheAppIsInFront() async throws {
+        let previous = LegacyModelManager.isAppInForeground
+        defer { LegacyModelManager.isAppInForeground = previous }
+        try await withDelegate { context in
+            Current.modelManager = LegacyModelManager()
+
+            context.delegate.setupModels()
+
+            #expect(LegacyModelManager.isAppInForeground() == (UIApplication.shared.applicationState == .active))
         }
     }
 

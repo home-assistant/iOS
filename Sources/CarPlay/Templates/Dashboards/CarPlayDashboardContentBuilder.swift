@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 import HAKit
 import Shared
@@ -458,7 +459,7 @@ struct CarPlayDashboardContentBuilder {
 
     private func cameraSelection(_ entityId: String) -> CarPlayDashboardItem.Selection {
         // The cards that open CarPlay's video player came with iOS 26.4.
-        guard #available(iOS 26.4, *), let entity = context.states.entity(entityId) else { return .none }
+        guard #available(iOS 26.4, macOS 26.4, *), let entity = context.states.entity(entityId) else { return .none }
         return .camera(CarPlayCamera(
             serverId: serverId,
             entityId: entityId,
@@ -467,3 +468,4 @@ struct CarPlayDashboardContentBuilder {
         ))
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import CarPlay
 import Foundation
 import Shared
@@ -35,7 +36,7 @@ final class CarPlayAssistSettingsTemplate {
     /// The in-app mute toggle is intentionally absent: muteTTS does not apply to CarPlay,
     /// where voice responses always play.
     private func makeSections() -> [CPListSection] {
-        guard #available(iOS 17.0, *) else { return [] }
+        guard #available(iOS 17.0, macOS 14.0, *) else { return [] }
         var items = [onDeviceSTTItem]
         if configuration.enableOnDeviceSTT {
             items.append(sttLanguageItem)
@@ -54,7 +55,7 @@ final class CarPlayAssistSettingsTemplate {
         reload()
     }
 
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, macOS 14.0, *)
     private var onDeviceSTTItem: CPListItem {
         let item = CPListItem(
             text: L10n.Assist.Settings.OnDeviceStt.title,
@@ -74,7 +75,7 @@ final class CarPlayAssistSettingsTemplate {
     /// unset or not supported for on-device recognition. Determining the supported locales blocks
     /// its caller for close to a second, so it happens off the main thread and the list refreshes
     /// once the answer arrives.
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, macOS 14.0, *)
     private func selectDefaultSTTLocaleIfNeeded() {
         guard configuration.enableOnDeviceSTT else { return }
         Task { @MainActor [weak self] in
@@ -87,7 +88,7 @@ final class CarPlayAssistSettingsTemplate {
         }
     }
 
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, macOS 14.0, *)
     private var sttLanguageItem: CPListItem {
         let item = CPListItem(
             text: L10n.Assist.Settings.OnDeviceStt.language,
@@ -101,7 +102,7 @@ final class CarPlayAssistSettingsTemplate {
         return item
     }
 
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, macOS 14.0, *)
     private func presentSTTLanguageSelection() {
         let selectionTemplate = CPListTemplate(title: L10n.Assist.Settings.OnDeviceStt.language, sections: [])
         guard interfaceController?
@@ -242,3 +243,4 @@ final class CarPlayAssistSettingsTemplate {
         return Locale.current.localizedString(forIdentifier: identifier)?.capitalizedFirst ?? identifier
     }
 }
+#endif

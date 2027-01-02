@@ -3,7 +3,7 @@ import Shared
 import SwiftUI
 import WidgetKit
 
-@available(iOS 18, *)
+@available(iOS 18, macOS 26, *)
 struct ControlOpenHomeAssistant: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: WidgetsKind.controlOpenHomeAssistant.rawValue) {

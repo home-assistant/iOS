@@ -21,17 +21,17 @@
 @_exported import HAModels
 @_exported import HANetworking
 @_exported import HAWatchCommunicationMessages
-#if os(iOS)
+#if os(iOS) || os(macOS)
 @_exported import HAAuthKitUI
+@_exported import HADesignSystemGallery
+@_exported import HAUtilities
+#elseif os(watchOS)
+@_exported import HADashboardWatchKit
+#endif
+#if os(iOS)
+// The native dashboards, which are for iOS.
 @_exported import HADashboardKit
 @_exported import HADashboardPanelsKit
 @_exported import HADashboardStrategiesKit
 @_exported import HADashboardUIKit
-@_exported import HADesignSystemGallery
-@_exported import HAUtilities
-#elseif os(macOS)
-@_exported import HAAuthKitUI
-@_exported import HAUtilities
-#elseif os(watchOS)
-@_exported import HADashboardWatchKit
 #endif

@@ -5,7 +5,6 @@ import SwiftUI
 struct NotificationDebugView: View {
     @StateObject private var viewModel: NotificationDebugViewModel
 
-    @State private var shareWrapper: ShareWrapper?
     @State private var resetAlert: ResetAlertInfo?
     @State private var ratePromise: Promise<RateLimitResponse>?
     @State private var rateLimitRemaining: Int?
@@ -21,7 +20,7 @@ struct NotificationDebugView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             Section {
                 NavigationLink {
                     NotificationRateLimitView(initialPromise: ratePromise) { response in
@@ -44,10 +43,7 @@ struct NotificationDebugView: View {
                     Text(L10n.SettingsDetails.Location.Notifications.header)
                 }
 
-                Button {
-                    guard let id = viewModel.pushID else { return }
-                    shareWrapper = ShareWrapper(items: [id])
-                } label: {
+                ShareLink(item: viewModel.pushID ?? "") {
                     VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                         Text(L10n.SettingsDetails.Notifications.PushIdSection.header)
                             .foregroundColor(.primary)
@@ -58,6 +54,7 @@ struct NotificationDebugView: View {
                             .truncationMode(.middle)
                     }
                 }
+                .disabled(viewModel.pushID == nil)
 
                 Button {
                     viewModel.resetPushID { result in
@@ -88,7 +85,6 @@ struct NotificationDebugView: View {
                 ratePromise = promise
             }
         }
-        .shareSheet(item: $shareWrapper)
         .alert(item: $resetAlert) { info in
             Alert(
                 title: Text(info.title),

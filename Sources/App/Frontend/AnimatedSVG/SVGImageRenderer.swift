@@ -1,5 +1,10 @@
 import CoreGraphics
+import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// Draws an SVG that stands still into a picture, for where a picture is all that can be shown: a
 /// QR code a notification's text points at, say. `UIImage` reads no SVG itself.

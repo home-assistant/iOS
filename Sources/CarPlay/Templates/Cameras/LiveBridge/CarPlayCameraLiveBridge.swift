@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 import Shared
 
@@ -105,3 +106,4 @@ final class CarPlayCameraLiveBridge: CarPlayCameraLiveBridging {
         continuation = nil
     }
 }
+#endif

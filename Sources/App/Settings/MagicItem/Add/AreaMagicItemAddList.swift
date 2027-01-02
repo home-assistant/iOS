@@ -44,6 +44,7 @@ struct AreaMagicItemAddList: View {
                 }
             }
         }
+        .listRowButton()
         .searchable(text: $searchTerm)
         .onAppear(perform: load)
     }

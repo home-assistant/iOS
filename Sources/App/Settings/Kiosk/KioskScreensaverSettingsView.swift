@@ -11,7 +11,7 @@ struct KioskScreensaverSettingsView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             AppleLikeListTopRowHeader(
                 image: .weatherNightIcon,
                 title: L10n.Kiosk.Screensaver.title,
@@ -98,7 +98,7 @@ struct KioskScreensaverClockSettingsView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             Section {
                 KioskRow.slider(
                     L10n.Kiosk.Screensaver.clockSize,
@@ -153,7 +153,7 @@ struct KioskScreensaverDimmingSettingsView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             Section {
                 if Current.isMac {
                     KioskRow.slider(

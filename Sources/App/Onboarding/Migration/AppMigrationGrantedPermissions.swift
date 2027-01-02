@@ -77,8 +77,12 @@ enum AppMigrationGrantedPermissions {
     private static func status(for permission: SensorPermission) async -> SensorPermissionStatus? {
         switch permission {
         case .motion:
+            #if os(macOS)
+            return nil
+            #else
             guard Current.motion.isActivityAvailable() else { return nil }
             return .init(CMMotionActivityManager.authorizationStatus())
+            #endif
         case .focus:
             guard Current.focusStatus.isAvailable() else { return nil }
             return .init(Current.focusStatus.authorizationStatus())
@@ -87,10 +91,14 @@ enum AppMigrationGrantedPermissions {
         case .camera:
             return .init(AVCaptureDevice.authorizationStatus(for: .video))
         case .microphone:
-            if #available(iOS 17.0, *) {
+            if #available(iOS 17.0, macOS 14.0, *) {
                 return .init(AVAudioApplication.shared.recordPermission)
             } else {
+                #if os(macOS)
+                return .init(AVCaptureDevice.authorizationStatus(for: .audio))
+                #else
                 return .init(AVAudioSession.sharedInstance().recordPermission)
+                #endif
             }
         case .speech:
             return .init(SFSpeechRecognizer.authorizationStatus())

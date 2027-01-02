@@ -1,7 +1,11 @@
 import Foundation
 import PromiseKit
 import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// The app-level coordinator for the primary web-view window. Implemented by `HomeAssistantView`'s
 /// coordinator as the web view migrates off `WebViewWindowController`; reached via `SceneManager.appCoordinator`.
@@ -33,10 +37,12 @@ enum OpenSource {
 }
 
 protocol AppCoordinator: AnyObject {
-    var presentedViewController: UIViewController? { get }
-    var window: UIWindow? { get }
+    var presentedViewController: PlatformViewController? { get }
+    var window: PlatformWindow? { get }
     var frontend: (any WebFrontend)? { get }
-    func present(_ viewController: UIViewController, animated: Bool, completion: (() -> Void)?)
+    func present(_ viewController: PlatformViewController, animated: Bool, completion: (() -> Void)?)
+    /// Shows an alert over whatever this window has on screen.
+    func present(alert: AppAlert)
     func show(alert: ServerAlert)
     func showSettings()
     func showAssistSettings()
@@ -75,7 +81,7 @@ protocol AppCoordinator: AnyObject {
 }
 
 extension AppCoordinator {
-    func present(_ viewController: UIViewController) {
+    func present(_ viewController: PlatformViewController) {
         present(viewController, animated: true, completion: nil)
     }
 
@@ -121,6 +127,7 @@ extension AppCoordinator {
 }
 
 final class SceneManager {
+    #if os(iOS)
     /// The application scenes are requested from. Replaced by tests, which must not open real windows.
     var application: () -> SceneSessionActivating = { UIApplication.shared }
 
@@ -128,11 +135,21 @@ final class SceneManager {
     var activityOfScene: (UIScene) -> SceneActivity? = { scene in
         scene.session.configuration.name.flatMap(SceneActivity.init(configurationName:))
     }
+    #endif
 
     /// The current foreground `WebViewController`, published by `HomeAssistantView` (the SwiftUI web-frontend
     /// host) as the web view migrates off `WebViewWindowController`. Consumers that only need the web view
     /// read this instead of `webViewWindowControllerPromise.then(\.webViewControllerPromise)`.
-    private(set) var webViewControllerPromise: Guarantee<WebViewController>
+    ///
+    /// On the Mac, asking for it with every frontend window closed opens one, whose frontend then resolves it.
+    var webViewControllerPromise: Guarantee<WebViewController> {
+        #if os(macOS)
+        openFrontendWindowIfNeeded()
+        #endif
+        return storedWebViewControllerPromise
+    }
+
+    private var storedWebViewControllerPromise: Guarantee<WebViewController>
     /// Dropped once used: the seal holds the promise's box, and the box holds what it was sealed
     /// with, so keeping the seal keeps the process's first controller for the app's lifetime.
     private var webViewControllerSeal: (WebViewController) -> Void
@@ -145,16 +162,21 @@ final class SceneManager {
     private var registeredWebViewControllers: [WeakWebViewController] = []
     private var retirementObserver: NSObjectProtocol?
 
+    #if os(macOS)
+    /// Whether a window is still open, which a closed one is not. Replaceable in tests.
+    var isSceneConnected: (PlatformWindowScene) -> Bool = { $0.isVisible || $0.isMiniaturized }
+    #else
     /// Whether a scene is still connected, which a closed window's is not. Replaceable in tests.
-    var isSceneConnected: (UIWindowScene) -> Bool = { UIApplication.shared.connectedScenes.contains($0) }
+    var isSceneConnected: (PlatformWindowScene) -> Bool = { UIApplication.shared.connectedScenes.contains($0) }
+    #endif
 
     /// Called by `HomeAssistantView` whenever it creates or replaces its `WebViewController`.
     func setWebViewController(_ controller: WebViewController) {
         registeredWebViewControllers.removeAll { $0.value == nil || $0.value === controller }
         registeredWebViewControllers.append(WeakWebViewController(value: controller))
 
-        if webViewControllerPromise.isFulfilled {
-            webViewControllerPromise = .value(controller)
+        if storedWebViewControllerPromise.isFulfilled {
+            storedWebViewControllerPromise = .value(controller)
         } else {
             webViewControllerSeal(controller)
             webViewControllerSeal = { _ in }
@@ -162,11 +184,13 @@ final class SceneManager {
         handToWaiters(controller)
     }
 
+    #if os(iOS)
     /// Called once the App Labs native home's pages stand where the web frontend would, which
     /// is when whoever asked for a frontend before there was one is handed them.
     func nativeFrontendDidStart(_ frontend: NativeHomeFrontend) {
         handToWaiters(frontend)
     }
+    #endif
 
     /// Whoever asked for a frontend before there was any, waiting for the first to come of either
     /// kind: which one it is is only known once it is there.
@@ -184,9 +208,13 @@ final class SceneManager {
     /// pages while the App Labs native home is on, the web view otherwise. For whoever only presents
     /// over the frontend or refreshes it. Called on the main queue.
     func withFrontend(_ body: @escaping (any WebFrontend) -> Void) {
+        #if os(iOS)
         if let nativeFrontend = appCoordinatorPromise.value?.frontend as? NativeHomeFrontend {
             DispatchQueue.main.async { body(nativeFrontend) }
-        } else if let webViewController = webViewControllerPromise.value {
+            return
+        }
+        #endif
+        if let webViewController = webViewControllerPromise.value {
             DispatchQueue.main.async { body(webViewController) }
         } else {
             frontendWaiters.append(body)
@@ -199,21 +227,21 @@ final class SceneManager {
     @MainActor
     func forgetRetiredWebViewController() {
         registeredWebViewControllers.removeAll { $0.value?.isRetired ?? true }
-        guard webViewControllerPromise.value?.isRetired == true else { return }
-        (webViewControllerPromise, webViewControllerSeal) = Guarantee<WebViewController>.pending()
+        guard storedWebViewControllerPromise.value?.isRetired == true else { return }
+        (storedWebViewControllerPromise, webViewControllerSeal) = Guarantee<WebViewController>.pending()
     }
 
     /// Hands a retired app-wide frontend, and its coordinator, over to the newest one on screen, if any.
     @MainActor
     private func webViewControllerDidRetire(_ controller: WebViewController) {
         registeredWebViewControllers.removeAll { $0.value == nil || $0.value === controller }
-        guard webViewControllerPromise.value === controller else { return }
+        guard storedWebViewControllerPromise.value === controller else { return }
         let onScreen = registeredWebViewControllers.reversed().compactMap(\.value).first { candidate in
             candidate.frontendWindowScene.map(isSceneConnected) ?? false
         }
         guard let onScreen else { return }
         Current.Log.info("The frontend of \(onScreen.server.identifier.rawValue) takes over as the app-wide one")
-        webViewControllerPromise = .value(onScreen)
+        storedWebViewControllerPromise = .value(onScreen)
 
         guard appCoordinatorPromise.value?.frontend === controller else { return }
         let coordinators = registeredAppCoordinators.reversed().compactMap(\.value)
@@ -221,6 +249,38 @@ final class SceneManager {
             appCoordinatorPromise = .value(coordinator)
         }
     }
+
+    #if os(macOS)
+    /// Called when a frontend's window closes. With no frontend left, whoever asks for one next opens a
+    /// window rather than reaching the one that is gone.
+    func unregisterWebViewController(_ controller: WebViewController) {
+        registeredWebViewControllers.removeAll { $0.value == nil || $0.value === controller }
+        if registeredWebViewControllers.isEmpty {
+            (storedWebViewControllerPromise, webViewControllerSeal) = Guarantee<WebViewController>.pending()
+        }
+    }
+
+    /// Called when a coordinator's window closes; see `unregisterWebViewController(_:)`.
+    func unregisterAppCoordinator(_ coordinator: AppCoordinator) {
+        registeredAppCoordinators.removeAll { $0.value == nil || $0.value === coordinator }
+        if registeredAppCoordinators.isEmpty {
+            (appCoordinatorPromise, appCoordinatorSeal) = Guarantee<AppCoordinator>.pending()
+            everyFrontendWindowClosed = true
+        }
+    }
+
+    /// Set once the user has closed the last frontend window, which is the only time a request without a
+    /// window has to open one: at launch the scene opens its own, and in browser mode there is none to open.
+    private var everyFrontendWindowClosed = false
+
+    private func openFrontendWindowIfNeeded() {
+        guard everyFrontendWindowClosed, !Current.settingsStore.macNativeFeaturesOnly else { return }
+        everyFrontendWindowClosed = false
+        DispatchQueue.main.async {
+            MacWindowOpener.shared.open(.webView)
+        }
+    }
+    #endif
 
     private var appCoordinatorPromise: Guarantee<AppCoordinator>
     /// Let go of once used, for the same reason as `webViewControllerSeal`.
@@ -238,7 +298,12 @@ final class SceneManager {
     /// The app-wide coordinator, for requests that arrive without a window behind them (deep links,
     /// notifications, App Intents). Anything triggered from a window should go through
     /// `appCoordinator(for:)` so it stays in that window.
-    var appCoordinator: Guarantee<AppCoordinator> { appCoordinatorPromise }
+    var appCoordinator: Guarantee<AppCoordinator> {
+        #if os(macOS)
+        openFrontendWindowIfNeeded()
+        #endif
+        return appCoordinatorPromise
+    }
 
     /// All live, non-retired frontend controllers across open windows, newest first.
     @MainActor
@@ -258,6 +323,11 @@ final class SceneManager {
     @MainActor
     var preferredWebViewController: WebViewController? {
         let live = activeWebViewControllers
+        #if os(macOS)
+        return live.first { $0.presentationWindow?.isKeyWindow == true }
+            ?? live.first { $0.presentationWindow?.isVisible == true }
+            ?? live.first
+        #else
         if let keyActive = live.first(where: {
             guard let window = $0.presentationWindow else { return false }
             return window.isKeyWindow && window.windowScene?.activationState == .foregroundActive
@@ -271,12 +341,16 @@ final class SceneManager {
             return foreground
         }
         return live.first
+        #endif
     }
 
     /// Called by `HomeAssistantView` once its coordinator exists.
     func registerAppCoordinator(_ coordinator: AppCoordinator) {
         registeredAppCoordinators.removeAll { $0.value == nil || $0.value === coordinator }
         registeredAppCoordinators.append(WeakAppCoordinator(value: coordinator))
+        #if os(macOS)
+        everyFrontendWindowClosed = false
+        #endif
 
         if appCoordinatorPromise.isFulfilled {
             appCoordinatorPromise = .value(coordinator)
@@ -289,8 +363,8 @@ final class SceneManager {
     /// The coordinator showing `scene`, for requests that started in one window and belong there —
     /// a tap in that web view, a gesture on it. Falls back to the app-wide coordinator when the scene has
     /// none of its own (kiosk mode, a window still coming up). Call on the main thread.
-    func appCoordinator(for scene: UIWindowScene?) -> Guarantee<AppCoordinator> {
-        guard let scene else { return appCoordinatorPromise }
+    func appCoordinator(for scene: PlatformWindowScene?) -> Guarantee<AppCoordinator> {
+        guard let scene else { return appCoordinator }
         // Newest registration first, so a scene that came back gets its current coordinator rather than one
         // left over from the container it replaced.
         let coordinators = registeredAppCoordinators.reversed().compactMap(\.value)
@@ -301,7 +375,7 @@ final class SceneManager {
     }
 
     init() {
-        (self.webViewControllerPromise, self.webViewControllerSeal) = Guarantee<WebViewController>.pending()
+        (self.storedWebViewControllerPromise, self.webViewControllerSeal) = Guarantee<WebViewController>.pending()
         (self.appCoordinatorPromise, self.appCoordinatorSeal) = Guarantee<AppCoordinator>.pending()
         self.retirementObserver = NotificationCenter.default.addObserver(
             forName: WebViewController.didRetireNotification,
@@ -322,6 +396,42 @@ final class SceneManager {
         }
     }
 
+    #if os(macOS)
+    /// Every window is a window of its own on the Mac.
+    public var supportsMultipleScenes: Bool { true }
+
+    /// The frontend shown in `window`, if it shows one.
+    func webViewController(in window: NSWindow?) -> WebViewController? {
+        guard let window else { return nil }
+        return registeredWebViewControllers.compactMap(\.value).last {
+            $0.isViewLoaded && $0.view.window === window
+        }
+    }
+
+    public func activateAnyScene(for activity: SceneActivity) {
+        MacWindowOpener.shared.open(activity)
+    }
+
+    public func activateAnyScene(for activity: SceneActivity, with userInfo: [AnyHashable: Any]) {
+        MacWindowOpener.shared.open(activity)
+    }
+
+    /// Always asks for another window, also when one is open already.
+    func openNewWindow(showing page: NewWindowPage) {
+        MacWindowOpener.shared.openNew(.webView)
+    }
+
+    /// Confirms an action the user cannot otherwise see the result of, over the window it was started from.
+    public func showFullScreenConfirm(
+        icon: MaterialDesignIcons,
+        text: String,
+        onto window: Promise<NSWindow>
+    ) {
+        window.done { window in
+            MacConfirmationHUD.show(icon: icon, text: text, in: window)
+        }.cauterize()
+    }
+    #else
     private func existingScenes(for activity: SceneActivity) -> [UIScene] {
         application().connectedScenes.filter { scene in
             // Filter out scenes that are in the background or unattached state
@@ -400,4 +510,5 @@ final class SceneManager {
             hud.hide(animated: true, afterDelay: 3)
         }.cauterize()
     }
+    #endif
 }

@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import CarPlay
 import Combine
 import Foundation
@@ -235,7 +236,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
     }
 
     func templateWillDisappear(template: CPTemplate) {
-        if #available(iOS 26.4, *),
+        if #available(iOS 26.4, macOS 26.4, *),
            let activeAssistSession = activeAssistSession as? CarPlayAssistSession {
             activeAssistSession.templateWillDisappear(template: template)
         }
@@ -366,7 +367,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             return
         }
 
-        if #available(iOS 26.0, *), currentLayout == .grid {
+        if #available(iOS 26.0, macOS 26.0, *), currentLayout == .grid {
             paginatedList.updateItems(items: actionRows(includeEdit: false))
         } else {
             paginatedList.prepareForPlaceholder()
@@ -407,7 +408,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
             return
         }
 
-        if #available(iOS 26.0, *), currentLayout == .grid {
+        if #available(iOS 26.0, macOS 26.0, *), currentLayout == .grid {
             paginatedList.updateItems(
                 items: gridRows(items: currentItems),
                 footerItems: currentShowAddEditButtons ? actionRows(includeEdit: true) : []
@@ -643,7 +644,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         }
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     private func gridRows(items: [MagicItem]) -> [any CPListTemplateItem] {
         let entityToAreaMap = entityToAreaMap()
         let tileRows = itemTileRows as? CarPlayTileRows ?? CarPlayTileRows()
@@ -687,7 +688,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
     }
 
     /// The tiles to add and edit items with.
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     private func actionRows(includeEdit: Bool) -> [any CPListTemplateItem] {
         let iconColor = UIColor.haPrimary.resolvedColor(with: .current)
         var items: [SelectableTile] = [(
@@ -1105,7 +1106,7 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
     }
 
     private func presentAssistSession(magicItem: MagicItem, info: MagicItem.Info) {
-        guard #available(iOS 26.4, *) else { return }
+        guard #available(iOS 26.4, macOS 26.4, *) else { return }
 
         // Stop any existing session before starting a new one
         (activeAssistSession as? CarPlayAssistSession)?.stop()
@@ -1128,3 +1129,4 @@ final class CarPlayQuickAccessTemplate: CarPlayTemplateProvider {
         session.start()
     }
 }
+#endif

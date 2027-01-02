@@ -12,7 +12,7 @@ import Foundation
 /// refuses) is not lost: the extension holds the server's receipt confirm until the app replies
 /// through `LiveActivityLocalPushResult`, and re-opens the channel otherwise so the server re-sends
 /// the push through APNs push-to-start, which does reach a backgrounded app.
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 enum LiveActivityPendingStart {
     /// A serialized start/update request mirroring the arguments of `startOrUpdate`.
     struct Request: Codable, Equatable {
@@ -183,7 +183,7 @@ enum LiveActivityPendingStart {
 
 /// App-side drain for `LiveActivityPendingEnd`. Retain one instance to keep the Darwin
 /// observer registered.
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 public final class LiveActivityPendingEndObserver {
     public init() {
         let callback: CFNotificationCallback = { _, observer, _, _, _ in
@@ -243,7 +243,7 @@ public final class LiveActivityPendingEndObserver {
 
 /// App-side drain for `LiveActivityPendingStart`. Retain one instance to keep the Darwin
 /// observer registered.
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 public final class LiveActivityPendingStartObserver {
     public init() {
         let callback: CFNotificationCallback = { _, observer, _, _, _ in

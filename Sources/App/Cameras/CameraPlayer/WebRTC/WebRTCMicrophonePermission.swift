@@ -2,6 +2,9 @@ import AVFoundation
 
 enum WebRTCMicrophonePermission {
     static func request() async -> Bool {
+        #if os(macOS)
+        await AVCaptureDevice.requestAccess(for: .audio)
+        #else
         await withCheckedContinuation { continuation in
             if #available(iOS 17.0, *) {
                 AVAudioApplication.requestRecordPermission { granted in
@@ -13,5 +16,6 @@ enum WebRTCMicrophonePermission {
                 }
             }
         }
+        #endif
     }
 }

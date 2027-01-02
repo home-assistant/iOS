@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 import Shared
 import UIKit
@@ -73,3 +74,4 @@ final class CarPlayCameraStillCache {
         identifier.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? identifier
     }
 }
+#endif

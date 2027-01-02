@@ -1,6 +1,10 @@
 import Foundation
 import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// Drives the handoff on whichever side this build is. The new app mints a session, asks the previous
 /// app for its setup and applies what comes back; the previous app hands control to the transfer
@@ -73,7 +77,12 @@ final class AppMigrationCoordinator: ObservableObject {
     }
 
     private func updateScreenLock() {
-        UIApplication.shared.isIdleTimerDisabled = keepsScreenOn || Current.kiosk.shouldKeepScreenOn
+        let keepsOn = keepsScreenOn || Current.kiosk.shouldKeepScreenOn
+        #if targetEnvironment(macCatalyst) || os(macOS)
+        KioskDisplaySleepController.shared.update(shouldKeepScreenOn: keepsOn)
+        #else
+        UIApplication.shared.isIdleTimerDisabled = keepsOn
+        #endif
     }
 
     /// The previous app once its setup has left: nothing of its own may reach the server any more.
@@ -393,7 +402,7 @@ final class AppMigrationCoordinator: ObservableObject {
 
     private func resumeConnections() {
         HomeAssistantAPI.connectionsSuspended = false
-        Current.modelManager.subscribe(isAppInForeground: { UIApplication.shared.applicationState == .active })
+        Current.modelManager.subscribe(isAppInForeground: { ApplicationState.current == .active })
         for api in Current.apis {
             _ = api.Connect(reason: .warm)
         }
@@ -413,8 +422,11 @@ final class AppMigrationCoordinator: ObservableObject {
         resetStores()
     }
 
-    /// Mac Catalyst keeps the window showing the transfer and closes every other one.
+    /// A Mac keeps the window showing the transfer and closes every other one.
     private func closeOtherWindows() {
+        #if os(macOS)
+        MacWindowOpener.shared.closeAllButMainWindow()
+        #else
         guard Current.isMac else { return }
         let windowScenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let webViewScenes = windowScenes.filter {
@@ -424,6 +436,7 @@ final class AppMigrationCoordinator: ObservableObject {
         for scene in windowScenes where scene !== keep {
             UIApplication.shared.requestSceneSessionDestruction(scene.session, options: nil, errorHandler: nil)
         }
+        #endif
     }
 
     /// The work finishes well inside the progress script, so each side holds until the script has

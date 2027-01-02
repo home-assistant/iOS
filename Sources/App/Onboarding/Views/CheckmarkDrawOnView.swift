@@ -1,6 +1,5 @@
 import Shared
 import SwiftUI
-import UIKit
 
 /// A checkmark that draws itself on, with a success haptic as it lands. Sized by the caller so it can
 /// sit centered on an empty screen or take an illustration slot.
@@ -25,7 +24,7 @@ struct CheckmarkDrawOnView: View {
             .frame(width: size, height: size)
             .foregroundStyle(tint)
             .modify({ view in
-                if #available(iOS 26.0, *) {
+                if #available(iOS 26.0, macOS 26.0, *) {
                     view.symbolEffect(.drawOn.individually, options: .speed(0.7), isActive: isActive)
                 } else {
                     view
@@ -34,7 +33,7 @@ struct CheckmarkDrawOnView: View {
             .onAppear {
                 guard animated else { return }
                 isActive = false
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Current.impactFeedback.notificationOccurred(.success)
             }
     }
 }

@@ -5,7 +5,7 @@ This is the router for AI coding agents (LLMs) working on the Home Assistant for
 Home Assistant for Apple Platforms is a native Swift companion app for [Home Assistant](https://www.home-assistant.io/) home automation. The primary user interaction is through a `WKWebView` displaying the Home Assistant web frontend, with native features for notifications, sensors, location tracking, widgets, CarPlay, Apple Watch, and more.
 
 - **Language**: Swift 5.8+
-- **Platforms**: iOS, watchOS, tvOS, macOS (Catalyst), CarPlay
+- **Platforms**: iOS, watchOS, tvOS, macOS (native, with the Catalyst build kept until it is retired), CarPlay
 - **Build System**: Xcode 27.0+, Swift Package Manager
 - **Project**: Open `HomeAssistant.xcodeproj` directly (dependencies are managed via Swift Package Manager)
 
@@ -14,7 +14,7 @@ Home Assistant for Apple Platforms is a native Swift companion app for [Home Ass
 These apply to every change, even if you don't load the matching skill:
 
 - **One type per file**: each `struct`/`class`/`enum` lives in its own file named after the type — never stack multiple top-level types (especially SwiftUI `View` structs) in one file. Small `private` helper types nested inside the type are the only exception. Every SwiftUI view ships with a `#Preview`. See [`ha-ios-ui`](.agents/skills/ha-ios-ui/SKILL.md) for the full UI rules.
-- **No navigation title under an Apple-like header**: a screen whose `List` starts with `AppleLikeListTopRowHeader` already shows its title in that header, so it must not also set `.navigationTitle`. Two titles stack as the user scrolls.
+- **No navigation title under an Apple-like header**: a screen whose `List` or `SettingsList` starts with `AppleLikeListTopRowHeader` already shows its title in that header, so it must not also set `.navigationTitle`. Two titles stack as the user scrolls.
 - **SwiftUI confirmations stay on the trigger**: always apply `.confirmationDialog`, or a modifier that wraps one, directly to the `Button` or row it is about, never to a parent `List`, `Form`, `Section`, stack or page. Since iOS 26 the dialog is a popover whose arrow points at the view it is attached to, so on a container it shows up in the middle of nowhere. A question asked from a row's menu or swipe action goes on that row, with a binding that is only true for that row's item, and the swipe action has no `.destructive` role, which would take the row away before the answer. A question about unsaved changes goes on the close or back button.
 - **TestFlight gating is `Current.isTestFlight`, and always paired with an ungating PR**: `Current.isTestFlight` is the only supported way to limit a feature to beta builds — never add a bespoke flag, build setting, or `#if` for it. Every change that puts a feature behind that gate must be accompanied by a parallel draft PR that removes the gate, so shipping the feature to everyone is a one-click merge. See [`ha-ios-workflow-ci`](.agents/skills/ha-ios-workflow-ci/SKILL.md) for the full procedure.
 - **User-facing changes ship with a documentation draft PR**: any change that adds a feature, changes how one behaves, or removes something the docs describe is accompanied by a draft PR in [home-assistant/companion.home-assistant](https://github.com/home-assistant/companion.home-assistant), linked from the app PR's `Documentation:` line. Beta-only features are marked `<span class='beta'>BETA</span>` there. Bug fixes that restore documented behavior and internal-only changes need no docs PR. See [`ha-ios-workflow-ci`](.agents/skills/ha-ios-workflow-ci/SKILL.md) for when it is needed and how to prepare it.
@@ -41,6 +41,7 @@ These apply to every change, even if you don't load the matching skill:
 | [`ha-ios-ui`](.agents/skills/ha-ios-ui/SKILL.md) | Building UI, choosing SwiftUI vs UIKit, checking a screen on iPhone Duo, iPad, Mac, large text or right-to-left, or following the one-struct-per-file, inline-body, and `#Preview` rules |
 | [`ha-ios-testing`](.agents/skills/ha-ios-testing/SKILL.md) | Writing unit or snapshot tests, or mocking dependencies by overriding `Current` |
 | [`ha-ios-workflow-ci`](.agents/skills/ha-ios-workflow-ci/SKILL.md) | Preparing a change for commit or a PR, gating a feature behind TestFlight, opening the matching documentation draft PR, or understanding the CI gates that must pass before merge |
+| [`ha-ios-macos`](.agents/skills/ha-ios-macos/SKILL.md) | Touching `#if os(macOS)` code, giving UIKit code an AppKit counterpart, presenting a SwiftUI screen from AppKit, adding a Mac window, menu or sheet, or building and running the native Mac app |
 | [`ha-ios-skill-maintenance`](.agents/skills/ha-ios-skill-maintenance/SKILL.md) | Adding, editing, or reorganizing these skills, or updating this router |
 
 ## Additional Resources

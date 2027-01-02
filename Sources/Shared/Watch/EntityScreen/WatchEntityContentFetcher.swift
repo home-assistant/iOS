@@ -1,6 +1,10 @@
 import Foundation
 import HAKit
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// Reads what an entity's screen shows beyond its state, over the REST API: its last day, its
 /// picture, a weather forecast. Each is read when a screen opens, not polled.

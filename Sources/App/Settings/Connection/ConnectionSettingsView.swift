@@ -29,7 +29,7 @@ struct ConnectionSettingsView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             detailsSection
             clientCertificateSection
             privacySection
@@ -44,7 +44,7 @@ struct ConnectionSettingsView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 ServerEditMenu(onEdit: viewModel.edit)
             }
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, macOS 26.0, *) {
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -245,7 +245,7 @@ struct ConnectionSettingsView: View {
 
     private var privacySection: some View {
         Section(header: Text(L10n.SettingsDetails.Privacy.title)) {
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, macOS 26.0, *) {
                 NavigationLink {
                     PrivacyPickerView(
                         title: L10n.Settings.ConnectionSection.LocationSendType.title,
@@ -423,7 +423,11 @@ struct ConnectionSettingsView: View {
                     Task {
                         do {
                             try await viewModel.deleteServer()
+                            // On the Mac this screen is the detail of the Settings window, which moves on to
+                            // another entry by itself; dismissing it would close the window.
+                            #if !os(macOS)
                             dismiss()
+                            #endif
                         } catch {
                             Current.Log.error("Failed to delete server: \(error)")
                             deleteError = error
@@ -591,7 +595,7 @@ private struct PrivacyPickerView<T: CaseIterable & Hashable>: View where T: RawR
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        List {
+        SettingsList {
             Section {
                 ForEach(options, id: \.self) { option in
                     Button {

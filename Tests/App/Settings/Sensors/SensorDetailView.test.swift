@@ -256,7 +256,7 @@ struct SensorDetailViewTests {
             ),
             title: "Interval"
         )
-        let rows = SensorDetailView.settingsSection(from: [setting], idiom: .mac)
+        let rows = SensorDetailView.settingsSection(from: [setting], usesDecimalStepper: true)
         #expect(rows.count == 1)
         let driver = await SwiftUIScreenDriver.show(List { rows[0] })
         defer { driver.close() }

@@ -228,7 +228,7 @@ struct MagicItemActionSelectionView: View {
 #Preview {
     let light = MagicItem(id: "light.kitchen", serverId: "1", type: .entity)
     let lock = MagicItem(id: "lock.front_door", serverId: "1", type: .entity)
-    List {
+    SettingsList {
         Section(L10n.MagicItem.action) {
             MagicItemActionSelectionView(
                 title: L10n.MagicItem.Action.tapBehavior,

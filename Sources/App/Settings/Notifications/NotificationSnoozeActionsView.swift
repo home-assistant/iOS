@@ -6,7 +6,7 @@ struct NotificationSnoozeActionsView: View {
     @State private var showingAddSheet = false
 
     var body: some View {
-        List {
+        SettingsList(hasEditableRows: true) {
             Section {
                 ForEach(viewModel.actions) { action in
                     row(for: action)
@@ -24,9 +24,12 @@ struct NotificationSnoozeActionsView: View {
                     Label(L10n.addButtonLabel, systemSymbol: .plus)
                 }
             } footer: {
-                Text(L10n.SettingsDetails.Notifications.SnoozeActions.footer)
-                    + Text(verbatim: "\n\n")
-                    + Text(L10n.SettingsDetails.Notifications.SnoozeActions.prefixFooter)
+                (
+                    Text(L10n.SettingsDetails.Notifications.SnoozeActions.footer)
+                        + Text(verbatim: "\n\n")
+                        + Text(L10n.SettingsDetails.Notifications.SnoozeActions.prefixFooter)
+                )
+                .settingsListFooter()
             }
         }
         .navigationTitle(L10n.SettingsDetails.Notifications.SnoozeActions.header)

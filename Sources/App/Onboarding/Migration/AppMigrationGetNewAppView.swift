@@ -1,6 +1,5 @@
 import SFSafeSymbols
 import Shared
-import StoreKit
 import SwiftUI
 
 /// Shown when the transfer is asked for but the new app is not installed: offer the App Store page
@@ -36,7 +35,7 @@ struct AppMigrationGetNewAppView: View {
             primaryActionTitle: L10n.AppMigration.GetNewApp.storeButton,
             primaryAction: {
                 AppMigrationHaptics.tap()
-                #if targetEnvironment(macCatalyst)
+                #if targetEnvironment(macCatalyst) || os(macOS)
                 URLOpener.shared.open(AppMigrationAnnouncement.newAppStoreURL, options: [:], completionHandler: nil)
                 #else
                 isStoreOverlayPresented = true
@@ -65,9 +64,7 @@ struct AppMigrationGetNewAppView: View {
                 startTransferIfInstalled(reportMissing: false)
             }
         }
-        .appStoreOverlay(isPresented: $isStoreOverlayPresented) {
-            SKOverlay.AppConfiguration(appIdentifier: AppMigrationAnnouncement.newAppStoreID, position: .bottom)
-        }
+        .modifier(AppMigrationStoreOverlay(isPresented: $isStoreOverlayPresented))
     }
 
     func startTransferIfInstalled(reportMissing: Bool) {
