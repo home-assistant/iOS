@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Hentikan katup";
 "ui::card::weather::attributes::humidity" = "Kelembaban";
 "ui::card::weather::attributes::temperature" = "Suhu";
+"ui::common::edit" = "Edit";
 "ui::common::loading" = "Memuat";
 "ui::common::refresh" = "Segarkan";
 "ui::components::device-picker::unnamed_device" = "Perangkat tanpa nama";
@@ -117,6 +118,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant mengalami masalah saat memuat konfigurasi Anda dan sekarang berjalan dalam mode pemulihan. Lihat catatan kesalahan untuk melihat kesalahannya.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Mode pemulihan diaktifkan";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant sedang memulai, harap tunggu…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Tambahkan favorit";
 "ui::panel::lovelace::strategy::areas::areas" = "Area";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Perangkat lainnya";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Tempat ini akan segera terisi dengan entitas yang paling sering digunakan, berdasarkan aktivitas Anda.";

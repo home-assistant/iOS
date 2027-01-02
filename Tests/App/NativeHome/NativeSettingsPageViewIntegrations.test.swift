@@ -30,6 +30,7 @@ struct NativeSettingsPageViewIntegrationsTests {
             .connectivity, .zha(.dashboard), .zwaveJS(.picker), .matter(.dashboard),
             .thread(.dashboard(configEntryId: nil)), .bluetooth(.dashboard), .mqtt(.dashboard),
             .infrared(.dashboard), .radioFrequency(.dashboard), .modbus(.dashboard),
+            .serial(.dashboard),
         ]
         for route in routes {
             let driver = await SwiftUIScreenDriver.show(
@@ -60,7 +61,7 @@ struct NativeSettingsPageViewIntegrationsTests {
 
     /// A row of a page (a protocol of the connectivity list, a panel's own pages, a device, the
     /// devices and entities of an entry) leads to the page at its address, read in full. LoRaWAN's
-    /// and the serial ports' rows lead nowhere of the app's.
+    /// row leads nowhere of the app's.
     @Test func aRowLeadsToAPanelByItsAddress() async {
         let viewModel = await NativeHomeStubServer.install().loadedViewModel()
         var destinations: [String: Bool] = [:]
@@ -89,7 +90,7 @@ struct NativeSettingsPageViewIntegrationsTests {
             "/config/devices/device/abc123": true,
             "/config/entities?historyBack=1&config_entry=01jentry": true,
             "/config/lorawan": false,
-            "/config/serial": false,
+            "/config/serial": true,
         ])
     }
 

@@ -385,7 +385,11 @@
 "ui::components::media-browser::no_items" = "Немає елементів";
 "ui::components::media-browser::play" = "Відтворити";
 "ui::components::media-browser::this_device" = "Цей пристрій";
+"ui::components::media-browser::tts::action_pick" = "Вибрати";
+"ui::components::media-browser::tts::action_play" = "Сказати";
 "ui::components::media-browser::tts::copy_voice_id" = "Скопіювати ID голосу";
+"ui::components::media-browser::tts::example_message" = "Вітаємо, {name}! Ви можете відтворювати будь-який текст на будь-якому підтримуваному медіа-програвачі!";
+"ui::components::media-browser::tts::message" = "Повідомлення";
 "ui::components::media-browser::tts::selected_voice_id" = "ID вибраного голосу";
 "ui::components::mount-picker::error::fetch_mounts" = "Виникла помилка при завантаженні розташування.";
 "ui::components::mount-picker::error::no_supervisor" = "Сховище не підтримується у вашій інсталяції.";
@@ -2933,6 +2937,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "Ця версія Home Assistant не може транслювати журнал.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Очікування повідомлень журналу від {integration}…";
 "ui::panel::config::integrations::config_entry::manuf" = "виробник: {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Видалити";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Утримувати";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Не вдалося видалити. Перегляньте журнали Home Assistant для отримання детальної інформації.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} прийшов з {marketplace} Його файли залишаються у вашій системі, і {marketplace} постійно перевіряє наявність оновлень, поки ви його не видалите.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Також видалити {name}?";
 "ui::panel::config::integrations::config_entry::no_area" = "Приміщення не вказано";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Немає пристроїв або сутностей";
 "ui::panel::config::integrations::config_entry::part_of" = "Частина";
@@ -3101,8 +3110,45 @@
 "ui::panel::config::logs::show_condensed_logs" = "Показати скорочені записи журналу";
 "ui::panel::config::logs::show_full_logs" = "Показати необроблені записи журналу";
 "ui::panel::config::logs::supervisor_logs" = "Журнали супервізора";
+"ui::panel::config::lorawan::add_device" = "Додати пристрій";
+"ui::panel::config::lorawan::add_device_dialog::choose_connection" = "Виберіть з'єднання";
+"ui::panel::config::lorawan::add_device_dialog::instructions" = "Щоб додати пристрій до цього підключення, відвідайте консоль керування.";
+"ui::panel::config::lorawan::add_device_dialog::no_console" = "Це підключення не надає URL-адресу консолі керування.";
+"ui::panel::config::lorawan::add_device_dialog::open_console" = "Відкрити консоль керування";
+"ui::panel::config::lorawan::all_connections" = "Усі з'єднання";
+"ui::panel::config::lorawan::application" = "Застосування";
+"ui::panel::config::lorawan::battery" = "Батарея";
+"ui::panel::config::lorawan::connection" = "Підключення";
+"ui::panel::config::lorawan::dev_eui" = "DevEUI";
 "ui::panel::config::lorawan::device" = "Пристрій";
 "ui::panel::config::lorawan::devices" = "Пристрої";
+"ui::panel::config::lorawan::downlink_margin" = "Запас низхідного каналу";
+"ui::panel::config::lorawan::external_power" = "Зовнішнє живлення";
+"ui::panel::config::lorawan::gateway" = "Шлюз";
+"ui::panel::config::lorawan::gateways" = "Шлюзи на останньому висхідному каналі";
+"ui::panel::config::lorawan::last_join" = "Останнє приєднання";
+"ui::panel::config::lorawan::last_status" = "Останній звіт про стан";
+"ui::panel::config::lorawan::last_uplink" = "Останнє висхідне посилання";
+"ui::panel::config::lorawan::no_devices" = "Пристроїв LoRaWAN не знайдено";
+"ui::panel::config::lorawan::not_observed" = "Не спостерігається";
+"ui::panel::config::lorawan::overview::connections" = "З'єднання";
+"ui::panel::config::lorawan::overview::devices_count" = "{count} {count, plural, one {пристрій} other {пристрої}}";
+"ui::panel::config::lorawan::overview::load_error" = "Не вдалося завантажити з'єднання LoRaWAN.";
+"ui::panel::config::lorawan::overview::network" = "Моя мережа";
+"ui::panel::config::lorawan::overview::no_connections" = "Немає доступних з’єднань LoRaWAN.";
+"ui::panel::config::lorawan::overview::show_map" = "Показати карту";
+"ui::panel::config::lorawan::overview::total_connections" = "{count} {count, plural, one {з'єднання} other {з'єднання}}";
+"ui::panel::config::lorawan::rssi" = "RSSI";
+"ui::panel::config::lorawan::search" = "Пошук пристроїв або з'єднань";
+"ui::panel::config::lorawan::snr" = "SNR";
+"ui::panel::config::lorawan::support::integration_not_configured" = "Налаштуйте інтеграцію пристроїв, щоб додати цей пристрій до Home Assistant.";
+"ui::panel::config::lorawan::support::missing_identity" = "Тип пристрою не вдалося ідентифікувати.";
+"ui::panel::config::lorawan::support::unsupported_model" = "Ця модель пристрою не підтримується налаштованою інтеграцією.";
+"ui::panel::config::lorawan::title" = "LoRaWAN";
+"ui::panel::config::lorawan::topology::load_error" = "Не вдалося завантажити мережу LoRaWAN.";
+"ui::panel::config::lorawan::topology::search" = "Знайти пристрій або шлюз";
+"ui::panel::config::lorawan::topology::title" = "Мережа LoRaWAN";
+"ui::panel::config::lorawan::topology::unobserved" = "Шлюзів не виявлено";
 "ui::panel::config::lovelace::dashboards::cant_edit_yaml" = "Інформаційні панелі, створені в YAML, не можна редагувати з інтерфейсу користувача. Змініть їх у файлі configuration.yaml.";
 "ui::panel::config::lovelace::dashboards::caption" = "Інформаційні панелі";
 "ui::panel::config::lovelace::dashboards::conf_mode::yaml" = "Файл YAML";
@@ -3775,6 +3821,35 @@
   other {скриптів}\
 }";
 "ui::panel::config::script::trace::edit_script" = "Редагувати скрипт";
+"ui::panel::config::serial::available" = "Доступний";
+"ui::panel::config::serial::available_description" = "Ці порти підключені, але не використовуються жодною інтеграцією чи програмою.";
+"ui::panel::config::serial::can_be_used_with" = "Можна використовувати з {integrations}";
+"ui::panel::config::serial::connected" = "Підключено";
+"ui::panel::config::serial::connected_description" = "Ці порти використовуються принаймні однією інтеграцією або програмою.";
+"ui::panel::config::serial::consumer_not_running" = "{name} (не працює)";
+"ui::panel::config::serial::disconnected" = "Відключено";
+"ui::panel::config::serial::disconnected_description" = "Ці порти використовуються інтеграцією або програмою, але наразі не підключені.";
+"ui::panel::config::serial::discovered_by" = "Виявлено {integration}, налаштувати це";
+"ui::panel::config::serial::fields::bcd_device" = "Версія пристрою";
+"ui::panel::config::serial::fields::description" = "Опис";
+"ui::panel::config::serial::fields::device" = "Пристрій";
+"ui::panel::config::serial::fields::interface_description" = "Опис інтерфейсу";
+"ui::panel::config::serial::fields::interface_number" = "Номер інтерфейсу";
+"ui::panel::config::serial::fields::manufacturer" = "Виробник";
+"ui::panel::config::serial::fields::pid" = "Ідентифікатор товару";
+"ui::panel::config::serial::fields::resolved_device" = "Визначений пристрій";
+"ui::panel::config::serial::fields::serial_number" = "Серійний номер";
+"ui::panel::config::serial::fields::vid" = "Ідентифікатор постачальника";
+"ui::panel::config::serial::loading_error" = "Не вдалося завантажити послідовні порти";
+"ui::panel::config::serial::no_ports" = "Послідовні порти не знайдено";
+"ui::panel::config::serial::port_information" = "Інформація про порт";
+"ui::panel::config::serial::serial_number" = "Серійний номер: {serial_number}";
+"ui::panel::config::serial::status_disconnected" = "Порти відключені";
+"ui::panel::config::serial::status_ok" = "Усі порти підключено";
+"ui::panel::config::serial::status_summary" = "{in_use}/{total} підключені порти, що використовуються";
+"ui::panel::config::serial::status_summary_disconnected" = "{count} відключений";
+"ui::panel::config::serial::title" = "Послідовний порт";
+"ui::panel::config::serial::used_by_modbus" = "Використовується в Modbus";
 "ui::panel::config::ssdp::copy_to_clipboard" = "Копіювати в буфер обміну";
 "ui::panel::config::ssdp::discovery_information" = "Інформація про виявлення";
 "ui::panel::config::ssdp::name" = "Назва";
@@ -5393,8 +5468,228 @@
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Цю вкладку буде видалено.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Цю вкладку і всі її секції буде видалено.";
 "ui::panel::lovelace::views::unnamed_view" = "Вкладка без назви";
+"ui::panel::marketplace::column::available_version" = "Доступна версія";
+"ui::panel::marketplace::column::downloads" = "Завантаження";
 "ui::panel::marketplace::column::installed_version" = "Встановлена версія";
+"ui::panel::marketplace::column::last_updated" = "Активність";
+"ui::panel::marketplace::column::name" = "Назва репозиторію";
+"ui::panel::marketplace::column::source" = "Джерело";
+"ui::panel::marketplace::column::stars" = "Зірки";
+"ui::panel::marketplace::column::status" = "Статус";
+"ui::panel::marketplace::column::type" = "Тип";
+"ui::panel::marketplace::common::install" = "Встановити";
+"ui::panel::marketplace::common::learn_more" = "Дізнатися більше";
+"ui::panel::marketplace::common::reload" = "Оновити";
+"ui::panel::marketplace::common::repository" = "Репозиторій";
+"ui::panel::marketplace::common::retry" = "Повторити";
+"ui::panel::marketplace::common::show" = "Показати деталі";
+"ui::panel::marketplace::common::type::integration" = "Інтеграція";
+"ui::panel::marketplace::common::type::plugin" = "Інформаційна панель";
+"ui::panel::marketplace::common::type::template" = "Шаблон";
 "ui::panel::marketplace::common::type::theme" = "Тема";
+"ui::panel::marketplace::common::uninstall" = "Видалити";
+"ui::panel::marketplace::common::unknown_error" = "Невідома помилка, перевірте журнали Home Assistant";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Ви ще не додали жодного репозиторію за посиланням.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Не вдалося видалити деякі репозиторії.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Не вдалося видалити";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Спочатку видалити його";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {Вибране сховище більше не відображається в {marketplace} Ви можете додати це пізніше.}\
+  other {The {count} вибрані репозиторії більше не відображаються в {marketplace} Ви можете додати їх пізніше.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Видалити вибрані репозиторії?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "Воно більше не відображається в {marketplace} Ви можете додати це пізніше.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "Видалити {name} зі списку?";
+"ui::panel::marketplace::custom_repositories::title" = "Користувацькі репозиторії";
+"ui::panel::marketplace::dashboard::empty_header" = "В {marketplace} поки що нічого немає";
+"ui::panel::marketplace::dashboard::empty_text" = "The {marketplace} отримує свій список з каталогу спільноти, до якого ще не вдалося дістатися. Список відображається тут після завантаження.";
+"ui::panel::marketplace::dashboard::no_data" = "Немає репозиторіїв, що відповідають пошуку та фільтрам";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Репозиторій не знайдено";
+"ui::panel::marketplace::dashboard::search" = "Пошук {number} {number, plural,\
+  one {сховище}\
+  other {репозиторії}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "З’єднання з GitHub більше не працює. Переналаштуйте {marketplace} інтеграція для повторного підключення GitHub.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "Досягнуто ліміту швидкості використання API GitHub. {marketplace} працює знову після скидання ліміту.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "Інтеграцію з {marketplace} було видалено.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "{marketplace} недоступний, перевірте журнали Домашнього помічника для отримання додаткової інформації.";
+"ui::panel::marketplace::dialog::disabled::title" = "{marketplace} вимкнено";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Відхилити";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {Нове сховище більше не буде позначено як нове.}\
+  other {The {count} Нові репозиторії більше не будуть позначені як нові.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Відхилити нові репозиторії";
+"ui::panel::marketplace::dialog::error::title" = "Помилка";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "Це видаляє {count, plural, one {його вступ} other {його # записи}} з їхніми пристроями та об'єктами, а також видаленнями {name}Цього не можна скасувати.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Видалити та деінсталювати {name}?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Видалити та деінсталювати";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Ігноровано";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} все ще налаштовано, і ця установка працює з файлами, {marketplace} встановлено. Без них він не завантажиться, і його пристрої та об'єкти залишаться. Спочатку видаліть його або дозвольте {marketplace} видалити його та деінсталювати {name} для тебе.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} використовується";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Переглянути інтеграцію";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Включити";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Оновлення включатимуть версії, позначені на GitHub як попередні, наприклад бета-версії та кандидатські версії. Вони призначені для тестувальників і можуть містити нестабільні зміни. Якщо ви пізніше знову виключите їх, встановлена попередня версія залишиться доти, доки не з’явиться новіша стабільна версія.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Включити попередні випуски {name} ?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Ви хочете зробити це зараз?";
+"ui::panel::marketplace::dialog::reload::description" = "Вам потрібно перезавантажити браузер, щоб використовувати оновлені ресурси.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "Не вдалося перевірити налаштування деяких вибраних репозиторіїв.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "Не вдалося перевірити репозиторії";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Деякі репозиторії не вдалося видалити.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Не вдалося видалити";
+"ui::panel::marketplace::dialog::uninstall::message" = "Це видаляє файли, {marketplace} встановлено для нього.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {Вибраний репозиторій буде видалено. Це видаляє файли, які {marketplace} встановлено для нього.}\
+  other {The {count} Вибрані репозиторії будуть видалені. Це видаляє файли, які {marketplace} встановлені для них.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {Вибране сховище} other {The {count} вибрані репозиторії}} буде видалено. {in_use, plural, one {Облаштування одного з них} other {Налаштування # з них}} будуть видалені разом із їхніми пристроями та об’єктами. Цю дію неможливо скасувати.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Видалити вибрані репозиторії?";
+"ui::panel::marketplace::dialog::uninstall::title" = "Видалити {name}?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Для додавання репозиторію потрібне підключення до GitHub. Після натискання кнопки «Додати» вам буде запропоновано спочатку підключитися до GitHub.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Додайте щось, чого ще немає в « {marketplace} », безпосередньо зі сторінки на GitHub. Як і все, що міститься в « {marketplace} », це створено спільнотою і не тестувалося та не перевірялося командою проекту Home Assistant.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "Посилання на GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "Адреса його сторінки на GitHub, наприклад https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Додати з посилання GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Тип";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Що він додає до Home Assistant. У його документації зазвичай зазначено, що це за функція.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Тут можна знайти більше одного типу речей. Виберіть той, який потрібно додати.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Не можу зрозуміти, що це додає до Home Assistant. Поясніть, що це таке.";
+"ui::panel::marketplace::dialog_install::already_installing" = "Це вже встановлюється, зачекайте.";
+"ui::panel::marketplace::dialog_install::install_failed" = "Встановлення не вдалося. Перегляньте журнали Home Assistant для отримання детальної інформації.";
+"ui::panel::marketplace::dialog_install::install_intro" = "Це встановлює додаток « {name} » версії {version} у Home Assistant.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} встановлено";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} не налаштовується з інтерфейсу користувача. У документації пояснюється, як його налаштувати та використовувати. Home Assistant завантажує його після перезавантаження.";
+"ui::panel::marketplace::dialog_install::loading" = "Завантаження репозиторію";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Ресурси вашої інформаційної панелі керуються в YAML, тому додайте цей ресурс до своєї конфігурації після встановлення:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "Ви встановлюєте це на свій страх і ризик";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} створено компанією « {authors}». Цей продукт не перевіряється та не підтримується проектом Home Assistant.";
+"ui::panel::marketplace::dialog_install::no_releases" = "Інших версій на вибір немає.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "Можливо, попередня версія все ще працюватиме, виберіть одну з наведених нижче.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Попередній реліз";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "Це знову встановить версію {version} з сайту {name} .";
+"ui::panel::marketplace::dialog_install::release" = "Версія";
+"ui::panel::marketplace::dialog_install::release_installed" = "Встановлено";
+"ui::panel::marketplace::dialog_install::release_latest" = "Найновіший";
+"ui::panel::marketplace::dialog_install::release_warning" = "Щоб повернутися до попередньої версії, відновлення резервної копії є безпечнішим способом.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "Не вдалося завантажити версії.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Я розумію, що це замінює вбудовану інтеграцію";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "Це замінює вбудовану інтеграцію з {domain}";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} використовує {domain} домен, який належить до інтеграції, що постачається з Home Assistant. Після перезавантаження Home Assistant завантажує цей домен замість вбудованої інтеграції для всього, що ви налаштували за його допомогою. Пристрої та служби, які ви вже налаштували, можуть перестати працювати. Виправлення та покращення вбудованої інтеграції більше не надходять до вас з оновленнями Home Assistant, а проект Home Assistant не може допомогти з проблемами, які він викликає. Щоб повернутися до вбудованої інтеграції, видаліть її та перезапустіть Home Assistant.";
+"ui::panel::marketplace::dialog_install::restart" = "Щоб почати використовувати нову версію, Home Assistant потребує перезавантаження.";
+"ui::panel::marketplace::dialog_install::update_intro" = "Це оновлення {name} з версії {installed} до {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Переглянути документацію";
+"ui::panel::marketplace::discover::intro" = "Створено людьми зі спільноти та поширено серед усіх. Ось декілька варіантів для початку або перегляньте все.";
+"ui::panel::marketplace::discover::popular" = "Популярне";
+"ui::panel::marketplace::discover::see_all" = "Дивитися все";
+"ui::panel::marketplace::discover::title" = "Зробіть Home Assistant своїм";
+"ui::panel::marketplace::discover::updated" = "Нещодавно оновлено";
+"ui::panel::marketplace::entry::disabled" = "The {marketplace} вимкнено. Увімкніть його на сторінці інтеграції, щоб використовувати.";
+"ui::panel::marketplace::entry::failed" = "The {marketplace} не вдалося завантажити, перевірте журнали Home Assistant для отримання додаткової інформації.";
+"ui::panel::marketplace::entry::failed_reason" = "The {marketplace} не вдалося завантажити: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Відкрити сторінку інтеграції";
+"ui::panel::marketplace::entry::retrying" = "The {marketplace} ще не вдалося розпочати, спробую ще раз за мить";
+"ui::panel::marketplace::filters::connectivity" = "Підключення";
+"ui::panel::marketplace::filters::integration_category" = "Категорія";
+"ui::panel::marketplace::filters::source" = "Джерело";
+"ui::panel::marketplace::filters::status" = "Статус";
+"ui::panel::marketplace::filters::type" = "Тип";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Підключіть GitHub, щоб додати користувацький репозиторій {repository}, а потім знову відкрийте посилання.";
+"ui::panel::marketplace::github::connect" = "Підключитися до GitHub";
+"ui::panel::marketplace::github::rate_limited" = "GitHub обмежує частоту {marketplace} можна отримати до нього доступ без підключення до GitHub. Спробуйте пізніше або підключіться до GitHub для більшого ліміту.";
+"ui::panel::marketplace::github::rate_limited_title" = "Досягнуто ліміту GitHub";
+"ui::panel::marketplace::load_failed" = "The {marketplace} не вдалося завантажити його дані: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Користувацькі репозиторії";
+"ui::panel::marketplace::menu::dismiss" = "Відхилити нові репозиторії";
+"ui::panel::marketplace::menu::documentation" = "Документація";
+"ui::panel::marketplace::menu::download_source" = "Завантажити вихідний код";
+"ui::panel::marketplace::my::add_repository_description" = "Додати користувацький репозиторій {repository} до {marketplace} ?";
+"ui::panel::marketplace::my::add_repository_title" = "Додати користувацький репозиторій";
+"ui::panel::marketplace::my::error" = "Сталася невідома помилка";
+"ui::panel::marketplace::my::faq_link" = "Мій Home Assistant FAQ";
+"ui::panel::marketplace::my::not_supported" = "Це перенаправлення не підтримується. Перевірте {link} для підтримуваних переадресувань та версії, в якій вони були впроваджені.";
+"ui::panel::marketplace::my::repository_not_found" = "Репозиторій {repository} не знайдено";
+"ui::panel::marketplace::not_loaded" = "The {marketplace} недоступний. Він не завантажується в режимі відновлення або якщо не вдалося запуститися, перевірте журнали Home Assistant для отримання додаткової інформації.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {Завантажено {count} час}\
+  other {Завантажено {count} рази}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Остання зміна на GitHub {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Зроблено {authors}, {count, plural,\
+  one {один з багатьох людей}\
+  other {деякі з багатьох людей}\
+} діляться своєю роботою зі спільнотою Home Assistant. Вона не тестується та не перевіряється проектом Home Assistant.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Створено одним із багатьох людей, які діляться своєю роботою зі спільнотою Home Assistant. Проект Home Assistant не тестував і не рецензував його.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "Немає відкритих запитів або запитів на зняття на GitHub";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} створити завдання або подати запит на оновлення на GitHub}\
+  other {{count} створити завдання та подати запити на оновлення на GitHub}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} зірка на GitHub}\
+  other {{count} зірки на GitHub}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Зроблено спільнотою";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Відстеження проблем";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Включено попередні релізи";
+"ui::panel::marketplace::repository::details::requires" = "Потрібен Home Assistant версії {version} або новішої";
+"ui::panel::marketplace::repository::details::source_code" = "Переглянути вихідний код";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Оновіть Home Assistant або виберіть попередню версію за допомогою пункту «Встановити іншу версію» в меню.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} встановлено та налаштовано.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} встановлено. Налаштуйте його, щоб почати користуватися.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} встановлено. Він не налаштовується з інтерфейсу користувача, у документації пояснюється, як його налаштувати та використовувати.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Відкрита інтеграція";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Відкрити профіль";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} встановлено та додано до ресурсів вашої інформаційної панелі. Додайте його до інформаційної панелі з редактора інформаційних панелей.";
+"ui::panel::marketplace::repository::next_step::restart" = "Щоб почати користуватися функцією « {name}», потрібно перезапустити Home Assistant.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Перезапустити Home Assistant";
+"ui::panel::marketplace::repository::next_step::set_up" = "Налаштувати";
+"ui::panel::marketplace::repository::next_step::template" = "{name} встановлено. У документації до нього пояснюється, як використовувати його у ваших шаблонах.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} встановлено. Виберіть його у своєму профілі, щоб використовувати.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "Для роботи новітньої версії потрібна програма Home Assistant {version} або її новіша версія.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "Для найновішої версії потрібна новіша версія Home Assistant.";
+"ui::panel::marketplace::repository::status::available" = "Версія {version} доступний для встановлення.";
+"ui::panel::marketplace::repository::status::not_installed" = "Не встановлено";
+"ui::panel::marketplace::repository::status::pending_restart" = "Потрібне перезавантаження";
+"ui::panel::marketplace::repository::status::update_available" = "Доступне оновлення";
+"ui::panel::marketplace::repository::version_installed" = "Версія {version} встановлено";
+"ui::panel::marketplace::repository::version_skipped" = "Версію {installed} встановлено, {version} пропущено";
+"ui::panel::marketplace::repository::version_update" = "Встановлено версію {installed} , доступна версія {version}";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Відхилити нове";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Виключити попередні релізи";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Включити попередні релізи";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Встановити іншу версію";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Відстеження проблем";
+"ui::panel::marketplace::repository_menu::reinstall" = "Перевстановіть";
+"ui::panel::marketplace::repository_menu::update_information" = "Оновити інформацію";
+"ui::panel::marketplace::repository_source::catalog" = "Каталог спільноти";
+"ui::panel::marketplace::repository_source::custom" = "Користувацькі репозиторії";
+"ui::panel::marketplace::repository_status::default" = "Доступний";
+"ui::panel::marketplace::repository_status::installed" = "Встановлено";
+"ui::panel::marketplace::repository_status::new" = "Новий";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Доступне оновлення";
+"ui::panel::marketplace::repository_status::update_skipped" = "Оновлення пропущено";
+"ui::panel::marketplace::tabs::add_from_link" = "Додати з посилання";
+"ui::panel::marketplace::tabs::browse" = "Переглянути";
+"ui::panel::marketplace::tabs::discover" = "Дізнатися";
+"ui::panel::marketplace::tabs::installed" = "Встановлено";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# оновлення}\
+  other {# оновлення}\
+}";
+"ui::panel::marketplace::warning::continue" = "Продовжити";
+"ui::panel::marketplace::warning::go_back" = "Повернутись";
+"ui::panel::marketplace::warning::intro" = "Елементи {marketplace} створюються учасниками спільноти і не перевіряються командою проекту Home Assistant. Ставтеся до них так само, як до плагінів для будь-якого іншого програмного забезпечення.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Слідкуйте за своєю системою після встановлення.";
+"ui::panel::marketplace::warning::mindful::read" = "Прочитайте документацію та зрозумійте, що змінюється в цьому елементі.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Якщо щось піде не так, негайно видаліть його.";
+"ui::panel::marketplace::warning::mindful_title" = "Тож будьте уважні";
+"ui::panel::marketplace::warning::risks::access" = "Отримуйте доступ і керуйте всім у Home Assistant";
+"ui::panel::marketplace::warning::risks::data" = "Поділіться своїми даними з іншими";
+"ui::panel::marketplace::warning::risks::internet" = "Підключитися до Інтернету";
+"ui::panel::marketplace::warning::risks::stability" = "Зменште швидкість або Home Assistant зависне";
+"ui::panel::marketplace::warning::risks_title" = "Все, що ви встановите, може";
+"ui::panel::marketplace::warning::title" = "Перш ніж встановлювати з {marketplace}";
+"ui::panel::marketplace::warning::understand" = "Я розумію ризики та погоджуюся";
 "ui::panel::my::component_not_loaded" = "Це переспрямування не підтримується вашим екземпляром Home Assistant. Щоб використовувати це переспрямування, потрібна інтеграція {integration}";
 "ui::panel::my::documentation" = "документація";
 "ui::panel::my::download_app" = "Натисніть тут, щоб завантажити додаток";

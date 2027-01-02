@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Parar válvula";
 "ui::card::weather::attributes::humidity" = "Umidade";
 "ui::card::weather::attributes::temperature" = "Temperatura";
+"ui::common::edit" = "Editar";
 "ui::common::loading" = "Carregando";
 "ui::common::refresh" = "Atualizar";
 "ui::components::device-picker::unnamed_device" = "Dispositivo sem nome";
@@ -117,6 +118,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "O Home Assistant teve problemas ao carregar sua configuração e agora está em execução no modo de recuperação. Dê uma olhada no log de erros para ver o que deu errado.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Modo de recuperação ativado";
 "ui::panel::lovelace::cards::starting::description" = "O Home Assistant está iniciando, por favor aguarde…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Adicionar favorito";
 "ui::panel::lovelace::strategy::areas::areas" = "Áreas";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Outros dispositivos";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Este lugar logo será preenchido com as entidades que você usa com mais frequência, com base na sua atividade.";

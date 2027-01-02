@@ -93,11 +93,11 @@ public struct DashboardEditHomeSheet<Host: DashboardHomeEditingHost>: View {
                     }
                     .buttonStyle(.plain)
                 }
-                .listRowInsets(EdgeInsets())
+                .dashboardBoxedRow()
                 .listRowBackground(Color.clear)
                 if let error {
                     HAAlertView(error, alertType: .error)
-                        .listRowInsets(EdgeInsets())
+                        .dashboardBoxedRow()
                         .listRowBackground(Color.clear)
                 }
             } header: {

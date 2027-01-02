@@ -10,7 +10,7 @@ struct NativeHomeVocabularyTests {
         #expect(FrontendTranslationCategory.allCases.map(\.rawValue) == [
             "entity", "entity_component", "title", "issues", "config", "options", "config_subentries", "selector",
             "services", "triggers", "conditions", "device_automation", "application_credentials", "mfa_setup",
-            "config_panel",
+            "config_panel", "integration_category", "integration_connectivity",
         ])
         #expect(FrontendTranslationCategory.dashboardWording == [.entity, .entityComponent, .title])
     }
@@ -265,8 +265,8 @@ struct NativeHomeVocabularyTests {
     }
 
     @Test func everyCommandIsCovered() {
-        #expect(DashboardServerCommand.allCases.count == 348)
-        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 348)
+        #expect(DashboardServerCommand.allCases.count == 363)
+        #expect(Set(DashboardServerCommand.allCases.map(\.rawValue)).count == 363)
         #expect(DashboardServerCommand.setFrontendUserData.rawValue == "frontend/set_user_data")
         #expect(DashboardServerCommand.lovelaceDashboards.rawValue == "lovelace/dashboards/list")
         #expect(DashboardServerCommand.refreshTokens.rawValue == "auth/refresh_tokens")
@@ -292,6 +292,10 @@ struct NativeHomeVocabularyTests {
             .deleteRefreshToken, .deleteAllRefreshTokens, .setRefreshTokenExpiry, .createLongLivedAccessToken,
             .changePassword, .deposeMFA, .generateBackup, .setAnalyticsPreferences, .executeScript, .fireEvent,
             .updateCoreConfiguration, .updateOwnProfile,
+            // What the Marketplace's pages change.
+            .marketplaceAcceptWarning, .marketplaceConnectGitHub, .marketplaceAddRepository,
+            .marketplaceRemoveRepository, .marketplaceDismissNew, .marketplaceInstall, .marketplaceUninstall,
+            .marketplacePreReleases, .marketplaceRefresh,
             // What the registries' pages change.
             .createArea, .updateArea, .deleteArea, .reorderAreas, .createFloor, .updateFloor, .deleteFloor,
             .reorderFloors, .createLabel, .updateLabel, .deleteLabel, .createCategory, .updateCategory,
@@ -444,6 +448,8 @@ struct NativeHomeVocabularyTests {
             "bluetooth/subscribe_connection_allocations", "bluetooth/subscribe_scanner_state", "mqtt/subscribe",
             // What the Apps pages follow.
             "supervisor/subscribe",
+            // What the Marketplace's pages follow.
+            "marketplace/subscribe", "config_entries/subscribe",
         ])
     }
 }

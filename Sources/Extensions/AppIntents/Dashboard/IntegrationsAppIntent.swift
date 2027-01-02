@@ -3,7 +3,7 @@ import Foundation
 import Shared
 
 /// Reads what the connectivity list and the integrations' panels show (Zigbee, Z-Wave, Matter,
-/// Thread, Bluetooth, MQTT, radio frequency, Modbus), or asks the server to do what they offer.
+/// Thread, Bluetooth, MQTT, radio frequency, Modbus, Serial), or asks the server to do what they offer.
 /// Hands back the server's reply as JSON.
 ///
 /// What cannot be taken back (a controller reset, a device removed, a network moved to another
@@ -86,14 +86,15 @@ struct IntegrationsAppIntent: AppIntent, DashboardServerAppIntent {
         .executeScript, .mqttDeviceDebugInfo, .mqttExplorerStructure, .mqttExplorerDetails,
     ]
 
-    /// What the radio frequency and the Modbus panels read.
+    /// What the radio frequency, the Modbus and the Serial panels read.
     static let radioFrequencyCommands: Set<DashboardServerCommand> = [.radioFrequencyList]
     static let modbusCommands: Set<DashboardServerCommand> = [.modbusConnections]
+    static let serialCommands: Set<DashboardServerCommand> = [.serialPorts]
 
     /// Only the integrations' panels' commands are sent from here.
     static let commands: Set<DashboardServerCommand> = commonCommands.union(zigbeeCommands).union(zwaveCommands)
         .union(matterCommands).union(threadCommands).union(mqttCommands).union(radioFrequencyCommands)
-        .union(modbusCommands)
+        .union(modbusCommands).union(serialCommands)
 
     /// The commands of whose fields nothing is in any log, nor of what the server says of them: a
     /// Thread network's credentials, a Z-Wave device's key or PIN and the codes it is added with, a

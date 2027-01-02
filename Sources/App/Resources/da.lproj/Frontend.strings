@@ -377,7 +377,11 @@
 "ui::components::media-browser::no_items" = "Ingen elementer";
 "ui::components::media-browser::play" = "Afspil";
 "ui::components::media-browser::this_device" = "Denne enhed";
+"ui::components::media-browser::tts::action_pick" = "Vælg";
+"ui::components::media-browser::tts::action_play" = "Sig";
 "ui::components::media-browser::tts::copy_voice_id" = "Kopiér stemme-ID";
+"ui::components::media-browser::tts::example_message" = "Hej {name}! Du kan få læst en valgfri tekst op på enhver medieafspiller, der understøtter det.";
+"ui::components::media-browser::tts::message" = "Besked";
 "ui::components::media-browser::tts::selected_voice_id" = "Valgt stemme-ID";
 "ui::components::mount-picker::error::fetch_mounts" = "Der opstod en fejl under indlæsning af placeringerne.";
 "ui::components::mount-picker::error::no_supervisor" = "Din installation understøtter ikke lagring.";
@@ -2296,7 +2300,7 @@
 "ui::panel::config::dashboard::people::secondary" = "Administrér, hvem der kan få adgang til dit hjem";
 "ui::panel::config::dashboard::radio_frequency::main" = "Radiofrekvens";
 "ui::panel::config::dashboard::radio_frequency::secondary" = "Styr radiobaserede enheder.";
-"ui::panel::config::dashboard::reboot" = "Genstart systemet";
+"ui::panel::config::dashboard::reboot" = "Genstart";
 "ui::panel::config::dashboard::serial::main" = "Serielle porte";
 "ui::panel::config::dashboard::serial::secondary" = "Serielporte og de integrationer og apps, der bruger dem";
 "ui::panel::config::dashboard::system::main" = "System";
@@ -2871,6 +2875,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "Denne version af Home Assistant kan ikke vise loggen i realtid.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Venter på logbeskeder fra {integration}…";
 "ui::panel::config::integrations::config_entry::manuf" = "af {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Afinstallér";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Behold";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Afinstallationen mislykkedes. Se Home Assistant-logfilerne for yderligere oplysninger.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} blev installeret fra {marketplace}. Indtil du afinstallerer integrationen, bliver filerne på dit system, og {marketplace} søger fortsat efter opdateringer.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Afinstallér også {name}?";
 "ui::panel::config::integrations::config_entry::no_area" = "Intet område";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Ingen enheder eller entiteter";
 "ui::panel::config::integrations::config_entry::part_of" = "En del af";
@@ -3035,8 +3044,45 @@
 "ui::panel::config::logs::show_condensed_logs" = "Vis sammenfattede logposter";
 "ui::panel::config::logs::show_full_logs" = "Vis rå logfiler";
 "ui::panel::config::logs::supervisor_logs" = "Supervisor-logfiler";
+"ui::panel::config::lorawan::add_device" = "Tilføj enhed";
+"ui::panel::config::lorawan::add_device_dialog::choose_connection" = "Vælg en forbindelse";
+"ui::panel::config::lorawan::add_device_dialog::instructions" = "Åbn administrationskonsollen for at føje en enhed til denne forbindelse.";
+"ui::panel::config::lorawan::add_device_dialog::no_console" = "Der er ingen webadresse til administrationskonsollen for denne forbindelse.";
+"ui::panel::config::lorawan::add_device_dialog::open_console" = "Åbn administrationskonsollen";
+"ui::panel::config::lorawan::all_connections" = "Alle forbindelser";
+"ui::panel::config::lorawan::application" = "Applikation";
+"ui::panel::config::lorawan::battery" = "Batteri";
+"ui::panel::config::lorawan::connection" = "Forbindelse";
+"ui::panel::config::lorawan::dev_eui" = "DevEUI";
 "ui::panel::config::lorawan::device" = "Enhed";
 "ui::panel::config::lorawan::devices" = "Enheder";
+"ui::panel::config::lorawan::downlink_margin" = "Margin for downlink";
+"ui::panel::config::lorawan::external_power" = "Ekstern strømforsyning";
+"ui::panel::config::lorawan::gateway" = "Gateway";
+"ui::panel::config::lorawan::gateways" = "Gateways ved seneste uplink";
+"ui::panel::config::lorawan::last_join" = "Seneste tilslutning til netværket";
+"ui::panel::config::lorawan::last_status" = "Seneste statusrapport";
+"ui::panel::config::lorawan::last_uplink" = "Seneste uplink";
+"ui::panel::config::lorawan::no_devices" = "Ingen LoRaWAN-enheder fundet";
+"ui::panel::config::lorawan::not_observed" = "Ikke registreret";
+"ui::panel::config::lorawan::overview::connections" = "Forbindelser";
+"ui::panel::config::lorawan::overview::devices_count" = "{count} {count, plural, one {enhed} other {enheder}}";
+"ui::panel::config::lorawan::overview::load_error" = "Kunne ikke indlæse LoRaWAN-forbindelserne.";
+"ui::panel::config::lorawan::overview::network" = "Mit netværk";
+"ui::panel::config::lorawan::overview::no_connections" = "Der er ingen tilgængelige LoRaWAN-forbindelser.";
+"ui::panel::config::lorawan::overview::show_map" = "Vis kort";
+"ui::panel::config::lorawan::overview::total_connections" = "{count} {count, plural, one {forbindelse} other {forbindelser}}";
+"ui::panel::config::lorawan::rssi" = "RSSI";
+"ui::panel::config::lorawan::search" = "Søg efter enheder eller forbindelser";
+"ui::panel::config::lorawan::snr" = "SNR";
+"ui::panel::config::lorawan::support::integration_not_configured" = "Konfigurer enhedens integration for at føje enheden til Home Assistant.";
+"ui::panel::config::lorawan::support::missing_identity" = "Kunne ikke identificere enhedstypen.";
+"ui::panel::config::lorawan::support::unsupported_model" = "Ingen af de konfigurerede integrationer understøtter denne enhedsmodel.";
+"ui::panel::config::lorawan::title" = "LoRaWAN";
+"ui::panel::config::lorawan::topology::load_error" = "Kunne ikke indlæse LoRaWAN-netværket.";
+"ui::panel::config::lorawan::topology::search" = "Find en enhed eller en gateway";
+"ui::panel::config::lorawan::topology::title" = "LoRaWAN-netværk";
+"ui::panel::config::lorawan::topology::unobserved" = "Ingen gateway registreret";
 "ui::panel::config::lovelace::dashboards::cant_edit_yaml" = "Betjeningspaneler, der er oprettet i YAML, kan ikke redigeres i brugerfladen. Redigér dem i filen »configuration.yaml«.";
 "ui::panel::config::lovelace::dashboards::caption" = "Betjeningspaneler";
 "ui::panel::config::lovelace::dashboards::conf_mode::yaml" = "YAML-fil";
@@ -3704,6 +3750,35 @@
   other {scripts}\
 }";
 "ui::panel::config::script::trace::edit_script" = "Redigér script";
+"ui::panel::config::serial::available" = "Ledige porte";
+"ui::panel::config::serial::available_description" = "Disse porte er tilsluttet, men bruges ikke af nogen integration eller app.";
+"ui::panel::config::serial::can_be_used_with" = "Kan bruges med {integrations}";
+"ui::panel::config::serial::connected" = "Porte i brug";
+"ui::panel::config::serial::connected_description" = "Disse porte bruges af mindst én integration eller app.";
+"ui::panel::config::serial::consumer_not_running" = "{name} (kører ikke)";
+"ui::panel::config::serial::disconnected" = "Frakoblede porte";
+"ui::panel::config::serial::disconnected_description" = "Disse porte bruges af en integration eller en app, men er i øjeblikket ikke tilsluttet.";
+"ui::panel::config::serial::discovered_by" = "Opdaget af {integration} - konfigurér den";
+"ui::panel::config::serial::fields::bcd_device" = "Enhedsrevision";
+"ui::panel::config::serial::fields::description" = "Beskrivelse";
+"ui::panel::config::serial::fields::device" = "Enhed";
+"ui::panel::config::serial::fields::interface_description" = "Beskrivelse af interface";
+"ui::panel::config::serial::fields::interface_number" = "Interfacenummer";
+"ui::panel::config::serial::fields::manufacturer" = "Producent";
+"ui::panel::config::serial::fields::pid" = "Produkt-ID";
+"ui::panel::config::serial::fields::resolved_device" = "Faktisk enhedssti";
+"ui::panel::config::serial::fields::serial_number" = "Serienummer";
+"ui::panel::config::serial::fields::vid" = "Leverandør-ID";
+"ui::panel::config::serial::loading_error" = "Kunne ikke indlæse serielle porte";
+"ui::panel::config::serial::no_ports" = "Ingen serielle porte fundet";
+"ui::panel::config::serial::port_information" = "Portoplysninger";
+"ui::panel::config::serial::serial_number" = "Serienummer: {serial_number}";
+"ui::panel::config::serial::status_disconnected" = "Der er frakoblede porte";
+"ui::panel::config::serial::status_ok" = "Alle porte er tilsluttet";
+"ui::panel::config::serial::status_summary" = "Tilsluttede porte i brug: {in_use} af {total}";
+"ui::panel::config::serial::status_summary_disconnected" = "Frakoblede porte: {count}";
+"ui::panel::config::serial::title" = "Serielle porte";
+"ui::panel::config::serial::used_by_modbus" = "Anvendes af Modbus";
 "ui::panel::config::ssdp::copy_to_clipboard" = "Kopiér til udklipsholderen";
 "ui::panel::config::ssdp::discovery_information" = "Oplysninger om automatisk registrering";
 "ui::panel::config::ssdp::name" = "Navn";
@@ -5289,8 +5364,228 @@ Tip: Abonnér på en mere specifik hændelsestype, eller brug filteret til at in
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Denne visning slettes.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Denne visning og alle dens afsnit slettes.";
 "ui::panel::lovelace::views::unnamed_view" = "Unavngiven visning";
+"ui::panel::marketplace::column::available_version" = "Tilgængelig version";
+"ui::panel::marketplace::column::downloads" = "Downloads";
 "ui::panel::marketplace::column::installed_version" = "Installeret version";
+"ui::panel::marketplace::column::last_updated" = "Aktivitet";
+"ui::panel::marketplace::column::name" = "Repositorie-navn";
+"ui::panel::marketplace::column::source" = "Kilde";
+"ui::panel::marketplace::column::stars" = "Stjerner";
+"ui::panel::marketplace::column::status" = "Status";
+"ui::panel::marketplace::column::type" = "Type";
+"ui::panel::marketplace::common::install" = "Installér";
+"ui::panel::marketplace::common::learn_more" = "Læs mere";
+"ui::panel::marketplace::common::reload" = "Genindlæs";
+"ui::panel::marketplace::common::repository" = "Repositorium";
+"ui::panel::marketplace::common::retry" = "Prøv igen";
+"ui::panel::marketplace::common::show" = "Vis detaljer";
+"ui::panel::marketplace::common::type::integration" = "Integration";
+"ui::panel::marketplace::common::type::plugin" = "Betjeningspanel";
+"ui::panel::marketplace::common::type::template" = "Skabelon";
 "ui::panel::marketplace::common::type::theme" = "Tema";
+"ui::panel::marketplace::common::uninstall" = "Afinstallér";
+"ui::panel::marketplace::common::unknown_error" = "Ukendt fejl – tjek Home Assistant-logfilerne";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Du har endnu ikke tilføjet nogen repositorier via et link.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Nogle repositorier kunne ikke fjernes.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Fjernelse mislykkedes";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Afinstallér det først";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {Det valgte repositorium vises ikke længere på {marketplace}. Du kan tilføje det igen senere.}\
+  other {De {count} valgte repositorier vises ikke længere på {marketplace}. Du kan tilføje dem igen senere.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Fjern valgte repositorier?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "Repositoriet vises ikke længere på {marketplace}. Du kan tilføje det igen senere.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "Fjern {name} fra listen?";
+"ui::panel::marketplace::custom_repositories::title" = "Brugerdefinerede repositorier";
+"ui::panel::marketplace::dashboard::empty_header" = "Intet på {marketplace} endnu";
+"ui::panel::marketplace::dashboard::empty_text" = "{marketplace} har endnu ikke kunnet hente listen fra fællesskabets katalog. Listen vises her, når den er indlæst.";
+"ui::panel::marketplace::dashboard::no_data" = "Ingen repositorier matcher søgning og filtre";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Repositoriet blev ikke fundet";
+"ui::panel::marketplace::dashboard::search" = "Søg i {number} {number, plural,\
+  one {repositorium}\
+  other {repositorier}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "GitHub-forbindelsen virker ikke længere. Konfigurér {marketplace}-integrationen på ny for at oprette forbindelse til GitHub igen.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "Grænsen for antallet af forespørgsler til GitHubs API er nået. {marketplace} fungerer igen, når grænsen nulstilles.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "{marketplace}-integrationen er blevet fjernet.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "{marketplace} er ikke tilgængelig. Se logfilerne i Home Assistant for flere oplysninger.";
+"ui::panel::marketplace::dialog::disabled::title" = "{marketplace} er deaktiveret";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Fjern markering";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {Markeringen »Nyt« fjernes fra det nye repositorium.}\
+  other {Markeringen »Nyt« fjernes fra de {count} nye repositorier.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Fjern alle markeringer af typen »Nyt«?";
+"ui::panel::marketplace::dialog::error::title" = "Fejl";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "{count, plural, one {Konfigurationsemnet} other {De # konfigurationsemner}} med tilhørende enheder og entiteter slettes, og {name} afinstalleres. Dette kan ikke fortrydes.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Slet og afinstallér {name}?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Slet og afinstallér";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Ignoreret";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} er stadig konfigureret og bruger de filer, som {marketplace} har installeret. Uden filerne kan integrationen ikke indlæses, men dens enheder og entiteter bliver tilbage. Slet først konfigurationen, eller lad {marketplace} slette konfigurationen og afinstallere {name} for dig.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} er i brug";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Vis integration";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Medtag";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Du får også opdateringer, der er markeret som præudgivelser på GitHub, f.eks. betaversioner og udgivelseskandidater. De er beregnet til test og kan indeholde ustabile ændringer. Hvis du senere fravælger præudgivelser, beholder du den installerede præudgivelse, indtil der kommer en nyere stabil version.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Medtag præudgivelser af {name}?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Vil du genindlæse siden nu?";
+"ui::panel::marketplace::dialog::reload::description" = "Genindlæs siden i browseren, så de opdaterede ressourcer kan tages i brug.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "Kunne ikke kontrollere konfigurationen for alle de valgte repositorier.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "Kunne ikke kontrollere repositorierne";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Nogle repositorier kunne ikke afinstalleres.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Afinstallation mislykkedes";
+"ui::panel::marketplace::dialog::uninstall::message" = "De filer, som {marketplace} har installeret for dette repositorium, fjernes.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {Det valgte repositorium afinstalleres. De filer, som {marketplace} har installeret for det, fjernes.}\
+  other {De {count} valgte repositorier afinstalleres. De filer, som {marketplace} har installeret for dem, fjernes.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {Det valgte repositorium} other {De {count} valgte repositorier}} afinstalleres. {in_use, plural, one {For ét repositorium slettes også konfigurationen} other {For # repositorier slettes også konfigurationerne}} sammen med de tilhørende enheder og entiteter. Dette kan ikke fortrydes.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Afinstallér valgte repositorier?";
+"ui::panel::marketplace::dialog::uninstall::title" = "Afinstallér {name}?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Du skal have forbindelse til GitHub for at tilføje et repositorium. Når du vælger »Tilføj«, bliver du først bedt om at oprette forbindelsen.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Tilføj indhold, der endnu ikke findes på {marketplace}, direkte fra GitHub. Som alt andet på {marketplace} er indholdet udviklet af fællesskabet. Home Assistant-projektet har hverken testet eller gennemgået det.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "GitHub-link";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "Adressen på repositoriets side på GitHub, f.eks. https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Tilføj fra et GitHub-link";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Type";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Vælg, hvad repositoriet føjer til Home Assistant. Typen fremgår som regel af dokumentationen.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Repositoriet har flere typer indhold. Vælg den type, du vil tilføje.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Kunne ikke afgøre, hvad repositoriet føjer til Home Assistant. Vælg typen.";
+"ui::panel::marketplace::dialog_install::already_installing" = "Installationen er allerede i gang. Vent et øjeblik.";
+"ui::panel::marketplace::dialog_install::install_failed" = "Installationen mislykkedes. Se logfilerne i Home Assistant for flere oplysninger.";
+"ui::panel::marketplace::dialog_install::install_intro" = "Du er ved at installere version {version} af {name} i Home Assistant.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} er installeret";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} konfigureres ikke i brugerfladen. Se i dokumentationen, hvordan du konfigurerer og bruger integrationen. Home Assistant indlæser den efter en genstart.";
+"ui::panel::marketplace::dialog_install::loading" = "Indlæser repositorium";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Ressourcerne til dine betjeningspaneler administreres i YAML. Føj denne ressource til din konfiguration efter installationen:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "Du installerer dette på egen risiko!";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} er udviklet af {authors}. Home Assistant-projektet har ikke gennemgået det og yder ikke support til det.";
+"ui::panel::marketplace::dialog_install::no_releases" = "Der er ingen andre versioner at vælge imellem.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "En tidligere version fungerer muligvis stadig – vælg en af dem nedenfor.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Præudgivelse";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "Du er ved at geninstallere version {version} af {name}.";
+"ui::panel::marketplace::dialog_install::release" = "Version";
+"ui::panel::marketplace::dialog_install::release_installed" = "Installeret";
+"ui::panel::marketplace::dialog_install::release_latest" = "Nyeste";
+"ui::panel::marketplace::dialog_install::release_warning" = "Hvis du vil gå tilbage til en tidligere version, er det sikrest at gendanne fra en sikkerhedskopi.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "Versionerne kunne ikke indlæses.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Jeg forstår, at dette erstatter den indbyggede integration";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "Dette erstatter den indbyggede {domain}-integration";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} bruger domænet {domain}, som tilhører en indbygget integration i Home Assistant. Efter en genstart erstatter den nye integration den indbyggede, også for alt det, du allerede har konfigureret. Dine enheder og tjenester kan derfor holde op med at virke. Når du opdaterer Home Assistant, får du ikke længere gavn af rettelser og forbedringer til den indbyggede integration. Home Assistant-projektet kan ikke hjælpe med problemer, som den nye integration forårsager. Hvis du vil vende tilbage til den indbyggede integration, skal du afinstallere den nye integration og genstarte Home Assistant.";
+"ui::panel::marketplace::dialog_install::restart" = "Home Assistant skal genstartes, før den nye version kan tages i brug.";
+"ui::panel::marketplace::dialog_install::update_intro" = "Du er ved at opdatere {name} fra version {installed} til version {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Se dokumentation";
+"ui::panel::marketplace::discover::intro" = "Lavet af folk i fællesskabet og delt med alle. Her er nogle at starte med, eller gennemse det hele.";
+"ui::panel::marketplace::discover::popular" = "Populære";
+"ui::panel::marketplace::discover::see_all" = "Se alle";
+"ui::panel::marketplace::discover::title" = "Gør Home Assistant til dit eget";
+"ui::panel::marketplace::discover::updated" = "Nyligt opdaterede";
+"ui::panel::marketplace::entry::disabled" = "{marketplace} er deaktiveret. Aktivér integrationen på siden Integrationer for at bruge tjenesten.";
+"ui::panel::marketplace::entry::failed" = "Kunne ikke indlæse {marketplace}. Se logfilerne i Home Assistant for flere oplysninger.";
+"ui::panel::marketplace::entry::failed_reason" = "{marketplace} kunne ikke indlæses: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Åbn integrationssiden";
+"ui::panel::marketplace::entry::retrying" = "{marketplace} kunne ikke startes endnu. Der forsøges igen om et øjeblik.";
+"ui::panel::marketplace::filters::connectivity" = "Forbindelsestype";
+"ui::panel::marketplace::filters::integration_category" = "Kategori";
+"ui::panel::marketplace::filters::source" = "Kilde";
+"ui::panel::marketplace::filters::status" = "Status";
+"ui::panel::marketplace::filters::type" = "Type";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Opret forbindelse til GitHub for at tilføje det brugerdefinerede repositorium {repository}. Åbn derefter linket igen.";
+"ui::panel::marketplace::github::connect" = "Opret forbindelse til GitHub";
+"ui::panel::marketplace::github::rate_limited" = "GitHub begrænser, hvor ofte {marketplace} kan få adgang til tjenesten uden en GitHub-forbindelse. Prøv igen senere, eller opret forbindelse til GitHub for at få en højere grænse.";
+"ui::panel::marketplace::github::rate_limited_title" = "GitHub-grænsen er nået";
+"ui::panel::marketplace::load_failed" = "{marketplace} kunne ikke indlæse sine data: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Brugerdefinerede repositorier";
+"ui::panel::marketplace::menu::dismiss" = "Fjern alle markeringer af typen »Nyt«";
+"ui::panel::marketplace::menu::documentation" = "Dokumentation";
+"ui::panel::marketplace::menu::download_source" = "Vælg downloadkilde";
+"ui::panel::marketplace::my::add_repository_description" = "Vil du føje det brugerdefinerede repositorium {repository} til {marketplace}?";
+"ui::panel::marketplace::my::add_repository_title" = "Tilføj brugerdefineret repositorium";
+"ui::panel::marketplace::my::error" = "Der opstod en ukendt fejl";
+"ui::panel::marketplace::my::faq_link" = "Ofte stillede spørgsmål om My Home Assistant";
+"ui::panel::marketplace::my::not_supported" = "Denne omdirigering understøttes ikke. Se »{link}« for at finde de understøttede omdirigeringer og den version, hvor hver af dem blev tilføjet.";
+"ui::panel::marketplace::my::repository_not_found" = "Repositoriet {repository} blev ikke fundet";
+"ui::panel::marketplace::not_loaded" = "{marketplace} er ikke tilgængelig. Det kan skyldes, at Home Assistant er i gendannelsestilstand, eller at tjenesten ikke kunne starte. Se logfilerne i Home Assistant for flere oplysninger.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {Downloadet {count} gang}\
+  other {Downloadet {count} gange}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Seneste ændring på GitHub {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Skabt af {authors}, {count, plural,\
+  one {som deler sit arbejde}\
+  other {som deler deres arbejde}\
+} med Home Assistant-fællesskabet. Home Assistant-projektet har hverken testet eller gennemgået bidraget.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Skabt af en bidragyder, der deler sit arbejde med Home Assistant-fællesskabet. Home Assistant-projektet har hverken testet eller gennemgået bidraget.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "Ingen åbne issues eller pull-requests på GitHub";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} åbent issue eller pull-request på GitHub}\
+  other {{count} åbne issues og pull-requests på GitHub}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} stjerne på GitHub}\
+  other {{count} stjerner på GitHub}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Skabt af fællesskabet";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Issue-tracker";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Præudgivelser medtaget";
+"ui::panel::marketplace::repository::details::requires" = "Kræver Home Assistant {version} eller nyere";
+"ui::panel::marketplace::repository::details::source_code" = "Vis kildekode";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Opdatér Home Assistant, eller vælg en tidligere version via »Installér en anden version« i menuen.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} er installeret og konfigureret.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} er installeret. Konfigurér integrationen for at tage den i brug.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} er installeret. Integrationen konfigureres ikke i brugerfladen. Se i dokumentationen, hvordan du konfigurerer og bruger den.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Åbn integration";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Åbn profil";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} er installeret og føjet til ressourcerne for dine betjeningspaneler. Åbn et betjeningspanel i editoren for at føje ressourcen til panelet.";
+"ui::panel::marketplace::repository::next_step::restart" = "Home Assistant skal genstartes for at kunne bruge {name}.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Genstart Home Assistant";
+"ui::panel::marketplace::repository::next_step::set_up" = "Konfigurér";
+"ui::panel::marketplace::repository::next_step::template" = "Installationen er fuldført. Se i dokumentationen, hvordan du bruger {name} i dine skabeloner.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} er installeret. Vælg temaet i din profil for at bruge det.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "Den nyeste version kræver Home Assistant {version} eller nyere.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "Den nyeste version kræver en nyere version af Home Assistant.";
+"ui::panel::marketplace::repository::status::available" = "Du kan installere version {version}.";
+"ui::panel::marketplace::repository::status::not_installed" = "Ikke installeret";
+"ui::panel::marketplace::repository::status::pending_restart" = "Genstart nødvendig";
+"ui::panel::marketplace::repository::status::update_available" = "Opdatering tilgængelig";
+"ui::panel::marketplace::repository::version_installed" = "Installeret version: {version}";
+"ui::panel::marketplace::repository::version_skipped" = "Version {installed} installeret · Version {version} sprunget over";
+"ui::panel::marketplace::repository::version_update" = "Version {installed} installeret · Version {version} tilgængelig";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Fjern markeringen »Nyt«";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Udelad præudgivelser";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Medtag præudgivelser";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Installér en anden version";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Issue-tracker";
+"ui::panel::marketplace::repository_menu::reinstall" = "Geninstallér";
+"ui::panel::marketplace::repository_menu::update_information" = "Opdatér oplysninger";
+"ui::panel::marketplace::repository_source::catalog" = "Fællesskabets katalog";
+"ui::panel::marketplace::repository_source::custom" = "Brugerdefinerede repositorier";
+"ui::panel::marketplace::repository_status::default" = "Tilgængeligt";
+"ui::panel::marketplace::repository_status::installed" = "Installeret";
+"ui::panel::marketplace::repository_status::new" = "Nyt";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Opdatering tilgængelig";
+"ui::panel::marketplace::repository_status::update_skipped" = "Opdatering sprunget over";
+"ui::panel::marketplace::tabs::add_from_link" = "Tilføj fra link";
+"ui::panel::marketplace::tabs::browse" = "Gennemsé";
+"ui::panel::marketplace::tabs::discover" = "Udforsk";
+"ui::panel::marketplace::tabs::installed" = "Installerede";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# opdatering}\
+  other {# opdateringer}\
+}";
+"ui::panel::marketplace::warning::continue" = "Fortsæt";
+"ui::panel::marketplace::warning::go_back" = "Gå tilbage";
+"ui::panel::marketplace::warning::intro" = "Indhold på {marketplace} er udviklet af bidragydere fra brugerfællesskabet og bliver ikke gennemgået af Home Assistant-projektet. Du skal betragte dem som plugins til enhver anden software.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Hold øje med dit system efter installationen.";
+"ui::panel::marketplace::warning::mindful::read" = "Læs dokumentationen, og sæt dig ind i, hvad installationen ændrer.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Hvis der opstår problemer, skal du straks afinstallere det, du lige har installeret.";
+"ui::panel::marketplace::warning::mindful_title" = "Så vær opmærksom";
+"ui::panel::marketplace::warning::risks::access" = "få adgang til og styre alt i Home Assistant";
+"ui::panel::marketplace::warning::risks::data" = "dele dine data med andre";
+"ui::panel::marketplace::warning::risks::internet" = "oprette forbindelse til internettet";
+"ui::panel::marketplace::warning::risks::stability" = "gøre Home Assistant langsommere eller få det til at gå ned";
+"ui::panel::marketplace::warning::risks_title" = "Alt, hvad du installerer, kan";
+"ui::panel::marketplace::warning::title" = "Før du installerer fra {marketplace}";
+"ui::panel::marketplace::warning::understand" = "Jeg er klar over risiciene og accepterer dem";
 "ui::panel::my::component_not_loaded" = "Din Home Assistant-instans understøtter ikke denne omdirigering. Den kræver integrationen {integration}.";
 "ui::panel::my::documentation" = "dokumentationen";
 "ui::panel::my::download_app" = "Download Home Assistant-appen";

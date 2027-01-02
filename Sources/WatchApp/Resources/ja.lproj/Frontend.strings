@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "バルブをストップ";
 "ui::card::weather::attributes::humidity" = "湿度";
 "ui::card::weather::attributes::temperature" = "温度";
+"ui::common::edit" = "編集";
 "ui::common::loading" = "読込中";
 "ui::common::refresh" = "更新";
 "ui::components::device-picker::unnamed_device" = "名前のないデバイス";
@@ -117,6 +118,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistantは設定をロード中に問題が発生したため、現在リカバリ モードで実行されています。エラー ログを見て、何が問題だったのかを確認してください。";
 "ui::panel::lovelace::cards::recovery-mode::header" = "リカバリーモードが有効になりました";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant を開始しています。しばらくお待ちください…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "お気に入りに追加";
 "ui::panel::lovelace::strategy::areas::areas" = "エリア";
 "ui::panel::lovelace::strategy::climate::other_devices" = "その他のデバイス";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "この場所は、あなたのアクティビティに基づいて、あなたが最も頻繁に使用するエンティティですぐにいっぱいになります。";

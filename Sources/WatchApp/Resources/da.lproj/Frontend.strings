@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Stop ventilens bevægelse";
 "ui::card::weather::attributes::humidity" = "Luftfugtighed";
 "ui::card::weather::attributes::temperature" = "Temperatur";
+"ui::common::edit" = "Redigér";
 "ui::common::loading" = "Indlæser";
 "ui::common::refresh" = "Opdatér";
 "ui::components::device-picker::unnamed_device" = "Unavngiven enhed";
@@ -117,6 +118,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Der opstod en fejl, da Home Assistant indlæste konfigurationen. Home Assistant kører nu i gendannelsestilstand. Se fejlloggen for at finde årsagen.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Genoprettelsestilstand aktiveret";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant starter. Vent et øjeblik…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Tilføj favorit";
 "ui::panel::lovelace::strategy::areas::areas" = "Områder";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Andre enheder";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Her kan du snart se de entiteter, du oftest bruger. Udvalget bygger på din aktivitet.";

@@ -46,6 +46,14 @@ public enum AppConstants {
             URL(string: "https://ohf.to/ha/apple-drop-support")!
     }
 
+    /// Paths on a Home Assistant server.
+    public enum ServerPaths {
+        /// The icon of an app the Supervisor runs.
+        public static func appIcon(slug: String) -> String {
+            "/api/hassio/addons/\(slug)/icon"
+        }
+    }
+
     public enum QueryItems: String, CaseIterable {
         case openMoreInfoDialog = "more-info-entity-id"
         case isComingFromAppIntent = "isComingFromAppIntent"

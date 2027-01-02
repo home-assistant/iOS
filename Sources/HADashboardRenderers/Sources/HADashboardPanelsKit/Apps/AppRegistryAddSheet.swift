@@ -15,36 +15,35 @@ struct AppRegistryAddSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                    if let error {
+            HAFormPage(spacing: DesignSystem.Spaces.two) {
+                if let error {
+                    Section {
                         HAAlertView(title: strings.registriesFailedToAdd, alertType: .error) {
                             Text(error)
                         }
                     }
-                    HAInput(
-                        label: strings.registriesRegistry,
-                        text: $login.host,
-                        isRequired: true,
-                        keepsCase: true,
-                        isDisabled: isAdding
-                    )
-                    HAInput(
-                        label: strings.registriesUsername,
-                        text: $login.username,
-                        isRequired: true,
-                        keepsCase: true,
-                        isDisabled: isAdding
-                    )
-                    HAInput(
-                        label: strings.registriesPassword,
-                        text: $login.password,
-                        isRequired: true,
-                        type: .password,
-                        isDisabled: isAdding
-                    )
                 }
-                .padding(DesignSystem.Spaces.two)
+                HAInput(
+                    label: strings.registriesRegistry,
+                    text: $login.host,
+                    isRequired: true,
+                    keepsCase: true,
+                    isDisabled: isAdding
+                )
+                HAInput(
+                    label: strings.registriesUsername,
+                    text: $login.username,
+                    isRequired: true,
+                    keepsCase: true,
+                    isDisabled: isAdding
+                )
+                HAInput(
+                    label: strings.registriesPassword,
+                    text: $login.password,
+                    isRequired: true,
+                    type: .password,
+                    isDisabled: isAdding
+                )
             }
             .navigationTitle(strings.registriesAddTitle)
             .navigationBarTitleDisplayMode(.inline)

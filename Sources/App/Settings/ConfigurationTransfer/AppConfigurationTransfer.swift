@@ -8,10 +8,11 @@ import Shared
 /// the user configured — every feature it covers plus the ones it does not, plus the app's own
 /// preferences — in a single file, and replaces all of it on import.
 ///
-/// What is deliberately not in the file: servers and their tokens, anything in the keychain, cached
-/// Home Assistant data (entities, areas, panels, registries) and diagnostics (logs, client events,
-/// location history). An import therefore never brings credentials with it, and configuration
-/// pointing at a server that is not signed in on this device is dropped rather than restored.
+/// What is deliberately not in the file: servers (beyond their identifiers) and their tokens,
+/// anything in the keychain, cached Home Assistant data (entities, areas, panels, registries) and
+/// diagnostics (logs, client events, location history). An import therefore never brings credentials
+/// with it, and configuration pointing at a server that is not signed in on this device is dropped
+/// rather than restored.
 enum AppConfigurationTransfer {
     static let fileExtension = "json"
     /// Marks a file as a full-app export. A single-feature file written by `DebugDatabaseTransfer`
@@ -107,7 +108,7 @@ enum AppConfigurationTransfer {
             }
         }
 
-        let data = try Data(contentsOf: url)
+        let data = try TransferServer.localizingIdentifiers(in: Data(contentsOf: url))
         Current.Log.info("Read app configuration import file \(url.lastPathComponent): \(data.count) byte(s)")
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
@@ -226,6 +227,7 @@ extension AppConfigurationTransfer {
         let kind: String?
         let schemaVersion: Int
         let exportedAt: Date
+        let servers: [TransferServer]?
         var appSettings: AppSettingsSnapshot?
         var watchConfigurations: [WatchConfig]
         var legacyComplications: [WatchComplication]
@@ -259,6 +261,7 @@ extension AppConfigurationTransfer {
             self.kind = kind
             self.schemaVersion = schemaVersion
             self.exportedAt = exportedAt
+            self.servers = TransferServer.current
             self.appSettings = appSettings
             self.watchConfigurations = watchConfigurations
             self.legacyComplications = legacyComplications
@@ -278,6 +281,7 @@ extension AppConfigurationTransfer {
             self.kind = try container.decodeIfPresent(String.self, forKey: .kind)
             self.schemaVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 1
             self.exportedAt = try container.decodeIfPresent(Date.self, forKey: .exportedAt) ?? Current.date()
+            self.servers = try container.decodeIfPresent([TransferServer].self, forKey: .servers)
             self.appSettings = try container.decodeIfPresent(AppSettingsSnapshot.self, forKey: .appSettings)
             self.watchConfigurations = try container
                 .decodeIfPresent([WatchConfig].self, forKey: .watchConfigurations) ?? []

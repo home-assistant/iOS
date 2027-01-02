@@ -1024,6 +1024,7 @@
 				AppIntents/Dashboard/AppsAppIntent.swift,
 				AppIntents/Dashboard/AppsRESTAppIntent.swift,
 				AppIntents/Dashboard/IntegrationsAppIntent.swift,
+				AppIntents/Dashboard/MarketplaceAppIntent.swift,
 				AppIntents/Dashboard/RemoveEntityRegistryEntryAppIntent.swift,
 				AppIntents/Dashboard/SystemAppIntent.swift,
 				AppIntents/Dashboard/SystemPagesAppIntent.swift,
@@ -1816,6 +1817,7 @@
 				ConfigurationTransfer/AppSettingsSnapshot.swift,
 				ConfigurationTransfer/ImportExportConfigurationView.swift,
 				ConfigurationTransfer/ImportExportConfigurationViewModel.swift,
+				ConfigurationTransfer/TransferServer.swift,
 				Connection/ClientCertificateImportFormSheet.swift,
 				Connection/ClientCertificateView.swift,
 				Connection/ConnectionHardwareAddressesView.swift,
@@ -2091,6 +2093,7 @@
 				ConfigurationTransfer/AppSettingsSnapshot.swift,
 				ConfigurationTransfer/ImportExportConfigurationView.swift,
 				ConfigurationTransfer/ImportExportConfigurationViewModel.swift,
+				ConfigurationTransfer/TransferServer.swift,
 				Connection/ClientCertificateImportFormSheet.swift,
 				Connection/ClientCertificateView.swift,
 				Connection/ConnectionHardwareAddressesView.swift,
@@ -3359,6 +3362,7 @@
 				ConfigurationTransfer/AppSettingsSnapshot.swift,
 				ConfigurationTransfer/ImportExportConfigurationView.swift,
 				ConfigurationTransfer/ImportExportConfigurationViewModel.swift,
+				ConfigurationTransfer/TransferServer.swift,
 				Connection/ClientCertificateImportFormSheet.swift,
 				Connection/ClientCertificateView.swift,
 				Connection/ConnectionHardwareAddressesView.swift,
@@ -8340,7 +8344,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADesignSystemKit.git";
 			requirement = {
 				kind = revision;
-				revision = f39b42bfbe4ff5702b885856498f29860c79d995;
+				revision = 948b8de798d039583a3938155563d664a31d1e1c;
 			};
 		};
 		DE51600000000000000000D1 /* XCRemoteSwiftPackageReference "HAIconicKit" */ = {
@@ -8364,7 +8368,7 @@
 			repositoryURL = "https://github.com/bgoncal/HADashboardKit.git";
 			requirement = {
 				kind = revision;
-				revision = 3896fbaa11e2842963c17cacbadf9930753f777c;
+				revision = 54dcc1fbc8c4d371013562d765a177ee4170fbd5;
 			};
 		};
 		42886D2A2FFE83C8004EB33B /* XCRemoteSwiftPackageReference "HAKit" */ = {
@@ -8372,7 +8376,7 @@
 			repositoryURL = "https://github.com/home-assistant/HAKit.git";
 			requirement = {
 				kind = exactVersion;
-				version = 0.4.21;
+				version = 0.4.22;
 			};
 		};
 		42991E5F2FF4474500C2C76B /* XCRemoteSwiftPackageReference "sdk-iOS" */ = {

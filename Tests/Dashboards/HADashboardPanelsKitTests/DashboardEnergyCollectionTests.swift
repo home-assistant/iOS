@@ -5,7 +5,9 @@ import Testing
 /// What the energy cards of a dashboard are read again for, and which answer they show.
 @MainActor
 struct DashboardEnergyCollectionTests {
-    /// Holds the answers back until the test lets them go, oldest first.
+    /// Holds the answers back until the test lets them go, oldest first. On the main actor, as the answers
+    /// are held from several tasks at once.
+    @MainActor
     private final class Gate {
         private(set) var held: [CheckedContinuation<Void, Never>?] = []
 

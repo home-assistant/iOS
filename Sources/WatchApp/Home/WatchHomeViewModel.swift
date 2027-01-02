@@ -372,7 +372,7 @@ final class WatchHomeViewModel: ObservableObject {
     }
 
     /// Push the watch's local config to the phone (source of truth), then adopt the echoed result as
-    /// the new synced baseline.
+    /// the new synced baseline, unless the watch was edited again before it came.
     @MainActor
     func pushLocalConfig(_ config: WatchConfig?) {
         guard let config else {
@@ -393,7 +393,7 @@ final class WatchHomeViewModel: ObservableObject {
             identifier: InteractiveImmediateMessages.watchConfigUpdate.rawValue,
             content: ["config": configData],
             reply: { [weak self] message in
-                Task { @MainActor in self?.adoptPushReply(message) }
+                Task { @MainActor in self?.handlePushReply(message, sentModified: config.lastModified) }
             }
         ), errorHandler: { [weak self] error in
             Current.Log.error("Failed to push watch config: \(error.localizedDescription)")
@@ -405,12 +405,26 @@ final class WatchHomeViewModel: ObservableObject {
     }
 
     @MainActor
-    private func adoptPushReply(_ message: HAWatchConnectivity.ImmediateMessage) {
+    private func handlePushReply(_ message: HAWatchConnectivity.ImmediateMessage, sentModified: Double?) {
         if message.identifier == InteractiveImmediateResponses.watchConfigResponse.rawValue,
            let configData = message.content["config"] as? Data,
            let phoneConfig = WatchConfig.decodeForWatch(configData),
            let infoData = message.content["magicItemsInfo"] as? [Data] {
-            adopt(phoneConfig: phoneConfig, itemsInfo: infoData.compactMap { MagicItem.Info.decodeForWatch($0) })
+            let localConfig = (try? WatchConfig.config()) ?? nil
+            switch WatchConfigPushAnswer(
+                sent: sentModified,
+                local: localConfig?.lastModified,
+                synced: WatchUserDefaults.shared.lastSyncedModified
+            ) {
+            case .adopt:
+                adopt(phoneConfig: phoneConfig, itemsInfo: infoData.compactMap { MagicItem.Info.decodeForWatch($0) })
+            case .superseded:
+                // The newer copy has a push of its own, or goes with the next sync.
+                WatchUserDefaults.shared.lastSyncedModified = phoneConfig.lastModified
+                updateLoading(isLoading: false)
+            case .outdated:
+                updateLoading(isLoading: false)
+            }
         } else {
             loadCache()
             updateLoading(isLoading: false)

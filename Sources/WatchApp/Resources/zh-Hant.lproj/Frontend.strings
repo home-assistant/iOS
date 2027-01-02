@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "停止閥門";
 "ui::card::weather::attributes::humidity" = "濕度";
 "ui::card::weather::attributes::temperature" = "溫度";
+"ui::common::edit" = "編輯";
 "ui::common::loading" = "讀取中";
 "ui::common::refresh" = "更新";
 "ui::components::device-picker::unnamed_device" = "未命名的裝置";
@@ -117,6 +118,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant 於載入設定時發生問題、正以回復模式執行中。請參閱錯誤日誌、以找出問題。";
 "ui::panel::lovelace::cards::recovery-mode::header" = "回復模式已啟動";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant 正在啟動，請稍候…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "新增最愛";
 "ui::panel::lovelace::strategy::areas::areas" = "分區";
 "ui::panel::lovelace::strategy::climate::other_devices" = "其他裝置";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "此區塊會根據您的活動，填上最常使用實體。";

@@ -37,6 +37,8 @@ struct RegistriesZoneMap: View {
         .clipShape(RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.two)))
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        // From edge to edge of its row, in a form that is a list.
+        .listRowInsets(EdgeInsets())
     }
 }
 

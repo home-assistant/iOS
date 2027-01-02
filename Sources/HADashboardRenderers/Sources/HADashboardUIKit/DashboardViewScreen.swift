@@ -23,7 +23,8 @@ public struct DashboardViewScreen: View {
 
     private var screen: some View {
         GeometryReader { proxy in
-            ScrollView {
+            // Without a bar, and only this one: a card that scrolls keeps its own.
+            ScrollView(showsIndicators: false) {
                 Group {
                     switch view.type {
                     case .sections:
@@ -53,6 +54,14 @@ public struct DashboardViewScreen: View {
                         DashboardSidebarView(view: view, width: proxy.size.width)
                     }
                 }
+                // What is drawn was saved from the last launch, and the server has yet to answer: it is
+                // drawn without colour until it does. Nothing is put above the content to say so, which
+                // would move the grid when it went: whoever shows the dashboard says it in its bar.
+                // This is on what scrolls, not on the scroll view: around it, the system draws the
+                // bar above with a background of its own.
+                .saturation(Self.saturation(whileWaitingFor: statusMessage))
+                .opacity(Self.opacity(whileWaitingFor: statusMessage))
+                .animation(.easeInOut(duration: Self.colourDuration), value: statusMessage == nil)
                 // What is drawn is not the home as it is now: a tap on it opens nothing and
                 // changes nothing, and is felt as one that could not. The view still scrolls.
                 .overlay {
@@ -68,12 +77,6 @@ public struct DashboardViewScreen: View {
                 .haPageBackgroundContent()
             }
         }
-        // What is drawn was saved from the last launch, and the server has yet to answer: it is
-        // drawn without colour until it does. Nothing is put above the content to say so, which
-        // would move the grid when it went: whoever shows the dashboard says it in its bar.
-        .saturation(Self.saturation(whileWaitingFor: statusMessage))
-        .opacity(Self.opacity(whileWaitingFor: statusMessage))
-        .animation(.easeInOut(duration: Self.colourDuration), value: statusMessage == nil)
         .haThemedText()
         .dashboardPageBackground(view.background ?? dashboardBackground, context: context)
         .haThemedNavigationTitle()

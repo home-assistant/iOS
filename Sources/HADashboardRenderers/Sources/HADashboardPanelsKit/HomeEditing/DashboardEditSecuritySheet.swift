@@ -69,7 +69,7 @@ public struct DashboardEditSecuritySheet<Host: DashboardHomeEditingHost>: View {
             if let error {
                 Section {
                     HAAlertView(error, alertType: .error)
-                        .listRowInsets(EdgeInsets())
+                        .dashboardBoxedRow()
                         .listRowBackground(Color.clear)
                 }
             }

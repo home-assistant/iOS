@@ -44,6 +44,7 @@ struct RegistriesConfigEntryPresentations<Host: DashboardRegistriesHost>: ViewMo
                     model.download = nil
                 }
             }
+            .marketplaceUninstallOffer(host: host, deletedDomain: $model.deletedDomain)
     }
 
     @ViewBuilder

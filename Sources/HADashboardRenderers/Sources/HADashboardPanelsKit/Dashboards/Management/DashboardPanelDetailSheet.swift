@@ -26,23 +26,21 @@ struct DashboardPanelDetailSheet<Host: DashboardDashboardsHost>: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DesignSystem.Spaces.three) {
-                    if let error {
+            HAFormPage {
+                if let error {
+                    Section {
                         HAAlertView(error, alertType: .error)
                     }
-                    DashboardFormView(
-                        fields: fields,
-                        data: data,
-                        isDisabled: isSubmitting,
-                        label: { field, _ in label(field.name) },
-                        helper: { field, _ in
-                            field.name == "require_admin" && field.isDisabled ? strings.requireAdminHelper : nil
-                        }
-                    )
                 }
-                .padding(DesignSystem.Spaces.two)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                DashboardFormView(
+                    fields: fields,
+                    data: data,
+                    isDisabled: isSubmitting,
+                    label: { field, _ in label(field.name) },
+                    helper: { field, _ in
+                        field.name == "require_admin" && field.isDisabled ? strings.requireAdminHelper : nil
+                    }
+                )
             }
             .navigationTitle(strings.editPanel)
             .navigationBarTitleDisplayMode(.inline)

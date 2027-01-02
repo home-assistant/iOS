@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Durdurma vanası";
 "ui::card::weather::attributes::humidity" = "Nem";
 "ui::card::weather::attributes::temperature" = "Sıcaklık";
+"ui::common::edit" = "Düzenle";
 "ui::common::loading" = "Yükleniyor";
 "ui::common::refresh" = "Yenile";
 "ui::components::device-picker::unnamed_device" = "Adsız cihaz";
@@ -117,6 +118,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant, yapılandırmanızı yüklerken sorunla karşılaştı ve şu anda kurtarma modunda çalışıyor. Neyin yanlış gittiğini görmek için hata günlüğüne bakın.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Kurtarma modu etkinleştirildi";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant başlıyor, lütfen bekleyin …";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Favorilere ekle";
 "ui::panel::lovelace::strategy::areas::areas" = "Alanlar";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Diğer cihazlar";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Burası, aktivitenize bağlı olarak en sık kullandığınız varlıklarla yakında dolacak.";

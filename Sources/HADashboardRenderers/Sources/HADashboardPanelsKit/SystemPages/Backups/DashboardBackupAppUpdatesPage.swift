@@ -24,7 +24,7 @@ public struct DashboardBackupAppUpdatesPage<Host: DashboardSystemPagesHost>: Vie
         HAInsetList {
             if let error {
                 HAAlertView(error, alertType: .error)
-                    .listRowInsets(EdgeInsets())
+                    .dashboardBoxedRow()
             }
             if saver.saved != nil {
                 Section {

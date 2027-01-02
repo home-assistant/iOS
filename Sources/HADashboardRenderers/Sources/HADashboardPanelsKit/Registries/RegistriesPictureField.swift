@@ -7,6 +7,7 @@ import SwiftUI
 /// the server and kept by its address. A JPEG, a PNG or a GIF stays what it is; any other picture,
 /// as the photos' own format, is sent as a JPEG.
 struct RegistriesPictureField<Host: DashboardRegistriesHost>: View {
+    @Environment(\.haComponentStyle) private var style
     @Environment(\.haRadii) private var radii
     @Environment(\.registriesStrings) private var strings
     @ObservedObject var host: Host
@@ -23,8 +24,9 @@ struct RegistriesPictureField<Host: DashboardRegistriesHost>: View {
     @State private var isUploading = false
     @State private var failure: String?
 
-    /// The side of the picture, and how tall the button that picks one is.
-    private let side: CGFloat = 120
+    /// The side of the picture, and how tall the button that picks one is: on a row of the system's
+    /// forms the button is as tall as its words.
+    private var side: CGFloat { style == .platformRow ? 64 : 120 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Spaces.one) {
@@ -47,10 +49,9 @@ struct RegistriesPictureField<Host: DashboardRegistriesHost>: View {
                         cornerRadius: crop.isRound ? side / 2 : radii(DesignSystem.CornerRadius.one)
                     ))
                     .accessibilityLabel(strings.pictureCurrent)
-                    Button(strings.pictureClear) {
+                    HAFormButton(strings.pictureClear, role: .destructive) {
                         value = nil
                     }
-                    .buttonStyle(.secondaryNegativeButton)
                 }
             } else {
                 PhotosPicker(selection: $picked, matching: .images) {
@@ -62,12 +63,20 @@ struct RegistriesPictureField<Host: DashboardRegistriesHost>: View {
                         }
                         Text(strings.pictureAdd)
                     }
-                    .frame(maxWidth: .infinity, minHeight: side)
+                    .frame(
+                        maxWidth: .infinity,
+                        minHeight: style == .platformRow ? nil : side,
+                        alignment: style == .platformRow ? .leading : .center
+                    )
                     .overlay {
-                        RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.one))
-                            .strokeBorder(Color(uiColor: .separator), style: StrokeStyle(lineWidth: 1, dash: [4]))
+                        if style != .platformRow {
+                            RoundedRectangle(cornerRadius: radii(DesignSystem.CornerRadius.one))
+                                .strokeBorder(Color(uiColor: .separator), style: StrokeStyle(lineWidth: 1, dash: [4]))
+                        }
                     }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.borderless)
                 .disabled(isUploading)
                 HAInputHelperText(strings.pictureFormats)
             }

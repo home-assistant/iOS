@@ -42,7 +42,7 @@ struct DashboardEnergySuggestionsSection<Host: DashboardDashboardsHost>: View {
                     }
                     .buttonStyle(.haCompact(appearance: .plain))
                 }
-                .listRowInsets(EdgeInsets())
+                .dashboardBoxedRow()
             }
         } else if !offered.isEmpty || !dismissed.isEmpty {
             Section {

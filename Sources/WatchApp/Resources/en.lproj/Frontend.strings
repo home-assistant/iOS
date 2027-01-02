@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Stop valve";
 "ui::card::weather::attributes::humidity" = "Humidity";
 "ui::card::weather::attributes::temperature" = "Temperature";
+"ui::common::edit" = "Edit";
 "ui::common::loading" = "Loading";
 "ui::common::refresh" = "Refresh";
 "ui::components::device-picker::unnamed_device" = "Unnamed device";
@@ -117,6 +118,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant ran into trouble while loading your configuration and is now running in recovery mode. Take a look at the error log to see what went wrong.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Recovery mode activated";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant is starting, please wait…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Add favorite";
 "ui::panel::lovelace::strategy::areas::areas" = "Areas";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Other devices";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "This place will soon fill up with the entities you use most often, based on your activity.";

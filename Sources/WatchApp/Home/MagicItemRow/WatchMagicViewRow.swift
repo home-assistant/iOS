@@ -45,6 +45,7 @@ struct WatchMagicViewRow: View {
                 }
             }
         }
+        .watchHoldableButtonStyle()
         .confirmationDialog(
             L10n.Watch.Home.Run.Confirmation.title(viewModel.item.name(info: viewModel.itemInfo)),
             isPresented: $viewModel.showConfirmationDialog,
@@ -68,6 +69,9 @@ struct WatchMagicViewRow: View {
         } message: {
             Text(verbatim: L10n.Watch.Home.Unsupported.message(viewModel.domainName))
         }
+        // Only where the screen has something to ask about an entity, as the areas do. What holding a favorite
+        // asks comes from the list it is in.
+        .watchHoldPrompt(entityId: viewModel.item.id)
         .onAppear {
             viewModel.startStateUpdates()
         }

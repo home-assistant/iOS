@@ -74,13 +74,20 @@ struct WatchHomeView: View {
                         WatchFolderContentView(folderId: folderId, viewModel: viewModel)
                     case let .areaEntities(areaId, serverId):
                         WatchAreaEntitiesView(areaId: areaId, serverId: serverId)
+                            .environment(\.watchEntityHoldPrompts, addFavoritePrompts(serverId: serverId))
                     case let .deviceEntities(deviceId, serverId, name):
                         WatchDeviceEntitiesView(deviceId: deviceId, serverId: serverId, name: name)
+                            .environment(\.watchEntityHoldPrompts, addFavoritePrompts(serverId: serverId))
                     case let .homeDashboard(serverId, viewPath):
                         let model = WatchHomeDashboardModel.model(serverId: serverId)
                         WatchHomeDashboardPage(model: model, viewPath: viewPath)
                             .navigationTitle(model.title(ofPage: viewPath))
                             .watchNativeNavigationBar()
+                            .environment(
+                                \.watchEntityHoldPrompts,
+                                NativeHomePath.areaId(forViewPath: viewPath) == nil
+                                    ? nil : addFavoritePrompts(serverId: serverId)
+                            )
                             .onReceive(model.$version) { _ in
                                 showEntitiesOfAreaWithoutPage(destination, model: model)
                             }
@@ -334,6 +341,13 @@ struct WatchHomeView: View {
         }
     }
 
+    /// Holding an entity of an area offers to add it to the watch's favorites.
+    private func addFavoritePrompts(serverId: String) -> WatchEntityHoldPrompts {
+        .init(label: FrontendStrings.uiPanelLovelaceEditorStrategyHomeAddFavoriteEntity) { [viewModel] entityId in
+            viewModel.addFavoritePrompt(entityId: entityId, serverId: serverId)
+        }
+    }
+
     /// The screens that draw a header of their own have their buttons where the clock goes.
     private var isClockHidden: Bool {
         if #available(watchOS 10.0, *) {
@@ -453,6 +467,10 @@ struct WatchHomeView: View {
                         info: viewModel.info(for: editable.item)
                     ) { item in
                         viewModel.updateItem(item, at: editable.index, info: viewModel.info(for: editable.item))
+                        // Edit mode saves everything at once when it ends.
+                        if !isEditing {
+                            viewModel.saveConfig()
+                        }
                         activeSheet = nil
                     } onDelete: {
                         viewModel.removeItem(editable.item, at: editable.index)
@@ -490,23 +508,27 @@ struct WatchHomeView: View {
             columns: [GridItem(.adaptive(minimum: 60), spacing: DesignSystem.Spaces.one)],
             spacing: DesignSystem.Spaces.one
         ) {
-            ForEach(viewModel.visibleItems.filter { $0.item.type != .complication }) { entry in
+            ForEach(viewModel.visibleItems.filter { $0.item.type != .complication }, id: \.rowId) { entry in
                 let item = entry.item
-                if item.type == .folder {
-                    WatchFolderRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
-                } else if item.type == .area {
-                    WatchAreaItemRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
-                } else if item.isAssist {
-                    WatchAssistItemRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
-                } else {
-                    WatchMagicViewRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
+                Group {
+                    if item.type == .folder {
+                        WatchFolderRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
+                    } else if item.type == .area {
+                        WatchAreaItemRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
+                    } else if item.isAssist {
+                        WatchAssistItemRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
+                    } else {
+                        WatchMagicViewRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
+                    }
                 }
+                .watchHoldPrompt { holdPrompt(for: entry) }
             }
         }
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets())
-        ForEach(viewModel.visibleItems.filter { $0.item.type == .complication }) { entry in
+        ForEach(viewModel.visibleItems.filter { $0.item.type == .complication }, id: \.rowId) { entry in
             WatchComplicationRow(item: entry.item, itemInfo: viewModel.info(for: entry.item))
+                .watchHoldPrompt { holdPrompt(for: entry) }
         }
     }
 
@@ -603,36 +625,51 @@ struct WatchHomeView: View {
 
     @ViewBuilder
     private var mainContent: some View {
-        // No long-press-to-edit here: a gesture on the row swallows the tap of the `Button` it is built
-        // from on watchOS before 26, which left every item unresponsive. Edit mode is entered from the
-        // footer's edit button instead.
-        ForEach(Array(viewModel.visibleItems.enumerated()), id: \.offset) { position, entry in
-            rowContent(for: entry, at: position)
+        // Holding a row goes through `watchHoldPrompt`, never a gesture on the row: that swallows the tap of
+        // the `Button` it is built from on watchOS before 26, which left every item unresponsive.
+        ForEach(Array(viewModel.visibleItems.enumerated()), id: \.element.rowId) { position, entry in
+            if isEditing {
+                editingRow(for: entry, at: position)
+            } else {
+                row(for: entry)
+                    .watchHoldPrompt { holdPrompt(for: entry) }
+            }
         }
         .onMove(perform: isEditing ? moveItems : nil)
         .onDelete(perform: isEditing ? deleteItems : nil)
     }
 
-    @ViewBuilder
-    private func rowContent(for entry: VisibleMagicItem, at position: Int) -> some View {
-        let item = entry.item
-        if isEditing {
-            VStack(spacing: DesignSystem.Spaces.half) {
-                Button {
-                    activeSheet = .edit(.init(id: item.serverUniqueId, item: item, index: entry.index))
-                } label: {
-                    WatchConfigItemRow(item: item, itemInfo: viewModel.info(for: item))
-                }
-                .buttonStyle(.plain)
-                WatchReorderControls(
-                    upDisabled: position == 0,
-                    downDisabled: position == viewModel.visibleItems.count - 1,
-                    onUp: { viewModel.moveItemUp(at: position) },
-                    onDown: { viewModel.moveItemDown(at: position) }
-                )
+    /// What holding a favorite outside of edit mode offers.
+    private func holdPrompt(for entry: VisibleMagicItem) -> WatchHoldPrompt {
+        viewModel.favoritePrompt(for: entry) { edit(entry) }
+    }
+
+    private func edit(_ entry: VisibleMagicItem) {
+        activeSheet = .edit(.init(id: entry.item.serverUniqueId, item: entry.item, index: entry.index))
+    }
+
+    private func editingRow(for entry: VisibleMagicItem, at position: Int) -> some View {
+        VStack(spacing: DesignSystem.Spaces.half) {
+            Button {
+                edit(entry)
+            } label: {
+                WatchConfigItemRow(item: entry.item, itemInfo: viewModel.info(for: entry.item))
             }
-            .watchConfigRowBackground()
-        } else if item.type == .folder {
+            .buttonStyle(.plain)
+            WatchReorderControls(
+                upDisabled: position == 0,
+                downDisabled: position == viewModel.visibleItems.count - 1,
+                onUp: { viewModel.moveItemUp(at: position) },
+                onDown: { viewModel.moveItemDown(at: position) }
+            )
+        }
+        .watchConfigRowBackground()
+    }
+
+    @ViewBuilder
+    private func row(for entry: VisibleMagicItem) -> some View {
+        let item = entry.item
+        if item.type == .folder {
             WatchFolderRow(item: item, itemInfo: viewModel.info(for: item))
         } else if item.type == .area {
             WatchAreaItemRow(

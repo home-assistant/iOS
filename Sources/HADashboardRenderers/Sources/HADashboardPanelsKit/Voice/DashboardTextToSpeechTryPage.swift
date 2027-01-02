@@ -29,18 +29,17 @@ struct DashboardTextToSpeechTryPage<Host: DashboardVoiceHost>: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
-                if let failure {
+        HAFormPage(spacing: DesignSystem.Spaces.two) {
+            if let failure {
+                Section {
                     HAAlertView(failure, alertType: .warning)
                 }
-                HATextArea(
-                    label: strings.tryMessage,
-                    text: Binding(get: { message }, set: { written = $0 }),
-                    placeholder: strings.tryMessagePlaceholder
-                )
             }
-            .padding(DesignSystem.Spaces.two)
+            HATextArea(
+                label: strings.tryMessage,
+                text: Binding(get: { message }, set: { written = $0 }),
+                placeholder: strings.tryMessagePlaceholder
+            )
         }
         .dashboardBottomButtons {
             HAProgressButton(strings.tryPlay, icon: .playCircleOutlineIcon, state: isLoading ? .inProgress : .idle) {

@@ -29,8 +29,8 @@ struct DashboardStatisticsFixUnitsView<Host: DashboardSystemPagesHost>: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignSystem.Spaces.two) {
+        HAFormPage(spacing: DesignSystem.Spaces.two) {
+            HAFormNote {
                 Text(strings.statisticsFixUnitsText1(
                     name,
                     issue.statisticId,
@@ -39,21 +39,19 @@ struct DashboardStatisticsFixUnitsView<Host: DashboardSystemPagesHost>: View {
                 ))
                 Text(strings.statisticsFixUnitsText2)
                 Text(strings.statisticsFixUnitsText3)
-                HARadioGroup(
-                    label: strings.statisticsFixUnitsHowTo,
-                    options: [
-                        HAChoiceOption(
-                            id: StatisticsUnitsFix.update,
-                            label: strings.statisticsFixUnitsUpdate(issue.metadataUnit ?? "", issue.stateUnit ?? "")
-                        ),
-                        HAChoiceOption(id: StatisticsUnitsFix.clear, label: strings.statisticsFixUnitsClear),
-                    ],
-                    selection: $action,
-                    isDisabled: isFixing
-                )
             }
-            .padding(DesignSystem.Spaces.two)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            HARadioGroup(
+                label: strings.statisticsFixUnitsHowTo,
+                options: [
+                    HAChoiceOption(
+                        id: StatisticsUnitsFix.update,
+                        label: strings.statisticsFixUnitsUpdate(issue.metadataUnit ?? "", issue.stateUnit ?? "")
+                    ),
+                    HAChoiceOption(id: StatisticsUnitsFix.clear, label: strings.statisticsFixUnitsClear),
+                ],
+                selection: $action,
+                isDisabled: isFixing
+            )
         }
         .dashboardBottomButtons {
             HStack(spacing: DesignSystem.Spaces.two) {

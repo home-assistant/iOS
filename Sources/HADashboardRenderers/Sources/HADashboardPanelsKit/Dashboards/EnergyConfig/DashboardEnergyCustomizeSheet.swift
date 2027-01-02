@@ -70,7 +70,7 @@ struct DashboardEnergyCustomizeSheet<Host: DashboardDashboardsHost>: View {
                             title: strings.text("customise.save_failed"),
                             alertType: .error
                         )
-                        .listRowInsets(EdgeInsets())
+                        .dashboardBoxedRow()
                     }
                 }
                 ForEach(EnergyHiddenCards.groups(for: preferences), id: \.view) { group in

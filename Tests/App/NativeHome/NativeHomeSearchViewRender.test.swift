@@ -88,7 +88,7 @@ struct NativeHomeSearchViewRenderTests {
         #expect(said)
     }
 
-    @Test func aDeviceAndAPageOfTheSettingsTheAppDoesNotDrawAreSaid() async throws {
+    @Test func aDeviceAndAPageOfTheSettingsAreNotForWhoeverIsNoAdministrator() async throws {
         let viewModel = NativeHomeViewModel(server: ServerFixture.standard)
         let marketplace = try #require(Self.setting(.marketplace))
         viewModel.sidebarSearchItems = {
@@ -109,10 +109,12 @@ struct NativeHomeSearchViewRenderTests {
 
         await driver.search(marketplace.title)
         await driver.tapRow(IndexPath(item: 0, section: 0))
-        let page = await driver.waitUntil { driver.alert != nil }
+        let page = await driver.waitUntil { viewModel.router.unsupportedAction != nil }
         #expect(page)
-        #expect(driver.alert?.message == L10n.NativeHome.Unsupported.feature(ConfigDashboardPage.marketplace.title))
-        await driver.tapAlertButton(L10n.okLabel)
+        #expect(
+            viewModel.router.unsupportedAction?.message
+                == L10n.NativeHome.Unsupported.page(ConfigDashboardPage.marketplace.path)
+        )
     }
 
     @Test func anAppSettingOpensTheAppsSettingsOnIt() async throws {

@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "עצירת שסתום";
 "ui::card::weather::attributes::humidity" = "לחות";
 "ui::card::weather::attributes::temperature" = "טמפרטורה";
+"ui::common::edit" = "עריכה";
 "ui::common::loading" = "טוען";
 "ui::common::refresh" = "רענן";
 "ui::components::device-picker::unnamed_device" = "מכשיר ללא שם";
@@ -117,6 +118,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant נתקל בבעיות בעת טעינת התצורה שלך ופועל כעת במצב שחזור. נא לעיין ביומן השגיאות כדי לראות מה השתבש.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "מצב שחזור מופעל";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant מאתחל. נא להמתין…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "הוספת מועדף";
 "ui::panel::lovelace::strategy::areas::areas" = "מרחבים";
 "ui::panel::lovelace::strategy::climate::other_devices" = "מכשירים אחרים";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "מקום זה יתמלא בקרוב בישויות בהן אתה משתמש בתדירות הגבוהה ביותר, בהתבסס על הפעילות שלך.";

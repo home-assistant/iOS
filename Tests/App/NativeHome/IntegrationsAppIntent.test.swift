@@ -32,7 +32,7 @@ struct IntegrationsAppIntentTests {
         }
         // And nothing is allowed that no panel sends.
         #expect(commands == IntegrationsAppIntent.commands)
-        #expect(IntegrationsAppIntent.commands.count == 94)
+        #expect(IntegrationsAppIntent.commands.count == 95)
     }
 
     @Test(arguments: [
@@ -43,8 +43,9 @@ struct IntegrationsAppIntentTests {
         (
             IntegrationsServerRequest.otherSamples,
             IntegrationsAppIntent.commonCommands.union(IntegrationsAppIntent.mqttCommands)
-                .union(IntegrationsAppIntent.radioFrequencyCommands).union(IntegrationsAppIntent.modbusCommands),
-            10
+                .union(IntegrationsAppIntent.radioFrequencyCommands).union(IntegrationsAppIntent.modbusCommands)
+                .union(IntegrationsAppIntent.serialCommands),
+            11
         ),
     ])
     func aProtocolsAllowlistIsWhatItsPanelSends(

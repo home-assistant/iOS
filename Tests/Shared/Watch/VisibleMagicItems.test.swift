@@ -32,6 +32,23 @@ struct VisibleMagicItemsTests {
         #expect(Set(visible.map(\.id)).count == 2)
     }
 
+    /// The row of an edited item is a new one. The others, and one that only moved, are the rows they were.
+    @Test func anEditedItemGetsARowOfItsOwn() {
+        var edited = items
+        edited[2].displayText = "Edited"
+        let before = items.visible(hidingServerIds: Self.hidden).map(\.rowId)
+        let after = edited.visible(hidingServerIds: Self.hidden).map(\.rowId)
+        #expect(before[0] == after[0])
+        #expect(before[1] != after[1])
+        #expect(before[2] == after[2])
+        #expect(Array(items.reversed()).visible(hidingServerIds: Self.hidden).map(\.rowId) == before.reversed())
+    }
+
+    @Test func twoOfTheSameItemHaveTwoRows() {
+        let visible = [item("a"), item("a")].visible(hidingServerIds: Self.hidden)
+        #expect(Set(visible.map(\.rowId)).count == 2)
+    }
+
     @Test(arguments: [
         (from: 0, to: 2, expected: ["b", "a", "c"]),
         (from: 0, to: 3, expected: ["b", "c", "a"]),

@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Stop klep";
 "ui::card::weather::attributes::humidity" = "Vochtigheid";
 "ui::card::weather::attributes::temperature" = "Temperatuur";
+"ui::common::edit" = "Wijzig";
 "ui::common::loading" = "Laden";
 "ui::common::refresh" = "Opnieuw laden";
 "ui::components::device-picker::unnamed_device" = "Naamloos apparaat";
@@ -117,6 +118,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant heeft problemen ondervonden tijdens het laden van de configuratie en draait nu in de herstelmodus. Bekijk het logboek om te zien wat er mis is gegaan.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Herstelmodus geactiveerd";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant is aan het opstarten, even geduld…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Toevoegen aan favorieten";
 "ui::panel::lovelace::strategy::areas::areas" = "Ruimtes";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Andere apparaten";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Deze plek vult zich binnenkort met de entiteiten die je het vaakst gebruikt, op basis van je activiteit.";

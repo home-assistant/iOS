@@ -82,6 +82,7 @@ struct DashboardAutomationElementEditor<Host: DashboardAutomationsHost>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollDismissesKeyboard(.interactively)
+            .haFormGround()
         }
     }
 

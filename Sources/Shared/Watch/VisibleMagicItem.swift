@@ -8,4 +8,10 @@ public struct VisibleMagicItem: Identifiable {
     /// Where the item is in the stored list.
     public let index: Int
     public let item: MagicItem
+
+    /// Changes with the item's content as well. For the rows that keep the item they were created with, and
+    /// have to be new ones to show it edited.
+    public var rowId: String {
+        "\(id)|\(item.contentHash)"
+    }
 }

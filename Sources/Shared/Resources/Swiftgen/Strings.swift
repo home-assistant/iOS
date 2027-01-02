@@ -9706,16 +9706,6 @@ public enum L10n {
       /// Timed out waiting for the watch to accept the update.
       public static var timedOut: String { return L10n.tr("Localizable", "watch.context_sync.timed_out") }
     }
-    public enum CoverControls {
-      /// Close
-      public static var close: String { return L10n.tr("Localizable", "watch.cover_controls.close") }
-      /// Open
-      public static var `open`: String { return L10n.tr("Localizable", "watch.cover_controls.open") }
-      /// Position
-      public static var position: String { return L10n.tr("Localizable", "watch.cover_controls.position") }
-      /// Stop
-      public static var stop: String { return L10n.tr("Localizable", "watch.cover_controls.stop") }
-    }
     public enum Debug {
       public enum ComplicationRefresh {
         public enum Finished {
@@ -9767,12 +9757,6 @@ public enum L10n {
       }
     }
     public enum EntityDetails {
-      /// Attributes
-      public static var attributes: String { return L10n.tr("Localizable", "watch.entity_details.attributes") }
-      /// Changed
-      public static var lastChanged: String { return L10n.tr("Localizable", "watch.entity_details.last_changed") }
-      /// Updated
-      public static var lastUpdated: String { return L10n.tr("Localizable", "watch.entity_details.last_updated") }
       /// Reading current state…
       public static var loading: String { return L10n.tr("Localizable", "watch.entity_details.loading") }
       /// Couldn't refresh from the server. This value may be out of date.
@@ -9784,13 +9768,17 @@ public enum L10n {
       /// Couldn't refresh
       public static var stale: String { return L10n.tr("Localizable", "watch.entity_screen.stale") }
     }
-    public enum FanControls {
-      /// Power
-      public static var power: String { return L10n.tr("Localizable", "watch.fan_controls.power") }
-      /// Speed
-      public static var speed: String { return L10n.tr("Localizable", "watch.fan_controls.speed") }
-    }
     public enum Home {
+      public enum AddFavorite {
+        /// "%@" is already in your watch favorites.
+        public static func alreadyAdded(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "watch.home.add_favorite.already_added", String(describing: p1))
+        }
+        /// Add "%@" to your watch favorites?
+        public static func title(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "watch.home.add_favorite.title", String(describing: p1))
+        }
+      }
       public enum Areas {
         /// There are no compatible entities in this area.
         public static var empty: String { return L10n.tr("Localizable", "watch.home.areas.empty") }
@@ -9824,6 +9812,10 @@ public enum L10n {
         public static func partOf(_ p1: Any) -> String {
           return L10n.tr("Localizable", "watch.home.device.part_of", String(describing: p1))
         }
+      }
+      public enum Favorite {
+        /// Remove from favorites
+        public static var remove: String { return L10n.tr("Localizable", "watch.home.favorite.remove") }
       }
       public enum Run {
         public enum Confirmation {
@@ -10371,28 +10363,8 @@ public enum L10n {
       }
     }
     public enum LightControls {
-      /// Brightness
-      public static var brightness: String { return L10n.tr("Localizable", "watch.light_controls.brightness") }
-      /// Color
-      public static var color: String { return L10n.tr("Localizable", "watch.light_controls.color") }
       /// Power
       public static var power: String { return L10n.tr("Localizable", "watch.light_controls.power") }
-      /// Temperature
-      public static var temperature: String { return L10n.tr("Localizable", "watch.light_controls.temperature") }
-    }
-    public enum LockControls {
-      /// Lock
-      public static var lock: String { return L10n.tr("Localizable", "watch.lock_controls.lock") }
-      /// Open
-      public static var `open`: String { return L10n.tr("Localizable", "watch.lock_controls.open") }
-      /// Unlock
-      public static var unlock: String { return L10n.tr("Localizable", "watch.lock_controls.unlock") }
-      public enum OpenConfirmation {
-        /// Are you sure you want to open "%@"?
-        public static func title(_ p1: Any) -> String {
-          return L10n.tr("Localizable", "watch.lock_controls.open_confirmation.title", String(describing: p1))
-        }
-      }
     }
     public enum Relay {
       public enum Unanswered {

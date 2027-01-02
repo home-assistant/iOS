@@ -51,11 +51,11 @@ struct DashboardBackupUploadView<Host: DashboardSystemPagesHost>: View {
                     HAAlertView(title: strings.uploadUnsupported, alertType: .warning) {
                         Text(strings.uploadUnsupportedText)
                     }
-                    .listRowInsets(EdgeInsets())
+                    .dashboardBoxedRow()
                 }
                 if let error {
                     HAAlertView(error, alertType: .error)
-                        .listRowInsets(EdgeInsets())
+                        .dashboardBoxedRow()
                 }
             }
         }

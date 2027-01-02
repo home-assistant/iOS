@@ -18,10 +18,16 @@ public struct DashboardFlowStrings: Sendable {
     public var openWebsite = "Open website"
     /// `config_flow.external_step.description`.
     public var externalDescription = "This step requires you to visit an external website to be completed."
-    /// `config_flow.success`: the title once a flow made what it was for.
-    public var success = "Success"
     /// `config_flow.created_config`, `%@` being what was made.
     public var createdConfig = "Created configuration for %@."
+    /// `config_flow.device_name`, of a device the flow added.
+    public var deviceName = "Device name"
+    /// `ui.components.area-picker.area`.
+    public var area = "Area"
+    /// `config_flow.error_saving_device`, `%@` being what the server said.
+    public var deviceNotSaved = "Error updating device: %@"
+    /// `config_flow.error_saving_entity`, `%@` being what the server said.
+    public var entityNotSaved = "Error updating entity: %@"
     /// `options_flow.success.description`.
     public var optionsSaved = "Options successfully saved."
     /// `repair_flow.success.description`.

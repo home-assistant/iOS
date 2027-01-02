@@ -106,6 +106,7 @@
 "ui::card::valve::stop_valve" = "Κλείσιμο βαλβίδας";
 "ui::card::weather::attributes::humidity" = "Υγρασία";
 "ui::card::weather::attributes::temperature" = "Θερμοκρασία";
+"ui::common::edit" = "Επεξεργασία";
 "ui::common::loading" = "Φόρτωση";
 "ui::common::refresh" = "Ανανέωση";
 "ui::components::device-picker::unnamed_device" = "Συσκευή χωρίς όνομα";
@@ -117,6 +118,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Το Home Assistant αντιμετώπισε πρόβλημα κατά τη φόρτωση της διαμόρφωσής σας και τώρα εκτελείται σε λειτουργία ανάκτησης. Ρίξτε μια ματιά στο αρχείο καταγραφής σφαλμάτων για να δείτε τι πήγε στραβά.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Η λειτουργία ανάκτησης ενεργοποιήθηκε";
 "ui::panel::lovelace::cards::starting::description" = "Το Home Assistant ξεκινά, παρακαλώ περιμένετε…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Προσθήκη αγαπημένου";
 "ui::panel::lovelace::strategy::areas::areas" = "Περιοχές";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Αλλες συσκευές";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Αυτός ο χώρος θα γεμίσει σύντομα με τις οντότητες που χρησιμοποιείτε πιο συχνά, με βάση τη δραστηριότητά σας.";

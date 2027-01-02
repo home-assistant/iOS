@@ -118,6 +118,7 @@
 "ui::card::valve::stop_valve" = "Остановить клапан";
 "ui::card::weather::attributes::humidity" = "Влажность";
 "ui::card::weather::attributes::temperature" = "Температура";
+"ui::common::edit" = "Изменить";
 "ui::common::loading" = "Загрузка";
 "ui::common::refresh" = "Обновить";
 "ui::components::device-picker::unnamed_device" = "Устройство без названия";
@@ -129,6 +130,7 @@
 "ui::panel::lovelace::cards::recovery-mode::description" = "Home Assistant столкнулся с проблемой при загрузке вашей конфигурации и теперь работает в режиме восстановления. Ознакомьтесь с журналом работы сервера, чтобы увидеть что пошло не так.";
 "ui::panel::lovelace::cards::recovery-mode::header" = "Активирован режим восстановления";
 "ui::panel::lovelace::cards::starting::description" = "Home Assistant запускается, пожалуйста, подождите…";
+"ui::panel::lovelace::editor::strategy::home::add_favorite_entity" = "Добавить в избранное";
 "ui::panel::lovelace::strategy::areas::areas" = "Пространства";
 "ui::panel::lovelace::strategy::climate::other_devices" = "Прочие устройства";
 "ui::panel::lovelace::strategy::common_controls::no_data" = "Это место скоро заполнится объектами, которые вы используете чаще всего, на основе вашей активности.";
