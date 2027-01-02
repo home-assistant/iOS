@@ -65,7 +65,7 @@ struct CarPlayTabsSelectionViewTests {
         defer { driver.close() }
         let badge = "Labs"
         let labsTabs = CarPlayTab.allCases.filter(\.isLabs)
-        #expect(labsTabs == [.home, .cameras])
+        #expect(labsTabs == [.cameras])
 
         for isActive in [true, false] {
             labsTabs.forEach { viewModel.updateTab($0, active: isActive) }

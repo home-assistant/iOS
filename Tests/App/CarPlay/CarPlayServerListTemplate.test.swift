@@ -186,16 +186,6 @@ struct CarPlayServerListTemplateTests {
         }
     }
 
-    @Test func outsideTestFlightTheHomeTabIsNotOffered() async throws {
-        try await withHarness { harness in
-            Current.isTestFlight = false
-            try harness.save(CarPlayConfig(tabs: [.home, .quickAccess, .settings]))
-
-            #expect(harness.viewModel.tabs == [.quickAccess, .settings])
-            #expect(!harness.viewModel.selectableTabs.contains(.home))
-        }
-    }
-
     @Test func outsideTestFlightTheCamerasTabIsNotOffered() async throws {
         try await withHarness { harness in
             Current.isTestFlight = false

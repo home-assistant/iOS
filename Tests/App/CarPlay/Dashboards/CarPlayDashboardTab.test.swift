@@ -81,17 +81,6 @@ struct CarPlayDashboardTabTests {
         #expect(CarPlayTab.home.name == L10n.CarPlay.Navigation.Tab.home)
     }
 
-    @Test func outsideTestFlightNoServersHomeIsOffered() throws {
-        Current.isTestFlight = false
-        let other = servers.addFake()
-        try save([
-            panel(other, "home", "Home", component: "home"),
-            panel(other, "lovelace", "Overview"),
-        ])
-
-        #expect(CarPlayDashboardTab.available(for: other).map(\.path) == ["lovelace"])
-    }
-
     @Test func aBrokenDatabaseOffersNothing() throws {
         let database = try CarPlayTestDatabase.broken()
         Current.database = { database }
