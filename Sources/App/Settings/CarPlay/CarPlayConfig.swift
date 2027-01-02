@@ -213,7 +213,7 @@ public enum CarPlayTab: RawRepresentable, Codable, CaseIterable, DatabaseValueCo
 
     /// Tabs limited to TestFlight builds while they mature, and marked as "Labs" there.
     public var isLabs: Bool {
-        self == .cameras || dashboard?.isHome == true
+        dashboard?.isHome == true
     }
 
     /// Whether this build shows the tab. A configuration can hold one it doesn't, from a TestFlight build.

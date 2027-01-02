@@ -270,22 +270,10 @@ final class CarPlaySceneDelegateTests: XCTestCase {
         spinUntil { !self.sut.allTemplates.contains { $0 is CarPlayCamerasTemplate } }
     }
 
-    /// A TestFlight build can have left the tab in the configuration.
-    func testOutsideTestFlightTheCamerasTabIsNotShown() throws {
-        Current.isTestFlight = false
-        try save(CarPlayConfig(tabs: [.cameras, .domains, .settings]))
-        sut = CarPlaySceneDelegate()
-        sut.setup()
-
-        spinUntil { self.sut.allTemplates.contains { $0 is CarPlayDomainsListTemplate } }
-        XCTAssertEqual(sut.allTemplates.count, 2)
-        XCTAssertFalse(sut.allTemplates.contains { $0 is CarPlayCamerasTemplate })
-    }
-
     /// Without the default tabs in their place there would be nothing on screen.
     func testOutsideTestFlightAConfigurationOfOnlyLabsTabsShowsTheDefaultOnes() throws {
         Current.isTestFlight = false
-        try save(CarPlayConfig(tabs: [.home, .cameras]))
+        try save(CarPlayConfig(tabs: [.home]))
         sut = CarPlaySceneDelegate()
         sut.setup()
 
