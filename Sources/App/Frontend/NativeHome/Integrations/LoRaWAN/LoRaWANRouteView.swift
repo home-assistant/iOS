@@ -12,12 +12,23 @@ struct LoRaWANRouteView<Host: DashboardIntegrationsHost>: View {
     }
 
     var body: some View {
-        HAEmptyStateView(icon: .alertCircleOutlineIcon)
+        switch route {
+        case .overview:
+            LoRaWANOverviewPage(host: host)
+        case .connections:
+            LoRaWANConnectionsPage(host: host)
+        case let .devices(connection, isGroupedByConnection):
+            LoRaWANDevicesPage(host: host, connection: connection, isGroupedByConnection: isGroupedByConnection)
+        case .topology:
+            LoRaWANTopologyPage(host: host)
+        }
     }
 }
 
 #Preview {
-    NavigationStack {
-        LoRaWANRouteView(route: .overview, host: DashboardPanelsPreviewHost())
+    let host = DashboardIntegrationsPreviewFixtures.host()
+    return NavigationStack {
+        LoRaWANRouteView(route: .overview, host: host)
     }
+    .environmentObject(host.context)
 }

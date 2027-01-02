@@ -180,7 +180,7 @@ extension IntegrationsServerRequest {
     }
 
     /// One of every request the other panels make: what several read, Bluetooth, MQTT, radio
-    /// frequency, Modbus and Serial.
+    /// frequency, LoRaWAN, Modbus and Serial.
     static var otherSamples: [IntegrationsServerRequest] {
         [
             .common(.configEntries(domain: "zha")),
@@ -195,6 +195,7 @@ extension IntegrationsServerRequest {
             .radioFrequency(.list),
             .modbus(.connections), .modbus(.configEntries),
             .serial(.ports),
+            .lorawan(.registryDevices), .lorawan(.configEntries),
         ]
     }
 
@@ -246,6 +247,7 @@ extension IntegrationsServerSubscription {
             .bluetooth(.connectionAllocations(configEntryId: nil)),
             .bluetooth(.scannerState(configEntryId: entry)), .bluetooth(.scannerState(configEntryId: nil)),
             .mqtt(.topic("home/#", qos: 1)), .mqtt(.topic("home/#", qos: nil)),
+            .lorawan(.devices),
         ]
     }
 

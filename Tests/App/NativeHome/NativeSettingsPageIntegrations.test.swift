@@ -7,7 +7,7 @@ import Testing
 /// The connectivity list and the integrations' panels are found by their address in full (the
 /// network a Z-Wave or a Thread page is of is in its query), come back from their route of a
 /// native stack, and are pushed for an administrator from a tap, a link, the settings and the
-/// search. LoRaWAN's addresses are no page of the app's.
+/// search.
 @MainActor
 struct NativeSettingsPageIntegrationsTests {
     @Test(arguments: [
@@ -74,6 +74,14 @@ struct NativeSettingsPageIntegrationsTests {
         ("/config/radio-frequency/devices", .radioFrequency(.devices)),
         ("/config/modbus", .modbus(.dashboard)),
         ("/config/serial", .serial(.dashboard)),
+        ("/config/lorawan", .lorawan(.overview)),
+        ("/config/lorawan/connections", .lorawan(.connections)),
+        ("/config/lorawan/topology", .lorawan(.topology)),
+        ("/config/lorawan/devices", .lorawan(.devices(connection: nil, isGroupedByConnection: false))),
+        (
+            "/config/lorawan/devices?connection=01jentry&group=connection",
+            .lorawan(.devices(connection: "01jentry", isGroupedByConnection: true))
+        ),
     ])
     func anIntegrationsAddressIsTheKitsPageWithItsIdsAndQuery(address: String, route: IntegrationsRoute) {
         #expect(NativeSettingsPage(address: address) == .integrations(route))
@@ -85,6 +93,7 @@ struct NativeSettingsPageIntegrationsTests {
     @Test(arguments: [
         "bluetooth",
         "infrared",
+        "lorawan",
         "matter",
         "modbus",
         "mqtt",
@@ -113,15 +122,6 @@ struct NativeSettingsPageIntegrationsTests {
         }
     }
 
-    /// LoRaWAN is read by the kit, and the app draws only a placeholder for it: it has no page, and
-    /// the app says so.
-    @Test(arguments: ["/config/lorawan", "/config/lorawan/devices"])
-    func aPlaceholdersAddressIsNoPage(address: String) {
-        #expect(IntegrationsRoute(address: address) != nil)
-        #expect(NativeSettingsPage(address: address) == nil)
-        #expect(NativeSettingsPage(route: NativeSettingsPage.integrationsRoutePrefix + address) == nil)
-    }
-
     @Test(arguments: ["/config/zigbee", "/config/zhax", "/config/connectivityx", "/knx", "/insteon", "/hacs"])
     func anyOtherAddressIsNoPage(address: String) {
         #expect(NativeSettingsPage(address: address) == nil)
@@ -142,7 +142,8 @@ struct NativeSettingsPageIntegrationsTests {
         .thread(.dashboard(configEntryId: nil)), .thread(.dashboard(configEntryId: "01jentry")),
         .thread(.networkInfo(datasetId: "01jdataset", configEntryId: nil)), .bluetooth(.dashboard),
         .bluetooth(.adapterInfo), .mqtt(.dashboard), .infrared(.devices), .radioFrequency(.dashboard),
-        .modbus(.dashboard), .serial(.dashboard),
+        .modbus(.dashboard), .serial(.dashboard), .lorawan(.overview),
+        .lorawan(.devices(connection: "01jentry", isGroupedByConnection: true)),
     ])
     func anIntegrationsPageComesBackFromItsRouteAndItsAddress(route: IntegrationsRoute) {
         let page = NativeSettingsPage.integrations(route)
@@ -258,18 +259,6 @@ struct NativeSettingsPageIntegrationsTests {
         #expect(isRefused)
         #expect(router.path.isEmpty)
         #expect(router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page("/config/connectivity"))
-        withExtendedLifetime(dataSource) {}
-    }
-
-    /// LoRaWAN still has no native version: the app says so.
-    @Test(arguments: ["/config/lorawan", "/config/lorawan/devices"])
-    func aPlaceholdersAddressStillSaysItHasNoNativeVersion(address: String) {
-        let (router, dataSource) = router()
-
-        router.openPage(address)
-
-        #expect(router.path.isEmpty)
-        #expect(router.unsupportedAction?.message == L10n.NativeHome.Unsupported.page(address))
         withExtendedLifetime(dataSource) {}
     }
 

@@ -89,6 +89,8 @@ public enum DashboardServerSubscription: String, CaseIterable, Sendable {
     case bluetoothScannerState = "bluetooth/subscribe_scanner_state"
     /// The packets of an MQTT topic, as the panel listens to it.
     case mqttTopic = "mqtt/subscribe"
+    /// The LoRaWAN connections and the devices heard over them, all of them again whenever one changes.
+    case lorawanDevices = "lorawan/devices/subscribe"
     /// The Supervisor's events: an app that starts or stops, a job of the app manager, a store reload.
     case supervisorEvents = "supervisor/subscribe"
     /// What the Marketplace says has changed, by signal, or how far an installation has come.

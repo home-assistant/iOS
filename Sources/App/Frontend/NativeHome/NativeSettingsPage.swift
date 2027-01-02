@@ -16,8 +16,8 @@ import Shared
 /// assistants the exposed entities are shown for and which pipeline is run are in its query.
 ///
 /// The connectivity list and the integrations' panels (Zigbee, Z-Wave, Matter, Thread, Bluetooth,
-/// MQTT, infrared, radio frequency, Modbus, Serial) are the kit's too, read from the address in full: a
-/// Z-Wave or a Thread page reads which network it is of from the query (`?config_entry=`).
+/// MQTT, LoRaWAN, infrared, radio frequency, Modbus, Serial) are the kit's too, read from the address
+/// in full: a Z-Wave or a Thread page reads which network it is of from the query (`?config_entry=`).
 ///
 /// The Apps pages (the Supervisor's installed apps and an app's page) are the kit's as well, on a
 /// server that has the Supervisor: without it their addresses are no page of the app's.
@@ -125,7 +125,7 @@ enum NativeSettingsPage: Hashable {
             return .automations(route)
         } else if let route = voiceRoute(address: address) {
             return .voice(route)
-        } else if let route = integrationsRoute(address: address) {
+        } else if let route = IntegrationsRoute(address: address) {
             return .integrations(route)
         } else if let route = appsRoute(address: address) {
             return .apps(route)
@@ -177,7 +177,7 @@ enum NativeSettingsPage: Hashable {
         case voiceRoutePrefix:
             voiceRoute(address: address).map(NativeSettingsPage.voice)
         case integrationsRoutePrefix:
-            integrationsRoute(address: address).map(NativeSettingsPage.integrations)
+            IntegrationsRoute(address: address).map(NativeSettingsPage.integrations)
         case appsRoutePrefix:
             appsRoute(address: address).map(NativeSettingsPage.apps)
         case marketplaceRoutePrefix:
@@ -248,21 +248,6 @@ enum NativeSettingsPage: Hashable {
     /// Home Assistant Cloud's addresses are among them.
     private static func voiceRoute(address: String) -> VoiceRoute? {
         VoiceRoute(address: withoutFragment(address))
-    }
-
-    /// The page of the connectivity list or of an integration's panel an address is, with the query
-    /// it reads. LoRaWAN's addresses are the kit's to read too, but nothing draws a page for them
-    /// yet: they are no page of the app's.
-    private static func integrationsRoute(address: String) -> IntegrationsRoute? {
-        guard let route = IntegrationsRoute(address: address) else {
-            return nil
-        }
-        switch route {
-        case .lorawan:
-            return nil
-        default:
-            return route
-        }
     }
 
     /// The groups of pages the settings list for a server and its user: the frontend's, without the
