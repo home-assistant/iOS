@@ -117,6 +117,7 @@ struct IncomingURLHandlerRoutingTests {
         let previousTags = Current.tags
         let previousDatabase = Current.database
         let previousOneShotLocation = Current.location.oneShotLocation
+        let previousGeocode = Current.geocoder.geocode
         let previousURLOpener = URLOpener.shared
         defer {
             Current.servers = previousServers
@@ -125,6 +126,7 @@ struct IncomingURLHandlerRoutingTests {
             Current.tags = previousTags
             Current.database = previousDatabase
             Current.location.oneShotLocation = previousOneShotLocation
+            Current.geocoder.geocode = previousGeocode
             URLOpener.shared = previousURLOpener
         }
 
@@ -138,6 +140,7 @@ struct IncomingURLHandlerRoutingTests {
         Current.tags = harness.tags
         URLOpener.shared = harness.urlOpener
         Current.location.oneShotLocation = { _, _ in .init(error: TestError.failed) }
+        Current.geocoder.geocode = { _ in .value([]) }
 
         let database = try DatabaseQueue()
         for table in DatabaseQueue.tables() {

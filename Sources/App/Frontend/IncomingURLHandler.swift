@@ -63,6 +63,7 @@ class IncomingURLHandler {
         case invite
         case createCustomWidget = "createcustomwidget"
         case camera
+        case migration
         case settings
     }
 
@@ -127,6 +128,8 @@ class IncomingURLHandler {
                     message: L10n.UrlHandler.SendLocation.Confirm.message,
                     handler: { self.sendLocationURLHandler() }
                 )
+            case .migration:
+                return handleMigration(url: url)
             case .camera:
                 guard let entityId = serviceData["entityId"] else {
                     Current.Log.error("No entity found for open camera URL: \(LogRedaction.redactQuery(of: url))")
@@ -158,7 +161,9 @@ class IncomingURLHandler {
                 // so it doesn't leak into the navigated path.
                 let webhookId = queryParameters?.first(where: { $0.name == "webhook_id" })?.value
                 components.queryItems = components.queryItems?.filter { $0.name != "webhook_id" }
-                if components.queryItems?.isEmpty == true { components.queryItems = nil }
+                if components.queryItems?.isEmpty == true {
+                    components.queryItems = nil
+                }
                 let server = components.popWidgetServer(isFromWidget: isFromWidget)
                     ?? Current.servers.all.first(where: { $0.identifier.rawValue == serverId })
                     ?? webhookId.flatMap { Current.servers.server(forWebhookID: $0) }
@@ -866,6 +871,17 @@ class IncomingURLHandler {
         presentOnTopmost(AppAlert(title: title, message: message, actions: [.init(title: L10n.okLabel)]))
     }
 
+    private func handleMigration(url: URL) -> Bool {
+        MainActor.assumeIsolated {
+            let migration = AppMigrationCoordinator.shared
+            guard migration.handle(url: url) else { return false }
+            if migration.role == .previousApp, migration.handoffPhase != nil {
+                coordinator?.dismissPresentedContent(completion: {})
+            }
+            return true
+        }
+    }
+
     private func showMy(for url: URL) -> Bool {
         // With the App Labs native pages on, the link is followed in them: there is no frontend
         // for the website to send the app back to.
@@ -1020,7 +1036,6 @@ extension IncomingURLHandler {
         }
 
         Manager.shared["send_location"] = { _, success, failure, cancel in
-
             self.confirmAction(
                 title: L10n.UrlHandler.SendLocation.Confirm.title,
                 message: L10n.UrlHandler.SendLocation.Confirm.message,

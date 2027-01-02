@@ -19,6 +19,10 @@ public enum AppConstants {
         public static var companionAppDocs = URL(string: "https://companion.home-assistant.io")!
         public static var companionAppDocsTroubleshooting =
             URL(string: "https://companion.home-assistant.io/docs/troubleshooting/errors")!
+        public static var appTransferTroubleshooting =
+            URL(
+                string: "https://companion.home-assistant.io/docs/troubleshooting/ios-developer-account-migration#the-new-app-could-not-receive-the-transfer"
+            )!
         public static var beta = URL(string: "https://companion.home-assistant.io/app/ios/beta")!
         public static var betaMac = URL(string: "https://companion.home-assistant.io/app/ios/beta_mac")!
         public static var review = URL(string: "https://companion.home-assistant.io/app/ios/review")!
@@ -111,6 +115,11 @@ public enum AppConstants {
         removeBundleSuffix = removeBundleSuffix.replacingOccurrences(of: ".Matter", with: "")
 
         return removeBundleSuffix
+    }
+
+    public static func backgroundTaskIdentifier(suffix: String) -> String {
+        let permitted = Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers") as? [String]
+        return permitted?.first { $0.hasSuffix(".\(suffix)") } ?? "\(BundleID).\(suffix)"
     }
 
     /// The scheme the build answers to, which is its own (`ENV_URL_HANDLER`) whatever configuration it
@@ -459,9 +468,9 @@ public enum AppConstants {
     }
 
     #if os(macOS)
-    typealias AppKeychain = MacKeychain
+    public typealias AppKeychain = MacKeychain
     #else
-    typealias AppKeychain = KeychainAccess.Keychain
+    public typealias AppKeychain = KeychainAccess.Keychain
     #endif
 
     #if os(macOS)

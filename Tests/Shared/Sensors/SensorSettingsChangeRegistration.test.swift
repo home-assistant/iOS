@@ -60,7 +60,7 @@ struct SensorSettingsChangeRegistrationTests {
                 ),
                 lastUpdate: nil
             )
-            await settle { sent.types.contains("register_sensor") }
+            await settle { sent.types.contains("register_sensor") && sent.types.contains("update_sensor_states") }
 
             #expect(sent.types.contains("register_sensor"))
         }
@@ -79,7 +79,7 @@ struct SensorSettingsChangeRegistrationTests {
                 ),
                 lastUpdate: nil
             )
-            await settle { sent.types.contains("register_sensor") }
+            await settle { sent.types.contains("register_sensor") && sent.types.contains("update_sensor_states") }
 
             #expect(sent.types.contains("register_sensor"))
         }

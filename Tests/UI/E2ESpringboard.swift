@@ -8,9 +8,13 @@ import XCTest
 final class E2ESpringboard {
     /// The app's name on the Home Screen. The flows run a Debug build, which is named apart from the
     /// App Store one.
-    static let appName = "Home Assistant Δ"
+    static let appName = buildSetting("E2EAppDisplayName")
     /// The bundle identifier of that build's widget extension.
-    static let widgetExtension = "io.robbie.HomeAssistant.dev.Widgets"
+    static let widgetExtension = "\(buildSetting("E2EAppBundleIdentifier")).Widgets"
+
+    private static func buildSetting(_ key: String) -> String {
+        Bundle(for: E2ESpringboard.self).object(forInfoDictionaryKey: key) as? String ?? ""
+    }
 
     /// The sizes that fit the Home Screen page the app's icon is on without moving the icon off it.
     enum Size: String {

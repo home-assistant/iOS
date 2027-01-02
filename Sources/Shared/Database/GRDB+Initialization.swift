@@ -39,7 +39,7 @@ public extension DatabaseQueue {
         return database
     }
 
-    private static func setupSchema(database: DatabaseQueue) {
+    static func setupSchema(database: DatabaseQueue) {
         for table in DatabaseQueue.tables() {
             do {
                 try table.createIfNeeded(database: database)

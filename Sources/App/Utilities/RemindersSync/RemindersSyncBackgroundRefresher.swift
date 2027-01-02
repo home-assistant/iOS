@@ -10,7 +10,7 @@ import Shared
 /// the system decides when (and whether) the refresh actually runs. A Mac app is never suspended, so
 /// there it is a plain repeating timer that runs for as long as the app does.
 enum RemindersSyncBackgroundRefresher {
-    static let taskIdentifier = "io.robbie.homeassistant.reminderssync"
+    static let taskIdentifier = AppConstants.backgroundTaskIdentifier(suffix: "reminderssync")
 
     #if os(macOS)
     private static var timer: Timer?

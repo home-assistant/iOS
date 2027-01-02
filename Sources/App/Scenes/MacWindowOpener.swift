@@ -46,12 +46,28 @@ final class MacWindowOpener {
         NSApp.activate(ignoringOtherApps: true)
     }
 
+    /// Closes the app's windows except the main one, keeping the one in use when there are several.
+    func closeAllButMainWindow() {
+        let appWindows = NSApp.windows.filter { window in
+            SceneActivity.allCases.contains { isWindow(window, for: $0) }
+        }
+        let mainWindows = appWindows.filter { isWindow($0, for: .webView) }
+        let keep = mainWindows.first(where: \.isKeyWindow) ?? mainWindows.first
+        for window in appWindows where window !== keep {
+            window.close()
+        }
+        open(.webView)
+    }
+
+    private func isWindow(_ window: NSWindow, for activity: SceneActivity) -> Bool {
+        window.identifier?.rawValue.hasPrefix(activity.activityIdentifier) == true
+    }
+
     /// SwiftUI names a window after its scene's identifier, followed by a suffix of its own for the windows
     /// of a `WindowGroup`.
     func existingWindow(for activity: SceneActivity) -> NSWindow? {
         NSApp.windows.first { window in
-            guard let identifier = window.identifier?.rawValue else { return false }
-            return identifier.hasPrefix(activity.activityIdentifier) && window.canBecomeKey && window.isVisible
+            isWindow(window, for: activity) && window.canBecomeKey && window.isVisible
         }
     }
 }

@@ -11,7 +11,7 @@ import UIKit
 #endif
 
 enum BackgroundRefreshManager {
-    static let taskIdentifier = "io.robbie.homeassistant.backgroundfetch"
+    static let taskIdentifier = AppConstants.backgroundTaskIdentifier(suffix: "backgroundfetch")
 
     private static let earliestBeginInterval: TimeInterval = 15 * 60
 

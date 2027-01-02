@@ -174,7 +174,7 @@ public class SensorContainer {
 
     private let lastUpdate = HAProtected<SensorObserverUpdate?>(value: nil)
 
-    private func currentObservers() -> [SensorObserver] {
+    func currentObservers() -> [SensorObserver] {
         observers.read { $0.allObjects.compactMap { $0 as? SensorObserver } }
     }
 

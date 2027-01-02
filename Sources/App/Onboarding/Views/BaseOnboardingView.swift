@@ -25,7 +25,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
 
     private let illustration: () -> Illustration
     private let title: String
-    private let primaryDescription: String
+    private let primaryDescription: String?
     private let secondaryDescription: String?
 
     // Optional injected content placed below the secondary description
@@ -38,6 +38,8 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
     private let secondaryActionTitle: String?
     private let secondaryAction: (() -> Void)?
     private let secondaryActionIdentifier: String?
+    private let secondaryActionConfirmation: BaseOnboardingConfirmation?
+    @State private var showsSecondaryConfirmation = false
 
     // Layout tuning
     private let verticalSpacing: CGFloat
@@ -49,7 +51,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
     public init(
         @ViewBuilder illustration: @escaping () -> Illustration,
         title: String,
-        primaryDescription: String,
+        primaryDescription: String? = nil,
         secondaryDescription: String? = nil,
         @ViewBuilder content: @escaping () -> Content,
         primaryActionTitle: String,
@@ -58,6 +60,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
         secondaryActionTitle: String? = nil,
         secondaryAction: (() -> Void)? = nil,
         secondaryActionIdentifier: String? = nil,
+        secondaryActionConfirmation: BaseOnboardingConfirmation? = nil,
         illustrationTopPadding: CGFloat = DesignSystem.Spaces.four,
         verticalSpacing: CGFloat = DesignSystem.Spaces.three
     ) {
@@ -72,6 +75,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
         self.secondaryActionTitle = secondaryActionTitle
         self.secondaryAction = secondaryAction
         self.secondaryActionIdentifier = secondaryActionIdentifier
+        self.secondaryActionConfirmation = secondaryActionConfirmation
         self.verticalSpacing = verticalSpacing
     }
 
@@ -79,7 +83,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
     public init(
         @ViewBuilder illustration: @escaping () -> Illustration,
         title: String,
-        primaryDescription: String,
+        primaryDescription: String? = nil,
         secondaryDescription: String? = nil,
         primaryActionTitle: String,
         primaryAction: @escaping () -> Void,
@@ -87,6 +91,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
         secondaryActionTitle: String? = nil,
         secondaryAction: (() -> Void)? = nil,
         secondaryActionIdentifier: String? = nil,
+        secondaryActionConfirmation: BaseOnboardingConfirmation? = nil,
         illustrationTopPadding: CGFloat = DesignSystem.Spaces.four,
         verticalSpacing: CGFloat = DesignSystem.Spaces.three
     ) where Content == EmptyView {
@@ -101,6 +106,7 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
         self.secondaryActionTitle = secondaryActionTitle
         self.secondaryAction = secondaryAction
         self.secondaryActionIdentifier = secondaryActionIdentifier
+        self.secondaryActionConfirmation = secondaryActionConfirmation
         self.verticalSpacing = verticalSpacing
     }
 
@@ -129,10 +135,12 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
                     .padding(.horizontal, DesignSystem.Spaces.two)
 
                 VStack(spacing: DesignSystem.Spaces.two) {
-                    Text(primaryDescription)
-                        .font(DesignSystem.Font.body)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
+                    if let primaryDescription {
+                        Text(primaryDescription)
+                            .font(DesignSystem.Font.body)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
 
                     if let secondaryDescription {
                         Text(secondaryDescription)
@@ -221,12 +229,35 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
             .accessibilityIdentifier(primaryActionIdentifier ?? "")
 
             if let secondaryActionTitle, let secondaryAction, !isEditingContent {
-                Button(action: secondaryAction) {
+                Button {
+                    if secondaryActionConfirmation != nil {
+                        showsSecondaryConfirmation = true
+                    } else {
+                        secondaryAction()
+                    }
+                } label: {
                     Text(secondaryActionTitle)
                 }
                 .buttonStyle(.secondaryButton)
                 .tint(Color.haPrimary)
                 .accessibilityIdentifier(secondaryActionIdentifier ?? "")
+                .confirmationDialog(
+                    secondaryActionConfirmation?.title ?? "",
+                    isPresented: $showsSecondaryConfirmation,
+                    titleVisibility: .visible
+                ) {
+                    if let secondaryActionConfirmation {
+                        Button(
+                            secondaryActionConfirmation.confirmTitle,
+                            role: secondaryActionConfirmation.confirmRole
+                        ) {
+                            secondaryActionConfirmation.action()
+                        }
+                        .accessibilityIdentifier(secondaryActionConfirmation.confirmIdentifier ?? "")
+                    }
+                } message: {
+                    Text(secondaryActionConfirmation?.message ?? "")
+                }
             }
         }
         .animation(.easeInOut, value: isEditingContent)

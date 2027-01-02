@@ -89,3 +89,4 @@ vendor/bundle
 /.claude/worktrees
 
 # Local SPM package transient files
+Configuration/Account.local.xcconfig

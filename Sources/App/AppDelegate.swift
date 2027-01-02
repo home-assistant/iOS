@@ -130,6 +130,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         #endif
         // swiftlint:enable prohibit_environment_assignment
 
+        MainActor.assumeIsolated { AppMigrationCoordinator.shared.restoreHandoffIfNeeded() }
         notificationManager.setupNotifications()
         setupLiveActivityReattachment()
         setupFirebase()
@@ -347,6 +348,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         Current.tags = TagActivityManager()
         // swiftlint:enable prohibit_environment_assignment
 
+        MainActor.assumeIsolated { AppMigrationCoordinator.shared.restoreHandoffIfNeeded() }
         notificationManager.setupNotifications()
         setupFirebase()
         setupModels()
@@ -592,7 +594,12 @@ extension AppDelegate {
             fatalError("no firebase config found")
         }
 
-        notificationManager.setupFirebase()
+        // An app that handed its setup over must not come back with a push token of its own.
+        if MainActor.assumeIsolated({ AppMigrationCoordinator.shared.hasHandedOff }) {
+            MainActor.assumeIsolated { AppMigrationCoordinator.shared.releasePushRegistrationIfHandedOff() }
+        } else {
+            notificationManager.setupFirebase()
+        }
     }
 
     /// Non-private for tests.
