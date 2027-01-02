@@ -547,7 +547,7 @@ class IncomingURLHandler {
             return connection.send(request).promise.asVoid()
         case let .appIntent(.performAction(serverId, actionId, payload)):
             return performAction(serverId: serverId, actionId: actionId, payload: payload)
-        case .appIntent(.refresh):
+        case .appIntent(.refresh), .unlinked:
             return .value(())
         case .widgetURL, .appIntent:
             return Promise { seal in

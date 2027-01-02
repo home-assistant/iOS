@@ -3,6 +3,10 @@ import Foundation
 public enum WidgetInteractionType: Hashable, Encodable {
     case widgetURL(URL)
     case appIntent(WidgetIntentType)
+    /// The tile has no link or intent of its own, so WidgetKit handles the tap: it opens the app and
+    /// passes the widget's configuration in an `NSUserActivity` (see `HAApp.handleOpenPageWidget`).
+    /// Only for tiles that can't know their destination, like the Open Page placeholder.
+    case unlinked
 
     /// Whether this only opens the entity's more-info dialog in the app, the one interaction a tile
     /// never asks to confirm, since it changes nothing.

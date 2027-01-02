@@ -28,4 +28,15 @@ struct WidgetOpenPageAppIntent: WidgetConfigurationIntent, CustomIntentMigratedA
     static var parameterSummary: some ParameterSummary {
         Summary()
     }
+
+    /// The page to open when the widget was tapped where it has no link, which is what its placeholder
+    /// is. `nil`, leaving the app where it normally opens, unless the configuration names one page on
+    /// a server the app still has: the tap doesn't say which of several tiles it landed on.
+    var launchURL: URL? {
+        guard let pages, pages.count == 1, let page = pages.first,
+              Current.servers.all.contains(where: { $0.identifier.rawValue == page.serverId }) else {
+            return nil
+        }
+        return page.widgetURL(serverId: page.serverId)
+    }
 }

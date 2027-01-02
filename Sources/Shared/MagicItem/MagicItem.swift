@@ -437,7 +437,7 @@ public struct MagicItem: Codable, Equatable, Hashable {
     /// item left on "Default" follows the app-wide widget defaults.
     public func controlsEntityFromWidget(defaults: WidgetTileActionDefaults) -> Bool {
         switch widgetInteractionType(defaults: defaults) {
-        case .widgetURL:
+        case .widgetURL, .unlinked:
             return false
         case let .appIntent(intentType):
             return intentType != .refresh
