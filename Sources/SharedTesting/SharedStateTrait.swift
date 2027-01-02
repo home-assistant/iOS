@@ -1,5 +1,5 @@
 import Foundation
-import Shared
+@testable import Shared
 import Testing
 
 /// Runs each test case under ``SharedStateLock``, so it never overlaps another `.sharedState` test,
@@ -25,13 +25,24 @@ public struct SharedStateTrait: SuiteTrait, TestTrait, TestScoping {
         try await SharedStateLock.shared.withLock {
             let start = ContinuousClock.now
             let snapshot = CurrentSnapshot()
-            let signalsBefore = AppSensorSignalWatch.shared.signalCount(watching: Current.sensors)
+            let sensors = Current.sensors
+            let signalsBefore = AppSensorSignalWatch.shared.signalCount(watching: sensors)
+            Self.unregisterLeftoverAPIs(from: sensors)
             defer {
                 snapshot.restore()
+                Self.unregisterLeftoverAPIs(from: sensors)
                 Self.reportLongHold(of: test, since: start)
                 Self.reportSensorSignals(of: test, since: signalsBefore)
             }
             try await function()
+        }
+    }
+
+    /// An API an earlier test left alive, as XCTest does with every case instance, would otherwise answer
+    /// each later signal of the container with a full update.
+    private static func unregisterLeftoverAPIs(from container: SensorContainer) {
+        for case let api as HomeAssistantAPI in container.currentObservers() {
+            container.unregister(observer: api)
         }
     }
 

@@ -90,7 +90,8 @@ its API in a retain cycle (clear `pendingRequests` and `pendingSubscriptions`). 
 `HomeAssistantAPI` observes `Current.sensors`, so each leaked one reads every sensor provider, on the
 main thread, whenever anything signals the container, and keeps retrying the update against its
 fake server. A few hundred of them once stretched the app's Swift Testing phase from six minutes to
-over twenty.
+over twenty. `.sharedState` unregisters the APIs it finds on the container, so a test that needs its
+API to hear the sensors creates it in the test body.
 
 Work the code under test starts is the test's too: an observer it registers, a debounced save,
 a `DispatchQueue.asyncAfter`, a watch mirror push. Wait for it to finish or cancel it before the
