@@ -370,6 +370,8 @@
 "watch.entity_details.loading" = "讀取目前狀態…";
 "watch.entity_screen.hold_to_unlock" = "按住以解鎖";
 "watch.entity_screen.stale" = "無法重新整理";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "此分區沒有相容的實體。";
 "watch.home.areas.section.controls.title" = "控制";
 "watch.home.areas.section.sensors.title" = "感測器";
@@ -380,6 +382,7 @@
 "watch.home.dashboard.unavailable" = "您的手錶無法使用此功能";
 "watch.home.device.empty" = "此裝置沒有相容的實體。";
 "watch.home.device.part_of" = "%@的一部分";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "確定要執行 \"%@\"？";
 "watch.home.run.error.lock_state_unknown" = "門鎖的目前狀態尚未載入，因此未傳送操作。請等待狀態載入後再試一次。";
 "watch.home.run.error.message" = "無法執行操作。Apple Watch 可能無法直接連線至此伺服器。";

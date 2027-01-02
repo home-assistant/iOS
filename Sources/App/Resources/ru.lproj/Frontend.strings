@@ -1404,7 +1404,7 @@
 "ui::panel::config::automation::editor::description::label" = "Описание";
 "ui::panel::config::automation::editor::description::placeholder" = "Дополнительное описание";
 "ui::panel::config::automation::editor::dialog::add_category" = "Добавить категорию";
-"ui::panel::config::automation::editor::disabled" = "Автоматизация деактивирована";
+"ui::panel::config::automation::editor::disabled" = "Автоматизация выключена";
 "ui::panel::config::automation::editor::edit_ui" = "Форма ввода";
 "ui::panel::config::automation::editor::edit_yaml" = "Текстовый редактор";
 "ui::panel::config::automation::editor::errors::device_required" = "Выберите устройство.";
@@ -3230,7 +3230,7 @@
 "ui::panel::config::matter::device_info::available" = "Доступно?";
 "ui::panel::config::matter::device_info::ip_adresses" = "IP-адрес(а)";
 "ui::panel::config::matter::device_info::mac_address" = "MAC-адрес";
-"ui::panel::config::matter::device_info::matter_info" = "Информация о Matter";
+"ui::panel::config::matter::device_info::matter_info" = "Сведения об узле Matter";
 "ui::panel::config::matter::device_info::network_name" = "Название сети";
 "ui::panel::config::matter::device_info::network_type" = "Тип сети";
 "ui::panel::config::matter::device_info::node_id" = "Идентификатор узла";
@@ -4629,11 +4629,11 @@
 "ui::panel::config::zha::network_health::power_mains" = "электросеть";
 "ui::panel::config::zha::network_health::setup_unfinished" = "Настройка не завершена";
 "ui::panel::config::zha::network_health::show_map" = "Карта сети";
-"ui::panel::config::zha::network_health::signal_fair" = "{count} удовлетворительный";
+"ui::panel::config::zha::network_health::signal_fair" = "{count} с приемлемым сигналом";
 "ui::panel::config::zha::network_health::signal_offline" = "{count} не в сети";
-"ui::panel::config::zha::network_health::signal_strong" = "{count} сильный";
-"ui::panel::config::zha::network_health::signal_weak" = "{count} слабый";
-"ui::panel::config::zha::network_health::snapshot" = "Это снимок состояния вашей сети Zigbee. Слабый сигнал у устройства может быть временным и позже нормализоваться. Обращайте на это внимание, только если он долго остаётся слабым.";
+"ui::panel::config::zha::network_health::signal_strong" = "{count} с сильным сигналом";
+"ui::panel::config::zha::network_health::signal_weak" = "{count} со слабым сигналом";
+"ui::panel::config::zha::network_health::snapshot" = "Это снимок вашей сети Zigbee на данный момент. Слабый сигнал не всегда означает проблему — позже он может нормализоваться. Обратите на это внимание, если он остаётся слабым постоянно.";
 "ui::panel::config::zha::network_health::title" = "Работоспособность сети";
 "ui::panel::config::zha::network_health::updated" = "Обновлено {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "через {router}";

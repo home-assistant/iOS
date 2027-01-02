@@ -1090,6 +1090,8 @@
 "main_window_group_commands.other_entities.title" = "其他實體";
 "menu.application.about" = "關於 %@";
 "menu.application.preferences" = "偏好設定…";
+"menu.application.settings" = "Settings…";
+"menu.edit.paste_and_match_style" = "Paste and Match Style";
 "menu.file.update_sensors" = "更新感測器";
 "menu.help.help" = "%@ 說明";
 "menu.status_item.quit" = "退出";
@@ -1212,8 +1214,8 @@
 "native_home.configuration.view_picker.header" = "儀表板面板";
 "native_home.configuration.view_picker.title_menu" = "標題選單";
 "native_home.configuration.view_picker.top_segmented" = "頂部的分段選擇器";
-"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
-"native_home.configuration.view_swipe.title" = "Swipe between views";
+"native_home.configuration.view_swipe.footer" = "在儀表板上向左或向右滑動，即可切換到相鄰的畫布。";
+"native_home.configuration.view_swipe.title" = "在不同畫布之間滑動";
 "native_home.connection.disconnected" = "尚未連線至 %@。正在重新連線…";
 "native_home.connection.lost.message" = "%@ 目前無法連線。所看到的是它最後傳來的內容。正在重新連線…";
 "native_home.connection.lost.reconnecting" = "正在重新連線至 %@…";
@@ -2944,6 +2946,8 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "watch.entity_details.stale" = "無法從伺服器重新整理。此數值可能已過期。";
 "watch.entity_screen.hold_to_unlock" = "按住以解鎖";
 "watch.entity_screen.stale" = "無法重新整理";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "此分區沒有相容的實體。";
 "watch.home.areas.section.controls.title" = "控制";
 "watch.home.areas.section.sensors.title" = "感測器";
@@ -2954,6 +2958,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "watch.home.dashboard.unavailable" = "您的手錶無法使用此功能";
 "watch.home.device.empty" = "此裝置沒有相容的實體。";
 "watch.home.device.part_of" = "%@的一部分";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "確定要執行 \"%@\"？";
 "watch.home.run.error.lock_state_unknown" = "門鎖的目前狀態尚未載入，因此未傳送操作。請等待狀態載入後再試一次。";
 "watch.home.run.error.message" = "無法執行操作。Apple Watch 可能無法直接連線至此伺服器。";

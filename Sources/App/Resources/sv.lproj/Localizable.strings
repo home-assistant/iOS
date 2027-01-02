@@ -1090,6 +1090,8 @@ Den här servern kräver ett klientcertifikat (mTLS), men åtgärden avbröts.";
 "main_window_group_commands.other_entities.title" = "Andra entiteter";
 "menu.application.about" = "Om %@";
 "menu.application.preferences" = "Inställningar…";
+"menu.application.settings" = "Settings…";
+"menu.edit.paste_and_match_style" = "Paste and Match Style";
 "menu.file.update_sensors" = "Uppdatera sensorer";
 "menu.help.help" = "Hjälp för %@";
 "menu.status_item.quit" = "Avsluta";
@@ -2944,6 +2946,8 @@ Servern svarar bara när appen är öppen och slutar svara när du lämnar appen
 "watch.entity_details.stale" = "Det gick inte att hämta uppdaterad information från servern. Det här värdet kan vara inaktuellt.";
 "watch.entity_screen.hold_to_unlock" = "Hold to unlock";
 "watch.entity_screen.stale" = "Couldn't refresh";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "Det finns inga kompatibla entiteter i detta område.";
 "watch.home.areas.section.controls.title" = "Kontroller";
 "watch.home.areas.section.sensors.title" = "Sensorer";
@@ -2954,6 +2958,7 @@ Servern svarar bara när appen är öppen och slutar svara när du lämnar appen
 "watch.home.dashboard.unavailable" = "Det här är inte tillgängligt på din klocka";
 "watch.home.device.empty" = "Det finns inga entiteter som är kompatibla med den här enheten.";
 "watch.home.device.part_of" = "Ingår i %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "Är du säker på att du vill köra \"%@\"?";
 "watch.home.run.error.lock_state_unknown" = "Låsets aktuella status är ännu inte känd, så åtgärden skickades inte. Vänta tills statusen har laddats och försök igen.";
 "watch.home.run.error.message" = "Åtgärden kunde inte utföras. Apple Watch kan eventuellt inte ansluta direkt till den här servern.";

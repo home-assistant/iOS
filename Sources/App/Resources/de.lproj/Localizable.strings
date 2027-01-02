@@ -1090,6 +1090,8 @@ Dieser Server benötigt ein Clientzertifikat (mTLS), aber der Vorgang wurde abge
 "main_window_group_commands.other_entities.title" = "Andere Entitäten";
 "menu.application.about" = "Info über %@";
 "menu.application.preferences" = "Einstellungen …";
+"menu.application.settings" = "Settings…";
+"menu.edit.paste_and_match_style" = "Paste and Match Style";
 "menu.file.update_sensors" = "Sensoren aktualisieren";
 "menu.help.help" = "%@ Hilfe";
 "menu.status_item.quit" = "Beenden";
@@ -1212,8 +1214,8 @@ Dieser Server benötigt ein Clientzertifikat (mTLS), aber der Vorgang wurde abge
 "native_home.configuration.view_picker.header" = "Dashboard-Ansichten";
 "native_home.configuration.view_picker.title_menu" = "Menü aus dem Titel";
 "native_home.configuration.view_picker.top_segmented" = "Unterteilte Auswahl oben";
-"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
-"native_home.configuration.view_swipe.title" = "Swipe between views";
+"native_home.configuration.view_swipe.footer" = "Wische auf einem Dashboard nach links oder rechts, um zur daneben liegenden Ansicht zu wechseln.";
+"native_home.configuration.view_swipe.title" = "Zwischen den Ansichten wischen";
 "native_home.connection.disconnected" = "Keine Verbindung zu %@. Verbindung wird wiederhergestellt …";
 "native_home.connection.lost.message" = "%@ ist nicht erreichbar. Was du siehst, ist die letzte Meldung. Verbindung wird wiederhergestellt …";
 "native_home.connection.lost.reconnecting" = "Verbindung zu %@ wird wiederhergestellt …";
@@ -2945,6 +2947,8 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "watch.entity_details.stale" = "Aktualisierung vom Server war nicht möglich. Dieser Wert ist möglicherweise veraltet.";
 "watch.entity_screen.hold_to_unlock" = "Zum Entsperren gedrückt halten";
 "watch.entity_screen.stale" = "Aktualisierung fehlgeschlagen";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "In diesem Bereich gibt es keine kompatiblen Entitäten.";
 "watch.home.areas.section.controls.title" = "Steuerung";
 "watch.home.areas.section.sensors.title" = "Sensoren";
@@ -2955,6 +2959,7 @@ Der Server antwortet nur, solange die App geöffnet ist, und stoppt, sobald du s
 "watch.home.dashboard.unavailable" = "Dies ist auf deiner Watch nicht verfügbar";
 "watch.home.device.empty" = "Für dieses Gerät sind keine kompatiblen Entitäten vorhanden.";
 "watch.home.device.part_of" = "Teil von %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "Möchtest du „%@“ wirklich ausführen?";
 "watch.home.run.error.lock_state_unknown" = "Der aktuelle Zustand des Schlosses ist noch nicht bekannt, daher wurde die Aktion nicht gesendet. Warte, bis der Zustand geladen ist, und versuche es erneut.";
 "watch.home.run.error.message" = "Die Aktion konnte nicht ausgeführt werden. Die Apple Watch kann diesen Server möglicherweise nicht direkt erreichen.";

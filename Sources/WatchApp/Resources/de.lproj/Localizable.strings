@@ -370,6 +370,8 @@
 "watch.entity_details.loading" = "Aktueller Zustand wird gelesen …";
 "watch.entity_screen.hold_to_unlock" = "Zum Entsperren gedrückt halten";
 "watch.entity_screen.stale" = "Aktualisierung fehlgeschlagen";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "In diesem Bereich gibt es keine kompatiblen Entitäten.";
 "watch.home.areas.section.controls.title" = "Steuerung";
 "watch.home.areas.section.sensors.title" = "Sensoren";
@@ -380,6 +382,7 @@
 "watch.home.dashboard.unavailable" = "Dies ist auf deiner Watch nicht verfügbar";
 "watch.home.device.empty" = "Für dieses Gerät sind keine kompatiblen Entitäten vorhanden.";
 "watch.home.device.part_of" = "Teil von %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "Möchtest du „%@“ wirklich ausführen?";
 "watch.home.run.error.lock_state_unknown" = "Der aktuelle Zustand des Schlosses ist noch nicht bekannt, daher wurde die Aktion nicht gesendet. Warte, bis der Zustand geladen ist, und versuche es erneut.";
 "watch.home.run.error.message" = "Die Aktion konnte nicht ausgeführt werden. Die Apple Watch kann diesen Server möglicherweise nicht direkt erreichen.";

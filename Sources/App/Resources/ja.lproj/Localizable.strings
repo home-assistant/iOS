@@ -1090,6 +1090,8 @@
 "main_window_group_commands.other_entities.title" = "他のエンティティ";
 "menu.application.about" = "%@ について";
 "menu.application.preferences" = "環境設定…";
+"menu.application.settings" = "Settings…";
+"menu.edit.paste_and_match_style" = "Paste and Match Style";
 "menu.file.update_sensors" = "センサーの更新";
 "menu.help.help" = "%@ ヘルプ";
 "menu.status_item.quit" = "終了する";
@@ -1212,8 +1214,8 @@
 "native_home.configuration.view_picker.header" = "ダッシュボードのビュー";
 "native_home.configuration.view_picker.title_menu" = "タイトルからのメニュー";
 "native_home.configuration.view_picker.top_segmented" = "上部セグメントピッカー";
-"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
-"native_home.configuration.view_swipe.title" = "Swipe between views";
+"native_home.configuration.view_swipe.footer" = "ダッシュボード上で左右にスワイプして、隣のビューに移動します。";
+"native_home.configuration.view_swipe.title" = "ビュー間をスワイプ";
 "native_home.connection.disconnected" = "%@ に接続されていません。再接続中…";
 "native_home.connection.lost.message" = "%@ に到達できません。表示されているのは最後に取得した状態です。再接続中…";
 "native_home.connection.lost.reconnecting" = "%@ に再接続中…";
@@ -1321,8 +1323,8 @@
 "native_home.more_info.settings.use_device_area_required" = "メインエンティティは常にそのデバイスのエリアを使用します。";
 "native_home.more_info.update.latest_version" = "最新バージョン";
 "native_home.my_link.title" = "My Home Assistant";
-"native_home.notifications.swipe_to_dismiss" = "Swipe left on a notification to dismiss it.";
-"native_home.notifications.swipe_to_dismiss_right_to_left" = "Swipe right on a notification to dismiss it.";
+"native_home.notifications.swipe_to_dismiss" = "通知を左にスワイプして閉じます。";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "通知を右にスワイプして閉じます。";
 "native_home.profile.server_settings" = "サーバー設定";
 "native_home.profile.server_settings_text" = "このサーバーからのログアウトや削除は、アプリの設定から行います。";
 "native_home.profile.server_settings_title" = "アプリの設定を開きますか？";
@@ -2336,7 +2338,7 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "settings_details.general.page.title" = "ページ";
 "settings_details.general.page_zoom.default" = "%@(デフォルト)";
 "settings_details.general.page_zoom.title" = "ページズーム";
-"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
+"settings_details.general.pinch_to_zoom.footer" = "ピンチしてズームの変更は、次回アプリの起動時に反映されます。";
 "settings_details.general.pinch_to_zoom.title" = "ピンチしてズーム";
 "settings_details.general.refresh_after_inactive.title" = "5分間操作がないと更新します";
 "settings_details.general.restoration.title" = "最後のページを記憶する";
@@ -2941,8 +2943,10 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "watch.debug.delete_db.reset.title" = "設定をリセット";
 "watch.entity_details.loading" = "現在の状態を読み込み中…";
 "watch.entity_details.stale" = "サーバーからの更新に失敗しました。この値は古い可能性があります。";
-"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
-"watch.entity_screen.stale" = "Couldn't refresh";
+"watch.entity_screen.hold_to_unlock" = "長押ししてロックを解除";
+"watch.entity_screen.stale" = "更新できませんでした";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "このエリアには、互換性のあるエンティティはありません。";
 "watch.home.areas.section.controls.title" = "コントロール";
 "watch.home.areas.section.sensors.title" = "センサー";
@@ -2953,6 +2957,7 @@ Home Assistantはオープンソースで、プライバシーを擁護し、あ
 "watch.home.dashboard.unavailable" = "これはウォッチでは利用できません";
 "watch.home.device.empty" = "このデバイスに対応するエンティティはありません。";
 "watch.home.device.part_of" = "一部 %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "「 %@ 」を実行してもよろしいですか?";
 "watch.home.run.error.lock_state_unknown" = "ロックの現在の状態がまだ不明なため、操作は送信されませんでした。状態が読み込まれるまで待ってから、もう一度試してください。";
 "watch.home.run.error.message" = "アクションを実行できませんでした。Apple Watchからは、このサーバーに直接アクセスできない可能性があります。";

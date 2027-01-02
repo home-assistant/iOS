@@ -133,7 +133,6 @@
 "ui::card::persistent_notification::dismiss" = "Zavřít";
 "ui::card::repairs::count_issues" = "{count} {count, plural,\
  one {problém}\
- few {problémy}\
  other {problémů}\
 }";
 "ui::card::repairs::no_issues" = "Žádné problémy";
@@ -151,7 +150,6 @@
 "ui::card::update::installing" = "Instalování";
 "ui::card::updates::count_updates" = "{count} {count, plural,\
  one {dostupná aktualizace}\
- few {dostupné aktualizace}\
  other {dostupných aktualizací}\
 }";
 "ui::card::updates::no_updates" = "Aktuální";
@@ -308,7 +306,7 @@
 "ui::components::color-picker::colors::pink" = "Růžová";
 "ui::components::color-picker::colors::purple" = "Fialová";
 "ui::components::color-picker::colors::red" = "Červená";
-"ui::components::color-picker::colors::teal" = "Teal";
+"ui::components::color-picker::colors::teal" = "Tmavě modrozelená";
 "ui::components::color-picker::colors::white" = "Bílá";
 "ui::components::color-picker::colors::yellow" = "Žlutá";
 "ui::components::color-picker::none" = "Žádná barva";
@@ -823,7 +821,7 @@
 "ui::dialogs::more_info_control::vacuum::no_areas_header" = "Nejsou mapované žádné oblasti";
 "ui::dialogs::more_info_control::vacuum::no_areas_text" = "Pro úklid podle oblastí namapujte segmenty vysavače na oblasti ve vaší domácnosti.";
 "ui::dialogs::more_info_control::vacuum::no_areas_text_non_admin" = "Požádejte administrátora o namapování segmentů vašeho vysavače na oblasti.";
-"ui::dialogs::more_info_control::vacuum::other_areas" = "Další oblasti";
+"ui::dialogs::more_info_control::vacuum::other_areas" = "Ostatní oblasti";
 "ui::dialogs::more_info_control::vacuum::pause" = "Pozastavit";
 "ui::dialogs::more_info_control::vacuum::return_home" = "Návrat domů";
 "ui::dialogs::more_info_control::vacuum::start" = "Spustit";
@@ -951,7 +949,6 @@
 "ui::notification_toast::started" = "Home Assistant je spuštěn!";
 "ui::notification_toast::started_with_issues" = "Home Assistant se spustil. Integrace {count, plural,\
   one {# vyžaduje}\
-  few {# integrace vyžadují}\
   other {# integrací vyžaduje}\
 } pozornost.";
 "ui::notification_toast::theme_save_failed" = "Nelze uložit nastavení motivu do vašeho uživatelského profilu.";
@@ -1183,7 +1180,6 @@
 "ui::panel::config::apps::store::title" = "Obchod s aplikacemi";
 "ui::panel::config::apps::store::updates_available" = "{count} {count, plural,\
   one {dostupná aktualizace aplikace}\
-  few {dostupné aktualizace aplikací}\
   other {dostupných aktualizací aplikací}\
 }";
 "ui::panel::config::areas::add_picture" = "Přidat obrázek";
@@ -1587,8 +1583,8 @@
 "ui::panel::config::backup::agents::local_agent" = "Tento systém";
 "ui::panel::config::backup::agents::location_settings" = "Nastavení umístění";
 "ui::panel::config::backup::agents::network_mount_agent_description" = "Další úložiště";
-"ui::panel::config::backup::agents::retention_all" = "Uchovávat všechny zálohy";
-"ui::panel::config::backup::agents::retention_backups" = "Uchovávat {count} {count, plural,\
+"ui::panel::config::backup::agents::retention_all" = "Ponechat všechny zálohy";
+"ui::panel::config::backup::agents::retention_backups" = "Ponechat {count} {count, plural,\
  one {zálohu}\
  other {záloh}\
 }";
@@ -2446,8 +2442,8 @@
 "ui::panel::config::energy::battery::dialog::measurement_directions" = "Samostatně pro síť, solární panely a domácnost";
 "ui::panel::config::energy::battery::dialog::measurement_directions_description" = "Samostatné senzory pro nabíjení ze sítě a ze solárních panelů a pro vybíjení do domácnosti a do sítě.";
 "ui::panel::config::energy::battery::dialog::measurement_directions_helper" = "Vyberte alespoň jeden snímač pro nabíjení a jeden pro vybíjení.";
-"ui::panel::config::energy::battery::dialog::measurement_intro" = "Některé baterie měří pouze množství elektřiny, které do nich vstupuje a z nich vychází. Jiné navíc měří, odkud elektřina pochází (z rozvodné sítě nebo ze solárních panelů) a kam směřuje (do domácnosti nebo do sítě). Zkontrolujte senzory své baterie a vyberte, co měří.";
-"ui::panel::config::energy::battery::dialog::measurement_total" = "Pouze celkový příjem a výdaj";
+"ui::panel::config::energy::battery::dialog::measurement_intro" = "Některé baterie měří jen množství elektřiny, které do nich vstupuje a z nich vychází. Jiné navíc měří, odkud elektřina pochází (z rozvodné sítě nebo ze solárních panelů) a kam směřuje (do domácnosti nebo do sítě). Zkontrolujte senzory své baterie a vyberte, co měří.";
+"ui::panel::config::energy::battery::dialog::measurement_total" = "Jen celkový příjem a výdaj";
 "ui::panel::config::energy::battery::dialog::measurement_total_description" = "Jeden senzor pro elektřinu vstupující do baterie a jeden pro elektřinu vycházející z baterie.";
 "ui::panel::config::energy::battery::dialog::power" = "Výkon baterie";
 "ui::panel::config::energy::battery::dialog::power_from" = "Vybíjecí výkon";
@@ -2948,7 +2944,6 @@
 "ui::panel::config::integrations::discovered" = "Zjištěno";
 "ui::panel::config::integrations::discovered_devices" = "{count} {count, plural,\
  one {zařízení}\
- few {zařízení}\
  other {zařízení}\
 }";
 "ui::panel::config::integrations::ignore::ignore" = "Ignorovat";
@@ -3332,7 +3327,7 @@
 "ui::panel::config::matter::reinterview_node::in_progress" = "Zařízení je dotazováno. To může chvíli trvat.";
 "ui::panel::config::matter::reinterview_node::interview_complete" = "Dotazování zařízení dokončeno.";
 "ui::panel::config::matter::reinterview_node::interview_failed" = "Dotazování zařízení se nezdařilo. Další informace mohou být dostupné v protokolech.";
-"ui::panel::config::matter::reinterview_node::introduction" = "Proveďte úplné opětovné dotázání zařízení Matter. Tuto funkci použijte pouze v případě, že vaše zařízení postrádá nebo má nesprávnou funkci.";
+"ui::panel::config::matter::reinterview_node::introduction" = "Proveďte úplné opětovné dotázání zařízení Matter. Tuto funkci použijte jen v případě, že vaše zařízení postrádá nebo má nesprávnou funkci.";
 "ui::panel::config::matter::reinterview_node::run_in_background" = "Toto dialogové okno můžete zavřít a dotázání bude pokračovat na pozadí.";
 "ui::panel::config::matter::reinterview_node::start_reinterview" = "Znovu se dotázat";
 "ui::panel::config::matter::reinterview_node::title" = "Znovu se dotázat zařízení Matter";
@@ -4379,7 +4374,6 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::config::zha::configuration_page::my_network_title" = "Moje síť";
 "ui::panel::config::zha::configuration_page::network_health_attention" = "{count, plural,\
   one {# zařízení vyžaduje}\
-  few {# zařízení vyžadují}\
   other {# zařízení vyžaduje}\
 } pozornost";
 "ui::panel::config::zha::configuration_page::network_health_description" = "Zkontrolujte sílu signálu a dostupnost vašich zařízení.";
@@ -4477,7 +4471,6 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::config::zha::network::caption" = "Zigbee";
 "ui::panel::config::zha::network_health::attention_title" = "{count, plural,\
   one {# zařízení vyžaduje pozornost}\
-  few {# zařízení vyžadují pozornost}\
   other {# zařízení vyžaduje pozornost}\
 }";
 "ui::panel::config::zha::network_health::joined" = "připojilo se {time}";
@@ -4487,7 +4480,6 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::config::zha::network_health::low_battery_advice" = "Vyměňte baterii dříve, než se zařízení odpojí od sítě.";
 "ui::panel::config::zha::network_health::low_battery_count" = "{count, plural,\
   one {# zařízení s vybitou baterií}\
-  few {# zařízení s vybitou baterií}\
   other {# zařízení s vybitou baterií}\
 }";
 "ui::panel::config::zha::network_health::low_battery_tip" = "Úroveň nabití baterie může náhle klesnout. Slabý signál baterii vybíjí rychleji.";
@@ -4503,7 +4495,7 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} silných";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} slabé";
-"ui::panel::config::zha::network_health::snapshot" = "Toto je snímek vaší sítě Zigbee. Síla signálu se často mění, takže zařízení, které je nyní slabé, může být později v pořádku. Prověřte to, pouze pokud slabý zůstane.";
+"ui::panel::config::zha::network_health::snapshot" = "Toto je snímek vaší sítě Zigbee. Síla signálu se často mění, takže zařízení, které je nyní slabé, může být později v pořádku. Prověřte to, jen pokud slabý zůstane.";
 "ui::panel::config::zha::network_health::title" = "Zdraví sítě";
 "ui::panel::config::zha::network_health::updated" = "Aktualizováno {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "prostřednictvím {router}";
@@ -5224,7 +5216,7 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::lovelace::editor::edit_view::dense_section_placement" = "Husté umístění sekcí";
 "ui::panel::lovelace::editor::edit_view::dense_section_placement_helper" = "Pokusí se vyplnit mezery sekcemi, které se do mezery hodí. Umístění sekce tak může být méně předvídatelné.";
 "ui::panel::lovelace::editor::edit_view::edit" = "Upravit pohled";
-"ui::panel::lovelace::editor::edit_view::error_invalid_path" = "Adresa URL obsahuje neplatné/rezervované znaky. Zadejte jako cestu k tomuto pohledu pouze jednoduchý řetězec.";
+"ui::panel::lovelace::editor::edit_view::error_invalid_path" = "Adresa URL obsahuje neplatné/rezervované znaky. Zadejte jako cestu k tomuto pohledu jen jednoduchý řetězec.";
 "ui::panel::lovelace::editor::edit_view::error_number" = "URL nesmí být číslo.";
 "ui::panel::lovelace::editor::edit_view::error_same_url" = "Nelze uložit pohled se stejnou URL jako jiný existující pohled.";
 "ui::panel::lovelace::editor::edit_view::header" = "Zobrazit nastavení";
@@ -5704,8 +5696,8 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::panel::profile::themes::error_no_theme" = "Nejsou dostupné žádné motivy.";
 "ui::panel::profile::themes::header" = "Motiv";
 "ui::panel::profile::themes::link_promo" = "Více o motivech";
-"ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" nabízí pouze tmavý režim.";
-"ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" nabízí pouze světlý režim.";
+"ui::panel::profile::themes::mode_set_by_theme::dark" = "\"{theme}\" nabízí jen tmavý režim.";
+"ui::panel::profile::themes::mode_set_by_theme::light" = "\"{theme}\" nabízí jen světlý režim.";
 "ui::panel::profile::themes::mode_set_by_theme::none" = "\"{theme}\" má pevně nastavené barvy a neumožňuje přepínání mezi světlým a tmavým režimem.";
 "ui::panel::profile::themes::primary_color" = "Základní barva";
 "ui::panel::profile::themes::reset" = "Resetovat barvy";
@@ -5741,7 +5733,7 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::startup_progress::elapsed" = "Doba spuštění: {seconds} s";
 "ui::startup_progress::failed" = "Nastavení se nezdařilo";
 "ui::startup_progress::integrations" = "{done} z {total} nastavení integrací";
-"ui::startup_progress::integrations_unknown" = "Ne vše je k dispozici, dokud není dokončeno spuštění";
+"ui::startup_progress::integrations_unknown" = "Ne vše je dostupné, dokud není dokončeno spuštění";
 "ui::startup_progress::open_integrations" = "Otevřít integrace";
 "ui::startup_progress::phase::preparing" = "Příprava spuštění";
 "ui::startup_progress::phase::running" = "Home Assistant se spustil";
@@ -5753,11 +5745,10 @@ Tip: Přihlaste se k odběru konkrétnějšího typu události nebo použijte fi
 "ui::startup_progress::started" = "Home Assistant se spustil za {seconds} sekund.";
 "ui::startup_progress::started_with_issues" = "Home Assistant se spustil za {seconds} sekund. Integrace {count, plural,\
   one {# vyžaduje}\
-  few {# integrace vyžadují}\
   other {# integrací vyžaduje}\
 } pozornost.";
 "ui::startup_progress::starting" = "Home Assistant se spouští";
-"ui::startup_progress::starting_secondary" = "Některé funkce nemusí být zatím k dispozici";
+"ui::startup_progress::starting_secondary" = "Některé funkce nemusí být zatím dostupné";
 "ui::weekdays::friday" = "pátek";
 "ui::weekdays::monday" = "pondělí";
 "ui::weekdays::saturday" = "sobota";

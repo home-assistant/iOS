@@ -1090,6 +1090,8 @@
 "main_window_group_commands.other_entities.title" = "Diğer varlıklar";
 "menu.application.about" = "Hakkında %@";
 "menu.application.preferences" = "Tercihler…";
+"menu.application.settings" = "Settings…";
+"menu.edit.paste_and_match_style" = "Paste and Match Style";
 "menu.file.update_sensors" = "Sensörleri Güncelle";
 "menu.help.help" = "%@ Yardım";
 "menu.status_item.quit" = "Çık";
@@ -2944,6 +2946,8 @@ Sunucu yalnızca uygulama açıkken yanıt verir ve uygulamadan çıktığınız
 "watch.entity_details.stale" = "Sunucudan yenileme yapılamadı. Bu değer güncel olmayabilir.";
 "watch.entity_screen.hold_to_unlock" = "Hold to unlock";
 "watch.entity_screen.stale" = "Couldn't refresh";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "Bu alanda uyumlu varlık bulunmamaktadır.";
 "watch.home.areas.section.controls.title" = "Kontroller";
 "watch.home.areas.section.sensors.title" = "Sensörler";
@@ -2954,6 +2958,7 @@ Sunucu yalnızca uygulama açıkken yanıt verir ve uygulamadan çıktığınız
 "watch.home.dashboard.unavailable" = "This is not available on your watch";
 "watch.home.device.empty" = "Bu cihaz için uyumlu herhangi bir cihaz bulunmamaktadır.";
 "watch.home.device.part_of" = "%@ parça";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "\" %@ \" çalıştırmak istediğinizden emin misiniz?";
 "watch.home.run.error.lock_state_unknown" = "Kilidin mevcut durumu henüz bilinmiyor, bu nedenle işlem gönderilmedi. Durumun yüklenmesini bekleyin ve tekrar deneyin.";
 "watch.home.run.error.message" = "İşlem gerçekleştirilemedi. Apple Watch bu sunucuya doğrudan erişemeyebilir.";

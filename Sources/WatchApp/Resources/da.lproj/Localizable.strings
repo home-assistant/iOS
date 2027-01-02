@@ -368,8 +368,10 @@
 "watch.debug.complication_refresh.started.body" = "Genindlæser komplikationer (%1$li): %2$@";
 "watch.debug.complication_refresh.started.title" = "Genindlæsning af komplikationer startet";
 "watch.entity_details.loading" = "Læser den aktuelle tilstand…";
-"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
-"watch.entity_screen.stale" = "Couldn't refresh";
+"watch.entity_screen.hold_to_unlock" = "Hold fingeren nede for at låse op";
+"watch.entity_screen.stale" = "Kunne ikke opdatere";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "Der er ingen kompatible entiteter i dette område.";
 "watch.home.areas.section.controls.title" = "Kontrolelementer";
 "watch.home.areas.section.sensors.title" = "Sensorer";
@@ -380,6 +382,7 @@
 "watch.home.dashboard.unavailable" = "Dette er ikke tilgængeligt på dit ur";
 "watch.home.device.empty" = "Denne enhed har ingen kompatible entiteter.";
 "watch.home.device.part_of" = "En del af %@";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "Er du sikker på, at du vil køre \"%@\"?";
 "watch.home.run.error.lock_state_unknown" = "Låsens aktuelle tilstand er endnu ukendt, så handlingen blev ikke sendt. Vent, til tilstanden er indlæst, og prøv igen.";
 "watch.home.run.error.message" = "Handlingen kunne ikke udføres. Apple Watch kan muligvis ikke oprette direkte forbindelse til denne server.";

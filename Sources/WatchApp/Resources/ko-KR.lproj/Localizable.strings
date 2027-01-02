@@ -368,8 +368,10 @@
 "watch.debug.complication_refresh.started.body" = "%1$li개 컴플리케이션 새로고침 중: %2$@";
 "watch.debug.complication_refresh.started.title" = "컴플리케이션 새로고침 시작됨";
 "watch.entity_details.loading" = "현재 상태를 읽는 중…";
-"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
-"watch.entity_screen.stale" = "Couldn't refresh";
+"watch.entity_screen.hold_to_unlock" = "길게 눌러 잠금 해제";
+"watch.entity_screen.stale" = "새로 고치지 못했습니다";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "이 영역에는 호환되는 엔티티가 없습니다.";
 "watch.home.areas.section.controls.title" = "조작 항목";
 "watch.home.areas.section.sensors.title" = "센서";
@@ -380,6 +382,7 @@
 "watch.home.dashboard.unavailable" = "시계에서 사용할 수 없습니다";
 "watch.home.device.empty" = "이 기기와 호환되는 엔티티가 없습니다.";
 "watch.home.device.part_of" = "%@의 일부";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "\"%@\" 실행하시겠습니까?";
 "watch.home.run.error.lock_state_unknown" = "잠금의 현재 상태를 아직 알 수 없어 액션을 보내지 않았습니다. 상태가 로드될 때까지 기다린 후 다시 시도하세요.";
 "watch.home.run.error.message" = "작업을 실행할 수 없습니다. Apple Watch가 이 서버에 직접 연결하지 못할 수 있습니다.";

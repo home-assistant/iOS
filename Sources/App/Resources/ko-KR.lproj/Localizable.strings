@@ -1090,6 +1090,8 @@
 "main_window_group_commands.other_entities.title" = "기타 엔티티";
 "menu.application.about" = "%@ 정보";
 "menu.application.preferences" = "설정…";
+"menu.application.settings" = "Settings…";
+"menu.edit.paste_and_match_style" = "Paste and Match Style";
 "menu.file.update_sensors" = "센서 업데이트";
 "menu.help.help" = "%@ 도움말";
 "menu.status_item.quit" = "종료";
@@ -1212,8 +1214,8 @@
 "native_home.configuration.view_picker.header" = "대시보드 뷰";
 "native_home.configuration.view_picker.title_menu" = "제목에서 여는 메뉴";
 "native_home.configuration.view_picker.top_segmented" = "상단 분할 선택기";
-"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
-"native_home.configuration.view_swipe.title" = "Swipe between views";
+"native_home.configuration.view_swipe.footer" = "대시보드에서 왼쪽이나 오른쪽으로 쓸어넘기면 옆의 보기로 이동합니다.";
+"native_home.configuration.view_swipe.title" = "쓸어넘겨 보기 전환";
 "native_home.connection.disconnected" = "%@에 연결되어 있지 않습니다. 다시 연결하는 중…";
 "native_home.connection.lost.message" = "%@에 연결할 수 없습니다. 현재 표시된 내용은 서버에서 마지막으로 받은 정보입니다. 다시 연결하는 중…";
 "native_home.connection.lost.reconnecting" = "%@에 다시 연결하는 중…";
@@ -1321,8 +1323,8 @@
 "native_home.more_info.settings.use_device_area_required" = "주요 엔티티는 항상 해당 기기의 영역을 사용합니다.";
 "native_home.more_info.update.latest_version" = "최신 버전";
 "native_home.my_link.title" = "내 Home Assistant";
-"native_home.notifications.swipe_to_dismiss" = "Swipe left on a notification to dismiss it.";
-"native_home.notifications.swipe_to_dismiss_right_to_left" = "Swipe right on a notification to dismiss it.";
+"native_home.notifications.swipe_to_dismiss" = "알림을 닫으려면 왼쪽으로 쓸어넘기세요.";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "알림을 닫으려면 오른쪽으로 쓸어넘기세요.";
 "native_home.profile.server_settings" = "서버 설정";
 "native_home.profile.server_settings_text" = "이 서버에서 로그아웃하거나 서버를 제거하려면 앱 설정을 사용하세요.";
 "native_home.profile.server_settings_title" = "앱 설정을 여시겠습니까?";
@@ -2337,7 +2339,7 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "settings_details.general.page.title" = "페이지";
 "settings_details.general.page_zoom.default" = "%@ (기본값)";
 "settings_details.general.page_zoom.title" = "페이지 확대";
-"settings_details.general.pinch_to_zoom.footer" = "Changes to Pinch to Zoom take effect the next time the app starts.";
+"settings_details.general.pinch_to_zoom.footer" = "핀치하여 확대 설정을 변경하면 다음에 앱을 시작할 때 적용됩니다.";
 "settings_details.general.pinch_to_zoom.title" = "핀치하여 확대";
 "settings_details.general.refresh_after_inactive.title" = "5분간 비활성 시 새로고침";
 "settings_details.general.restoration.title" = "마지막 페이지 기억하기";
@@ -2942,8 +2944,10 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "watch.debug.delete_db.reset.title" = "구성 초기화";
 "watch.entity_details.loading" = "현재 상태를 읽는 중…";
 "watch.entity_details.stale" = "서버에서 새로고침하지 못했습니다. 이 값은 오래되었을 수 있습니다.";
-"watch.entity_screen.hold_to_unlock" = "Hold to unlock";
-"watch.entity_screen.stale" = "Couldn't refresh";
+"watch.entity_screen.hold_to_unlock" = "길게 눌러 잠금 해제";
+"watch.entity_screen.stale" = "새로 고치지 못했습니다";
+"watch.home.add_favorite.already_added" = "\"%@\" is already in your watch favorites.";
+"watch.home.add_favorite.title" = "Add \"%@\" to your watch favorites?";
 "watch.home.areas.empty" = "이 영역에는 호환되는 엔티티가 없습니다.";
 "watch.home.areas.section.controls.title" = "조작 항목";
 "watch.home.areas.section.sensors.title" = "센서";
@@ -2954,6 +2958,7 @@ Home Assistant는 오픈 소스이며 개인정보 보호를 중시하고 집 �
 "watch.home.dashboard.unavailable" = "시계에서 사용할 수 없습니다";
 "watch.home.device.empty" = "이 기기와 호환되는 엔티티가 없습니다.";
 "watch.home.device.part_of" = "%@의 일부";
+"watch.home.favorite.remove" = "Remove from favorites";
 "watch.home.run.confirmation.title" = "\"%@\" 실행하시겠습니까?";
 "watch.home.run.error.lock_state_unknown" = "잠금의 현재 상태를 아직 알 수 없어 액션을 보내지 않았습니다. 상태가 로드될 때까지 기다린 후 다시 시도하세요.";
 "watch.home.run.error.message" = "작업을 실행할 수 없습니다. Apple Watch가 이 서버에 직접 연결하지 못할 수 있습니다.";
