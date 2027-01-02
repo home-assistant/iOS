@@ -363,8 +363,6 @@ extension MacWebViewTitleBar {
                 .homeAssistantForward,
                 .homeAssistantRefresh,
                 .flexibleSpace,
-                .homeAssistantCopy,
-                .homeAssistantPaste,
                 .homeAssistantOpenInSafari,
             ]
             if Current.servers.all.count > 1 {
