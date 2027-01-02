@@ -49,6 +49,14 @@ struct SharedExtensionsMiscTests {
         }
     }
 
+    /// What the Mac shares arrives as data.
+    @Test func sharedItemsAreReadFromTheirData() throws {
+        let url = try #require(URL(string: "https://www.home-assistant.io/"))
+        #expect(ItemProviderRequest<URL>.url.decode(url.dataRepresentation) == url)
+        #expect(ItemProviderRequest<String>.text.decode(Data("Olá".utf8)) == "Olá")
+        #expect(ItemProviderRequest<String>.text.decode(Data([0xFF])) == nil)
+    }
+
     @Test func extensionContextsCollectEveryLoadableAttachment() async {
         let context = FakeExtensionContext()
         let item = NSExtensionItem()

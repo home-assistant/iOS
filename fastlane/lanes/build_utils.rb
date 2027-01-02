@@ -25,7 +25,7 @@ ALTOOL_FATAL_FAILURES = [
 
 private_lane :upload_binary_to_apple do |options|
   command = [
-    'xcrun', 'altool', '--upload-app', '--type', options[:type],
+    'xcrun', 'altool', options[:validate_only] ? '--validate-app' : '--upload-app', '--type', options[:type],
     '--file', options[:path],
     '--username', ENV.fetch('DELIVER_USERNAME', nil),
     '--password', '@env:FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD'

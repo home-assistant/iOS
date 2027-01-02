@@ -2,7 +2,8 @@
 import Foundation
 
 /// What stands in for `UIDevice.identifierForVendor`, which AppKit has no counterpart of: an identifier
-/// made up once and kept in the app group, so the app's extensions have the same.
+/// kept in the app group, so the app's extensions have the same. Someone coming from the Catalyst app keeps the
+/// one that app had, and with it the registrations it owns; otherwise it is made up once.
 enum MacDeviceIdentifier {
     private static let key = "macDeviceIdentifier"
 
@@ -11,7 +12,9 @@ enum MacDeviceIdentifier {
         if let stored = defaults.string(forKey: key) {
             return stored
         }
-        let created = UUID().uuidString
+        let created = defaults.string(forKey: SettingsStore.integrationDeviceIDOwnerKey)
+            ?? defaults.string(forKey: SettingsStore.integrationDeviceIDKey)
+            ?? UUID().uuidString
         defaults.set(created, forKey: key)
         return created
     }()

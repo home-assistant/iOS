@@ -5,7 +5,7 @@ This is the router for AI coding agents (LLMs) working on the Home Assistant for
 Home Assistant for Apple Platforms is a native Swift companion app for [Home Assistant](https://www.home-assistant.io/) home automation. The primary user interaction is through a `WKWebView` displaying the Home Assistant web frontend, with native features for notifications, sensors, location tracking, widgets, CarPlay, Apple Watch, and more.
 
 - **Language**: Swift 5.8+
-- **Platforms**: iOS, watchOS, tvOS, macOS (native, with the Catalyst build kept until it is retired), CarPlay
+- **Platforms**: iOS, watchOS, tvOS, macOS (native; the Catalyst build is not released any more), CarPlay
 - **Build System**: Xcode 27.0+, Swift Package Manager
 - **Project**: Open `HomeAssistant.xcodeproj` directly (dependencies are managed via Swift Package Manager)
 

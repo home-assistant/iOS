@@ -4,19 +4,37 @@ import PromiseKit
 
 public struct ItemProviderRequest<Type> {
     let utType: String
-    init(_ utType: CFString) {
+    let decode: (Data) -> Type?
+
+    init(_ utType: CFString, decode: @escaping (Data) -> Type?) {
         self.utType = utType as String
+        self.decode = decode
     }
 
-    public static var url: ItemProviderRequest<URL> { .init(kUTTypeURL) }
-    public static var text: ItemProviderRequest<String> { .init(kUTTypeText) }
+    func value(from item: Any?) -> Type? {
+        #if os(macOS)
+        // The Mac hands over the data of an item, where iOS makes the object of it.
+        if let data = item as? Data {
+            return decode(data)
+        }
+        #endif
+        return item as? Type
+    }
+
+    public static var url: ItemProviderRequest<URL> {
+        .init(kUTTypeURL) { URL(dataRepresentation: $0, relativeTo: nil) }
+    }
+
+    public static var text: ItemProviderRequest<String> {
+        .init(kUTTypeText) { String(data: $0, encoding: .utf8) }
+    }
 }
 
 public extension NSItemProvider {
     func item<T>(for request: ItemProviderRequest<T>) -> Promise<T> {
         Promise { seal in
             loadItem(forTypeIdentifier: request.utType, completionHandler: { value, error in
-                seal.resolve(value as? T, error)
+                seal.resolve(request.value(from: value), error)
             })
         }
     }

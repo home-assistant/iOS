@@ -8,7 +8,10 @@ CODE_SIGN_IDENTITY[sdk=macosx*] = Developer ID Application
 PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*] = iOS App Store - $(TARGET_NAME)
 PROVISIONING_PROFILE_SPECIFIER[sdk=watchos*] = iOS App Store - $(TARGET_NAME)
 PROVISIONING_PROFILE_SPECIFIER[sdk=appletvos*] = tvOS App Store - $(TARGET_NAME)
-PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*] = Mac Dev ID - $(TARGET_NAME)
+PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*] = $(HA_MAC_PROFILE_MACCATALYST_$(IS_MACCATALYST)) - $(TARGET_NAME)
+// A profile made for Mac Catalyst signs entitlements that the App Store refuses in a native app
+HA_MAC_PROFILE_MACCATALYST_NO = Mac Dev ID Native
+HA_MAC_PROFILE_MACCATALYST_YES = Mac Dev ID
 
 VALIDATE_PRODUCT = YES
 DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
