@@ -48,7 +48,8 @@ class HealthKitMetricCatalogTests: XCTestCase {
 
     func testHealthKitIdentifiersAreUniqueAndResolveOnThisOS() {
         var seen = Set<String>()
-        for metric in HealthKitMetric.all where !isSleepMetric(metric) && !isActivityRingMetric(metric) {
+        for metric in HealthKitMetric.all
+            where !isSleepMetric(metric) && !isActivityRingMetric(metric) && metric != .stepsHistory {
             XCTAssertTrue(
                 metric.identifier.hasPrefix("HKQuantityTypeIdentifier"),
                 metric.identifier
@@ -181,7 +182,8 @@ class HealthKitMetricCatalogTests: XCTestCase {
     }
 
     func testCumulativeMetricsUseCumulativeQuantityTypes() {
-        for metric in HealthKitMetric.all where metric.aggregation == .cumulativeSum {
+        for metric in HealthKitMetric.all
+            where metric.aggregation == .cumulativeSum || metric.aggregation == .completedDailySums {
             guard isAvailableOnThisOS(metric), let type = quantityType(for: metric) else { continue }
             XCTAssertEqual(type.aggregationStyle, .cumulative, metric.identifier)
         }
@@ -191,6 +193,21 @@ class HealthKitMetricCatalogTests: XCTestCase {
         // HealthKit's consolidated step count also sees an Apple Watch, unlike `PedometerSensor`.
         XCTAssertEqual(HealthKitMetric.metric(uniqueID: "health_steps"), HealthKitMetric.steps)
         XCTAssertTrue(HealthKitMetric.all.contains { $0.identifier == "HKQuantityTypeIdentifierStepCount" })
+    }
+
+    func testStepHistoryIsASeparateOptInMetricForTheSameHealthKitType() throws {
+        let history = try XCTUnwrap(HealthKitMetric.metric(uniqueID: "health_steps_history"))
+        XCTAssertEqual(history, .stepsHistory)
+        XCTAssertEqual(history.identifier, HealthKitMetric.steps.identifier)
+        XCTAssertEqual(history.aggregation, .completedDailySums)
+        XCTAssertEqual(history.lookbackDays, 7)
+        XCTAssertEqual(history.unit, "steps")
+        XCTAssertNil(history.stateClass)
+        XCTAssertEqual(HealthKitMetric.steps.aggregation, .cumulativeSum)
+        XCTAssertEqual(HealthKitMetric.steps.stateClass, .totalIncreasing)
+        XCTAssertEqual(HealthKitService.readTypes(for: [history]), HealthKitService.readTypes(for: [.steps]))
+        XCTAssertFalse(SensorRegistry.legacyEraSensorIDs.contains(history.uniqueID))
+        XCTAssertTrue(SensorRegistry.optInSensorIDs.contains(history.uniqueID))
     }
 
     func testShippedMetricsKeepTheirIdentityStable() {

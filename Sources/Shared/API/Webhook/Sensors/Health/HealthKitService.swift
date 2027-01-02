@@ -91,6 +91,9 @@ public struct HealthKitService {
             }
             let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
             return try await HealthKitService.sleepMinutes(in: stages, of: categoryType, predicate: predicate)
+        case .completedDailySums:
+            // The dated collection is read by queryDailySums, not this scalar query.
+            return nil
         case .cumulativeSum, .mostRecent:
             guard let quantityType = HealthKitService.sampleType(for: metric) as? HKQuantityType,
                   let unit = metric.queryUnit.hkUnit,
@@ -106,6 +109,45 @@ public struct HealthKitService {
             } else {
                 return try await HealthKitService.mostRecent(of: quantityType, unit: unit, predicate: predicate)
             }
+        }
+    }
+
+    /// Reads HealthKit's merged cumulative statistics, one bucket per local calendar day.
+    /// The end is exclusive; in particular, it never includes today's running total.
+    public var queryDailySums: (HealthKitMetric, Date, Date, Calendar) async throws -> [Date: Double] = {
+        metric, start, end, calendar in
+        guard HKHealthStore.isHealthDataAvailable(), !Current.isAppExtension,
+              let quantityType = HealthKitService.sampleType(for: metric) as? HKQuantityType,
+              let unit = metric.queryUnit.hkUnit,
+              quantityType.is(compatibleWith: unit),
+              quantityType.aggregationStyle == .cumulative else {
+            return [:]
+        }
+
+        let store = healthStore
+        return try await withCheckedThrowingContinuation { continuation in
+            let query = HKStatisticsCollectionQuery(
+                quantityType: quantityType,
+                quantitySamplePredicate: HKQuery.predicateForSamples(withStart: start, end: end),
+                options: .cumulativeSum,
+                anchorDate: start,
+                intervalComponents: DateComponents(calendar: calendar, timeZone: calendar.timeZone, day: 1)
+            )
+            query.initialResultsHandler = { _, collection, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                    return
+                }
+
+                var totals = [Date: Double]()
+                for (date, quantity) in store.dailyStatistics(in: collection, from: start, to: end) {
+                    if date >= start, date < end, let quantity {
+                        totals[date] = quantity.doubleValue(for: unit)
+                    }
+                }
+                continuation.resume(returning: totals)
+            }
+            store.execute(query)
         }
     }
 

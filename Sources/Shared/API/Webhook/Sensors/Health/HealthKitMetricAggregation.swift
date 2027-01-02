@@ -6,6 +6,8 @@ public enum HealthKitMetricAggregation: Equatable, Hashable, Sendable {
     /// Adds every sample recorded since the start of the current day, e.g. the steps taken today.
     /// Only valid for quantity types whose aggregation style is cumulative.
     case cumulativeSum
+    /// One cumulative total per completed local calendar day, excluding the current day.
+    case completedDailySums
     /// Uses the newest sample within the metric's lookback window, e.g. the latest weight reading.
     case mostRecent
     /// Adds up the time spent in any of `stages` during the most recent night, i.e. the latest sleep

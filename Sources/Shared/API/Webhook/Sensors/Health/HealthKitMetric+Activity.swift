@@ -16,9 +16,24 @@ public extension HealthKitMetric {
         decimalPlaces: 0
     )
 
+    /// A separate opt-in metric: the live step count still represents today.
+    static let stepsHistory = HealthKitMetric(
+        uniqueID: "health_steps_history",
+        identifier: "HKQuantityTypeIdentifierStepCount",
+        name: "Health Steps History",
+        icon: "mdi:calendar-clock",
+        unit: "steps",
+        queryUnit: .count,
+        aggregation: .completedDailySums,
+        category: .activity,
+        lookbackDays: 7,
+        decimalPlaces: 0
+    )
+
     /// Movement, workouts and energy metrics.
     static let activityMetrics: [HealthKitMetric] = [
         steps,
+        stepsHistory,
         HealthKitMetric(
             uniqueID: "health_distance_walking_running",
             identifier: "HKQuantityTypeIdentifierDistanceWalkingRunning",

@@ -31,7 +31,7 @@ public final class HealthKitSensor: SensorProvider {
         let reportsUnreadableMetrics = request.reason == .registration
 
         guard Current.healthKitService.isAvailable() else {
-            return .value(reportsUnreadableMetrics ? metrics.map { Self.sensor(metric: $0, value: nil) } : [])
+            return .value(reportsUnreadableMetrics ? metrics.map { Self.sensor(metric: $0, result: nil) } : [])
         }
 
         let signaler: HealthKitSensorUpdateSignaler = request.dependencies.updateSignaler(for: self)
@@ -42,18 +42,14 @@ public final class HealthKitSensor: SensorProvider {
 
         Task {
             let values = await Self.values(for: metrics, now: now)
-            let states = values.reduce(into: [String: Double]()) { result, value in
-                if let number = value.value {
-                    result[value.metric.uniqueID] = number
-                }
-            }
+            let states = Dictionary(uniqueKeysWithValues: values.map { ($0.metric.uniqueID, $0) })
 
             // A read HealthKit refused isn't the same as "no samples", and happens on every update that
             // lands while the device is locked, so those keep their state instead of going unavailable.
             let unreadable = Set(values.filter(\.isUnreadable).map(\.metric.uniqueID))
             let reported = reportsUnreadableMetrics ? metrics : metrics.filter { !unreadable.contains($0.uniqueID) }
 
-            seal.fulfill(reported.map { Self.sensor(metric: $0, value: states[$0.uniqueID]) })
+            seal.fulfill(reported.map { Self.sensor(metric: $0, result: states[$0.uniqueID]) })
         }
 
         return promise
@@ -109,6 +105,9 @@ public final class HealthKitSensor: SensorProvider {
         switch metric.aggregation {
         case .cumulativeSum:
             start = calendar.startOfDay(for: now)
+        case .completedDailySums:
+            let today = calendar.startOfDay(for: now)
+            start = calendar.date(byAdding: .day, value: -metric.lookbackDays, to: today) ?? today
         case let .activitySummary(field):
             // Progress is today's or nothing. A goal is worth carrying over from the latest summary, so
             // it doesn't read unavailable every night until the first sample creates the new day's.
@@ -128,6 +127,9 @@ public final class HealthKitSensor: SensorProvider {
         }
 
         do {
+            if metric.aggregation == .completedDailySums {
+                return try await completedDailyValue(for: metric, start: start, now: now, calendar: calendar)
+            }
             let value = try await Current.healthKitService.queryValue(metric, start, now)
             return HealthSensorValue(metric: metric, value: value)
         } catch {
@@ -137,8 +139,50 @@ public final class HealthKitSensor: SensorProvider {
         }
     }
 
-    private static func sensor(metric: HealthKitMetric, value: Double?) -> WebhookSensor {
-        let state: Any = value.map { metric.state(for: $0) } ?? "unavailable"
+    private static func completedDailyValue(
+        for metric: HealthKitMetric,
+        start: Date,
+        now: Date,
+        calendar: Calendar
+    ) async throws -> HealthSensorValue {
+        // Freeze the time zone for the entire query and its date labels.
+        let timeZone = calendar.timeZone
+        var calendar = Calendar(identifier: calendar.identifier)
+        calendar.timeZone = timeZone
+        let today = calendar.startOfDay(for: now)
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)
+        let totals = try await Current.healthKitService.queryDailySums(metric, start, today, calendar)
+
+        // The user may have turned history off while HealthKit was reading it.
+        guard Current.sensors.isEnabledForAnyServer(uniqueID: metric.uniqueID) else {
+            return HealthSensorValue(metric: metric, value: nil)
+        }
+
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = "yyyy-MM-dd"
+
+        var dailyTotals = [String: Int]()
+        for (date, total) in totals where date >= start && date < today {
+            if total.isFinite, total >= 0, let steps = Int(exactly: total.rounded()) {
+                dailyTotals[formatter.string(from: date)] = steps
+            }
+        }
+
+        let completedDate = yesterday.map { formatter.string(from: $0) }
+        let value = completedDate.flatMap { dailyTotals[$0] }.map(Double.init)
+        return HealthSensorValue(
+            metric: metric,
+            value: value,
+            dailyTotals: dailyTotals,
+            completedDate: completedDate
+        )
+    }
+
+    private static func sensor(metric: HealthKitMetric, result: HealthSensorValue?) -> WebhookSensor {
+        let state: Any = result?.value.map { metric.state(for: $0) } ?? "unavailable"
         let sensor = WebhookSensor(
             name: metric.name,
             uniqueID: metric.uniqueID,
@@ -148,6 +192,14 @@ public final class HealthKitSensor: SensorProvider {
             stateClass: metric.stateClass
         )
         sensor.DeviceClass = metric.deviceClass
+        if metric.aggregation == .completedDailySums {
+            // Explicitly clear a previously reported history when the user disables the metric.
+            var attributes: [String: Any] = ["daily_totals": result?.dailyTotals ?? [:]]
+            if let date = result?.completedDate {
+                attributes["date"] = date
+            }
+            sensor.Attributes = attributes
+        }
         return sensor
     }
 }
