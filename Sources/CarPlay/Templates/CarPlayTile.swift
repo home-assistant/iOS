@@ -1,3 +1,4 @@
+#if !os(macOS)
 import CarPlay
 import Shared
 
@@ -13,7 +14,7 @@ struct CarPlayTile: Equatable {
     /// SF Symbol shown at the trailing edge; a chevron says that the tile opens another screen.
     var accessorySymbolName: String?
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     private var image: UIImage {
         icon.carPlayIcon(color: iconColor).carPlayCondensedElementImage(
             iconColor: iconColor,
@@ -21,7 +22,7 @@ struct CarPlayTile: Equatable {
         )
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     func makeElement() -> CPListImageRowItemCondensedElement {
         CPListImageRowItemCondensedElement(
             image: image,
@@ -32,3 +33,4 @@ struct CarPlayTile: Equatable {
         )
     }
 }
+#endif

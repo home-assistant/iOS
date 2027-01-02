@@ -1,6 +1,6 @@
 import Shared
 
-@available(iOS 18, *)
+@available(iOS 18, macOS 15, *)
 extension Toast {
     /// What the server has to say to its users, as a toast that opens what there is to read about it.
     init(serverAlert alert: ServerAlert) {

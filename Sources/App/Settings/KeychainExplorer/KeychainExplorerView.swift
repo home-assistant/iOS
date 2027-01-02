@@ -99,7 +99,7 @@ private struct KeychainItemDetailView: View {
     let item: KeychainGenericPasswordItem
 
     var body: some View {
-        List {
+        SettingsList {
             Section(L10n.Settings.Debugging.KeychainExplorer.metadataSection) {
                 detailRow(title: L10n.Settings.Debugging.KeychainExplorer.serviceLabel, value: item.serviceName)
                 detailRow(title: L10n.Settings.Debugging.KeychainExplorer.accountLabel, value: item.account)

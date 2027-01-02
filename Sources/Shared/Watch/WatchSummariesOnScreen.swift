@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 
 public struct WatchSummariesOnScreen {
@@ -14,3 +15,4 @@ public struct WatchSummariesOnScreen {
         cards.remove(at: index)
     }
 }
+#endif

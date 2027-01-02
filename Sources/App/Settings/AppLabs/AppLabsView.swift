@@ -18,7 +18,7 @@ struct AppLabsView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             AppleLikeListTopRowHeader(
                 image: .flaskOutlineIcon,
                 title: L10n.Settings.AppLabs.title,
@@ -59,11 +59,13 @@ struct AppLabsView: View {
                     // the switch shows that and cannot be turned.
                     .disabled(feature.isImplied(in: appLabs.enabledFeatureIds))
                     // The alternatives the experiment is trying, for whoever has it on.
+                    #if os(iOS)
                     if feature == .nativeHome, feature.isEnabled(in: appLabs.enabledFeatureIds) {
                         NavigationLink(L10n.Settings.AppLabs.NativeHome.configure) {
                             NativeHomeConfigurationView()
                         }
                     }
+                    #endif
                 } header: {
                     if feature == features.first {
                         Text(L10n.Settings.AppLabs.FeaturesSection.header)

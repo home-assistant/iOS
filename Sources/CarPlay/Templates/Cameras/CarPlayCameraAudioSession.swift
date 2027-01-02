@@ -1,3 +1,4 @@
+#if !os(macOS)
 import AVFoundation
 
 /// How the camera player takes and releases the app's audio session.
@@ -17,3 +18,4 @@ struct CarPlayCameraAudioSession {
         }
     )
 }
+#endif

@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import CarPlay
 import Foundation
 import Shared
@@ -75,3 +76,4 @@ extension CarPlayNavigationPresenting {
         return true
     }
 }
+#endif

@@ -1,5 +1,9 @@
 import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 // MARK: - Untrusted server certificate
 
@@ -43,31 +47,35 @@ extension WebViewController {
     /// certificate's details to check it against, as onboarding does.
     func presentServerCertificateTrustConfirmation() {
         guard let alert = makeServerCertificateTrustAlert() else { return }
-        presentAlertController(controller: alert, animated: true)
+        #if os(macOS)
+        alert.present(on: view.window)
+        #else
+        presentAlertController(controller: alert.makeAlertController(), animated: true)
+        #endif
     }
 
     /// The confirmation for the pending certificate. Trusting from it trusts the certificate it shows, never
     /// one that replaced it while the alert was open.
-    func makeServerCertificateTrustAlert() -> UIAlertController? {
+    func makeServerCertificateTrustAlert() -> AppAlert? {
         guard let shownTrust = untrustedServerTrust else { return nil }
-        let alert = UIAlertController(
+        return AppAlert(
             title: L10n.Onboarding.ConnectionTestResult.CertificateError.title,
             message: ServerCertificateTrustMessage.make(
                 reasons: latestLoadError.map { [$0] } ?? [],
                 trust: shownTrust
             ),
-            preferredStyle: .alert
+            actions: [
+                .init(
+                    title: L10n.Onboarding.ConnectionTestResult.CertificateError.actionTrust,
+                    style: .destructive,
+                    handler: { [weak self] in self?.trustServerCertificate(shownTrust) }
+                ),
+                .init(
+                    title: L10n.Onboarding.ConnectionTestResult.CertificateError.actionDontTrust,
+                    style: .cancel
+                ),
+            ]
         )
-        alert.addAction(UIAlertAction(
-            title: L10n.Onboarding.ConnectionTestResult.CertificateError.actionTrust,
-            style: .destructive,
-            handler: { [weak self] _ in self?.trustServerCertificate(shownTrust) }
-        ))
-        alert.addAction(UIAlertAction(
-            title: L10n.Onboarding.ConnectionTestResult.CertificateError.actionDontTrust,
-            style: .cancel
-        ))
-        return alert
     }
 
     /// Stores an exception for the server's certificate and reloads the frontend with it. Ignored when `trust`

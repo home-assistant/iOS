@@ -6,7 +6,7 @@ import Foundation
 /// The app uses `.keychain`: the token is higher-value than a per-activity token (it can start any
 /// new activity), so UserDefaults is intentionally avoided. Tests hand `LiveActivityRegistry` an
 /// in-memory store, because the unit test host has no Keychain entitlement.
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 public struct LiveActivityPushToStartTokenStore: Sendable {
     public let read: @Sendable () -> String?
     public let write: @Sendable (String?) -> Void

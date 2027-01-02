@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 import Shared
 
@@ -10,3 +11,4 @@ enum CarPlayCompletion {
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Shared
 import SwiftUI
 import UIKit
@@ -29,3 +30,4 @@ struct HingeReader: UIViewRepresentable {
     Text("Reports the hinge")
         .background(HingeReader())
 }
+#endif

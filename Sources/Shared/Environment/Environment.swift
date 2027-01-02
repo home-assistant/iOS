@@ -393,12 +393,12 @@ public class AppEnvironment {
         #endif
     }
 
-    #if os(iOS)
-    #if !targetEnvironment(macCatalyst)
+    #if !os(watchOS)
+    #if os(iOS) && !targetEnvironment(macCatalyst)
     /// Call `_ = Current.liveActivityRegistry` on the main thread at launch (before any
     /// background thread can access it) to avoid a lazy-init race between concurrent callers.
     public lazy var liveActivityRegistry: LiveActivityRegistryProtocol? = {
-        if #available(iOS 17.2, *) {
+        if #available(iOS 17.2, macOS 14.2, *) {
             return LiveActivityRegistry()
         }
         return nil
@@ -416,6 +416,16 @@ public class AppEnvironment {
     public var requestSensorPermissions: ([String]) -> Void = { _ in }
 
     public var impactFeedback: ImpactFeedbackGeneratorProtocol = ImpactFeedbackGenerator()
+
+    #if os(macOS)
+    /// Answered from the main thread, which `isActive` belongs to; a caller on another thread waits for it.
+    public lazy var isForegroundApp = {
+        if Thread.isMainThread {
+            return NSApplication.shared.isActive
+        }
+        return DispatchQueue.main.sync { NSApplication.shared.isActive }
+    }
+    #else
     /// Wrapper around UIApplication for use in shared framework
     public var application: (() -> UIApplication)?
 
@@ -430,11 +440,7 @@ public class AppEnvironment {
         self.application?().applicationState == .active
     }
 
-    #elseif os(macOS)
-    public var appDatabaseUpdater: AppDatabaseUpdaterProtocol = AppDatabaseUpdater.shared
-
-    /// macOS apps keep running while inactive, so they are always considered foreground.
-    public lazy var isForegroundApp = { true }
+    #endif
     #endif
 
     public var style: Style = .init()
@@ -520,7 +526,10 @@ public class AppEnvironment {
     }
 
     public var sensors = with(SensorContainer()) {
+        #if !os(macOS)
+        // Core Motion has no activity classification on the Mac.
         $0.register(provider: ActivitySensor.self)
+        #endif
         $0.register(provider: PedometerSensor.self)
         $0.register(provider: BatterySensor.self)
         $0.register(provider: StorageSensor.self)
@@ -539,7 +548,10 @@ public class AppEnvironment {
         $0.register(provider: AppVersionSensor.self)
         $0.register(provider: LocationPermissionSensor.self)
         $0.register(provider: AudioOutputSensor.self)
+        #if !os(macOS)
+        // No Mac has a barometer.
         $0.register(provider: BarometerSensor.self)
+        #endif
         $0.register(provider: KioskModeSensor.self)
         $0.register(provider: KioskBrightnessSensor.self)
         $0.register(provider: KioskVolumeSensor.self)
@@ -570,13 +582,15 @@ public class AppEnvironment {
     public var backgroundRefreshScheduler = WatchBackgroundRefreshScheduler()
     #endif
 
-    #if !os(macOS)
     /// The watch's own `mobile_app` registrations, one per server. Compiled everywhere so the
     /// reporting built on it stays testable from the iOS unit-test target.
     public var watchDeviceRegistrations: WatchDeviceRegistrationStore = KeychainWatchDeviceRegistrationStore()
-    #endif
 
-    #if targetEnvironment(macCatalyst)
+    #if os(macOS)
+    /// The native app links the AppKit implementation directly.
+    public var macBridge: MacBridge = MacBridgeImpl()
+    #elseif targetEnvironment(macCatalyst)
+    /// Mac Catalyst cannot link AppKit, so the implementation lives in a bundle loaded at runtime.
     public var macBridge: MacBridge = {
         guard let pluginUrl = Bundle(for: AppEnvironment.self).builtInPlugInsURL,
               let bundle = Bundle(url: pluginUrl.appendingPathComponent("MacBridge.bundle")) else {
@@ -636,7 +650,7 @@ public class AppEnvironment {
     /// `Production` for the App Store) is what tells them apart; the payload is signed, not encrypted.
     static func isTestFlightReceipt() -> Bool {
         guard let url = Bundle.main.appStoreReceiptURL else { return false }
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         guard let receipt = try? Data(contentsOf: url),
               let marker = "ProductionSandbox".data(using: .utf8) else { return false }
         return receipt.range(of: marker) != nil
@@ -645,7 +659,7 @@ public class AppEnvironment {
         #endif
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(macOS)
     public var isAppExtension = AppConstants.BundleID != Bundle.main.bundleIdentifier
     #elseif os(watchOS)
     public var isAppExtension = false

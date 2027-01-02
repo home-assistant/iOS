@@ -61,6 +61,7 @@ struct AssistPipelineAddList: View {
                 }
             }
         }
+        .listRowButton()
         .searchable(text: $searchTerm)
         .onAppear {
             fetchPipelines()

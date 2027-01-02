@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 import Network
 import Shared
@@ -259,3 +260,4 @@ final class CarPlayCameraHLSServer {
         }
     }
 }
+#endif

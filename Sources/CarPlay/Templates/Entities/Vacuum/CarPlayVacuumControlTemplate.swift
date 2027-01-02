@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import CarPlay
 import Foundation
 import HAKit
@@ -280,3 +281,4 @@ final class CarPlayVacuumControlTemplate: CarPlayTemplateProvider {
         navigator?.pushTemplateWithinDepthLimit(selectionTemplate, animated: true, completion: nil)
     }
 }
+#endif

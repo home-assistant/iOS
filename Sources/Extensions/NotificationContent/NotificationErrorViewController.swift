@@ -3,9 +3,123 @@ import HADesignSystemKit
 import PromiseKit
 import SFSafeSymbols
 import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
+import UserNotifications
 import UserNotificationsUI
 
+#if os(macOS)
+class NotificationErrorViewController: NSViewController, NotificationCategory {
+    private let error: Error
+    private let onRetry: (() -> Void)?
+
+    private lazy var retryButton = NSButton(
+        title: L10n.Extensions.NotificationContent.ErrorState.retry,
+        target: self,
+        action: #selector(retryTapped)
+    )
+    private lazy var detailsButton: NSButton = {
+        let button = NSButton(title: "", target: self, action: #selector(toggleDetails))
+        button.isBordered = false
+        button.contentTintColor = .secondaryLabelColor
+        return button
+    }()
+
+    private lazy var detailsLabel: NSTextField = {
+        let label = Self.label(error.localizedDescription, style: .caption1, color: .tertiaryLabelColor)
+        label.isHidden = true
+        return label
+    }()
+
+    required init(api: HomeAssistantAPI, notification: UNNotification, attachmentURL: URL?) throws {
+        fatalError("not meant to be used in the list of potentials, just directly set")
+    }
+
+    init(error: Error, onRetry: (() -> Void)? = nil) {
+        self.error = error
+        self.onRetry = onRetry
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func loadView() {
+        view = NSView()
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        retryButton.isHidden = onRetry == nil
+        updateDetailsButton()
+
+        let stackView = NSStackView(views: [
+            Self.label(L10n.Extensions.NotificationContent.ErrorState.title, style: .headline, color: .labelColor),
+            Self.label(
+                L10n.Extensions.NotificationContent.ErrorState.message,
+                style: .subheadline,
+                color: .secondaryLabelColor
+            ),
+            retryButton,
+            detailsButton,
+            detailsLabel,
+        ])
+        stackView.orientation = .vertical
+        stackView.alignment = .centerX
+        stackView.spacing = DesignSystem.Spaces.one
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stackView)
+        NSLayoutConstraint.activate([
+            stackView.topAnchor.constraint(equalTo: view.topAnchor, constant: DesignSystem.Spaces.three),
+            stackView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -DesignSystem.Spaces.three),
+            stackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: DesignSystem.Spaces.three),
+            stackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -DesignSystem.Spaces.three),
+        ])
+    }
+
+    private static func label(_ text: String, style: NSFont.TextStyle, color: NSColor) -> NSTextField {
+        let label = NSTextField(wrappingLabelWithString: text)
+        label.font = .preferredFont(forTextStyle: style)
+        label.textColor = color
+        label.alignment = .center
+        label.isSelectable = false
+        // The message wraps to the width the notification has rather than widening the notification.
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return label
+    }
+
+    @objc private func retryTapped() {
+        onRetry?()
+    }
+
+    @objc private func toggleDetails() {
+        detailsLabel.isHidden.toggle()
+        updateDetailsButton()
+    }
+
+    private func updateDetailsButton() {
+        detailsButton.title = detailsLabel.isHidden
+            ? L10n.Extensions.NotificationContent.ErrorState.showDetails
+            : L10n.Extensions.NotificationContent.ErrorState.hideDetails
+    }
+
+    func start() -> Promise<Void> {
+        .value(())
+    }
+
+    var mediaPlayPauseButtonType: UNNotificationContentExtensionMediaPlayPauseButtonType { .none }
+    var mediaPlayPauseButtonFrame: CGRect?
+    var mediaPlayPauseButtonTintColor: NSColor?
+    func mediaPlay() {}
+    func mediaPause() {}
+}
+#else
 class NotificationErrorViewController: UIViewController, NotificationCategory {
     private let error: Error
     private let onRetry: (() -> Void)?
@@ -156,8 +270,9 @@ class NotificationErrorViewController: UIViewController, NotificationCategory {
     func mediaPlay() {}
     func mediaPause() {}
 }
+#endif
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 #Preview {
     NotificationErrorViewController(
         error: CameraViewController.CameraViewControllerError.accumulated([

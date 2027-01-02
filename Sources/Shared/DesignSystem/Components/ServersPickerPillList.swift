@@ -45,7 +45,7 @@ public struct ServersPickerPillList: View {
                 #if os(macOS)
                 view
                 #else
-                if #available(iOS 17.0, *) {
+                if #available(iOS 17.0, macOS 14.0, *) {
                     view.listSectionSpacing(DesignSystem.Spaces.half)
                 } else {
                     view

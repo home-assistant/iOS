@@ -1,3 +1,4 @@
+#if !os(macOS)
 import BackgroundTasks
 import Foundation
 
@@ -9,3 +10,4 @@ protocol BackgroundRefreshTask: AnyObject {
 }
 
 extension BGTask: BackgroundRefreshTask {}
+#endif

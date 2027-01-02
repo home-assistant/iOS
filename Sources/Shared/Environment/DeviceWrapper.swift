@@ -1,5 +1,7 @@
+import CryptoKit
 import Foundation
 #if canImport(IOKit)
+import IOKit
 import IOKit.ps
 #endif
 #if os(iOS)
@@ -85,7 +87,7 @@ public class DeviceWrapper {
     }
 
     public lazy var deviceName: () -> String = {
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         return Current.macBridge.deviceName
         #elseif os(visionOS)
         // Since after iOS 16 device name is same as model
@@ -180,7 +182,7 @@ public class DeviceWrapper {
     }
 
     public var screens: () -> [DeviceScreen]? = {
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         return Current.macBridge.screens.map { .init(identifier: $0.identifier, name: $0.name) }
         #elseif os(macOS)
         return NSScreen.screens.map { .init(identifier: $0.haIdentifier, name: $0.localizedName) }

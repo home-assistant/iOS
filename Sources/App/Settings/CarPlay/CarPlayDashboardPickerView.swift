@@ -12,6 +12,10 @@ struct CarPlayDashboardPickerView: View {
 
     @State private var groups: [(server: Server, dashboards: [CarPlayDashboardTab])] = []
 
+    private func iconImage(of dashboard: CarPlayDashboardTab) -> Image {
+        Image(uiImage: dashboard.icon.image(ofSize: CGSize(width: 24, height: 24), color: .haPrimary))
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -30,10 +34,7 @@ struct CarPlayDashboardPickerView: View {
                                     Text(dashboard.name)
                                         .foregroundStyle(Color.primary)
                                 } icon: {
-                                    Image(uiImage: dashboard.icon.image(
-                                        ofSize: CGSize(width: 24, height: 24),
-                                        color: .haPrimary
-                                    ))
+                                    iconImage(of: dashboard)
                                 }
                             }
                         }

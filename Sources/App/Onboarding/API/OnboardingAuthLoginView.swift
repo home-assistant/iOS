@@ -67,8 +67,15 @@ struct OnboardingAuthLoginView: View {
         }
         .navigationTitle(title ?? viewModel.authDetails.url.host ?? "")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarBackground(.visible, for: .platformNavigationBar)
         .toolbar {
+            #if os(macOS)
+            // The window hides its title, which here tells whom the password goes to.
+            ToolbarItem(placement: .principal) {
+                Text(title ?? viewModel.authDetails.url.host ?? "")
+                    .font(.headline)
+            }
+            #endif
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     viewModel.refresh()

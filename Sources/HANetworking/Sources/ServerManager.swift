@@ -133,11 +133,16 @@ public final class ServerManagerImpl: ServerManager {
     /// Convenience no-arg initializer used by HACore's `Current.servers`; supplies the default keychain
     /// + GRDB mirror store. The designated initializer takes them explicitly (used by tests to inject fakes).
     public convenience init() {
+        #if os(macOS)
+        let keychain: (String) -> ServerManagerKeychain = { MacKeychain(service: $0) }
+        #else
+        let keychain: (String) -> ServerManagerKeychain = { Keychain(service: $0) }
+        #endif
         self.init(
             // Write-behind so saving server info (e.g. during token refresh on the main thread)
             // never blocks on securityd's synchronous XPC, which was a top field hang.
-            keychain: WriteBehindServerManagerKeychain(upstream: Keychain(service: ServerManagerImpl.service)),
-            historicKeychain: Keychain(service: HANetworkingEnvironment.current.bundleID),
+            keychain: WriteBehindServerManagerKeychain(upstream: keychain(ServerManagerImpl.service)),
+            historicKeychain: keychain(HANetworkingEnvironment.current.bundleID),
             mirrorStore: ServerManagerGRDBMirrorStore()
         )
     }

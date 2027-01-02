@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import CarPlay
 import Foundation
 import HAKit
@@ -36,7 +37,7 @@ final class CarPlayDomainsListViewModel {
         guard domainsCurrentlyInList != domains else { return }
         domainsCurrentlyInList = domains
 
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             templateProvider?.updateDomainItems(items: condensedDomainItems(domains: domains))
         } else {
             templateProvider?.updateDomainItems(items: listItems(domains: domains))
@@ -56,7 +57,7 @@ final class CarPlayDomainsListViewModel {
         templateProvider?.presentEntitiesList(template: entitiesListTemplate)
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     private func condensedDomainItems(domains: [Domain]) -> [any CPListTemplateItem] {
         stride(from: 0, to: domains.count, by: CarPlayCondensedEntitiesGroup.size).map { startIndex in
             let pageDomains = Array(domains[startIndex ..< min(
@@ -112,3 +113,4 @@ final class CarPlayDomainsListViewModel {
         domain == .cover ? overrideCoverIcon : domain.icon()
     }
 }
+#endif

@@ -8,19 +8,36 @@ import SwiftUI
 /// type). `AnimatedSVGFidelityTests` then checks it renders the way WebKit renders it; an export
 /// using a feature the renderer doesn't support fails `SVGParser` instead of rendering wrong, and
 /// renders nothing here, leaving whatever sits behind the view (the static logo) visible.
-struct AnimatedSVGView: UIViewRepresentable {
+struct AnimatedSVGView {
     /// Name of the `.svg` resource in the main bundle (without extension).
     let resourceName: String
 
-    func makeUIView(context: Context) -> UIView {
+    @MainActor
+    private func makeView() -> PlatformView {
         guard let document = AnimatedSVGDocuments.document(named: resourceName) else {
-            return UIView()
+            return PlatformView()
         }
         return AnimatedSVGLayerView(document: document)
+    }
+}
+
+#if os(macOS)
+extension AnimatedSVGView: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        makeView()
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {}
+}
+#else
+extension AnimatedSVGView: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView {
+        makeView()
     }
 
     func updateUIView(_ uiView: UIView, context: Context) {}
 }
+#endif
 
 #Preview {
     AnimatedSVGView(resourceName: HomeAssistantStandByView.loadingLogoResourceName)

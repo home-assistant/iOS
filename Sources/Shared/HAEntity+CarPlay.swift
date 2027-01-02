@@ -20,7 +20,7 @@ public extension HAEntity {
 
     func getIcon() -> UIImage? {
         let image = getMDI()
-        #if os(iOS)
+        #if canImport(CarPlay)
         return image.carPlayIcon(color: stateIconColor())
         #else
         return image.image(ofSize: .init(width: 50, height: 50), color: nil)

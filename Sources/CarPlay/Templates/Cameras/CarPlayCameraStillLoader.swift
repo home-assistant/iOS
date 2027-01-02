@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 import HAKit
 import Shared
@@ -68,7 +69,7 @@ final class CarPlayCameraStillLoader {
     /// Loads the missing and outdated stills, first cards first, and tells about each as soon as it's in.
     func refresh(_ cameras: [CarPlayCamera]) {
         // The cards showing them need iOS 26.4.
-        guard #available(iOS 26.4, *) else { return }
+        guard #available(iOS 26.4, macOS 26.4, *) else { return }
         cancel()
 
         let now = Current.date()
@@ -119,3 +120,4 @@ final class CarPlayCameraStillLoader {
         }
     }
 }
+#endif

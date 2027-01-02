@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Shared
 import UIKit
 
@@ -79,3 +80,4 @@ struct CarPlayDashboardItem: Equatable {
         )
     }
 }
+#endif

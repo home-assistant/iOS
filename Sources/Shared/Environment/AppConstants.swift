@@ -68,12 +68,10 @@ public enum AppConstants {
 
     /// Home Assistant Blue
     public static var tintColor: UIColor {
-        #if os(iOS)
-        return UIColor { [lighterTintColor, darkerTintColor] (traitCollection: UITraitCollection) -> UIColor in
-            traitCollection.userInterfaceStyle == .dark ? lighterTintColor : darkerTintColor
-        }
-        #else
+        #if os(watchOS)
         return lighterTintColor
+        #else
+        return .dynamic(light: darkerTintColor, dark: lighterTintColor)
         #endif
     }
 
@@ -460,16 +458,29 @@ public enum AppConstants {
         return directoryURL
     }
 
+    #if os(macOS)
+    typealias AppKeychain = MacKeychain
+    #else
+    typealias AppKeychain = KeychainAccess.Keychain
+    #endif
+
+    #if os(macOS)
+    /// The keychain the app shares with its extensions.
+    public static var Keychain: MacKeychain {
+        MacKeychain(service: BundleID)
+    }
+    #else
     /// An initialized Keychain from KeychainAccess.
     public static var Keychain: KeychainAccess.Keychain {
         KeychainAccess.Keychain(service: BundleID)
     }
+    #endif
 
     /// A permanent ID stored in UserDefaults and Keychain.
     public static var PermanentID: String {
         let storageKey = "deviceUID"
         let defaultsStore = UserDefaults(suiteName: AppConstants.AppGroupID)
-        let keychain = KeychainAccess.Keychain(service: storageKey)
+        let keychain = AppKeychain(service: storageKey)
 
         if let keychainUID = keychain[storageKey] {
             return keychainUID

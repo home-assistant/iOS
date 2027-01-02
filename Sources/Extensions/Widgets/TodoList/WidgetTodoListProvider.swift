@@ -13,7 +13,7 @@ struct WidgetTodoListEntry: TimelineEntry {
     var loadFailed = false
 }
 
-@available(iOS 17, *)
+@available(iOS 17, macOS 14, *)
 struct WidgetTodoListAppIntentTimelineProvider: AppIntentTimelineProvider {
     typealias Entry = WidgetTodoListEntry
     typealias Intent = WidgetTodoListAppIntent

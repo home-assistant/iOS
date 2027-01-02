@@ -80,7 +80,7 @@ struct DatabaseTableDetailView: View {
                 .listRowBackground(Color.clear)
             }
             .modify { view in
-                if #available(iOS 17.0, *) {
+                if #available(iOS 17.0, macOS 14.0, *) {
                     view.listSectionSpacing(DesignSystem.Spaces.one)
                 } else {
                     view
@@ -203,7 +203,7 @@ struct DatabaseRowDetailView: View {
     let row: [String: String]
 
     var body: some View {
-        List {
+        SettingsList {
             ForEach(row.sortedKeys(), id: \.self) { key in
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
                     Text(key)

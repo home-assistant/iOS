@@ -99,6 +99,8 @@ struct FocusNameFocusFilterAppIntent: SetFocusFilterIntent {
     }
 }
 
+// The protocol does not exist on the Mac, where an app is never suspended to begin with.
+#if !os(macOS)
 /// `LiveActivityIntent` is not about Live Activities here: a plain `SetFocusFilterIntent` is only
 /// reliably performed while the app is in the foreground, and silently skipped when iOS would have
 /// to launch the app to run it — which is every Focus that starts with the app closed, so the
@@ -107,5 +109,6 @@ struct FocusNameFocusFilterAppIntent: SetFocusFilterIntent {
 ///
 /// Declared here rather than on the type so the filter itself stays available on the iOS versions
 /// below the one that introduced the protocol.
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 extension FocusNameFocusFilterAppIntent: LiveActivityIntent {}
+#endif

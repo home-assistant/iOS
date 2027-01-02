@@ -62,6 +62,24 @@ struct CustomWidgetsListViewTests {
         }
     }
 
+    @Test func theHelpButtonOpensTheDocumentation() async throws {
+        try await SettingsTestDatabase.with(Self.seed) { _ in
+            var opened: [URL] = []
+            let driver = await SwiftUIScreenDriver.show(CustomWidgetsListView().environment(
+                \.openURL,
+                OpenURLAction { url in
+                    opened.append(url)
+                    return .handled
+                }
+            ))
+            defer { driver.close() }
+
+            await driver.tapBarButton()
+
+            #expect(opened == [ExternalLink.customWidgetsDocumentation])
+        }
+    }
+
     @Test func deleteAllAsksForConfirmationFirst() async throws {
         try await SettingsTestDatabase.with(Self.seed) { database in
             let harness = await SettingsScreenHarness.show(CustomWidgetsListView())

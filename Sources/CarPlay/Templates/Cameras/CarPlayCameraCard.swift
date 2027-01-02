@@ -1,9 +1,10 @@
+#if !os(macOS)
 import CarPlay
 import Shared
 import UIKit
 
 /// The card of a camera: a still of it which, when selected, opens CarPlay's own video player.
-@available(iOS 26.4, *)
+@available(iOS 26.4, macOS 26.4, *)
 enum CarPlayCameraCard {
     static func element(
         for camera: CarPlayCamera,
@@ -42,3 +43,4 @@ enum CarPlayCameraCard {
         return element
     }
 }
+#endif

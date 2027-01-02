@@ -5,7 +5,7 @@ import Shared
 /// What the compact trailing slot of a narrow Dynamic Island shows for a content state. The slot
 /// keeps the order of the full-width one (timer, critical text, progress), and a ring fills from
 /// the same source as the progress bar: the progress when the state carries one, else the timer.
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 enum HACompactTrailingLimitedWidthContent: Equatable {
     case progressRing(fraction: Double)
     case timerRing(range: ClosedRange<Date>, countsDown: Bool)

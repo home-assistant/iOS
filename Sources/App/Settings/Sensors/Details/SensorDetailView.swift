@@ -10,7 +10,7 @@ struct SensorDetailView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             AppleLikeListTopRowHeader(
                 image: MaterialDesignIcons(serversideValueNamed: viewModel.sensor.Icon.orEmpty, fallback: .motionIcon),
                 title: viewModel.sensor.Name.orEmpty
@@ -66,15 +66,24 @@ struct SensorDetailView: View {
         }
     }
 
+    /// A Mac steps a value in a field that can also be typed into, rather than with a stepper alone.
+    static var usesDecimalStepper: Bool {
+        #if os(macOS)
+        true
+        #else
+        UIDevice.current.userInterfaceIdiom == .mac
+        #endif
+    }
+
     static func settingsSection(
         from settings: [WebhookSensorSetting],
-        idiom: UIUserInterfaceIdiom = UIDevice.current.userInterfaceIdiom
+        usesDecimalStepper: Bool = SensorDetailView.usesDecimalStepper
     ) -> [AnyView] {
         settings.flatMap { setting -> [AnyView] in
             if case let .credentials(fields) = setting.type {
                 return credentialRows(fields: fields, footer: setting.subtitle)
             }
-            let row = makeRow(for: setting, idiom: idiom)
+            let row = makeRow(for: setting, usesDecimalStepper: usesDecimalStepper)
             guard let subtitle = setting.subtitle else { return [row] }
             return [AnyView(
                 VStack(alignment: .leading, spacing: DesignSystem.Spaces.half) {
@@ -98,7 +107,7 @@ struct SensorDetailView: View {
         return rows
     }
 
-    private static func makeRow(for setting: WebhookSensorSetting, idiom: UIUserInterfaceIdiom) -> AnyView {
+    private static func makeRow(for setting: WebhookSensorSetting, usesDecimalStepper: Bool) -> AnyView {
         {
             switch setting.type {
             case let .switch(getter, setter):
@@ -111,7 +120,7 @@ struct SensorDetailView: View {
                     }
                 )
             case let .stepper(getter, setter, minimum, maximum, step, displayValueFor):
-                if idiom == .mac {
+                if usesDecimalStepper {
                     return AnyView(
                         SensorDetailsDecimalStepper(
                             title: setting.title,

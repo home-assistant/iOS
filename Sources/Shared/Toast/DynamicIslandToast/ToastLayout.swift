@@ -1,5 +1,9 @@
 import SwiftUI
+#if os(macOS)
+import HAIconicKit
+#else
 import UIKit
+#endif
 
 /// Where `ToastView` draws the toast, collapsed and expanded, in the coordinates of the screen it covers.
 ///

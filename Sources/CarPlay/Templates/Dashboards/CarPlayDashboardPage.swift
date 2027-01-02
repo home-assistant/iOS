@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 import Shared
 
@@ -40,3 +41,4 @@ enum CarPlayDashboardPage: Hashable {
         return .dashboard(urlPath: urlPath, viewPath: components.count > 1 ? components[1] : nil)
     }
 }
+#endif

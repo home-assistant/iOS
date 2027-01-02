@@ -1,3 +1,4 @@
+#if !os(macOS)
 import CarPlay
 import Foundation
 import HAKit
@@ -31,7 +32,7 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
 
     /// The cards that open CarPlay's video player came with iOS 26.4.
     private static var isAvailable: Bool {
-        guard #available(iOS 26.4, *) else { return false }
+        guard #available(iOS 26.4, macOS 26.4, *) else { return false }
         return true
     }
 
@@ -85,7 +86,7 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
     }
 
     func show(cameras: [CarPlayCamera]) {
-        guard #available(iOS 26.4, *) else { return }
+        guard #available(iOS 26.4, macOS 26.4, *) else { return }
         template.emptyViewSubtitleVariants = [L10n.CameraList.Empty.message]
 
         let rowSize = CarPlayCondensedEntitiesGroup.size
@@ -109,7 +110,7 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
         scheduleRowStills()
     }
 
-    @available(iOS 26.4, *)
+    @available(iOS 26.4, macOS 26.4, *)
     private func scheduleRowStills() {
         pendingRowStills?.cancel()
         guard !rowsWithoutStills.isEmpty else { return }
@@ -122,7 +123,7 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.rowInterval, execute: work)
     }
 
-    @available(iOS 26.4, *)
+    @available(iOS 26.4, macOS 26.4, *)
     private func drawRow(at index: Int) {
         rowsWithoutStills.remove(index)
         rows[index].item.elements = rows[index].cameras.map { makeElement(for: $0) }
@@ -131,7 +132,7 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
     /// Redraws only the rows showing one of these cameras. Reloading the list instead redraws the whole
     /// screen and drops a tap in progress.
     func updateRows(containing entityIds: Set<String>) {
-        guard #available(iOS 26.4, *) else { return }
+        guard #available(iOS 26.4, macOS 26.4, *) else { return }
         for index in rows.indices where rows[index].cameras.contains(where: { entityIds.contains($0.entityId) }) {
             drawRow(at: index)
         }
@@ -146,7 +147,7 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
         viewModel.play(camera, completion: completion)
     }
 
-    @available(iOS 26.4, *)
+    @available(iOS 26.4, macOS 26.4, *)
     private func makeElement(
         for camera: CarPlayCamera,
         showsStill: Bool = true
@@ -158,3 +159,4 @@ final class CarPlayCamerasTemplate: CarPlayTemplateProvider {
         )
     }
 }
+#endif

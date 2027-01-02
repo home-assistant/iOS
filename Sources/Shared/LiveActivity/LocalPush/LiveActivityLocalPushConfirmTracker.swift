@@ -123,7 +123,7 @@ final class LiveActivityLocalPushConfirmTracker {
     private func fallBack() {
         for entry in pending.values {
             entry.timeout.cancel()
-            if #available(iOS 17.2, *) {
+            if #available(iOS 17.2, macOS 14.2, *) {
                 LiveActivityPendingStart.remove(tag: entry.tag)
             }
             LiveActivityPendingEnd.remove(tag: entry.tag)

@@ -177,7 +177,7 @@ struct ConnectionSecurityLevelBlockViewTests {
                 )
                 await driver.settle()
 
-                #expect(opener.openedURLs.map(\.url.absoluteString) == [UIApplication.openSettingsURLString])
+                #expect(opener.openSettingsDestination == .location)
             }
         }
     }

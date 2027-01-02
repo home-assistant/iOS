@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 
 public extension DashboardServerData {
@@ -15,3 +16,4 @@ public extension DashboardServerData {
         _ = setSystemData(home, for: .home)
     }
 }
+#endif

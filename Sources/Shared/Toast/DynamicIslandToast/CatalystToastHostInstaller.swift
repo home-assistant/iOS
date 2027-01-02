@@ -2,7 +2,7 @@
 import SwiftUI
 import UIKit
 
-@available(iOS 18, *)
+@available(iOS 18, macOS 15, *)
 struct CatalystToastHostInstaller: UIViewRepresentable {
     let isPresenting: Bool
 
@@ -32,7 +32,7 @@ struct CatalystToastHostInstaller: UIViewRepresentable {
     }
 }
 
-@available(iOS 18, *)
+@available(iOS 18, macOS 15, *)
 #Preview {
     Color.clear
         .background(CatalystToastHostInstaller(isPresenting: false))

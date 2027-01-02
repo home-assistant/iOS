@@ -151,6 +151,8 @@ struct CameraStreamHLSView: View {
     @MainActor
     func applyMute(to avPlayer: AVPlayer?) {
         avPlayer?.isMuted = isMuted || isUserMuted
+        // A Mac has no audio session: the player goes straight to the system output.
+        #if !os(macOS)
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(
@@ -161,6 +163,7 @@ struct CameraStreamHLSView: View {
         } catch {
             Current.Log.error("Failed to set audio session category: \(error.localizedDescription)")
         }
+        #endif
     }
 
     /// Non-private for tests.

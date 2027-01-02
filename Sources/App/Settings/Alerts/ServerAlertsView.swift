@@ -10,7 +10,7 @@ struct ServerAlertsView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             AppleLikeListTopRowHeader(
                 image: .alertOutlineIcon,
                 title: L10n.Settings.Alerts.title,

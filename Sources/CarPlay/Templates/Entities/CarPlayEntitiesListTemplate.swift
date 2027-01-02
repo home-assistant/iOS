@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import CarPlay
 import Foundation
 import HAKit
@@ -65,7 +66,7 @@ final class CarPlayEntitiesListTemplate: CarPlayTemplateProvider {
     }
 
     func updateItems(entityProviders: [CarPlayEntityListItem]) {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             paginatedListTemplate.updateItems(items: condensedItems(entityProviders: entityProviders))
         } else {
             paginatedListTemplate.updateItems(items: listItems(entityProviders: entityProviders))
@@ -121,7 +122,7 @@ final class CarPlayEntitiesListTemplate: CarPlayTemplateProvider {
         }
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     private func condensedItems(entityProviders: [CarPlayEntityListItem]) -> [any CPListTemplateItem] {
         let tileRows = tileRows as? CarPlayTileRows ?? CarPlayTileRows()
         self.tileRows = tileRows
@@ -163,3 +164,4 @@ final class CarPlayEntitiesListTemplate: CarPlayTemplateProvider {
         updateItems(entityProviders: entityProviders)
     }
 }
+#endif

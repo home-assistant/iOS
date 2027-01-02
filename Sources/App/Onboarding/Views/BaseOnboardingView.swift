@@ -191,13 +191,13 @@ public struct BaseOnboardingView<Illustration: View, Content: View>: View {
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, macOS 26.0, *) {
                 verticalBarPrimaryButton
             }
         }
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     private var verticalBarPrimaryButton: some View {
         Button(action: primaryAction) {
             Label(primaryActionTitle, systemSymbol: verticalBarPrimarySymbol ?? .chevronForward)

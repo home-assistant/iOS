@@ -36,6 +36,11 @@ final class AudioRecorder: NSObject, AudioRecorderProtocol {
         /// Buffers arrive far faster than a screen refresh, and every level costs the main thread a
         /// published change, so they are emitted at about 30 Hz instead of once per buffer.
         static let levelInterval: TimeInterval = 1.0 / 30
+        #if os(macOS)
+        /// The rate the capture output is asked to convert to on a Mac, where there is no audio
+        /// session to state a preference on. It is the rate Assist pipelines work at.
+        static let macSampleRate: Double = 16000
+        #endif
     }
 
     weak var delegate: AudioRecorderDelegate?
@@ -92,6 +97,7 @@ final class AudioRecorder: NSObject, AudioRecorderProtocol {
         }
     }
 
+    #if os(iOS)
     func activateAudioSession(_ audioSession: AVAudioSession = .sharedInstance()) throws {
         try audioSession.setActive(false)
         try AssistRecordingAudioSession.setCategory(on: audioSession)
@@ -99,6 +105,7 @@ final class AudioRecorder: NSObject, AudioRecorderProtocol {
         try audioSession.setActive(true)
         ownsAudioSession = true
     }
+    #endif
 
     private func releaseAudioSession() {
         guard ownsAudioSession else { return }
@@ -127,16 +134,20 @@ final class AudioRecorder: NSObject, AudioRecorderProtocol {
         captureSession = nil
         audioSampleRate = nil
         do {
+            #if !os(macOS)
             if managesAudioSession {
                 try activateAudioSession()
             }
+            #endif
             guard let captureDevice = captureDevice() else {
                 throw AudioRecorderError.captureDeviceUnavailable
             }
             let audioInput = try AVCaptureDeviceInput(device: captureDevice)
 
             captureSession = AVCaptureSession()
+            #if !os(macOS)
             captureSession?.automaticallyConfiguresApplicationAudioSession = false
+            #endif
             captureSession?.addInput(audioInput)
             captureSession?.addOutput(makeAudioOutput())
         } catch {
