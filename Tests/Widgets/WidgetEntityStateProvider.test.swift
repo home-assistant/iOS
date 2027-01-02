@@ -135,6 +135,35 @@ struct WidgetEntityStateProviderTests {
         _ = states[Self.light]?.iconColor(domain: nil, customColor: .red)
     }
 
+    /// The caller is told which states the server gave, apart from those kept from the cache. It
+    /// is told nothing while the cache is served, because the server was not asked.
+    @available(iOS 17, *)
+    @Test func theCallerIsToldWhichStatesTheServerGave() async throws {
+        let cacheURL = Self.temporaryURL()
+        defer { try? FileManager.default.removeItem(at: cacheURL) }
+        install { request in
+            request.type.command == "states/light.kitchen"
+                ? .success(HAData(value: ["state": "on", "attributes": [String: Any]()]))
+                : .failure(widgetStubUnexpected)
+        }
+        let failing = MagicItem(id: "sensor.failing", serverId: "state-server", type: .entity)
+        try Self.writeCache(
+            [failing: Self.state("Old")],
+            createdAt: Date(timeIntervalSinceNow: -3600),
+            to: cacheURL
+        )
+        var given: [[MagicItem]] = []
+        var provider = Self.provider(cacheURL: cacheURL, validity: 60)
+        provider.didFetch = { given.append(Array($0.keys)) }
+
+        let states = await provider.states(showStates: true, items: [Self.light, failing])
+        #expect(states.count == 2)
+        #expect(given == [[Self.light]])
+
+        _ = await provider.states(showStates: true, items: [Self.light, failing])
+        #expect(given.count == 1)
+    }
+
     /// A cache file that cannot be decoded is ignored, and a cache that cannot be written is only
     /// logged: either way the fetched states are returned.
     @available(iOS 17, *)
@@ -201,6 +230,7 @@ struct WidgetEntityStateProviderTests {
         FileManager.default.temporaryDirectory.appendingPathComponent("widget-states-\(UUID().uuidString).json")
     }
 
+    @discardableResult
     private func install(_ respond: @escaping WidgetStubConnection.Responder) -> WidgetStubConnection {
         let servers = FakeServerManager()
         let server = servers.add(identifier: .init(rawValue: "state-server"), serverInfo: .fake())

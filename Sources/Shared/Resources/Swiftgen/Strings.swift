@@ -10958,6 +10958,44 @@ public enum L10n {
       /// Entity
       public static var entity: String { return L10n.tr("Localizable", "widgets.parameters.entity") }
     }
+    public enum PictureElements {
+      /// The card is no longer in its dashboard. Edit the widget to choose a card.
+      public static var cardGone: String { return L10n.tr("Localizable", "widgets.picture_elements.card_gone") }
+      /// Control your home from a picture, such as a floor plan.
+      public static var description: String { return L10n.tr("Localizable", "widgets.picture_elements.description") }
+      /// Edit the widget to choose a picture elements card.
+      public static var notConfigured: String { return L10n.tr("Localizable", "widgets.picture_elements.not_configured") }
+      /// Picture elements
+      public static var title: String { return L10n.tr("Localizable", "widgets.picture_elements.title") }
+      /// The picture could not be loaded.
+      public static var unavailable: String { return L10n.tr("Localizable", "widgets.picture_elements.unavailable") }
+      public enum Background {
+        /// Black
+        public static var black: String { return L10n.tr("Localizable", "widgets.picture_elements.background.black") }
+        /// From the picture
+        public static var picture: String { return L10n.tr("Localizable", "widgets.picture_elements.background.picture") }
+        /// White
+        public static var white: String { return L10n.tr("Localizable", "widgets.picture_elements.background.white") }
+      }
+      public enum Parameter {
+        /// Background
+        public static var background: String { return L10n.tr("Localizable", "widgets.picture_elements.parameter.background") }
+        /// Card
+        public static var card: String { return L10n.tr("Localizable", "widgets.picture_elements.parameter.card") }
+        /// Numbered buttons
+        public static var numberedButtons: String { return L10n.tr("Localizable", "widgets.picture_elements.parameter.numbered_buttons") }
+        /// Rotation
+        public static var rotation: String { return L10n.tr("Localizable", "widgets.picture_elements.parameter.rotation") }
+      }
+      public enum Rotation {
+        /// Turned left
+        public static var `left`: String { return L10n.tr("Localizable", "widgets.picture_elements.rotation.left") }
+        /// None
+        public static var `none`: String { return L10n.tr("Localizable", "widgets.picture_elements.rotation.none") }
+        /// Turned right
+        public static var `right`: String { return L10n.tr("Localizable", "widgets.picture_elements.rotation.right") }
+      }
+    }
     public enum Preview {
       public enum Custom {
         /// Create your own widget inside the App and then display it here.

@@ -1,0 +1,43 @@
+# The picture elements card the widgets flow puts on the Home Screen: a made-up flat whose living
+# room is drawn lit while the light is on, with an icon for the light, the switch and the cover.
+title: E2E Plan
+views:
+  - title: Plan
+    panel: true
+    cards:
+      - type: picture-elements
+        title: Ground floor
+        image: /local/e2e_plan.png
+        elements:
+          - type: image
+            entity: light.e2e_light
+            tap_action:
+              action: none
+            state_image:
+              "on": /local/e2e_plan_lit.png
+              "off": data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==
+            style:
+              left: 28%
+              top: 50%
+              width: 49%
+          - type: state-icon
+            entity: light.e2e_light
+            tap_action:
+              action: toggle
+            style:
+              left: 28%
+              top: 50%
+          - type: state-icon
+            entity: switch.e2e_switch
+            tap_action:
+              action: toggle
+            style:
+              left: 76%
+              top: 26%
+          - type: state-icon
+            entity: cover.e2e_cover
+            tap_action:
+              action: toggle
+            style:
+              left: 76%
+              top: 72%

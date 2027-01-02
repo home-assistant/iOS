@@ -142,6 +142,9 @@ struct WidgetEntityStateProvider {
     let skipFetchLogMessage: String?
     let itemFilter: (MagicItem) -> Bool
     let stateValueFormatter: (ControlEntityProvider.State, String, String) -> String
+    /// Told which states the server gave, each time it is asked. A state it could not give is the
+    /// last one known, and a widget that says when it last updated has to tell the two apart.
+    var didFetch: (([MagicItem: WidgetEntityState]) -> Void)?
 
     func states(showStates: Bool, items: [MagicItem]) async -> [MagicItem: WidgetEntityState] {
         guard showStates else {
@@ -168,6 +171,7 @@ struct WidgetEntityStateProvider {
 
         let itemsNeedingState = items.filter(itemFilter)
         let fetched = await fetchStates(for: itemsNeedingState)
+        didFetch?(fetched)
 
         // A tile whose fetch failed keeps its last known state instead of going blank. Rendering
         // only what this round managed to get made one bad batch drop the rest of the widget's

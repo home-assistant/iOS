@@ -30,6 +30,7 @@ struct WidgetExtraLargePortraitTests {
             ("calendar", WidgetCalendar().supportedFamilies),
             ("energy", WidgetEnergySupportedFamilies.families),
             ("areas", WidgetAreasSupportedFamilies.families),
+            ("picture elements", WidgetPictureElementsSupportedFamilies.families),
         ]
 
         for (name, families) in widgets {

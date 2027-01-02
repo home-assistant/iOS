@@ -164,7 +164,8 @@ bundle exec fastlane e2e test:WidgetsE2ETests
 
 What the widgets show and control is defined at the end of `homeassistant/configuration.yaml`: a light,
 a switch, a fan and a cover that keep whatever state they are given, a script and an automation that
-count their runs, a scene, a button, a sensor and a camera. The rest is set up by the flow itself through
+count their runs, a scene, a button, a sensor and a camera, and a dashboard (`e2e_plan.yaml`, with its
+pictures in `www/`) whose picture elements card has an icon for three of them. The rest is set up by the flow itself through
 Home Assistant's API, before the app first connects: a local calendar and its events, the to-do items,
 and an energy dashboard fed with imported statistics. `Tests/UI/E2EHomeAssistantAPI.swift` is that API,
 and `Tests/UI/E2ESpringboard.swift` drives the gallery, the editors, the Lock Screen and Control Center.
