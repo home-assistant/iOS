@@ -69,8 +69,8 @@ final class WatchSignInStatus: ObservableObject {
         if hasNewlyEnded {
             SignInReminder(interval: .day).reset()
         }
-        // The complications have a copy of each session, which is of no use once it ended or was replaced.
-        WatchWidgetComplicationSnapshotStore.updateCredentials()
+        // The complications can only reach the servers they were told about.
+        WatchWidgetComplicationSnapshotStore.updateConnections()
         // The iPhone lists how the watch is signed in.
         HomeAssistantAPI.syncWatchContext()
     }

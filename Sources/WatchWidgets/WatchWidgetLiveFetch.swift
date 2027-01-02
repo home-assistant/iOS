@@ -7,12 +7,12 @@ import Security
 /// REST, on its own WidgetKit budget — without waiting for the WatchApp to be woken, and without
 /// linking the heavy networking stack (Alamofire/HAKit/PromiseKit).
 ///
-/// It reads the per-server credential blob the WatchApp writes to the shared app group
-/// (`WatchWidgetServerCredential`) and the complication configs from the mirrored GRDB database, then
-/// performs a plain `URLSession` `GET /api/states/{entity}` with a small `Security`-based delegate that
-/// re-applies the server's mTLS client certificate + self-signed/pinned trust from the blob.
+/// It reads how to reach each server from the shared app group (`WatchWidgetServerConnection`), the watch
+/// app's session from the Keychain (`WatchWidgetSessionStore`) and the complication configs from the mirrored
+/// GRDB database, then performs a plain `URLSession` `GET /api/states/{entity}` with a small
+/// `Security`-based delegate that re-applies the server's mTLS client certificate + self-signed/pinned trust.
 ///
-/// Everything degrades gracefully: if the configs, credentials, or a live value can't be read, it
+/// Everything degrades gracefully: if the configs, a session, or a live value can't be read, it
 /// leaves the stored snapshot untouched and the widget renders the last known values.
 enum WatchWidgetLiveFetch {
     /// Complications rendered entirely from static content, so there is nothing to fetch for them.
@@ -97,33 +97,24 @@ enum WatchWidgetLiveFetch {
     ) async -> String {
         guard !configs.isEmpty else { return "Failed: no complication configurations found" }
 
-        let defaults = UserDefaults(suiteName: WatchWidgetConstants.appGroupID)
-        let stored = Dictionary(
-            WatchWidgetServerCredential.read(from: defaults).map { ($0.serverId, $0) },
-            uniquingKeysWith: { first, _ in first }
-        )
-        guard !stored.isEmpty else { return "Failed: no server credentials stored by the watch app" }
+        // Only the servers of the targets: another one that is offline would use up the time there is.
+        let serverIds = Set(targets.map(\.serverId))
+        let stored = WatchWidgetServerConnection
+            .read(from: UserDefaults(suiteName: WatchWidgetConstants.appGroupID))
+            .filter { serverIds.contains($0.serverId) }
+        guard !stored.isEmpty else { return "Failed: server not stored by the watch app" }
 
         // Ensure each server's access token is valid before touching `/api/states`. If it's at/near
         // expiry we refresh it ourselves (a plain `POST /auth/token`); if we can't get a valid token we
         // drop that server so we skip the request entirely rather than send an expired token — the latter
         // is what the server logs as invalid auth and eventually IP-bans.
-        let (usable, persist) = await validated(stored)
-        if let persist {
-            // The app may have written another session since these were read, or taken one away: only those still
-            // there are renewed.
-            let renewed = Dictionary(persist.map { ($0.serverId, $0) }, uniquingKeysWith: { first, _ in first })
-            WatchWidgetServerCredential.write(WatchWidgetServerCredential.read(from: defaults).map { current in
-                guard current.refreshToken == stored[current.serverId]?.refreshToken else { return current }
-                return renewed[current.serverId] ?? current
-            }, to: defaults)
-        }
+        let usable = await validated(stored)
         guard !usable.isEmpty else {
-            return "Failed: no valid access token for server(s) " + stored.keys.sorted().joined(separator: ", ")
+            return "Failed: no valid access token for server(s) "
+                + stored.map(\.serverId).sorted().joined(separator: ", ")
         }
 
-        let (updates, details, rejectedServerIds) = await fetchUpdates(targets: targets, usable: usable)
-        if !rejectedServerIds.isEmpty { invalidateRejectedCredentials(rejectedServerIds, defaults: defaults) }
+        let (updates, details) = await fetchUpdates(targets: targets, usable: usable)
         if !updates.isEmpty { applyUpdates(updates, configs: configs) }
 
         let entityCount = targets.filter { $0.kind == .entity }.count
@@ -137,8 +128,8 @@ enum WatchWidgetLiveFetch {
     /// cause on failure.
     private static func fetchUpdates(
         targets: [WatchComplicationConfig],
-        usable: [String: WatchWidgetServerCredential]
-    ) async -> (updates: [String: LiveValue], details: [String], rejectedServerIds: Set<String>) {
+        usable: [String: ServerAccess]
+    ) async -> (updates: [String: LiveValue], details: [String]) {
         var updates: [String: LiveValue] = [:] // config.id -> fresh value
         var details: [String] = []
         var rejectedServerIds: Set<String> = []
@@ -152,8 +143,8 @@ enum WatchWidgetLiveFetch {
                 details.append("\(label): failed — no entity configured")
                 continue
             }
-            guard let credential = usable[config.serverId] else {
-                details.append("\(label): failed — no valid credential for its server")
+            guard let access = usable[config.serverId] else {
+                details.append("\(label): failed — no valid access token for its server")
                 continue
             }
             // Once this run saw a 401 for the server, don't send its rejected token again for the
@@ -163,10 +154,11 @@ enum WatchWidgetLiveFetch {
                 continue
             }
             let started = Date()
-            let result = await fetchValue(config: config, entityId: entityId, credential: credential)
+            let result = await fetchValue(config: config, entityId: entityId, access: access)
             let elapsed = String(format: "%.1fs", Date().timeIntervalSince(started))
             if result.unauthorized {
                 rejectedServerIds.insert(config.serverId)
+                sessions.reject(access.session)
             }
             if let value = result.value {
                 updates[config.id] = value
@@ -175,31 +167,14 @@ enum WatchWidgetLiveFetch {
                 details.append("\(label): failed in \(elapsed) — \(result.failure ?? "unknown reason")")
             }
         }
-        return (updates, details, rejectedServerIds)
+        return (updates, details)
     }
 
-    /// The server answered 401 for these servers' tokens even though their client-side expiration
-    /// hadn't passed (revoked refresh token, server restored from backup, clock skew). Persist them
-    /// as expired so the next run mints a fresh token via the refresh token — or skips the server
-    /// entirely — instead of re-sending a token the server logs as invalid auth and, on repeats,
-    /// answers with an IP ban.
-    private static func invalidateRejectedCredentials(_ serverIds: Set<String>, defaults: UserDefaults?) {
-        let current = WatchWidgetServerCredential.read(from: defaults)
-        guard !current.isEmpty else { return }
-        let updated = current.map { credential -> WatchWidgetServerCredential in
-            guard serverIds.contains(credential.serverId) else { return credential }
-            return WatchWidgetServerCredential(
-                serverId: credential.serverId,
-                baseURL: credential.baseURL,
-                token: credential.token,
-                expiration: .distantPast,
-                refreshToken: credential.refreshToken,
-                clientID: credential.clientID,
-                clientCertLabel: credential.clientCertLabel,
-                trustExceptions: credential.trustExceptions
-            )
-        }
-        WatchWidgetServerCredential.write(updated, to: defaults)
+    /// A server the widget can reach, with the access token to send it.
+    private struct ServerAccess {
+        let connection: WatchWidgetServerConnection
+        let session: WatchWidgetSession
+        let accessToken: String
     }
 
     /// A fresh formatted value plus the raw state and attributes, so slot formulas and gauge
@@ -212,64 +187,51 @@ enum WatchWidgetLiveFetch {
 
     // MARK: - Token validity / refresh
 
-    /// Returns the credentials that currently hold a valid access token (refreshing the ones near expiry),
-    /// plus the full set to persist back to the app group when a refresh changed anything (nil = no write
-    /// needed). Servers whose token can't be validated are omitted from the usable set but kept in the
-    /// persisted set, so their refresh token survives for the next attempt.
-    private static func validated(
-        _ stored: [String: WatchWidgetServerCredential]
-    ) async -> (usable: [String: WatchWidgetServerCredential], persist: [WatchWidgetServerCredential]?) {
-        var usable: [String: WatchWidgetServerCredential] = [:]
-        var persist = stored
-        var changed = false
-        for (serverId, credential) in stored {
-            // Refresh a little before the real expiry so the token doesn't lapse in flight.
-            if credential.expiration.addingTimeInterval(-60) > Date() {
-                usable[serverId] = credential
-            } else if let refreshed = await refreshedCredential(credential) {
-                usable[serverId] = refreshed
-                persist[serverId] = refreshed
-                changed = true
+    private static let sessions = WatchWidgetSessionStore()
+
+    /// The servers that have a valid access token, by server identifier, after refreshing those near expiry.
+    /// One whose token can't be had is left out, and tried again next time.
+    private static func validated(_ stored: [WatchWidgetServerConnection]) async -> [String: ServerAccess] {
+        var usable: [String: ServerAccess] = [:]
+        for connection in stored {
+            guard let session = sessions.session(forServerId: connection.serverId) else { continue }
+            if let accessToken = session.accessToken {
+                usable[connection.serverId] = .init(connection: connection, session: session, accessToken: accessToken)
+            } else {
+                usable[connection.serverId] = await refreshedAccess(connection: connection, session: session)
             }
         }
-        return (usable, changed ? Array(persist.values) : nil)
+        return usable
     }
 
-    /// Mints a fresh access token via `POST /auth/token` (`grant_type=refresh_token`), returning the
-    /// credential updated with the new token + expiration, or nil if the refresh fails.
-    private static func refreshedCredential(
-        _ credential: WatchWidgetServerCredential
-    ) async -> WatchWidgetServerCredential? {
-        var request = URLRequest(url: credential.baseURL.appendingPathComponent("auth/token"))
+    /// Mints a fresh access token via `POST /auth/token` (`grant_type=refresh_token`), or returns nil if
+    /// that fails. The refresh token stays the same.
+    private static func refreshedAccess(
+        connection: WatchWidgetServerConnection,
+        session: WatchWidgetSession
+    ) async -> ServerAccess? {
+        var request = URLRequest(url: connection.baseURL.appendingPathComponent("auth/token"))
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpBody = formEncode([
             "grant_type": "refresh_token",
-            "refresh_token": credential.refreshToken,
-            "client_id": credential.clientID,
+            "refresh_token": session.refreshToken,
+            "client_id": WatchWidgetServerConnection.clientID(isDebug: WatchWidgetConstants.isDebug),
         ]).data(using: .utf8)
 
-        let session = makeSession(for: credential)
-        defer { session.finishTasksAndInvalidate() }
+        let urlSession = makeSession(for: connection)
+        defer { urlSession.finishTasksAndInvalidate() }
 
-        guard let (data, response) = try? await session.data(for: request),
+        guard let (data, response) = try? await urlSession.data(for: request),
               let http = response as? HTTPURLResponse, (200 ..< 300).contains(http.statusCode),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let accessToken = json["access_token"] as? String else {
             return nil
         }
         let ttl = (json["expires_in"] as? Double) ?? (json["expires_in"] as? Int).map(Double.init) ?? 1800
-        return WatchWidgetServerCredential(
-            serverId: credential.serverId,
-            baseURL: credential.baseURL,
-            token: accessToken,
-            expiration: Date(timeIntervalSinceNow: ttl),
-            // A refresh response may omit the refresh token, the current one then stays valid.
-            refreshToken: (json["refresh_token"] as? String) ?? credential.refreshToken,
-            clientID: credential.clientID,
-            clientCertLabel: credential.clientCertLabel,
-            trustExceptions: credential.trustExceptions
-        )
+        return sessions
+            .keep(accessToken: accessToken, expiration: Date(timeIntervalSinceNow: ttl), for: session)
+            .map { ServerAccess(connection: connection, session: $0, accessToken: accessToken) }
     }
 
     /// `application/x-www-form-urlencoded` body: percent-encode everything but the RFC 3986 unreserved set
@@ -290,7 +252,7 @@ enum WatchWidgetLiveFetch {
     /// app, so `URLSession`'s 60s request / 7-day resource defaults would let one unreachable server
     /// hold the process open until the system kills it — which reads to WidgetKit as a crashing
     /// extension and stops the reloads entirely.
-    private static func makeSession(for credential: WatchWidgetServerCredential) -> URLSession {
+    private static func makeSession(for connection: WatchWidgetServerConnection) -> URLSession {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = WatchWidgetConstants.selfFetchTimeout
         configuration.timeoutIntervalForResource = WatchWidgetConstants.selfFetchTimeout
@@ -298,7 +260,7 @@ enum WatchWidgetLiveFetch {
         configuration.waitsForConnectivity = false
         return URLSession(
             configuration: configuration,
-            delegate: WatchWidgetTLSDelegate(credential: credential),
+            delegate: WatchWidgetTLSDelegate(connection: connection),
             delegateQueue: nil
         )
     }
@@ -307,16 +269,16 @@ enum WatchWidgetLiveFetch {
     /// (transport error, HTTP status, malformed body), so the developer notification can report the
     /// actual cause instead of a generic "fetch failed". `unauthorized` flags an HTTP 401 — the
     /// server rejected the token despite its client-side expiration — so the caller can retire the
-    /// credential instead of re-sending it.
+    /// token instead of re-sending it.
     private static func fetchValue(
         config: WatchComplicationConfig,
         entityId: String,
-        credential: WatchWidgetServerCredential
+        access: ServerAccess
     ) async -> (value: LiveValue?, failure: String?, unauthorized: Bool) {
-        var request = URLRequest(url: credential.baseURL.appendingPathComponent("api/states/\(entityId)"))
-        request.setValue("Bearer \(credential.token)", forHTTPHeaderField: "Authorization")
+        var request = URLRequest(url: access.connection.baseURL.appendingPathComponent("api/states/\(entityId)"))
+        request.setValue("Bearer \(access.accessToken)", forHTTPHeaderField: "Authorization")
 
-        let session = makeSession(for: credential)
+        let session = makeSession(for: access.connection)
         defer { session.finishTasksAndInvalidate() }
 
         let data: Data
@@ -519,13 +481,13 @@ enum WatchWidgetLiveFetch {
     }
 }
 
-/// Minimal `URLSession` delegate that re-applies the server's TLS material from the credential blob:
+/// Minimal `URLSession` delegate that re-applies the server's TLS material from its connection:
 /// the mTLS client identity (looked up in the shared keychain by label) and any self-signed / pinned
 /// server-trust exceptions (`SecTrustCopyExceptions` blobs). Standard-TLS servers fall through to
 /// default handling, so the common case needs none of this.
 private final class WatchWidgetTLSDelegate: NSObject, URLSessionDelegate {
-    private let credential: WatchWidgetServerCredential
-    init(credential: WatchWidgetServerCredential) { self.credential = credential }
+    private let connection: WatchWidgetServerConnection
+    init(connection: WatchWidgetServerConnection) { self.connection = connection }
 
     func urlSession(
         _ session: URLSession,
@@ -535,7 +497,7 @@ private final class WatchWidgetTLSDelegate: NSObject, URLSessionDelegate {
         let space = challenge.protectionSpace
         switch space.authenticationMethod {
         case NSURLAuthenticationMethodClientCertificate:
-            if let label = credential.clientCertLabel, let clientCredential = clientCredential(label: label) {
+            if let label = connection.clientCertLabel, let clientCredential = clientCredential(label: label) {
                 completionHandler(.useCredential, clientCredential)
             } else {
                 completionHandler(.performDefaultHandling, nil)
@@ -551,7 +513,7 @@ private final class WatchWidgetTLSDelegate: NSObject, URLSessionDelegate {
                 completionHandler(.useCredential, URLCredential(trust: trust))
                 return
             }
-            for exceptionData in credential.trustExceptions {
+            for exceptionData in connection.trustExceptions {
                 SecTrustSetExceptions(trust, exceptionData as CFData)
                 if SecTrustEvaluateWithError(trust, nil) {
                     completionHandler(.useCredential, URLCredential(trust: trust))
