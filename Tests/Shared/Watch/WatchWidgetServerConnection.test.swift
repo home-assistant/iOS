@@ -1,8 +1,10 @@
 import Foundation
 import HAAuthKit
 @testable import Shared
+import SharedTesting
 import Testing
 
+@Suite(.sharedState)
 struct WatchWidgetServerConnectionTests {
     private let suiteName = "WatchWidgetServerConnectionTests-\(UUID().uuidString)"
 
