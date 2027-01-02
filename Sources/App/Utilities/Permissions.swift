@@ -2,7 +2,11 @@ import CoreLocation
 import CoreMotion
 import Foundation
 import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 import UserNotifications
 
 public enum PermissionStatus {
@@ -185,7 +189,12 @@ public enum PermissionType {
             let locationManager = CLLocationManager()
             return locationManager.authorizationStatus.genericStatus
         case .motion:
+            #if os(macOS)
+            // No Mac has the motion coprocessor this permission guards, so there is nothing to grant.
+            return .restricted
+            #else
             return CMMotionActivityManager.authorizationStatus().genericStatus
+            #endif
         case .notification:
             guard let authorizationStatus = fetchNotificationsAuthorizationStatus() else { return .denied }
             return authorizationStatus.genericStatus
@@ -221,7 +230,17 @@ public enum PermissionType {
         return notificationSettings?.authorizationStatus
     }
 
-    func request(_ completionHandler: @escaping (Bool, PermissionStatus) -> Void) {
+    /// - Parameters:
+    ///   - currentStatus: what the permission is now, read from the system unless a test passes its own.
+    ///   - requestNotifications: asks for the notification permission; tests pass their own, so that the
+    ///     system does not prompt.
+    func request(
+        _ completionHandler: @escaping (Bool, PermissionStatus) -> Void,
+        currentStatus: PermissionStatus? = nil,
+        requestNotifications: (UNAuthorizationOptions, @escaping @Sendable (Bool, Error?) -> Void)
+            -> Void = UNUserNotificationCenter.current().requestAuthorization(options:completionHandler:)
+    ) {
+        let status = currentStatus ?? status
         if status == .denied {
             let destination: OpenSettingsDestination
 
@@ -250,6 +269,9 @@ public enum PermissionType {
                 }
             }
         case .motion:
+            #if os(macOS)
+            completionHandler(false, .restricted)
+            #else
             let manager = CMMotionActivityManager()
             let now = Date()
 
@@ -262,19 +284,24 @@ public enum PermissionType {
                 }
                 completionHandler(true, .authorized)
             })
+            #endif
         case .notification:
-            UNUserNotificationCenter.current().requestAuthorization(options: .defaultOptions) { granted, error in
+            requestNotifications(.defaultOptions) { granted, error in
                 if let error {
                     Current.Log.error("Error when requesting notifications permissions: \(error)")
                 }
                 DispatchQueue.main.async {
+                    #if os(macOS)
+                    NSApplication.shared.registerForRemoteNotifications()
+                    #else
                     UIApplication.shared.registerForRemoteNotifications()
+                    #endif
                     let status: PermissionStatus = granted ? .authorized : .denied
                     completionHandler(granted, status)
                 }
             }
 
-            if Current.isCatalyst {
+            if Current.isMac {
                 // we likely will not get a completion until the user responds to the notification
                 // but we don't wanna delay onboarding for this
                 completionHandler(status == .authorized, status)
@@ -291,7 +318,7 @@ public extension UNAuthorizationOptions {
     static var defaultOptions: UNAuthorizationOptions {
         var opts: UNAuthorizationOptions = [.alert, .badge, .sound, .providesAppNotificationSettings]
 
-        if !Current.isCatalyst {
+        if !Current.isMac {
             // we don't have provisioning for critical alerts in catalyst yet, and asking for permission errors
             opts.insert(.criticalAlert)
         }

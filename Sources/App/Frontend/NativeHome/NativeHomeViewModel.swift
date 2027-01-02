@@ -21,7 +21,7 @@ import SwiftUI
 /// frontend's, ported: `HADashboardStrategyResolver` generates the same configuration the browser
 /// would, and the same parser reads it that would read a dashboard written by hand.
 @MainActor
-final class NativeHomeViewModel: ObservableObject {
+final class NativeHomeViewModel: ObservableObject, NativeHomeNotificationsSource {
     /// The home dashboard: a list of views, each generated when it is opened. `nil` until the
     /// registries have been read.
     @Published private(set) var dashboard: HADashboard?
@@ -116,6 +116,8 @@ final class NativeHomeViewModel: ObservableObject {
 
     /// The integrations' icons, as the server has them: kept here so each is read once.
     let brandIcons: DashboardBrandIcons
+    /// The words of the Marketplace's pages, some of which are this server's.
+    let marketplaceWords = NativeMarketplaceWords()
 
     /// What the home dashboard is generated from, as last read from the server.
     private var data = DashboardServerData()
@@ -1060,23 +1062,6 @@ final class NativeHomeViewModel: ObservableObject {
         router.closeAreaSheet()
         router.notificationsSourceID = sourceID
         router.isShowingNotifications = true
-    }
-
-    /// Dismisses one of the server's notifications. It leaves the list when the server says so.
-    func dismiss(_ notification: NativeHomeNotification) {
-        client.perform(HADashboardServiceCall(
-            domain: NativeHomeNotificationAction.domain,
-            service: NativeHomeNotificationAction.dismiss.rawValue,
-            data: ["notification_id": .string(notification.id)]
-        ))
-    }
-
-    /// Dismisses every notification of the server.
-    func dismissAllNotifications() {
-        client.perform(HADashboardServiceCall(
-            domain: NativeHomeNotificationAction.domain,
-            service: NativeHomeNotificationAction.dismissAll.rawValue
-        ))
     }
 
     /// Whether the server has Assist to open.

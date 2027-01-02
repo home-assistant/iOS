@@ -62,6 +62,10 @@ struct WatchFolderContentView: View {
                             inFolder: folderId,
                             info: viewModel.info(for: editable.item)
                         )
+                        // Edit mode saves everything at once when it ends.
+                        if !isEditing {
+                            viewModel.saveConfig()
+                        }
                         activeSheet = nil
                     } onDelete: {
                         viewModel.removeItem(editable.item, at: editable.index, inFolder: folderId)
@@ -83,11 +87,15 @@ struct WatchFolderContentView: View {
     }
 
     private var listItems: some View {
-        // No long-press-to-edit here: a gesture on the row swallows the tap of the `Button` it is built
-        // from on watchOS before 26, which left every item unresponsive. Edit mode is entered from the
-        // header's pencil button instead.
-        ForEach(Array(visibleItems.enumerated()), id: \.element.id) { position, entry in
-            rowContent(for: entry, at: position)
+        // Holding a row goes through `watchHoldPrompt`, never a gesture on the row: that swallows the tap of
+        // the `Button` it is built from on watchOS before 26, which left every item unresponsive.
+        ForEach(Array(visibleItems.enumerated()), id: \.element.rowId) { position, entry in
+            if isEditing {
+                editingRow(for: entry, at: position)
+            } else {
+                row(for: entry)
+                    .watchHoldPrompt { holdPrompt(for: entry) }
+            }
         }
         .onMove(perform: isEditing ? moveItems : nil)
         .onDelete(perform: isEditing ? deleteItems : nil)
@@ -101,44 +109,59 @@ struct WatchFolderContentView: View {
             columns: [GridItem(.adaptive(minimum: 60), spacing: DesignSystem.Spaces.one)],
             spacing: DesignSystem.Spaces.one
         ) {
-            ForEach(visibleItems.filter { $0.item.type != .complication }) { entry in
+            ForEach(visibleItems.filter { $0.item.type != .complication }, id: \.rowId) { entry in
                 let item = entry.item
-                if item.type == .area {
-                    WatchAreaItemRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
-                } else if item.isAssist {
-                    WatchAssistItemRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
-                } else {
-                    WatchMagicViewRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
+                Group {
+                    if item.type == .area {
+                        WatchAreaItemRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
+                    } else if item.isAssist {
+                        WatchAssistItemRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
+                    } else {
+                        WatchMagicViewRow(item: item, itemInfo: viewModel.info(for: item), layout: .grid)
+                    }
                 }
+                .watchHoldPrompt { holdPrompt(for: entry) }
             }
         }
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets())
-        ForEach(visibleItems.filter { $0.item.type == .complication }) { entry in
+        ForEach(visibleItems.filter { $0.item.type == .complication }, id: \.rowId) { entry in
             WatchComplicationRow(item: entry.item, itemInfo: viewModel.info(for: entry.item))
+                .watchHoldPrompt { holdPrompt(for: entry) }
         }
     }
 
-    @ViewBuilder
-    private func rowContent(for entry: VisibleMagicItem, at position: Int) -> some View {
-        let item = entry.item
-        if isEditing {
-            VStack(spacing: DesignSystem.Spaces.half) {
-                Button {
-                    activeSheet = .edit(.init(id: item.serverUniqueId, item: item, index: entry.index))
-                } label: {
-                    WatchConfigItemRow(item: item, itemInfo: viewModel.info(for: item))
-                }
-                .buttonStyle(.plain)
-                WatchReorderControls(
-                    upDisabled: position == 0,
-                    downDisabled: position == visibleItems.count - 1,
-                    onUp: { viewModel.moveItemUpInFolder(folderId: folderId, at: position) },
-                    onDown: { viewModel.moveItemDownInFolder(folderId: folderId, at: position) }
-                )
+    /// What holding a favorite outside of edit mode offers.
+    private func holdPrompt(for entry: VisibleMagicItem) -> WatchHoldPrompt {
+        viewModel.favoritePrompt(for: entry, inFolder: folderId) { edit(entry) }
+    }
+
+    private func edit(_ entry: VisibleMagicItem) {
+        activeSheet = .edit(.init(id: entry.item.serverUniqueId, item: entry.item, index: entry.index))
+    }
+
+    private func editingRow(for entry: VisibleMagicItem, at position: Int) -> some View {
+        VStack(spacing: DesignSystem.Spaces.half) {
+            Button {
+                edit(entry)
+            } label: {
+                WatchConfigItemRow(item: entry.item, itemInfo: viewModel.info(for: entry.item))
             }
-            .watchConfigRowBackground()
-        } else if item.type == .area {
+            .buttonStyle(.plain)
+            WatchReorderControls(
+                upDisabled: position == 0,
+                downDisabled: position == visibleItems.count - 1,
+                onUp: { viewModel.moveItemUpInFolder(folderId: folderId, at: position) },
+                onDown: { viewModel.moveItemDownInFolder(folderId: folderId, at: position) }
+            )
+        }
+        .watchConfigRowBackground()
+    }
+
+    @ViewBuilder
+    private func row(for entry: VisibleMagicItem) -> some View {
+        let item = entry.item
+        if item.type == .area {
             WatchAreaItemRow(
                 item: item,
                 itemInfo: viewModel.info(for: item),

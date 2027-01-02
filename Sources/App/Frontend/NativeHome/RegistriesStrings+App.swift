@@ -167,7 +167,10 @@ extension RegistriesStrings {
         strings.tagIdPlaceholder = FrontendStrings.uiPanelConfigTagDetailTagIdPlaceholder
         strings.tagUseCustomId = FrontendStrings.uiPanelConfigTagDetailUseCustomId
         strings.tagCustomIdWarning = Words.tagCustomIdWarning
-        strings.tagUsage = Words.tagUsage
+        strings.tagUsage = FrontendStrings.format(
+            FrontendStrings.uiPanelConfigTagDetailUsage,
+            ["companion_link": FrontendStrings.uiPanelConfigTagDetailCompanionApps]
+        )
         strings.tagDeleteTitle = FrontendStrings.uiPanelConfigTagConfirmDeleteTitle
         strings.tagDeleteText = { FrontendStrings.format(FrontendStrings.uiPanelConfigTagConfirmDelete, ["tag": $0]) }
         strings.tagQRCode = { FrontendStrings.format(FrontendStrings.uiPanelConfigTagQrCodeImage, ["name": $0]) }

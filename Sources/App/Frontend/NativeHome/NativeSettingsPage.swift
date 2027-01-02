@@ -16,7 +16,7 @@ import Shared
 /// assistants the exposed entities are shown for and which pipeline is run are in its query.
 ///
 /// The connectivity list and the integrations' panels (Zigbee, Z-Wave, Matter, Thread, Bluetooth,
-/// MQTT, infrared, radio frequency, Modbus) are the kit's too, read from the address in full: a
+/// MQTT, infrared, radio frequency, Modbus, Serial) are the kit's too, read from the address in full: a
 /// Z-Wave or a Thread page reads which network it is of from the query (`?config_entry=`).
 ///
 /// The Apps pages (the Supervisor's installed apps and an app's page) are the kit's as well, on a
@@ -33,6 +33,8 @@ enum NativeSettingsPage: Hashable {
     case integrations(IntegrationsRoute)
     /// The Supervisor's apps: the installed ones, and an app's page.
     case apps(AppsRoute)
+    /// The Marketplace: its lists, a repository and the custom repositories.
+    case marketplace(MarketplaceRoute)
 
     /// What a registries' page starts with as an element of a native stack's path, as a page of
     /// the app's table starts with `config:`.
@@ -55,6 +57,9 @@ enum NativeSettingsPage: Hashable {
 
     /// What an Apps page starts with as an element of a native stack's path.
     static let appsRoutePrefix = "apps:"
+
+    /// What a Marketplace page starts with as an element of a native stack's path.
+    static let marketplaceRoutePrefix = "marketplace:"
 
     /// The integration a server runs when it has the Supervisor, without which there are no apps.
     static let supervisorComponent = "hassio"
@@ -124,6 +129,8 @@ enum NativeSettingsPage: Hashable {
             return .integrations(route)
         } else if let route = appsRoute(address: address) {
             return .apps(route)
+        } else if let route = MarketplaceRoute(address: withoutFragment(address)) {
+            return .marketplace(route)
         } else if let page = NativeConfigPage(address: address) {
             return .config(page)
         }
@@ -153,7 +160,7 @@ enum NativeSettingsPage: Hashable {
 
     private static let kitRoutePrefixes = [
         registriesRoutePrefix, systemRoutePrefix, dashboardsRoutePrefix, automationsRoutePrefix, voiceRoutePrefix,
-        integrationsRoutePrefix, appsRoutePrefix,
+        integrationsRoutePrefix, appsRoutePrefix, marketplaceRoutePrefix,
     ]
 
     /// The page of a route without its prefix, which is empty for a route of the app's own table.
@@ -173,6 +180,8 @@ enum NativeSettingsPage: Hashable {
             integrationsRoute(address: address).map(NativeSettingsPage.integrations)
         case appsRoutePrefix:
             appsRoute(address: address).map(NativeSettingsPage.apps)
+        case marketplaceRoutePrefix:
+            MarketplaceRoute(address: address).map(NativeSettingsPage.marketplace)
         default:
             NativeConfigPage(route: address).map(NativeSettingsPage.config)
         }
@@ -190,6 +199,7 @@ enum NativeSettingsPage: Hashable {
         case let .dashboards(route): route.address
         case let .integrations(route): route.address
         case let .apps(route): route.address
+        case let .marketplace(route): route.address
         }
     }
 
@@ -205,6 +215,7 @@ enum NativeSettingsPage: Hashable {
         case let .dashboards(route): Self.dashboardsRoutePrefix + route.address
         case let .integrations(route): Self.integrationsRoutePrefix + route.address
         case let .apps(route): Self.appsRoutePrefix + route.address
+        case let .marketplace(route): Self.marketplaceRoutePrefix + route.address
         }
     }
 
@@ -240,14 +251,14 @@ enum NativeSettingsPage: Hashable {
     }
 
     /// The page of the connectivity list or of an integration's panel an address is, with the query
-    /// it reads. LoRaWAN's and the serial ports' addresses are the kit's to read too, but it draws
-    /// no page for them yet: they are no page of the app's either.
+    /// it reads. LoRaWAN's addresses are the kit's to read too, but nothing draws a page for them
+    /// yet: they are no page of the app's.
     private static func integrationsRoute(address: String) -> IntegrationsRoute? {
         guard let route = IntegrationsRoute(address: address) else {
             return nil
         }
         switch route {
-        case .lorawan, .serial:
+        case .lorawan:
             return nil
         default:
             return route

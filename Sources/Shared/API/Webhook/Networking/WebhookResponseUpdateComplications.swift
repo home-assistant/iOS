@@ -83,7 +83,7 @@ struct WebhookResponseUpdateComplications: WebhookResponseHandler {
             // `ExtensionDelegate.observeLegacyComplicationRenders`). Reloading ClockKit here — which is
             // what this used to do — updates nothing: the watch left ClockKit behind in #5036.
             NotificationCenter.default.post(name: WatchComplication.didChangeNotification, object: nil)
-            #else
+            #elseif !os(macOS)
             HomeAssistantAPI.syncWatchContext()
             // Current watch builds only read complications from the database mirror (the context
             // keys are legacy), so freshly rendered templates must also go out via a mirror push.

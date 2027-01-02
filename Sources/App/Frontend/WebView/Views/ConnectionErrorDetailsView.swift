@@ -5,6 +5,7 @@ import SwiftUI
 struct ConnectionErrorDetailsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var logsShare: ShareWrapper?
+    @State private var isExportingLogs = false
     @StateObject private var connectivityState = ConnectivityCheckState()
 
     private let feedbackGenerator = UINotificationFeedbackGenerator()
@@ -54,7 +55,7 @@ struct ConnectionErrorDetailsView: View {
         .frame(maxWidth: 600)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, DesignSystem.Spaces.two)
-        .padding(.top, Current.isCatalyst ? DesignSystem.Spaces.two : DesignSystem.Spaces.five)
+        .padding(.top, Current.isMac ? DesignSystem.Spaces.two : DesignSystem.Spaces.five)
         .padding(.bottom, DesignSystem.Spaces.six)
     }
 
@@ -223,7 +224,7 @@ struct ConnectionErrorDetailsView: View {
             }
             .buttonStyle(.secondaryButton)
         }
-        .padding(.bottom, Current.isCatalyst ? DesignSystem.Spaces.two : .zero)
+        .padding(.bottom, Current.isMac ? DesignSystem.Spaces.two : .zero)
         .frame(maxWidth: Sizes.maxWidthForLargerScreens)
         .padding([.horizontal, .top], DesignSystem.Spaces.two)
         .background(Color(uiColor: .systemBackground).opacity(0.95))
@@ -281,13 +282,17 @@ struct ConnectionErrorDetailsView: View {
             title: Current.Log.exportTitle,
             tint: .haPrimary
         ) {
-            if Current.isCatalyst, let logsURL = Current.Log.archiveURL() {
-                URLOpener.shared.open(logsURL, options: [:], completionHandler: nil)
-            } else if let logsURL = Current.Log.archiveURL() {
-                logsShare = ShareWrapper(url: logsURL)
-                feedbackGenerator.notificationOccurred(.success)
+            isExportingLogs = true
+            Task {
+                if let share = await LogsExporter.export() {
+                    logsShare = share
+                    feedbackGenerator.notificationOccurred(.success)
+                }
+                isExportingLogs = false
             }
         }
+        // One archive at a time: a second tap would build another and share it over the first.
+        .disabled(isExportingLogs)
     }
 
     private var documentationLink: some View {
@@ -315,9 +320,7 @@ struct ConnectionErrorDetailsView: View {
                 icon: Image("github.fill"),
                 title: L10n.Connection.Error.Details.Button.searchGithub,
                 url: searchURL,
-                tint: .init(uiColor: .init(dynamicProvider: { trait in
-                    trait.userInterfaceStyle == .dark ? .white : .black
-                }))
+                tint: .init(uiColor: .dynamic(light: .black, dark: .white))
             )
         }
     }

@@ -26,11 +26,16 @@ final class ClientEventStore: ClientEventStoreProtocol {
     private static let decoder = JSONDecoder()
 
     private let fileURL: URL?
+    private let redactsEvents: Bool
 
     /// - Parameter fileURL: where the events are kept; the app group's file when `nil`. Tests pass a
     ///   file of their own, because every process on a simulator shares the app group container.
-    init(fileURL: URL? = nil) {
+    /// - Parameter redactsEvents: whether an event is stored without what is personal in it; as the
+    ///   logs are when `nil`.
+    init(fileURL: URL? = nil, redactsEvents: Bool? = nil) {
         self.fileURL = fileURL
+        // Decided here and not in a default argument, which is compiled into the caller's module.
+        self.redactsEvents = redactsEvents ?? LogRedaction.isEnabled
     }
 
     private var eventsFile: URL {
@@ -38,10 +43,12 @@ final class ClientEventStore: ClientEventStoreProtocol {
     }
 
     public func addEvent(_ event: ClientEvent) {
-        Current.Log.verbose("Adding event: \(event.text), \(event.jsonPayload)")
+        Current.Log
+            .verbose("Adding event: \(event.text), \(LogRedaction.redactValues(in: event.jsonPayloadJSONObject()))")
         Self.ioQueue.async { [self] in
             convertLegacyFileIfNeeded()
-            guard let line = encodedLine(for: event) else { return }
+            // The file is exported with the logs, so it holds no more of what is personal than they do.
+            guard let line = encodedLine(for: redactsEvents ? event.redacted() : event) else { return }
             appendLine(line)
 
             Self.appendsSinceTrim += 1

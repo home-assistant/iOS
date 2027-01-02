@@ -1,3 +1,4 @@
+#if !os(macOS)
 import CarPlay
 import SFSafeSymbols
 import UIKit
@@ -11,7 +12,7 @@ enum CarPlayCameraCardImage {
     private static let maximumPixelWidth: CGFloat = 640
 
     /// The still cropped to fill the card, or a camera icon while there is none.
-    @available(iOS 26.4, *)
+    @available(iOS 26.4, macOS 26.4, *)
     static func image(from still: UIImage?) -> UIImage {
         let maximumHeight = CPListImageRowItemCardElement.maximumFullHeightImageSize.height
         let height = maximumHeight > 0 ? maximumHeight : defaultHeight
@@ -38,3 +39,4 @@ enum CarPlayCameraCardImage {
         }
     }
 }
+#endif

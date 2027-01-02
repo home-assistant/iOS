@@ -19,14 +19,14 @@ final class RecoveredServerReauthViewModelTests: XCTestCase {
         super.setUp()
         previousServers = Current.servers
         previousApis = Current.cachedApis
-        previousIsCatalyst = Current.isCatalyst
+        previousIsCatalyst = Current.isMac
         let servers = FakeServerManager(initial: 0)
         server = servers.add(identifier: .init(rawValue: "server-1"), serverInfo: .fake())
         Current.servers = servers
         let api = HomeAssistantAPI(server: server)
         api.connection = HAMockConnection()
         Current.cachedApis = [server.identifier: api]
-        Current.isCatalyst = false
+        Current.isMac = false
         state = OnboardingStateObservable()
         viewModel = RecoveredServerReauthViewModel(server: server, state: state)
     }
@@ -34,7 +34,7 @@ final class RecoveredServerReauthViewModelTests: XCTestCase {
     override func tearDown() {
         Current.servers = previousServers
         Current.cachedApis = previousApis
-        Current.isCatalyst = previousIsCatalyst
+        Current.isMac = previousIsCatalyst
         super.tearDown()
     }
 
@@ -101,7 +101,7 @@ final class RecoveredServerReauthViewModelTests: XCTestCase {
     }
 
     func testTheImportIsASheetOnIOS() {
-        Current.isCatalyst = false
+        Current.isMac = false
         _ = viewModel.importClientCertificate()
 
         XCTAssertNotNil(viewModel.certificateImportSheetBinding.wrappedValue)
@@ -114,7 +114,7 @@ final class RecoveredServerReauthViewModelTests: XCTestCase {
     }
 
     func testTheImportIsAPageOnCatalyst() {
-        Current.isCatalyst = true
+        Current.isMac = true
         _ = viewModel.importClientCertificate()
 
         XCTAssertNil(viewModel.certificateImportSheetBinding.wrappedValue)

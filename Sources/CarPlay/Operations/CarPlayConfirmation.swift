@@ -1,3 +1,4 @@
+#if !os(macOS)
 import CarPlay
 import Shared
 
@@ -56,3 +57,4 @@ enum CarPlayConfirmation {
         return CPAlertTemplate(titleVariants: [question], actions: [cancel, confirm])
     }
 }
+#endif

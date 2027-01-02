@@ -188,9 +188,14 @@ public final class AppDatabaseSuspension {
     /// The defaults are the real system behaviors; tests inject recorders into a dedicated instance
     /// so parallel suites can't interfere through shared state.
     init(
-        suspendsDatabase: Bool = !Current.isCatalyst,
+        suspendsDatabase: Bool = !Current.isMac,
         performExpiringActivity: @escaping (String, @escaping (Bool) -> Void) -> Void = { reason, block in
+            #if os(macOS)
+            // A Mac does not suspend the app: the activity never expires.
+            block(false)
+            #else
             ProcessInfo.processInfo.performExpiringActivity(withReason: reason, using: block)
+            #endif
         },
         postNotification: @escaping (Notification.Name) -> Void = { name in
             NotificationCenter.default.post(name: name, object: nil)

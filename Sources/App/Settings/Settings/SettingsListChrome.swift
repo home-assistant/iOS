@@ -37,7 +37,7 @@ struct SettingsListChrome: ViewModifier {
             .toolbar {
                 if isRoot {
                     ToolbarItem(placement: .navigationBarLeading) {
-                        if !Current.sceneManager.supportsMultipleScenes || !Current.isCatalyst {
+                        if !Current.sceneManager.supportsMultipleScenes || !Current.isMac {
                             CloseButton {
                                 dismiss()
                             }

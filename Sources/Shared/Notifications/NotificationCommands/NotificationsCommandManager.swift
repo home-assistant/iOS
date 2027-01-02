@@ -20,10 +20,10 @@ public class NotificationCommandManager {
     public init() {
         register(command: "request_location_update", handler: HandlerLocationUpdate())
         register(command: "clear_notification", handler: HandlerClearNotification())
-        #if os(iOS)
+        #if !os(watchOS)
         register(command: "update_complications", handler: HandlerUpdateComplications())
-        #if !targetEnvironment(macCatalyst)
-        if #available(iOS 17.2, *) {
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        if #available(iOS 17.2, macOS 14.2, *) {
             register(command: "live_activity", handler: HandlerStartOrUpdateLiveActivity())
         }
         #endif
@@ -56,7 +56,7 @@ public class NotificationCommandManager {
         // Support data.live_update: true — the same field Android uses for Live Updates.
         // A single YAML automation can target both platforms with no platform-specific keys.
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        if #available(iOS 17.2, *), hadict["live_update"] as? Bool == true,
+        if #available(iOS 17.2, macOS 14.2, *), hadict["live_update"] as? Bool == true,
            let handler = commands["live_activity"] {
             return handler.handle(hadict)
         }
@@ -74,7 +74,7 @@ public class NotificationCommandManager {
     }
 
     public func updateComplications() -> Promise<Void> {
-        #if os(iOS)
+        #if !os(watchOS)
         HandlerUpdateComplications().handle([:])
         #else
         return .value(())
@@ -120,7 +120,7 @@ private struct HandlerClearNotification: NotificationCommandHandler {
         // confirm id, when present, lets the app report back so the extension can have the server
         // re-send the end through APNs when the app is suspended.
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        if #available(iOS 17.2, *), let tag = payload["tag"] as? String, !tag.isEmpty {
+        if #available(iOS 17.2, macOS 14.2, *), let tag = payload["tag"] as? String, !tag.isEmpty {
             if Current.isAppExtension {
                 LiveActivityPendingEnd.handOff(tag: tag, payload: payload)
                 return .value(())
@@ -145,7 +145,7 @@ private struct HandlerClearNotification: NotificationCommandHandler {
     }
 }
 
-#if os(iOS)
+#if !os(watchOS)
 private struct HandlerUpdateComplications: NotificationCommandHandler {
     func handle(_ payload: [String: Any]) -> Promise<Void> {
         Promise<Void> { seal in
@@ -163,7 +163,9 @@ private struct HandlerUpdateComplications: NotificationCommandHandler {
         }
     }
 }
+#endif
 
+#if os(iOS) || os(macOS)
 private struct HandlerUpdateWidgets: NotificationCommandHandler {
     func handle(_ payload: [String: Any]) -> Promise<Void> {
         Current.Log.verbose("Reloading widgets triggered by notification command")

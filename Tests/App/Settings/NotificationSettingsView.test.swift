@@ -6,7 +6,7 @@ import Testing
 import UIKit
 import UserNotifications
 
-// Serialized: the tests swap `Current.isCatalyst`, which concurrent tests would race on.
+// Serialized: the tests swap `Current.isMac`, which concurrent tests would race on.
 @Suite(.sharedState)
 struct NotificationSettingsViewTests {
     @MainActor
@@ -111,10 +111,10 @@ struct NotificationSettingsViewTests {
         #expect(UIApplication.shared.applicationIconBadgeNumber == 0)
     }
 
-    private func withCatalyst(_ isCatalyst: Bool, _ body: () throws -> Void) rethrows {
-        let previous = Current.isCatalyst
-        Current.isCatalyst = isCatalyst
-        defer { Current.isCatalyst = previous }
+    private func withCatalyst(_ isMac: Bool, _ body: () throws -> Void) rethrows {
+        let previous = Current.isMac
+        Current.isMac = isMac
+        defer { Current.isMac = previous }
         try body()
     }
 

@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 
 extension CarPlayCamerasTemplate {
@@ -6,3 +7,4 @@ extension CarPlayCamerasTemplate {
         CarPlayCamerasTemplate(viewModel: .init(isOpened: isOpened))
     }
 }
+#endif

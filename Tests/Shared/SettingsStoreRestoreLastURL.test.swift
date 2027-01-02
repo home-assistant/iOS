@@ -7,14 +7,14 @@ final class SettingsStoreRestoreLastURLTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        originalIsCatalyst = Current.isCatalyst
-        Current.isCatalyst = false
+        originalIsCatalyst = Current.isMac
+        Current.isMac = false
         removePersistedKeys()
     }
 
     override func tearDown() {
         removePersistedKeys()
-        Current.isCatalyst = originalIsCatalyst
+        Current.isMac = originalIsCatalyst
         super.tearDown()
     }
 
@@ -29,7 +29,7 @@ final class SettingsStoreRestoreLastURLTests: XCTestCase {
 
     func testDefaultsToEnabledOnCatalyst() {
         // Catalyst hides the toggle, so the enabled default is the only way restore works there
-        Current.isCatalyst = true
+        Current.isMac = true
         XCTAssertTrue(Current.settingsStore.restoreLastURL)
     }
 

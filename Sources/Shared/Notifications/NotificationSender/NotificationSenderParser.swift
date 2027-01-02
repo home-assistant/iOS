@@ -1,7 +1,11 @@
 import Foundation
 import SharedPush
-import UIKit
 import UserNotifications
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
 
 public enum NotificationSenderParser {
     public static func parse(from content: UNNotificationContent) -> NotificationSenderInfo? {

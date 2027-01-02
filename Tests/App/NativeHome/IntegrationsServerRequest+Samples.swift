@@ -180,7 +180,7 @@ extension IntegrationsServerRequest {
     }
 
     /// One of every request the other panels make: what several read, Bluetooth, MQTT, radio
-    /// frequency and Modbus.
+    /// frequency, Modbus and Serial.
     static var otherSamples: [IntegrationsServerRequest] {
         [
             .common(.configEntries(domain: "zha")),
@@ -194,6 +194,7 @@ extension IntegrationsServerRequest {
             .mqtt(.explorerDetails(.artifact("a1"))),
             .radioFrequency(.list),
             .modbus(.connections), .modbus(.configEntries),
+            .serial(.ports),
         ]
     }
 

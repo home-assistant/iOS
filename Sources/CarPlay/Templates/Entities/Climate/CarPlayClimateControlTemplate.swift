@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import CarPlay
 import Foundation
 import HAKit
@@ -278,7 +279,7 @@ final class CarPlayClimateControlTemplate: CarPlayTemplateProvider {
         onIncrease: @escaping () -> Void,
         onDecrease: @escaping () -> Void
     ) -> [CPListSection] {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             return [
                 CPListSection(items: [valueItem], header: header, sectionIndexTitle: nil),
                 CPListSection(items: [stepTilesItem(onIncrease: onIncrease, onDecrease: onDecrease)]),
@@ -295,7 +296,7 @@ final class CarPlayClimateControlTemplate: CarPlayTemplateProvider {
         )]
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     private func stepTilesItem(
         onIncrease: @escaping () -> Void,
         onDecrease: @escaping () -> Void
@@ -407,3 +408,4 @@ final class CarPlayClimateControlTemplate: CarPlayTemplateProvider {
         navigator?.pushTemplateWithinDepthLimit(selectionTemplate, animated: true, completion: nil)
     }
 }
+#endif

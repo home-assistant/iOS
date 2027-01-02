@@ -1,5 +1,65 @@
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
+#if os(macOS)
+/// Wakes the screensaver on a key press, a click, or the pointer moving further than a nudge of the desk.
+final class MacInputWakeView: NSView {
+    private static let wakeDistanceThreshold: CGFloat = 12
+    var onWake: (() -> Void)?
+    private var initialPointerLocation: CGPoint?
+
+    override var acceptsFirstResponder: Bool { true }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard window != nil else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            window?.makeFirstResponder(self)
+        }
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(
+            rect: .zero,
+            options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+            owner: self
+        ))
+    }
+
+    override func keyDown(with event: NSEvent) {
+        onWake?()
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        onWake?()
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        pointerMoved(to: convert(event.locationInWindow, from: nil))
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        initialPointerLocation = nil
+    }
+
+    func pointerMoved(to point: CGPoint) {
+        guard let anchor = initialPointerLocation else {
+            initialPointerLocation = point
+            return
+        }
+        if hypot(point.x - anchor.x, point.y - anchor.y) >= Self.wakeDistanceThreshold {
+            initialPointerLocation = point
+            onWake?()
+        }
+    }
+}
+#else
 final class MacInputWakeView: UIView {
     private static let wakeDistanceThreshold: CGFloat = 12
     var onWake: (() -> Void)?
@@ -51,3 +111,4 @@ final class MacInputWakeView: UIView {
         }
     }
 }
+#endif

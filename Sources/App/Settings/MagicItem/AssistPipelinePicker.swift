@@ -75,6 +75,7 @@ struct AssistPipelinePicker: View {
                         }
                     }
                 }
+                .listRowButton()
                 .searchable(text: $searchTerm)
                 .onAppear {
                     fetchPipelines()

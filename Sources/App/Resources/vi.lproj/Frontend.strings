@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Chế độ lặp lại";
 "ui::card::media_player::shuffle" = "Trộn bài";
 "ui::card::media_player::sound_mode" = "Chế độ âm thanh";
+"ui::card::media_player::source" = "Nguồn";
 "ui::card::media_player::turn_off" = "Tắt";
 "ui::card::media_player::turn_on" = "Bật";
 "ui::card::media_player::volume" = "Âm lượng";
@@ -376,7 +377,11 @@
 "ui::components::media-browser::no_items" = "Không có mục nào";
 "ui::components::media-browser::play" = "Phát";
 "ui::components::media-browser::this_device" = "Thiết bị này";
+"ui::components::media-browser::tts::action_pick" = "Chọn";
+"ui::components::media-browser::tts::action_play" = "Nói";
 "ui::components::media-browser::tts::copy_voice_id" = "Sao chép ID giọng nói";
+"ui::components::media-browser::tts::example_message" = "Xin chào {name}, bạn có thể phát bất kỳ văn bản nào trên bất kỳ trình phát đa phương tiện nào được hỗ trợ!";
+"ui::components::media-browser::tts::message" = "Thông điệp";
 "ui::components::media-browser::tts::selected_voice_id" = "ID giọng nói đã chọn";
 "ui::components::mount-picker::error::fetch_mounts" = "Đã xảy ra lỗi khi tải vị trí.";
 "ui::components::mount-picker::error::no_supervisor" = "Bộ nhớ không được hỗ trợ trong bản cài đặt của bạn.";
@@ -2870,6 +2875,11 @@
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "Phiên bản Home Assistant này không thể truyền phát nhật ký.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Đang chờ nhận thông báo nhật ký từ {integration}…";
 "ui::panel::config::integrations::config_entry::manuf" = "của {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Gỡ cài đặt";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Giữ";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Gỡ cài đặt không thành công. Vui lòng kiểm tra nhật ký của Home Assistant để biết thêm chi tiết.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} được tải xuống từ {marketplace}. Các tập tin của nó vẫn còn trên hệ thống của bạn và {marketplace} sẽ tiếp tục kiểm tra các bản cập nhật cho đến khi bạn gỡ cài đặt nó.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Cũng gỡ cài đặt {name}?";
 "ui::panel::config::integrations::config_entry::no_area" = "Không có khu vực";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Không có thiết bị hoặc thực thể nào";
 "ui::panel::config::integrations::config_entry::part_of" = "Một phần của";
@@ -3034,8 +3044,45 @@
 "ui::panel::config::logs::show_condensed_logs" = "Hiển thị nhật ký cô đọng";
 "ui::panel::config::logs::show_full_logs" = "Hiện nhật ký thô";
 "ui::panel::config::logs::supervisor_logs" = "Nhật ký giám sát";
+"ui::panel::config::lorawan::add_device" = "Thêm thiết bị";
+"ui::panel::config::lorawan::add_device_dialog::choose_connection" = "Chọn kết nối";
+"ui::panel::config::lorawan::add_device_dialog::instructions" = "Để thêm thiết bị vào kết nối này, vui lòng truy cập bảng điều khiển quản trị.";
+"ui::panel::config::lorawan::add_device_dialog::no_console" = "Kết nối này không cung cấp URL của bảng điều khiển quản trị.";
+"ui::panel::config::lorawan::add_device_dialog::open_console" = "Mở bảng điều khiển quản trị";
+"ui::panel::config::lorawan::all_connections" = "Tất cả các kết nối";
+"ui::panel::config::lorawan::application" = "Ứng dụng";
+"ui::panel::config::lorawan::battery" = "Pin";
+"ui::panel::config::lorawan::connection" = "Kết nối";
+"ui::panel::config::lorawan::dev_eui" = "DevEUI";
 "ui::panel::config::lorawan::device" = "Thiết bị";
 "ui::panel::config::lorawan::devices" = "Thiết bị";
+"ui::panel::config::lorawan::downlink_margin" = "Biên độ ngưng kết nối";
+"ui::panel::config::lorawan::external_power" = "Nguồn điện bên ngoài";
+"ui::panel::config::lorawan::gateway" = "Cổng";
+"ui::panel::config::lorawan::gateways" = "Cổng kết nối trên đường truyền cuối cùng";
+"ui::panel::config::lorawan::last_join" = "Lần tham gia cuối cùng";
+"ui::panel::config::lorawan::last_status" = "Lần báo cáo tình trạng cuối cùng";
+"ui::panel::config::lorawan::last_uplink" = "Lần kết nối cuối cùng";
+"ui::panel::config::lorawan::no_devices" = "Không tìm thấy thiết bị LoRaWAN nào";
+"ui::panel::config::lorawan::not_observed" = "Không quan sát thấy";
+"ui::panel::config::lorawan::overview::connections" = "Kết nối";
+"ui::panel::config::lorawan::overview::devices_count" = "{count} {count, plural, one {thiết bị} other {thiết bị}}";
+"ui::panel::config::lorawan::overview::load_error" = "Không thể tải kết nối LoRaWAN.";
+"ui::panel::config::lorawan::overview::network" = "Mạng của tôi";
+"ui::panel::config::lorawan::overview::no_connections" = "Hiện không có kết nối LoRaWAN nào.";
+"ui::panel::config::lorawan::overview::show_map" = "Hiển thị bản đồ";
+"ui::panel::config::lorawan::overview::total_connections" = "{count} {count, plural, one {kết nối} other {kết nối}}";
+"ui::panel::config::lorawan::rssi" = "RSSI";
+"ui::panel::config::lorawan::search" = "Tìm kiếm thiết bị hoặc kết nối";
+"ui::panel::config::lorawan::snr" = "SNR";
+"ui::panel::config::lorawan::support::integration_not_configured" = "Thiết lập bộ tích hợp thiết bị để thêm thiết bị này vào Home Assistant.";
+"ui::panel::config::lorawan::support::missing_identity" = "Không thể xác định loại thiết bị.";
+"ui::panel::config::lorawan::support::unsupported_model" = "Mẫu thiết bị này không được hỗ trợ bởi bất kỳ cấu hình bộ tích hợp nào.";
+"ui::panel::config::lorawan::title" = "LoRaWAN";
+"ui::panel::config::lorawan::topology::load_error" = "Không thể tải mạng LoRaWAN.";
+"ui::panel::config::lorawan::topology::search" = "Tìm thiết bị hoặc cổng kết nối";
+"ui::panel::config::lorawan::topology::title" = "Mạng LoRaWAN";
+"ui::panel::config::lorawan::topology::unobserved" = "Không quan sát thấy cổng kết nối nào";
 "ui::panel::config::lovelace::dashboards::cant_edit_yaml" = "Bảng điều khiển được tạo ra trong YAML không thể được sửa từ giao diện người dùng. Thay đổi chúng trong configuration.yaml.";
 "ui::panel::config::lovelace::dashboards::caption" = "Bảng điều khiển";
 "ui::panel::config::lovelace::dashboards::conf_mode::yaml" = "Tập tin YAML";
@@ -3702,6 +3749,35 @@
   other {tập lệnh}\
 }";
 "ui::panel::config::script::trace::edit_script" = "Sửa tập lệnh";
+"ui::panel::config::serial::available" = "Có sẵn";
+"ui::panel::config::serial::available_description" = "Các cổng này được kết nối nhưng không được bất kỳ ứng dụng hoặc bộ tích hợp nào sử dụng.";
+"ui::panel::config::serial::can_be_used_with" = "Có thể sử dụng với {integrations}";
+"ui::panel::config::serial::connected" = "Đã kết nối";
+"ui::panel::config::serial::connected_description" = "Các cổng này được sử dụng bởi ít nhất một ứng dụng hoặc bộ tích hợp.";
+"ui::panel::config::serial::consumer_not_running" = "{name} (không hoạt động)";
+"ui::panel::config::serial::disconnected" = "Đã ngắt kết nối";
+"ui::panel::config::serial::disconnected_description" = "Các cổng này được sử dụng bởi một ứng dụng hoặc bộ tích hợp nhưng hiện chưa được kết nối.";
+"ui::panel::config::serial::discovered_by" = "Được phát hiện bởi {integration}, thiết lập nó";
+"ui::panel::config::serial::fields::bcd_device" = "Phiên bản thiết bị";
+"ui::panel::config::serial::fields::description" = "Mô tả";
+"ui::panel::config::serial::fields::device" = "Thiết bị";
+"ui::panel::config::serial::fields::interface_description" = "Mô tả giao diện";
+"ui::panel::config::serial::fields::interface_number" = "Số giao diện";
+"ui::panel::config::serial::fields::manufacturer" = "Nhà sản xuất";
+"ui::panel::config::serial::fields::pid" = "Mã sản phẩm";
+"ui::panel::config::serial::fields::resolved_device" = "Thiết bị đã được giải quyết";
+"ui::panel::config::serial::fields::serial_number" = "Số sê-ri";
+"ui::panel::config::serial::fields::vid" = "Mã nhà cung cấp";
+"ui::panel::config::serial::loading_error" = "Không thể tải cổng nối tiếp";
+"ui::panel::config::serial::no_ports" = "Không tìm thấy cổng nối tiếp nào";
+"ui::panel::config::serial::port_information" = "Thông tin cổng";
+"ui::panel::config::serial::serial_number" = "Số sê-ri: {serial_number}";
+"ui::panel::config::serial::status_disconnected" = "Các cổng đã bị ngắt kết nối";
+"ui::panel::config::serial::status_ok" = "Tất cả các cổng đều được kết nối";
+"ui::panel::config::serial::status_summary" = "{in_use}/{total} cổng được kết nối đang sử dụng";
+"ui::panel::config::serial::status_summary_disconnected" = "{count} đã ngắt kết nối";
+"ui::panel::config::serial::title" = "Số sê-ri";
+"ui::panel::config::serial::used_by_modbus" = "Được sử dụng bởi Modbus";
 "ui::panel::config::ssdp::copy_to_clipboard" = "Sao chép vào khay nhớ tạm";
 "ui::panel::config::ssdp::discovery_information" = "Thông tin khám phá";
 "ui::panel::config::ssdp::name" = "Tên";
@@ -5005,6 +5081,7 @@ Mẹo: Đăng ký theo dõi loại sự kiện cụ thể hơn, hoặc sử dụ
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Lượng tiêu thụ điện carbon thấp";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Không thể tính toán được lượng điện carbon thấp đã tiêu thụ";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Bạn đang so sánh khoảng thời gian {start} với khoảng thời gian {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Khác";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Mức tiêu thụ được báo cáo quá cao";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Mức tiêu thụ không được theo dõi";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Thay đổi loại biểu đồ";
@@ -5041,6 +5118,8 @@ Mẹo: Đăng ký theo dõi loại sự kiện cụ thể hơn, hoặc sử dụ
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Lượng điện xuất khẩu vào lưới điện";
 "ui::panel::lovelace::cards::energy::no_data" = "Không có dữ liệu để hiển thị. Có thể mất tối đa 2 giờ để dữ liệu mới đến sau khi bạn định cấu hình bảng điều khiển năng lượng.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Không có dữ liệu cho giai đoạn này.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Mức tiêu thụ";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Mức tiêu thụ điện năng";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Thẻ này cho biết lượng điện mà ngôi nhà của bạn tiêu thụ đến từ các nguồn tại chỗ (như tấm pin mặt trời hoặc pin).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Không thể tính được khả năng tự cung tự cấp";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Tự túc";
@@ -5284,8 +5363,228 @@ Mẹo: Đăng ký theo dõi loại sự kiện cụ thể hơn, hoặc sử dụ
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Màn hình điều khiển này sẽ bị xóa.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Màn hình này và tất cả các mục của nó sẽ bị xóa.";
 "ui::panel::lovelace::views::unnamed_view" = "Chế độ xem không tên";
+"ui::panel::marketplace::column::available_version" = "Phiên bản có sẵn";
+"ui::panel::marketplace::column::downloads" = "Số lần tải";
 "ui::panel::marketplace::column::installed_version" = "Phiên bản đã cài đặt";
+"ui::panel::marketplace::column::last_updated" = "Hoạt động";
+"ui::panel::marketplace::column::name" = "Tên kho lưu trữ";
+"ui::panel::marketplace::column::source" = "Nguồn";
+"ui::panel::marketplace::column::stars" = "Số sao";
+"ui::panel::marketplace::column::status" = "Trạng thái";
+"ui::panel::marketplace::column::type" = "Loại";
+"ui::panel::marketplace::common::install" = "Cài đặt";
+"ui::panel::marketplace::common::learn_more" = "Tìm hiểu thêm";
+"ui::panel::marketplace::common::reload" = "Tải lại";
+"ui::panel::marketplace::common::repository" = "Kho lưu trữ";
+"ui::panel::marketplace::common::retry" = "Thử lại";
+"ui::panel::marketplace::common::show" = "Hiện chi tiết";
+"ui::panel::marketplace::common::type::integration" = "Bộ tích hợp";
+"ui::panel::marketplace::common::type::plugin" = "Bảng điều khiển";
+"ui::panel::marketplace::common::type::template" = "Bản mẫu";
 "ui::panel::marketplace::common::type::theme" = "Chủ đề giao diện";
+"ui::panel::marketplace::common::uninstall" = "Gỡ cài đặt";
+"ui::panel::marketplace::common::unknown_error" = "Lỗi không xác định, hãy kiểm tra nhật ký của Home Assistant";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Bạn chưa thêm bất kỳ kho lưu trữ nào từ liên kết.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Một số kho lưu trữ không thể bị xóa.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Xóa không thành công";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Trước tiên hãy gỡ cài đặt nó";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {Kho lưu trữ đã chọn hiện không còn hiển thị trong {marketplace}. Bạn có thể thêm lại sau.}\
+  other {{count} kho lưu trữ đã chọn hiện không còn hiển thị trong {marketplace} nữa. Bạn có thể thêm chúng lại sau.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Xóa các kho lưu trữ đã chọn?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "Nó hiện không còn hiển thị trên {marketplace} nữa. Bạn có thể thêm lại sau.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "Xóa {name} khỏi danh sách?";
+"ui::panel::marketplace::custom_repositories::title" = "Kho lưu trữ tùy chỉnh";
+"ui::panel::marketplace::dashboard::empty_header" = "Hiện chưa có gì trong {marketplace}";
+"ui::panel::marketplace::dashboard::empty_text" = "{marketplace} lấy danh sách từ danh mục cộng đồng, hiện chưa thể truy cập được. Danh sách sẽ hiển thị ở đây sau khi được tải xong.";
+"ui::panel::marketplace::dashboard::no_data" = "Không tìm thấy kho lưu trữ nào phù hợp với tìm kiếm và bộ lọc";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Không tìm thấy kho lưu trữ";
+"ui::panel::marketplace::dashboard::search" = "Tìm {number} {number, plural,\
+  one {kho lưu trữ}\
+  other {kho lưu trữ}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "Kết nối GitHub hiện không hoạt động. Vui lòng cấu hình lại bộ tích hợp {marketplace} để kết nối lại với GitHub.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "Đã đạt đến giới hạn số lần truy cập API của GitHub. {marketplace} sẽ hoạt động trở lại sau khi giới hạn được đặt lại.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "Bộ tích hợp {marketplace} đã bị loại bỏ.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "{marketplace} hiện không khả dụng, vui lòng kiểm tra nhật ký Home Assistant để biết thêm thông tin.";
+"ui::panel::marketplace::dialog::disabled::title" = "{marketplace} đã bị vô hiệu hóa";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Bỏ qua";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {Kho lưu trữ mới sẽ không còn được đánh dấu là mới nữa.}\
+  other {{count} kho lưu trữ mới sẽ không còn được đánh dấu là mới nữa.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Bỏ qua các kho lưu trữ mới?";
+"ui::panel::marketplace::dialog::error::title" = "Lỗi";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "Thao tác này sẽ xóa {count, plural, one {mục} other {# mục}} với các thiết bị và thực thể của họ, và gỡ cài đặt {name}. Việc này không thể đảo ngược được.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Xóa và gỡ cài đặt {name}?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Xóa và gỡ cài đặt";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Đã bỏ qua";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} vẫn đang được thiết lập, và thiết lập đó chạy trên các tập tin mà {marketplace} đã cài đặt. Nếu không có chúng, nó sẽ không tải được và để lại các thiết bị và thực thể của nó. Hãy xóa nó trước, hoặc để {marketplace} tự xóa và gỡ cài đặt {name} giúp bạn.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} đang được sử dụng";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Xem bộ tích hợp";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Bao gồm";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Các bản cập nhật sẽ bao gồm các phiên bản được đánh dấu là bản phát hành trước trên GitHub, chẳng hạn như phiên bản beta và phiên bản ứng cử viên phát hành. Chúng dành cho người thử nghiệm và có thể chứa các thay đổi không ổn định. Nếu bạn loại bỏ chúng sau này, bản phát hành trước đã cài đặt sẽ vẫn được giữ nguyên cho đến khi có phiên bản ổn định mới hơn.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Bao gồm các bản phát hành trước của {name}?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Bạn muốn làm điều đó ngay bây giờ không?";
+"ui::panel::marketplace::dialog::reload::description" = "Bạn cần tải lại trình duyệt để sử dụng các tài nguyên đã được cập nhật.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "Không thể xác minh cấu hình của một số kho lưu trữ được chọn.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "Không thể kiểm tra kho lưu trữ";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Một số kho lưu trữ không thể gỡ cài đặt.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Gỡ cài đặt không thành công";
+"ui::panel::marketplace::dialog::uninstall::message" = "Thao tác này sẽ xóa các tập tin mà {marketplace} đã cài đặt cho ứng dụng.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {Kho lưu trữ đã chọn sẽ được gỡ cài đặt. Thao tác này sẽ xóa các tập tin mà {marketplace} đã cài đặt cho kho lưu trữ đó.}\
+  other {{count} kho lưu trữ đã chọn sẽ bị gỡ cài đặt. Thao tác này sẽ xóa các tập tin mà {marketplace} đã cài đặt cho chúng.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {Kho lưu trữ đã chọn} other {{count} kho lưu trữ được chọn}} sẽ bị gỡ cài đặt. {in_use, plural, one {Các thiết lập của một trong số chúng} other {Các thiết lập của # trong số chúng}} sẽ bị xóa cùng với các thiết bị và thực thể của nó. Việc này không thể đảo ngược.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Gỡ cài đặt các kho lưu trữ đã chọn?";
+"ui::panel::marketplace::dialog::uninstall::title" = "Gỡ cài đặt {name}?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Việc thêm kho lưu trữ yêu cầu kết nối GitHub. Khi bạn chọn Thêm, hệ thống sẽ yêu cầu bạn kết nối với GitHub trước.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Thêm những thứ chưa có trong {marketplace}, trực tiếp từ trang của chúng trên GitHub. Giống như mọi thứ trong {marketplace}, chúng được tạo ra bởi cộng đồng và chưa được dự án Home Assistant kiểm tra hoặc thẩm định.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "Liên kết GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "Địa chỉ trang của nó trên GitHub, ví dụ như https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Thêm từ liên kết GitHub";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Loại";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Chức năng mà nó bổ sung cho Home Assistant. Tài liệu hướng dẫn của nó thường ghi rõ đó là chức năng gì.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Chỗ này có thể chứa nhiều thứ khác nhau. Hãy chọn loại bạn muốn thêm vào.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Không thể hiểu được tính năng này bổ sung gì cho Home Assistant. Hãy tự xác định xem nó có tác dụng gì.";
+"ui::panel::marketplace::dialog_install::already_installing" = "Quá trình cài đặt đang diễn ra, vui lòng chờ.";
+"ui::panel::marketplace::dialog_install::install_failed" = "Quá trình cài đặt thất bại. Vui lòng kiểm tra nhật ký của Home Assistant để biết thêm chi tiết.";
+"ui::panel::marketplace::dialog_install::install_intro" = "Quá trình này cài đặt {name} phiên bản {version} trong Home Assistant.";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} đã được cài đặt";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} không được thiết lập từ giao diện người dùng. Tài liệu hướng dẫn giải thích cách thiết lập và sử dụng nó. Home Assistant sẽ tải chức năng này sau khi khởi động lại.";
+"ui::panel::marketplace::dialog_install::loading" = "Đang tải kho lưu trữ";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Các tài nguyên trên bảng điều khiển của bạn được quản lý bằng YAML, vì vậy hãy thêm tài nguyên này vào cấu hình của bạn sau khi cài đặt:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "Bạn tự chịu rủi ro khi cài đặt phần mềm này";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} do {authors} tạo ra. Nó không được dự án Home Assistant thẩm định hoặc hỗ trợ.";
+"ui::panel::marketplace::dialog_install::no_releases" = "Không còn phiên bản nào khác để lựa chọn.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "Phiên bản cũ hơn có thể vẫn hoạt động, hãy chọn một phiên bản bên dưới.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Bản phát hành trước";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "Quá trình này cài đăt lại phiên bản {version} của {name}.";
+"ui::panel::marketplace::dialog_install::release" = "Phiên bản";
+"ui::panel::marketplace::dialog_install::release_installed" = "Đã cài đặt";
+"ui::panel::marketplace::dialog_install::release_latest" = "Mới nhất";
+"ui::panel::marketplace::dialog_install::release_warning" = "Để quay lại phiên bản trước đó, khôi phục từ bản sao lưu là cách an toàn hơn.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "Không thể tải các phiên bản.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Tôi hiểu rằng điều này sẽ thay thế bộ tích hợp sẵn có";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "Điều này thay thế cho bộ tích hợp {domain} sẵn có";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} sử dụng tên miền {domain}. Tên miền này thuộc về một bộ tích hợp đi kèm với Home Assistant. Sau khi khởi động lại, Home Assistant sẽ tải tên miền này thay vì bộ tích hợp sẵn có, cho tất cả mọi thứ bạn đã thiết lập với nó. Các thiết bị và dịch vụ bạn đã thiết lập có thể ngừng hoạt động. Các bản sửa lỗi và cải tiến cho bộ tích hợp sẵn có sẽ không còn được cập nhật qua Home Assistant nữa, và dự án Home Assistant không thể hỗ trợ giải quyết các sự cố do nó gây ra. Để quay lại bộ tích hợp sẵn có, hãy gỡ cài đặt nó và khởi động lại Home Assistant.";
+"ui::panel::marketplace::dialog_install::restart" = "Home Assistant cần khởi động lại để bắt đầu sử dụng phiên bản mới.";
+"ui::panel::marketplace::dialog_install::update_intro" = "Quá trình này cập nhật {name} từ phiên bản {installed} thành {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Xem tài liệu";
+"ui::panel::marketplace::discover::intro" = "Được tạo ra bởi các thành viên trong cộng đồng và chia sẻ với mọi người. Dưới đây là một vài ví dụ để bạn bắt đầu, hoặc bạn có thể xem toàn bộ.";
+"ui::panel::marketplace::discover::popular" = "Phổ biến";
+"ui::panel::marketplace::discover::see_all" = "Xem tất cả";
+"ui::panel::marketplace::discover::title" = "Biến Home Assistant thành của bạn";
+"ui::panel::marketplace::discover::updated" = "Mới được cập nhật gần đây";
+"ui::panel::marketplace::entry::disabled" = "{marketplace} đã bị vô hiệu hóa. Hãy kích hoạt nó trên trang bộ tích hợp để sử dụng.";
+"ui::panel::marketplace::entry::failed" = "Không thể tải {marketplace}, vui lòng kiểm tra nhật ký Home Assistant để biết thêm thông tin.";
+"ui::panel::marketplace::entry::failed_reason" = "Không thể tải {marketplace}: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Mở trang bộ tích hợp";
+"ui::panel::marketplace::entry::retrying" = "{marketplace} chưa thể khởi động, sẽ thử lại sau một lát";
+"ui::panel::marketplace::filters::connectivity" = "Kết nối";
+"ui::panel::marketplace::filters::integration_category" = "Danh mục";
+"ui::panel::marketplace::filters::source" = "Nguồn";
+"ui::panel::marketplace::filters::status" = "Trạng thái";
+"ui::panel::marketplace::filters::type" = "Loại";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Kết nối với GitHub để thêm kho lưu trữ tùy chỉnh. {repository}, sau đó hãy mở lại liên kết.";
+"ui::panel::marketplace::github::connect" = "Kết nối GitHub";
+"ui::panel::marketplace::github::rate_limited" = "GitHub giới hạn số lần {marketplace} có thể truy cập mà không cần kết nối GitHub. Hãy thử lại sau, hoặc kết nối GitHub để có giới hạn cao hơn.";
+"ui::panel::marketplace::github::rate_limited_title" = "Đã đạt giới hạn của GitHub";
+"ui::panel::marketplace::load_failed" = "{marketplace} không thể tải dữ liệu: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Kho lưu trữ tùy chỉnh";
+"ui::panel::marketplace::menu::dismiss" = "Bỏ qua các kho lưu trữ mới";
+"ui::panel::marketplace::menu::documentation" = "Tài liệu";
+"ui::panel::marketplace::menu::download_source" = "Tải xuống mã nguồn";
+"ui::panel::marketplace::my::add_repository_description" = "Thêm kho lưu trữ tùy chỉnh {repository} vào {marketplace}?";
+"ui::panel::marketplace::my::add_repository_title" = "Thêm kho lưu trữ tùy chỉnh";
+"ui::panel::marketplace::my::error" = "Đã xảy ra lỗi không xác định";
+"ui::panel::marketplace::my::faq_link" = "Câu hỏi thường gặp về Home Assistant";
+"ui::panel::marketplace::my::not_supported" = "Việc chuyển hướng này không được hỗ trợ. Vui lòng kiểm tra {link} về các chuyển hướng được hỗ trợ và phiên bản mà chúng được giới thiệu.";
+"ui::panel::marketplace::my::repository_not_found" = "Không tìm thấy kho lưu trữ {repository}";
+"ui::panel::marketplace::not_loaded" = "{marketplace} hiện không khả dụng. Nó không tải được ở chế độ phục hồi hoặc khi không khởi động được, hãy kiểm tra nhật ký Home Assistant để biết thêm thông tin.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {Đã tải xuống {count} lần}\
+  other {Đã tải xuống {count} lần}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Lần cập nhật cuối cùng trên GitHub {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Được tạo ra bởi {authors}, {count, plural,\
+  one {một trong số nhiều người}\
+  other {một số trong số rất nhiều người}\
+} đang chia sẻ sản phẩm của mình với cộng đồng Home Assistant. Sản phẩm này chưa được dự án Home Assistant kiểm tra hoặc thẩm định.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Được tạo ra bởi một trong số nhiều người đang chia sẻ sản phẩm của mình với cộng đồng Home Assistant. Sản phẩm này chưa được dự án Home Assistant kiểm tra hoặc thẩm định.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "Hiện không có vấn đề nào hoặc yêu cầu kéo tồn đọng trên GitHub";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} vấn đề hoặc yêu cầu kéo còn tồn đọng trên GitHub}\
+  other {{count} vấn đề và yêu cầu kéo còn tồn đọng trên GitHub}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} ngôi sao trên GitHub}\
+  other {{count} ngôi sao trên GitHub}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Được tạo ra bởi cộng đồng";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Trình theo dõi sự cố";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Đã bao gồm các bản phát hành trước";
+"ui::panel::marketplace::repository::details::requires" = "Yêu cầu Home Assistant {version} hoặc mới hơn";
+"ui::panel::marketplace::repository::details::source_code" = "Xem mã nguồn";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Cập nhật Home Assistant, hoặc chọn phiên bản cũ hơn bằng tùy chọn \"Cài đặt phiên bản khác\" trong menu.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} đã được cài đặt và thiết lập.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} đã cài đặt xong. Hãy thiết lập để bắt đầu sử dụng.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} đã cài đặt xong. Việc thiết lập không được thực hiện thông qua giao diện người dùng, tài liệu hướng dẫn của nó giải thích cách thiết lập và sử dụng.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Mở bộ tích hợp";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Mở hồ sơ";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} đã được cài đặt và thêm vào tài nguyên bảng điều khiển của bạn. Thêm nó vào bảng điều khiển từ trình chỉnh sửa bảng điều khiển.";
+"ui::panel::marketplace::repository::next_step::restart" = "Home Assistant cần khởi động lại để bắt đầu sử dụng {name}.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Khởi động lại Home Assistant";
+"ui::panel::marketplace::repository::next_step::set_up" = "Thiết lập";
+"ui::panel::marketplace::repository::next_step::template" = "{name} đã được cài đặt. Tài liệu hướng dẫn của nó giải thích cách sử dụng nó trong các bản mẫu của bạn.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} đã được cài đặt. Chọn nó trong hồ sơ của bạn để sử dụng.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "Phiên bản mới nhất cần có Home Assistant {version} hoặc mới hơn.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "Phiên bản mới nhất cần phiên bản Home Assistant mới hơn.";
+"ui::panel::marketplace::repository::status::available" = "Phiên bản {version} có thể cài đặt.";
+"ui::panel::marketplace::repository::status::not_installed" = "Chưa được cài đặt";
+"ui::panel::marketplace::repository::status::pending_restart" = "Cần khởi động lại";
+"ui::panel::marketplace::repository::status::update_available" = "Có bản cập nhật";
+"ui::panel::marketplace::repository::version_installed" = "Phiên bản {version} đã được cài đặt";
+"ui::panel::marketplace::repository::version_skipped" = "Phiên bản {installed} đã được cài đặt, bỏ qua {version}";
+"ui::panel::marketplace::repository::version_update" = "Phiên bản {installed} đã được cài đặt, hiện đã có {version}";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Bỏ qua mục mới";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Loại trừ các bản phát hành trước";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Bao gồm các bản phát hành trước";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Cài đặt phiên bản khác";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Trình theo dõi sự cố";
+"ui::panel::marketplace::repository_menu::reinstall" = "Cài đặt lại";
+"ui::panel::marketplace::repository_menu::update_information" = "Làm mới thông tin";
+"ui::panel::marketplace::repository_source::catalog" = "Danh mục cộng đồng";
+"ui::panel::marketplace::repository_source::custom" = "Kho lưu trữ tùy chỉnh";
+"ui::panel::marketplace::repository_status::default" = "Có sẵn";
+"ui::panel::marketplace::repository_status::installed" = "Đã cài đặt";
+"ui::panel::marketplace::repository_status::new" = "Mới";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Có bản cập nhật";
+"ui::panel::marketplace::repository_status::update_skipped" = "Đã bỏ qua quá trình cập nhật";
+"ui::panel::marketplace::tabs::add_from_link" = "Thêm từ liên kết";
+"ui::panel::marketplace::tabs::browse" = "Duyệt";
+"ui::panel::marketplace::tabs::discover" = "Khám phá";
+"ui::panel::marketplace::tabs::installed" = "Đã cài đặt";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# cập nhật}\
+  other {# cập nhật}\
+}";
+"ui::panel::marketplace::warning::continue" = "Tiếp tục";
+"ui::panel::marketplace::warning::go_back" = "Trở lại";
+"ui::panel::marketplace::warning::intro" = "Các mục trong {marketplace} được tạo ra bởi những người đóng góp trong cộng đồng và không được dự án Home Assistant thẩm định. Hãy coi chúng như các phần bổ sung cho bất kỳ phần mềm nào khác. ";
+"ui::panel::marketplace::warning::mindful::monitor" = "Hãy theo dõi hệ thống của bạn sau khi cài đặt.";
+"ui::panel::marketplace::warning::mindful::read" = "Hãy đọc tài liệu hướng dẫn và hiểu rõ những thay đổi mà mục này mang lại.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Nếu có sự cố xảy ra, hãy gỡ cài đặt ngay lập tức.";
+"ui::panel::marketplace::warning::mindful_title" = "Vì vậy hãy lưu tâm";
+"ui::panel::marketplace::warning::risks::access" = "Truy cập và điều khiển mọi thứ trong Home Assistant";
+"ui::panel::marketplace::warning::risks::data" = "Chia sẻ dữ liệu của bạn với người khác";
+"ui::panel::marketplace::warning::risks::internet" = "Kết nối internet";
+"ui::panel::marketplace::warning::risks::stability" = "Làm chậm hoặc gây lỗi cho Home Assistant";
+"ui::panel::marketplace::warning::risks_title" = "Bất cứ thứ gì bạn cài đặt đều có thể";
+"ui::panel::marketplace::warning::title" = "Trước khi cài đặt từ {marketplace}";
+"ui::panel::marketplace::warning::understand" = "Tôi hiểu những rủi ro và đồng ý";
 "ui::panel::my::component_not_loaded" = "Phiên bản Home Assistant của bạn không hỗ trợ chuyển hướng này. Bạn cần bộ tích hợp {integration} để sử dụng chuyển hướng này.";
 "ui::panel::my::documentation" = "tài liệu";
 "ui::panel::my::download_app" = "Nhấn vào đây để tải ứng dụng";

@@ -231,8 +231,12 @@ extension DashboardConfigStrings {
             case .device: FrontendStrings.uiPanelConfigDevicesDisabledByDevice
             case .hass, .unknown: FrontendStrings.uiPanelConfigAutomationEditorTriggersTypeHomeassistantLabel
             }
-            return isService ? Config.DeviceDisabledBy.service(by) : L10n.NativeHome.Config
-                .DeviceDisabledBy.device(by)
+            return FrontendStrings.format(FrontendStrings.uiDialogsDeviceRegistryDetailEnabledCause, [
+                "type": isService
+                    ? FrontendStrings.uiDialogsDeviceRegistryDetailTypeService
+                    : FrontendStrings.uiDialogsDeviceRegistryDetailTypeDevice,
+                "cause": by,
+            ])
         }
         strings.entriesAttention = attention(_:count:state:)
         strings.automationsEmptyTitle = FrontendStrings.uiPanelConfigAutomationPickerEmptyHeader

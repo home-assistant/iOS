@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Shared
 import SwiftUI
 import UIKit
@@ -21,3 +22,4 @@ enum CarPlayDashboardColor {
         DashboardColor.color(named: name).map { UIColor($0) }
     }
 }
+#endif

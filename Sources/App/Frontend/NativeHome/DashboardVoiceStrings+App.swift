@@ -109,7 +109,10 @@ extension DashboardVoiceStrings {
         strings.tryMessageExample = FrontendStrings.uiDialogsTtsTryMessageExample
         strings.tryMessagePlaceholder = FrontendStrings.uiDialogsTtsTryMessagePlaceholder
         strings.tryPlay = FrontendStrings.uiPanelConfigCloudAccountTtsDialogPlay
-        strings.tryUnableToLoad = Words.tryUnableToLoad
+        strings.tryUnableToLoad = FrontendStrings.format(
+            FrontendStrings.uiPanelConfigCloudAccountTtsUnableLoadExample,
+            ["error": ""]
+        ).trimmingCharacters(in: .whitespaces)
         strings.tryErrorPlaying = FrontendStrings.uiPanelConfigCloudAccountTtsErrorPlayingAudio
         strings.devicesTitle = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDevicesTitle
         strings.devicesDevice = FrontendStrings.uiPanelConfigVoiceAssistantsAssistantsPipelineDevicesDevice

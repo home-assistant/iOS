@@ -99,6 +99,7 @@ struct TTSVoicePickerView: View {
                 }
             }
         }
+        .listRowButton()
         .overlay {
             if voiceGroups == nil {
                 ProgressView()

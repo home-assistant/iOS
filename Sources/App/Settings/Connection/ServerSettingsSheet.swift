@@ -25,7 +25,7 @@ struct ServerSettingsSheet<Content: View>: View {
         }
         .interactiveDismissDisabled(isCloseDisabled)
         .modify { view in
-            if #available(iOS 18.0, *), let zoomSourceID, let transitionNamespace {
+            if #available(iOS 18.0, macOS 15.0, *), let zoomSourceID, let transitionNamespace {
                 view.navigationTransition(.zoom(sourceID: zoomSourceID, in: transitionNamespace))
             } else {
                 view

@@ -10,6 +10,7 @@ extension NativeTabBarViewModel {
         additionalServers: [Server] = [],
         isAdmin: Bool = true,
         overlayState: WebFrontendOverlayState? = nil,
+        nativeHomeState: NativeHomeState? = nil,
         suiteName: String = "NativeTabBarPreview"
     ) -> NativeTabBarViewModel {
         let server = ServerFixture.standard
@@ -36,6 +37,7 @@ extension NativeTabBarViewModel {
             ),
             overlayState: overlayState,
             tabBarState: NativeTabBarState(),
+            nativeHomeState: nativeHomeState,
             extrasStore: NativeTabBarExtrasStore(userDefaults: userDefaults),
             servers: { [server] + additionalServers }
         )

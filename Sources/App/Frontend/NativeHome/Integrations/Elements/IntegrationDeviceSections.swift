@@ -22,7 +22,7 @@ struct IntegrationDeviceSections<Host: DashboardIntegrationsHost>: View {
                 Section {
                     ForEach(block.alerts) { alert in
                         HAAlertView(alert.text, alertType: alert.level)
-                            .listRowInsets(EdgeInsets())
+                            .dashboardBoxedRow()
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
                     }

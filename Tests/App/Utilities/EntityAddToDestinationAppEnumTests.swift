@@ -9,7 +9,8 @@ struct EntityAddToDestinationAppEnumTests {
     @Test("The watch takes the domains its home screen can render")
     func watchSupportsWatchAddableDomains() {
         #expect(EntityAddToDestinationAppEnum.appleWatch.supports(entityId: "light.kitchen"))
-        #expect(!EntityAddToDestinationAppEnum.appleWatch.supports(entityId: "camera.porch"))
+        #expect(EntityAddToDestinationAppEnum.appleWatch.supports(entityId: "media_player.kitchen"))
+        #expect(!EntityAddToDestinationAppEnum.appleWatch.supports(entityId: "calendar.family"))
     }
 
     @Test("CarPlay takes the domains quick access can render")
@@ -40,15 +41,15 @@ struct EntityAddToDestinationAppEnumTests {
     @MainActor
     @Test("CarPlay quick access is an iPhone's alone")
     func carPlayIsAvailableOnAnIPhoneOnly() {
-        let previousIsCatalyst = Current.isCatalyst
-        defer { Current.isCatalyst = previousIsCatalyst }
+        let previousIsCatalyst = Current.isMac
+        defer { Current.isMac = previousIsCatalyst }
 
-        Current.isCatalyst = false
+        Current.isMac = false
         #expect(
             EntityAddToDestinationAppEnum.carPlay.isAvailable == (UIDevice.current.userInterfaceIdiom == .phone)
         )
 
-        Current.isCatalyst = true
+        Current.isMac = true
         #expect(!EntityAddToDestinationAppEnum.carPlay.isAvailable)
         #expect(!EntityAddToDestinationAppEnum.appleWatch.isAvailable)
         #expect(EntityAddToDestinationAppEnum.macToolbar.isAvailable)

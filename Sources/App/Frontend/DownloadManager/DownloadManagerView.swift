@@ -1,7 +1,7 @@
 import Shared
 import SwiftUI
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 struct DownloadManagerView: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -22,12 +22,12 @@ struct DownloadManagerView: View {
                 viewModel.cancelDownload()
 
                 // For mac the file should remain in the download folder to keep expected behavior
-                if !Current.isCatalyst {
+                if !Current.isMac {
                     viewModel.deleteFile()
                 }
             }
             .onChange(of: viewModel.finished) { _, newValue in
-                if newValue, Current.isCatalyst {
+                if newValue, Current.isMac {
                     URLOpener.shared.open(AppConstants.DownloadsDirectory, options: [:], completionHandler: nil)
                 }
             }
@@ -65,7 +65,7 @@ struct DownloadManagerView: View {
         let checkmark = Image(systemSymbol: .checkmark)
             .foregroundStyle(.green)
             .font(.system(size: 100))
-        if #available(iOS 18, *) {
+        if #available(iOS 18, macOS 15, *) {
             checkmark
                 .symbolEffect(
                     .bounce,
@@ -82,7 +82,7 @@ struct DownloadManagerView: View {
             Text(verbatim: L10n.DownloadManager.Finished.title)
                 .font(.title.bold())
             if let url = viewModel.lastURLCreated {
-                if Current.isCatalyst {
+                if Current.isMac {
                     Button {
                         URLOpener.shared.open(AppConstants.DownloadsDirectory, options: [:], completionHandler: nil)
                     } label: {
@@ -132,7 +132,7 @@ struct DownloadManagerView: View {
 }
 
 #Preview {
-    if #available(iOS 17.0, *) {
+    if #available(iOS 17.0, macOS 14.0, *) {
         DownloadManagerView(viewModel: .init())
     } else {
         Text("Hey there")

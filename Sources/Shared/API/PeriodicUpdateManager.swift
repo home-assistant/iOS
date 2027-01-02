@@ -1,11 +1,10 @@
-#if os(iOS)
+#if !os(watchOS)
 import Foundation
 import PromiseKit
-import UIKit
 
 public class PeriodicUpdateManager {
-    public let applicationStateGetter: () -> UIApplication.State
-    public init(applicationStateGetter: @escaping () -> UIApplication.State) {
+    public let applicationStateGetter: () -> ApplicationState
+    public init(applicationStateGetter: @escaping () -> ApplicationState) {
         self.applicationStateGetter = applicationStateGetter
     }
 
@@ -18,7 +17,7 @@ public class PeriodicUpdateManager {
     }
 
     public static var supportsBackgroundPeriodicUpdates: Bool {
-        Current.isCatalyst || Current.isAppExtension
+        Current.isMac || Current.isAppExtension
     }
 
     public func invalidatePeriodicUpdateTimer(forBackground: Bool = false) {

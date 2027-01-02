@@ -219,6 +219,28 @@ struct DebugDatabaseTransferTests {
         }
     }
 
+    /// Another device holds the same Home Assistant under an identifier of its own.
+    @Test func importKeepsWidgetsOfAServerKnownUnderAnotherIdentifier() async throws {
+        let sourceDatabase = try makeTransferDatabase()
+        try seedCustomWidgets(in: sourceDatabase, serverId: validServerId)
+        let url = try withTransferTestWorld(database: sourceDatabase) { _ in
+            try DebugDatabaseTransfer.exportURL(part: .customWidgets)
+        }
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        try await withTransferTestWorld { _ in
+            let servers = FakeServerManager(initial: 0)
+            servers.add(identifier: "other-device", serverInfo: .fake())
+            Current.servers = servers
+
+            let summary = try await DebugDatabaseTransfer.importPayload(from: url, part: .customWidgets)
+
+            #expect(summary.customWidgets == 1)
+            let widgets = try CustomWidget.widgets()
+            #expect(widgets?.first?.items.map(\.serverId) == ["other-device"])
+        }
+    }
+
     @Test func importFailsWhenThePostImportCleanupFails() async throws {
         let sourceDatabase = try makeTransferDatabase()
         try seedCarPlayConfiguration(in: sourceDatabase, serverId: validServerId)

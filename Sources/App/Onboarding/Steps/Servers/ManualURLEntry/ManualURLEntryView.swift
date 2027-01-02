@@ -26,7 +26,7 @@ struct ManualURLEntryView: View {
     var body: some View {
         // On Mac Catalyst this view is pushed as a page (the navigation bar provides Back), while
         // iOS presents it as a sheet that brings its own navigation chrome and close button.
-        if Current.isCatalyst {
+        if Current.isMac {
             content
         } else {
             NavigationView {

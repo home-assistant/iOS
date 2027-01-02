@@ -1,8 +1,12 @@
 import Foundation
 import ImageIO
 @preconcurrency import Intents
-import UIKit
 import UserNotifications
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
 
 public protocol NotificationCommunicationDecorator {
     func decorate(
@@ -79,9 +83,11 @@ public final class NotificationCommunicationDecoratorImpl: NotificationCommunica
             sender: person,
             attachments: nil
         )
+        #if !os(macOS)
         if groupName != nil {
             intent.setImage(image, forParameterNamed: \.speakableGroupName)
         }
+        #endif
         await withCheckedContinuation { continuation in
             let interaction = INInteraction(intent: intent, response: nil)
             interaction.direction = .incoming
@@ -163,7 +169,7 @@ public final class NotificationCommunicationDecoratorImpl: NotificationCommunica
     }
 
     private static func makeMDIImage(name: String, foreground: UIColor, background: UIColor) -> INImage? {
-        #if os(iOS)
+        #if !os(watchOS)
         return INImage(
             icon: MaterialDesignIcons(serversideValueNamed: name, fallback: .bellIcon),
             foreground: foreground,
@@ -187,7 +193,7 @@ public final class NotificationCommunicationDecoratorImpl: NotificationCommunica
         guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, downsampleOptions) else {
             return nil
         }
-        #if os(iOS)
+        #if !os(watchOS)
         return UIImage(cgImage: thumbnail).pngData()
         #else
         return nil

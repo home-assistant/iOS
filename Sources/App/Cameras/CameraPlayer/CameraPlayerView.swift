@@ -36,6 +36,11 @@ struct CameraPlayerView: View {
     @State private var supportsTwoWayAudio = false
 
     private let controlSize: CGFloat = 44
+    #if os(macOS)
+    /// AppKit draws a menu item's image at the size it comes in, so the picker's stills are made as
+    /// small as a menu row.
+    private let snapshotThumbnailSize = CGSize(width: 32, height: 32)
+    #endif
 
     init(
         server: Server,
@@ -283,7 +288,7 @@ struct CameraPlayerView: View {
         // Core only reports two-way audio for a camera it can stream over WebRTC with the Labs
         // preview switched on, so nothing else needs checking here. Catalyst has no microphone
         // stream, as the frontend is told through `hasCameraMicrophoneStream`.
-        supportsTwoWayAudio = (outcome.capabilities?.twoWayAudio ?? false) && !Current.isCatalyst
+        supportsTwoWayAudio = (outcome.capabilities?.twoWayAudio ?? false) && !Current.isMac
         playback.start(with: CameraStreamPlan.players(for: outcome))
     }
 
@@ -330,7 +335,11 @@ struct CameraPlayerView: View {
             guard cache.shouldFetch(key) else { continue }
             do {
                 let image = try await api.getCameraSnapshot(cameraEntityID: camera.entityId).asyncValue()
+                #if os(macOS)
+                let thumbnail = makeThumbnail(of: image)
+                #else
                 let thumbnail = await image.byPreparingThumbnail(ofSize: CGSize(width: 120, height: 120)) ?? image
+                #endif
                 cache.store(thumbnail, for: key)
                 cameraSnapshots[camera.entityId] = thumbnail
             } catch {
@@ -339,6 +348,20 @@ struct CameraPlayerView: View {
             }
         }
     }
+
+    #if os(macOS)
+    private func makeThumbnail(of image: UIImage) -> UIImage {
+        let scale = min(
+            snapshotThumbnailSize.width / image.size.width,
+            snapshotThumbnailSize.height / image.size.height
+        )
+        guard scale.isFinite, scale < 1 else { return image }
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+    #endif
 
     /// Non-private for tests.
     func switchCamera(to entityId: String) {

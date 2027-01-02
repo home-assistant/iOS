@@ -86,6 +86,43 @@ struct NativeTabBarContainerViewRenderTests {
     }
 
     @available(iOS 26, *)
+    @Test("The bell opens the app's own notifications over the tabs, and closing them takes them down")
+    func theBellOpensTheNotificationsOverTheTabs() async throws {
+        let viewModel = NativeTabBarViewModel.preview(
+            overlayState: WebFrontendOverlayState(),
+            suiteName: "NativeTabBarContainerViewRenderTests.notifications"
+        )
+        let controller = UIHostingController(rootView: NativeTabBarContainerView(
+            viewModel: viewModel,
+            webViewController: nil,
+            frontendOpacity: 1,
+            frontendIgnoredSafeAreaEdges: .all,
+            onNeedsWebViewController: {}
+        ))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        defer {
+            controller.dismiss(animated: false)
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        controller.view.layoutIfNeeded()
+        let bell = try #require(viewModel.notificationsItem)
+
+        viewModel.open(bell)
+        try await settle(window, until: { _ in controller.presentedViewController != nil })
+        #expect(controller.presentedViewController != nil)
+        // The way out is at the leading edge, as on the app's other sheets.
+        try await settle(window, until: { _ in !Self.leadingItems(ofSheetOver: controller).isEmpty })
+        #expect(Self.leadingItems(ofSheetOver: controller).count == 1)
+
+        viewModel.showsNotifications = false
+        try await settle(window, until: { _ in controller.presentedViewController == nil })
+        #expect(controller.presentedViewController == nil)
+    }
+
+    @available(iOS 26, *)
     @Test("An Assist tab in the last slot takes the bar's search position")
     func anAssistTabInTheLastSlotTakesTheSearchPosition() async throws {
         let viewModel = NativeTabBarViewModel.preview(

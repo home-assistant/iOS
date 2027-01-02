@@ -87,7 +87,7 @@ struct ConnectionURLView: View {
         }
         .background {
             // Only Mac Catalyst presents the import from UIKit; elsewhere the host would only take up layout.
-            if Current.isCatalyst {
+            if Current.isMac {
                 ClientCertificateImportFormSheet(request: viewModel.clientCertificateFormSheetRequest)
             }
         }
@@ -170,7 +170,9 @@ struct ConnectionURLView: View {
     private var urlTextField: some View {
         TextField(viewModel.placeholder, text: $viewModel.url)
             .foregroundColor(.haPrimary)
+        #if !os(macOS)
             .textContentType(.URL)
+        #endif
             .keyboardType(.URL)
             .autocapitalization(.none)
             .autocorrectionDisabled()

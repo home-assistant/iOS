@@ -1,3 +1,4 @@
+#if !os(macOS)
 import AppIntents
 
 /// The scripts offered to the widget: the configuration's server's with the template source, every
@@ -18,3 +19,4 @@ struct WidgetDetailsScriptOptionsProvider: DynamicOptionsProvider {
         ))
     }
 }
+#endif

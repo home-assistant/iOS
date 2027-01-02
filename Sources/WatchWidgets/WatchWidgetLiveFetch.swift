@@ -353,9 +353,10 @@ enum WatchWidgetLiveFetch {
         }
         let effectiveUnit = config.unitOverride.flatMap { $0.isEmpty ? nil : $0 } ?? resolvedUnit
         let unit = config.showsUnit() ? effectiveUnit : nil
+        let precision = readDatabase { try config.resolvedValuePrecision($0) } ?? nil
         return (
             LiveValue(
-                value: format(rawValue, unit: unit, precision: config.valuePrecision),
+                value: format(rawValue, unit: unit, precision: precision),
                 state: state,
                 attributes: attributes
             ),
@@ -382,18 +383,20 @@ enum WatchWidgetLiveFetch {
     // MARK: - App-group persistence
 
     private static func readConfigs() -> [WatchComplicationConfig] {
+        readDatabase { try WatchComplicationConfig.fetchAll($0) } ?? []
+    }
+
+    private static func readDatabase<Value>(_ read: (Database) throws -> Value) -> Value? {
         guard let container = FileManager.default
             .containerURL(forSecurityApplicationGroupIdentifier: WatchWidgetConstants.appGroupID) else {
-            return []
+            return nil
         }
         let dbURL = container.appendingPathComponent("databases/App.sqlite")
-        guard FileManager.default.fileExists(atPath: dbURL.path) else { return [] }
+        guard FileManager.default.fileExists(atPath: dbURL.path) else { return nil }
         var config = Configuration()
         config.readonly = true
-        guard let queue = try? DatabaseQueue(path: dbURL.path, configuration: config) else { return [] }
-        return (try? queue.read { db in
-            try WatchComplicationConfig.fetchAll(db)
-        }) ?? []
+        guard let queue = try? DatabaseQueue(path: dbURL.path, configuration: config) else { return nil }
+        return try? queue.read(read)
     }
 
     private static func applyUpdates(_ updates: [String: LiveValue], configs: [WatchComplicationConfig]) {

@@ -10,8 +10,9 @@ struct OnboardingServersListView: View {
         static let manualEntryTransitionID = "manual-entry"
     }
 
+    /// Set to leave the screen. The list does not read `\.dismiss` itself, see `DismissWhenModifier`.
+    @State private var isDismissRequested = false
     @Namespace private var manualEntryGeometry
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
@@ -103,11 +104,7 @@ struct OnboardingServersListView: View {
         .onDisappear {
             onDisappear()
         }
-        .onChange(of: viewModel.shouldDismiss) { newValue in
-            if newValue {
-                dismiss()
-            }
-        }
+        .dismiss(when: viewModel.shouldDismiss || isDismissRequested)
         .onChange(of: viewModel.discoveredInstances) { newValue in
             if newValue.count == 1 {
                 scheduleAutoConnect()
@@ -168,7 +165,7 @@ struct OnboardingServersListView: View {
     }
 
     private func autoConnectPresented(onCatalyst: Bool) -> Binding<Bool> {
-        guard Current.isCatalyst == onCatalyst else { return .constant(false) }
+        guard Current.isMac == onCatalyst else { return .constant(false) }
         return $isAutoConnectPresented
     }
 
@@ -251,17 +248,17 @@ struct OnboardingServersListView: View {
     private var toolbarItems: some ToolbarContent {
         // Cancel for the add-server sheet lives here (not on the onboarding container) so it isn't
         // shown on top of the auth flow's pages, which bring their own chrome.
-        if onboardingStyle.insertsCancelButton, !Current.isCatalyst {
+        if onboardingStyle.insertsCancelButton, !Current.isMac {
             ToolbarItem(placement: .topBarLeading) {
                 Button(L10n.cancelLabel) {
-                    dismiss()
+                    isDismissRequested = true
                 }
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
             if prefillURL != nil {
                 CloseButton {
-                    dismiss()
+                    isDismissRequested = true
                 }
             } else if viewModel.manualInputLoading {
                 // Loading happens when URL is manually inputed by user
@@ -269,7 +266,7 @@ struct OnboardingServersListView: View {
                     .progressViewStyle(.circular)
             } else {
                 Button(action: {
-                    if Current.isCatalyst {
+                    if Current.isMac {
                         URLOpener.shared.open(
                             AppConstants.WebURLs.homeAssistantGetStarted,
                             options: [:],
@@ -364,7 +361,7 @@ struct OnboardingServersListView: View {
 
     private func rejectInvitation() {
         if onboardingStyle == .secondary {
-            dismiss()
+            isDismissRequested = true
             return
         }
         rejectedInvitation = true
@@ -444,7 +441,7 @@ struct OnboardingServersListView: View {
 
     private var manualInputButton: some View {
         Button(action: {
-            if Current.isCatalyst {
+            if Current.isMac {
                 showManualInputPage = true
             } else {
                 // Hold back the container's mTLS sheet while ours is up; released in the sheet's

@@ -525,7 +525,7 @@ final class OnboardingAuthStepDeviceNamingTests: XCTestCase {
     private func withServers(_ servers: [Server], _ body: () throws -> Void) rethrows {
         let previousServers = Current.servers
         let previousVendorID = Current.device.identifierForVendor
-        let previousIsCatalyst = Current.isCatalyst
+        let previousIsCatalyst = Current.isMac
         let prefs = Current.settingsStore.prefs
         let keys = [
             SettingsStore.integrationDeviceIDKey,
@@ -537,7 +537,7 @@ final class OnboardingAuthStepDeviceNamingTests: XCTestCase {
         defer {
             Current.servers = previousServers
             Current.device.identifierForVendor = previousVendorID
-            Current.isCatalyst = previousIsCatalyst
+            Current.isMac = previousIsCatalyst
             for (key, value) in zip(keys, previousValues) {
                 prefs.set(value, forKey: key)
             }
@@ -549,7 +549,7 @@ final class OnboardingAuthStepDeviceNamingTests: XCTestCase {
         }
         Current.servers = manager
         Current.device.identifierForVendor = { "this-device" }
-        Current.isCatalyst = false
+        Current.isMac = false
         keys.forEach(prefs.removeObject(forKey:))
         prefs.set(true, forKey: RegistrationOwnership.earlierRegistrationsAdoptedKey)
         try body()

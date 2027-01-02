@@ -1,3 +1,4 @@
+#if os(iOS)
 import Foundation
 import Shared
 import UIKit
@@ -12,7 +13,7 @@ final class WindowSizeObserver: NSObject {
         self.activity = activity
         super.init()
 
-        guard Current.isCatalyst else { return }
+        guard Current.isMac else { return }
         startObserving()
     }
 
@@ -32,3 +33,4 @@ final class WindowSizeObserver: NSObject {
         observation = nil
     }
 }
+#endif

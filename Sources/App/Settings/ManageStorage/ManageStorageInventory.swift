@@ -19,7 +19,7 @@ enum ManageStorageInventory {
 
     static func items(
         paths: ManageStoragePaths,
-        isCatalyst: Bool
+        isMac: Bool
     ) -> [ManageStorageItem] {
         protectingRowsThatHoldProtectedData(in: [
             ManageStorageItem(
@@ -146,7 +146,7 @@ enum ManageStorageInventory {
                 category: .downloads,
                 // On Mac the app writes straight into the user's own Downloads folder, which holds
                 // files no part of this app put there.
-                protection: isCatalyst ? .protected(.outsideAppControl) : .deletable,
+                protection: isMac ? .protected(.outsideAppControl) : .deletable,
                 source: .files(paths.downloads)
             ),
             ManageStorageItem(

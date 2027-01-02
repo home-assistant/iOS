@@ -559,20 +559,25 @@ struct NativeTabBarViewModelTests {
         #expect(sut.selection == .panel(id: "alpha"))
     }
 
-    @Test("Notifications reveal the frontend and open the drawer; header pages open from More")
+    @Test("Notifications open in the app's own screen over the tab that is on; header pages open from More")
     func headerItemsOpen() throws {
         let sut = makeFixture("headerOpen").sut
         var navigated: [String] = []
-        var notificationsShown = 0
+        var drawersShown = 0
         sut.sidebar.onNavigate = { navigated.append($0) }
-        sut.sidebar.onShowNotifications = { notificationsShown += 1 }
+        sut.sidebar.onShowNotifications = { drawersShown += 1 }
         let notifications = try #require(sut.notificationsItem)
         let profile = try #require(sut.profileItem)
 
         sut.didSelect(.more)
+        #expect(!sut.showsNotifications)
         sut.open(notifications)
-        #expect(notificationsShown == 1)
-        #expect(sut.selection == .panel(id: "home"))
+        // The frontend's drawer is not asked for, and the More tab stays on its list.
+        #expect(sut.showsNotifications)
+        #expect(drawersShown == 0)
+        #expect(sut.selection == .more)
+        #expect(!sut.moreShowsFrontend)
+        #expect(sut.notifications.notifications.isEmpty)
 
         sut.open(profile)
         #expect(navigated == ["/profile"])
@@ -583,6 +588,19 @@ struct NativeTabBarViewModelTests {
         #expect(navigated == ["/profile", "/alpha"])
         sut.didSelect(.panel(id: "alpha"))
         #expect(navigated == ["/profile", "/alpha", "/alpha"])
+    }
+
+    @Test("With the native home on, the bell asks its pages for the notifications, which present them")
+    func nativeHomeNotificationsAreItsPagesToPresent() throws {
+        let sut = makeFixture("nativeNotifications", isNativeHome: true).sut
+        var asked = 0
+        sut.sidebar.onShowNotifications = { asked += 1 }
+        let notifications = try #require(sut.notificationsItem)
+
+        sut.open(notifications)
+
+        #expect(asked == 1)
+        #expect(!sut.showsNotifications)
     }
 
     @Test("App Settings opens the settings sheet zooming out of the More tab's gear")
@@ -752,6 +770,27 @@ struct NativeTabBarViewModelTests {
         #expect(sut.selection == .more)
         #expect(!sut.moreShowsFrontend)
         #expect(!sut.isShowingMorePage)
+    }
+
+    @Test("With the native home on, the profile opens over whatever is on screen, which stays where it is")
+    func nativeHomeProfileOpensInPlace() throws {
+        let sut = makeFixture("nativeProfile", isNativeHome: true).sut
+        var navigated: [String] = []
+        sut.sidebar.onNavigate = { navigated.append($0) }
+        let profile = try #require(sut.profileItem)
+
+        for tab in [NativeTabBarTab.panel(id: "alpha"), .more, .search] {
+            sut.didSelect(tab)
+            navigated = []
+
+            sut.open(profile)
+
+            #expect(sut.nativeHome.router.isShowingProfile)
+            #expect(sut.selection == tab)
+            #expect(!sut.isShowingMorePage)
+            #expect(navigated.isEmpty)
+            sut.nativeHome.router.isShowingProfile = false
+        }
     }
 
     @Test("The profile's server settings open over everything, the More page's cover included")

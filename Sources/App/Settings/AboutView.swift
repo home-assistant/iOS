@@ -12,7 +12,7 @@ struct AboutView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             AppleLikeListTopRowHeader(
                 image: nil,
                 headerImageAlternativeView: AnyView(
@@ -31,7 +31,7 @@ struct AboutView: View {
             Section {
                 Link(
                     L10n.About.Beta.title,
-                    destination: Current.isCatalyst ? AppConstants.WebURLs.betaMac : AppConstants.WebURLs.beta
+                    destination: Current.isMac ? AppConstants.WebURLs.betaMac : AppConstants.WebURLs.beta
                 )
 
                 NavigationLink(destination: AcknowledgementsView()) {
@@ -40,7 +40,7 @@ struct AboutView: View {
 
                 Link(
                     L10n.About.Review.title,
-                    destination: Current.isCatalyst ? AppConstants.WebURLs.reviewMac : AppConstants.WebURLs.review
+                    destination: Current.isMac ? AppConstants.WebURLs.reviewMac : AppConstants.WebURLs.review
                 )
 
                 Link(L10n.About.HelpLocalize.title, destination: AppConstants.WebURLs.translate)

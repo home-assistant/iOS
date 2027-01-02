@@ -1,4 +1,5 @@
 import SFSafeSymbols
+import Shared
 import SwiftUI
 
 /// Stands a spinner in a bar item's place while what a dashboard draws was saved from the last
@@ -15,7 +16,8 @@ struct NativeHomeConnectingIndicator: ViewModifier {
         ZStack {
             if let message {
                 ProgressView()
-                    .progressViewStyle(.circular)
+                    // A style of its own here would let the tabs' tint through.
+                    .haSystemSpinners()
                     .accessibilityLabel(message)
                     .transition(.opacity.combined(with: .scale(scale: 0.8)))
             } else {

@@ -12,15 +12,15 @@ struct GeneralSettingsView: View {
     @State private var redrawHelper: UUID = .init()
 
     var body: some View {
-        List {
+        SettingsList {
             AppleLikeListTopRowHeader(
                 image: .cogIcon,
                 title: L10n.SettingsDetails.General.title,
-                subtitle: Current.isCatalyst ? L10n.SettingsDetails.General.bodyMac : L10n.SettingsDetails.General.body
+                subtitle: Current.isMac ? L10n.SettingsDetails.General.bodyMac : L10n.SettingsDetails.General.body
             )
             appIconSelection
 
-            #if targetEnvironment(macCatalyst)
+            #if targetEnvironment(macCatalyst) || os(macOS)
             Section {
                 launchOnLogin
                 showAppInPicker
@@ -41,12 +41,18 @@ struct GeneralSettingsView: View {
                 confirmBeforeOpenURL
             }
 
-            Section(L10n.SettingsDetails.General.Page.title) {
+            Section {
                 pageZoomPicker
                 pinchZoom
                 fullScreen
                 refreshAfterInactive
                 rememberLastPage
+            } header: {
+                Text(L10n.SettingsDetails.General.Page.title)
+            } footer: {
+                if !Current.isMac {
+                    Text(L10n.SettingsDetails.General.PinchToZoom.footer)
+                }
             }
 
             EnhancedWebSecuritySettingsRow(viewModel: .init())
@@ -58,7 +64,7 @@ struct GeneralSettingsView: View {
     @ViewBuilder
     private var rememberLastPage: some View {
         // Mac has a system-level setting for state restoration
-        if !Current.isCatalyst {
+        if !Current.isMac {
             Toggle(isOn: .init(get: {
                 Current.settingsStore.restoreLastURL
             }, set: { newValue in
@@ -72,7 +78,8 @@ struct GeneralSettingsView: View {
 
     @ViewBuilder
     private var appIconSelection: some View {
-        if !Current.isCatalyst {
+        #if !os(macOS)
+        if !Current.isMac {
             Section {
                 NavigationLink(destination: AppIconSelectorView()) {
                     HStack(spacing: DesignSystem.Spaces.two) {
@@ -84,13 +91,14 @@ struct GeneralSettingsView: View {
                 }
             }
         }
+        #endif
     }
 
     @ViewBuilder
     private var openInBrowser: some View {
         let openInBrowserUserDefaultsKey = GeneralSettingsUserDefaultKey.openInBrowser.rawValue
         let openInPrivateTabUserDefaultsKey = GeneralSettingsUserDefaultKey.openInPrivateTab.rawValue
-        if !Current.isCatalyst {
+        if !Current.isMac {
             Picker(
                 L10n.SettingsDetails.General.OpenInBrowser.title,
                 selection: .init(get: {
@@ -152,7 +160,7 @@ struct GeneralSettingsView: View {
 
     @ViewBuilder
     private var pinchZoom: some View {
-        if !Current.isCatalyst {
+        if !Current.isMac {
             Toggle(isOn: .init(get: {
                 Current.settingsStore.pinchToZoom
             }, set: { newValue in
@@ -166,7 +174,7 @@ struct GeneralSettingsView: View {
 
     @ViewBuilder
     private var fullScreen: some View {
-        if !Current.isCatalyst {
+        if !Current.isMac {
             Toggle(isOn: .init(get: {
                 Current.settingsStore.fullScreen
             }, set: { newValue in
@@ -192,7 +200,7 @@ struct GeneralSettingsView: View {
 
     // MARK: - Mac
 
-    #if targetEnvironment(macCatalyst)
+    #if targetEnvironment(macCatalyst) || os(macOS)
     @ViewBuilder
     private var launchOnLogin: some View {
         let launcherIdentifier = AppConstants.BundleID.appending(".Launcher")
@@ -311,7 +319,7 @@ extension GeneralSettingsView: SettingsScreenSearchable {
             SettingsSearchEntry(L10n.SettingsDetails.General.PinchToZoom.title),
             SettingsSearchEntry(L10n.SettingsDetails.General.FullScreen.title),
         ]
-        if !Current.isCatalyst {
+        if !Current.isMac {
             entries.append(SettingsSearchEntry(L10n.SettingsDetails.General.Restoration.title))
         }
         return entries

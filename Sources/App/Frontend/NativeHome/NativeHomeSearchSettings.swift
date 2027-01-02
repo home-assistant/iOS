@@ -8,9 +8,6 @@ enum NativeHomeSearchSettings {
     private static let homeAssistantPrefix = "home_assistant."
     private static let appPrefix = "app."
 
-    /// The icon the frontend gives the blueprints.
-    static let blueprintsIcon = MaterialDesignIcons.paletteSwatchIcon
-
     static func items(hass: HomeAssistantSnapshot) -> [DashboardSearchItem] {
         let pages = NativeSettingsPage.listedGroups(components: hass.components, isAdmin: hass.user?.isAdmin == true)
             .joined()
@@ -24,16 +21,17 @@ enum NativeHomeSearchSettings {
                     icon: page.icon
                 )
             }
-        // The blueprints have no entry of their own in the frontend's settings, where they are a tab
-        // of the automations': the search finds their page by its name, for an administrator.
-        let blueprints = hass.user?.isAdmin == true ? [DashboardSearchItem(
-            kind: .setting,
-            target: .page(AutomationsRoute.blueprints.address),
-            title: FrontendStrings.uiPanelConfigBlueprintCaption,
-            secondary: L10n.Settings.NavigationBar.title,
-            keywords: [],
-            icon: Self.blueprintsIcon
-        )] : []
+        // The pages under those, such as the backups under the system's, are found by their name.
+        let subpages = NativeSettingsSubpage.listed(hass: hass).map { page in
+            DashboardSearchItem(
+                kind: .setting,
+                target: .page(page.address),
+                title: page.title,
+                secondary: L10n.Settings.NavigationBar.title,
+                keywords: [],
+                icon: page.icon
+            )
+        }
         // Help opens the documentation in a browser rather than a screen of its own, which a
         // search result cannot lead to.
         let appItems = ([SettingsItem.servers] + SettingsSection.allCases.flatMap(\.items))
@@ -48,7 +46,7 @@ enum NativeHomeSearchSettings {
                     icon: item.materialIcon
                 )
             }
-        return pages + blueprints + appItems
+        return pages + subpages + appItems
     }
 
     /// The page of Home Assistant's a setting's target names.

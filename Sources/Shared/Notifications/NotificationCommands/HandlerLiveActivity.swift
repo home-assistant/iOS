@@ -46,7 +46,7 @@ import SharedPush
 ///   data:
 ///     tag: washing-machine
 /// ```
-@available(iOS 17.2, *)
+@available(iOS 17.2, macOS 14.2, *)
 struct HandlerStartOrUpdateLiveActivity: NotificationCommandHandler {
     private enum ValidationError: Error {
         case missingTag

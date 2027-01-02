@@ -16,14 +16,14 @@ final class WebViewControllerParkingTests: XCTestCase {
     override func setUp() {
         super.setUp()
         previousCachedApis = Current.cachedApis
-        previousIsCatalyst = Current.isCatalyst
+        previousIsCatalyst = Current.isMac
     }
 
     override func tearDown() {
         // A cached API left behind stays registered with the app's sensor container.
         Current.cachedApis = previousCachedApis
         previousCachedApis = nil
-        Current.isCatalyst = previousIsCatalyst
+        Current.isMac = previousIsCatalyst
         isWindowVisible = true
         scheduledActions = []
         cancelledTimers = 0
@@ -103,7 +103,7 @@ final class WebViewControllerParkingTests: XCTestCase {
 
     /// Parking only happens on the Mac, where the web view sits below the status bar view.
     func testAVisibleWindowPutsTheFrontendBackWithItsLayout() throws {
-        Current.isCatalyst = true
+        Current.isMac = true
         let sut = makeSUT()
         let statusBarView = UIView()
         sut.view.addSubview(statusBarView)

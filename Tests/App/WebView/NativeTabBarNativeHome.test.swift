@@ -191,6 +191,36 @@ struct NativeTabBarNativeHomeTests {
         }
     }
 
+    /// The link is opened as soon as there is a frontend to open it in, before the server's pages are
+    /// known, and the page the app was closed on waits for them too: the link is the one gone to.
+    @Test func theLinkTheAppWasOpenedWithWinsOverThePageItWasClosedOn() async throws {
+        try await withNativeHome {
+            let dataSource = NativeHomeRouterDataSourceStub()
+            dataSource.knowsThePages = false
+            var moves: [String] = []
+            var native: NativeHomeFrontend?
+            let screen = HomeAssistantViewModel(
+                server: loopbackServer,
+                initialPath: "/lovelace/rooms",
+                onNativeFrontend: { frontend in
+                    native = frontend
+                    frontend.viewModel.router.dataSource = dataSource
+                    frontend.viewModel.router.onMove = { moves.append($0) }
+                    frontend.open(address: "/lovelace/garden")
+                }
+            )
+            let router = try #require(native?.viewModel.router)
+            defer { native?.viewModel.stop() }
+
+            dataSource.knowsThePages = true
+            router.dashboardDidChange()
+            let moved = await waitUntil { !moves.isEmpty }
+            #expect(moved)
+            #expect(moves == ["/lovelace/garden"])
+            withExtendedLifetime(screen) {}
+        }
+    }
+
     /// The hinge sensors read a view on screen, and there is no web view's to read.
     @available(iOS 26, *)
     @Test func theHingeIsReadWithoutAWebView() async throws {

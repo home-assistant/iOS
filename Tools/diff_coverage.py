@@ -238,7 +238,7 @@ def main():
         'lcov', type=Path, nargs='+', help="LCOV tracefiles written by Tools/xccov_to_lcov.py, merged line by line"
     )
     parser.add_argument('--base', default='origin/main', help="branch or commit the pull request targets")
-    parser.add_argument('--threshold', type=float, default=90.0, help="required coverage of changed lines")
+    parser.add_argument('--threshold', type=float, default=95.0, help="required coverage of changed lines")
     parser.add_argument('--summary', type=Path, help="Markdown summary to append to")
     parser.add_argument('--github-output', type=Path, help="GitHub Actions output file to append results to")
     parser.add_argument('--ignore', nargs='*', default=list(DEFAULT_IGNORED_PATHS), help="paths to exclude")

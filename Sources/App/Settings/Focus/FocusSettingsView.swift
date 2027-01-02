@@ -8,7 +8,7 @@ struct FocusSettingsView: View {
     @State private var newName = ""
 
     var body: some View {
-        List {
+        SettingsList {
             AppleLikeListTopRowHeader(
                 image: .moonWaningCrescentIcon,
                 title: L10n.Focus.title,

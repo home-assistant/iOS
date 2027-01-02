@@ -42,6 +42,7 @@ struct ServerActionPickerList: View {
                 }
             }
         }
+        .listRowButton()
         .searchable(text: $searchTerm)
         .navigationViewStyle(.stack)
         .toolbar {

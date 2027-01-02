@@ -3,7 +3,11 @@ import Foundation
 import GRDB
 import PromiseKit
 import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 class ZoneManager {
     let locationManager: CLLocationManager
@@ -16,6 +20,12 @@ class ZoneManager {
     private let syncExecutor: (@escaping () -> Void) -> Void
 
     private static let regionSyncQueue = DispatchQueue(label: "zone-manager-region-sync", qos: .utility)
+
+    #if os(macOS)
+    /// A Mac asks for the location permission as soon as anything listens for the location, where iOS waits
+    /// for a request. So nothing is monitored here until that question has been answered elsewhere.
+    private var isWaitingForPermission = false
+    #endif
 
     init(
         locationManager: CLLocationManager = .init(),
@@ -60,8 +70,20 @@ class ZoneManager {
     private func updateLocationManager(isInitial: Bool) {
         with(locationManager) {
             $0.delegate = collector
+            // A Mac app is never suspended, and Core Location raises an exception when an app without
+            // a location background mode asks for background updates there.
+            #if !os(macOS)
             $0.allowsBackgroundLocationUpdates = true
+            #endif
             $0.pausesLocationUpdatesAutomatically = false
+
+            #if os(macOS)
+            isWaitingForPermission = $0.authorizationStatus == .notDetermined
+            guard !isWaitingForPermission else {
+                Current.Log.info("not monitoring the location before its permission is decided")
+                return
+            }
+            #endif
 
             if Current.settingsStore.locationSources.significantLocationChange {
                 Current.Log.info("started monitoring siglog changes")
@@ -193,6 +215,10 @@ class ZoneManager {
     /// locationd, which hangs the main thread when the daemon is slow to reply (this was the app's
     /// top field hang), so they must be read off the main thread.
     private func syncNow(zones: AnyCollection<AppZone>) {
+        #if os(macOS)
+        guard locationManager.authorizationStatus != .notDetermined else { return }
+        #endif
+
         let currentRegions = locationManager.monitoredRegions
         let desiredRegions = regionFilter.regions(
             from: zones,
@@ -280,6 +306,13 @@ extension ZoneManager: ZoneManagerCollectorDelegate {
         fire(event: event)
         perform(event: event)
     }
+
+    #if os(macOS)
+    func collectorDidChangeAuthorization(_ collector: ZoneManagerCollector) {
+        guard isWaitingForPermission, locationManager.authorizationStatus != .notDetermined else { return }
+        updateLocationManager(isInitial: false)
+    }
+    #endif
 }
 
 extension ZoneManager: ZoneManagerProcessorDelegate {

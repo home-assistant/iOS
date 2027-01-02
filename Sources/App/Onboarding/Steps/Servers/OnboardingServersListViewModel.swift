@@ -143,7 +143,10 @@ final class OnboardingServersListViewModel: ObservableObject {
     }
 
     private func authenticate(to instance: DiscoveredHomeAssistant, presenter: OnboardingAuthPresenter) {
-        Current.Log.verbose("Selected instance \(instance)")
+        Current.Log.verbose(
+            "Selected instance at \(LogRedaction.redactHost(of: instance.internalOrExternalURL)), " +
+                "version \(instance.version?.description ?? "unknown")"
+        )
 
         let authentication = makeAuthentication()
 
@@ -159,7 +162,7 @@ final class OnboardingServersListViewModel: ObservableObject {
                     if let pmkError = error as? PMKError, pmkError.isCancelled {
                         /* No action needed, user cancelled flow */
                         self?.resetFlow()
-                    } else if Current.isCatalyst {
+                    } else if Current.isMac {
                         // Pushed in the same update as the pop above so the path change is atomic;
                         // a sheet is not used here because sheets don't receive mouse events
                         // reliably on Mac Catalyst.

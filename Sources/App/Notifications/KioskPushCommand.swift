@@ -32,8 +32,8 @@ enum KioskPushCommand: String, CaseIterable {
 
     /// Whether this command can run on the current platform. Hardware brightness and system volume
     /// controls are unavailable in Mac Catalyst.
-    func isSupported(isCatalyst: Bool = Current.isCatalyst) -> Bool {
-        guard isCatalyst else { return true }
+    func isSupported(isMac: Bool = Current.isMac) -> Bool {
+        guard isMac else { return true }
         switch self {
         case .setBrightness, .setVolume:
             return false
@@ -232,7 +232,7 @@ enum KioskPushCommand: String, CaseIterable {
 
     /// The toast confirming this command ran, or `nil` when the kiosk is set to take commands
     /// silently. The command itself runs either way — this is only its visual confirmation.
-    @available(iOS 18, *)
+    @available(iOS 18, macOS 15, *)
     func confirmationToast(id: String, settings: KioskSettings) -> Toast? {
         guard settings.showRemoteCommandConfirmations else { return nil }
         return Toast(

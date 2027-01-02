@@ -366,6 +366,21 @@ final class AssistViewModelTests: XCTestCase {
         XCTAssertTrue(mockTranscriber.startListeningCalled)
     }
 
+    /// A language the device cannot recognize fails before anything is recorded or asked for.
+    @MainActor
+    func testOnDeviceSTT_assistWithAudio_withAnUnknownLanguage_showsTheError() async throws {
+        sut.configuration.enableOnDeviceSTT = true
+        sut.configuration.onDeviceSTTLocaleIdentifier = "tlh"
+
+        sut.assistWithAudio()
+        for _ in 0 ..< 100 where sut.isRecording {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+
+        XCTAssertFalse(sut.isRecording)
+        XCTAssertFalse(mockAudioRecorder.startRecordingCalled)
+    }
+
     @MainActor
     func testOnDeviceSTT_assistWithAudio_whenRecordingWithText_submitsToAssist() {
         let mockTranscriber = MockSpeechTranscriber()

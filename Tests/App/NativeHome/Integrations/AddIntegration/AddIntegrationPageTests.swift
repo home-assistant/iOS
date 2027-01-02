@@ -117,12 +117,12 @@ struct AddIntegrationPageTests {
         await #expect(tap("Sonoff Zigbee", in: driver))
         await #expect(driver.waitUntil { driver.alert?.title == "Sonoff Zigbee" })
         await driver.tapAlertButton("OK")
-        // On a page, and its set-up in the same place.
+        // On a page, and its set-up on one over it.
         await #expect(says("Zigbee is not set up", in: driver))
         #expect(driver.depth == 2)
         await #expect(tap("Proceed", in: driver))
         await #expect(driver.waitUntil { driver.topTitle != "Add integration" })
-        #expect(driver.depth == 2)
+        #expect(driver.depth == 3)
         viewModel.stop()
     }
 
@@ -216,7 +216,7 @@ struct AddIntegrationPageTests {
         viewModel.stop()
     }
 
-    @Test func aLinkAsksOnAPageOfItsOwnAndGoesOnThere() async {
+    @Test func aLinkAsksOnAPageOfItsOwnAndGoesOnOverIt() async {
         let opened = OpenedURLs()
         let (viewModel, _) = await AddIntegrationStubServer.viewModel(discovered: [("hue", "Bridge")])
         _ = await waitForDiscovered(viewModel)
@@ -227,7 +227,10 @@ struct AddIntegrationPageTests {
         // Its discovered device is shown rather than its set-up.
         await #expect(driver.waitUntil { driver.topTitle == "Philips Hue" })
         await #expect(says("Set up another instance of Philips Hue", in: driver))
-        #expect(driver.depth == 1)
+        // Over the question, which the back button leads to.
+        #expect(driver.depth == 2)
+        await driver.pop()
+        await #expect(says("Do you want to set up Philips Hue?", in: driver))
         viewModel.stop()
     }
 

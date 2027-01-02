@@ -15,19 +15,19 @@ struct NotificationRateLimitView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             content
         }
         .navigationTitle(L10n.SettingsDetails.Notifications.RateLimits.header)
         .navigationBarTitleDisplayMode(.inline)
-        .modifier(ConditionalRefreshableModifier(enabled: !Current.isCatalyst) {
+        .modifier(ConditionalRefreshableModifier(enabled: !Current.isMac) {
             await viewModel.refresh()
         })
         .toolbar {
             // `if` directly inside `.toolbar` requires iOS 16+ ToolbarContentBuilder.
             // Move the conditional inside the item so it works on iOS 15 too.
             ToolbarItem(placement: .primaryAction) {
-                if Current.isCatalyst {
+                if Current.isMac {
                     Button {
                         Task { await viewModel.refresh() }
                     } label: {
@@ -155,8 +155,9 @@ final class NotificationRateLimitViewModel: ObservableObject {
     }
 
     func refresh() async {
+        guard !isRefreshing else { return }
+
         isRefreshing = true
-        defer { isRefreshing = false }
 
         do {
             let response: RateLimitResponse
@@ -166,11 +167,13 @@ final class NotificationRateLimitViewModel: ObservableObject {
             } else {
                 response = try await Self.newPromise().asyncValue
             }
+            isRefreshing = false
             state = .loaded(response)
             onChange(response)
             updateResetsIn()
         } catch {
             Current.Log.error("couldn't load rate limit: \(error)")
+            isRefreshing = false
             state = .error(error.localizedDescription)
         }
     }

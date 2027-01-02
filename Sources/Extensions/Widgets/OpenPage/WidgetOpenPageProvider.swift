@@ -3,7 +3,7 @@ import Shared
 import SwiftUI
 import WidgetKit
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 struct WidgetOpenPageProvider: AppIntentTimelineProvider {
     typealias Entry = WidgetOpenPageEntry
     typealias Intent = WidgetOpenPageAppIntent

@@ -93,9 +93,13 @@ struct ThreadCredentialDetailsView: View {
             Text(header)
                 .font(.footnote)
                 .foregroundColor(.gray)
-            Text(value)
-                .textSelection(.enabled)
-                .lineLimit(1)
+            // Not selectable: on iOS 27, touch and hold selects only part of a long value.
+            Button(value) {
+                UIPasteboard.general.string = value
+                feedbackGenerator.notificationOccurred(.success)
+            }
+            .buttonStyle(.plain)
+            .lineLimit(1)
         }
     }
 }

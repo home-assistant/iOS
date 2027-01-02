@@ -711,6 +711,7 @@ struct ComplicationRefreshRecord: Codable {
     let date: Date
     let status: ComplicationRefreshOutcome.Status
     let reason: String?
+    var lastLiveDate: Date?
 }
 
 enum WatchWidgetComplicationSnapshotStore {
@@ -861,31 +862,30 @@ enum WatchWidgetComplicationSnapshotStore {
             duration: TimeInterval
         )
         let gatherDeadline: TimeInterval = 8
-        let builds: [Int: Build] = await withTaskGroup(of: Build?.self) { group in
-            for (index, config) in configs.enumerated() {
-                group.addTask {
-                    let started = Date()
-                    let result = await WatchWidgetComplicationSnapshot.make(config: config)
-                    let duration = Date().timeIntervalSince(started)
-                    return (index, result.snapshot, result.isLive, result.failureReason, duration)
-                }
+        let maxConcurrentBuilds = 4
+        let refreshOrder = WatchComplicationRefreshOrder.sorted(
+            configs.map(\.id),
+            lastLive: readRecords(defaults).compactMapValues(\.lastLiveDate)
+        )
+        let indexById = Dictionary(
+            configs.enumerated().map { ($1.id, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let rankedIndexes = refreshOrder.compactMap { indexById[$0] }
+        let refreshPass = ComplicationStateFetcher.RefreshPass()
+        let builds: [Int: Build] = await ComplicationStateFetcher.$refreshPass.withValue(refreshPass) {
+            let ranked = await OrderedBoundedTasks.run(
+                count: rankedIndexes.count,
+                maxConcurrent: maxConcurrentBuilds,
+                deadline: gatherDeadline
+            ) { rank -> Build in
+                let index = rankedIndexes[rank]
+                let started = Date()
+                let result = await WatchWidgetComplicationSnapshot.make(config: configs[index])
+                let duration = Date().timeIntervalSince(started)
+                return (index, result.snapshot, result.isLive, result.failureReason, duration)
             }
-            // Sentinel that returns nil once the budget is spent, so a stalled build can't hold the
-            // gather open; cancelling the group then drops the stragglers' in-flight requests.
-            group.addTask {
-                try? await Task.sleep(nanoseconds: UInt64(gatherDeadline * 1_000_000_000))
-                return nil
-            }
-            var collected: [Int: Build] = [:]
-            for await build in group {
-                guard let build else { break }
-                collected[build.index] = build
-                if collected.count == configs.count {
-                    break
-                }
-            }
-            group.cancelAll()
-            return collected
+            return Dictionary(ranked.values.map { ($0.index, $0) }, uniquingKeysWith: { first, _ in first })
         }
 
         var configSnapshots: [WatchWidgetComplicationSnapshot] = []
@@ -923,27 +923,28 @@ enum WatchWidgetComplicationSnapshotStore {
                     type: .backgroundOperation,
                     payload: ["complication": config.id, "reason": reason]
                 ))
-            } else if let build {
-                // Nothing cached (e.g. just added) — show the name-only snapshot and record the error.
-                configSnapshots.append(build.snapshot)
+            } else {
+                // Nothing cached (e.g. just added) — show the name-only snapshot when the build finished,
+                // and record the error either way so the summary and diagnostics count it.
+                let reason = build.map { $0.failureReason ?? "unknown" } ?? "refresh did not finish in time"
+                if let build {
+                    configSnapshots.append(build.snapshot)
+                }
                 outcomes.append(.init(
                     id: config.id,
                     name: name,
                     status: .failed,
-                    reason: build.failureReason,
+                    reason: reason,
                     entityId: config.entityId,
                     value: nil,
-                    duration: build.duration
+                    duration: build?.duration ?? Date().timeIntervalSince(refreshStarted)
                 ))
                 Current.clientEventStore.addEvent(ClientEvent(
-                    text: "Watch complication “\(name)” "
-                        + "could not load live data (\(build.failureReason ?? "unknown"))",
+                    text: "Watch complication “\(name)” could not load live data (\(reason))",
                     type: .networkRequest,
-                    payload: ["complication": config.id, "reason": build.failureReason ?? "unknown"]
+                    payload: ["complication": config.id, "reason": reason]
                 ))
             }
-            // Otherwise the build didn't finish in time and there's nothing cached (a just-added
-            // complication) — leave it out this pass; the next refresh retries it.
         }
         write(snapshots: [.placeholder, .assist] + legacy + configSnapshots + hidden, defaults: defaults)
         persistRecords(outcomes, keepingIds: configs.map(\.id), defaults: defaults)
@@ -1062,7 +1063,8 @@ enum WatchWidgetComplicationSnapshotStore {
                 name: outcome.name,
                 date: now,
                 status: outcome.status,
-                reason: outcome.reason
+                reason: outcome.reason,
+                lastLiveDate: outcome.status == .live ? now : stored[outcome.id]?.lastLiveDate
             )
         }
         stored = stored.filter { keepingIds.contains($0.key) }

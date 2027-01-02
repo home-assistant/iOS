@@ -13,7 +13,7 @@ struct ManageStorageView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             AppleLikeListTopRowHeader(
                 image: nil,
                 headerImageAlternativeView: AnyView(
@@ -215,7 +215,7 @@ struct ManageStorageView: View {
     NavigationView {
         ManageStorageView(viewModel: ManageStorageViewModel(
             paths: .rooted(at: URL(fileURLWithPath: NSTemporaryDirectory())),
-            isCatalyst: false,
+            isMac: false,
             measurer: ManageStorageSampleMeasurer(),
             cleaner: ManageStorageSampleCleaner()
         ))

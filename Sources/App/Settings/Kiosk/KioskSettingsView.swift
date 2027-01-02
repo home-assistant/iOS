@@ -11,7 +11,7 @@ struct KioskSettingsView: View {
     }
 
     var body: some View {
-        List {
+        SettingsList {
             AppleLikeListTopRowHeader(
                 image: .tabletDashboardIcon,
                 title: L10n.Kiosk.title,
@@ -79,7 +79,7 @@ struct KioskSettingsView: View {
                 Toggle(isOn: $viewModel.settings.removeHeaderAndSidebar) {
                     KioskRow.label(L10n.Kiosk.removeHeaderAndSidebar, icon: .dockLeftIcon)
                 }
-                if !Current.isCatalyst {
+                if !Current.isMac {
                     Toggle(isOn: $viewModel.settings.hideStatusBar) {
                         KioskRow.label(L10n.Kiosk.hideStatusBar, systemSymbol: .menubarRectangle)
                     }
@@ -152,7 +152,7 @@ struct KioskSettingsView: View {
     /// while the kiosk accepts the commands it would confirm. The screen and the settings search index
     /// share this predicate so search never advertises a row that is not on screen.
     static func showsCommandConfirmationRow(acceptRemoteCommands: Bool) -> Bool {
-        guard #available(iOS 18, *) else { return false }
+        guard #available(iOS 18, macOS 15, *) else { return false }
         return acceptRemoteCommands
     }
 
@@ -273,7 +273,7 @@ extension KioskSettingsView: SettingsScreenSearchable {
             SettingsSearchEntry(L10n.Kiosk.Display.dashboard),
             SettingsSearchEntry(L10n.Kiosk.keepScreenOn),
             SettingsSearchEntry(L10n.Kiosk.removeHeaderAndSidebar),
-            Current.isCatalyst ? nil : SettingsSearchEntry(L10n.Kiosk.hideStatusBar),
+            Current.isMac ? nil : SettingsSearchEntry(L10n.Kiosk.hideStatusBar),
             SettingsSearchEntry(L10n.Kiosk.HideSettingsEntry.title),
             SettingsSearchEntry(L10n.Kiosk.Screensaver.title),
         ]

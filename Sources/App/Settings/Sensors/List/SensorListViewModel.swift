@@ -101,7 +101,7 @@ class SensorListViewModel: ObservableObject {
     }
 
     var showsLocalPushPeriodicUpdateWarning: Bool {
-        guard !Current.isCatalyst, periodicUpdateInterval != nil else { return false }
+        guard !Current.isMac, periodicUpdateInterval != nil else { return false }
         return servers.contains { server in
             let connection = server.info.connection
             return connection.isLocalPushEnabled
@@ -150,7 +150,7 @@ class SensorListViewModel: ObservableObject {
     func refresh() {
         firstly {
             HomeAssistantAPI.manuallyUpdate(
-                applicationState: UIApplication.shared.applicationState,
+                applicationState: ApplicationState.current,
                 type: .userRequested
             )
         }.catch { [weak self] error in

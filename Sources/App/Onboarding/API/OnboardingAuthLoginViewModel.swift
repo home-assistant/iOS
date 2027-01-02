@@ -63,7 +63,7 @@ final class OnboardingAuthLoginViewModel: HALoginViewModel {
 
         let configuration = WKWebViewConfiguration()
         configuration.applicationNameForUserAgent = HomeAssistantAPI.applicationNameForUserAgent
-        configuration.defaultWebpagePreferences.preferredContentMode = Current.isCatalyst ? .desktop : .mobile
+        configuration.defaultWebpagePreferences.preferredContentMode = Current.isMac ? .desktop : .mobile
         return configuration
     }
 

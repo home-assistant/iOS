@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 import Shared
 
@@ -113,3 +114,4 @@ private extension DashboardCacheContents {
     /// The field ``DashboardCacheContents/init(data:)`` reads the answers from.
     static let responsesKey = "responses"
 }
+#endif

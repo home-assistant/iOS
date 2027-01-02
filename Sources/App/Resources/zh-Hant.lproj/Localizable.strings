@@ -1100,7 +1100,6 @@
 "native_home.apps.failed_to_load" = "載入失敗";
 "native_home.automations.blueprints.error_in_blueprint" = "此藍圖發生錯誤：%@";
 "native_home.automations.blueprints.failed" = "發生錯誤，請再試一次。";
-"native_home.automations.blueprints.in_use_text" = "請於下方移除此藍圖所使用的所有 %@ 後再進行刪除。";
 "native_home.automations.blueprints.load_failed" = "無法載入藍圖。";
 "native_home.automations.blueprints.no_results" = "沒有結果";
 "native_home.automations.blueprints.not_found" = "找不到此藍圖。";
@@ -1153,7 +1152,6 @@
 "native_home.automations.elements.time_between.condition" = "假如 %@";
 "native_home.automations.elements.time_between.day" = "今天是 %@";
 "native_home.automations.elements.time_offset" = "%1$@ 偏移 %2$@";
-"native_home.automations.elements.triggered_by" = "假如由%@觸發";
 "native_home.automations.elements.wait_for_triggers.other" = "等待多個觸發條件";
 "native_home.automations.elements.zone_entered" = "當 %1$@ 進入 %2$@ 區域時";
 "native_home.automations.elements.zone_left" = "當 %1$@ 離開 %2$@ 區域時";
@@ -1172,10 +1170,8 @@
 "native_home.calendar.repeat_interval" = "重複頻率：%li";
 "native_home.cards.calendar.all_day" = "整日";
 "native_home.cards.calendar.no_events" = "沒有可顯示的活動";
-"native_home.cards.todo_list.delete_confirm_text" = "%li 個條目將從待辦列表中永久移除。";
 "native_home.config.categories_none" = "無類別";
 "native_home.config.device_disabled_by.device" = "此裝置已被%@停用";
-"native_home.config.device_disabled_by.service" = "此服務已被%@停用";
 "native_home.config.entries_attention.all.failed_unload.one" = "%li 個條目移除失敗";
 "native_home.config.entries_attention.all.failed_unload.other" = "%li 個條目移除失敗";
 "native_home.config.entries_attention.all.migration_error.one" = "%li 個條目遷移失敗";
@@ -1216,6 +1212,8 @@
 "native_home.configuration.view_picker.header" = "儀表板面板";
 "native_home.configuration.view_picker.title_menu" = "標題選單";
 "native_home.configuration.view_picker.top_segmented" = "頂部的分段選擇器";
+"native_home.configuration.view_swipe.footer" = "Swipe left or right on a dashboard to go to the view beside it.";
+"native_home.configuration.view_swipe.title" = "Swipe between views";
 "native_home.connection.disconnected" = "尚未連線至 %@。正在重新連線…";
 "native_home.connection.lost.message" = "%@ 目前無法連線。所看到的是它最後傳來的內容。正在重新連線…";
 "native_home.connection.lost.reconnecting" = "正在重新連線至 %@…";
@@ -1274,9 +1272,6 @@
 "native_home.dashboards.energy.units.power" = "mW、W、kW、MW、GW、TW、BTU/h";
 "native_home.dashboards.energy.units.volume" = "L、mL、gal、fl. oz.、m³、ft³、CCF、MCF";
 "native_home.dashboards.energy.units.volume_flow_rate" = "m³/h、m³/min、m³/s、ft³/min、L/h、L/min、L/s、gal/h、gal/min、gal/d、mL/s";
-"native_home.dashboards.my_links.no_supervisor" = "所安裝的 Home Assistant 不支援重新導向。需要為 Home Assistant OS 安裝方式。更多資訊，請參閱文件。";
-"native_home.dashboards.my_links.not_app" = "此重新導向僅適用於已安裝 Home Assistant Companion 應用程式的行動裝置。點選此處下載應用程式。";
-"native_home.dashboards.my_links.not_supported" = "Home Assistant 實例不支援此重新導向。請查閱 My Home Assistant 常見問題，了解支援的重新導向及其引進的版本。";
 "native_home.dashboards.profile.mfa_unknown_error" = "發生未知錯誤。";
 "native_home.debug.configuration" = "Native UI 設定";
 "native_home.debug.title" = "除錯";
@@ -1311,9 +1306,6 @@
 "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason7" = "控制器與節點之間的安全密鑰不相符。";
 "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason8" = "即使網路支援 S2，該裝置仍使用較舊的 S0 安全模式而不是 S2 模式添加。";
 "native_home.integrations.zwave_js.add_node_added_insecure_low_security_reason9" = "發生未知錯誤。";
-"native_home.logbook.by_automation" = "依自動化：";
-"native_home.logbook.by_script" = "依腳本：";
-"native_home.logbook.by_state_change" = "依狀態變更：";
 "native_home.logbook.failed" = "無法讀取日誌。";
 "native_home.map.one_person" = "1 位人員";
 "native_home.map.show_list" = "人員、裝置與區域";
@@ -1329,6 +1321,8 @@
 "native_home.more_info.settings.use_device_area_required" = "主要實體始終使用其裝置區域。";
 "native_home.more_info.update.latest_version" = "最新版本";
 "native_home.my_link.title" = "我的 Home Assistant";
+"native_home.notifications.swipe_to_dismiss" = "在通知上向左滑動即可將其關閉。";
+"native_home.notifications.swipe_to_dismiss_right_to_left" = "在通知上向右滑動即可將其關閉。";
 "native_home.profile.server_settings" = "伺服器設定";
 "native_home.profile.server_settings_text" = "登出此伺服器或將其移除，可在應用程式的設定中進行。";
 "native_home.profile.server_settings_title" = "開啟應用程式設定？";
@@ -1346,7 +1340,6 @@
 "native_home.registries.load_failed" = "無法載入。請檢查您與 Home Assistant 的連線。";
 "native_home.registries.metres" = "m";
 "native_home.registries.tag_custom_id_warning" = "標籤 ID 寫入實體標籤後無法更改。隨機 UUID 通常更安全，由於 ID 與標籤的用途保持獨立。可以隨時重新命名標籤，並在不同的自動化中使用相同的實體標籤。";
-"native_home.registries.tag_usage" = "標籤可以於掃描後驅動自動化、可以使用 NFC 標籤、QR 碼或任何其他標籤。使用 Companion 應用程式以寫入此標籤至可程式 NFC 標籤或複製並列印下方 QR 碼。";
 "native_home.repairs.failed" = "無法載入修復資料。";
 "native_home.search.prompt" = "搜尋實體、裝置、分區和頁面";
 "native_home.settings.home_assistant.header" = "Home Assistant";
@@ -1360,7 +1353,6 @@
 "native_home.system.statistics_issue.units_changed" = "該實體單位已變更。";
 "native_home.system.voice_preferred" = "首選助理";
 "native_home.system_pages.backup.cloud_backup" = "Home Assistant Link 備份";
-"native_home.system_pages.backup.download_encrypted_note" = "您仍然可以下載加密的備份檔案。若要還原備份，需要使用加密金鑰。";
 "native_home.system_pages.backup.location_keeps_backups.one" = "保留%li個備份";
 "native_home.system_pages.backup.location_keeps_backups.other" = "保留%li個備份";
 "native_home.system_pages.backup.location_keeps_days.one" = "保留 %li 天";
@@ -1394,12 +1386,8 @@
 "native_home.unsupported_row.title" = "無法使用此列";
 "native_home.updates.not_installable_title" = "無法安裝";
 "native_home.updates.skipped_title" = "已忽略更新";
-"native_home.voice.cloud.partner_note" = "這項服務是由我們的合作夥伴 [Nabu Casa, Inc](https://www.nabucasa.com) 所營運，該公司是由 Home Assistant 的創辦人所成立。";
-"native_home.voice.cloud.register_nothing_arrived" = "沒收到郵件？請檢查垃圾郵件資料夾，或";
 "native_home.voice.cloud.register_terms" = "建立帳號即表示您同意我們的[條款與條件](https://www.nabucasa.com/tos/)及[隱私權政策](https://www.nabucasa.com/privacy_policy/)。";
 "native_home.voice.cloud.remote_tip_custom_domain" = "想要使用自己的網域名稱嗎？瞭解如何設定自訂網域。";
-"native_home.voice.cloud.state_reporting_error.disable" = "無法停用回報狀態。";
-"native_home.voice.cloud.state_reporting_error.enable" = "無法啟用回報狀態。";
 "native_home.voice.cloud.tts_unable_to_save_language" = "無法儲存預設語言。";
 "native_home.voice.cloud.tts_unable_to_save_voice" = "無法儲存預設語音。";
 "native_home.voice.cloud.webhooks_none" = "看來目前還沒有任何 webhook。請先設定以 webhook 為基礎的整合，或建立 webhook 自動化來開始使用。";
@@ -1409,7 +1397,6 @@
 "native_home.voice.failed" = "發生錯誤，請再試一次。";
 "native_home.voice.no_exposed_entities" = "尚未關聯任何實體";
 "native_home.voice.preferred" = "首選助理";
-"native_home.voice.try_unable_to_load" = "無法載入範例。";
 "native_home.web.error.addon" = "無法開啟此附加元件的介面。請檢查附加元件是否正在執行。";
 "native_home.web.error.address" = "此頁面設定的網址無法在此顯示。";
 "native_home.web.error.title" = "無法載入此頁面";
@@ -1780,7 +1767,6 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.apple_watch.sign_in.no_server.message" = "請先將您的 Home Assistant 伺服器新增到這部 iPhone，然後就能在手錶上登入了。";
 "settings.apple_watch.sign_in.scan" = "掃描代碼";
 "settings.apple_watch.sign_in.scan_description" = "請將相機對準您的 Apple Watch";
-"settings.apple_watch.sign_in.scan_footer" = "若要顯示代碼，請在 Apple Watch 上開啟設定，然後點下登入。";
 "settings.apple_watch.sign_in.sending.message" = "抬起手腕並在手錶上保持開啟 Home Assistant，直到登入為止。";
 "settings.apple_watch.sign_in.sending.title" = "讓您的 Apple Watch 保持喚醒";
 "settings.apple_watch.sign_in.servers" = "伺服器";
@@ -2152,11 +2138,10 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.debugging.title" = "除錯";
 "settings.debugging.web_view_empty_state_timeout.title" = "Web view 空白狀態逾時";
 "settings.details_section.apple_watch_row.title" = "Apple Watch";
-"settings.details_section.car_play_row.title" = "CarPlay & HomeView";
+"settings.details_section.car_play_row.title" = "CarPlay 與 HomeView";
 "settings.details_section.location_settings_row.title" = "座標設定";
 "settings.details_section.notification_settings_row.title" = "通知訊息設定";
 "settings.details_section.watch_row_complications.title" = "複雜功能";
-"settings.details_section.watch_row_configuration.title" = "設定";
 "settings.developer.annoying_background_notifications.title" = "惱人的背景資訊";
 "settings.developer.camera_notification.notification.body" = "展開以顯示鏡頭內容擴充";
 "settings.developer.camera_notification.title" = "顯示鏡頭通知內容擴充";
@@ -2220,10 +2205,9 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings.search_keywords.voice_tools_server" = "wyoming、語音、聲音、助理、語音轉文字、文字轉語音、STT、TTS、麥克風、聽寫";
 "settings.search_keywords.watch" = "Apple Watch、watchOS、設定";
 "settings.search_keywords.widgets" = "主畫面、鎖定畫面、自訂小工具";
-"settings.sections.apple_ecosystem.header" = "Apple ecosystem";
+"settings.sections.apple_ecosystem.header" = "Apple 生態系統";
 "settings.sections.customize_experience.header" = "自訂您的體驗";
 "settings.sections.help_support.header" = "說明與支援";
-"settings.sections.other_devices.header" = "Apple Watch 與 CarPlay";
 "settings.sections.privacy_security.header" = "隱私權與安全";
 "settings.sections.quick_access.header" = "快速存取";
 "settings.sections.share_from_device.header" = "從此裝置分享";
@@ -2353,6 +2337,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "settings_details.general.page.title" = "頁面";
 "settings_details.general.page_zoom.default" = "%@（預設）";
 "settings_details.general.page_zoom.title" = "頁面縮放";
+"settings_details.general.pinch_to_zoom.footer" = "縮放手勢的變更將在下次啟動應用程式時生效。";
 "settings_details.general.pinch_to_zoom.title" = "手指拖拉縮放";
 "settings_details.general.refresh_after_inactive.title" = "閒置 5 分鐘後重新整理";
 "settings_details.general.restoration.title" = "記住最後頁面";
@@ -2897,8 +2882,6 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "watch.configuration.folder_name.title" = "資料夾名稱";
 "watch.configuration.header.subtitle" = "自訂 Apple Watch 上顯示的項目、資料夾和版面配置。";
 "watch.configuration.header.title" = "Apple Watch";
-"watch.configuration.hide_areas.footer" = "分區可供您於 Apple Watch 上瀏覽並控制相容的實體，而無需將其新增為項目。";
-"watch.configuration.hide_areas.title" = "隱藏家庭分區";
 "watch.configuration.items.title" = "項目";
 "watch.configuration.layout.footer" = "格狀顯示方式僅顯示圖示。";
 "watch.configuration.layout.title" = "版面";
@@ -2946,10 +2929,6 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "watch.configurator.sections.ring.footer" = "文字周圍的圓環顯示進度。";
 "watch.configurator.sections.ring.header" = "圓環";
 "watch.context_sync.timed_out" = "等待手錶接受更新時逾時。";
-"watch.cover_controls.close" = "關閉";
-"watch.cover_controls.open" = "開啟";
-"watch.cover_controls.position" = "位置";
-"watch.cover_controls.stop" = "停止";
 "watch.debug.complication_refresh.finished.failed_line" = "%1$@ 於 %2$@ 失敗：%3$@";
 "watch.debug.complication_refresh.finished.kept_previous_line" = "%1$@ 於 %2$@ 失敗（%3$@） — 仍顯示 %4$@";
 "watch.debug.complication_refresh.finished.summary" = "%1$li 成功，%2$li 於 %3$@ 失敗";
@@ -2961,13 +2940,10 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "watch.debug.delete_db.alert.failed.message" = "刪除設定失敗，錯誤： %@";
 "watch.debug.delete_db.alert.title" = "確定要刪除手錶設定？此操作無法復原";
 "watch.debug.delete_db.reset.title" = "重置設定";
-"watch.entity_details.attributes" = "屬性";
-"watch.entity_details.last_changed" = "已變更";
-"watch.entity_details.last_updated" = "已更新";
 "watch.entity_details.loading" = "讀取目前狀態…";
 "watch.entity_details.stale" = "無法從伺服器重新整理。此數值可能已過期。";
-"watch.fan_controls.power" = "功率";
-"watch.fan_controls.speed" = "速度";
+"watch.entity_screen.hold_to_unlock" = "按住以解鎖";
+"watch.entity_screen.stale" = "無法重新整理";
 "watch.home.areas.empty" = "此分區沒有相容的實體。";
 "watch.home.areas.section.controls.title" = "控制";
 "watch.home.areas.section.sensors.title" = "感測器";
@@ -3153,14 +3129,7 @@ Home Assistant 為開源軟體、倡導隱私保護並於您的家中進行本�
 "watch.labels.complication_text_areas.trailing.label" = "靠右對齊";
 "watch.labels.no_config_add_plus" = "當 iPhone 在附近時，可以使用 '+ 按鈕將相容的實體新增至 Apple Watch，或從 iPhone 上的 Companion App 設定中進行新增。";
 "watch.labels.selected_pipeline.title" = "助理設定";
-"watch.light_controls.brightness" = "亮度";
-"watch.light_controls.color" = "顏色";
 "watch.light_controls.power" = "功率";
-"watch.light_controls.temperature" = "溫度";
-"watch.lock_controls.lock" = "上鎖";
-"watch.lock_controls.open" = "開啟";
-"watch.lock_controls.open_confirmation.title" = "確定要開啟 \"%@\"？";
-"watch.lock_controls.unlock" = "解鎖";
 "watch.placeholder_complication_name" = "Placeholder";
 "watch.relay.unanswered.message" = "iPhone 已收到請求，但未及時回報。請先確認是否已執行，再重試一次。";
 "watch.settings.auto" = "自動";

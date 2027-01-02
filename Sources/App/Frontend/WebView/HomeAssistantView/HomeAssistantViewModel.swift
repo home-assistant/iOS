@@ -2,13 +2,13 @@ import Combine
 import PromiseKit
 import Shared
 import SwiftUI
-import UIKit
 
 @MainActor
 final class HomeAssistantViewModel: ObservableObject {
     private enum Constants {
-        static let minimumLoaderDuration: Duration = {
-            if Current.isCatalyst {
+        /// How long a load keeps its loader up before an empty state may replace it.
+        static let emptyStateDelay: Duration = {
+            if Current.isMac {
                 .seconds(0.8)
             } else {
                 .seconds(1.2)
@@ -36,41 +36,47 @@ final class HomeAssistantViewModel: ObservableObject {
     let reconnectManager: WebViewReconnectManager
     /// Feeds the App Labs native iOS tab bar; only started once it is on screen.
     let sidebar: MacSidebarViewModel
+    #if os(iOS)
     /// Lays `sidebar` out as tabs for the App Labs native iOS tab bar.
     let tabBar: NativeTabBarViewModel
+    #endif
 
     @Published var webViewResetID = UUID()
     @Published var webViewController: WebViewController?
     /// Whether the App Labs native home is on. With it on there is no web frontend at all: no web
     /// view is made, the one there was is let go, and the app's own pages are what is on screen.
     @Published private(set) var isNativeHome: Bool
+    #if os(iOS)
     /// The app's own pages, as the frontend the app coordinator drives while the native home is on.
     private(set) var nativeFrontend: NativeHomeFrontend?
+    #endif
     @Published var contentOpacity: Double = 0
     @Published var isFullScreenLoaderMounted = true
     @Published var isFullScreenLoaderVisible = true
     /// Separate from `isFullScreenLoaderVisible` so `HomeAssistantView` can uncover the frontend without
     /// animating its opacity, which the overlay's own fade already covers for.
     @Published var isWebViewCoveredByStandBy = true
-    @Published var loaderMinimumDurationElapsed = false
+    @Published var emptyStateDelayElapsed = false
     @Published var pullToRefreshProgress: CGFloat = 0
     @Published var isPullToRefreshActive = false
 
     private let onWebViewController: ((WebViewController) -> Void)?
+    #if os(iOS)
     private let onNativeFrontend: ((NativeHomeFrontend) -> Void)?
+    #endif
     private weak var appCoordinator: AppCoordinator?
 
     /// Overridable so tests can exercise the watchdog without waiting out the real timeout.
     var loaderWatchdogTimeout = Constants.loaderWatchdogTimeout
     /// Overridable for the same reason, the first cycle starts in `init` and takes the real value.
-    var loaderMinimumDuration = Constants.minimumLoaderDuration
+    var emptyStateDelay = Constants.emptyStateDelay
     /// Overridable so tests can see when pull-to-refresh reloads without loading a page or updating sensors.
     var pullToRefreshReload: (WebViewController?) -> Void = { $0?.pullToRefreshActions() }
 
-    // The standby loader remains mounted until both the minimum duration has elapsed and the frontend reconnects.
-    // Empty-state content waits for the same minimum duration so transient reload failures don't flash immediately.
+    // The standby loader comes down as soon as the frontend is ready. Empty-state content waits for a short
+    // delay instead, so transient reload failures don't flash immediately.
     private var loaderCycleID = UUID()
-    private var loaderMinimumDurationTask: Task<Void, Never>?
+    private var emptyStateDelayTask: Task<Void, Never>?
     private var loaderWatchdogTask: Task<Void, Never>?
 
     // The frontend fires `frontend/loaded` exactly once per page load (it swaps out its `update` method after
@@ -78,10 +84,42 @@ final class HomeAssistantViewModel: ObservableObject {
     // is enough to dismiss the loader. A recreated view model implies a fresh page load, which fires it again.
     private var frontendLoadedOnce = false
     private var reduceMotion = false
+    #if os(iOS)
     private var pullToRefreshObserver: HomeAssistantPullToRefreshObserver?
     private var lastPullToRefreshDate: Date?
+    #endif
     private var cancellables = Set<AnyCancellable>()
 
+    #if os(macOS)
+    init(
+        server: Server,
+        initialPath: String? = nil,
+        overlayState: WebFrontendOverlayState? = nil,
+        chrome: WebViewChromeState? = nil,
+        reconnectManager: WebViewReconnectManager? = nil,
+        appCoordinator: AppCoordinator? = nil,
+        onWebViewController: ((WebViewController) -> Void)? = nil
+    ) {
+        self.server = server
+        self.initialPath = initialPath
+        self.overlayState = overlayState ?? WebFrontendOverlayState()
+        self.chrome = chrome ?? WebViewChromeState()
+        self.reconnectManager = reconnectManager ?? WebViewReconnectManager()
+        self.onWebViewController = onWebViewController
+        self.appCoordinator = appCoordinator
+        // Native UI is for iOS: a Mac always has the web frontend.
+        self.isNativeHome = false
+        self.sidebar = MacSidebarViewModel(server: server, overlayState: self.overlayState)
+
+        sidebar.onNavigate = { [weak self] path in
+            self?.webViewController?.openSidebarPath(path)
+        }
+        bindSidebar()
+        bindObservableChildren()
+        bindOverlayState()
+        beginFullScreenLoaderCycle()
+    }
+    #else
     init(
         server: Server,
         initialPath: String? = nil,
@@ -128,9 +166,10 @@ final class HomeAssistantViewModel: ObservableObject {
             startNativeFrontend()
         }
     }
+    #endif
 
     deinit {
-        loaderMinimumDurationTask?.cancel()
+        emptyStateDelayTask?.cancel()
         loaderWatchdogTask?.cancel()
         // A server switch or a closing window drops this model with its controller still in it. Hosted
         // by a `FrontendView` that controller is retired on dismantle; hosted by the tab bar's slot,
@@ -171,7 +210,7 @@ final class HomeAssistantViewModel: ObservableObject {
     var displayedEmptyState: WebFrontendOverlayState.EmptyStateContent? {
         guard let emptyState = overlayState.emptyState else { return nil }
         guard isFullScreenLoaderMounted else { return emptyState }
-        return loaderMinimumDurationElapsed ? emptyState : nil
+        return emptyStateDelayElapsed ? emptyState : nil
     }
 
     var standByOpacity: Double {
@@ -203,7 +242,7 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     func disappear(reduceMotion: Bool) {
-        loaderMinimumDurationTask?.cancel()
+        emptyStateDelayTask?.cancel()
         loaderWatchdogTask?.cancel()
         fade(to: 0, reduceMotion: reduceMotion)
     }
@@ -219,6 +258,8 @@ final class HomeAssistantViewModel: ObservableObject {
         beginFullScreenLoaderCycle()
         webViewResetID = UUID()
     }
+
+    #if os(iOS)
 
     // MARK: - The native home
 
@@ -248,14 +289,17 @@ final class HomeAssistantViewModel: ObservableObject {
         }
         nativeFrontend = frontend
         tabBar.nativeHome.overlayPresenter = frontend
-        onNativeFrontend?(frontend)
         // The page the app was last closed on is shown again when it is one of its own. One the
         // web frontend left behind is not: nobody asked for it now, so nothing is said either.
+        // Before the frontend is handed over, which opens the link the app was launched with: that
+        // one was asked for, and takes its place.
         if let initialPath {
             self.initialPath = nil
             frontend.restore(address: initialPath)
         }
+        onNativeFrontend?(frontend)
     }
+    #endif
 
     func cleanCacheAndReload() {
         Current.Log.info("Standby loader stuck; cleaning frontend cache and reloading")
@@ -292,7 +336,8 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     func handleWebViewLoaded(_ controller: WebViewController) {
-        guard !Current.isCatalyst else { return }
+        #if os(iOS)
+        guard !Current.isMac else { return }
         pullToRefreshObserver = HomeAssistantPullToRefreshObserver(
             webView: controller.webView,
             maximumThreshold: Constants.pullToRefreshMaximumThreshold,
@@ -304,8 +349,10 @@ final class HomeAssistantViewModel: ObservableObject {
                 self?.performPullToRefresh(using: controller)
             }
         )
+        #endif
     }
 
+    #if os(iOS)
     func performPullToRefresh(using controller: WebViewController?) {
         let now = Current.date()
         guard let lastPullToRefreshDate,
@@ -322,7 +369,9 @@ final class HomeAssistantViewModel: ObservableObject {
                 self?.pullToRefreshReload(controller)
             }
     }
+    #endif
 
+    #if os(iOS)
     /// What the tab bar and the list behind it ask for goes to the frontend, or, with the App Labs
     /// native home on, to the app's own pages: there is no frontend to send anything to then.
     private func bindTabBar() {
@@ -365,15 +414,18 @@ final class HomeAssistantViewModel: ObservableObject {
             )
         }
     }
+    #endif
 
     /// What the list of pages asks for beyond moving between them.
     private func bindSidebar() {
         sidebar.onShowNotifications = { [weak self] in
             guard let self else { return }
+            #if os(iOS)
             if isNativeHome {
                 tabBar.nativeHome.showNotifications()
                 return
             }
+            #endif
             guard let webViewController else { return }
             NotificationDrawerToggle(
                 evaluateJavaScript: { webViewController.evaluateJavaScript($0, completion: $1) },
@@ -405,9 +457,11 @@ final class HomeAssistantViewModel: ObservableObject {
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
 
+        #if os(iOS)
         tabBar.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
+        #endif
     }
 
     private func bindOverlayState() {
@@ -419,7 +473,9 @@ final class HomeAssistantViewModel: ObservableObject {
                     self?.frontendLoadedOnce = false
                     self?.beginFullScreenLoaderCycle()
                 } else {
+                    #if os(iOS)
                     self?.pullToRefreshObserver?.finishRefreshing()
+                    #endif
                     self?.armLoaderWatchdog()
                 }
             }
@@ -459,28 +515,27 @@ final class HomeAssistantViewModel: ObservableObject {
         // A load cycle starts optimistic: show the standby loader, hold empty-state content back, and wait for
         // the frontend connection state to confirm whether we can fade the loader away or should show an error.
         let cycleID = UUID()
-        loaderMinimumDurationTask?.cancel()
+        emptyStateDelayTask?.cancel()
         loaderWatchdogTask?.cancel()
         isFullScreenLoaderMounted = true
         withAnimation(DesignSystem.Animation.default) {
             isFullScreenLoaderVisible = true
             isWebViewCoveredByStandBy = true
         }
-        loaderMinimumDurationElapsed = false
+        emptyStateDelayElapsed = false
         overlayState.connectionState = .unknown
         loaderCycleID = cycleID
         // Weak, like the two tasks below: holding the model would keep it, and the controller it still
         // holds, alive past its owner for as long as the sleep runs, and keep `deinit` from cancelling
         // anything. Nothing touches `self` before the unwrap for the same reason, an implicit use there
         // captures it strongly regardless.
-        let minimumDuration = loaderMinimumDuration
-        loaderMinimumDurationTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: minimumDuration)
+        let delay = emptyStateDelay
+        emptyStateDelayTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: delay)
             guard let self, !Task.isCancelled, loaderCycleID == cycleID else { return }
             withAnimation(DesignSystem.Animation.default) {
-                self.loaderMinimumDurationElapsed = true
+                self.emptyStateDelayElapsed = true
             }
-            updateFullScreenLoaderVisibility()
         }
     }
 
@@ -488,7 +543,7 @@ final class HomeAssistantViewModel: ObservableObject {
         connectionState: FrontEndConnectionState? = nil,
         hasEmptyState: Bool? = nil
     ) {
-        guard isFullScreenLoaderMounted, loaderMinimumDurationElapsed else { return }
+        guard isFullScreenLoaderMounted else { return }
 
         if hasEmptyState ?? (overlayState.emptyState != nil) {
             withAnimation(DesignSystem.Animation.default) {
@@ -568,9 +623,9 @@ final class HomeAssistantViewModel: ObservableObject {
     }
 
     private func dismissStandByView() {
-        loaderMinimumDurationTask?.cancel()
+        emptyStateDelayTask?.cancel()
         loaderWatchdogTask?.cancel()
-        loaderMinimumDurationElapsed = true
+        emptyStateDelayElapsed = true
         isWebViewCoveredByStandBy = false
         withAnimation(DesignSystem.Animation.default) {
             isFullScreenLoaderVisible = false
@@ -586,7 +641,11 @@ final class HomeAssistantViewModel: ObservableObject {
 
     private var windowCoordinator: Guarantee<AppCoordinator> {
         if let appCoordinator { return .value(appCoordinator) }
+        #if os(macOS)
+        let window = webViewController?.presentationWindow
+        #else
         let window = webViewController?.presentationWindow ?? nativeFrontend?.presentationWindow
+        #endif
         return Current.sceneManager.appCoordinator(for: window?.windowScene)
     }
 

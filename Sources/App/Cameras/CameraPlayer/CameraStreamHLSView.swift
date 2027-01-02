@@ -144,14 +144,15 @@ struct CameraStreamHLSView: View {
     /// appending it with its leading slash intact leaves a double slash in the URL and swallows the
     /// base path of a server installed under a subpath.
     static func playlistURL(baseURL: URL, hlsPath: String) -> URL {
-        let relativePath = hlsPath.hasPrefix("/") ? String(hlsPath.dropFirst()) : hlsPath
-        return baseURL.appendingPathComponent(relativePath)
+        CameraHLSStream.playlistURL(baseURL: baseURL, hlsPath: hlsPath)
     }
 
     /// Non-private for tests.
     @MainActor
     func applyMute(to avPlayer: AVPlayer?) {
         avPlayer?.isMuted = isMuted || isUserMuted
+        // A Mac has no audio session: the player goes straight to the system output.
+        #if !os(macOS)
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(
@@ -162,6 +163,7 @@ struct CameraStreamHLSView: View {
         } catch {
             Current.Log.error("Failed to set audio session category: \(error.localizedDescription)")
         }
+        #endif
     }
 
     /// Non-private for tests.

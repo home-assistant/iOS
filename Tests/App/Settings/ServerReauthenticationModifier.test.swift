@@ -116,9 +116,9 @@ struct ServerReauthenticationModifierTests {
     /// On Mac Catalyst SwiftUI sheet content doesn't receive mouse events reliably, so the import is a
     /// UIKit form sheet there, dismissed once a certificate is chosen.
     @Test func onCatalystTheCertificateImportIsAFormSheet() async {
-        let previousIsCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousIsCatalyst }
+        let previousIsCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousIsCatalyst }
         let server = makeServer()
         let model = ServerReauthenticationModel()
         model.reauthenticator.clientCertificateRequirement = { _ in .value(true) }

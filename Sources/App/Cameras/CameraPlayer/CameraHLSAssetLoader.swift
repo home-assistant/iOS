@@ -49,8 +49,7 @@ final class CameraHLSAssetLoader: NSObject {
     /// client certificate, and it never raises the trust challenge a security exception answers, so
     /// either one means the app has to fetch the stream itself. A local file needs neither.
     static func needsCustomLoading(url: URL, connection: ConnectionInfo) -> Bool {
-        guard !url.isFileURL else { return false }
-        return connection.securityExceptions.hasExceptions || connection.clientCertificate != nil
+        CameraHLSStream.needsCustomLoading(url: url, connection: connection)
     }
 }
 

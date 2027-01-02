@@ -135,6 +135,8 @@ public class AppEnvironment {
     init() {
         _ = Self.installProcessWideLogging
 
+        Self.shareEndToEndConfiguration(from: .standard, in: UserDefaults(suiteName: AppConstants.AppGroupID)!)
+
         // Lets the end-to-end tests relaunch as another device; only honored in their configuration.
         if isFastlaneSnapshot,
            let vendorID = UserDefaults(suiteName: AppConstants.AppGroupID)!.string(forKey: "E2E_VENDOR_IDENTIFIER"),
@@ -162,7 +164,7 @@ public class AppEnvironment {
             debug: { Current.Log.debug($0) }
         )
         HANetworkingEnvironment.current.date = { Current.date() }
-        HANetworkingEnvironment.current.isCatalyst = Current.isCatalyst
+        HANetworkingEnvironment.current.isMac = Current.isMac
         HANetworkingEnvironment.current.isAppExtension = { Current.isAppExtension }
         HANetworkingEnvironment.current.connectivity = .init(
             refreshNetworkInformation: { await Current.connectivity.refreshNetworkInformation() },
@@ -391,12 +393,12 @@ public class AppEnvironment {
         #endif
     }
 
-    #if os(iOS)
-    #if !targetEnvironment(macCatalyst)
+    #if !os(watchOS)
+    #if os(iOS) && !targetEnvironment(macCatalyst)
     /// Call `_ = Current.liveActivityRegistry` on the main thread at launch (before any
     /// background thread can access it) to avoid a lazy-init race between concurrent callers.
     public lazy var liveActivityRegistry: LiveActivityRegistryProtocol? = {
-        if #available(iOS 17.2, *) {
+        if #available(iOS 17.2, macOS 14.2, *) {
             return LiveActivityRegistry()
         }
         return nil
@@ -414,6 +416,16 @@ public class AppEnvironment {
     public var requestSensorPermissions: ([String]) -> Void = { _ in }
 
     public var impactFeedback: ImpactFeedbackGeneratorProtocol = ImpactFeedbackGenerator()
+
+    #if os(macOS)
+    /// Answered from the main thread, which `isActive` belongs to; a caller on another thread waits for it.
+    public lazy var isForegroundApp = {
+        if Thread.isMainThread {
+            return NSApplication.shared.isActive
+        }
+        return DispatchQueue.main.sync { NSApplication.shared.isActive }
+    }
+    #else
     /// Wrapper around UIApplication for use in shared framework
     public var application: (() -> UIApplication)?
 
@@ -427,6 +439,8 @@ public class AppEnvironment {
     public lazy var isForegroundApp = {
         self.application?().applicationState == .active
     }
+
+    #endif
     #endif
 
     public var style: Style = .init()
@@ -512,7 +526,10 @@ public class AppEnvironment {
     }
 
     public var sensors = with(SensorContainer()) {
+        #if !os(macOS)
+        // Core Motion has no activity classification on the Mac.
         $0.register(provider: ActivitySensor.self)
+        #endif
         $0.register(provider: PedometerSensor.self)
         $0.register(provider: BatterySensor.self)
         $0.register(provider: StorageSensor.self)
@@ -531,7 +548,10 @@ public class AppEnvironment {
         $0.register(provider: AppVersionSensor.self)
         $0.register(provider: LocationPermissionSensor.self)
         $0.register(provider: AudioOutputSensor.self)
+        #if !os(macOS)
+        // No Mac has a barometer.
         $0.register(provider: BarometerSensor.self)
+        #endif
         $0.register(provider: KioskModeSensor.self)
         $0.register(provider: KioskBrightnessSensor.self)
         $0.register(provider: KioskVolumeSensor.self)
@@ -566,7 +586,11 @@ public class AppEnvironment {
     /// reporting built on it stays testable from the iOS unit-test target.
     public var watchDeviceRegistrations: WatchDeviceRegistrationStore = KeychainWatchDeviceRegistrationStore()
 
-    #if targetEnvironment(macCatalyst)
+    #if os(macOS)
+    /// The native app links the AppKit implementation directly.
+    public var macBridge: MacBridge = MacBridgeImpl()
+    #elseif targetEnvironment(macCatalyst)
+    /// Mac Catalyst cannot link AppKit, so the implementation lives in a bundle loaded at runtime.
     public var macBridge: MacBridge = {
         guard let pluginUrl = Bundle(for: AppEnvironment.self).builtInPlugInsURL,
               let bundle = Bundle(url: pluginUrl.appendingPathComponent("MacBridge.bundle")) else {
@@ -626,7 +650,7 @@ public class AppEnvironment {
     /// `Production` for the App Store) is what tells them apart; the payload is signed, not encrypted.
     static func isTestFlightReceipt() -> Bool {
         guard let url = Bundle.main.appStoreReceiptURL else { return false }
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         guard let receipt = try? Data(contentsOf: url),
               let marker = "ProductionSandbox".data(using: .utf8) else { return false }
         return receipt.range(of: marker) != nil
@@ -635,10 +659,12 @@ public class AppEnvironment {
         #endif
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(macOS)
     public var isAppExtension = AppConstants.BundleID != Bundle.main.bundleIdentifier
     #elseif os(watchOS)
     public var isAppExtension = false
+    #elseif os(macOS)
+    public var isAppExtension = AppConstants.BundleID != Bundle.main.bundleIdentifier
     #endif
     public var isAppStore: Bool = {
         do {
@@ -655,15 +681,32 @@ public class AppEnvironment {
         }
     }()
 
-    public var isCatalyst: Bool = {
-        #if targetEnvironment(macCatalyst)
+    /// Whether the app runs on a Mac, as the Catalyst app or as the native one.
+    public var isMac: Bool = {
+        #if targetEnvironment(macCatalyst) || os(macOS)
         return true
         #else
         return false
         #endif
     }()
 
-    private let isFastlaneSnapshot = UserDefaults(suiteName: AppConstants.AppGroupID)!.bool(forKey: "FASTLANE_SNAPSHOT")
+    private let isFastlaneSnapshot = UserDefaults(suiteName: AppConstants.AppGroupID)!
+        .bool(forKey: AppEnvironment.fastlaneSnapshotKey)
+
+    static let fastlaneSnapshotKey = "FASTLANE_SNAPSHOT"
+    /// The launch argument the end-to-end tests pass (`-E2E_SHARE_CONFIGURATION YES`) to have the app's
+    /// extensions run in their configuration as well.
+    static let e2eShareConfigurationKey = "E2E_SHARE_CONFIGURATION"
+
+    /// An extension is not launched with the app's arguments, so it takes a build the end-to-end tests
+    /// run for a debug one, and refreshes the server's token as a client the token was never issued to.
+    /// When the tests ask, their configuration is stored in the app group, where an extension reads it.
+    static func shareEndToEndConfiguration(from arguments: UserDefaults, in group: UserDefaults) {
+        guard arguments.bool(forKey: fastlaneSnapshotKey), arguments.bool(forKey: e2eShareConfigurationKey) else {
+            return
+        }
+        group.set(true, forKey: fastlaneSnapshotKey)
+    }
 
     /// A client certificate the end-to-end tests hand to onboarding in place of the file picker,
     /// which a UI test cannot drive; only honored in their configuration.
@@ -738,6 +781,14 @@ public class AppEnvironment {
         })
         #endif
 
+        // Before the file is opened: what an earlier version wrote into it goes with it.
+        LogRedactionUpgrade.removeEarlierDiagnostics(
+            isEnabled: LogRedaction.isEnabled,
+            defaults: UserDefaults(suiteName: AppConstants.AppGroupID),
+            logsDirectory: AppConstants.LogsDirectory,
+            clientEventsFile: AppConstants.clientEventsFile
+        )
+
         let logPath = AppConstants.LogsDirectory.appendingPathComponent(
             ProcessInfo.processInfo.processName + ".txt",
             isDirectory: false
@@ -778,11 +829,12 @@ public class AppEnvironment {
         return log
     }
 
+    #if !os(macOS)
     /// Wrapper around CMMotionActivityManager
     public struct Motion {
         private let underlyingManager = CMMotionActivityManager()
         public var isAuthorized: () -> Bool = {
-            guard !Current.isCatalyst else { return false }
+            guard !Current.isMac else { return false }
             return CMMotionActivityManager.authorizationStatus() == .authorized
         }
 
@@ -802,13 +854,18 @@ public class AppEnvironment {
     }
 
     public var motion = Motion()
+    #endif
 
     /// Wrapper around CMPedometeer
     public struct Pedometer {
         private let underlyingPedometer = CMPedometer()
         public var isAuthorized: () -> Bool = {
-            guard !Current.isCatalyst else { return false }
+            #if os(macOS)
+            return false
+            #else
+            guard !Current.isMac else { return false }
             return CMPedometer.authorizationStatus() == .authorized
+            #endif
         }
 
         public var isStepCountingAvailable: () -> Bool = CMPedometer.isStepCountingAvailable
@@ -825,6 +882,7 @@ public class AppEnvironment {
     public var healthKitService = HealthKitService()
     #endif
 
+    #if !os(macOS)
     /// Wrapper around CMAltimeter for barometric pressure readings
     public struct Barometer {
         private let underlyingAltimeter = CMAltimeter()
@@ -832,7 +890,7 @@ public class AppEnvironment {
         // both relative altitude and barometric pressure via startRelativeAltitudeUpdates.
         public var isAvailable: () -> Bool = CMAltimeter.isRelativeAltitudeAvailable
         public var isAuthorized: () -> Bool = {
-            guard !Current.isCatalyst else { return false }
+            guard !Current.isMac else { return false }
             return CMAltimeter.authorizationStatus() == .authorized
         }
 
@@ -852,6 +910,7 @@ public class AppEnvironment {
     /// Multiplexes the single altimeter session `Barometer` exposes, so more than one consumer can
     /// read pressure at a time.
     public var barometerObserver = BarometerObserver()
+    #endif
 
     public var device = DeviceWrapper()
 

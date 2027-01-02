@@ -1,3 +1,4 @@
+#if !os(macOS)
 import SwiftUI
 import UIKit
 
@@ -49,3 +50,4 @@ struct ReservedRegionsReader: UIViewRepresentable {
         }
     }
 }
+#endif

@@ -1,4 +1,9 @@
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
+import Shared
 import WebKit
 
 /// Takes a web view out of its window, which hides its page, while nobody can see that window.
@@ -47,20 +52,32 @@ final class WebViewParking {
         isParked = true
         index = container.subviews.firstIndex(of: webView) ?? 0
         // Leaving the window costs the web view the keyboard, and nothing gives it back on its own.
+        #if os(macOS)
+        hadFirstResponder = (webView.window?.firstResponder as? NSView)?.isDescendant(of: webView) ?? false
+        #else
         hadFirstResponder = webView.containsFirstResponder
+        #endif
         webView.removeFromSuperview()
         return true
     }
 
     /// Puts `webView` back where it was and returns whether it did. Constraints are the caller's to restore.
     @discardableResult
-    func unpark(_ webView: WKWebView, into container: UIView) -> Bool {
+    func unpark(_ webView: WKWebView, into container: PlatformView) -> Bool {
         guard isParked else { return false }
         isParked = false
+        #if os(macOS)
+        let above = index > 0 && index <= container.subviews.count ? container.subviews[index - 1] : nil
+        container.addSubview(webView, positioned: above == nil ? .below : .above, relativeTo: above)
+        if hadFirstResponder {
+            webView.window?.makeFirstResponder(webView)
+        }
+        #else
         container.insertSubview(webView, at: min(index, container.subviews.count))
         if hadFirstResponder {
             webView.becomeFirstResponder()
         }
+        #endif
         return true
     }
 
@@ -80,8 +97,10 @@ final class WebViewParking {
     }
 }
 
+#if !os(macOS)
 private extension UIView {
     var containsFirstResponder: Bool {
         isFirstResponder || subviews.contains { $0.containsFirstResponder }
     }
 }
+#endif

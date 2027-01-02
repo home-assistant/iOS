@@ -1,10 +1,11 @@
+#if canImport(CarPlay)
 import AVFoundation
 import CarPlay
 import Foundation
 import HAKit
 import Shared
 
-@available(iOS 26.4, *)
+@available(iOS 26.4, macOS 26.4, *)
 final class CarPlayAssistSession: NSObject {
     typealias OnStop = () -> Void
 
@@ -1078,7 +1079,7 @@ final class CarPlayAssistSession: NSObject {
 
 // MARK: - AudioRecorderDelegate
 
-@available(iOS 26.4, *)
+@available(iOS 26.4, macOS 26.4, *)
 extension CarPlayAssistSession: AudioRecorderDelegate {
     func didStartRecording(with sampleRate: Double) {
         playRecordingIndicatorToneIfNeeded()
@@ -1113,7 +1114,7 @@ extension CarPlayAssistSession: AudioRecorderDelegate {
     }
 }
 
-@available(iOS 26.4, *)
+@available(iOS 26.4, macOS 26.4, *)
 extension CarPlayAssistSession: AVAudioPlayerDelegate {
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         Current.Log.info("CarPlay Assist AVAudioPlayer TTS finished, success: \(flag)")
@@ -1137,7 +1138,7 @@ extension CarPlayAssistSession: AVAudioPlayerDelegate {
 
 // MARK: - AssistServiceDelegate
 
-@available(iOS 26.4, *)
+@available(iOS 26.4, macOS 26.4, *)
 extension CarPlayAssistSession: AssistServiceDelegate {
     func didReceiveGreenLightForAudioInput() {
         stateQueue.sync { canSendAudioData = true }
@@ -1207,3 +1208,4 @@ extension CarPlayAssistSession: AssistServiceDelegate {
         enterErrorState(message: message)
     }
 }
+#endif

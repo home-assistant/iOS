@@ -8,19 +8,6 @@ import Shared
 enum WatchHomeNavigation: Hashable {
     /// A folder's contents.
     case folder(String)
-    /// The controls screen (power/brightness/color/temperature) of a capable light.
-    case lightControls(MagicItem)
-    /// The controls screen (position/open/stop/close) of a capable cover.
-    case coverControls(MagicItem)
-    /// The controls screen (power/speed) of a capable fan.
-    case fanControls(MagicItem)
-    /// The lock screen (lock/unlock/open). Every lock gets one — locks never toggle directly.
-    case lockControls(MagicItem)
-    /// The controls screen (target temperature, HVAC/fan/swing/preset modes, humidity) of a
-    /// climate entity.
-    case climateControls(MagicItem)
-    /// The controls screen (start/pause/stop/return to dock, fan speed) of a vacuum.
-    case vacuumControls(MagicItem)
     /// The watch-compatible entities of one area.
     case areaEntities(areaId: String, serverId: String)
     /// The watch-compatible entities of one device, pushed by tapping a device section header on
@@ -34,8 +21,7 @@ enum WatchHomeNavigation: Hashable {
         switch self {
         case .folder, .areaEntities, .deviceEntities:
             return true
-        case .lightControls, .coverControls, .fanControls, .lockControls, .climateControls, .vacuumControls,
-             .homeDashboard:
+        case .homeDashboard:
             return false
         }
     }

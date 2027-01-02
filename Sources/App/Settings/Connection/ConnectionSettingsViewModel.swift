@@ -3,7 +3,11 @@ import Foundation
 import HAKit
 import PromiseKit
 import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// ViewModel for ConnectionSettingsView, managing server connection settings and state
 @MainActor
@@ -324,7 +328,7 @@ final class ConnectionSettingsViewModel: ObservableObject {
         server.info.setSetting(value: privacy, for: .locationPrivacy)
         locationPrivacy = privacy
         HomeAssistantAPI.manuallyUpdate(
-            applicationState: UIApplication.shared.applicationState,
+            applicationState: ApplicationState.current,
             type: .programmatic
         ).cauterize()
     }
@@ -335,6 +339,7 @@ final class ConnectionSettingsViewModel: ObservableObject {
         Current.api(for: server)?.registerSensors().cauterize()
     }
 
+    /// The link that invites someone to this server, or nil when there is no address to invite them to.
     func invitationURL() -> URL? {
         guard let invitationServerURL = server.info.connection.invitationURL() else {
             Current.Log.error("Invitation button failed, no invitation URL found for server \(server.identifier)")
@@ -351,7 +356,7 @@ final class ConnectionSettingsViewModel: ObservableObject {
     }
 
     func activateServer(on coordinator: AppCoordinator?) {
-        if Current.isCatalyst, Current.settingsStore.macNativeFeaturesOnly {
+        if Current.isMac, Current.settingsStore.macNativeFeaturesOnly {
             Task { [weak self] in
                 guard let self, let url = await server.activeURL() else { return }
                 URLOpener.shared.open(url, options: [:], completionHandler: nil)

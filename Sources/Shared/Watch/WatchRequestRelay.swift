@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(WatchConnectivity)
 import WatchConnectivity
+#endif
 
 /// Performs a watch HTTP request on the paired iPhone instead of on the watch, when the iPhone is
 /// close enough to answer immediately.
@@ -44,10 +46,20 @@ enum WatchRequestRelay {
     /// relay drops the unknown message without replying, so relaying to one would burn a full reply
     /// timeout on every request before falling back. Unknown counts as too old.
     static var isAvailable: Bool {
+        canRelay(fromVersion: WatchProtocolVersion.httpRelay)
+    }
+
+    /// Whether the phone answers a request for all of the states with those of the entities it names alone
+    /// (`WatchHTTPRequestPayload.stateEntityIds`).
+    static var digestsStates: Bool {
+        canRelay(fromVersion: WatchProtocolVersion.stateDigest)
+    }
+
+    private static func canRelay(fromVersion minimumVersion: Int) -> Bool {
         #if os(watchOS)
         guard Communicator.shared.currentReachability == .immediatelyReachable else { return false }
         guard let version = Communicator.shared.counterpartProtocolVersion,
-              version >= WatchProtocolVersion.httpRelay else { return false }
+              version >= minimumVersion else { return false }
         return true
         #else
         // Only the watch relays. The phone is the far end — it performs.
@@ -71,7 +83,9 @@ enum WatchRequestRelay {
     /// - Parameters:
     ///   - priority: where the send queues behind the watch's other traffic to the phone.
     ///   - requiresPhoneAddress: see `WatchHTTPRequestPayload.requiresPhoneAddress`.
+    ///   - stateEntityIds: see `WatchHTTPRequestPayload.stateEntityIds`.
     ///   - isAvailable: whether to relay at all; the live answer unless a test pins it.
+    ///   - oversized: the requests whose answer did not fit back lately, which are not relayed again.
     ///   - deliver: the link to the phone, injected the same way `WatchRelayRequestHandler` injects
     ///     the network on the far side, so everything but the WatchConnectivity call itself can be
     ///     exercised off a watch.
@@ -81,8 +95,10 @@ enum WatchRequestRelay {
         budget: TimeInterval,
         priority: HAWatchConnectivity.SendPriority = .normal,
         requiresPhoneAddress: Bool = false,
+        stateEntityIds: [String]? = nil,
         onStep: ((String) -> Void)? = nil,
         isAvailable: Bool = WatchRequestRelay.isAvailable,
+        oversized: WatchRelayOversizedRequests = .shared,
         deliver: Deliver = { await WatchRequestRelay.deliver($0, budget: $1, priority: $2) }
     ) async throws -> (Data, HTTPURLResponse)? {
         guard isAvailable, let url = request.url else { return nil }
@@ -94,14 +110,23 @@ enum WatchRequestRelay {
             headers: request.allHTTPHeaderFields ?? [:],
             body: request.httpBody,
             timeout: requestTimeout(forBudget: budget),
-            requiresPhoneAddress: requiresPhoneAddress
+            requiresPhoneAddress: requiresPhoneAddress,
+            stateEntityIds: stateEntityIds
         )
+
+        guard !oversized.contains(payload) else {
+            onStep?("The answer did not fit through the iPhone last time")
+            return nil
+        }
 
         onStep?("Relaying through iPhone…")
         Current.Log.info("Relaying \(payload.method) \(LogRedaction.redact(url)) through the iPhone")
 
         switch await deliver(payload, budget, priority) {
         case let .answered(response):
+            if case .failure(.tooLarge, _) = response, payload.isIdempotent {
+                oversized.insert(payload)
+            }
             return try result(of: response, url: url, payload: payload, onStep: onStep)
         case .notSent:
             onStep?("iPhone never received the request")
@@ -189,10 +214,14 @@ enum WatchRequestRelay {
                 return false
             }
         }
+        #if canImport(WatchConnectivity)
         let nsError = error as NSError
         guard nsError.domain == WCErrorDomain else { return false }
         return nsError.code == WCError.Code.messageReplyTimedOut.rawValue
             || nsError.code == WCError.Code.messageReplyFailed.rawValue
+        #else
+        return false
+        #endif
     }
 
     /// Bridges the callback-based send onto async. `WatchRelayReplyGate` arbitrates the race for

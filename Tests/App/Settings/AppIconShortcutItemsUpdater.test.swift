@@ -316,7 +316,7 @@ struct AppIconShortcutItemsUpdaterTests {
     @MainActor
     @Test("Follows the live application state by default")
     func defaultActivityFollowsApplicationState() {
-        let isActive = Current.isCatalyst || UIApplication.shared.applicationState == .active
+        let isActive = Current.isMac || UIApplication.shared.applicationState == .active
         #expect(AppIconShortcutItemsUpdater.isAppActive() == isActive)
     }
 
@@ -352,9 +352,9 @@ struct AppIconShortcutItemsUpdaterTests {
     @MainActor
     @Test("Adds Open Settings on the Mac")
     func theMacAlwaysOffersOpenSettings() async throws {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
         try await withConfiguredItems([entityItem(id: "light.kitchen")]) { _ in
             await update()
             #expect(publishedTypes.first == HAApplicationShortcutItem.openSettings.rawValue)

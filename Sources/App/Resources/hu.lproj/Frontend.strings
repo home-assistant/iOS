@@ -123,6 +123,7 @@
 "ui::card::media_player::repeat_set" = "Ismétlési mód";
 "ui::card::media_player::shuffle" = "Véletlenszerű lejátszás";
 "ui::card::media_player::sound_mode" = "Hangzás";
+"ui::card::media_player::source" = "Forrás";
 "ui::card::media_player::turn_off" = "Kikapcsolás";
 "ui::card::media_player::turn_on" = "Bekapcsolás";
 "ui::card::media_player::volume" = "Hangerő";
@@ -376,7 +377,11 @@
 "ui::components::media-browser::no_items" = "Nincsenek elemek";
 "ui::components::media-browser::play" = "Lejátszás";
 "ui::components::media-browser::this_device" = "Ez az eszköz";
+"ui::components::media-browser::tts::action_pick" = "Kiválasztás";
+"ui::components::media-browser::tts::action_play" = "Kimondás";
 "ui::components::media-browser::tts::copy_voice_id" = "Hangazonosító másolása";
+"ui::components::media-browser::tts::example_message" = "Kedves {name}! Bármilyen szöveget kimondathat egy támogatott médialejátszóval!";
+"ui::components::media-browser::tts::message" = "Üzenet";
 "ui::components::media-browser::tts::selected_voice_id" = "Kiválasztott hangazonosító";
 "ui::components::mount-picker::error::fetch_mounts" = "Hiba történt a tárhelyek betöltésekor.";
 "ui::components::mount-picker::error::no_supervisor" = "A telepítés nem támogatja a tárolás beállítását.";
@@ -2867,6 +2872,11 @@ other {entitás}  \
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "A Home Assistant ezen verziója nem képes a napló közvetítésére.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Várakozás a(z) {integration} naplóüzeneteire…";
 "ui::panel::config::integrations::config_entry::manuf" = "Gyártó: {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Eltávolítás";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Megtartás";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Az eltávolítás sikertelen volt. A részletekért ellenőrizze a Home Assistant naplóit.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "A(z) {name} a következőből származik: {marketplace}. A fájljai a rendszerén maradnak, és a {marketplace} addig keresi hozzá a frissítéseket, amíg el nem távolítja.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Eltávolítja a következőt is: {name}?";
 "ui::panel::config::integrations::config_entry::no_area" = "Nincs Terület";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Nincsenek eszközök vagy entitások";
 "ui::panel::config::integrations::config_entry::part_of" = "Része:";
@@ -3031,8 +3041,45 @@ other {entitás}  \
 "ui::panel::config::logs::show_condensed_logs" = "Tömörített naplók megjelenítése";
 "ui::panel::config::logs::show_full_logs" = "Nyers naplók megjelenítése";
 "ui::panel::config::logs::supervisor_logs" = "Supervisor naplók";
+"ui::panel::config::lorawan::add_device" = "Eszköz hozzáadása";
+"ui::panel::config::lorawan::add_device_dialog::choose_connection" = "Válasszon kapcsolatot";
+"ui::panel::config::lorawan::add_device_dialog::instructions" = "Eszköz hozzáadásához ehhez a kapcsolathoz keresse fel a felügyeleti konzolt.";
+"ui::panel::config::lorawan::add_device_dialog::no_console" = "Ez a kapcsolat nem ad meg felügyeleti konzol URL-t.";
+"ui::panel::config::lorawan::add_device_dialog::open_console" = "Felügyeleti konzol megnyitása";
+"ui::panel::config::lorawan::all_connections" = "Összes kapcsolat";
+"ui::panel::config::lorawan::application" = "Alkalmazás";
+"ui::panel::config::lorawan::battery" = "Akkumulátor";
+"ui::panel::config::lorawan::connection" = "Kapcsolat";
+"ui::panel::config::lorawan::dev_eui" = "DevEUI";
 "ui::panel::config::lorawan::device" = "Eszköz";
 "ui::panel::config::lorawan::devices" = "Eszközök";
+"ui::panel::config::lorawan::downlink_margin" = "Downlink-tartalék";
+"ui::panel::config::lorawan::external_power" = "Külső táplálás";
+"ui::panel::config::lorawan::gateway" = "Átjáró";
+"ui::panel::config::lorawan::gateways" = "Átjárók az utolsó uplinknél";
+"ui::panel::config::lorawan::last_join" = "Utolsó csatlakozás";
+"ui::panel::config::lorawan::last_status" = "Utolsó állapotjelentés";
+"ui::panel::config::lorawan::last_uplink" = "Utolsó uplink";
+"ui::panel::config::lorawan::no_devices" = "Nem található LoRaWAN-eszköz";
+"ui::panel::config::lorawan::not_observed" = "Nem észlelt";
+"ui::panel::config::lorawan::overview::connections" = "Kapcsolatok";
+"ui::panel::config::lorawan::overview::devices_count" = "{count} {count, plural, one {eszköz} other {eszköz}}";
+"ui::panel::config::lorawan::overview::load_error" = "A LoRaWAN-kapcsolatokat nem sikerült betölteni.";
+"ui::panel::config::lorawan::overview::network" = "Saját hálózat";
+"ui::panel::config::lorawan::overview::no_connections" = "Nincs elérhető LoRaWAN-kapcsolat.";
+"ui::panel::config::lorawan::overview::show_map" = "Térkép megjelenítése";
+"ui::panel::config::lorawan::overview::total_connections" = "{count} {count, plural, one {kapcsolat} other {kapcsolat}}";
+"ui::panel::config::lorawan::rssi" = "RSSI";
+"ui::panel::config::lorawan::search" = "Eszközök vagy kapcsolatok keresése";
+"ui::panel::config::lorawan::snr" = "SNR";
+"ui::panel::config::lorawan::support::integration_not_configured" = "Állítsa be az eszköz integrációját, hogy hozzáadhassa az eszközt a Home Assistanthoz.";
+"ui::panel::config::lorawan::support::missing_identity" = "Az eszköz típusát nem sikerült azonosítani.";
+"ui::panel::config::lorawan::support::unsupported_model" = "Ezt az eszközmodellt egyik beállított integráció sem támogatja.";
+"ui::panel::config::lorawan::title" = "LoRaWAN";
+"ui::panel::config::lorawan::topology::load_error" = "A LoRaWAN-hálózatot nem sikerült betölteni.";
+"ui::panel::config::lorawan::topology::search" = "Eszköz vagy átjáró keresése";
+"ui::panel::config::lorawan::topology::title" = "LoRaWAN-hálózat";
+"ui::panel::config::lorawan::topology::unobserved" = "Nincs észlelt átjáró";
 "ui::panel::config::lovelace::dashboards::cant_edit_yaml" = "A YAML-ben definiált irányítópultok nem szerkeszthetők a felhasználói felületről. Változtassa meg őket a configuration.yaml fájlban.";
 "ui::panel::config::lovelace::dashboards::caption" = "Irányítópultok";
 "ui::panel::config::lovelace::dashboards::conf_mode::yaml" = "YAML fájl";
@@ -3699,6 +3746,35 @@ other {entitás}  \
   other {szkriptben}\
 }";
 "ui::panel::config::script::trace::edit_script" = "Szkript szerkesztése";
+"ui::panel::config::serial::available" = "Elérhető";
+"ui::panel::config::serial::available_description" = "Ezek a portok csatlakoztatva vannak, de egyetlen integráció vagy bővítmény sem használja őket.";
+"ui::panel::config::serial::can_be_used_with" = "Használható a következőkkel: {integrations}";
+"ui::panel::config::serial::connected" = "Csatlakoztatva";
+"ui::panel::config::serial::connected_description" = "Ezeket a portokat legalább egy integráció vagy bővítmény használja.";
+"ui::panel::config::serial::consumer_not_running" = "{name} (nem fut)";
+"ui::panel::config::serial::disconnected" = "Leválasztva";
+"ui::panel::config::serial::disconnected_description" = "Ezeket a portokat egy integráció vagy bővítmény használja, de jelenleg nincsenek csatlakoztatva.";
+"ui::panel::config::serial::discovered_by" = "A(z) {integration} felismerte, állítsa be";
+"ui::panel::config::serial::fields::bcd_device" = "Eszköz verziója";
+"ui::panel::config::serial::fields::description" = "Leírás";
+"ui::panel::config::serial::fields::device" = "Eszköz";
+"ui::panel::config::serial::fields::interface_description" = "Interfész leírása";
+"ui::panel::config::serial::fields::interface_number" = "Interfész száma";
+"ui::panel::config::serial::fields::manufacturer" = "Gyártó";
+"ui::panel::config::serial::fields::pid" = "Termékazonosító";
+"ui::panel::config::serial::fields::resolved_device" = "Feloldott eszköz";
+"ui::panel::config::serial::fields::serial_number" = "Sorozatszám";
+"ui::panel::config::serial::fields::vid" = "Gyártóazonosító";
+"ui::panel::config::serial::loading_error" = "A soros portok betöltése sikertelen";
+"ui::panel::config::serial::no_ports" = "Nem található soros port";
+"ui::panel::config::serial::port_information" = "Portinformációk";
+"ui::panel::config::serial::serial_number" = "Sorozatszám: {serial_number}";
+"ui::panel::config::serial::status_disconnected" = "Leválasztott portok";
+"ui::panel::config::serial::status_ok" = "Minden port csatlakoztatva";
+"ui::panel::config::serial::status_summary" = "{in_use}/{total} csatlakoztatott port használatban";
+"ui::panel::config::serial::status_summary_disconnected" = "{count} leválasztva";
+"ui::panel::config::serial::title" = "Soros";
+"ui::panel::config::serial::used_by_modbus" = "A Modbus használja";
 "ui::panel::config::ssdp::copy_to_clipboard" = "Másolás a vágólapra";
 "ui::panel::config::ssdp::discovery_information" = "Felfedezési információk";
 "ui::panel::config::ssdp::name" = "Név";
@@ -4417,7 +4493,7 @@ other {entitás}  \
 "ui::panel::config::zha::network_health::signal_offline" = "{count} offline";
 "ui::panel::config::zha::network_health::signal_strong" = "{count} erős";
 "ui::panel::config::zha::network_health::signal_weak" = "{count} gyenge";
-"ui::panel::config::zha::network_health::snapshot" = "Pillanatkép a Zigbee-hálózatról. A jelerősség gyakran változik, ezért egyetlen gyenge érték még nem jelent problémát.";
+"ui::panel::config::zha::network_health::snapshot" = "Ez egy pillanatkép a Zigbee-hálózatáról. A jelerősség gyakran változik, ezért egy most gyenge jelű eszköz később rendben lehet. Csak akkor érdemes utánajárni, ha a jel tartósan gyenge marad.";
 "ui::panel::config::zha::network_health::title" = "Hálózat állapota";
 "ui::panel::config::zha::network_health::updated" = "Frissítve: {relative_time}";
 "ui::panel::config::zha::network_health::via_router" = "{router} útján";
@@ -4975,7 +5051,7 @@ other {entitás}  \
 "ui::panel::home::editor::shortcut::path" = "Navigációs útvonal";
 "ui::panel::home::editor::suggested_entities" = "Javasolt entitások";
 "ui::panel::home::editor::suggested_entities_description" = "Mutassa a gyakran használt entitásokat a kedvencek mellett.";
-"ui::panel::home::editor::suggested_entities_disabled_description" = "A kedvencei már kitöltik a szakaszt. Távolítson el egy kedvencet, hogy helyet csináljon a javaslatoknak.";
+"ui::panel::home::editor::suggested_entities_disabled_description" = "A kedvencei már kitöltik a szakaszt. Távolítson el egyet vagy többet, hogy helyet csináljon a javaslatoknak.";
 "ui::panel::home::editor::summaries" = "Összefoglalók";
 "ui::panel::home::editor::summaries_description" = "Az áttekintő oldal összefoglalóinak testreszabása.";
 "ui::panel::home::editor::title" = "Áttekintés oldal szerkesztése";
@@ -5003,6 +5079,7 @@ other {entitás}  \
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Kis szén-dioxid-kibocsátású villamosenergia-fogyasztás";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "A kis szén-dioxid-kibocsátású villamosenergia-fogyasztás nem számítható ki.";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "A(z) {start} időszakot hasonlítja össze a(z) {end} időszakkal";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Egyéb";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Túljelentett fogyasztás";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Nem követett fogyasztás";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Diagramtípus módosítása";
@@ -5039,6 +5116,8 @@ other {entitás}  \
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Nettó hálózatba visszatáplálás";
 "ui::panel::lovelace::cards::energy::no_data" = "Nincs megjeleníthető adat. Akár 2 órát is igénybe vehet, amíg az új adatok megjelennek az energia irányítópulton.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Erre az időszakra vonatkozóan nincs adat.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Fogyasztás";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Teljesítményfelvétel";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Ez a kártya azt jelzi, hogy az otthonában elfogyasztott villamos energia mekkora része származott helyi forrásokból (például napelemekből vagy akkumulátorokból).";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Az önellátás mértékét nem lehet kiszámítani";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Önellátás";
@@ -5282,8 +5361,228 @@ other {entitás}  \
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Ez a nézet törlésre kerül.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Ez a nézet és minden szakasza törlésre kerül.";
 "ui::panel::lovelace::views::unnamed_view" = "Névtelen nézet";
+"ui::panel::marketplace::column::available_version" = "Elérhető verzió";
+"ui::panel::marketplace::column::downloads" = "Letöltések";
 "ui::panel::marketplace::column::installed_version" = "Telepített verzió";
+"ui::panel::marketplace::column::last_updated" = "Aktivitás";
+"ui::panel::marketplace::column::name" = "Tároló neve";
+"ui::panel::marketplace::column::source" = "Forrás";
+"ui::panel::marketplace::column::stars" = "Csillagok";
+"ui::panel::marketplace::column::status" = "Állapot";
+"ui::panel::marketplace::column::type" = "Típus";
+"ui::panel::marketplace::common::install" = "Telepítés";
+"ui::panel::marketplace::common::learn_more" = "További információ";
+"ui::panel::marketplace::common::reload" = "Újratöltés";
+"ui::panel::marketplace::common::repository" = "Tároló";
+"ui::panel::marketplace::common::retry" = "Újrapróbálás";
+"ui::panel::marketplace::common::show" = "Részletek megjelenítése";
+"ui::panel::marketplace::common::type::integration" = "Integráció";
+"ui::panel::marketplace::common::type::plugin" = "Irányítópult";
+"ui::panel::marketplace::common::type::template" = "Sablon";
 "ui::panel::marketplace::common::type::theme" = "Téma";
+"ui::panel::marketplace::common::uninstall" = "Eltávolítás";
+"ui::panel::marketplace::common::unknown_error" = "Ismeretlen hiba, ellenőrizze a Home Assistant naplóit";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Még nem adott hozzá egyetlen tárolót sem hivatkozás alapján.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Néhány tárolót nem sikerült eltávolítani.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Az eltávolítás sikertelen";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Előbb távolítsa el";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {A kiválasztott tároló többé nem jelenik meg a(z) {marketplace} között. Később újra hozzáadhatja.}\
+  other {A kiválasztott {count} tároló többé nem jelenik meg a(z) {marketplace} között. Később újra hozzáadhatja őket.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Eltávolítja a kiválasztott tárolókat?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "Többé nem jelenik meg a(z) {marketplace} között. Később újra hozzáadhatja.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "Eltávolítja a(z) {name} elemet a listáról?";
+"ui::panel::marketplace::custom_repositories::title" = "Egyéni tárolók";
+"ui::panel::marketplace::dashboard::empty_header" = "A(z) {marketplace} még üres";
+"ui::panel::marketplace::dashboard::empty_text" = "A(z) {marketplace} a közösségi katalógusból tölti le a listát, de az még nem volt elérhető. A lista itt jelenik meg, amint betöltődik.";
+"ui::panel::marketplace::dashboard::no_data" = "Nincs a keresésnek és a szűrőknek megfelelő tároló";
+"ui::panel::marketplace::dashboard::repository_not_found" = "A tároló nem található";
+"ui::panel::marketplace::dashboard::search" = "Keresés {number} {number, plural,\
+  one {tárolóban}\
+  other {tárolóban}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "A GitHub-kapcsolat már nem működik. A GitHub újbóli csatlakoztatásához konfigurálja újra a(z) {marketplace} integrációt.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "Elérte a GitHub API lekérdezési korlátját. A(z) {marketplace} a korlát visszaállása után újra működni fog.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "A(z) {marketplace} integráció el lett távolítva.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "A(z) {marketplace} nem elérhető, további információkért ellenőrizze a Home Assistant naplóit.";
+"ui::panel::marketplace::dialog::disabled::title" = "A(z) {marketplace} le van tiltva";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Elvetés";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {Az új tároló a továbbiakban nem lesz újként megjelölve.}\
+  other {A(z) {count} új tároló a továbbiakban nem lesz újként megjelölve.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Elveti az új tárolókat?";
+"ui::panel::marketplace::dialog::error::title" = "Hiba";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "Ez törli {count, plural, one {a hozzá tartozó bejegyzést} other {a hozzá tartozó # bejegyzést}} az eszközeivel és entitásaival együtt, és eltávolítja a(z) {name} elemet. Ez a művelet nem vonható vissza.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Törli és eltávolítja a(z) {name} elemet?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Törlés és eltávolítás";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Figyelmen kívül hagyva";
+"ui::panel::marketplace::dialog::in_use::message" = "A(z) {name} még be van állítva, és ez a beállítás a(z) {marketplace} által telepített fájlokon fut. Nélkülük nem tudna betöltődni, és az eszközei és entitásai árván maradnának. Előbb törölje, vagy hagyja, hogy a(z) {marketplace} törölje, és eltávolítsa helyette a(z) {name} elemet.";
+"ui::panel::marketplace::dialog::in_use::title" = "A(z) {name} használatban van";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Integráció megtekintése";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Belefoglalás";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "A frissítések tartalmazni fogják a GitHubon előzetes kiadásként megjelölt verziókat is, például a béta és a kiadásra jelölt (release candidate) verziókat. Ezek tesztelőknek szólnak, és instabil változtatásokat tartalmazhatnak. Ha később ismét kizárja őket, a telepített előzetes kiadás addig marad, amíg meg nem jelenik egy újabb stabil verzió.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Belefoglalja a(z) {name} előzetes kiadásait?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Szeretné ezt most megtenni?";
+"ui::panel::marketplace::dialog::reload::description" = "A frissített erőforrások használatához újra kell töltenie a böngészőt.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "Néhány kiválasztott tároló beállításait nem sikerült ellenőrizni.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "A tárolók ellenőrzése nem lehetséges";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Néhány tárolót nem sikerült eltávolítani.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Az eltávolítás sikertelen";
+"ui::panel::marketplace::dialog::uninstall::message" = "Ez eltávolítja a(z) {marketplace} által hozzá telepített fájlokat.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {A kiválasztott tároló eltávolításra kerül. Ez törli azokat a fájlokat, amelyeket a(z) {marketplace} telepített hozzá.}\
+  other {A kiválasztott {count} tároló eltávolításra kerül. Ez törli azokat a fájlokat, amelyeket a(z) {marketplace} telepített hozzájuk.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {A kiválasztott tároló} other {A kiválasztott {count} tároló}} eltávolításra kerül. {in_use, plural, one {Az egyik beállítása} other {Közülük # beállítása}} az eszközeivel és entitásaival együtt törlésre kerül. Ez a művelet nem vonható vissza.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Eltávolítja a kiválasztott tárolókat?";
+"ui::panel::marketplace::dialog::uninstall::title" = "Eltávolítja a(z) {name} elemet?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Egy tároló hozzáadásához GitHub-kapcsolat szükséges. A Hozzáadás gombra kattintva először a GitHub csatlakoztatására kérjük.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Adjon hozzá valamit, ami még nincs a(z) {marketplace} között, közvetlenül a GitHubon lévő oldaláról. Mint a(z) {marketplace} minden eleme, ez is a közösség munkája, és a Home Assistant projekt nem tesztelte, illetve nem ellenőrizte.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "GitHub-hivatkozás";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "A GitHubon lévő oldalának címe, például https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Hozzáadás GitHub-hivatkozásból";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Típus";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Azt adja meg, hogy mit ad hozzá a Home Assistanthoz. A dokumentációja általában megmondja, hogy melyik típusról van szó.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Ez többféle elemet tartalmaz. Válassza ki, melyiket szeretné hozzáadni.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Nem sikerült megállapítani, mit ad hozzá ez a Home Assistanthoz. Válassza ki, hogy mi ez.";
+"ui::panel::marketplace::dialog_install::already_installing" = "Ennek a telepítése már folyamatban van, kérjük, várjon.";
+"ui::panel::marketplace::dialog_install::install_failed" = "A telepítés sikertelen volt. A részletekért ellenőrizze a Home Assistant naplóit.";
+"ui::panel::marketplace::dialog_install::install_intro" = "Ez telepíti a(z) {name} {version} verzióját a Home Assistantba.";
+"ui::panel::marketplace::dialog_install::installed_title" = "A(z) {name} telepítve van";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "A(z) {name} nem állítható be a felhasználói felületről. A dokumentációja leírja, hogyan kell beállítani és használni. A Home Assistant újraindítás után tölti be.";
+"ui::panel::marketplace::dialog_install::loading" = "Tároló betöltése";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Az irányítópult erőforrásait YAML-ban kezeli, ezért a telepítés után adja hozzá ezt az erőforrást a konfigurációhoz:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "A telepítés saját felelősségre történik";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "A(z) {repository} készítői: {authors}. A Home Assistant projekt nem ellenőrizte, és nem támogatja.";
+"ui::panel::marketplace::dialog_install::no_releases" = "Nincs más választható verzió.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "Egy korábbi verzió még működhet, válasszon egyet az alábbiak közül.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Előzetes kiadás";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "Ez újratelepíti a(z) {name} {version} verzióját.";
+"ui::panel::marketplace::dialog_install::release" = "Verzió";
+"ui::panel::marketplace::dialog_install::release_installed" = "Telepítve";
+"ui::panel::marketplace::dialog_install::release_latest" = "Legfrissebb";
+"ui::panel::marketplace::dialog_install::release_warning" = "Egy korábbi verzióra való visszatérésnél biztonságosabb módszer egy biztonsági mentés visszaállítása.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "A verziókat nem sikerült betölteni.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Megértettem, hogy ez lecseréli a beépített integrációt";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "Ez lecseréli a beépített {domain} integrációt";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "A(z) {repository} a(z) {domain} domaint használja, amely a Home Assistanttal érkező egyik integrációhoz tartozik. Újraindítás után a Home Assistant a beépített integráció helyett ezt tölti be mindenhez, amit ezzel állított be. Előfordulhat, hogy a már beállított eszközök és szolgáltatások leállnak. A beépített integráció javításai és fejlesztései a Home Assistant-frissítésekkel már nem jutnak el Önhöz, és a Home Assistant projekt nem tud segíteni az ebből eredő problémák megoldásában. A beépített integrációra való visszatéréshez távolítsa el ezt, majd indítsa újra a Home Assistantot.";
+"ui::panel::marketplace::dialog_install::restart" = "Az új verzió használatához a Home Assistant újraindítása szükséges.";
+"ui::panel::marketplace::dialog_install::update_intro" = "Ez frissíti a(z) {name} elemet a(z) {installed} verzióról a(z) {version} verzióra.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Dokumentáció megtekintése";
+"ui::panel::marketplace::discover::intro" = "A közösség tagjai készítették, és mindenkivel megosztották. Íme néhány a kezdéshez, vagy böngéssze át az összeset.";
+"ui::panel::marketplace::discover::popular" = "Népszerű";
+"ui::panel::marketplace::discover::see_all" = "Összes megtekintése";
+"ui::panel::marketplace::discover::title" = "Tegye egyénivé a Home Assistantot";
+"ui::panel::marketplace::discover::updated" = "Nemrég frissített";
+"ui::panel::marketplace::entry::disabled" = "A(z) {marketplace} le van tiltva. A használatához engedélyezze az integráció oldalán.";
+"ui::panel::marketplace::entry::failed" = "A(z) {marketplace} nem tölthető be, további információkért ellenőrizze a Home Assistant naplóit.";
+"ui::panel::marketplace::entry::failed_reason" = "A(z) {marketplace} nem tölthető be: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Integráció oldalának megnyitása";
+"ui::panel::marketplace::entry::retrying" = "A(z) {marketplace} még nem tudott elindulni, hamarosan újrapróbálkozik";
+"ui::panel::marketplace::filters::connectivity" = "Kapcsolódás";
+"ui::panel::marketplace::filters::integration_category" = "Kategória";
+"ui::panel::marketplace::filters::source" = "Forrás";
+"ui::panel::marketplace::filters::status" = "Állapot";
+"ui::panel::marketplace::filters::type" = "Típus";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Csatlakoztassa a GitHubot a(z) {repository} egyéni tároló hozzáadásához, majd nyissa meg újra a hivatkozást.";
+"ui::panel::marketplace::github::connect" = "GitHub csatlakoztatása";
+"ui::panel::marketplace::github::rate_limited" = "A GitHub korlátozza, hogy a(z) {marketplace} milyen gyakran érheti el GitHub-kapcsolat nélkül. Próbálja újra később, vagy csatlakoztassa a GitHubot a magasabb korlátért.";
+"ui::panel::marketplace::github::rate_limited_title" = "GitHub-korlát elérve";
+"ui::panel::marketplace::load_failed" = "A(z) {marketplace} nem tudta betölteni az adatait: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Egyéni tárolók";
+"ui::panel::marketplace::menu::dismiss" = "Új tárolók elrejtése";
+"ui::panel::marketplace::menu::documentation" = "Dokumentáció";
+"ui::panel::marketplace::menu::download_source" = "Forrás letöltése";
+"ui::panel::marketplace::my::add_repository_description" = "Hozzáadja a(z) {repository} egyéni tárolót a következőhöz: {marketplace}?";
+"ui::panel::marketplace::my::add_repository_title" = "Egyéni tároló hozzáadása";
+"ui::panel::marketplace::my::error" = "Ismeretlen hiba történt";
+"ui::panel::marketplace::my::faq_link" = "My Home Assistant GYIK";
+"ui::panel::marketplace::my::not_supported" = "Ez az átirányítás nem támogatott. A támogatott átirányításokról és a bevezetésük verziójáról a(z) {link} oldalon tájékozódhat.";
+"ui::panel::marketplace::my::repository_not_found" = "A(z) {repository} tároló nem található";
+"ui::panel::marketplace::not_loaded" = "A(z) {marketplace} nem érhető el. Helyreállítási módban vagy indítási hiba esetén nem töltődik be. További információért ellenőrizze a Home Assistant naplóit.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {{count} alkalommal letöltve}\
+  other {{count} alkalommal letöltve}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Utolsó módosítás a GitHubon: {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Készítette: {authors}, {count, plural,\
+  one {egyike azoknak, akik}\
+  other {néhányan azok közül, akik}\
+} megosztják a munkájukat a Home Assistant közösséggel. A Home Assistant projekt nem tesztelte és nem ellenőrizte.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Készítette egy a sok közül, aki megosztja munkáját a Home Assistant közösséggel. A Home Assistant projekt nem tesztelte és nem ellenőrizte.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "Nincs nyitott hibajegy vagy pull request a GitHubon";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} nyitott hibajegy vagy pull request a GitHubon}\
+  other {{count} nyitott hibajegy és pull request a GitHubon}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} csillag a GitHubon}\
+  other {{count} csillag a GitHubon}\
+}";
+"ui::panel::marketplace::repository::community::title" = "A közösség készítette";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Hibakövető";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Előzetes kiadásokkal együtt";
+"ui::panel::marketplace::repository::details::requires" = "Home Assistant {version} vagy újabb szükséges";
+"ui::panel::marketplace::repository::details::source_code" = "Forráskód megtekintése";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Frissítse a Home Assistantot, vagy válasszon egy korábbi verziót a menü Másik verzió telepítése pontjával.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "A(z) {name} telepítve és beállítva.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "A(z) {name} telepítve van. Állítsa be a használatához.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "A(z) {name} telepítve van. A beállítása nem a felhasználói felületen történik, a dokumentációja leírja, hogyan kell beállítani és használni.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Integráció megnyitása";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Profil megnyitása";
+"ui::panel::marketplace::repository::next_step::plugin" = "A(z) {name} telepítve van, és hozzá lett adva az irányítópult-erőforrásokhoz. Az irányítópult-szerkesztőben adhatja hozzá egy irányítópulthoz.";
+"ui::panel::marketplace::repository::next_step::restart" = "A Home Assistantot újra kell indítani, hogy használatba vehesse a(z) {name} elemet.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Home Assistant újraindítása";
+"ui::panel::marketplace::repository::next_step::set_up" = "Beállítás";
+"ui::panel::marketplace::repository::next_step::template" = "A(z) {name} telepítve van. A dokumentációja leírja, hogyan használhatja a sablonjaiban.";
+"ui::panel::marketplace::repository::next_step::theme" = "A(z) {name} telepítve van. A használatához válassza ki a profiljában.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "A legújabb verzióhoz Home Assistant {version} vagy újabb szükséges.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "A legújabb verzióhoz a Home Assistant újabb verziója szükséges.";
+"ui::panel::marketplace::repository::status::available" = "A(z) {version} verzió telepíthető.";
+"ui::panel::marketplace::repository::status::not_installed" = "Nincs telepítve";
+"ui::panel::marketplace::repository::status::pending_restart" = "Újraindítás szükséges";
+"ui::panel::marketplace::repository::status::update_available" = "Frissítés érhető el";
+"ui::panel::marketplace::repository::version_installed" = "A(z) {version} verzió telepítve";
+"ui::panel::marketplace::repository::version_skipped" = "Telepített verzió: {installed}, kihagyott verzió: {version}";
+"ui::panel::marketplace::repository::version_update" = "A(z) {installed} verzió telepítve, a(z) {version} verzió elérhető";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Újdonság elrejtése";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Előzetes kiadások kizárása";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Előzetes kiadások belefoglalása";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Másik verzió telepítése";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Hibakövető";
+"ui::panel::marketplace::repository_menu::reinstall" = "Újratelepítés";
+"ui::panel::marketplace::repository_menu::update_information" = "Információk frissítése";
+"ui::panel::marketplace::repository_source::catalog" = "Közösségi katalógus";
+"ui::panel::marketplace::repository_source::custom" = "Egyéni tárolók";
+"ui::panel::marketplace::repository_status::default" = "Elérhető";
+"ui::panel::marketplace::repository_status::installed" = "Telepítve";
+"ui::panel::marketplace::repository_status::new" = "Új";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Frissítés érhető el";
+"ui::panel::marketplace::repository_status::update_skipped" = "Frissítés kihagyva";
+"ui::panel::marketplace::tabs::add_from_link" = "Hozzáadás hivatkozásból";
+"ui::panel::marketplace::tabs::browse" = "Böngészés";
+"ui::panel::marketplace::tabs::discover" = "Felfedezés";
+"ui::panel::marketplace::tabs::installed" = "Telepítve";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {# frissítés}\
+  other {# frissítés}\
+}";
+"ui::panel::marketplace::warning::continue" = "Folytatás";
+"ui::panel::marketplace::warning::go_back" = "Vissza";
+"ui::panel::marketplace::warning::intro" = "A(z) {marketplace} elemeit közösségi fejlesztők készítik, és a Home Assistant projekt nem vizsgálja át őket. Kezelje őket úgy, mint bármely más szoftver bővítményeit.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Telepítés után tartsa szemmel a rendszerét.";
+"ui::panel::marketplace::warning::mindful::read" = "Olvassa el a dokumentációt, és értse meg, mit módosít az elem.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Ha valami elromlik, azonnal távolítsa el.";
+"ui::panel::marketplace::warning::mindful_title" = "Ezért legyen körültekintő";
+"ui::panel::marketplace::warning::risks::access" = "Hozzáférés és irányítás a Home Assistant minden elemére";
+"ui::panel::marketplace::warning::risks::data" = "Harmadik félnek továbbítsa az adatait";
+"ui::panel::marketplace::warning::risks::internet" = "Csatlakozzon az internethez";
+"ui::panel::marketplace::warning::risks::stability" = "Lelassítsa vagy összeomlassza a Home Assistantot";
+"ui::panel::marketplace::warning::risks_title" = "Bármi, amit telepít, képes lehet arra, hogy";
+"ui::panel::marketplace::warning::title" = "Mielőtt telepítene a következőből: {marketplace}";
+"ui::panel::marketplace::warning::understand" = "Megértettem a kockázatokat, és elfogadom";
 "ui::panel::my::component_not_loaded" = "Ezt az átirányítást a Home Assistant példánya nem támogatja. Az átirányítás használatához szüksége van az {integration} integrációra.";
 "ui::panel::my::documentation" = "dokumentáció";
 "ui::panel::my::download_app" = "Kattintson ide az alkalmazás letöltéséhez";

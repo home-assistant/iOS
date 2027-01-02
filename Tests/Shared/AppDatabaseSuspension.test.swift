@@ -189,8 +189,8 @@ struct AppDatabaseSuspensionTests {
 
     @Suite("AppDatabaseSuspension platform default", .sharedState)
     struct PlatformDefault {
-        private func makeDefaultSuspension(isCatalyst: Bool) -> (AppDatabaseSuspension, Recorder) {
-            Current.isCatalyst = isCatalyst
+        private func makeDefaultSuspension(isMac: Bool) -> (AppDatabaseSuspension, Recorder) {
+            Current.isMac = isMac
             let recorder = Recorder()
             let suspension = AppDatabaseSuspension(
                 performExpiringActivity: { _, block in recorder.recordActivity(block) },
@@ -201,9 +201,9 @@ struct AppDatabaseSuspensionTests {
 
         @Test("On Mac the default never suspends or arms an expiring activity")
         func catalystDefaultSkipsSuspension() {
-            let previousCatalyst = Current.isCatalyst
-            defer { Current.isCatalyst = previousCatalyst }
-            let (suspension, recorder) = makeDefaultSuspension(isCatalyst: true)
+            let previousCatalyst = Current.isMac
+            defer { Current.isMac = previousCatalyst }
+            let (suspension, recorder) = makeDefaultSuspension(isMac: true)
 
             suspension.suspend()
             suspension.resumeForAccess()
@@ -214,9 +214,9 @@ struct AppDatabaseSuspensionTests {
 
         @Test("On iOS the default suspends and protects background access")
         func iOSDefaultSuspends() {
-            let previousCatalyst = Current.isCatalyst
-            defer { Current.isCatalyst = previousCatalyst }
-            let (suspension, recorder) = makeDefaultSuspension(isCatalyst: false)
+            let previousCatalyst = Current.isMac
+            defer { Current.isMac = previousCatalyst }
+            let (suspension, recorder) = makeDefaultSuspension(isMac: false)
 
             suspension.suspend()
             suspension.resumeForAccess()

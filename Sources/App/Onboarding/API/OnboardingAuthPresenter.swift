@@ -65,7 +65,7 @@ final class OnboardingAuthPresenter: ObservableObject {
     /// events reliably there; iOS keeps the sheet presentation.
     func present(clientCertificateRequest request: OnboardingClientCertificateRequest) {
         onMain {
-            if Current.isCatalyst {
+            if Current.isMac {
                 self.path.append(.clientCertificate(request))
             } else {
                 self.clientCertificateRequest = request
@@ -75,7 +75,7 @@ final class OnboardingAuthPresenter: ObservableObject {
 
     func dismissClientCertificateRequest() {
         onMain {
-            if Current.isCatalyst {
+            if Current.isMac {
                 // Without animation so the pages that follow (login on success, the error page on
                 // cancel) aren't dropped by landing mid-transition.
                 self.withoutAnimation {
@@ -93,7 +93,7 @@ final class OnboardingAuthPresenter: ObservableObject {
     /// Mac Catalyst pushes the question as a page for the same reason as the certificate import.
     func present(serverIdentityRequest request: OnboardingServerIdentityRequest) {
         onMain {
-            if Current.isCatalyst {
+            if Current.isMac {
                 self.path.append(.serverIdentity(request))
             } else {
                 self.serverIdentityRequest = request
@@ -103,7 +103,7 @@ final class OnboardingAuthPresenter: ObservableObject {
 
     func dismissServerIdentityRequest() {
         onMain {
-            if Current.isCatalyst {
+            if Current.isMac {
                 self.withoutAnimation {
                     self.path.removeAll { destination in
                         if case .serverIdentity = destination { return true }

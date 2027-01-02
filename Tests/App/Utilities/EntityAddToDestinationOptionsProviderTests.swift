@@ -34,12 +34,12 @@ struct EntityAddToDestinationOptionsProviderTests {
     }
 
     /// Once an entity is chosen, a destination that has no row to draw it in drops out: the watch and
-    /// CarPlay each render a fixed set of domains, and a camera is in neither.
+    /// CarPlay each render a fixed set of domains, and a calendar is in neither.
     @Test("A destination that cannot show the entity is not offered")
     func aDestinationThatCannotShowTheEntityIsNotOffered() {
         guard #available(iOS 17.0, *) else { return }
         withCatalyst(false) {
-            #expect(EntityAddToDestinationOptionsProvider.destinations(showing: "camera.porch").isEmpty)
+            #expect(EntityAddToDestinationOptionsProvider.destinations(showing: "calendar.family").isEmpty)
             #expect(
                 EntityAddToDestinationOptionsProvider.destinations(showing: "light.kitchen")
                     .contains(.appleWatch)
@@ -52,7 +52,7 @@ struct EntityAddToDestinationOptionsProviderTests {
     func theMacToolbarTakesAnything() {
         guard #available(iOS 17.0, *) else { return }
         withCatalyst(true) {
-            #expect(EntityAddToDestinationOptionsProvider.destinations(showing: "camera.porch") == [.macToolbar])
+            #expect(EntityAddToDestinationOptionsProvider.destinations(showing: "calendar.family") == [.macToolbar])
         }
     }
 
@@ -61,19 +61,19 @@ struct EntityAddToDestinationOptionsProviderTests {
     @Test("The provider offers the device's destinations")
     func theProviderOffersTheDevicesDestinations() async throws {
         guard #available(iOS 17.0, *) else { return }
-        let previous = Current.isCatalyst
-        defer { Current.isCatalyst = previous }
-        Current.isCatalyst = true
+        let previous = Current.isMac
+        defer { Current.isMac = previous }
+        Current.isMac = true
 
         let destinations = try await EntityAddToDestinationOptionsProvider().results()
 
         #expect(destinations == [.macToolbar])
     }
 
-    private func withCatalyst(_ isCatalyst: Bool, perform work: () -> Void) {
-        let previous = Current.isCatalyst
-        defer { Current.isCatalyst = previous }
-        Current.isCatalyst = isCatalyst
+    private func withCatalyst(_ isMac: Bool, perform work: () -> Void) {
+        let previous = Current.isMac
+        defer { Current.isMac = previous }
+        Current.isMac = isMac
         work()
     }
 }

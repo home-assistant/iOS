@@ -1,6 +1,5 @@
 import Shared
 import SwiftUI
-import UIKit
 
 struct HomeAssistantView: View, WebFrontendView {
     private enum Constants {
@@ -10,8 +9,10 @@ struct HomeAssistantView: View, WebFrontendView {
     @StateObject private var viewModel: HomeAssistantViewModel
     @StateObject private var launchMessages = LaunchMessagesState()
     @Environment(\.scenePhase) private var scenePhase
+    #if os(iOS)
     @ObservedObject private var nativeTabBar = NativeTabBarState.shared
-    @State private var hidesMacTitleBar = Current.isCatalyst
+    #endif
+    @State private var hidesMacTitleBar = Current.isMac
         && Current.kioskSettings.enabled
         && Current.kioskSettings.removeHeaderAndSidebar
 
@@ -23,6 +24,23 @@ struct HomeAssistantView: View, WebFrontendView {
         self.init(server: server, initialPath: nil, onWebViewController: onWebViewController)
     }
 
+    #if os(macOS)
+    init(
+        server: Server,
+        initialPath: String?,
+        appCoordinator: AppCoordinator? = nil,
+        onWebViewController: @escaping (WebViewController) -> Void
+    ) {
+        _viewModel = StateObject(
+            wrappedValue: HomeAssistantViewModel(
+                server: server,
+                initialPath: initialPath,
+                appCoordinator: appCoordinator,
+                onWebViewController: onWebViewController
+            )
+        )
+    }
+    #else
     /// - Parameter onNativeFrontend: called with the app's own pages when they stand where the web
     ///   frontend would, which is while the App Labs native home is on. No web view is made then.
     init(
@@ -42,6 +60,7 @@ struct HomeAssistantView: View, WebFrontendView {
             )
         )
     }
+    #endif
 
     /// The themed status-bar strip keeps the last frontend-provided colour until WebKit sends a new update.
     private var themedStatusBar: some View {
@@ -50,7 +69,8 @@ struct HomeAssistantView: View, WebFrontendView {
 
     var body: some View {
         ZStack {
-            if #available(iOS 26, *), isNativeTabBarActive {
+            #if os(iOS)
+            if #available(iOS 26, macOS 26, *), isNativeTabBarActive {
                 NativeTabBarContainerView(
                     viewModel: viewModel.tabBar,
                     webViewController: viewModel.webViewController,
@@ -59,10 +79,12 @@ struct HomeAssistantView: View, WebFrontendView {
                     onNeedsWebViewController: { [weak viewModel] in viewModel?.ensureWebViewController() }
                 )
             }
+            #endif
             // The frontend chrome keeps one structural identity whichever App Labs layout is on, so its
             // appear/disappear fades never race each other when a layout is toggled.
             frontendContent
         }
+        #if os(iOS)
         .background(WindowReader { [weak viewModel] window in
             viewModel?.nativeFrontend?.window = window
         })
@@ -73,9 +95,10 @@ struct HomeAssistantView: View, WebFrontendView {
             // consistent, unlike swapping the frontend's structural identity.
             viewModel.resetWebFrontend()
         }
+        #endif
         .onReceive(
             Current.kiosk.settingsPublisher
-                .map { Current.isCatalyst && $0.enabled && $0.removeHeaderAndSidebar }
+                .map { Current.isMac && $0.enabled && $0.removeHeaderAndSidebar }
                 .removeDuplicates()
                 .receive(on: DispatchQueue.main)
         ) { hidesMacTitleBar = $0 }
@@ -83,13 +106,21 @@ struct HomeAssistantView: View, WebFrontendView {
 
     /// With the tab bar on, the web view is hosted by the selected tab instead of `frontendContent`.
     private var isNativeTabBarActive: Bool {
+        #if os(iOS)
         nativeTabBar.isEnabled
+        #else
+        false
+        #endif
     }
 
     /// The strip belongs to the frontend: over a native tab it would cover the bar items that share the
     /// status bar's row on wide screens.
     private var showsThemedStatusBar: Bool {
+        #if os(iOS)
         !viewModel.isNativeHome && (!isNativeTabBarActive || viewModel.tabBar.showsFrontend)
+        #else
+        true
+        #endif
     }
 
     private var frontendContent: some View {
@@ -187,7 +218,7 @@ struct HomeAssistantView: View, WebFrontendView {
 
     @ViewBuilder
     private var macTitleBar: some View {
-        if Current.isCatalyst, !hidesMacTitleBar {
+        if Current.isMac, !hidesMacTitleBar {
             MacWebViewTitleBar(
                 server: viewModel.server,
                 webViewController: viewModel.webViewController

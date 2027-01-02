@@ -1,6 +1,10 @@
 import Shared
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 struct TagApprovalSheet: View {
     @State private var isSheetPresented = false

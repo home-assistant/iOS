@@ -173,9 +173,9 @@ struct AppleTVScreensTests {
 
     /// The Mac has it on a page, with the way back that its sheet would lack.
     @Test func anotherAddressIsEnteredOnAPageOnTheMac() async throws {
-        let isCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = isCatalyst }
+        let isMac = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = isMac }
         let model = AppleTVSignInModel(
             offer: offer,
             check: { _, _ in .found },

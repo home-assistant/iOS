@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import CarPlay
 import Foundation
 import SFSafeSymbols
@@ -77,7 +78,7 @@ final class CarPlayPaginatedListTemplate {
         self.content = .grid(gridButtons)
         self.paginationStyle = paginationStyle == .inline ? .navigation : paginationStyle
         self.currentPage = 0
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             let template = CPListTemplate(title: title, sections: [])
             template.headerGridButtons = []
             self.template = template
@@ -181,7 +182,7 @@ final class CarPlayPaginatedListTemplate {
             let section = CPListSection(items: Array(listItems[startIndex ..< endIndex]))
             applyListSections(sectionsAppendingFooter([section]))
         case .grid:
-            if #available(iOS 26.0, *), let listTemplate {
+            if #available(iOS 26.0, macOS 26.0, *), let listTemplate {
                 listTemplate.updateSections(sectionsAppendingFooter([]))
                 listTemplate.headerGridButtons = Array(gridButtons[startIndex ..< endIndex])
             } else {
@@ -276,7 +277,7 @@ final class CarPlayPaginatedListTemplate {
             }
             return itemsPerPage
         case .grid:
-            if #available(iOS 26.0, *), listTemplate != nil {
+            if #available(iOS 26.0, macOS 26.0, *), listTemplate != nil {
                 return Int(CPListTemplate.maximumHeaderGridButtonCount)
             } else {
                 return Int(CPGridTemplateMaximumItems)
@@ -328,3 +329,4 @@ final class CarPlayPaginatedListTemplate {
         updateTemplate()
     }
 }
+#endif

@@ -127,19 +127,19 @@ struct PermissionsTests {
         #expect(opener.openSettingsDestination == .focus)
     }
 
-    @Test(.isolatedEnvironment { $0.isCatalyst = false })
+    @Test(.isolatedEnvironment { $0.isMac = false })
     func defaultNotificationOptionsIncludeCriticalAlertsOnIOS() {
         let options = UNAuthorizationOptions.defaultOptions
         #expect(options.contains(.criticalAlert))
         #expect(options.contains([.alert, .badge, .sound, .providesAppNotificationSettings]))
     }
 
-    @Test(.isolatedEnvironment { $0.isCatalyst = true })
+    @Test(.isolatedEnvironment { $0.isMac = true })
     func defaultNotificationOptionsSkipCriticalAlertsOnCatalyst() {
         #expect(!UNAuthorizationOptions.defaultOptions.contains(.criticalAlert))
     }
 
-    @Test(.isolatedEnvironment { $0.isCatalyst = true })
+    @Test(.isolatedEnvironment { $0.isMac = true })
     func catalystSettingsDestinationsPointAtSystemPreferences() {
         #expect(OpenSettingsDestination.location.url?.absoluteString.contains("Privacy_LocationServices") == true)
         #expect(OpenSettingsDestination.notification.url?.absoluteString.contains("notifications") == true)
@@ -152,7 +152,7 @@ struct PermissionsTests {
         }
     }
 
-    @Test(.isolatedEnvironment { $0.isCatalyst = false })
+    @Test(.isolatedEnvironment { $0.isMac = false })
     func iOSSettingsDestinationsOpenTheAppSettings() {
         #expect(OpenSettingsDestination.camera.url?.absoluteString == UIApplication.openSettingsURLString)
         #expect(OpenSettingsDestination.location.url?.absoluteString == UIApplication.openSettingsURLString)
@@ -160,7 +160,7 @@ struct PermissionsTests {
 
     /// The real opener reports a destination without a URL as a failure instead of opening anything.
     /// `.sharedState`: other suites swap `URLOpener.shared` for a mock while holding the lock.
-    @Test(.sharedState, .isolatedEnvironment { $0.isCatalyst = true })
+    @Test(.sharedState, .isolatedEnvironment { $0.isMac = true })
     @MainActor func theRealOpenerFailsForADestinationWithoutAURL() {
         var opened: Bool?
         URLOpener.shared.openSettings(destination: .motion) { opened = $0 }
@@ -178,6 +178,22 @@ struct PermissionsTests {
         #expect(openedURL == url)
         #expect(completed == true)
         #expect(opener.canOpenURL(url))
+    }
+
+    /// The Mac's prompt is a notification the user may leave unanswered: onboarding does not wait for it.
+    @Test(arguments: [true, false])
+    func onlyAMacDoesNotWaitForTheAnswerAboutNotifications(isMac: Bool) {
+        Current.isMac = isMac
+        let box = ResultBox()
+
+        PermissionType.notification.request(
+            { box.set($0, $1) },
+            currentStatus: .notDetermined,
+            requestNotifications: { _, _ in }
+        )
+
+        #expect(box.result?.status == (isMac ? .notDetermined : nil))
+        #expect(box.result?.granted == (isMac ? false : nil))
     }
 
     // MARK: - Helpers

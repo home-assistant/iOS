@@ -1,5 +1,7 @@
+import CryptoKit
 import Foundation
 #if canImport(IOKit)
+import IOKit
 import IOKit.ps
 #endif
 #if os(iOS)
@@ -7,6 +9,10 @@ import UIKit
 #endif
 #if os(watchOS)
 import WatchKit
+#endif
+#if os(macOS)
+import AppKit
+import SystemConfiguration
 #endif
 
 public struct DeviceScreen {
@@ -19,7 +25,7 @@ public class DeviceWrapper {
     public lazy var batteryNotificationCenter = DeviceWrapperBatteryNotificationCenter()
 
     public lazy var batteries: () -> [DeviceBattery] = {
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         let blob = IOPSCopyPowerSourcesInfo().takeRetainedValue()
         let powerSources = IOPSCopyPowerSourcesList(blob).takeRetainedValue() as [CFTypeRef]
 
@@ -39,7 +45,7 @@ public class DeviceWrapper {
     }
 
     public lazy var volumes: () -> [URLResourceKey: Int64]? = {
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
         return try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [
             .volumeAvailableCapacityForImportantUsageKey,
             .volumeAvailableCapacityKey,
@@ -64,11 +70,13 @@ public class DeviceWrapper {
         return UIDevice.current.identifierForVendor?.uuidString
         #elseif os(watchOS)
         return WKInterfaceDevice.current().identifierForVendor?.uuidString
+        #elseif os(macOS)
+        return MacDeviceIdentifier.current
         #endif
     }
 
     public lazy var inspecificModel: () -> String = {
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         // UIDevice returns 'iPad' on Mac, so we hard-code it
         return "Mac"
         #elseif os(iOS)
@@ -79,7 +87,7 @@ public class DeviceWrapper {
     }
 
     public lazy var deviceName: () -> String = {
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         return Current.macBridge.deviceName
         #elseif os(visionOS)
         // Since after iOS 16 device name is same as model
@@ -88,11 +96,13 @@ public class DeviceWrapper {
         return UIDevice.current.name
         #elseif os(watchOS)
         return WKInterfaceDevice.current().name
+        #elseif os(macOS)
+        return SCDynamicStoreCopyComputerName(nil, nil) as String? ?? "Mac"
         #endif
     }
 
     public lazy var systemName: () -> String = {
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         // UIDevice returns 'iOS' on Mac, so we hard-code it
         return "macOS"
         #elseif os(visionOS)
@@ -108,7 +118,7 @@ public class DeviceWrapper {
 
     public lazy var systemVersion: () -> String = {
         #if os(iOS)
-        if Current.isCatalyst {
+        if Current.isMac {
             // Catalyst on 11.0 (at least 20A5354i) reports "14.0" to `UIDevice`
             let version = ProcessInfo.processInfo.operatingSystemVersion
             return "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
@@ -117,6 +127,9 @@ public class DeviceWrapper {
         }
         #elseif os(watchOS)
         return WKInterfaceDevice.current().systemVersion
+        #elseif os(macOS)
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        return "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
         #endif
     }
 
@@ -143,7 +156,7 @@ public class DeviceWrapper {
     }
 
     public lazy var systemModel: () -> String = {
-        if Current.isCatalyst {
+        if Current.isMac {
             return Self.sysctlModel()
         } else {
             return Self.unameMachine()
@@ -151,7 +164,7 @@ public class DeviceWrapper {
     }
 
     public lazy var idleTime: () -> Measurement<UnitDuration>? = {
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         let seconds = CGEventSource.secondsSinceLastEventType(
             .combinedSessionState,
             eventType: /*
@@ -169,8 +182,10 @@ public class DeviceWrapper {
     }
 
     public var screens: () -> [DeviceScreen]? = {
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         return Current.macBridge.screens.map { .init(identifier: $0.identifier, name: $0.name) }
+        #elseif os(macOS)
+        return NSScreen.screens.map { .init(identifier: $0.haIdentifier, name: $0.localizedName) }
         #else
         return nil
         #endif

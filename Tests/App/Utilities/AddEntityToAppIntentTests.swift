@@ -17,7 +17,7 @@ struct AddEntityToAppIntentTests {
     @Test("Adding to the watch stores the entity")
     func addsToWatch() async throws {
         guard #available(iOS 17.0, *) else { return }
-        try await withConfigDatabase(isCatalyst: false) {
+        try await withConfigDatabase(isMac: false) {
             let intent = AddEntityToAppIntent()
             intent.entity = Self.entity()
             intent.destination = .appleWatch
@@ -33,7 +33,7 @@ struct AddEntityToAppIntentTests {
     @Test("Adding to the Mac toolbar stores the entity on a Mac")
     func addsToMacToolbarOnCatalyst() async throws {
         guard #available(iOS 17.0, *) else { return }
-        try await withConfigDatabase(isCatalyst: true) {
+        try await withConfigDatabase(isMac: true) {
             let intent = AddEntityToAppIntent()
             intent.entity = Self.entity()
             intent.destination = .macToolbar
@@ -51,7 +51,7 @@ struct AddEntityToAppIntentTests {
     @Test("Adding an entity that is already there reports it instead of adding it twice")
     func reportsAnEntityThatIsAlreadyThere() async throws {
         guard #available(iOS 17.0, *) else { return }
-        try await withConfigDatabase(isCatalyst: false) {
+        try await withConfigDatabase(isMac: false) {
             let intent = AddEntityToAppIntent()
             intent.entity = Self.entity()
             intent.destination = .appleWatch
@@ -65,14 +65,14 @@ struct AddEntityToAppIntentTests {
         }
     }
 
-    /// A camera has no row on the watch's home screen, so asking for one has to fail rather than
+    /// A calendar has no row on the watch's home screen, so asking for one has to fail rather than
     /// write an item the watch would then skip.
     @Test("A domain the destination cannot show is refused, and nothing is written")
     func refusesUnsupportedDomain() async throws {
         guard #available(iOS 17.0, *) else { return }
-        try await withConfigDatabase(isCatalyst: false) {
+        try await withConfigDatabase(isMac: false) {
             let intent = AddEntityToAppIntent()
-            intent.entity = Self.entity(entityId: "camera.porch", displayString: "Porch")
+            intent.entity = Self.entity(entityId: "calendar.family", displayString: "Family")
             intent.destination = .appleWatch
 
             await #expect(throws: ShortcutAppIntentError.self) {
@@ -86,7 +86,7 @@ struct AddEntityToAppIntentTests {
     @Test("A destination this device does not have is refused, and nothing is written")
     func refusesUnavailableDestination() async throws {
         guard #available(iOS 17.0, *) else { return }
-        try await withConfigDatabase(isCatalyst: false) {
+        try await withConfigDatabase(isMac: false) {
             let intent = AddEntityToAppIntent()
             intent.entity = Self.entity()
             intent.destination = .macToolbar
@@ -126,22 +126,22 @@ struct AddEntityToAppIntentTests {
     }
 
     private func withConfigDatabase(
-        isCatalyst: Bool,
+        isMac: Bool,
         perform work: () async throws -> Void
     ) async throws {
         let previousDatabase = Current.database
-        let previousIsCatalyst = Current.isCatalyst
+        let previousIsCatalyst = Current.isMac
         let database = try DatabaseQueue(path: ":memory:")
 
         try WatchConfigTable().createIfNeeded(database: database)
         try MacToolbarConfigTable().createIfNeeded(database: database)
         try HAppEntityTable().createIfNeeded(database: database)
         Current.database = { database }
-        Current.isCatalyst = isCatalyst
+        Current.isMac = isMac
 
         defer {
             Current.database = previousDatabase
-            Current.isCatalyst = previousIsCatalyst
+            Current.isMac = previousIsCatalyst
         }
 
         try await work()

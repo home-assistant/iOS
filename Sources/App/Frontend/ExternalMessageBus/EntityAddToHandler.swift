@@ -32,8 +32,8 @@ final class EntityAddToHandler {
                 let domain = Domain(entityId: entityId)
 
                 // CarPlay is available on iPhone only (not iPad) for supported domains
-                #if !targetEnvironment(macCatalyst)
-                if !Current.isCatalyst, UIDevice.current.userInterfaceIdiom == .phone {
+                #if !(targetEnvironment(macCatalyst) || os(macOS))
+                if !Current.isMac, UIDevice.current.userInterfaceIdiom == .phone {
                     let isCarPlaySupported = domain.map { Domain.carPlaySupported.contains($0) } ?? false
                     if isCarPlaySupported {
                         actions.append(CarPlayQuickAccessAction())
@@ -43,7 +43,7 @@ final class EntityAddToHandler {
 
                 // Watch is available on iPhone for supported domains
                 #if os(iOS)
-                if !Current.isCatalyst {
+                if !Current.isMac {
                     let isWatchSupported = domain.map { Domain.watchAddable.contains($0) } ?? false
                     if isWatchSupported {
                         actions.append(WatchItemAction())
@@ -60,7 +60,7 @@ final class EntityAddToHandler {
                 actions.append(CustomWidgetAction())
 
                 // Mac titlebar/toolbar is available on Mac Catalyst for any entity
-                if Current.isCatalyst, domain != nil {
+                if Current.isMac, domain != nil {
                     actions.append(MacToolbarItemAction())
                 }
 
@@ -181,6 +181,8 @@ final class EntityAddToHandler {
     /// screen the Apple Watch settings open from "New complication", minus the source and entity steps.
     private func openComplicationBuilder(entityId: String, webViewController: AppOverlayPresenter) {
         Current.Log.info("Opening complication builder for entity \(entityId)")
+        // No watch pairs with a Mac, which does not offer this either.
+        #if os(iOS)
         let editor = WatchComplicationBuilderEditView(
             prefilledEntityId: entityId,
             serverId: webViewController.server.identifier.rawValue
@@ -190,6 +192,7 @@ final class EntityAddToHandler {
             controller: builder.embeddedInHostingController(),
             animated: true
         )
+        #endif
     }
 
     private func addToMacToolbar(entityId: String, webViewController: AppOverlayPresenter) {
@@ -275,7 +278,7 @@ final class EntityAddToHandler {
             )
         }
         .modify { view in
-            if Current.isCatalyst {
+            if Current.isMac {
                 view.toolbar(content: {
                     ToolbarItem(placement: .topBarLeading) {
                         CloseButton {
@@ -290,7 +293,10 @@ final class EntityAddToHandler {
 
         let hostingController = selectionView.embeddedInHostingController()
 
-        if Current.isCatalyst {
+        #if os(macOS)
+        webViewController.presentOverlayController(controller: hostingController, animated: true)
+        #else
+        if Current.isMac {
             let navigationController = UINavigationController(rootViewController: hostingController)
             webViewController.presentOverlayController(controller: navigationController, animated: true)
         } else {
@@ -302,6 +308,7 @@ final class EntityAddToHandler {
             }
             webViewController.presentOverlayController(controller: hostingController, animated: true)
         }
+        #endif
     }
 
     private func handleWidgetSelection(

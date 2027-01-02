@@ -5,7 +5,7 @@ protocol VideoRotationConnection: AnyObject {
     func isVideoRotationAngleSupported(_ videoRotationAngle: CGFloat) -> Bool
 }
 
-@available(iOS 17, *)
+@available(iOS 17, macOS 14, *)
 extension AVCaptureConnection: VideoRotationConnection {}
 
 extension VideoRotationConnection {

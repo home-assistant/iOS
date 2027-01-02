@@ -8,8 +8,8 @@ public struct ScreenCaptureProtectionModifier: ViewModifier {
     }
 
     public func body(content: Content) -> some View {
-        #if !os(watchOS)
-        if #available(iOS 17, macCatalyst 17, *) {
+        #if !os(watchOS) && !os(macOS)
+        if #available(iOS 17, macCatalyst 17, macOS 14, *) {
             content.modifier(SceneCaptureBlur(blurRadius: blurRadius))
         } else {
             content.modifier(LegacyScreenCaptureBlur(blurRadius: blurRadius))
@@ -19,7 +19,7 @@ public struct ScreenCaptureProtectionModifier: ViewModifier {
         #endif
     }
 
-    #if !os(watchOS)
+    #if !os(watchOS) && !os(macOS)
     /// The blur itself, shared by both sources of the capture state. Internal so the tests can
     /// render the captured look without a capture in progress.
     struct CaptureBlur: ViewModifier {
@@ -34,7 +34,7 @@ public struct ScreenCaptureProtectionModifier: ViewModifier {
     }
 
     /// Follows the capture state of the scene this view is in rather than of one global screen.
-    @available(iOS 17, macCatalyst 17, *)
+    @available(iOS 17, macCatalyst 17, macOS 14, *)
     private struct SceneCaptureBlur: ViewModifier {
         let blurRadius: CGFloat
         @Environment(\.isSceneCaptured) private var isSceneCaptured

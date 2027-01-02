@@ -23,6 +23,30 @@ struct AppEnvironmentTests {
         #expect(Current.apnsEnvironment == "sandbox")
     }
 
+    /// The end-to-end tests have the app hand its configuration on to its extensions, which are not
+    /// launched with its arguments; nothing is stored unless they ask for it in their own configuration.
+    @Test func theEndToEndConfigurationIsSharedWithExtensionsOnlyWhenAsked() throws {
+        let argumentsName = "AppEnvironmentTests.arguments.\(UUID().uuidString)"
+        let groupName = "AppEnvironmentTests.group.\(UUID().uuidString)"
+        let arguments = try #require(UserDefaults(suiteName: argumentsName))
+        let group = try #require(UserDefaults(suiteName: groupName))
+        defer {
+            arguments.removePersistentDomain(forName: argumentsName)
+            group.removePersistentDomain(forName: groupName)
+        }
+
+        AppEnvironment.shareEndToEndConfiguration(from: arguments, in: group)
+        #expect(group.object(forKey: AppEnvironment.fastlaneSnapshotKey) == nil)
+
+        arguments.set(true, forKey: AppEnvironment.e2eShareConfigurationKey)
+        AppEnvironment.shareEndToEndConfiguration(from: arguments, in: group)
+        #expect(group.object(forKey: AppEnvironment.fastlaneSnapshotKey) == nil)
+
+        arguments.set(true, forKey: AppEnvironment.fastlaneSnapshotKey)
+        AppEnvironment.shareEndToEndConfiguration(from: arguments, in: group)
+        #expect(group.bool(forKey: AppEnvironment.fastlaneSnapshotKey))
+    }
+
     @Test func synchronousOverrideIsVisibleOnlyInsideTheOperation() {
         let override = AppEnvironment.makeIsolated()
         let outside = Current

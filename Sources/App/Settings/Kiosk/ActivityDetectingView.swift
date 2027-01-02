@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Shared
 import UIKit
 
@@ -44,7 +45,7 @@ final class ActivityDetectingView: UIView, UIGestureRecognizerDelegate {
         #endif
 
         guard let window else { return }
-        if Current.isCatalyst {
+        if Current.isMac {
             let hover = UIHoverGestureRecognizer(target: self, action: #selector(handleHover(_:)))
             hover.cancelsTouchesInView = false
             hover.delegate = self
@@ -125,3 +126,4 @@ final class ActivityDetectingView: UIView, UIGestureRecognizerDelegate {
         }
     }
 }
+#endif

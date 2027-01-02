@@ -79,8 +79,8 @@ struct ZWaveJSAddNodeSheet<Host: DashboardIntegrationsHost>: View {
         .navigationBarBackButtonHidden(isPushed && goesBack)
         .toolbar {
             if goesBack {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(FrontendStrings.uiCommonBack) {
+                ToolbarItem(placement: .topBarLeading) {
+                    NativeBackButton {
                         back()
                     }
                 }

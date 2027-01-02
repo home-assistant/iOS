@@ -41,7 +41,7 @@ enum WebViewExternalBusMessage: String, CaseIterable {
 
     @MainActor static var configResult: [String: Any] {
         [
-            "hasSettingsScreen": !Current.isCatalyst,
+            "hasSettingsScreen": !Current.isMac,
             "hasSidebar": AppLabsFeature.isNativeTabBarActive,
             "canWriteTag": Current.tags.isNFCAvailable,
             "canCommissionMatter": Current.matter.isAvailable,
@@ -53,9 +53,9 @@ enum WebViewExternalBusMessage: String, CaseIterable {
                 .threadCredentialsStoreInKeychainEnabled,
             "hasAssist": true,
             "hasAssistSettings": true,
-            "hasCameraPlayer": !Current.isCatalyst,
+            "hasCameraPlayer": !Current.isMac,
             "webrtc": [
-                "hasCameraMicrophoneStream": !Current.isCatalyst,
+                "hasCameraMicrophoneStream": !Current.isMac,
             ],
             "canSetupImprov": true,
             "downloadFileSupported": true,

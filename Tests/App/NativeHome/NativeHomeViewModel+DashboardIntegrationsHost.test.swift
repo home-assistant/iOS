@@ -56,6 +56,7 @@ struct NativeHomeViewModelDashboardIntegrationsHostTests {
         .common(.configEntries(domain: "zha")),
         .radioFrequency(.list),
         .modbus(.connections),
+        .serial(.ports),
     ])
     func nothingIsSentForAnybodyElse(request: IntegrationsServerRequest) async {
         let (viewModel, stub) = await viewModel(isAdmin: false)

@@ -85,7 +85,7 @@ python3 Tools/xccov_to_lcov.py fastlane/test_output/Tests-Unit.xcresult --lcov c
 ### diff_coverage.py
 
 Measures how much of a pull request's own diff the unit tests cover, out of the LCOV
-tracefile `xccov_to_lcov.py` writes. CI's `patch-coverage` job gates on it: below 90%, it
+tracefile `xccov_to_lcov.py` writes. CI's `patch-coverage` job gates on it: below 95%, it
 fails and requests changes on the pull request. When the tracefile is missing, because the
 test run or the conversion failed, that job skips the gate instead of blocking on a number
 it could not measure.
@@ -102,7 +102,7 @@ python3 Tools/diff_coverage.py fastlane/test_output/coverage.lcov --base origin/
 4. Reports the covered share, a per-file table, and which changed lines no test runs
 
 **Exit codes:**
-- `0`: Coverage of the changed lines is at or above `--threshold` (default 90%)
+- `0`: Coverage of the changed lines is at or above `--threshold` (default 95%)
 - `1`: Coverage is below the threshold, or the tracefile is missing
 
 ### dead_code_report.py

@@ -81,6 +81,12 @@ public struct MagicItem: Codable, Equatable, Hashable {
         type == .entity && domain?.isWatchDisplayOnly == true
     }
 
+    /// True for an entity whose watch row opens its screen with every tap, so nothing is run from the
+    /// row and there is nothing to confirm there.
+    public var opensWatchScreen: Bool {
+        type == .entity && domain?.opensWatchScreen == true
+    }
+
     /// True for the item types that start an Assist session (a pipeline, or a written prompt) rather
     /// than calling a service.
     public var isAssist: Bool {

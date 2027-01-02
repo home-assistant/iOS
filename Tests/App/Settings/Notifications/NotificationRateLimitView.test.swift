@@ -36,7 +36,11 @@ struct NotificationRateLimitViewTests {
     @Test func loadsTheInitialResponse() async {
         let viewModel = NotificationRateLimitViewModel(initialPromise: .value(Self.response))
         var changes: [RateLimitResponse] = []
-        viewModel.onChange = { changes.append($0) }
+        var wasRefreshingWhenChanged: Bool?
+        viewModel.onChange = {
+            changes.append($0)
+            wasRefreshingWhenChanged = viewModel.isRefreshing
+        }
 
         await viewModel.refreshIfNeeded()
         guard case let .loaded(response) = viewModel.state else {
@@ -45,6 +49,7 @@ struct NotificationRateLimitViewTests {
         }
         #expect(response.rateLimits.attempts == 3)
         #expect(changes.count == 1)
+        #expect(wasRefreshingWhenChanged == false)
         #expect(viewModel.resetsInText != nil)
         #expect(!viewModel.isRefreshing)
 
@@ -180,9 +185,9 @@ struct NotificationRateLimitViewTests {
 
     /// On the Mac there is no pull to refresh; a toolbar button asks again instead.
     @Test func theMacRefreshesFromTheToolbar() async {
-        let previousCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousCatalyst }
+        let previousCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousCatalyst }
 
         await withPushID(nil) {
             let driver = await SwiftUIScreenDriver

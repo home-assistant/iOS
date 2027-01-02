@@ -2,6 +2,7 @@ import HADashboardKit
 import HADashboardPanelsKit
 @testable import HomeAssistant
 @testable import Shared
+import SharedTesting
 import Testing
 
 /// The dashboards' words are the app's translations, the ones that take a value too.
@@ -21,7 +22,13 @@ struct DashboardStringsAppTests {
             strings.distributionDeviceClassMismatch("power") == FrontendStrings
                 .format(FrontendStrings.uiPanelLovelaceCardsDistributionDeviceClassMismatch, ["classes": "power"])
         )
-        #expect(strings.todoList.deleteConfirmText(2) == L10n.NativeHome.Cards.TodoList.deleteConfirmText(2))
+        for count in [1, 2] {
+            #expect(
+                strings.todoList.deleteConfirmText(count) == FrontendStrings
+                    .format(FrontendStrings.uiPanelLovelaceCardsTodoListDeleteConfirmText, ["number": count])
+            )
+        }
+        #expect(strings.todoList.deleteConfirmText(1) != strings.todoList.deleteConfirmText(2))
         #expect(
             strings.timerList.pausedName("Tea") == FrontendStrings
                 .format(FrontendStrings.uiComponentsTimerListPausedName, ["name": "Tea"])
@@ -319,5 +326,29 @@ struct DashboardStringsAppTests {
             ["area": "{area}"]
         ))
         #expect(home.commonControlsNoData == FrontendStrings.uiPanelLovelaceStrategyCommonControlsNoData)
+    }
+
+    /// The package's own words are the frontend's English, so the keys are shown in their place.
+    @Test(.isolatedEnvironment)
+    func theLiveEnergyWordsAreTheFrontends() {
+        let keys: Set = [
+            "ui::panel::config::energy::gas::dialog::gas_flow_rate",
+            "ui::panel::config::energy::water::dialog::water_flow_rate",
+            "ui::panel::lovelace::cards::energy::power_total_title",
+            "ui::panel::lovelace::cards::energy::power_graph::usage",
+            "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other",
+        ]
+        Current.localized.add(stringProvider: { keys.contains($0.key) ? $0.key : nil })
+
+        let words = DashboardPanelStrings.app
+        #expect(Set([
+            words.energyBadgeGasFlow,
+            words.energyBadgeWaterFlow,
+            words.energyBadgePower,
+            words.energyGraphConsumption,
+            words.energyGraphOther,
+        ]) == keys)
+        #expect(words.energyGraphConsumption == "ui::panel::lovelace::cards::energy::power_graph::usage")
+        #expect(words.energyGraphOther == "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other")
     }
 }

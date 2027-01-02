@@ -37,7 +37,7 @@ struct WidgetCreationView: View {
     }
 
     private var content: some View {
-        List {
+        SettingsList(hasEditableRows: true) {
             widgetPreview
             nameField
             itemsView
@@ -98,8 +98,8 @@ struct WidgetCreationView: View {
                     }, label: {
                         Image(systemSymbol: .plus)
                             .font(.system(size: 30))
+                            .foregroundStyle(Color(uiColor: .secondaryLabel))
                     })
-                    .foregroundStyle(Color(uiColor: .secondaryLabel))
                 } else {
                     widgetPreviewItems
                 }
@@ -149,6 +149,7 @@ struct WidgetCreationView: View {
             )
         } footer: {
             Text(verbatim: L10n.Settings.Widgets.Create.Footer.title)
+                .settingsListFooter()
         }
     }
 
@@ -167,7 +168,7 @@ struct WidgetCreationView: View {
                 )
             }
             Spacer()
-            #if targetEnvironment(macCatalyst)
+            #if targetEnvironment(macCatalyst) || os(macOS)
             Button {
                 viewModel.deleteItem(at: IndexSet(integer: index))
             } label: {

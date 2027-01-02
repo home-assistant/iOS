@@ -1,3 +1,4 @@
+#if !os(macOS)
 import Foundation
 import HAKit
 import Shared
@@ -151,3 +152,4 @@ final class CarPlayCamerasViewModel {
         }
     }
 }
+#endif

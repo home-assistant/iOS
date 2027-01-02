@@ -99,7 +99,7 @@ struct AppDelegateTests {
     @Test func terminatingWarnsAboutForceClosingAndForgetsTheLastPage() throws {
         let prefs = installSettings()
         defer { prefs.removePersistentDomain(forName: suiteName) }
-        Current.isCatalyst = false
+        Current.isMac = false
         Current.settingsStore.forceCloseWarningEnabled = true
         Current.location.permissionStatus = { .authorizedAlways }
         Current.settingsStore.lastActiveURLPath = "/lovelace/kitchen"
@@ -115,7 +115,7 @@ struct AppDelegateTests {
     @Test func terminatingOnMacKeepsTheLastPage() throws {
         let prefs = installSettings()
         defer { prefs.removePersistentDomain(forName: suiteName) }
-        Current.isCatalyst = true
+        Current.isMac = true
         Current.settingsStore.lastActiveURLPath = "/lovelace/kitchen"
         var requests: [UNNotificationRequest] = []
         Current.forceCloseWarningManager = ForceCloseWarningManager(addRequest: { requests.append($0) })

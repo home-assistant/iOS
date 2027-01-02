@@ -1,3 +1,4 @@
+#if canImport(CarPlay)
 import CarPlay
 import Foundation
 import HAKit
@@ -103,3 +104,4 @@ enum CarPlayLockConfirmation {
         )
     }
 }
+#endif

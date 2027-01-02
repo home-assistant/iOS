@@ -15,7 +15,7 @@ struct WebRTCTalkbackButton: View {
     /// orange falls short of a readable contrast. That fill is a darker orange instead, so the label
     /// stays white like every other control over the stream.
     private var talkingTint: Color {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             return .orange
         } else {
             return Color(red: 0.7, green: 0.29, blue: 0)

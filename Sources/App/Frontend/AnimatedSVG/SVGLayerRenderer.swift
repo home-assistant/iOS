@@ -1,5 +1,10 @@
 import QuartzCore
+import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// Builds a Core Animation layer tree for an `SVGDocument`, plus the animations that play it.
 ///
@@ -18,6 +23,15 @@ enum SVGLayerRenderer {
         /// Spans the document's `viewBox` in its own coordinates and clips to it, like an `<svg>`.
         let rootLayer: CALayer
         let animations: [SVGLayerAnimation]
+    }
+
+    /// A size as Core Animation takes it in a keyframe.
+    private nonisolated static func value(of size: CGSize) -> NSValue {
+        #if os(macOS)
+        NSValue(size: size)
+        #else
+        NSValue(cgSize: size)
+        #endif
     }
 
     static func render(_ document: SVGDocument) -> Rendered {
@@ -105,8 +119,8 @@ enum SVGLayerRenderer {
                 switch resting {
                 case .translate:
                     components = [("transform.translation", { function in
-                        guard case let .translate(x, y) = function else { return NSValue(cgSize: .zero) }
-                        return NSValue(cgSize: CGSize(width: x, height: y))
+                        guard case let .translate(x, y) = function else { return SVGLayerRenderer.value(of: .zero) }
+                        return SVGLayerRenderer.value(of: CGSize(width: x, height: y))
                     })]
                 case .scale:
                     components = [

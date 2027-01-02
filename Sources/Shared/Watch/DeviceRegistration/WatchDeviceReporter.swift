@@ -305,7 +305,10 @@ public actor WatchDeviceReporter {
                 "updating watch registration with \(server.info.name) to \(identity.osName) \(identity.osVersion)"
             )
         } else {
-            Current.Log.info("renaming watch registration with \(server.info.name) to \"\(identity.deviceName)\"")
+            Current.Log.info(
+                "renaming watch registration with \(server.info.name) to " +
+                    "\"\(LogRedaction.redact(identity.deviceName, as: .deviceName))\""
+            )
         }
         _ = try await send(
             type: "update_registration",

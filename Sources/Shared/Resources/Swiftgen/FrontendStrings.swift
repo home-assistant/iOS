@@ -227,6 +227,8 @@ public enum FrontendStrings {
   public static var uiCardMediaPlayerShuffle: String { return FrontendStrings.tr("Frontend", "ui::card::media_player::shuffle") }
   /// Sound mode
   public static var uiCardMediaPlayerSoundMode: String { return FrontendStrings.tr("Frontend", "ui::card::media_player::sound_mode") }
+  /// Source
+  public static var uiCardMediaPlayerSource: String { return FrontendStrings.tr("Frontend", "ui::card::media_player::source") }
   /// Turn off
   public static var uiCardMediaPlayerTurnOff: String { return FrontendStrings.tr("Frontend", "ui::card::media_player::turn_off") }
   /// Turn on
@@ -727,8 +729,16 @@ public enum FrontendStrings {
   public static var uiComponentsMediaBrowserPlay: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::play") }
   /// This device
   public static var uiComponentsMediaBrowserThisDevice: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::this_device") }
+  /// Select
+  public static var uiComponentsMediaBrowserTtsActionPick: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::tts::action_pick") }
+  /// Say
+  public static var uiComponentsMediaBrowserTtsActionPlay: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::tts::action_play") }
   /// Copy voice ID
   public static var uiComponentsMediaBrowserTtsCopyVoiceId: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::tts::copy_voice_id") }
+  /// Hello {name}, you can play any text on any supported media player!
+  public static var uiComponentsMediaBrowserTtsExampleMessage: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::tts::example_message") }
+  /// Message
+  public static var uiComponentsMediaBrowserTtsMessage: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::tts::message") }
   /// Selected voice ID
   public static var uiComponentsMediaBrowserTtsSelectedVoiceId: String { return FrontendStrings.tr("Frontend", "ui::components::media-browser::tts::selected_voice_id") }
   /// There was an error loading the locations.
@@ -5582,6 +5592,16 @@ public enum FrontendStrings {
   public static var uiPanelConfigIntegrationsConfigEntryLiveLogWaiting: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::live_log::waiting") }
   /// by {manufacturer}
   public static var uiPanelConfigIntegrationsConfigEntryManuf: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::manuf") }
+  /// Uninstall
+  public static var uiPanelConfigIntegrationsConfigEntryMarketplaceUninstallConfirm: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm") }
+  /// Keep
+  public static var uiPanelConfigIntegrationsConfigEntryMarketplaceUninstallDismiss: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss") }
+  /// Uninstall failed. Check the Home Assistant logs for details.
+  public static var uiPanelConfigIntegrationsConfigEntryMarketplaceUninstallFailed: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::marketplace_uninstall::failed") }
+  /// {name} came from the {marketplace}. Its files stay on your system, and the {marketplace} keeps checking for updates until you uninstall it.
+  public static var uiPanelConfigIntegrationsConfigEntryMarketplaceUninstallText: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::marketplace_uninstall::text") }
+  /// Also uninstall {name}?
+  public static var uiPanelConfigIntegrationsConfigEntryMarketplaceUninstallTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::marketplace_uninstall::title") }
   /// No area
   public static var uiPanelConfigIntegrationsConfigEntryNoArea: String { return FrontendStrings.tr("Frontend", "ui::panel::config::integrations::config_entry::no_area") }
   /// No devices or entities
@@ -5901,10 +5921,84 @@ public enum FrontendStrings {
   public static var uiPanelConfigLogsShowFullLogs: String { return FrontendStrings.tr("Frontend", "ui::panel::config::logs::show_full_logs") }
   /// Supervisor logs
   public static var uiPanelConfigLogsSupervisorLogs: String { return FrontendStrings.tr("Frontend", "ui::panel::config::logs::supervisor_logs") }
+  /// Add device
+  public static var uiPanelConfigLorawanAddDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::add_device") }
+  /// Choose a connection
+  public static var uiPanelConfigLorawanAddDeviceDialogChooseConnection: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::add_device_dialog::choose_connection") }
+  /// To add a device to this connection, please visit the management console.
+  public static var uiPanelConfigLorawanAddDeviceDialogInstructions: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::add_device_dialog::instructions") }
+  /// This connection does not provide a management console URL.
+  public static var uiPanelConfigLorawanAddDeviceDialogNoConsole: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::add_device_dialog::no_console") }
+  /// Open management console
+  public static var uiPanelConfigLorawanAddDeviceDialogOpenConsole: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::add_device_dialog::open_console") }
+  /// All connections
+  public static var uiPanelConfigLorawanAllConnections: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::all_connections") }
+  /// Application
+  public static var uiPanelConfigLorawanApplication: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::application") }
+  /// Battery
+  public static var uiPanelConfigLorawanBattery: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::battery") }
+  /// Connection
+  public static var uiPanelConfigLorawanConnection: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::connection") }
+  /// DevEUI
+  public static var uiPanelConfigLorawanDevEui: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::dev_eui") }
   /// Device
   public static var uiPanelConfigLorawanDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::device") }
   /// Devices
   public static var uiPanelConfigLorawanDevices: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::devices") }
+  /// Downlink margin
+  public static var uiPanelConfigLorawanDownlinkMargin: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::downlink_margin") }
+  /// External power
+  public static var uiPanelConfigLorawanExternalPower: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::external_power") }
+  /// Gateway
+  public static var uiPanelConfigLorawanGateway: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::gateway") }
+  /// Gateways on last uplink
+  public static var uiPanelConfigLorawanGateways: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::gateways") }
+  /// Last join
+  public static var uiPanelConfigLorawanLastJoin: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::last_join") }
+  /// Last status report
+  public static var uiPanelConfigLorawanLastStatus: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::last_status") }
+  /// Last uplink
+  public static var uiPanelConfigLorawanLastUplink: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::last_uplink") }
+  /// No LoRaWAN devices found
+  public static var uiPanelConfigLorawanNoDevices: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::no_devices") }
+  /// Not observed
+  public static var uiPanelConfigLorawanNotObserved: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::not_observed") }
+  /// Connections
+  public static var uiPanelConfigLorawanOverviewConnections: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::connections") }
+  /// {count} {count, plural, one {device} other {devices}}
+  public static var uiPanelConfigLorawanOverviewDevicesCount: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::devices_count") }
+  /// Could not load LoRaWAN connections.
+  public static var uiPanelConfigLorawanOverviewLoadError: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::load_error") }
+  /// My network
+  public static var uiPanelConfigLorawanOverviewNetwork: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::network") }
+  /// No LoRaWAN connections available.
+  public static var uiPanelConfigLorawanOverviewNoConnections: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::no_connections") }
+  /// Show map
+  public static var uiPanelConfigLorawanOverviewShowMap: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::show_map") }
+  /// {count} {count, plural, one {connection} other {connections}}
+  public static var uiPanelConfigLorawanOverviewTotalConnections: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::overview::total_connections") }
+  /// RSSI
+  public static var uiPanelConfigLorawanRssi: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::rssi") }
+  /// Search devices or connections
+  public static var uiPanelConfigLorawanSearch: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::search") }
+  /// SNR
+  public static var uiPanelConfigLorawanSnr: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::snr") }
+  /// Set up the device integration to add this device to Home Assistant.
+  public static var uiPanelConfigLorawanSupportIntegrationNotConfigured: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::support::integration_not_configured") }
+  /// The device type could not be identified.
+  public static var uiPanelConfigLorawanSupportMissingIdentity: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::support::missing_identity") }
+  /// This device model is not supported by a configured integration.
+  public static var uiPanelConfigLorawanSupportUnsupportedModel: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::support::unsupported_model") }
+  /// LoRaWAN
+  public static var uiPanelConfigLorawanTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::title") }
+  /// Could not load the LoRaWAN network.
+  public static var uiPanelConfigLorawanTopologyLoadError: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::topology::load_error") }
+  /// Find a device or gateway
+  public static var uiPanelConfigLorawanTopologySearch: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::topology::search") }
+  /// LoRaWAN network
+  public static var uiPanelConfigLorawanTopologyTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::topology::title") }
+  /// No gateway observed
+  public static var uiPanelConfigLorawanTopologyUnobserved: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lorawan::topology::unobserved") }
   /// Dashboards created in YAML cannot be edited from the UI. Change them in configuration.yaml.
   public static var uiPanelConfigLovelaceDashboardsCantEditYaml: String { return FrontendStrings.tr("Frontend", "ui::panel::config::lovelace::dashboards::cant_edit_yaml") }
   /// Dashboards
@@ -7192,6 +7286,64 @@ public enum FrontendStrings {
   public static var uiPanelConfigScriptPickerSearch: String { return FrontendStrings.tr("Frontend", "ui::panel::config::script::picker::search") }
   /// Edit script
   public static var uiPanelConfigScriptTraceEditScript: String { return FrontendStrings.tr("Frontend", "ui::panel::config::script::trace::edit_script") }
+  /// Available
+  public static var uiPanelConfigSerialAvailable: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::available") }
+  /// These ports are connected but not used by any integration or app.
+  public static var uiPanelConfigSerialAvailableDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::available_description") }
+  /// Can be used with {integrations}
+  public static var uiPanelConfigSerialCanBeUsedWith: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::can_be_used_with") }
+  /// Connected
+  public static var uiPanelConfigSerialConnected: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::connected") }
+  /// These ports are used by at least one integration or app.
+  public static var uiPanelConfigSerialConnectedDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::connected_description") }
+  /// {name} (not running)
+  public static var uiPanelConfigSerialConsumerNotRunning: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::consumer_not_running") }
+  /// Disconnected
+  public static var uiPanelConfigSerialDisconnected: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::disconnected") }
+  /// These ports are used by an integration or app but are currently not connected.
+  public static var uiPanelConfigSerialDisconnectedDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::disconnected_description") }
+  /// Discovered by {integration}, set it up
+  public static var uiPanelConfigSerialDiscoveredBy: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::discovered_by") }
+  /// Device revision
+  public static var uiPanelConfigSerialFieldsBcdDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::bcd_device") }
+  /// Description
+  public static var uiPanelConfigSerialFieldsDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::description") }
+  /// Device
+  public static var uiPanelConfigSerialFieldsDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::device") }
+  /// Interface description
+  public static var uiPanelConfigSerialFieldsInterfaceDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::interface_description") }
+  /// Interface number
+  public static var uiPanelConfigSerialFieldsInterfaceNumber: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::interface_number") }
+  /// Manufacturer
+  public static var uiPanelConfigSerialFieldsManufacturer: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::manufacturer") }
+  /// Product ID
+  public static var uiPanelConfigSerialFieldsPid: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::pid") }
+  /// Resolved device
+  public static var uiPanelConfigSerialFieldsResolvedDevice: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::resolved_device") }
+  /// Serial number
+  public static var uiPanelConfigSerialFieldsSerialNumber: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::serial_number") }
+  /// Vendor ID
+  public static var uiPanelConfigSerialFieldsVid: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::fields::vid") }
+  /// Failed to load serial ports
+  public static var uiPanelConfigSerialLoadingError: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::loading_error") }
+  /// No serial ports found
+  public static var uiPanelConfigSerialNoPorts: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::no_ports") }
+  /// Port information
+  public static var uiPanelConfigSerialPortInformation: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::port_information") }
+  /// S/N: {serial_number}
+  public static var uiPanelConfigSerialSerialNumber: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::serial_number") }
+  /// Ports disconnected
+  public static var uiPanelConfigSerialStatusDisconnected: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::status_disconnected") }
+  /// All ports connected
+  public static var uiPanelConfigSerialStatusOk: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::status_ok") }
+  /// {in_use}/{total} connected ports in use
+  public static var uiPanelConfigSerialStatusSummary: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::status_summary") }
+  /// {count} disconnected
+  public static var uiPanelConfigSerialStatusSummaryDisconnected: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::status_summary_disconnected") }
+  /// Serial
+  public static var uiPanelConfigSerialTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::title") }
+  /// Used by Modbus
+  public static var uiPanelConfigSerialUsedByModbus: String { return FrontendStrings.tr("Frontend", "ui::panel::config::serial::used_by_modbus") }
   /// Copy to clipboard
   public static var uiPanelConfigSsdpCopyToClipboard: String { return FrontendStrings.tr("Frontend", "ui::panel::config::ssdp::copy_to_clipboard") }
   /// Discovery information
@@ -9736,6 +9888,8 @@ public enum FrontendStrings {
   public static var uiPanelLovelaceCardsEnergyCarbonConsumedGaugeLowCarbonEnergyNotCalculated: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated") }
   /// You are comparing the period {start} with the period {end}
   public static var uiPanelLovelaceCardsEnergyEnergyCompareInfo: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::energy_compare::info") }
+  /// Other
+  public static var uiPanelLovelaceCardsEnergyEnergyDevicesDetailGraphOther: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other") }
   /// Over-reported consumption
   public static var uiPanelLovelaceCardsEnergyEnergyDevicesDetailGraphOverReportedConsumption: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption") }
   /// Untracked consumption
@@ -9808,6 +9962,10 @@ public enum FrontendStrings {
   public static var uiPanelLovelaceCardsEnergyNoData: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::no_data") }
   /// There is no data for this period.
   public static var uiPanelLovelaceCardsEnergyNoDataPeriod: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::no_data_period") }
+  /// Consumption
+  public static var uiPanelLovelaceCardsEnergyPowerGraphUsage: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::power_graph::usage") }
+  /// Power usage
+  public static var uiPanelLovelaceCardsEnergyPowerTotalTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::power_total_title") }
   /// This card indicates how much of the electricity consumed by your home came from on-site sources (such as solar panels or batteries).
   public static var uiPanelLovelaceCardsEnergySelfSufficiencyGaugeCardIndicatesSelfSufficiencyQuota: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota") }
   /// Self-sufficiency couldn't be calculated
@@ -10291,10 +10449,423 @@ public enum FrontendStrings {
   public static var uiPanelLovelaceViewsDeleteUnnamedViewSections: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::views::delete_unnamed_view_sections") }
   /// Unnamed view
   public static var uiPanelLovelaceViewsUnnamedView: String { return FrontendStrings.tr("Frontend", "ui::panel::lovelace::views::unnamed_view") }
+  /// Available version
+  public static var uiPanelMarketplaceColumnAvailableVersion: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::column::available_version") }
+  /// Downloads
+  public static var uiPanelMarketplaceColumnDownloads: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::column::downloads") }
   /// Installed version
   public static var uiPanelMarketplaceColumnInstalledVersion: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::column::installed_version") }
+  /// Activity
+  public static var uiPanelMarketplaceColumnLastUpdated: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::column::last_updated") }
+  /// Repository name
+  public static var uiPanelMarketplaceColumnName: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::column::name") }
+  /// Source
+  public static var uiPanelMarketplaceColumnSource: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::column::source") }
+  /// Stars
+  public static var uiPanelMarketplaceColumnStars: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::column::stars") }
+  /// Status
+  public static var uiPanelMarketplaceColumnStatus: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::column::status") }
+  /// Type
+  public static var uiPanelMarketplaceColumnType: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::column::type") }
+  /// Install
+  public static var uiPanelMarketplaceCommonInstall: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::install") }
+  /// Learn more
+  public static var uiPanelMarketplaceCommonLearnMore: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::learn_more") }
+  /// Reload
+  public static var uiPanelMarketplaceCommonReload: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::reload") }
+  /// Repository
+  public static var uiPanelMarketplaceCommonRepository: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::repository") }
+  /// Retry
+  public static var uiPanelMarketplaceCommonRetry: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::retry") }
+  /// Show details
+  public static var uiPanelMarketplaceCommonShow: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::show") }
+  /// Integration
+  public static var uiPanelMarketplaceCommonTypeIntegration: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::type::integration") }
+  /// Dashboard
+  public static var uiPanelMarketplaceCommonTypePlugin: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::type::plugin") }
+  /// Template
+  public static var uiPanelMarketplaceCommonTypeTemplate: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::type::template") }
   /// Theme
   public static var uiPanelMarketplaceCommonTypeTheme: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::type::theme") }
+  /// Uninstall
+  public static var uiPanelMarketplaceCommonUninstall: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::uninstall") }
+  /// Unknown error, check the Home Assistant logs
+  public static var uiPanelMarketplaceCommonUnknownError: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::common::unknown_error") }
+  /// You have not added any repositories from a link yet.
+  public static var uiPanelMarketplaceCustomRepositoriesNoRepositories: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::custom_repositories::no_repositories") }
+  /// Some repositories could not be removed.
+  public static var uiPanelMarketplaceCustomRepositoriesRemoveFailed: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::custom_repositories::remove_failed") }
+  /// Remove failed
+  public static var uiPanelMarketplaceCustomRepositoriesRemoveFailedTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::custom_repositories::remove_failed_title") }
+  /// Uninstall it first
+  public static var uiPanelMarketplaceCustomRepositoriesRemoveInstalled: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::custom_repositories::remove_installed") }
+  /// {count, plural,
+  ///   one {The selected repository no longer shows in the {marketplace}. You can add it again later.}
+  ///   other {The {count} selected repositories no longer show in the {marketplace}. You can add them again later.}
+  /// }
+  public static var uiPanelMarketplaceCustomRepositoriesRemoveSelectedText: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::custom_repositories::remove_selected_text") }
+  /// Remove selected repositories?
+  public static var uiPanelMarketplaceCustomRepositoriesRemoveSelectedTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::custom_repositories::remove_selected_title") }
+  /// It no longer shows in the {marketplace}. You can add it again later.
+  public static var uiPanelMarketplaceCustomRepositoriesRemoveText: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::custom_repositories::remove_text") }
+  /// Remove {name} from the list?
+  public static var uiPanelMarketplaceCustomRepositoriesRemoveTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::custom_repositories::remove_title") }
+  /// Custom repositories
+  public static var uiPanelMarketplaceCustomRepositoriesTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::custom_repositories::title") }
+  /// Nothing in the {marketplace} yet
+  public static var uiPanelMarketplaceDashboardEmptyHeader: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dashboard::empty_header") }
+  /// The {marketplace} gets its list from the community catalog, which could not be reached yet. The list shows up here once it loads.
+  public static var uiPanelMarketplaceDashboardEmptyText: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dashboard::empty_text") }
+  /// No repositories matching search and filters
+  public static var uiPanelMarketplaceDashboardNoData: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dashboard::no_data") }
+  /// Repository not found
+  public static var uiPanelMarketplaceDashboardRepositoryNotFound: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dashboard::repository_not_found") }
+  /// Search {number} {number, plural,
+  ///   one {repository}
+  ///   other {repositories}
+  /// }
+  public static var uiPanelMarketplaceDashboardSearch: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dashboard::search") }
+  /// The GitHub connection no longer works. Reconfigure the {marketplace} integration to connect GitHub again.
+  public static var uiPanelMarketplaceDialogDisabledReasonInvalidToken: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::disabled::reason::invalid_token") }
+  /// The GitHub API rate limit has been reached. The {marketplace} works again once the limit resets.
+  public static var uiPanelMarketplaceDialogDisabledReasonRateLimit: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::disabled::reason::rate_limit") }
+  /// The {marketplace} integration has been removed.
+  public static var uiPanelMarketplaceDialogDisabledReasonRemoved: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::disabled::reason::removed") }
+  /// The {marketplace} is unavailable, check the Home Assistant logs for more information.
+  public static var uiPanelMarketplaceDialogDisabledReasonUnknown: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::disabled::reason::unknown") }
+  /// The {marketplace} is disabled
+  public static var uiPanelMarketplaceDialogDisabledTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::disabled::title") }
+  /// Dismiss
+  public static var uiPanelMarketplaceDialogDismissNewConfirm: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::dismiss_new::confirm") }
+  /// {count, plural,
+  ///   one {The new repository will no longer be marked as new.}
+  ///   other {The {count} new repositories will no longer be marked as new.}
+  /// }
+  public static var uiPanelMarketplaceDialogDismissNewText: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::dismiss_new::text") }
+  /// Dismiss new repositories?
+  public static var uiPanelMarketplaceDialogDismissNewTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::dismiss_new::title") }
+  /// Error
+  public static var uiPanelMarketplaceDialogErrorTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::error::title") }
+  /// This deletes {count, plural, one {its entry} other {its # entries}} with their devices and entities, and uninstalls {name}. This cannot be undone.
+  public static var uiPanelMarketplaceDialogInUseConfirmMessage: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::in_use::confirm_message") }
+  /// Delete and uninstall {name}?
+  public static var uiPanelMarketplaceDialogInUseConfirmTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::in_use::confirm_title") }
+  /// Delete and uninstall
+  public static var uiPanelMarketplaceDialogInUseDeleteAndUninstall: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::in_use::delete_and_uninstall") }
+  /// Ignored
+  public static var uiPanelMarketplaceDialogInUseIgnored: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::in_use::ignored") }
+  /// {name} is still set up, and that setup runs on the files the {marketplace} installed. Without them it would fail to load and leave its devices and entities behind. Delete it first, or let the {marketplace} delete it and uninstall {name} for you.
+  public static var uiPanelMarketplaceDialogInUseMessage: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::in_use::message") }
+  /// {name} is in use
+  public static var uiPanelMarketplaceDialogInUseTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::in_use::title") }
+  /// View integration
+  public static var uiPanelMarketplaceDialogInUseViewIntegration: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::in_use::view_integration") }
+  /// Include
+  public static var uiPanelMarketplaceDialogIncludePreReleasesConfirm: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::include_pre_releases::confirm") }
+  /// Updates will include versions marked as pre-release on GitHub, such as betas and release candidates. They are for testers and can contain unstable changes. If you exclude them again later, an installed pre-release stays until a newer stable version is out.
+  public static var uiPanelMarketplaceDialogIncludePreReleasesText: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::include_pre_releases::text") }
+  /// Include pre-releases of {name}?
+  public static var uiPanelMarketplaceDialogIncludePreReleasesTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::include_pre_releases::title") }
+  /// Do you want to do that now?
+  public static var uiPanelMarketplaceDialogReloadConfirm: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::reload::confirm") }
+  /// You need to reload your browser for the updated resources to be used.
+  public static var uiPanelMarketplaceDialogReloadDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::reload::description") }
+  /// The setups of some selected repositories could not be verified.
+  public static var uiPanelMarketplaceDialogUninstallCheckFailed: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::uninstall::check_failed") }
+  /// Unable to check repositories
+  public static var uiPanelMarketplaceDialogUninstallCheckFailedTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::uninstall::check_failed_title") }
+  /// Some repositories could not be uninstalled.
+  public static var uiPanelMarketplaceDialogUninstallFailed: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::uninstall::failed") }
+  /// Uninstall failed
+  public static var uiPanelMarketplaceDialogUninstallFailedTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::uninstall::failed_title") }
+  /// This removes the files the {marketplace} installed for it.
+  public static var uiPanelMarketplaceDialogUninstallMessage: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::uninstall::message") }
+  /// {count, plural,
+  ///   one {The selected repository will be uninstalled. This removes the files the {marketplace} installed for it.}
+  ///   other {The {count} selected repositories will be uninstalled. This removes the files the {marketplace} installed for them.}
+  /// }
+  public static var uiPanelMarketplaceDialogUninstallSelected: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::uninstall::selected") }
+  /// {count, plural, one {The selected repository} other {The {count} selected repositories}} will be uninstalled. {in_use, plural, one {The setup of one of them} other {The setups of # of them}} will be deleted with their devices and entities. This cannot be undone.
+  public static var uiPanelMarketplaceDialogUninstallSelectedInUse: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::uninstall::selected_in_use") }
+  /// Uninstall selected repositories?
+  public static var uiPanelMarketplaceDialogUninstallSelectedTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::uninstall::selected_title") }
+  /// Uninstall {name}?
+  public static var uiPanelMarketplaceDialogUninstallTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog::uninstall::title") }
+  /// Adding a repository needs a GitHub connection. When you select Add, you are asked to connect GitHub first.
+  public static var uiPanelMarketplaceDialogCustomRepositoriesGithubNeeded: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_custom_repositories::github_needed") }
+  /// Add something that is not in the {marketplace} yet, straight from its page on GitHub. Like everything in the {marketplace}, it is made by the community and not tested or reviewed by the Home Assistant project.
+  public static var uiPanelMarketplaceDialogCustomRepositoriesIntro: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_custom_repositories::intro") }
+  /// GitHub link
+  public static var uiPanelMarketplaceDialogCustomRepositoriesLink: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_custom_repositories::link") }
+  /// The address of its page on GitHub, like https://github.com/owner/name
+  public static var uiPanelMarketplaceDialogCustomRepositoriesLinkHelper: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_custom_repositories::link_helper") }
+  /// Add from a GitHub link
+  public static var uiPanelMarketplaceDialogCustomRepositoriesTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_custom_repositories::title") }
+  /// Type
+  public static var uiPanelMarketplaceDialogCustomRepositoriesType: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_custom_repositories::type") }
+  /// What it adds to Home Assistant. Its documentation usually says which one it is.
+  public static var uiPanelMarketplaceDialogCustomRepositoriesTypeHelper: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_custom_repositories::type_helper") }
+  /// This holds more than one kind of thing. Pick the one to add.
+  public static var uiPanelMarketplaceDialogCustomRepositoriesTypeSeveral: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_custom_repositories::type_several") }
+  /// Could not tell what this adds to Home Assistant. Pick what it is.
+  public static var uiPanelMarketplaceDialogCustomRepositoriesTypeUnknown: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_custom_repositories::type_unknown") }
+  /// This is already being installed, hold on.
+  public static var uiPanelMarketplaceDialogInstallAlreadyInstalling: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::already_installing") }
+  /// Installation failed. Check the Home Assistant logs for details.
+  public static var uiPanelMarketplaceDialogInstallInstallFailed: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::install_failed") }
+  /// This installs {name} version {version} in Home Assistant.
+  public static var uiPanelMarketplaceDialogInstallInstallIntro: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::install_intro") }
+  /// {name} is installed
+  public static var uiPanelMarketplaceDialogInstallInstalledTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::installed_title") }
+  /// {name} is not set up from the user interface. Its documentation explains how to set it up and use it. Home Assistant loads it after a restart.
+  public static var uiPanelMarketplaceDialogInstallInstalledWithoutSetUp: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::installed_without_set_up") }
+  /// Loading repository
+  public static var uiPanelMarketplaceDialogInstallLoading: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::loading") }
+  /// Your dashboard resources are managed in YAML, so add this resource to your configuration after the installation:
+  public static var uiPanelMarketplaceDialogInstallLovelaceInstruction: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::lovelace_instruction") }
+  /// You install this at your own risk
+  public static var uiPanelMarketplaceDialogInstallNewInstallTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::new_install_title") }
+  /// {repository} is made by {authors}. It is not reviewed or supported by the Home Assistant project.
+  public static var uiPanelMarketplaceDialogInstallNewInstallWarning: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::new_install_warning") }
+  /// There are no other versions to choose from.
+  public static var uiPanelMarketplaceDialogInstallNoReleases: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::no_releases") }
+  /// An earlier version may still work, select one below.
+  public static var uiPanelMarketplaceDialogInstallOlderVersionHint: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::older_version_hint") }
+  /// Pre-release
+  public static var uiPanelMarketplaceDialogInstallPreRelease: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::pre_release") }
+  /// This installs version {version} of {name} again.
+  public static var uiPanelMarketplaceDialogInstallReinstallIntro: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::reinstall_intro") }
+  /// Version
+  public static var uiPanelMarketplaceDialogInstallRelease: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::release") }
+  /// Installed
+  public static var uiPanelMarketplaceDialogInstallReleaseInstalled: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::release_installed") }
+  /// Latest
+  public static var uiPanelMarketplaceDialogInstallReleaseLatest: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::release_latest") }
+  /// To go back to an earlier version, restoring a backup is the safer way.
+  public static var uiPanelMarketplaceDialogInstallReleaseWarning: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::release_warning") }
+  /// Could not load the versions.
+  public static var uiPanelMarketplaceDialogInstallReleasesFailed: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::releases_failed") }
+  /// I understand this replaces the built-in integration
+  public static var uiPanelMarketplaceDialogInstallReplacesBuiltInConfirm: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::replaces_built_in_confirm") }
+  /// This replaces the built-in {domain} integration
+  public static var uiPanelMarketplaceDialogInstallReplacesBuiltInTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::replaces_built_in_title") }
+  /// {repository} uses the {domain} domain, which belongs to an integration that comes with Home Assistant. After a restart, Home Assistant loads this one instead of the built-in integration, for everything you set up with it. Devices and services you already set up may stop working. Fixes and improvements to the built-in integration no longer reach you with Home Assistant updates, and the Home Assistant project cannot help with problems it causes. To go back to the built-in integration, uninstall it and restart Home Assistant.
+  public static var uiPanelMarketplaceDialogInstallReplacesBuiltInWarning: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::replaces_built_in_warning") }
+  /// Home Assistant needs a restart to start using the new version.
+  public static var uiPanelMarketplaceDialogInstallRestart: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::restart") }
+  /// This updates {name} from version {installed} to {version}.
+  public static var uiPanelMarketplaceDialogInstallUpdateIntro: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::update_intro") }
+  /// View documentation
+  public static var uiPanelMarketplaceDialogInstallViewDocumentation: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::dialog_install::view_documentation") }
+  /// Made by people in the community and shared with everyone. Here are some to start with, or browse everything.
+  public static var uiPanelMarketplaceDiscoverIntro: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::discover::intro") }
+  /// Popular
+  public static var uiPanelMarketplaceDiscoverPopular: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::discover::popular") }
+  /// See all
+  public static var uiPanelMarketplaceDiscoverSeeAll: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::discover::see_all") }
+  /// Make Home Assistant yours
+  public static var uiPanelMarketplaceDiscoverTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::discover::title") }
+  /// Recently updated
+  public static var uiPanelMarketplaceDiscoverUpdated: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::discover::updated") }
+  /// The {marketplace} is disabled. Enable it on the integration page to use it.
+  public static var uiPanelMarketplaceEntryDisabled: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::entry::disabled") }
+  /// The {marketplace} could not be loaded, check the Home Assistant logs for more information.
+  public static var uiPanelMarketplaceEntryFailed: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::entry::failed") }
+  /// The {marketplace} could not be loaded: {reason}
+  public static var uiPanelMarketplaceEntryFailedReason: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::entry::failed_reason") }
+  /// Open integration page
+  public static var uiPanelMarketplaceEntryOpenIntegration: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::entry::open_integration") }
+  /// The {marketplace} could not start yet, retrying in a moment
+  public static var uiPanelMarketplaceEntryRetrying: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::entry::retrying") }
+  /// Connectivity
+  public static var uiPanelMarketplaceFiltersConnectivity: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::filters::connectivity") }
+  /// Category
+  public static var uiPanelMarketplaceFiltersIntegrationCategory: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::filters::integration_category") }
+  /// Source
+  public static var uiPanelMarketplaceFiltersSource: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::filters::source") }
+  /// Status
+  public static var uiPanelMarketplaceFiltersStatus: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::filters::status") }
+  /// Type
+  public static var uiPanelMarketplaceFiltersType: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::filters::type") }
+  /// Connect GitHub to add the custom repository {repository}, then open the link again.
+  public static var uiPanelMarketplaceGithubAddRepositoryNeedsGithub: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::github::add_repository_needs_github") }
+  /// Connect GitHub
+  public static var uiPanelMarketplaceGithubConnect: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::github::connect") }
+  /// GitHub limits how often the {marketplace} can reach it without a GitHub connection. Try again later, or connect GitHub for a higher limit.
+  public static var uiPanelMarketplaceGithubRateLimited: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::github::rate_limited") }
+  /// GitHub limit reached
+  public static var uiPanelMarketplaceGithubRateLimitedTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::github::rate_limited_title") }
+  /// The {marketplace} could not load its data: {error}
+  public static var uiPanelMarketplaceLoadFailed: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::load_failed") }
+  /// Custom repositories
+  public static var uiPanelMarketplaceMenuCustomRepositories: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::menu::custom_repositories") }
+  /// Dismiss new repositories
+  public static var uiPanelMarketplaceMenuDismiss: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::menu::dismiss") }
+  /// Documentation
+  public static var uiPanelMarketplaceMenuDocumentation: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::menu::documentation") }
+  /// Download source
+  public static var uiPanelMarketplaceMenuDownloadSource: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::menu::download_source") }
+  /// Add the custom repository {repository} to the {marketplace}?
+  public static var uiPanelMarketplaceMyAddRepositoryDescription: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::my::add_repository_description") }
+  /// Add custom repository
+  public static var uiPanelMarketplaceMyAddRepositoryTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::my::add_repository_title") }
+  /// An unknown error occurred
+  public static var uiPanelMarketplaceMyError: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::my::error") }
+  /// My Home Assistant FAQ
+  public static var uiPanelMarketplaceMyFaqLink: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::my::faq_link") }
+  /// This redirect is not supported. Check the {link} for the supported redirects and the version they were introduced.
+  public static var uiPanelMarketplaceMyNotSupported: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::my::not_supported") }
+  /// Repository {repository} not found
+  public static var uiPanelMarketplaceMyRepositoryNotFound: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::my::repository_not_found") }
+  /// The {marketplace} is not available. It does not load in recovery mode or when it failed to start, check the Home Assistant logs for more information.
+  public static var uiPanelMarketplaceNotLoaded: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::not_loaded") }
+  /// {number, plural,
+  ///   one {Downloaded {count} time}
+  ///   other {Downloaded {count} times}
+  /// }
+  public static var uiPanelMarketplaceRepositoryCommunityDownloads: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::community::downloads") }
+  /// Last change on GitHub {time}
+  public static var uiPanelMarketplaceRepositoryCommunityLastChange: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::community::last_change") }
+  /// Made by {authors}, {count, plural,
+  ///   one {one of the many people}
+  ///   other {some of the many people}
+  /// } sharing their work with the Home Assistant community. It is not tested or reviewed by the Home Assistant project.
+  public static var uiPanelMarketplaceRepositoryCommunityMadeBy: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::community::made_by") }
+  /// Made by one of the many people sharing their work with the Home Assistant community. It is not tested or reviewed by the Home Assistant project.
+  public static var uiPanelMarketplaceRepositoryCommunityMadeByCommunity: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::community::made_by_community") }
+  /// No open issues or pull requests on GitHub
+  public static var uiPanelMarketplaceRepositoryCommunityNoOpenIssuesAndPrs: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::community::no_open_issues_and_prs") }
+  /// {number, plural,
+  ///   one {{count} open issue or pull request on GitHub}
+  ///   other {{count} open issues and pull requests on GitHub}
+  /// }
+  public static var uiPanelMarketplaceRepositoryCommunityOpenIssuesAndPrs: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::community::open_issues_and_prs") }
+  /// {number, plural,
+  ///   one {{count} star on GitHub}
+  ///   other {{count} stars on GitHub}
+  /// }
+  public static var uiPanelMarketplaceRepositoryCommunityStars: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::community::stars") }
+  /// Made by the community
+  public static var uiPanelMarketplaceRepositoryCommunityTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::community::title") }
+  /// Issue tracker
+  public static var uiPanelMarketplaceRepositoryDetailsIssueTracker: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::details::issue_tracker") }
+  /// Pre-releases included
+  public static var uiPanelMarketplaceRepositoryDetailsPreReleasesIncluded: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::details::pre_releases_included") }
+  /// Requires Home Assistant {version} or newer
+  public static var uiPanelMarketplaceRepositoryDetailsRequires: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::details::requires") }
+  /// View source code
+  public static var uiPanelMarketplaceRepositoryDetailsSourceCode: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::details::source_code") }
+  /// Update Home Assistant, or select an earlier version with Install another version in the menu.
+  public static var uiPanelMarketplaceRepositoryEarlierVersionHint: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::earlier_version_hint") }
+  /// {name} is installed and set up.
+  public static var uiPanelMarketplaceRepositoryNextStepIntegrationSetUp: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::next_step::integration_set_up") }
+  /// {name} is installed. Set it up to start using it.
+  public static var uiPanelMarketplaceRepositoryNextStepIntegrationToSetUp: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::next_step::integration_to_set_up") }
+  /// {name} is installed. It is not set up from the user interface, its documentation explains how to set it up and use it.
+  public static var uiPanelMarketplaceRepositoryNextStepIntegrationWithoutSetUp: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::next_step::integration_without_set_up") }
+  /// Open integration
+  public static var uiPanelMarketplaceRepositoryNextStepOpenIntegration: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::next_step::open_integration") }
+  /// Open profile
+  public static var uiPanelMarketplaceRepositoryNextStepOpenProfile: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::next_step::open_profile") }
+  /// {name} is installed and added to your dashboard resources. Add it to a dashboard from the dashboard editor.
+  public static var uiPanelMarketplaceRepositoryNextStepPlugin: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::next_step::plugin") }
+  /// Home Assistant needs a restart to start using {name}.
+  public static var uiPanelMarketplaceRepositoryNextStepRestart: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::next_step::restart") }
+  /// Restart Home Assistant
+  public static var uiPanelMarketplaceRepositoryNextStepRestartButton: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::next_step::restart_button") }
+  /// Set up
+  public static var uiPanelMarketplaceRepositoryNextStepSetUp: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::next_step::set_up") }
+  /// {name} is installed. Its documentation explains how to use it in your templates.
+  public static var uiPanelMarketplaceRepositoryNextStepTemplate: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::next_step::template") }
+  /// {name} is installed. Select it in your profile to use it.
+  public static var uiPanelMarketplaceRepositoryNextStepTheme: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::next_step::theme") }
+  /// The newest version needs Home Assistant {version} or newer.
+  public static var uiPanelMarketplaceRepositoryRequiresHomeassistant: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::requires_homeassistant") }
+  /// The newest version needs a newer version of Home Assistant.
+  public static var uiPanelMarketplaceRepositoryRequiresNewerHomeassistant: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::requires_newer_homeassistant") }
+  /// Version {version} is available to install.
+  public static var uiPanelMarketplaceRepositoryStatusAvailable: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::status::available") }
+  /// Not installed
+  public static var uiPanelMarketplaceRepositoryStatusNotInstalled: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::status::not_installed") }
+  /// Restart required
+  public static var uiPanelMarketplaceRepositoryStatusPendingRestart: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::status::pending_restart") }
+  /// Update available
+  public static var uiPanelMarketplaceRepositoryStatusUpdateAvailable: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::status::update_available") }
+  /// Version {version} installed
+  public static var uiPanelMarketplaceRepositoryVersionInstalled: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::version_installed") }
+  /// Version {installed} installed, {version} skipped
+  public static var uiPanelMarketplaceRepositoryVersionSkipped: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::version_skipped") }
+  /// Version {installed} installed, {version} available
+  public static var uiPanelMarketplaceRepositoryVersionUpdate: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository::version_update") }
+  /// Dismiss new
+  public static var uiPanelMarketplaceRepositoryMenuDismissNew: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_menu::dismiss_new") }
+  /// Exclude pre-releases
+  public static var uiPanelMarketplaceRepositoryMenuExcludePreReleases: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_menu::exclude_pre_releases") }
+  /// Include pre-releases
+  public static var uiPanelMarketplaceRepositoryMenuIncludePreReleases: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_menu::include_pre_releases") }
+  /// Install another version
+  public static var uiPanelMarketplaceRepositoryMenuInstallOtherVersion: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_menu::install_other_version") }
+  /// Issue tracker
+  public static var uiPanelMarketplaceRepositoryMenuIssueTracker: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_menu::issue_tracker") }
+  /// Reinstall
+  public static var uiPanelMarketplaceRepositoryMenuReinstall: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_menu::reinstall") }
+  /// Refresh information
+  public static var uiPanelMarketplaceRepositoryMenuUpdateInformation: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_menu::update_information") }
+  /// Community catalog
+  public static var uiPanelMarketplaceRepositorySourceCatalog: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_source::catalog") }
+  /// Custom repositories
+  public static var uiPanelMarketplaceRepositorySourceCustom: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_source::custom") }
+  /// Available
+  public static var uiPanelMarketplaceRepositoryStatusDefault: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_status::default") }
+  /// Installed
+  public static var uiPanelMarketplaceRepositoryStatusInstalled: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_status::installed") }
+  /// New
+  public static var uiPanelMarketplaceRepositoryStatusNew: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_status::new") }
+  /// Update available
+  public static var uiPanelMarketplaceRepositoryStatusPendingUpgrade: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_status::pending-upgrade") }
+  /// Update skipped
+  public static var uiPanelMarketplaceRepositoryStatusUpdateSkipped: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::repository_status::update_skipped") }
+  /// Add from link
+  public static var uiPanelMarketplaceTabsAddFromLink: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::tabs::add_from_link") }
+  /// Browse
+  public static var uiPanelMarketplaceTabsBrowse: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::tabs::browse") }
+  /// Discover
+  public static var uiPanelMarketplaceTabsDiscover: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::tabs::discover") }
+  /// Installed
+  public static var uiPanelMarketplaceTabsInstalled: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::tabs::installed") }
+  /// {count, plural,
+  ///   one {# update}
+  ///   other {# updates}
+  /// }
+  public static var uiPanelMarketplaceTabsUpdates: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::tabs::updates") }
+  /// Continue
+  public static var uiPanelMarketplaceWarningContinue: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::continue") }
+  /// Go back
+  public static var uiPanelMarketplaceWarningGoBack: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::go_back") }
+  /// {marketplace} items are made by community contributors and are not reviewed by the Home Assistant project. Treat them like plugins for any other software.
+  public static var uiPanelMarketplaceWarningIntro: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::intro") }
+  /// Keep an eye on your system after installing.
+  public static var uiPanelMarketplaceWarningMindfulMonitor: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::mindful::monitor") }
+  /// Read the documentation and understand what the item changes.
+  public static var uiPanelMarketplaceWarningMindfulRead: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::mindful::read") }
+  /// If something goes wrong, uninstall it right away.
+  public static var uiPanelMarketplaceWarningMindfulUninstall: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::mindful::uninstall") }
+  /// So be mindful
+  public static var uiPanelMarketplaceWarningMindfulTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::mindful_title") }
+  /// Access and control everything in Home Assistant
+  public static var uiPanelMarketplaceWarningRisksAccess: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::risks::access") }
+  /// Share your data with others
+  public static var uiPanelMarketplaceWarningRisksData: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::risks::data") }
+  /// Connect to the internet
+  public static var uiPanelMarketplaceWarningRisksInternet: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::risks::internet") }
+  /// Slow down or crash Home Assistant
+  public static var uiPanelMarketplaceWarningRisksStability: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::risks::stability") }
+  /// Anything you install can
+  public static var uiPanelMarketplaceWarningRisksTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::risks_title") }
+  /// Before you install from the {marketplace}
+  public static var uiPanelMarketplaceWarningTitle: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::title") }
+  /// I understand the risks and agree
+  public static var uiPanelMarketplaceWarningUnderstand: String { return FrontendStrings.tr("Frontend", "ui::panel::marketplace::warning::understand") }
   /// This redirect is not supported by your Home Assistant instance. You need the integration {integration} to use this redirect.
   public static var uiPanelMyComponentNotLoaded: String { return FrontendStrings.tr("Frontend", "ui::panel::my::component_not_loaded") }
   /// documentation

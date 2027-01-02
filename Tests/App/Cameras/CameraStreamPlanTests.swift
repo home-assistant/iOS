@@ -1,4 +1,5 @@
 @testable import HomeAssistant
+@testable import Shared
 import XCTest
 
 /// The player picks its streaming method from what the camera says it supports, the way
@@ -49,6 +50,46 @@ final class CameraStreamPlanTests: XCTestCase {
     /// would only spend its wait before failing; the HTTP-based players still have a chance.
     func testAnUnansweredRequestSkipsWebRTC() {
         XCTAssertEqual(CameraStreamPlan.players(for: .unanswered), [.hls, .mjpeg])
+    }
+
+    /// Everywhere the tests run, every player can.
+    func testEveryPlayerIsSupportedOffTheWatch() {
+        XCTAssertEqual(CameraPlayerType.supportedOnThisPlatform, [.webRTC, .hls, .mjpeg])
+    }
+
+    /// The watch cannot run WebRTC, so a camera that offers it is planned as if it did not: the
+    /// go2rtc camera plays over HLS, and the one with nothing but WebRTC over the still-image proxy.
+    func testAPlatformWithoutWebRTCNeverPlansIt() {
+        let watch: [CameraPlayerType] = [.hls, .mjpeg]
+
+        XCTAssertEqual(
+            CameraStreamPlan.players(for: CameraCapabilities(frontendStreamTypes: [.hls, .webRTC]), supported: watch),
+            [.hls, .mjpeg]
+        )
+        XCTAssertEqual(
+            CameraStreamPlan.players(for: CameraCapabilities(frontendStreamTypes: [.webRTC]), supported: watch),
+            [.mjpeg]
+        )
+        XCTAssertEqual(
+            CameraStreamPlan.players(for: CameraCapabilities(frontendStreamTypes: []), supported: watch),
+            [.mjpeg]
+        )
+    }
+
+    /// With nothing to go on, such a platform still tries what it can play, in the same order.
+    func testAPlatformWithoutWebRTCTriesTheRestWhenCapabilitiesAreUnknown() {
+        let watch: [CameraPlayerType] = [.hls, .mjpeg]
+
+        XCTAssertEqual(CameraStreamPlan.players(for: nil, supported: watch), [.hls, .mjpeg])
+        XCTAssertEqual(CameraStreamPlan.players(for: .answered(nil), supported: watch), [.hls, .mjpeg])
+        XCTAssertEqual(CameraStreamPlan.players(for: .unanswered, supported: watch), [.hls, .mjpeg])
+        XCTAssertEqual(
+            CameraStreamPlan.players(
+                for: .answered(CameraCapabilities(frontendStreamTypes: [.hls, .webRTC])),
+                supported: watch
+            ),
+            [.hls, .mjpeg]
+        )
     }
 
     /// Only an answered request carries capabilities the player can read two-way audio from.

@@ -86,11 +86,11 @@ struct HomeAssistantViewModelWiringTests {
         #expect(sut.isFullScreenLoaderMounted)
 
         sut.overlayState.emptyState = emptyState
-        // Shown only once the loader has been up for its minimum duration.
+        // Held back until its delay has elapsed.
         #expect(sut.displayedEmptyState == nil)
 
         sut.overlayState.emptyState = nil
-        sut.loaderMinimumDurationElapsed = true
+        sut.emptyStateDelayElapsed = true
         sut.isFullScreenLoaderVisible = false
         sut.isWebViewCoveredByStandBy = false
         sut.overlayState.emptyState = emptyState

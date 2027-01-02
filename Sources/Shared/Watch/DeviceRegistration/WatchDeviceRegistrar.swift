@@ -128,7 +128,10 @@ public enum WatchDeviceRegistrar {
             } catch let HomeAssistantRESTError.unacceptableStatus(code, _) where code == 404 {
                 throw HomeAssistantAPI.APIError.mobileAppComponentNotLoaded
             } catch where isNameTaken(error) && attempt < maximumNameAttempts {
-                Current.Log.info("\"\(attempted.deviceName)\" is taken on \(server.info.name); trying the next number")
+                Current.Log.info(
+                    "\"\(LogRedaction.redact(attempted.deviceName, as: .deviceName))\" is taken on " +
+                        "\(server.info.name); trying the next number"
+                )
             }
         }
         preconditionFailure("every attempt either returned or threw")

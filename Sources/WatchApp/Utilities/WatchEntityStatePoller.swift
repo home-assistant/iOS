@@ -6,8 +6,8 @@ import Shared
 ///
 /// The watch can't hold a WebSocket subscription (see `MagicItem.execute`), so every screen showing
 /// live state polls `WatchEntityStateFetcher` instead. This owns that timer, the staleness
-/// bookkeeping and the server lookup, so the home rows (`WatchMagicViewRowViewModel`) and the sensor
-/// details screen (`WatchEntityDetailsViewModel`) share one implementation.
+/// bookkeeping and the server lookup, so the home rows (`WatchMagicViewRowViewModel`) and the entity
+/// screens (`WatchEntityScreenViewModel`) share one implementation.
 final class WatchEntityStatePoller {
     /// What the poller knows right now: the last snapshot it managed to fetch (nil until the first
     /// success) and whether that snapshot is too old to be trusted.
@@ -26,7 +26,6 @@ final class WatchEntityStatePoller {
     private var lastUpdate: Date?
     private var startedAt: Date?
 
-    static let refreshInterval: TimeInterval = 5
     static let staleInterval: TimeInterval = 10
 
     init(entityId: String, serverId: String) {
@@ -43,7 +42,7 @@ final class WatchEntityStatePoller {
         timer != nil
     }
 
-    /// Fetches immediately, then every `refreshInterval` until `stop()`, reporting each change on
+    /// Fetches immediately, then every `WatchStatePolling.interval` until `stop()`, reporting each change on
     /// the main queue. Safe to call again: the previous timer is replaced rather than stacked.
     func start(onChange: @escaping (Snapshot) -> Void) {
         stop()
@@ -53,7 +52,7 @@ final class WatchEntityStatePoller {
         // `lastUpdate` would let an old timestamp flip the badge back on right after restarting.
         lastUpdate = nil
         isStale = false
-        timer = Timer.scheduledTimer(withTimeInterval: Self.refreshInterval, repeats: true) { [weak self] _ in
+        timer = Timer.scheduledTimer(withTimeInterval: WatchStatePolling.interval, repeats: true) { [weak self] _ in
             self?.updateStaleness()
             self?.fetch()
         }

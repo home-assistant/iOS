@@ -90,17 +90,32 @@ struct SettingsViewHomeAssistantPagesTests {
         #expect(filtered, "Rows: \(driver.rows.count) of \(allRows)")
     }
 
-    @Test func aPageTheAppDoesNotDrawIsSaid() async throws {
+    @Test func theMarketplaceIsPushed() async throws {
         let (driver, _, coordinator) = await show()
         defer { withExtendedLifetime(coordinator) {} }
         defer { driver.close() }
 
+        let root = driver.depth
         await #expect(driver.tapButton(titled: ConfigDashboardPage.marketplace.title))
+        let pushed = await driver.waitUntil { driver.depth > root }
+        #expect(pushed)
+    }
+
+    /// The app draws every page the settings list today; one it does not is said, and not opened.
+    @Test func aPageTheAppDoesNotDrawIsSaid() async {
+        let driver = await SwiftUIScreenDriver.show(
+            List {}.modifier(SettingsListChrome(
+                title: "Settings",
+                isRoot: true,
+                searchText: .constant(""),
+                unavailablePage: .constant("Another page")
+            ))
+        )
+        defer { driver.close() }
 
         let said = await driver.waitUntil { driver.alert != nil }
         #expect(said)
-        #expect(driver.alert?.message == L10n.NativeHome.Unsupported.feature(ConfigDashboardPage.marketplace.title))
-        await driver.tapAlertButton(L10n.okLabel)
+        #expect(driver.alert?.message == L10n.NativeHome.Unsupported.feature("Another page"))
     }
 
     @Test func aSearchFindsHomeAssistantsPagesByWhatTheyAreAbout() async throws {
@@ -113,6 +128,25 @@ struct SettingsViewHomeAssistantPagesTests {
         let labels = await driver.accessibilityLabels()
         #expect(labels.contains { $0.contains(L10n.NativeHome.Settings.HomeAssistant.header) })
         #expect(labels.contains { $0.contains(ConfigDashboardPage.areas.title) })
+    }
+
+    /// A page that is under another one, as the backups are under the system's, is found by its name.
+    @Test func aSearchFindsThePagesUnderHomeAssistantsPages() async throws {
+        let (driver, _, coordinator) = await show()
+        defer { withExtendedLifetime(coordinator) {} }
+        defer { driver.close() }
+        let title = NativeSettingsSubpage.labels.title
+
+        await #expect(!driver.accessibilityLabels().contains(title))
+        await driver.search(title)
+        let labels = await driver.accessibilityLabels()
+        #expect(labels.contains(title))
+        #expect(labels.contains { $0.contains(L10n.NativeHome.Settings.HomeAssistant.header) })
+
+        let root = driver.depth
+        await #expect(driver.tapButton(titled: title))
+        let pushed = await driver.waitUntil { driver.depth > root }
+        #expect(pushed)
     }
 
     /// The blueprints are a tab of the automations' in the frontend, with no entry in its

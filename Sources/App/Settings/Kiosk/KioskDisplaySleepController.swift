@@ -1,12 +1,17 @@
 import Combine
 import Foundation
 import Shared
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// Prevents display sleep while kiosk mode's "Keep screen on" is enabled.
 ///
 /// On iOS, `UIApplication.isIdleTimerDisabled` keeps the screen awake while the app is active.
-/// On Mac Catalyst that property is a no-op, so we hold a `ProcessInfo` `.idleDisplaySleepDisabled`
+/// On a Mac there is no such property, or it is a no-op under Catalyst, so we hold a `ProcessInfo`
+/// `.idleDisplaySleepDisabled`
 /// activity while the app is frontmost and unlocked, releasing it as soon as another app activates,
 /// the Mac screen locks, or kiosk mode stops requesting it.
 @MainActor
@@ -38,7 +43,11 @@ final class KioskDisplaySleepController {
             ProcessInfo.processInfo.endActivity($0)
         },
         setIdleTimerDisabled: @escaping (Bool) -> Void = {
+            #if os(macOS)
+            _ = $0
+            #else
             UIApplication.shared.isIdleTimerDisabled = $0
+            #endif
         },
         notificationCenter: NotificationCenter = .default,
         distributedNotificationCenter: NotificationCenter? = nil,
@@ -110,7 +119,7 @@ final class KioskDisplaySleepController {
     }
 
     private func apply() {
-        if Current.isCatalyst {
+        if Current.isMac {
             let shouldHoldActivity = shouldKeepScreenOn && isAppActive && !isScreenLocked
             if shouldHoldActivity {
                 if displaySleepActivity == nil {
@@ -133,7 +142,9 @@ final class KioskDisplaySleepController {
     }
 
     private static func resolveInitialIsAppActive() -> Bool {
-        #if targetEnvironment(macCatalyst)
+        #if os(macOS)
+        return NSApplication.shared.isActive
+        #elseif targetEnvironment(macCatalyst)
         if let frontmostBundleID = Current.macBridge.frontmostApplication?.bundleIdentifier,
            let ownBundleID = Bundle.main.bundleIdentifier {
             return frontmostBundleID == ownBundleID
@@ -145,7 +156,7 @@ final class KioskDisplaySleepController {
     }
 
     private static func defaultDistributedNotificationCenter() -> NotificationCenter? {
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         return Current.macBridge.distributedNotificationCenter
         #else
         return nil

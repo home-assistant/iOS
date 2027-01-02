@@ -1,6 +1,10 @@
 import Foundation
 import KeychainAccess
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// Contains shared constants
 public enum AppConstants {
@@ -38,6 +42,14 @@ public enum AppConstants {
             URL(string: "https://ohf.to/ha/apple-drop-support")!
     }
 
+    /// Paths on a Home Assistant server.
+    public enum ServerPaths {
+        /// The icon of an app the Supervisor runs.
+        public static func appIcon(slug: String) -> String {
+            "/api/hassio/addons/\(slug)/icon"
+        }
+    }
+
     public enum QueryItems: String, CaseIterable {
         case openMoreInfoDialog = "more-info-entity-id"
         case isComingFromAppIntent = "isComingFromAppIntent"
@@ -56,12 +68,10 @@ public enum AppConstants {
 
     /// Home Assistant Blue
     public static var tintColor: UIColor {
-        #if os(iOS)
-        return UIColor { [lighterTintColor, darkerTintColor] (traitCollection: UITraitCollection) -> UIColor in
-            traitCollection.userInterfaceStyle == .dark ? lighterTintColor : darkerTintColor
-        }
-        #else
+        #if os(watchOS)
         return lighterTintColor
+        #else
+        return .dynamic(light: darkerTintColor, dark: lighterTintColor)
         #endif
     }
 
@@ -103,13 +113,11 @@ public enum AppConstants {
         return removeBundleSuffix
     }
 
+    /// The scheme the build answers to, which is its own (`ENV_URL_HANDLER`) whatever configuration it
+    /// runs in: a debug build running the end-to-end tests as the release client is still only opened
+    /// by the system for the scheme it registered.
     public static var deeplinkURL: URL {
-        switch Current.appConfiguration {
-        case .debug:
-            return URL(string: "homeassistant-dev://")!
-        default:
-            return URL(string: "homeassistant://")!
-        }
+        URL(string: Current.isDebug ? "homeassistant-dev://" : "homeassistant://")!
     }
 
     /// Every scheme the app answers to — the release one and the debug build's. A URL carrying one
@@ -424,7 +432,7 @@ public enum AppConstants {
 
         // Save directly in macOS Downloads folder if running on Catalyst and allowed access to download folder when
         // prompted.
-        if Current.isCatalyst, let macDownloadFolder = FileManager.default.urls(
+        if Current.isMac, let macDownloadFolder = FileManager.default.urls(
             for: .downloadsDirectory,
             in: .userDomainMask
         ).first {
@@ -450,16 +458,29 @@ public enum AppConstants {
         return directoryURL
     }
 
+    #if os(macOS)
+    typealias AppKeychain = MacKeychain
+    #else
+    typealias AppKeychain = KeychainAccess.Keychain
+    #endif
+
+    #if os(macOS)
+    /// The keychain the app shares with its extensions.
+    public static var Keychain: MacKeychain {
+        MacKeychain(service: BundleID)
+    }
+    #else
     /// An initialized Keychain from KeychainAccess.
     public static var Keychain: KeychainAccess.Keychain {
         KeychainAccess.Keychain(service: BundleID)
     }
+    #endif
 
     /// A permanent ID stored in UserDefaults and Keychain.
     public static var PermanentID: String {
         let storageKey = "deviceUID"
         let defaultsStore = UserDefaults(suiteName: AppConstants.AppGroupID)
-        let keychain = KeychainAccess.Keychain(service: storageKey)
+        let keychain = AppKeychain(service: storageKey)
 
         if let keychainUID = keychain[storageKey] {
             return keychainUID

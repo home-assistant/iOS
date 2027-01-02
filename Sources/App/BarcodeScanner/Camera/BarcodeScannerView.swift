@@ -3,6 +3,12 @@ import SwiftUI
 
 struct BarcodeScannerView: View {
     static let cameraSquareSize: CGFloat = 320
+    #if os(macOS)
+    /// Presented on a Mac, the scanner takes its size from its content instead of from a screen it
+    /// covers, and everything in it but the instructions stretches to fit. This leaves room for the
+    /// camera square below them.
+    private static let minimumSize = CGSize(width: 480, height: 640)
+    #endif
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.layoutDirection) private var layoutDirection
@@ -71,6 +77,9 @@ struct BarcodeScannerView: View {
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
         }
+        #if os(macOS)
+        .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)
+        #endif
         .onAppear {
             cameraDataModel.delegate = viewModel
         }
@@ -174,7 +183,8 @@ struct BarcodeScannerView: View {
     BarcodeScannerView(title: "Scan QR-code", description: "Find the code on your device", incomingMessageId: 1)
 }
 
-final class BarcodeScannerHostingController: UIHostingController<BarcodeScannerView> {
+final class BarcodeScannerHostingController: PlatformHostingController<BarcodeScannerView> {
+    #if !os(macOS)
     // TODO: Modernization - Consider adopting `prefersInterfaceOrientationLocked` (iOS 26+)
     // as the modern replacement for orientation locking via `supportedInterfaceOrientations`.
     /// Follows the camera's rotation. A `BarcodeScannerRotationObserver`, which iOS 16 does not have.
@@ -200,9 +210,9 @@ final class BarcodeScannerHostingController: UIHostingController<BarcodeScannerV
     }
 
     private func updateCameraVideoOrientation() {
-        guard !Current.isCatalyst else { return }
+        guard !Current.isMac else { return }
         let camera = rootView.cameraDataModel.camera
-        if #available(iOS 17, *), view.window != nil {
+        if #available(iOS 17, macOS 14, *), view.window != nil {
             let apply = camera.updateVideoRotationAngle
             let device = camera.captureDevice
             rotationObserver = BarcodeScannerRotationObserver.following(device, shownIn: view.layer, apply: apply)
@@ -212,4 +222,5 @@ final class BarcodeScannerHostingController: UIHostingController<BarcodeScannerV
             for: view.window?.windowScene?.effectiveGeometry.interfaceOrientation ?? .unknown
         )
     }
+    #endif
 }

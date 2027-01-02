@@ -1,3 +1,4 @@
+#if !os(macOS)
 import CoreMotion
 import Foundation
 import PromiseKit
@@ -18,6 +19,7 @@ final class BarometerSensorUpdateSignaler: BaseSensorUpdateSignaler, SensorProvi
 
     override func observe() {
         super.observe()
+        #if !os(macOS)
         guard !isObserving else { return }
         guard Current.barometerObserver.addSubscriber(id: subscriberID, handler: { [weak self] data, _ in
             guard let self, let data else { return }
@@ -35,17 +37,21 @@ final class BarometerSensorUpdateSignaler: BaseSensorUpdateSignaler, SensorProvi
         #if DEBUG
         notifyObservation?()
         #endif
+        #endif
     }
 
     override func stopObserving() {
         super.stopObserving()
+        #if !os(macOS)
         guard isObserving else { return }
         Current.barometerObserver.removeSubscriber(id: subscriberID)
         lastSignaledPressureKpa = nil
         latestPressureKpa = nil
         isObserving = false
+        #endif
     }
 
+    #if !os(macOS)
     private let oneShotLock = NSLock()
     private var pendingOneShot: Promise<CMAltitudeData>?
 
@@ -106,6 +112,7 @@ final class BarometerSensorUpdateSignaler: BaseSensorUpdateSignaler, SensorProvi
 
         return promise
     }
+    #endif
 }
 
 public class BarometerSensor: SensorProvider {
@@ -120,6 +127,10 @@ public class BarometerSensor: SensorProvider {
     }
 
     public func sensors() -> Promise<[WebhookSensor]> {
+        #if os(macOS)
+        // Barometer (CMAltimeter) is unavailable on macOS
+        return .init(error: BarometerError.unavailable)
+        #else
         let signaler: BarometerSensorUpdateSignaler = request.dependencies.updateSignaler(for: self)
 
         // If the signaler is actively observing, its cached pressure is already current, so there is
@@ -150,6 +161,7 @@ public class BarometerSensor: SensorProvider {
         return signaler.oneShotReading().map { data in
             [Self.pressureSensor(fromKpa: data.pressure.doubleValue)]
         }
+        #endif
     }
 
     static func pressureSensor(fromKpa kpa: Double) -> WebhookSensor {
@@ -167,3 +179,4 @@ public class BarometerSensor: SensorProvider {
 
     private static let pressureUnit = "hPa"
 }
+#endif

@@ -20,7 +20,7 @@ struct WidgetScriptsEntry: TimelineEntry {
     }
 }
 
-@available(iOS 17, *)
+@available(iOS 17, macOS 14, *)
 struct WidgetScriptsAppIntentTimelineProvider: AppIntentTimelineProvider {
     typealias Entry = WidgetScriptsEntry
     typealias Intent = WidgetScriptsAppIntent
@@ -31,11 +31,14 @@ struct WidgetScriptsAppIntentTimelineProvider: AppIntentTimelineProvider {
 
     /// Mocked scripts for the widget gallery — see `WidgetPreviewSample`. The suggestion pass below
     /// reads every server's scripts out of the database, which the picker has no use for.
-    static func previewSample(for configuration: WidgetScriptsAppIntent, in context: Context) -> Entry {
+    static func previewSample(
+        for configuration: WidgetScriptsAppIntent,
+        in context: some WidgetTimelineContext
+    ) -> Entry {
         previewSample(in: context, showConfirmationDialog: configuration.showConfirmationDialog)
     }
 
-    static func previewSample(in context: Context, showConfirmationDialog: Bool) -> Entry {
+    static func previewSample(in context: some WidgetTimelineContext, showConfirmationDialog: Bool) -> Entry {
         let scripts = (0 ..< WidgetFamilySizes.sizeForPreview(for: context.family))
             .map { index in
                 WidgetScriptsEntry.ScriptServer(
@@ -55,25 +58,16 @@ struct WidgetScriptsAppIntentTimelineProvider: AppIntentTimelineProvider {
         )
     }
 
-    func snapshot(for configuration: WidgetScriptsAppIntent, in context: Context) async -> Entry {
+    func snapshot(
+        for configuration: WidgetScriptsAppIntent,
+        in context: some WidgetTimelineContext
+    ) async -> Entry {
         // `context.isPreview` is WidgetKit's hook for the widget gallery, which renders with a
         // default (unconfigured) configuration.
         if context.isPreview {
             return Self.previewSample(for: configuration, in: context)
         }
-        let suggestions = await suggestions()
-        let placeholder: [WidgetScriptsEntry.ScriptServer] = Array(suggestions.flatMap { serverCollection in
-            serverCollection.value.map { script in
-                WidgetScriptsEntry.ScriptServer(
-                    id: script.id,
-                    entityId: script.entityId,
-                    serverId: serverCollection.key.identifier.rawValue,
-                    serverName: serverCollection.key.info.name,
-                    name: script.name,
-                    icon: script.icon ?? ""
-                )
-            }
-        }.prefix(WidgetFamilySizes.sizeForPreview(for: context.family)))
+        let placeholder = await Self.suggestedScripts(limit: WidgetFamilySizes.sizeForPreview(for: context.family))
 
         return .init(
             date: Date(),
@@ -92,7 +86,7 @@ struct WidgetScriptsAppIntentTimelineProvider: AppIntentTimelineProvider {
         )
     }
 
-    func timeline(for configuration: Intent, in context: Context) async -> Timeline<Entry> {
+    func timeline(for configuration: Intent, in context: some WidgetTimelineContext) async -> Timeline<Entry> {
         if context.isPreview {
             return .init(entries: [Self.previewSample(for: configuration, in: context)], policy: .never)
         }
@@ -110,21 +104,9 @@ struct WidgetScriptsAppIntentTimelineProvider: AppIntentTimelineProvider {
                     )
                 }), showServerName: showServerName(), showConfirmationDialog: configuration.showConfirmationDialog)
             } else {
-                let entries = await suggestions().flatMap { server, scripts in
-                    scripts.map { script in
-                        WidgetScriptsEntry.ScriptServer(
-                            id: script.entityId,
-                            entityId: script.entityId,
-                            serverId: server.identifier.rawValue,
-                            serverName: server.info.name,
-                            name: script.name,
-                            icon: script.icon ?? ""
-                        )
-                    }
-                }.prefix(WidgetFamilySizes.sizeForPreview(for: context.family))
-                return Entry(
+                return await Entry(
                     date: Date(),
-                    scripts: Array(entries),
+                    scripts: Self.suggestedScripts(limit: WidgetFamilySizes.sizeForPreview(for: context.family)),
                     showServerName: showServerName(),
                     showConfirmationDialog: configuration.showConfirmationDialog
                 )
@@ -141,7 +123,7 @@ struct WidgetScriptsAppIntentTimelineProvider: AppIntentTimelineProvider {
 
     /// The gallery renders this, redacted, until the snapshot arrives — so it is the same mock, and
     /// the card never flips from one shape to another as it loads.
-    func placeholder(in context: Context) -> Entry {
+    func placeholder(in context: some WidgetTimelineContext) -> Entry {
         Self.previewSample(in: context, showConfirmationDialog: true)
     }
 
@@ -149,7 +131,25 @@ struct WidgetScriptsAppIntentTimelineProvider: AppIntentTimelineProvider {
         Current.servers.all.count > 1
     }
 
-    private func suggestions() async -> [Server: [HAAppEntity]] {
+    /// The scripts a widget that was never set up offers. Each carries the identifier the script picker
+    /// gives it: the intent behind a tile looks its script up by that identifier, and a tap does
+    /// nothing when the picker knows the script by another.
+    static func suggestedScripts(limit: Int) async -> [WidgetScriptsEntry.ScriptServer] {
+        await Array(suggestions().flatMap { server, scripts in
+            scripts.map { script in
+                WidgetScriptsEntry.ScriptServer(
+                    id: script.id,
+                    entityId: script.entityId,
+                    serverId: server.identifier.rawValue,
+                    serverName: server.info.name,
+                    name: script.name,
+                    icon: script.icon ?? ""
+                )
+            }
+        }.prefix(limit))
+    }
+
+    private static func suggestions() async -> [Server: [HAAppEntity]] {
         await withCheckedContinuation { continuation in
             var entities: [Server: [HAAppEntity]] = [:]
             for server in Current.servers.all.sorted(by: { $0.info.name < $1.info.name }) {

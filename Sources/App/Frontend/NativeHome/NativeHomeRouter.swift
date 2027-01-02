@@ -24,6 +24,8 @@ final class NativeHomeRouter: ObservableObject {
     @Published var isShowingNotifications = false
     /// Whether the search is over the pages.
     @Published var isShowingSearch = false
+    /// Whether the user's profile is shown, in a sheet over whatever is on screen.
+    @Published var isShowingProfile = false
     /// Whether the home dashboard's editor is up, which its menu's "Edit overview" opens.
     @Published var isEditingHome = false
     /// Whether the security summary's editor is up, which its page's menu opens.
@@ -137,6 +139,17 @@ final class NativeHomeRouter: ObservableObject {
         self.context = context
     }
 
+    /// The pages of the dashboards that are swiped between, by the namespace of what they are in:
+    /// the tabs, or a sheet over them.
+    var pageSources: [Namespace.ID: NativeDashboardPageSources] = [:]
+
+    /// The namespace the card that was tapped is a transition source in.
+    ///
+    /// - Parameter namespace: that of what the card is in: the tabs, or a sheet over them.
+    func cardNamespace(in namespace: Namespace.ID) -> Namespace.ID {
+        pageSources[namespace]?.current ?? namespace
+    }
+
     /// A binding to a part of where the user is, for the stack or sheet that shows it.
     func binding<Value>(_ keyPath: ReferenceWritableKeyPath<NativeHomeRouter, Value>) -> Binding<Value> {
         Binding(
@@ -168,6 +181,7 @@ final class NativeHomeRouter: ObservableObject {
                 isEditingSecurity,
                 isShowingNotifications,
                 isShowingSearch,
+                isShowingProfile,
                 isShowingMapOverview,
                 isCoveredBySettings,
             ]
@@ -317,7 +331,9 @@ final class NativeHomeRouter: ObservableObject {
     /// (a tab, a link, a notification), the sheet goes. An editor goes with whatever page it was
     /// opened from.
     func didMove(to address: String?) {
-        if let previous = self.address, let address, previous != address {
+        // Only when there is one: setting it says that something changed, to everything drawn from
+        // the router, and the app moves on every swipe between the views of a dashboard.
+        if editor != nil, let previous = self.address, let address, previous != address {
             editor = nil
         }
         self.address = address
@@ -342,6 +358,12 @@ final class NativeHomeRouter: ObservableObject {
     /// stays on the page it opens on.
     func restore(address: String) {
         go(to: address, sayingWhatIsMissing: false)
+    }
+
+    /// Leaves out the page that waits for the server's pages to be known, for a link to the page the
+    /// app opens on.
+    func forgetPendingAddress() {
+        pendingAddress = nil
     }
 
     /// Shows an entity's details over the page the app is on, once the server's pages are known.
@@ -482,6 +504,7 @@ final class NativeHomeRouter: ObservableObject {
         areaSheet = nil
         isShowingNotifications = false
         isShowingSearch = false
+        isShowingProfile = false
         isShowingMapOverview = false
         assist = nil
         confirmation = nil
@@ -495,6 +518,7 @@ final class NativeHomeRouter: ObservableObject {
         moreInfo = nil
         isShowingNotifications = false
         isShowingSearch = false
+        isShowingProfile = false
         closeEditors()
     }
 

@@ -56,9 +56,9 @@ struct HomeAssistantViewRenderTests {
     }
 
     @Test func onTheMacTheWindowGetsItsTitleBar() async throws {
-        let previousIsCatalyst = Current.isCatalyst
-        Current.isCatalyst = true
-        defer { Current.isCatalyst = previousIsCatalyst }
+        let previousIsCatalyst = Current.isMac
+        Current.isMac = true
+        defer { Current.isMac = previousIsCatalyst }
 
         let driver = await SwiftUIScreenDriver.show(
             HomeAssistantView(server: loopbackServer, onWebViewController: { _ in }),

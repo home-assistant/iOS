@@ -131,6 +131,7 @@
 "ui::card::media_player::repeat_set" = "Ponavljajoči način";
 "ui::card::media_player::shuffle" = "Shuffle";
 "ui::card::media_player::sound_mode" = "Zvočni način";
+"ui::card::media_player::source" = "Vir";
 "ui::card::media_player::turn_off" = "Izklopi";
 "ui::card::media_player::turn_on" = "Vklopi";
 "ui::card::media_player::volume" = "Volume";
@@ -384,7 +385,11 @@
 "ui::components::media-browser::no_items" = "Ni predmetov";
 "ui::components::media-browser::play" = "Predvajaj";
 "ui::components::media-browser::this_device" = "This device";
+"ui::components::media-browser::tts::action_pick" = "Izberi";
+"ui::components::media-browser::tts::action_play" = "Reci";
 "ui::components::media-browser::tts::copy_voice_id" = "Kopiraj glasovni ID";
+"ui::components::media-browser::tts::example_message" = "Pozdravljeni {name}, katerokoli besedilo lahko predvajte na katerem koli podprtem predvajalniku medijev!";
+"ui::components::media-browser::tts::message" = "Sporočilo";
 "ui::components::media-browser::tts::selected_voice_id" = "Izbrani glasovni ID";
 "ui::components::mount-picker::error::fetch_mounts" = "Pri nalaganju lokacij je prišlo do napake.";
 "ui::components::mount-picker::error::no_supervisor" = "Shramba ni podprta v vaši namestitvi.";
@@ -2904,6 +2909,11 @@ few {akcije}\
 "ui::panel::config::integrations::config_entry::live_log::unsupported" = "This version of Home Assistant can't stream the log.";
 "ui::panel::config::integrations::config_entry::live_log::waiting" = "Waiting for log messages from {integration}…";
 "ui::panel::config::integrations::config_entry::manuf" = "izdelal {manufacturer}";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::confirm" = "Odstrani";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::dismiss" = "Obdrži";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::failed" = "Odstranitev ni uspela. Podrobnosti poiščite v dnevnikih sistema Home Assistant.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::text" = "{name} je bil prenesena iz modula {marketplace}. Pripadajoče datoteke se hranijo v vašem sistemu, {marketplace} pa redno preverja, ali so na voljo posodobitve, dokler aplikacije ne odstranite.";
+"ui::panel::config::integrations::config_entry::marketplace_uninstall::title" = "Odstrani tudi {name}?";
 "ui::panel::config::integrations::config_entry::no_area" = "Brez območja";
 "ui::panel::config::integrations::config_entry::no_devices_or_entities" = "Ni naprav ali vnosov";
 "ui::panel::config::integrations::config_entry::part_of" = "Part of";
@@ -3074,8 +3084,45 @@ few {akcije}\
 "ui::panel::config::logs::show_condensed_logs" = "Prikaži zgoščene dnevnike";
 "ui::panel::config::logs::show_full_logs" = "Prikaži celotne dnevnike";
 "ui::panel::config::logs::supervisor_logs" = "Supervisor logs";
+"ui::panel::config::lorawan::add_device" = "Add device";
+"ui::panel::config::lorawan::add_device_dialog::choose_connection" = "Choose a connection";
+"ui::panel::config::lorawan::add_device_dialog::instructions" = "To add a device to this connection, please visit the management console.";
+"ui::panel::config::lorawan::add_device_dialog::no_console" = "This connection does not provide a management console URL.";
+"ui::panel::config::lorawan::add_device_dialog::open_console" = "Open management console";
+"ui::panel::config::lorawan::all_connections" = "All connections";
+"ui::panel::config::lorawan::application" = "Application";
+"ui::panel::config::lorawan::battery" = "Battery";
+"ui::panel::config::lorawan::connection" = "Connection";
+"ui::panel::config::lorawan::dev_eui" = "DevEUI";
 "ui::panel::config::lorawan::device" = "Device";
 "ui::panel::config::lorawan::devices" = "Devices";
+"ui::panel::config::lorawan::downlink_margin" = "Downlink margin";
+"ui::panel::config::lorawan::external_power" = "External power";
+"ui::panel::config::lorawan::gateway" = "Gateway";
+"ui::panel::config::lorawan::gateways" = "Gateways on last uplink";
+"ui::panel::config::lorawan::last_join" = "Last join";
+"ui::panel::config::lorawan::last_status" = "Last status report";
+"ui::panel::config::lorawan::last_uplink" = "Last uplink";
+"ui::panel::config::lorawan::no_devices" = "No LoRaWAN devices found";
+"ui::panel::config::lorawan::not_observed" = "Not observed";
+"ui::panel::config::lorawan::overview::connections" = "Connections";
+"ui::panel::config::lorawan::overview::devices_count" = "{count} {count, plural, one {device} other {devices}}";
+"ui::panel::config::lorawan::overview::load_error" = "Could not load LoRaWAN connections.";
+"ui::panel::config::lorawan::overview::network" = "My network";
+"ui::panel::config::lorawan::overview::no_connections" = "No LoRaWAN connections available.";
+"ui::panel::config::lorawan::overview::show_map" = "Show map";
+"ui::panel::config::lorawan::overview::total_connections" = "{count} {count, plural, one {connection} other {connections}}";
+"ui::panel::config::lorawan::rssi" = "RSSI";
+"ui::panel::config::lorawan::search" = "Search devices or connections";
+"ui::panel::config::lorawan::snr" = "SNR";
+"ui::panel::config::lorawan::support::integration_not_configured" = "Set up the device integration to add this device to Home Assistant.";
+"ui::panel::config::lorawan::support::missing_identity" = "The device type could not be identified.";
+"ui::panel::config::lorawan::support::unsupported_model" = "This device model is not supported by a configured integration.";
+"ui::panel::config::lorawan::title" = "LoRaWAN";
+"ui::panel::config::lorawan::topology::load_error" = "Could not load the LoRaWAN network.";
+"ui::panel::config::lorawan::topology::search" = "Find a device or gateway";
+"ui::panel::config::lorawan::topology::title" = "LoRaWAN network";
+"ui::panel::config::lorawan::topology::unobserved" = "No gateway observed";
 "ui::panel::config::lovelace::dashboards::cant_edit_yaml" = "Nadzornih plošč, definiranih v YAML, ni mogoče urejati iz uporabniškega vmesnika. Spremenite jih v configuration.yaml.";
 "ui::panel::config::lovelace::dashboards::caption" = "Nadzorne plošče";
 "ui::panel::config::lovelace::dashboards::conf_mode::yaml" = "Datoteka YAML";
@@ -3749,6 +3796,35 @@ few {akcije}\
   other {skriptah}\
 }";
 "ui::panel::config::script::trace::edit_script" = "Uredi skripto";
+"ui::panel::config::serial::available" = "Na voljo";
+"ui::panel::config::serial::available_description" = "Ta vrata so povezana, vendar jih nobena integracija ali aplikacija ne uporablja.";
+"ui::panel::config::serial::can_be_used_with" = "Lahko se uporablja z {integrations}";
+"ui::panel::config::serial::connected" = "Povezan";
+"ui::panel::config::serial::connected_description" = "Ta vrata uporablja vsaj ena integracija ali aplikacija.";
+"ui::panel::config::serial::consumer_not_running" = "{name} (ne teče)";
+"ui::panel::config::serial::disconnected" = "Prekinjena povezava";
+"ui::panel::config::serial::disconnected_description" = "Te vrata uporablja integracija ali aplikacija, vendar trenutno niso povezana.";
+"ui::panel::config::serial::discovered_by" = "Odkrito od {integration}, nastavi ga";
+"ui::panel::config::serial::fields::bcd_device" = "Device revision";
+"ui::panel::config::serial::fields::description" = "Opis";
+"ui::panel::config::serial::fields::device" = "Naprava";
+"ui::panel::config::serial::fields::interface_description" = "Opis vmesnika";
+"ui::panel::config::serial::fields::interface_number" = "Številka vmesnika";
+"ui::panel::config::serial::fields::manufacturer" = "Proizvajalec";
+"ui::panel::config::serial::fields::pid" = "ID izdelka";
+"ui::panel::config::serial::fields::resolved_device" = "Delujoča naprava";
+"ui::panel::config::serial::fields::serial_number" = "Serijska številka";
+"ui::panel::config::serial::fields::vid" = "ID proizvajalca";
+"ui::panel::config::serial::loading_error" = "Nalaganje serijskih vrat ni uspelo";
+"ui::panel::config::serial::no_ports" = "Serijskih vrat ni bilo mogoče najti";
+"ui::panel::config::serial::port_information" = "Podatki o vratih";
+"ui::panel::config::serial::serial_number" = "Serijska št.: {serial_number}";
+"ui::panel::config::serial::status_disconnected" = "Vrata so odklopljena";
+"ui::panel::config::serial::status_ok" = "Vsa vrata so povezana";
+"ui::panel::config::serial::status_summary" = "{in_use}/{total} povezana vrata v uporabi";
+"ui::panel::config::serial::status_summary_disconnected" = "{count} odklopljenih";
+"ui::panel::config::serial::title" = "Serijski vmesniki";
+"ui::panel::config::serial::used_by_modbus" = "Used by Modbus";
 "ui::panel::config::ssdp::copy_to_clipboard" = "Kopiraj na odložišče";
 "ui::panel::config::ssdp::discovery_information" = "Informacije o odkrivanju";
 "ui::panel::config::ssdp::name" = "Naziv";
@@ -5064,6 +5140,7 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed" = "Nizkoogljična poraba energije";
 "ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated" = "Porabljene nizkoogljične energije ni bilo mogoče izračunati";
 "ui::panel::lovelace::cards::energy::energy_compare::info" = "Primerjate periodo {start} s periodo {end}";
+"ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other" = "Drugo";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::over_reported_consumption" = "Precenjena poraba";
 "ui::panel::lovelace::cards::energy::energy_devices_detail_graph::untracked_consumption" = "Nerazčlenjena poraba";
 "ui::panel::lovelace::cards::energy::energy_devices_graph::change_chart_type" = "Spremeni vrsto grafikona";
@@ -5100,6 +5177,8 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid" = "Neto vrnjena v omrežje";
 "ui::panel::lovelace::cards::energy::no_data" = "Ni podatkov za prikaz. Lahko traja tudi do dve uri, preden se novi podatki pojavijo na nadzormi plošči.";
 "ui::panel::lovelace::cards::energy::no_data_period" = "Za to obdobje ni podatkov.";
+"ui::panel::lovelace::cards::energy::power_graph::usage" = "Poraba";
+"ui::panel::lovelace::cards::energy::power_total_title" = "Poraba energije";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota" = "Ta kartica kaže, kako samozadosten je vaš dom.";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc" = "Razmerja za samooskrbo ni bilo mogoče izračunati";
 "ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota" = "Samooskrbno razmerje";
@@ -5351,8 +5430,230 @@ Tip: Subscribe to a more specific event type, or use the filter to narrow result
 "ui::panel::lovelace::views::delete_unnamed_view_only" = "Ta pogled bo izbrisan.";
 "ui::panel::lovelace::views::delete_unnamed_view_sections" = "Ta pogled in vsi njegovi razdelki bodo izbrisani.";
 "ui::panel::lovelace::views::unnamed_view" = "Neimenovan pogled";
+"ui::panel::marketplace::column::available_version" = "Razpoložljiva različica";
+"ui::panel::marketplace::column::downloads" = "Prenosi";
 "ui::panel::marketplace::column::installed_version" = "Nameščena različica";
+"ui::panel::marketplace::column::last_updated" = "Dejavnost";
+"ui::panel::marketplace::column::name" = "Ime repozitorija";
+"ui::panel::marketplace::column::source" = "Vir";
+"ui::panel::marketplace::column::stars" = "Zvezdice";
+"ui::panel::marketplace::column::status" = "Stanje";
+"ui::panel::marketplace::column::type" = "Vrsta";
+"ui::panel::marketplace::common::install" = "Namesti";
+"ui::panel::marketplace::common::learn_more" = "Več informacij";
+"ui::panel::marketplace::common::reload" = "Ponovno naloži";
+"ui::panel::marketplace::common::repository" = "Repozitorij";
+"ui::panel::marketplace::common::retry" = "Poskusi znova";
+"ui::panel::marketplace::common::show" = "Prikaži podrobnosti";
+"ui::panel::marketplace::common::type::integration" = "Integracija";
+"ui::panel::marketplace::common::type::plugin" = "Nadzorna plošča";
+"ui::panel::marketplace::common::type::template" = "Predloga";
 "ui::panel::marketplace::common::type::theme" = "Tema";
+"ui::panel::marketplace::common::uninstall" = "Odstrani";
+"ui::panel::marketplace::common::unknown_error" = "Neznana napaka, preverite dnevnike sistema Home Assistant";
+"ui::panel::marketplace::custom_repositories::no_repositories" = "Iz povezave še niste dodali nobenega repozitorija.";
+"ui::panel::marketplace::custom_repositories::remove_failed" = "Nekaterih repozitorijev ni bilo mogoče odstraniti.";
+"ui::panel::marketplace::custom_repositories::remove_failed_title" = "Odstranitev ni uspela";
+"ui::panel::marketplace::custom_repositories::remove_installed" = "Najprej ga odstranite";
+"ui::panel::marketplace::custom_repositories::remove_selected_text" = "{count, plural,\
+  one {{marketplace} ne prikazuje več Izbranega repozitorija. Lahko ga kasneje ponovno dodate.}\
+  other { {marketplace} ne prikazuje več {count} izbranih repozitorijev. Lahko jih kasneje ponovno dodate.}\
+}";
+"ui::panel::marketplace::custom_repositories::remove_selected_title" = "Ali želite odstraniti izbrane repozitorije?";
+"ui::panel::marketplace::custom_repositories::remove_text" = "{marketplace} ga ne prikaže več. Lahko ga kasneje ponovno dodate.";
+"ui::panel::marketplace::custom_repositories::remove_title" = "{name} odstrani s seznama?";
+"ui::panel::marketplace::custom_repositories::title" = "Repozitoriji po meri";
+"ui::panel::marketplace::dashboard::empty_header" = "{marketplace} še ne ponuja ničesar";
+"ui::panel::marketplace::dashboard::empty_text" = "{marketplace} pridobiva seznam iz kataloga skupnosti, do katerega zaenkrat ni mogoče dostopati. Seznam se bo prikazal tukaj, takoj ko se naloži.";
+"ui::panel::marketplace::dashboard::no_data" = "Ni repozitorijev, ki bi ustrezali iskanju in filtrom";
+"ui::panel::marketplace::dashboard::repository_not_found" = "Repozitorija ni bilo mogoče najti";
+"ui::panel::marketplace::dashboard::search" = "Iskanje v {number} {number, plural,\
+  one {repozitoriju}\
+  other {repozitorijih}\
+}";
+"ui::panel::marketplace::dialog::disabled::reason::invalid_token" = "Povezava z GitHubom ne deluje več. Ponovno nastavite integracijo {marketplace}, da se ponovno povežete z GitHubom.";
+"ui::panel::marketplace::dialog::disabled::reason::rate_limit" = "Dosežena je bila omejitev števila zahtevkov za API GitHub. {marketplace} bo spet delovala, ko se bo omejitev ponastavila.";
+"ui::panel::marketplace::dialog::disabled::reason::removed" = "Integracija {marketplace} je bila odstranjena.";
+"ui::panel::marketplace::dialog::disabled::reason::unknown" = "{marketplace} ni na voljo; za več informacij preverite dnevnike sistema Home Assistant.";
+"ui::panel::marketplace::dialog::disabled::title" = "{marketplace} je onemogočena";
+"ui::panel::marketplace::dialog::dismiss_new::confirm" = "Zavrzi";
+"ui::panel::marketplace::dialog::dismiss_new::text" = "{count, plural,\
+  one {Novo skladišče ne bo več označeno kot novo.}\
+  other { {count} Nova skladišča ne bodo več označena kot nova.}\
+}";
+"ui::panel::marketplace::dialog::dismiss_new::title" = "Ali naj se nova skladišča zavrnejo?";
+"ui::panel::marketplace::dialog::error::title" = "Napaka";
+"ui::panel::marketplace::dialog::in_use::confirm_message" = "S tem se  {count, plural, one {izbriše ta vnos} other {izbrišejo ti vnosi}} skupaj s pripadajočimi napravami in entitetami ter se odstrani {name}. Te spremembe ni mogoče razveljaviti.";
+"ui::panel::marketplace::dialog::in_use::confirm_title" = "Izbriši in odstrani {name}?";
+"ui::panel::marketplace::dialog::in_use::delete_and_uninstall" = "Izbriši in odstrani";
+"ui::panel::marketplace::dialog::in_use::ignored" = "Prezrto";
+"ui::panel::marketplace::dialog::in_use::message" = "{name} je še vedno nameščen, ta namestitev pa deluje na podlagi datotek, ki jih je namestila {marketplace}. Brez njih se ne bi uspel naložiti in bi za seboj pustil svoje naprave in entitete. Najprej ga izbrišite ali pa pustite, da ga {marketplace} izbriše in za vas odstrani program {name}.";
+"ui::panel::marketplace::dialog::in_use::title" = "{name} je v uporabi";
+"ui::panel::marketplace::dialog::in_use::view_integration" = "Ogled integracije";
+"ui::panel::marketplace::dialog::include_pre_releases::confirm" = "Vključi";
+"ui::panel::marketplace::dialog::include_pre_releases::text" = "Posodobitve bodo vključevale različice, ki so na GitHubu označene kot predizdaje, na primer beta različice in kandidatne različice. Namenjene so preizkuševalcem in lahko vsebujejo nestabilne spremembe. Če jih kasneje ponovno izključite, bo nameščena predizdaja ostala nameščena, dokler ne bo izšla novejša stabilna različica.";
+"ui::panel::marketplace::dialog::include_pre_releases::title" = "Vključi predizdaje {name}?";
+"ui::panel::marketplace::dialog::reload::confirm" = "Ali želiš to storiti zdaj?";
+"ui::panel::marketplace::dialog::reload::description" = "Da se bodo posodobljene vsebine uporabljale, morate ponovno naložiti brskalnik.";
+"ui::panel::marketplace::dialog::uninstall::check_failed" = "Nastavitev nekaterih izbranih repozitorijev ni bilo mogoče preveriti.";
+"ui::panel::marketplace::dialog::uninstall::check_failed_title" = "Repozitorijev ni mogoče preveriti";
+"ui::panel::marketplace::dialog::uninstall::failed" = "Nekaterih repozitorijev ni bilo mogoče odstraniti.";
+"ui::panel::marketplace::dialog::uninstall::failed_title" = "Odstranitev ni uspela";
+"ui::panel::marketplace::dialog::uninstall::message" = "S tem se odstranijo datoteke, ki jih je zanj namestila {marketplace}.";
+"ui::panel::marketplace::dialog::uninstall::selected" = "{count, plural,\
+  one {Izbran repozitorij bo odstranjen. S tem se odstranijo datoteke, ki jih je {marketplace} namestila za to skladišče.}\
+  other {{count} izbranih skladišč bo odstranjenih. S tem se odstranijo datoteke, ki jih je {marketplace} namestila za ta skladišča.}\
+}";
+"ui::panel::marketplace::dialog::uninstall::selected_in_use" = "{count, plural, one {Izbrano skladišče bo odstranjeno.} other {{count} izbranih skladišč  bo odstranjenih.}} {in_use, plural, one {Nastavitve enega od njih} other {Namestitve nekaj od njih}} bodo izbrisane skupaj z njihovimi napravami in entitetami. Te akcije ni mogoče razveljaviti.";
+"ui::panel::marketplace::dialog::uninstall::selected_title" = "Ali želite odstraniti izbrane repozitorije?";
+"ui::panel::marketplace::dialog::uninstall::title" = "Odstrani {name}?";
+"ui::panel::marketplace::dialog_custom_repositories::github_needed" = "Za dodajanje repozitorija je potrebna povezava z GitHubom. Ko izberete Dodaj, boste najprej pozvani, da se povežete z GitHubom.";
+"ui::panel::marketplace::dialog_custom_repositories::intro" = "Dodajte nekaj, kar {marketplace} še nima na voljo, neposredno s strani na GitHubu. Tako kot vse ostalo na {marketplace} je tudi to ustvarila skupnost, projekt Home Assistant pa tega ni niti preizkusil niti pregledal.";
+"ui::panel::marketplace::dialog_custom_repositories::link" = "Povezava do GitHuba";
+"ui::panel::marketplace::dialog_custom_repositories::link_helper" = "Naslov njegove strani na GitHubu, na primer https://github.com/owner/name";
+"ui::panel::marketplace::dialog_custom_repositories::title" = "Dodaj iz GitHub povezave ";
+"ui::panel::marketplace::dialog_custom_repositories::type" = "Vrsta";
+"ui::panel::marketplace::dialog_custom_repositories::type_helper" = "Kaj prispeva k Home Assistantu. V dokumentaciji je običajno navedeno, za kaj gre.";
+"ui::panel::marketplace::dialog_custom_repositories::type_several" = "Tu je več različnih stvari. Izberite tisto, ki jo želite dodati.";
+"ui::panel::marketplace::dialog_custom_repositories::type_unknown" = "Ne vem, kaj to prispeva k Home Assistantu. Izberi, kar je.";
+"ui::panel::marketplace::dialog_install::already_installing" = "To se že namešča, počakajte.";
+"ui::panel::marketplace::dialog_install::install_failed" = "Namestitev ni uspela. Podrobnosti poiščite v dnevnikih sistema Home Assistant.";
+"ui::panel::marketplace::dialog_install::install_intro" = "S tem se v Home Assistant namesti različica {name} {version} .";
+"ui::panel::marketplace::dialog_install::installed_title" = "{name} je nameščen";
+"ui::panel::marketplace::dialog_install::installed_without_set_up" = "{name} se ne nastavlja prek uporabniškega vmesnika. V dokumentaciji je pojasnjeno, kako ga nastaviti in uporabljati. Home Assistant ga naloži po ponovnem zagonu.";
+"ui::panel::marketplace::dialog_install::loading" = "Nalaganje repozitorija";
+"ui::panel::marketplace::dialog_install::lovelace_instruction" = "Viri na vaši nadzorni plošči se upravljajo v formatu YAML, zato po namestitvi v svojo konfiguracijo dodajte ta vir:";
+"ui::panel::marketplace::dialog_install::new_install_title" = "To nameščate na lastno odgovornost";
+"ui::panel::marketplace::dialog_install::new_install_warning" = "{repository} je razvil {authors}. Projekt Home Assistant ga ni pregledal niti ne podpira.";
+"ui::panel::marketplace::dialog_install::no_releases" = "Drugih različic ni na voljo.";
+"ui::panel::marketplace::dialog_install::older_version_hint" = "Morda še vedno deluje starejša različica; izberite eno spodaj.";
+"ui::panel::marketplace::dialog_install::pre_release" = "Predizdaja";
+"ui::panel::marketplace::dialog_install::reinstall_intro" = "S tem se ponovno namesti različica {version} komponente {name}.";
+"ui::panel::marketplace::dialog_install::release" = "Različica";
+"ui::panel::marketplace::dialog_install::release_installed" = "Nameščena";
+"ui::panel::marketplace::dialog_install::release_latest" = "Najnovejša";
+"ui::panel::marketplace::dialog_install::release_warning" = "Če se želite vrniti na prejšnjo različico, je obnovitev varnostne kopije varnejši način.";
+"ui::panel::marketplace::dialog_install::releases_failed" = "Različic ni bilo mogoče naložiti.";
+"ui::panel::marketplace::dialog_install::replaces_built_in_confirm" = "Razumem, da to nadomešča vgrajeno integracijo";
+"ui::panel::marketplace::dialog_install::replaces_built_in_title" = "To nadomešča vgrajeno integracijo za domeno {domain} ";
+"ui::panel::marketplace::dialog_install::replaces_built_in_warning" = "{repository} uporablja domeno {domain}, ki pripada integraciji, vključeni v Home Assistant. Po ponovnem zagonu Home Assistant namesto vgrajene integracije naloži to domeno za vse, kar ste z njo nastavili. Naprave in storitve, ki ste jih že nastavili, morda ne bodo več delovale. Popravki in izboljšave vgrajene integracije vas ne bodo več dosegli prek posodobitev sistema Home Assistant, projekt Home Assistant pa vam ne bo mogel pomagati pri težavah, ki jih ta integracija povzroča. Če se želite vrniti k vgrajeni integraciji, jo odstranite in ponovno zaženite sistem Home Assistant.";
+"ui::panel::marketplace::dialog_install::restart" = "Da bi lahko začeli uporabljati novo različico, je treba sistem Home Assistant ponovno zagnati.";
+"ui::panel::marketplace::dialog_install::update_intro" = "S tem se posodobi komponenta {name} iz različice {installed} na {version}.";
+"ui::panel::marketplace::dialog_install::view_documentation" = "Ogled dokumentacije";
+"ui::panel::marketplace::discover::intro" = "Ustvarili so jih člani skupnosti in jih delijo z vsemi. Tukaj je nekaj primerov za začetek, lahko pa si ogledate vse.";
+"ui::panel::marketplace::discover::popular" = "Priljubljeno";
+"ui::panel::marketplace::discover::see_all" = "Prikaži vse";
+"ui::panel::marketplace::discover::title" = "Prilagodite si Home Assistant po svojih željah";
+"ui::panel::marketplace::discover::updated" = "Nedavno posodobljeno";
+"ui::panel::marketplace::entry::disabled" = "{marketplace} je onemogočena. Če jo želite uporabljati, jo vklopite na strani za integracijo.";
+"ui::panel::marketplace::entry::failed" = "Modula {marketplace} ni bilo mogoče naložiti; za več informacij preverite dnevnike sistema Home Assistant.";
+"ui::panel::marketplace::entry::failed_reason" = "{marketplace} se ni uspela naložiti: {reason}";
+"ui::panel::marketplace::entry::open_integration" = "Odpri stran o integraciji";
+"ui::panel::marketplace::entry::retrying" = "{marketplace} se še ni uspela zagnati, poskusimo ponovno čez trenutek";
+"ui::panel::marketplace::filters::connectivity" = "Povezljivost";
+"ui::panel::marketplace::filters::integration_category" = "Kategorija";
+"ui::panel::marketplace::filters::source" = "Vir";
+"ui::panel::marketplace::filters::status" = "Stanje";
+"ui::panel::marketplace::filters::type" = "Vrsta";
+"ui::panel::marketplace::github::add_repository_needs_github" = "Povežite GitHub, da dodate repozitorij po meri {repository}, nato pa ponovno odprite povezavo.";
+"ui::panel::marketplace::github::connect" = "Poveži se z GitHubom";
+"ui::panel::marketplace::github::rate_limited" = "GitHub omejuje, kako pogosto lahko {marketplace} dostopa do njega brez povezave z GitHubom. Poskusite kasneje ali se povežite z GitHubom, da boste dobili višjo omejitev.";
+"ui::panel::marketplace::github::rate_limited_title" = "Dosežena omejitev na GitHubu";
+"ui::panel::marketplace::load_failed" = "{marketplace} ni mogla naložiti svojih podatkov: {error}";
+"ui::panel::marketplace::menu::custom_repositories" = "Repozitoriji po meri";
+"ui::panel::marketplace::menu::dismiss" = "Zavrzi nove repozitorije";
+"ui::panel::marketplace::menu::documentation" = "Dokumentacija";
+"ui::panel::marketplace::menu::download_source" = "Prenesi izvorno kodo";
+"ui::panel::marketplace::my::add_repository_description" = "Ali naj dodam repozitorij po meri {repository} na {marketplace}?";
+"ui::panel::marketplace::my::add_repository_title" = "Dodaj repozitorij po meri";
+"ui::panel::marketplace::my::error" = "Prišlo je do neznane napake";
+"ui::panel::marketplace::my::faq_link" = "Pogosta vprašanja o mojem Home Assistantu";
+"ui::panel::marketplace::my::not_supported" = "Ta preusmeritev ni podprta. Na strani {link} preverite, katere preusmeritve so podprte in v kateri različici so bile uvedene.";
+"ui::panel::marketplace::my::repository_not_found" = "Repozitorij {repository} ni bil najden";
+"ui::panel::marketplace::not_loaded" = "{marketplace} ni na voljo. Ne naloži se niti v načinu obnovitve niti ob neuspešnem zagonu; za več informacij preverite dnevnike sistema Home Assistant.";
+"ui::panel::marketplace::repository::community::downloads" = "{number, plural,\
+  one {Preneseno {count} -krat}\
+  other {Preneseno {count} -krat}\
+}";
+"ui::panel::marketplace::repository::community::last_change" = "Zadnja sprememba na GitHubu {time}";
+"ui::panel::marketplace::repository::community::made_by" = "Avtor: {authors}, {count, plural,\
+  one {– eden od mnogih}\
+  other {– nekateri od mnogih}\
+}, ki svoje delo delijo s skupnostjo Home Assistant. Projekt Home Assistant ga ni preizkusil niti pregledal.";
+"ui::panel::marketplace::repository::community::made_by_community" = "Ustvaril ga je eden od številnih ljudi, ki svoje delo delijo s skupnostjo Home Assistant. Projekt Home Assistant ga ni preizkusil niti pregledal.";
+"ui::panel::marketplace::repository::community::no_open_issues_and_prs" = "Na GitHubu ni odprtih težav ali zahtevkov za prevzem (pull requests)";
+"ui::panel::marketplace::repository::community::open_issues_and_prs" = "{number, plural,\
+  one {{count} odprto vprašanje ali zahteva za vključitev na GitHubu}\
+  other {{count} odprtih vprašanj in zahtev za vključitev na GitHubu}\
+}";
+"ui::panel::marketplace::repository::community::stars" = "{number, plural,\
+  one {{count} zvezda na GitHubu}\
+  other {{count} zvezd na GitHubu}\
+}";
+"ui::panel::marketplace::repository::community::title" = "Ustvarila skupnost";
+"ui::panel::marketplace::repository::details::issue_tracker" = "Sistem za sledenje težavam";
+"ui::panel::marketplace::repository::details::pre_releases_included" = "Vključene so predizdaje";
+"ui::panel::marketplace::repository::details::requires" = "Zahteva Home Assistant {version} ali novejši";
+"ui::panel::marketplace::repository::details::source_code" = "Ogled izvorne kode";
+"ui::panel::marketplace::repository::earlier_version_hint" = "Posodobite Home Assistant ali izberite starejšo različico z možnostjo »Namesti drugo različico« v meniju.";
+"ui::panel::marketplace::repository::next_step::integration_set_up" = "{name} je nameščen in nastavljen.";
+"ui::panel::marketplace::repository::next_step::integration_to_set_up" = "{name} je nameščen. Nastavite ga, da ga boste lahko začeli uporabljati.";
+"ui::panel::marketplace::repository::next_step::integration_without_set_up" = "{name} je nameščen. Nastavitev se ne izvaja prek uporabniškega vmesnika, v dokumentaciji pa je pojasnjeno, kako ga nastaviti in uporabljati.";
+"ui::panel::marketplace::repository::next_step::open_integration" = "Odpri integracijo";
+"ui::panel::marketplace::repository::next_step::open_profile" = "Odpri profil";
+"ui::panel::marketplace::repository::next_step::plugin" = "{name} je nameščen in dodan med vire nadzorne plošče. Dodajte ga na nadzorno ploščo v urejevalniku nadzorne plošče.";
+"ui::panel::marketplace::repository::next_step::restart" = "Da bi lahko začeli uporabljati {name}, je treba ponovno zagnati Home Assistant.";
+"ui::panel::marketplace::repository::next_step::restart_button" = "Ponovni zagon sistema Home Assistant";
+"ui::panel::marketplace::repository::next_step::set_up" = "Nastavitev";
+"ui::panel::marketplace::repository::next_step::template" = "{name} je nameščen. V njegovi dokumentaciji je pojasnjeno, kako ga uporabljati v vaših predlogah.";
+"ui::panel::marketplace::repository::next_step::theme" = "{name} je nameščen. Izberite ga v svojem profilu, da ga uporabite.";
+"ui::panel::marketplace::repository::requires_homeassistant" = "Najnovejša različica zahteva Home Assistant {version} ali novejši.";
+"ui::panel::marketplace::repository::requires_newer_homeassistant" = "Najnovejša različica zahteva novejšo različico sistema Home Assistant.";
+"ui::panel::marketplace::repository::status::available" = "Različica {version} je na voljo za namestitev.";
+"ui::panel::marketplace::repository::status::not_installed" = "Ni nameščen";
+"ui::panel::marketplace::repository::status::pending_restart" = "Potreben je ponovni zagon";
+"ui::panel::marketplace::repository::status::update_available" = "Na voljo je posodobitev";
+"ui::panel::marketplace::repository::version_installed" = "Nameščena različica {version} ";
+"ui::panel::marketplace::repository::version_skipped" = "Namestjena je različica {installed}, {version} je bil preskočena";
+"ui::panel::marketplace::repository::version_update" = "Nameščena je različica {installed}, na voljo je različica {version} ";
+"ui::panel::marketplace::repository_menu::dismiss_new" = "Zavrni novo";
+"ui::panel::marketplace::repository_menu::exclude_pre_releases" = "Izključi predizdaje";
+"ui::panel::marketplace::repository_menu::include_pre_releases" = "Vključi predizdaje";
+"ui::panel::marketplace::repository_menu::install_other_version" = "Namestite drugo različico";
+"ui::panel::marketplace::repository_menu::issue_tracker" = "Sistem za sledenje težavam";
+"ui::panel::marketplace::repository_menu::reinstall" = "Ponovno namesti";
+"ui::panel::marketplace::repository_menu::update_information" = "Osveži podatke";
+"ui::panel::marketplace::repository_source::catalog" = "Katalog skupnosti";
+"ui::panel::marketplace::repository_source::custom" = "Repozitoriji po meri";
+"ui::panel::marketplace::repository_status::default" = "Na voljo";
+"ui::panel::marketplace::repository_status::installed" = "Nameščen";
+"ui::panel::marketplace::repository_status::new" = "Nov";
+"ui::panel::marketplace::repository_status::pending-upgrade" = "Na voljo je posodobitev";
+"ui::panel::marketplace::repository_status::update_skipped" = "Posodobitev je bila preskočena";
+"ui::panel::marketplace::tabs::add_from_link" = "Dodaj preko povezave";
+"ui::panel::marketplace::tabs::browse" = "Brskajte";
+"ui::panel::marketplace::tabs::discover" = "Odkrijte";
+"ui::panel::marketplace::tabs::installed" = "Nameščeno";
+"ui::panel::marketplace::tabs::updates" = "{count, plural,\
+  one {posodobitev}\
+  two {posodobitvi}\
+  few {posodobitve}\
+  other {posodobitev}\
+}";
+"ui::panel::marketplace::warning::continue" = "Nadaljuj";
+"ui::panel::marketplace::warning::go_back" = "Nazaj";
+"ui::panel::marketplace::warning::intro" = "{marketplace} nudi izdelke, ki jih ustvarjajo člani skupnosti, projekt Home Assistant pa jih ne pregleduje. Obravnavajte jih kot vtičnike za katero koli drugo programsko opremo.";
+"ui::panel::marketplace::warning::mindful::monitor" = "Po namestitvi bodite pozorni na delovanje sistema.";
+"ui::panel::marketplace::warning::mindful::read" = "Preberite dokumentacijo in se seznanite s tem, kaj se s tem elementom spremeni.";
+"ui::panel::marketplace::warning::mindful::uninstall" = "Če pride do težav, ga takoj odstranite.";
+"ui::panel::marketplace::warning::mindful_title" = "Zato bodite pozorni";
+"ui::panel::marketplace::warning::risks::access" = "Dostopajte do vsega v Home Assistantu in ga upravljajte";
+"ui::panel::marketplace::warning::risks::data" = "Delite svoje podatke z drugimi";
+"ui::panel::marketplace::warning::risks::internet" = "Povezuje se z internetom";
+"ui::panel::marketplace::warning::risks::stability" = "Zmanjšajte hitrost ali pa bo Home Assistant prenehal delovati";
+"ui::panel::marketplace::warning::risks_title" = "Vse, kar namestite, lahko";
+"ui::panel::marketplace::warning::title" = "Preden namestite aplikacijo iz modula {marketplace}";
+"ui::panel::marketplace::warning::understand" = "Razumem tveganja in se strinjam";
 "ui::panel::my::component_not_loaded" = "Vaša instanca Home Assistant ne podpira te preusmeritve. Za uporabo te preusmeritve potrebujete integracijo {integration}";
 "ui::panel::my::documentation" = "dokumentacija";
 "ui::panel::my::download_app" = "Kliknite tukaj za prenos aplikacije";

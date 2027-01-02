@@ -60,7 +60,7 @@ public final class HingeObserver: ObservableObject {
     /// Whether the running OS has the hinge API at all.
     public static var systemSupportsHinge: Bool {
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        if #available(iOS 27.1, *) {
+        if #available(iOS 27.1, macOS 27.1, *) {
             return true
         }
         return false

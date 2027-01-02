@@ -32,15 +32,15 @@ enum AppLabsFeature: String, CaseIterable, Identifiable {
     var isAvailableOnThisDevice: Bool {
         switch self {
         case .iosNativeTabBar:
-            if #available(iOS 26, *) {
-                return !Current.isCatalyst
+            if #available(iOS 26, macOS 26, *) {
+                return !Current.isMac
             }
             return false
         case .nativeHome:
             // The native home covers the frontend's own sidebar, so the native tab bar is what
             // leads to every other page. It is offered where the tab bar is, and never on a Mac,
             // whichever way the app got there: the Mac has its own sidebar and window chrome.
-            return !Current.isCatalyst && !ProcessInfo.processInfo.isiOSAppOnMac
+            return !Current.isMac && !ProcessInfo.processInfo.isiOSAppOnMac
                 && AppLabsFeature.iosNativeTabBar.isAvailableOnThisDevice
         }
     }
